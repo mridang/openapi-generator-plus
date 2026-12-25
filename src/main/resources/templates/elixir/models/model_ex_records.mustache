@@ -1,6 +1,6 @@
 defmodule {{moduleName}}.Models.{{classname}} do
   {{#exDeprecations}}
-  @moduledoc deprecated: "This schema is deprecated."
+  {{{.}}}
   {{/exDeprecations}}
   @moduledoc """
   {{{exDoc}}}
@@ -12,14 +12,14 @@ defmodule {{moduleName}}.Models.{{classname}} do
 {{/exExamples}}{{/exExampleSets}}
 {{#exStructFields}}{{#exDeprecations}}
 
-  **Deprecated field** `{{name}}` — this property is deprecated.
+  {{{.}}}
 {{/exDeprecations}}{{/exStructFields}}
 {{#exStructFields}}{{#exReadOnlys}}
 
-  **Read-only field** `{{name}}` — set by the server; it is sent and received like any other field.
+  {{{.}}}
 {{/exReadOnlys}}{{#exWriteOnlys}}
 
-  **Write-only field** `{{name}}` — never returned by the server; it is sent and received like any other field.
+  {{{.}}}
 {{/exWriteOnlys}}{{/exStructFields}}
   {{#exExternalDocs}}
 
@@ -27,10 +27,10 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{/exExternalDocs}}
   """
 
-  {{#when.hasSecrets}}
-  alias {{moduleName}}.SecretString
+  {{#exSecretAliases}}
+  {{{.}}}
 
-  {{/when.hasSecrets}}
+  {{/exSecretAliases}}
 {{#exInlineEnums}}
   defmodule {{typeName}} do
     @moduledoc "Allowed values of {{classname}}.{{{wireLiteral}}}"
@@ -79,9 +79,9 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{#exStructFields}}
           {{name}}: {{{typespec}}}{{structComma}}
   {{/exStructFields}}
-  {{#when.openProperties}}
-          additional_properties: %{String.t() => {{{additionalTypespec}}}}
-  {{/when.openProperties}}
+  {{#exAdditionalTypes}}
+          {{{.}}}
+  {{/exAdditionalTypes}}
         }
 
   {{#when.hasRequired}}
@@ -98,16 +98,11 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{/when.hasSecrets}}
   defstruct [
   {{#exStructFields}}
-{{#exDefaults}}
-    {{name}}: {{{.}}}{{structComma}}
-{{/exDefaults}}
-{{#exUndefaulted}}
-    :{{name}}{{structComma}}
-{{/exUndefaulted}}
+    {{{structEntry}}}{{structComma}}
   {{/exStructFields}}
-  {{#when.openProperties}}
-    additional_properties: %{}
-  {{/when.openProperties}}
+  {{#exAdditionalEntries}}
+    {{{.}}}
+  {{/exAdditionalEntries}}
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -180,6 +175,10 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
   # The JSON keys whose nil is written as null: the required nullable
   # properties and the optional nullable ones with a schema default (D222).
+{{#when.hasThreeState}}
+  # The optional nullable ones of a PATCH body are here too: one that is not
+  # set is absent, not nil (D460).
+{{/when.hasThreeState}}
   @doc false
   @spec null_written_fields() :: [String.t()]
   def null_written_fields do
@@ -203,23 +202,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
 {{>models/model_discriminated_base}}
 {{/when.discriminatedBase}}
 {{#when.openProperties}}
-  @doc "Whether this model accepts additional properties."
-  def additional_properties, do: true
-{{#exTypedAdditionalProperties}}
-
-  @doc "The type of additional property values."
-  def additional_properties_type, do: "{{{additionalValueType}}}"
-{{#exInt32s}}
-
-  @doc false
-  def additional_properties_int32?, do: true
-{{/exInt32s}}
-{{#exNullables}}
-
-  @doc "Whether a null additional property value is kept."
-  def additional_properties_nullable, do: true
-{{/exNullables}}
-{{/exTypedAdditionalProperties}}
+{{>models/model_open_properties}}
 {{/when.openProperties}}
 {{#when.closed}}
   @doc false

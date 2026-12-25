@@ -91,7 +91,7 @@ public class ProbeHealthProbeParameter(object value)
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class ProbeHealthProbeParameterConverter
+    internal sealed class ProbeHealthProbeParameterConverter
         : JsonConverter<ProbeHealthProbeParameter>
     {
         public override ProbeHealthProbeParameter? Read(
@@ -107,14 +107,14 @@ public class ProbeHealthProbeParameter(object value)
             try
             {
                 return new ProbeHealthProbeParameter(
-                    JsonSerializer.Deserialize<string>(raw, options)!
+                    global::PetstoreClient.ObjectSerializer.ReadJson<string>(raw, options)!
                 );
             }
             catch (JsonException) { }
             try
             {
                 return new ProbeHealthProbeParameter(
-                    JsonSerializer.Deserialize<long>(raw, options)!
+                    global::PetstoreClient.ObjectSerializer.ReadJson<long>(raw, options)!
                 );
             }
             catch (JsonException) { }
@@ -140,7 +140,11 @@ public class ProbeHealthProbeParameter(object value)
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the ProbeHealthProbeParameter union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

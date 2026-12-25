@@ -193,7 +193,7 @@ module Petstore::Client
     # @return [Hash] a new object
     # @raise [ArgumentError] if +tree+ is not a JSON object
     def self.merge_raw_body(tree, raw_body)
-      tree ||= {} #: Hash[untyped, untyped]
+      tree ||= {} # : Hash[untyped, untyped]
       raise ArgumentError, 'rawBody can only be added to a JSON object body' unless tree.is_a?(Hash)
 
       merged = tree.dup
@@ -620,6 +620,12 @@ module Petstore::Client
           # every other nil property is omitted.
           # @type var nulls_written: Hash[Symbol, bool]
           nulls_written = object.class.const_defined?(:REQUIRED_NULLABLE) ? object.class::REQUIRED_NULLABLE : {}
+          # A nil property of a PATCH body is written as null when it was given
+          # and left out when it was not (D460).
+          if object.class.const_defined?(:THREE_STATE)
+            given = object.class::THREE_STATE.select { |attr, _| object.attributes.key?(attr) }
+            nulls_written = nulls_written.merge(given)
+          end
           begin
             # @type var hash: Hash[untyped, untyped]
             hash = {}
@@ -923,6 +929,8 @@ module Petstore::Client
       # SDK decodes the two to the same model.
       # @type var nulls_written: Hash[Symbol, bool]
       nulls_written = klass.const_defined?(:REQUIRED_NULLABLE) ? klass::REQUIRED_NULLABLE : {}
+      # An explicit null of a PATCH body property is kept apart from an absent key (D460).
+      nulls_written = nulls_written.merge(klass::THREE_STATE) if klass.const_defined?(:THREE_STATE)
       klass::OPENAPI_TYPES.each do |attr, type|
         json_key = klass::ATTRIBUTE_MAP[attr]
         next unless data.key?(json_key)

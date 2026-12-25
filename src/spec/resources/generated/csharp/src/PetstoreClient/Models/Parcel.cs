@@ -16,7 +16,7 @@ namespace PetstoreClient.Models;
 [JsonConverter(typeof(ParcelConverter))]
 public abstract record Parcel
 {
-    private sealed class ParcelConverter : JsonConverter<Parcel>
+    internal sealed class ParcelConverter : JsonConverter<Parcel>
     {
         public override Parcel? Read(
             ref Utf8JsonReader reader,
@@ -41,7 +41,7 @@ public abstract record Parcel
             };
             if (!listed)
             {
-                return JsonSerializer.Deserialize<Letter>(raw, options);
+                return global::PetstoreClient.ObjectSerializer.ReadJson<Letter>(raw, options);
             }
             if (doc.RootElement.TryGetProperty("kind", out JsonElement disc))
             {
@@ -58,8 +58,14 @@ public abstract record Parcel
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "letter" => JsonSerializer.Deserialize<Letter>(raw, options),
-                    "packet" => JsonSerializer.Deserialize<Packet>(raw, options),
+                    "letter" => global::PetstoreClient.ObjectSerializer.ReadJson<Letter>(
+                        raw,
+                        options
+                    ),
+                    "packet" => global::PetstoreClient.ObjectSerializer.ReadJson<Packet>(
+                        raw,
+                        options
+                    ),
                     _ => throw new JsonException(
                         $"Unknown discriminator value '{discValue}' for Parcel"
                     ),
@@ -74,7 +80,12 @@ public abstract record Parcel
             JsonSerializerOptions options
         )
         {
-            JsonSerializer.Serialize(writer, value, value.GetType(), options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value,
+                value.GetType(),
+                options
+            );
         }
     }
 }

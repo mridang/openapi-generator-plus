@@ -631,13 +631,9 @@ class ClientTest {
         assertTrue({{apiPackage}}.{{group.apiInterfaceName}}::class.java.isAssignableFrom({{apiPackage}}.{{group.classname}}::class.java))
         val {{group.clientPropertyName}}Listed = {{apiPackage}}.{{group.apiInterfaceName}}::class.java.methods.map { it.name }.toSet()
 {{#methods}}
-{{#streamOnly}}
-        assertTrue("{{operation.vendorExtensions.op.streamMethodName}}" in {{group.clientPropertyName}}Listed)
-{{/streamOnly}}
-{{#buffered}}
-        assertTrue("{{operation.operationId}}" in {{group.clientPropertyName}}Listed)
-        assertTrue("{{operation.vendorExtensions.op.httpInfoName}}" in {{group.clientPropertyName}}Listed)
-{{/buffered}}
+{{#listedMethods}}
+        assertTrue("{{{.}}}" in {{group.clientPropertyName}}Listed)
+{{/listedMethods}}
 {{/methods}}
 {{/kotlinClient.groupMethods}}
     }

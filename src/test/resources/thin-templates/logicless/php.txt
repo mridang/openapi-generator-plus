@@ -133,6 +133,7 @@ template php/one_of_candidates.mustache
 template php/open_telemetry_call_hook.mustache
 template php/page.mustache
 template php/paginator.mustache
+template php/patch_value.mustache
 template php/per_call_arguments.mustache
 template php/php_cs_fixer.mustache
 template php/phpcs_xml.mustache
@@ -414,6 +415,7 @@ loop phpVariant.docs
 loop phpVariant.fixed
 loop phpVariant.templated
 loop plains
+loop presents
 loop properties
 loop queryParams
 loop rawBytes
@@ -436,6 +438,11 @@ loop strictBuilds
 loop summaries
 loop tags
 loop texts
+loop threeStateFields
+loop threeStateSections
+loop threeStateTables
+loop threeStates
+loop twoStateSections
 loop unbacked
 loop unmappedDefaults
 loop unmasked
@@ -551,3 +558,4 @@ loop vendorExtensions.decided.queryStrings
 loop forms
 loop reserved
 loop decided.clientSecuritySchemeEnvVars
+loop absents

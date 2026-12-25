@@ -1168,7 +1168,7 @@ public abstract class BaseApi
                     string.Equals(contentType, "text/plain", StringComparison.OrdinalIgnoreCase)
                 )
                 {
-                requestBody = ObjectSerializer.Stringify(body);
+                    requestBody = ObjectSerializer.Stringify(body);
                 }
                 else if (
                     string.Equals(
@@ -1528,7 +1528,7 @@ public abstract class BaseApi
                             );
                     }
                     else if (
-                        !string.IsNullOrEmpty(responseContentType)
+                        responseContentType != null
                         && !HeaderSelector.IsJsonMime(responseContentType)
                         && !(responseContentType.Length == 0 && typeof(T) == typeof(string))
                     )

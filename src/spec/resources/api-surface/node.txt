@@ -2038,6 +2038,8 @@ PetApi.setPetAvatarWithHttpInfo(petId: bigint, setPetAvatarRequest: DeepInput<Se
 PetApi.setPetPreferences(petId: bigint, options: SetPetPreferencesOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
 PetApi.setPetPreferencesWithHttpInfo(petId: bigint, options: SetPetPreferencesOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 PetApi.updatePet(petId: bigint, pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<Pet>
+PetApi.updatePetProfile(petId: bigint, petProfileUpdate: DeepInput<PetProfileUpdate>, requestOptions?: RequestOptions): Promise<void>
+PetApi.updatePetProfileWithHttpInfo(petId: bigint, petProfileUpdate: DeepInput<PetProfileUpdate>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.updatePetWithHttpInfo(petId: bigint, pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
 PetApi.uploadPetCertificate(petId: bigint, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
 PetApi.uploadPetCertificateWithHttpInfo(petId: bigint, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
@@ -2155,6 +2157,8 @@ PetApiInterface.setPetAvatarWithHttpInfo(petId: bigint, setPetAvatarRequest: Dee
 PetApiInterface.setPetPreferences(petId: bigint, options: SetPetPreferencesOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
 PetApiInterface.setPetPreferencesWithHttpInfo(petId: bigint, options: SetPetPreferencesOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 PetApiInterface.updatePet(petId: bigint, pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<Pet>
+PetApiInterface.updatePetProfile(petId: bigint, petProfileUpdate: DeepInput<PetProfileUpdate>, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.updatePetProfileWithHttpInfo(petId: bigint, petProfileUpdate: DeepInput<PetProfileUpdate>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.updatePetWithHttpInfo(petId: bigint, pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
 PetApiInterface.uploadPetCertificate(petId: bigint, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
 PetApiInterface.uploadPetCertificateWithHttpInfo(petId: bigint, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
@@ -2222,6 +2226,43 @@ PetFood.isWetFood(): boolean
 PetFood.static readonly DISCRIMINATOR_MAPPING: Record<string, string>
 PetFood.static readonly DISCRIMINATOR_PROPERTY: "foodType"
 PetFood.static readonly ONE_OF_SCHEMAS: string[]
+PetHousingUpdate.__validate(): void
+PetHousingUpdate.constructor(data?: Partial<PetHousingUpdate>)
+PetHousingUpdate.equals(other: unknown): boolean
+PetHousingUpdate.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+PetHousingUpdate.readonly address?: string | null | undefined
+PetHousingUpdate.readonly kind: string
+PetHousingUpdate.static readonly DISCRIMINATOR_MAPPING: Record<string, string>
+PetHousingUpdate.static readonly DISCRIMINATOR_PROPERTY: "kind"
+PetHousingUpdate.static readonly __decimalFields: ReadonlySet<string>
+PetHousingUpdate.static readonly __propertyNames: ReadonlySet<string>
+PetHousingUpdate.static readonly __requiredNullableFields: ReadonlySet<string>
+PetHousingUpdate.static readonly __stringDecimalFields: ReadonlySet<string>
+PetHousingUpdate.static readonly __uuidFields: ReadonlySet<string>
+PetHousingUpdate.with(patch: Partial<PetHousingUpdate>): PetHousingUpdate
+PetKeeperUpdate.__validate(): void
+PetKeeperUpdate.constructor(data?: Partial<PetKeeperUpdate>)
+PetKeeperUpdate.equals(other: unknown): boolean
+PetKeeperUpdate.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+PetKeeperUpdate.readonly phone?: string | null | undefined
+PetKeeperUpdate.static readonly __decimalFields: ReadonlySet<string>
+PetKeeperUpdate.static readonly __propertyNames: ReadonlySet<string>
+PetKeeperUpdate.static readonly __requiredNullableFields: ReadonlySet<string>
+PetKeeperUpdate.static readonly __stringDecimalFields: ReadonlySet<string>
+PetKeeperUpdate.static readonly __uuidFields: ReadonlySet<string>
+PetKeeperUpdate.with(patch: Partial<PetKeeperUpdate>): PetKeeperUpdate
+PetKennelUpdate.__validate(): void
+PetKennelUpdate.constructor(data?: Partial<PetKennelUpdate>)
+PetKennelUpdate.equals(other: unknown): boolean
+PetKennelUpdate.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+PetKennelUpdate.readonly doors?: number | null | undefined
+PetKennelUpdate.readonly kind: string
+PetKennelUpdate.static readonly __decimalFields: ReadonlySet<string>
+PetKennelUpdate.static readonly __propertyNames: ReadonlySet<string>
+PetKennelUpdate.static readonly __requiredNullableFields: ReadonlySet<string>
+PetKennelUpdate.static readonly __stringDecimalFields: ReadonlySet<string>
+PetKennelUpdate.static readonly __uuidFields: ReadonlySet<string>
+PetKennelUpdate.with(patch: Partial<PetKennelUpdate>): PetKennelUpdate
 PetLabel.__validate(): void
 PetLabel.constructor(data?: Partial<PetLabel>)
 PetLabel.equals(other: unknown): boolean
@@ -2309,6 +2350,33 @@ PetPassport.static readonly __requiredNullableFields: ReadonlySet<string>
 PetPassport.static readonly __stringDecimalFields: ReadonlySet<string>
 PetPassport.static readonly __uuidFields: ReadonlySet<string>
 PetPassport.with(patch: Partial<PetPassport>): PetPassport
+PetProfileUpdate.__validate(): void
+PetProfileUpdate.constructor(data?: Partial<PetProfileUpdate>)
+PetProfileUpdate.equals(other: unknown): boolean
+PetProfileUpdate.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+PetProfileUpdate.readonly accessCode?: SecretString | null | undefined
+PetProfileUpdate.readonly aliases?: string[] | null | undefined
+PetProfileUpdate.readonly birthday?: string | null | undefined
+PetProfileUpdate.readonly checkedAt?: Date | null | undefined
+PetProfileUpdate.readonly insuredFor?: Decimal | null | undefined [uses decimal.js:Decimal]
+PetProfileUpdate.readonly keeper?: PetKeeperUpdate | null | undefined
+PetProfileUpdate.readonly kennel?: PetKennelUpdate | undefined
+PetProfileUpdate.readonly listed?: boolean | undefined
+PetProfileUpdate.readonly motto?: string | null | undefined
+PetProfileUpdate.readonly nickname?: string | null | undefined
+PetProfileUpdate.readonly notes?: object | null | undefined
+PetProfileUpdate.readonly pawPrint?: Uint8Array<ArrayBufferLike> | null | undefined
+PetProfileUpdate.readonly temperament?: PetProfileUpdateTemperamentEnum | null | undefined
+PetProfileUpdate.readonly trackerId?: UUID | null | undefined
+PetProfileUpdate.readonly treat?: PetTreatUpdate | null | undefined
+PetProfileUpdate.readonly walkTime?: Temporal.Duration | null | undefined [uses temporal-spec:Temporal.Duration]
+PetProfileUpdate.readonly weight?: number | null | undefined
+PetProfileUpdate.static readonly __decimalFields: ReadonlySet<string>
+PetProfileUpdate.static readonly __propertyNames: ReadonlySet<string>
+PetProfileUpdate.static readonly __requiredNullableFields: ReadonlySet<string>
+PetProfileUpdate.static readonly __stringDecimalFields: ReadonlySet<string>
+PetProfileUpdate.static readonly __uuidFields: ReadonlySet<string>
+PetProfileUpdate.with(patch: Partial<PetProfileUpdate>): PetProfileUpdate
 PetStoreBasicAuthenticator.constructor(host: string, username?: string, password?: string | SecretString)
 PetStoreBearerAuthenticator.constructor(host: string, token?: string | SecretString | CredentialProvider)
 PetStoreCatalogEntryBatchOfRevisionHistoryEntries.__validate(): void
@@ -4007,6 +4075,9 @@ class PetCatalogPage
 class PetCriteria
 class PetEventPage
 class PetFood
+class PetHousingUpdate
+class PetKeeperUpdate
+class PetKennelUpdate extends PetHousingUpdate
 class PetLabel
 class PetMatchPage
 class PetNextUrlPage
@@ -4014,6 +4085,7 @@ class PetNotePage
 class PetOffsetPage
 class PetPageNumberPage
 class PetPassport
+class PetProfileUpdate
 class PetStoreBasicAuthenticator extends BasicAuthenticator
 class PetStoreBearerAuthenticator extends BearerAuthenticator
 class PetStoreCatalogEntryBatchOfRevisionHistoryEntries
@@ -4191,7 +4263,10 @@ const OrderStatusEnum: { readonly Placed: "placed"; readonly Approved: "approved
 const PackageRootsKindEnum: { readonly Alpha: "alpha"; readonly Beta: "beta"; readonly Node: "node"; }
 const PackageRootsUiControlEnum: { readonly Input: "input"; }
 const PetFoodType: { readonly Dry: "dry"; readonly Wet: "wet"; }
+const PetProfileUpdateTemperamentEnum: { readonly Calm: "calm"; readonly Playful: "playful"; }
 const PetStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
+const PetTreatUpdate: new () => PetTreatUpdate
+const PetTreatUpdateVariants: readonly string[]
 const PetWithOwnerStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
 const Phase2: { readonly Warmup: "warmup"; readonly Steady: "steady"; }
 const Priority: { readonly Number1: 1; readonly Number2: 2; readonly Number3: 3; }
@@ -4380,7 +4455,9 @@ type ParcelSealType = ParcelSealKeyed | object
 type ParcelType = Letter | Packet
 type PetFoodType = (typeof PetFoodType)[keyof typeof PetFoodType]
 type PetFoodType2 = DryFood | WetFood
+type PetProfileUpdateTemperamentEnum = (typeof PetProfileUpdateTemperamentEnum)[keyof typeof PetProfileUpdateTemperamentEnum]
 type PetStatusEnum = (typeof PetStatusEnum)[keyof typeof PetStatusEnum]
+type PetTreatUpdate = string | bigint
 type PetTreatmentType = Medication | Surgery
 type PetWithOwnerStatusEnum = (typeof PetWithOwnerStatusEnum)[keyof typeof PetWithOwnerStatusEnum]
 type Phase2 = (typeof Phase2)[keyof typeof Phase2]

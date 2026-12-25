@@ -98,7 +98,10 @@ public record DossierSeconds
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public decimal? AsDecimal()
     {
-        return MatchedInstances.OfType<decimal>().Select(instance => (decimal?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<decimal>()
+            .Select(instance => (decimal?)instance)
+            .FirstOrDefault();
     }
 
     /// <summary>Wraps a <c>decimal</c> value as this union.</summary>
@@ -120,10 +123,13 @@ public record DossierSeconds
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public decimal? AsDecimal2()
     {
-        return MatchedInstances.OfType<decimal>().Select(instance => (decimal?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<decimal>()
+            .Select(instance => (decimal?)instance)
+            .FirstOrDefault();
     }
 
-    private sealed class DossierSecondsConverter : JsonConverter<DossierSeconds>
+    internal sealed class DossierSecondsConverter : JsonConverter<DossierSeconds>
     {
         public override DossierSeconds? Read(
             ref Utf8JsonReader reader,
@@ -137,12 +143,18 @@ public record DossierSeconds
             /* Declaration order: the bare anyOf set is alphabetical. */
             try
             {
-                AddDistinct(matched, JsonSerializer.Deserialize<decimal>(raw, options)!);
+                AddDistinct(
+                    matched,
+                    global::PetstoreClient.ObjectSerializer.ReadJson<decimal>(raw, options)!
+                );
             }
             catch (JsonException) { }
             try
             {
-                AddDistinct(matched, JsonSerializer.Deserialize<decimal>(raw, options)!);
+                AddDistinct(
+                    matched,
+                    global::PetstoreClient.ObjectSerializer.ReadJson<decimal>(raw, options)!
+                );
             }
             catch (JsonException) { }
             if (matched.Count > 0)
@@ -192,7 +204,11 @@ public record DossierSeconds
              * losslessly. Each key is emitted exactly once (no duplicate). */
             if (value.MatchedInstances.Count == 1)
             {
-                JsonSerializer.Serialize(writer, value.MatchedInstances[0], options);
+                global::PetstoreClient.ObjectSerializer.WriteJson(
+                    writer,
+                    value.MatchedInstances[0],
+                    options
+                );
                 return;
             }
             List<string> order = new List<string>();
@@ -202,13 +218,17 @@ public record DossierSeconds
             foreach (object instance in value.MatchedInstances)
             {
                 using JsonDocument part = JsonDocument.Parse(
-                    JsonSerializer.Serialize(instance, options)
+                    global::PetstoreClient.ObjectSerializer.ToJson(instance, options)
                 );
                 if (part.RootElement.ValueKind != JsonValueKind.Object)
                 {
                     /* A value that is not an object cannot be merged with another variant: it is
                      * the whole value, so the first retained variant is written. */
-                    JsonSerializer.Serialize(writer, value.MatchedInstances[0], options);
+                    global::PetstoreClient.ObjectSerializer.WriteJson(
+                        writer,
+                        value.MatchedInstances[0],
+                        options
+                    );
                     return;
                 }
                 foreach (JsonProperty property in part.RootElement.EnumerateObject())

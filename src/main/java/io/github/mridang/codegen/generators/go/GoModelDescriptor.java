@@ -279,6 +279,8 @@ public final class GoModelDescriptor {
                 // value is unset, so a struct literal takes the default, and the value is held by pointer so a
                 // recursive model stays finite.
                 .defaultedFieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("Nullable[{0}]", "", IfIndirect.SKIP))
+                // An optional nullable property of a PATCH body is the same type, and unset leaves its key out (D460).
+                .threeStateFieldCell(new FieldCell("Nullable[{0}]", "", IfIndirect.SKIP), "{0}.Ptr()")
                 // An optional slice or map is a pointer like any optional field, so an absent key and an empty
                 // container stay distinct (the cells above apply to a container too).
                 .literal(Literal.Kind.STRING, "\"{0}\"")

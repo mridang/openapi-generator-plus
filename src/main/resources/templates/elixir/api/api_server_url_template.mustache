@@ -1,0 +1,24 @@
+  {{#serverVariables}}
+  {{#elixirEnums}}
+    # Like the global ServerConfiguration, refuse a value outside the variable's
+    # enum: it would otherwise be spliced into the request host unchecked.
+    allowed_{{snakeName}} = [{{#enumValues}}{{{literal}}}{{elixirSpacedSep}}{{/enumValues}}]
+
+    if server.{{snakeName}} not in allowed_{{snakeName}} do
+      raise ArgumentError,
+            "Invalid value '#{server.{{snakeName}}}' for server variable '{{{nameLiteral}}}'. Allowed values: [#{Enum.join(allowed_{{snakeName}}, ", ")}]"
+    end
+
+  {{/elixirEnums}}
+  {{/serverVariables}}
+    values = %{
+  {{#serverVariables}}
+      "{{{nameLiteral}}}" => to_string(server.{{snakeName}}){{elixirSep}}
+  {{/serverVariables}}
+    }
+
+    # One pass over the template: a placeholder that a substituted value
+    # introduces is never expanded again.
+    Regex.replace(~r/\{([^{}]+)\}/, "{{{urlLiteral}}}", fn placeholder, name ->
+      Map.get(values, name, placeholder)
+    end)

@@ -85,7 +85,7 @@ public final class RustEnumView {
         row.put("name", name);
         row.put("literal", literal);
         row.put("doc", OptionalBlock.isSet(doc) ? docText.line(RustTexts.text(doc)) : docText.line(ModelSentence.aboutValue(literal)));
-        row.put("defaultAttributes", OptionalBlock.when(first));
+        row.put("defaultAttributes", OptionalBlock.of(first ? "#[default]" : null));
         return row;
     }
 }

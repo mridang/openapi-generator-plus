@@ -68,6 +68,7 @@ import com.example.petstore.api.options.SetPetAvatarPngOptions
 import com.example.petstore.api.options.SetPetAvatarThumbnailOptions
 import com.example.petstore.api.options.SetPetPreferencesOptions
 import com.example.petstore.api.options.UpdatePetOptions
+import com.example.petstore.api.options.UpdatePetProfileOptions
 import com.example.petstore.api.options.UploadPetCertificateOptions
 import com.example.petstore.api.options.UploadPetDocumentOctetOptions
 import com.example.petstore.api.options.UploadPetDocumentOptions
@@ -89,6 +90,7 @@ import com.example.petstore.models.PetNotePage
 import com.example.petstore.models.PetOffsetPage
 import com.example.petstore.models.PetPageNumberPage
 import com.example.petstore.models.PetPassport
+import com.example.petstore.models.PetProfileUpdate
 import com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 import com.example.petstore.models.PetTreatment
 import com.example.petstore.models.Photo
@@ -3963,6 +3965,71 @@ class PetApi :
             callRawBody = callRawBody,
             operationId = "updatePet",
             urlTemplate = "/pet/{petId}",
+        )
+    }
+
+    /**
+     * Update a part of a pet's profile
+     * A property that is left out keeps its value, and a property that is null is cleared.
+     * @param petId ID of the pet to update (required)
+     * @param petProfileUpdate  (required)
+     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun updatePetProfile(
+        petId: Long,
+        petProfileUpdate: PetProfileUpdate,
+        options: UpdatePetProfileOptions?,
+    ) {
+        updatePetProfileWithHttpInfo(
+            petId,
+            petProfileUpdate,
+            options,
+        )
+    }
+
+    /** Same as [updatePetProfile] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun updatePetProfileWithHttpInfo(
+        petId: Long,
+        petProfileUpdate: PetProfileUpdate,
+        options: UpdatePetProfileOptions?,
+    ): ApiResult<Unit> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
+        requireNotNull(petId) {
+            "Missing the required parameter 'petId' when calling PetApi.updatePetProfile"
+        }
+        requireNotNull(petProfileUpdate) {
+            "Missing the required parameter 'petProfileUpdate' when calling PetApi.updatePetProfile"
+        }
+        var path =
+            "/pet/{petId}/profile"
+                .replace(
+                    "{" + "petId" + "}",
+                    ValueSerializer.serializeStyled("petId", petId, "path", "integer", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<Unit>(
+            "PATCH",
+            path,
+            queryParams,
+            headerParams,
+            petProfileUpdate,
+            arrayOf(),
+            "application/json",
+            schemeAuthenticator("petStoreBasic", "petStoreBearer"),
+            "PetApi.updatePetProfile",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
+            operationId = "updatePetProfile",
+            urlTemplate = "/pet/{petId}/profile",
         )
     }
 

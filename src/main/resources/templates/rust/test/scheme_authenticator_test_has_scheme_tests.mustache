@@ -4,21 +4,21 @@ mod {{module}} {
     use {{packageName}}::{{{path}}}::{{className}};
 
 {{#rust.deadCodeAllowances}}
-    #[allow(dead_code)]
+    {{{.}}}
 {{/rust.deadCodeAllowances}}
     fn set_all() -> Vec<(&'static str, Option<&'static str>)> {
         vec![{{#envParams}}("{{envName}}", Some("value-{{name}}")), {{/envParams}}]
     }
 
 {{#rust.deadCodeAllowances}}
-    #[allow(dead_code)]
+    {{{.}}}
 {{/rust.deadCodeAllowances}}
     fn unset_all() -> Vec<(&'static str, Option<&'static str>)> {
         vec![{{#envParams}}("{{envName}}", None), {{/envParams}}]
     }
 
 {{#rust.deadCodeAllowances}}
-    #[allow(dead_code)]
+    {{{.}}}
 {{/rust.deadCodeAllowances}}
     fn empty_all() -> Vec<(&'static str, Option<&'static str>)> {
         vec![{{#envParams}}("{{envName}}", Some("")), {{/envParams}}]

@@ -56,11 +56,11 @@ class SwiftApiFileTest {
     @SuppressWarnings("unchecked")
     void aDescribedVariantWithoutVariablesHasAFixedUrl() {
         operations.put("serverTypeDefs", List.of(Map.of("variants", List.of(Map.of(
-                "hasDescription", true, "description", "main")))));
+                "urlLiteral", "/v1", "hasDescription", true, "description", "main")))));
         final Map<String, Object> variant =
                 variantOf();
         assertEquals("<main>", variant.get("docLine"));
-        assertEquals(List.of(true), variant.get("fixedUrls"));
+        assertEquals(List.of("return \"/v1\""), variant.get("fixedUrls"));
     }
 
     @SuppressWarnings("unchecked")

@@ -49,8 +49,12 @@ public final class ModelResolver {
     private final ModelDescriptor descriptor;
     private final boolean freeFormObjectIsAny;
 
+    /** The schemas whose optional properties are those of a partial update (D460). */
+    private final Set<String> partialSchemas;
+
     private ModelResolver(Map<String, Schema<?>> components, @Nullable ModelDescriptor descriptor,
-            boolean freeFormObjectIsAny) {
+            boolean freeFormObjectIsAny, Set<String> partialSchemas) {
+        this.partialSchemas = partialSchemas;
         this.components = components;
         this.descriptor = descriptor;
         this.freeFormObjectIsAny = freeFormObjectIsAny;
@@ -77,20 +81,23 @@ public final class ModelResolver {
 
     private static ModelGraph resolve(Map<String, Schema<?>> components, @Nullable ModelDescriptor descriptor,
             boolean freeFormObjectIsAny) {
-        return run(components, descriptor, freeFormObjectIsAny).graph();
+        return run(components, descriptor, freeFormObjectIsAny, Set.of()).graph();
     }
 
     /**
      * Resolves a document and keeps the resolver, so a schema outside the components can be resolved
      * against the same aliases and models afterwards ({@link #resolveOperationType}).
+     *
+     * @param partialSchemas the schemas whose optional properties are those of a partial update (D460)
      */
-    static ModelResolver run(Map<String, Schema<?>> components, @Nullable ModelDescriptor descriptor) {
-        return run(components, descriptor, descriptor != null && descriptor.freeFormObjectIsAny());
+    static ModelResolver run(Map<String, Schema<?>> components, @Nullable ModelDescriptor descriptor,
+            Set<String> partialSchemas) {
+        return run(components, descriptor, descriptor != null && descriptor.freeFormObjectIsAny(), partialSchemas);
     }
 
     private static ModelResolver run(Map<String, Schema<?>> components, @Nullable ModelDescriptor descriptor,
-            boolean freeFormObjectIsAny) {
-        ModelResolver resolver = new ModelResolver(components, descriptor, freeFormObjectIsAny);
+            boolean freeFormObjectIsAny, Set<String> partialSchemas) {
+        ModelResolver resolver = new ModelResolver(components, descriptor, freeFormObjectIsAny, partialSchemas);
         for (String name : new TreeMap<>(components).keySet()) {
             resolver.componentType(name);
         }
@@ -795,7 +802,8 @@ public final class ModelResolver {
         Model.Field field = new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
                 fieldDeprecated(ps), ps.getDescription(), SensitiveValues.isSecretFormat(ps.getFormat()));
-        return def != null && ps.getDefault() == null ? field.asConstant() : field;
+        Model.Field decided = def != null && ps.getDefault() == null ? field.asConstant() : field;
+        return !required && partialSchemas.contains(owner.key()) ? decided.asPartial(nullable) : decided;
     }
 
     /** Whether a property is deprecated: by its own schema, and through a reference when the language reads it so. */

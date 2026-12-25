@@ -120,10 +120,13 @@ public record Model2faSettingsValueValue
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public Tagged? AsTagged()
     {
-        return MatchedInstances.OfType<Tagged>().Select(instance => (Tagged?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<Tagged>()
+            .Select(instance => (Tagged?)instance)
+            .FirstOrDefault();
     }
 
-    private sealed class Model2faSettingsValueValueConverter
+    internal sealed class Model2faSettingsValueValueConverter
         : JsonConverter<Model2faSettingsValueValue>
     {
         public override Model2faSettingsValueValue? Read(
@@ -138,12 +141,18 @@ public record Model2faSettingsValueValue
             /* Declaration order: the bare anyOf set is alphabetical. */
             try
             {
-                AddDistinct(matched, JsonSerializer.Deserialize<Note>(raw, options)!);
+                AddDistinct(
+                    matched,
+                    global::PetstoreClient.ObjectSerializer.ReadJson<Note>(raw, options)!
+                );
             }
             catch (JsonException) { }
             try
             {
-                AddDistinct(matched, JsonSerializer.Deserialize<Tagged>(raw, options)!);
+                AddDistinct(
+                    matched,
+                    global::PetstoreClient.ObjectSerializer.ReadJson<Tagged>(raw, options)!
+                );
             }
             catch (JsonException) { }
             if (matched.Count > 0)
@@ -193,7 +202,11 @@ public record Model2faSettingsValueValue
              * losslessly. Each key is emitted exactly once (no duplicate). */
             if (value.MatchedInstances.Count == 1)
             {
-                JsonSerializer.Serialize(writer, value.MatchedInstances[0], options);
+                global::PetstoreClient.ObjectSerializer.WriteJson(
+                    writer,
+                    value.MatchedInstances[0],
+                    options
+                );
                 return;
             }
             List<string> order = new List<string>();
@@ -203,13 +216,17 @@ public record Model2faSettingsValueValue
             foreach (object instance in value.MatchedInstances)
             {
                 using JsonDocument part = JsonDocument.Parse(
-                    JsonSerializer.Serialize(instance, options)
+                    global::PetstoreClient.ObjectSerializer.ToJson(instance, options)
                 );
                 if (part.RootElement.ValueKind != JsonValueKind.Object)
                 {
                     /* A value that is not an object cannot be merged with another variant: it is
                      * the whole value, so the first retained variant is written. */
-                    JsonSerializer.Serialize(writer, value.MatchedInstances[0], options);
+                    global::PetstoreClient.ObjectSerializer.WriteJson(
+                        writer,
+                        value.MatchedInstances[0],
+                        options
+                    );
                     return;
                 }
                 foreach (JsonProperty property in part.RootElement.EnumerateObject())

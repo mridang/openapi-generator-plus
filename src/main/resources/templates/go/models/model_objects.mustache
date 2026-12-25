@@ -233,7 +233,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 {{/vendorExtensions.decided.when.hasDecimals}}
 {{#vendorExtensions.decided.when.hasSecretFields}}
 	/* A secret prints its placeholder in every encoder; the wire form carries the value it holds (D288). */
-	if b, err = encodeSecretFields(b{{#vendorExtensions.go.secretFields}}, secretField{Key: "{{{wireLiteral}}}", Value: o.{{name}}}{{/vendorExtensions.go.secretFields}}); err != nil {
+	if b, err = encodeSecretFields(b{{#vendorExtensions.go.secretFields}}, secretField{Key: "{{{wireLiteral}}}", Value: o.{{name}}{{{fieldText.access}}}}{{/vendorExtensions.go.secretFields}}); err != nil {
 		return nil, err
 	}
 {{/vendorExtensions.decided.when.hasSecretFields}}

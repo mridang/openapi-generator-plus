@@ -105,6 +105,7 @@ template java/object_serializer.mustache
 template java/open_telemetry_call_hook.mustache
 template java/page.mustache
 template java/paginator.mustache
+template java/patch_value.mustache
 template java/pom.mustache
 template java/readme.mustache
 template java/reflect_config.mustache
@@ -251,6 +252,9 @@ loop cookieReads
 loop textListReads
 loop parsedListReads
 loop textReads
+loop threeStateSections
+loop threeStates
+loop plains
 loop parsedReads
 loop listReturns
 loop valueReturns
@@ -426,6 +430,7 @@ loop fieldLines.markSetOnCopy
 loop fieldLines.markSetOnSet
 loop fieldLines.requireSet
 loop fieldLines.setFlag
+loop fieldNullables
 loop vendorExtensions.javaOp.deprecationLines
 loop vendorExtensions.javaOp.untypedErrorLines
 loop vendorExtensions.javaOp.returnTagTypes

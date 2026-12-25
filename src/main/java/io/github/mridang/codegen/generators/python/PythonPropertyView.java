@@ -160,15 +160,24 @@ public final class PythonPropertyView {
         return when(DecidedModel.Field::writesNull);
     }
 
+    /** True when absent, null and a value of the property are three states (D460). */
+    private boolean threeState() {
+        return when(DecidedModel.Field::threeState);
+    }
+
     /** The comment that marks a deprecated property, as one item or none. */
     public List<Boolean> deprecatedNoteLines() {
         return OptionalBlock.when(deprecations());
     }
 
-    /** The statement that writes a required nullable field as an explicit null, as one line or none. */
+    /**
+     * The statement that writes a null of the field as an explicit null, or none: always for a required nullable
+     * field, and for a three-state one when the caller or the payload set it (D460).
+     */
     public List<String> writesNullLines() {
-        return OptionalBlock.of(writesNull()
-                ? "data.setdefault('" + Objects.toString(property.vendorExtensions.get("wireLiteral"), "")
+        final String condition = threeState() ? "if " + nameLiteral() + " in self.model_fields_set: " : "";
+        return OptionalBlock.of(writesNull() || threeState()
+                ? condition + "data.setdefault('" + Objects.toString(property.vendorExtensions.get("wireLiteral"), "")
                         + "' if info.by_alias else " + nameLiteral() + ", None)"
                 : null);
     }

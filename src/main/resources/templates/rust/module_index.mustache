@@ -2,9 +2,9 @@
     but not re-exported: a glob that re-exports nothing is a rustc warning. It is
     crate-visible so the OpenTelemetry adapter's in-crate tests can drive it. }}
 {{#modules}}{{{visibility}}}mod {{name}};
-{{#reexported}}pub use {{name}}::*;
+{{#reexported}}{{{.}}}
 {{/reexported}}
 {{/modules}}
 {{#optionsModuleDeclarations}}
-pub mod options;
+{{{.}}}
 {{/optionsModuleDeclarations}}

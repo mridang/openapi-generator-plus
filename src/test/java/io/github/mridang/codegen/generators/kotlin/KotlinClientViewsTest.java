@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.kotlin;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,8 +55,9 @@ class KotlinClientViewsTest {
 
     @Test
     void theLicenseLineDependsOnWhetherTheLicenseIsSpdx() {
-        assertEquals(List.of(true), view(Map.of("licenseIsSpdx", true)).get("spdxLicenses"));
-        assertEquals(List.of(true), view(Map.of()).get("otherLicenses"));
+        assertEquals("// SPDX-License-Identifier: MIT",
+                view(Map.of("licenseIsSpdx", true, "licenseIdLine", "MIT")).get("licenseComment"));
+        assertEquals("// License: Own terms", view(Map.of("licenseIdLine", "Own terms")).get("licenseComment"));
     }
 
     @Test
@@ -162,11 +164,17 @@ class KotlinClientViewsTest {
     }
 
     @Test
-    void anOperationThatIsNotStreamOnlyIsBuffered() {
-        final Map<String, Object> out = KotlinClientViews.methods(Map.of(), List.of(new CodegenOperation()));
-        final Map<?, ?> row = (Map<?, ?>) first(Objects.requireNonNull(out.get("methods")));
-        assertEquals(List.of(true), row.get("buffered"));
-        assertEquals(List.of(), row.get("streamOnly"));
+    void theInterfaceListsTheFunctionsOfAnOperation() {
+        final CodegenOperation op = new CodegenOperation();
+        op.operationId = "find";
+        op.vendorExtensions.put("op", Map.of("httpInfoName", "findWithHttpInfo", "streamMethodName", "findStream"));
+        final Map<?, ?> buffered = (Map<?, ?>) first(Objects.requireNonNull(
+                KotlinClientViews.methods(Map.of(), List.of(op)).get("methods")));
+        assertEquals(List.of("find", "findWithHttpInfo"), buffered.get("listedMethods"));
+        op.vendorExtensions.put("decided", new DecidedOperationView(op, Map.of("streamOnly", true)::get));
+        final Map<?, ?> streamed = (Map<?, ?>) first(Objects.requireNonNull(
+                KotlinClientViews.methods(Map.of(), List.of(op)).get("methods")));
+        assertEquals(List.of("findStream"), streamed.get("listedMethods"));
     }
 
     @Test
@@ -182,8 +190,12 @@ class KotlinClientViewsTest {
     @Test
     void aCallPrintsItsResultOnlyWhenItReturnsOne() {
         final CodegenOperation op = new CodegenOperation();
-        assertEquals(List.of(true), KotlinClientViews.call(op, null).get("returningNothing"));
+        op.operationId = "ping";
+        final Map<String, Object> group = Map.of("clientPropertyName", "health");
+        assertEquals(List.of("runBlocking { client.health.ping() }"),
+                KotlinClientViews.call(op, group).get("voidCallLines"));
         op.returnType = "Pet";
+        assertEquals(List.of(), KotlinClientViews.call(op, group).get("voidCallLines"));
         assertEquals(List.of(true), KotlinClientViews.call(op, null).get("returning"));
     }
 

@@ -781,7 +781,9 @@ public class MetadataTest
         Assert.Equal(2, metadata.AdditionalProperties!.Count);
     }
 
-    [Fact(DisplayName = "an additional property named like an unset declared property is not written")]
+    [Fact(
+        DisplayName = "an additional property named like an unset declared property is not written"
+    )]
     [Trait("bhv", "langcsharp097")]
     public void AnAdditionalPropertyNamedLikeAnUnsetDeclaredPropertyIsNotWritten()
     {

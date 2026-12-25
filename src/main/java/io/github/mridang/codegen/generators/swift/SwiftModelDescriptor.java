@@ -140,6 +140,8 @@ public final class SwiftModelDescriptor {
                 .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("{0}?", "", IfIndirect.WRAP))
                 .fieldCell(Presence.OPTIONAL, new FieldCell("{0}?", "", IfIndirect.WRAP))
                 .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("{0}?", "", IfIndirect.WRAP))
+                .threeStateFieldCell(new FieldCell(ModelDescriptor.THREE_STATE_TYPE + "<{0}>", "", IfIndirect.WRAP),
+                        "{0}.value")
                 .literal(Literal.Kind.STRING, "\"{0}\"")
                 .literal(Literal.Kind.BOOL, "{0}")
                 .literal(Literal.Kind.INT32, "{0}")

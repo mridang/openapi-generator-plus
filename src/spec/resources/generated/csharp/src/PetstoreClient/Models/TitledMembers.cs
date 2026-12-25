@@ -91,7 +91,7 @@ public class TitledMembers(object value)
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class TitledMembersConverter : JsonConverter<TitledMembers>
+    internal sealed class TitledMembersConverter : JsonConverter<TitledMembers>
     {
         public override TitledMembers? Read(
             ref Utf8JsonReader reader,
@@ -105,12 +105,16 @@ public class TitledMembers(object value)
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
             try
             {
-                return new TitledMembers(JsonSerializer.Deserialize<Note>(raw, options)!);
+                return new TitledMembers(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<Note>(raw, options)!
+                );
             }
             catch (JsonException) { }
             try
             {
-                return new TitledMembers(JsonSerializer.Deserialize<Tagged>(raw, options)!);
+                return new TitledMembers(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<Tagged>(raw, options)!
+                );
             }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
@@ -135,7 +139,11 @@ public class TitledMembers(object value)
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the TitledMembers union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

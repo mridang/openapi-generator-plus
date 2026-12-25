@@ -89,7 +89,7 @@ public class SlotChoice(object value) : IEquatable<SlotChoice>, global::Petstore
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class SlotChoiceConverter : JsonConverter<SlotChoice>
+    internal sealed class SlotChoiceConverter : JsonConverter<SlotChoice>
     {
         public override SlotChoice? Read(
             ref Utf8JsonReader reader,
@@ -103,12 +103,16 @@ public class SlotChoice(object value) : IEquatable<SlotChoice>, global::Petstore
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
             try
             {
-                return new SlotChoice(JsonSerializer.Deserialize<TextChoice>(raw, options)!);
+                return new SlotChoice(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<TextChoice>(raw, options)!
+                );
             }
             catch (JsonException) { }
             try
             {
-                return new SlotChoice(JsonSerializer.Deserialize<NumberChoice>(raw, options)!);
+                return new SlotChoice(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<NumberChoice>(raw, options)!
+                );
             }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
@@ -133,7 +137,11 @@ public class SlotChoice(object value) : IEquatable<SlotChoice>, global::Petstore
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the SlotChoice union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

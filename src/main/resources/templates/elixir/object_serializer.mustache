@@ -772,8 +772,15 @@ defmodule {{moduleName}}.ObjectSerializer do
         Enum.reduce(attr_map, %{}, fn {attr, json_key}, acc ->
           value = Map.get(struct, attr)
 
+{{#threeStateSections}}
+          # An absent property of a PATCH body is left out (D460).
+          if is_nil(value) or {{moduleName}}.{{threeStateType}}.absent?(value) do
+            if is_nil(value) and json_key in required_nullable, do: Map.put(acc, json_key, nil), else: acc
+{{/threeStateSections}}
+{{#twoStateSections}}
           if is_nil(value) do
             if json_key in required_nullable, do: Map.put(acc, json_key, nil), else: acc
+{{/twoStateSections}}
           else
             Map.put(acc, json_key, sanitize_property(value, Map.get(types, attr), attr))
           end
@@ -1660,7 +1667,7 @@ defmodule {{moduleName}}.ObjectSerializer do
       %_{} = instance, acc ->
         instance
         |> Map.from_struct()
-        |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+        |> Enum.reject(fn {_k, v} -> {{{elixirView.unsentCondition}}} end)
         |> Map.new()
         |> then(&Map.merge(acc, &1))
 

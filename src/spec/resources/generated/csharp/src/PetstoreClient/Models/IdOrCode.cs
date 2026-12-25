@@ -89,7 +89,7 @@ public class IdOrCode(object value) : IEquatable<IdOrCode>, global::PetstoreClie
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class IdOrCodeConverter : JsonConverter<IdOrCode>
+    internal sealed class IdOrCodeConverter : JsonConverter<IdOrCode>
     {
         public override IdOrCode? Read(
             ref Utf8JsonReader reader,
@@ -103,12 +103,16 @@ public class IdOrCode(object value) : IEquatable<IdOrCode>, global::PetstoreClie
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
             try
             {
-                return new IdOrCode(JsonSerializer.Deserialize<string>(raw, options)!);
+                return new IdOrCode(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<string>(raw, options)!
+                );
             }
             catch (JsonException) { }
             try
             {
-                return new IdOrCode(JsonSerializer.Deserialize<string>(raw, options)!);
+                return new IdOrCode(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<string>(raw, options)!
+                );
             }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
@@ -131,7 +135,11 @@ public class IdOrCode(object value) : IEquatable<IdOrCode>, global::PetstoreClie
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the IdOrCode union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

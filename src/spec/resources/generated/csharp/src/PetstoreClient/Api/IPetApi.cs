@@ -792,6 +792,22 @@ public interface IPetApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>UpdatePetProfile</c> operation.</summary>
+    global::System.Threading.Tasks.Task UpdatePetProfileAsync(
+        long petId,
+        PetProfileUpdate petProfileUpdate,
+        UpdatePetProfileOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>UpdatePetProfile</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<ApiResult<object?>> UpdatePetProfileWithHttpInfoAsync(
+        long petId,
+        PetProfileUpdate petProfileUpdate,
+        UpdatePetProfileOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>UploadPetCertificate</c> operation.</summary>
     global::System.Threading.Tasks.Task<ApiResponse> UploadPetCertificateAsync(
         long petId,

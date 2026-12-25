@@ -112,6 +112,8 @@ mod set_pet_preferences_options;
 pub use set_pet_preferences_options::*;
 mod update_pet_options;
 pub use update_pet_options::*;
+mod update_pet_profile_options;
+pub use update_pet_profile_options::*;
 mod upload_pet_certificate_options;
 pub use upload_pet_certificate_options::*;
 mod upload_pet_document_options;

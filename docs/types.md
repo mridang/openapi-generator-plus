@@ -40,7 +40,7 @@ A cell with a name in backticks is the type as it appears in the generated code.
 
 The minimum-version row is copied from the build manifest of each committed example SDK: `pom.xml` (`release` 21), `build.gradle.kts` (Kotlin 2.2.0, `jvmTarget` 17), the `.csproj` (`net10.0`, `LangVersion` 14), `composer.json` (`^8.3`), `pyproject.toml` (`requires-python >=3.10`), the `.gemspec` (`>= 3.2`), `package.json` (`engines.node >=22`), `pubspec.yaml` (`>=3.11.0 <4.0.0`), `go.mod` (`go 1.26.0`), `Cargo.toml` (`rust-version 1.89`, edition 2021), `Package.swift` (`swift-tools-version: 6.0`, with macOS 13, iOS 16, tvOS 16 and watchOS 9 as the lowest platforms) and `mix.exs` (`~> 1.17`). The language pages say why each floor was chosen and which dependencies it brings.
 
-Nullable properties are not a table row because they are the same idea in every language: the property's type becomes the language's optional form (`Optional[T]`, `T?`, `?T`, `T | null`, `Option<T>`, `*T` in Go, `T | nil` in Elixir). The one exception is Go's optional nullable property with a schema default, which is `models.Nullable[T]` so that unset, null and a value stay apart (D289). A required nullable query parameter takes the same optional form and is always sent: a null value goes out as the key with an empty value (`?note=`). A property that is both required and nullable must be present when decoding, may be `null`, and is always written, `null` included.
+Nullable properties are not a table row because they are the same idea in every language: the property's type becomes the language's optional form (`Optional[T]`, `T?`, `?T`, `T | null`, `Option<T>`, `*T` in Go, `T | nil` in Elixir). The one exception is Go's optional nullable property with a schema default, which is `models.Nullable[T]` so that unset, null and a value stay apart (D289). With the `threeStateOptional` option, an optional nullable property of a JSON PATCH body holds the three states in all twelve; the table in decision D460 gives the type of each language. A required nullable query parameter takes the same optional form and is always sent: a null value goes out as the key with an empty value (`?note=`). A property that is both required and nullable must be present when decoding, may be `null`, and is always written, `null` included.
 
 ## Rules that hold in every language
 
@@ -60,7 +60,7 @@ A `uri` keeps each language's own type, and the wire rule is an absolute RFC 398
 
 Enum members take the names an author gives in `x-enum-varnames`, `x-enumNames` or `x-enumnames`, and their doc comments from `x-enum-descriptions`, `x-enumDescriptions` or `x-enumdescriptions`; see the decision on enum member names. An enum or `const` takes the kind its schema gives: a string, an integer, a number or a boolean. The kind comes from the schema's `type` and the values it lists, and is decided once for all twelve. An integer member is a whole number, a number member is written with a decimal point, and a boolean member is `true` or `false`. An enum value the spec does not list, and a discriminator value that maps to no variant, are errors (a `SerializationException`), never a silent fallback. Regenerate the client when the API adds a value.
 
-Optional and nullable are one `null` in every model except required-and-nullable properties, as described above.
+Optional and nullable are one `null` in every model except required-and-nullable properties and, with `threeStateOptional`, the properties of a PATCH body, as described above.
 
 ## Dates and times
 

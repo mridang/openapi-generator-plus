@@ -125,7 +125,9 @@ public class DefaultApiClientTest
         Assert.Contains("\"method\"", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "a repeated response header is returned as the platform gives it, in order")]
+    [Fact(
+        DisplayName = "a repeated response header is returned as the platform gives it, in order"
+    )]
     [Trait("bhv", "transport022")]
     public async global::System.Threading.Tasks.Task RepeatedResponseHeadersAreKeptAsSeparateValuesInOrder()
     {
@@ -909,9 +911,7 @@ public class DefaultApiClientTest
         Assert.False(plainHeaders.TryGetProperty("x-request-id", out _));
     }
 
-    [Fact(
-        DisplayName = "a non 2xx response is returned to the caller with its status code intact"
-    )]
+    [Fact(DisplayName = "a non 2xx response is returned to the caller with its status code intact")]
     [Trait("bhv", "misc274")]
     public async global::System.Threading.Tasks.Task ANon2xxResponseIsReturnedToTheCallerWithItsStatusCodeIntact()
     {

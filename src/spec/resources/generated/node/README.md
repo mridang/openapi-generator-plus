@@ -431,6 +431,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `setPetAvatarThumbnail`  | `PUT /pet/{petId}/avatar/thumbnail`         | none                                     |
 | `setPetPreferences`      | `POST /pet/{petId}/preferences`             | none                                     |
 | `updatePet`              | `PUT /pet/{petId}`                          | none                                     |
+| `updatePetProfile`       | `PATCH /pet/{petId}/profile`                | none                                     |
 | `uploadPetCertificate`   | `POST /pet/{petId}/certificate`             | none                                     |
 | `uploadPetDocument`      | `POST /pet/{petId}/documents`               | none                                     |
 | `uploadPetDocumentOctet` | `POST /pet/{petId}/documents`               | none                                     |
@@ -722,6 +723,8 @@ Source: ECMA-262 §6.1.6.1.
 ### Optional and nullable
 
 A property that is optional and a property that is nullable are both optional fields. A missing key reads as `undefined` and an explicit `null` as `null`, and neither is written back. A property that is required and nullable must be present when decoding and is always written, as `null` when it has no value. A required nullable query parameter is kept the same way: when its value is `null` the key is still sent, with an empty value (`?key=`).
+
+A JSON `PATCH` body keeps an absent key, a null and a value apart, so a partial update can leave a property as it is or clear it. A property that is optional and nullable is left out of such a body until it is set, and a null one is written as `null`. No schema default is sent for the caller. Such a property is an optional field: `undefined` is absent, `null` clears it and a value sets it.
 
 ### Unknown enum values and discriminators
 

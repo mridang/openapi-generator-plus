@@ -1,6 +1,6 @@
 impl {{classname}} {
     /// Creates a new {{classname}} instance with required parameters.
-    pub fn new({{#vars}}{{#vendorExtensions.rust.decided}}{{#vendorExtensions.rust.plainParameterBlock}}{{{fieldText.constructorParameter}}}{{/vendorExtensions.rust.plainParameterBlock}}{{/vendorExtensions.rust.decided}}{{/vars}}) -> Self {
+    pub fn new({{#vars}}{{#vendorExtensions.rust.decided}}{{#vendorExtensions.rust.plainParameters}}{{{.}}}{{/vendorExtensions.rust.plainParameters}}{{/vendorExtensions.rust.decided}}{{/vars}}) -> Self {
         Self {
 {{#vars}}
 {{#vendorExtensions.rust.decided}}
@@ -8,9 +8,9 @@ impl {{classname}} {
             /* Auto-set discriminator from oneOf mapping. */
             {{name}}: {{{defaultText}}}.to_string(),
 {{/vendorExtensions.rust.when.requiredDiscriminator}}
-{{#vendorExtensions.rust.requiredPlainBlock}}
-            {{name}},
-{{/vendorExtensions.rust.requiredPlainBlock}}
+{{#vendorExtensions.rust.requiredPlainNames}}
+            {{{.}}},
+{{/vendorExtensions.rust.requiredPlainNames}}
 {{/vendorExtensions.rust.decided}}
 {{/vars}}
 {{#vars}}
@@ -26,12 +26,12 @@ impl {{classname}} {
              * the other SDKs. The schema default may not be the first variant,
              * so the declared variant is used rather than `Default::default()`. */
 {{/vendorExtensions.rust.when.optionalSeededEnum}}
-{{#vendorExtensions.rust.seededFieldBlock}}
-            {{name}}: {{{fieldOptionalDefault}}},
-{{/vendorExtensions.rust.seededFieldBlock}}
-{{#vendorExtensions.rust.emptyFieldBlock}}
-            {{name}}: None,
-{{/vendorExtensions.rust.emptyFieldBlock}}
+{{#vendorExtensions.rust.seededFieldLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.seededFieldLines}}
+{{#vendorExtensions.rust.emptyFieldLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.emptyFieldLines}}
 {{/vendorExtensions.rust.decided}}
 {{/vars}}
 {{#vendorExtensions.rust.additionalPropertiesInitLines}}

@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.kotlin;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -64,8 +65,12 @@ final class KotlinModelViews {
         out.put("ktNoDefaultVariant", OptionalBlock.when(fallback == null));
         out.put("ktBaseProperties", base ? baseProperties(model) : List.of());
         out.put("ktProperties", properties(model));
-        out.put("ktClosed", OptionalBlock.when(view.closed()));
+        out.put("ktHasThreeStates", OptionalBlock.of(
+                view.hasThreeState() ? "@OptIn(ExperimentalSerializationApi::class)" : null));
+        out.put("ktClosed", OptionalBlock.of(view.closed() ? "UnevaluatedPropertiesFalse" : null));
         out.put("ktPositional", OptionalBlock.when(view.positional()));
+        out.put("ktSerializerArgument",
+                view.positional() ? "(with = " + model.classname + ".Serializer::class)" : "");
         out.put("ktWrittenEquality", OptionalBlock.when(view.writtenEquality()));
         out.put("ktMasksSecrets", OptionalBlock.when(masksSecrets(model)));
         out.put("ktAdditionalNullable", OptionalBlock.when(view.additionalNullable()));
@@ -74,9 +79,16 @@ final class KotlinModelViews {
         out.put("ktOpenProperties", open ? List.of(additionalValueType(view)) : List.of());
         out.put("ktByteAdditionals", OptionalBlock.when(open && bytes));
         out.put("ktPlainAdditionals", OptionalBlock.when(open && !bytes));
+        out.put("ktAdditionalHashTerms", OptionalBlock.of(open ? additionalHashTerm(bytes) : null));
         final String parent = view.parent();
         out.put("ktParents", OptionalBlock.of(OptionalBlock.isSet(parent) ? parent : null));
         return out;
+    }
+
+    /** What the additional properties add to the hash: a map of byte arrays is hashed by content. */
+    static String additionalHashTerm(boolean bytes) {
+        return bytes ? "additionalProperties.entries.sumOf { (k, v) -> k.hashCode() xor v.contentHashCode() }"
+                : "additionalProperties.hashCode()";
     }
 
     static String additionalValueType(DecidedModel view) {
@@ -95,7 +107,7 @@ final class KotlinModelViews {
         final boolean linked = !links.isEmpty();
         out.put("ktDescriptions", OptionalBlock.of(text));
         out.put("ktLinks", links);
-        out.put("ktDeprecatedDocs", OptionalBlock.when(deprecated));
+        out.put("ktDeprecatedDocs", OptionalBlock.of(deprecated ? "@Deprecated(\"This schema is deprecated.\")" : null));
         out.put("ktDescribedDeprecatedDocs", OptionalBlock.of(deprecated ? text : null));
         out.put("ktBareDeprecatedDocs", OptionalBlock.when(deprecated && !described));
         out.put("ktLinkedDocs", OptionalBlock.of(!deprecated && linked ? text : null));
@@ -121,7 +133,8 @@ final class KotlinModelViews {
             final Map<String, Object> row = new LinkedHashMap<>();
             row.put("member", members.get(i));
             row.put("terminator", i == members.size() - 1 ? ";" : ",");
-            row.put("ktMemberDocs", OptionalBlock.when(OptionalBlock.isSet(members.get(i).doc())));
+            row.put("ktMemberDocs", OptionalBlock.of(
+                    OptionalBlock.isSet(members.get(i).doc()) ? members.get(i).docLine() : null));
             out.add(row);
         }
         return out;
@@ -215,7 +228,7 @@ final class KotlinModelViews {
     private static boolean masksSecrets(CodegenModel model) {
         for (final CodegenProperty property : model.allVars) {
             final DecidedModel.Field field = field(property);
-            if (field != null && field.redacted()) {
+            if (field != null && field.redacted() && !field.threeState()) {
                 return true;
             }
         }
@@ -238,27 +251,51 @@ final class KotlinModelViews {
         row.put("property", property);
         row.put("decided", field);
         final boolean described = OptionalBlock.isSet(property.description);
-        row.put("ktPropertyDescriptions",
-                OptionalBlock.of(described ? comment.apply(String.valueOf(property.description)) : null));
-        row.put("ktNamedProperties", OptionalBlock.when(!described));
+        row.put("ktPropertyDoc", described ? comment.apply(String.valueOf(property.description))
+                : "The `" + property.name + "` property.");
         row.put("ktPropertyExamples", OptionalBlock.of(
                 OptionalBlock.isSet(property.example) ? comment.apply(String.valueOf(property.example)) : null));
         row.put("ktReadOnly", OptionalBlock.when(field.notedReadOnly()));
         row.put("ktWriteOnly", OptionalBlock.when(field.notedWriteOnly()));
         row.put("ktDeprecatedProperty", OptionalBlock.when(field.notedDeprecated()));
+        row.put("ktPropertyDeprecations", OptionalBlock.of(
+                field.notedDeprecated() ? "@Deprecated(\"This property is deprecated.\")" : null));
         row.put("ktPluralExamples", pluralExamples(property.vendorExtensions.get("pluralExamples")));
         final Object deserializer = field.annotations().get("itemDeserializer");
-        row.put("ktItemDeserializers", OptionalBlock.of(OptionalBlock.isSet(deserializer) ? deserializer : null));
+        final boolean threeState = field.threeState();
+        // An annotation of the property does not reach the value a PatchValue holds, so a three-state property
+        // carries the codec of its value on the type argument (D460).
+        row.put("ktAnnotationLines", threeState ? List.of() : field.annotationLines());
+        row.put("ktItemDeserializers",
+                OptionalBlock.of(!threeState && OptionalBlock.isSet(deserializer) ? deserializer : null));
+        row.put("ktThreeStates", OptionalBlock.when(threeState));
+        row.put("ktType", threeState ? threeStateType(field) : field.typeText());
         row.put("ktWritesNulls", OptionalBlock.of(writesNull(field)));
         row.put("ktOverride", overrideKeyword(field.inherited()));
-        row.put("ktInitializer", initializer(field.defaultText(), field.required()));
-        row.put("ktValue", valueText(field.redacted(), field.name()));
+        row.put("ktInitializer", threeState
+                ? " = " + ModelDescriptor.THREE_STATE_TYPE + ".absent()"
+                : initializer(field.defaultText(), field.required()));
+        row.put("ktValue", valueText(field.redacted() && !threeState, field.name()));
         final DecidedModel.Equality.Mode mode = field.equality().mode();
-        final boolean present = field.required() && !field.nullable();
+        final boolean present = (field.required() && !field.nullable()) || threeState;
         row.put("ktEquality", Map.of(equalityKey(mode, present), List.of(true)));
-        row.put("ktHash", Map.of(hashKey(mode, present), List.of(true)));
+        row.put("ktEqualityLines", OptionalBlock.of(
+                equalityLine(equalityKey(mode, present), receiver(field.name()), field.name(), field.equality().deepEquals())));
+        row.put("ktHashTerm", hashTerm(
+                hashKey(mode, present), field.name(), field.equality().deepHash(), field.equality().deepHashIt()));
         row.put("receiver", receiver(field.name()));
         return row;
+    }
+
+    /** The type of a three-state property, with the annotations of its value before the type of the value. */
+    private static String threeStateType(DecidedModel.Field field) {
+        final List<String> codecs = new ArrayList<>(field.annotationLines());
+        final Object items = field.annotations().get("itemDeserializer");
+        if (OptionalBlock.isSet(items)) {
+            codecs.add(String.valueOf(items));
+        }
+        codecs.add(field.valueTypeText());
+        return ModelDescriptor.THREE_STATE_TYPE + "<" + String.join(" ", codecs) + ">";
     }
 
     /**
@@ -333,6 +370,61 @@ final class KotlinModelViews {
      */
     static String hashKey(DecidedModel.Equality.Mode mode, boolean present) {
         return stem(mode) + (present ? "Present" : "Nullable");
+    }
+
+    /**
+     * The statement of the equality partial that compares a property in one line.
+     *
+     * @param key the block of the partial, as {@link #equalityKey} names it
+     * @param receiver what the property of this instance is read through
+     * @param name the name of the property
+     * @param deepEquals the comparison of a nested container
+     * @return the statement, or null for a comparison the partial lays out itself
+     */
+    @Nullable
+    static String equalityLine(String key, String receiver, String name, @Nullable String deepEquals) {
+        final String own = receiver + name;
+        final String other = "other." + name;
+        final String differs = switch (key) {
+            case "standard" -> own + " != " + other;
+            case "contentPresent" -> "!" + own + ".contentEquals(" + other + ")";
+            case "numericPresent" -> own + ".compareTo(" + other + ") != 0";
+            case "deepPresent" -> "!(" + deepEquals + ")";
+            default -> null;
+        };
+        return differs == null ? null : "if (" + differs + ") return false";
+    }
+
+    /**
+     * What a property adds to the hash of its model, 0 for a null.
+     *
+     * @param key how the property is hashed, as {@link #hashKey} names it
+     * @param name the name of the property
+     * @param deepHash the hash of a nested container
+     * @param deepHashIt the same, read through {@code it}
+     * @return the expression
+     */
+    static String hashTerm(String key, String name, @Nullable String deepHash, @Nullable String deepHashIt) {
+        final String list = "fold(0) { acc, e -> 31 * acc + e.contentHashCode() }";
+        final String map = "fold(0) { acc, e -> acc xor (e.key.hashCode() * 31 + e.value.contentHashCode()) }";
+        return switch (key) {
+            case "plainPresent" -> name + ".hashCode()";
+            case "contentPresent" -> name + ".contentHashCode()";
+            case "contentNullable" -> orZero(name + "?.contentHashCode()");
+            case "listContentPresent" -> name + "." + list;
+            case "listContentNullable" -> orZero(name + "?." + list);
+            case "mapContentPresent" -> name + ".entries." + map;
+            case "mapContentNullable" -> orZero(name + "?.entries?." + map);
+            case "numericPresent" -> name + ".stripTrailingZeros().hashCode()";
+            case "numericNullable" -> orZero(name + "?.stripTrailingZeros()?.hashCode()");
+            case "deepPresent" -> "(" + deepHash + ")";
+            case "deepNullable" -> orZero(name + "?.let { " + deepHashIt + " }");
+            default -> orZero(name + "?.hashCode()");
+        };
+    }
+
+    private static String orZero(String expression) {
+        return "(" + expression + " ?: 0)";
     }
 
     private static String stem(DecidedModel.Equality.Mode mode) {

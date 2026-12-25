@@ -32,7 +32,7 @@ public record EdgeCases
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class PhaseEnumConverter : JsonConverter<PhaseEnum>
+    internal sealed class PhaseEnumConverter : JsonConverter<PhaseEnum>
     {
         public override PhaseEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -40,7 +40,7 @@ public record EdgeCases
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+            string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
                 ref reader,
                 options
             );
@@ -61,7 +61,7 @@ public record EdgeCases
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {

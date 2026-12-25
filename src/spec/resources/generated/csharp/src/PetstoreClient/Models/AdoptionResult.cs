@@ -19,7 +19,7 @@ namespace PetstoreClient.Models;
 [JsonConverter(typeof(AdoptionResultConverter))]
 public abstract record AdoptionResult
 {
-    private sealed class AdoptionResultConverter : JsonConverter<AdoptionResult>
+    internal sealed class AdoptionResultConverter : JsonConverter<AdoptionResult>
     {
         public override AdoptionResult? Read(
             ref Utf8JsonReader reader,
@@ -33,7 +33,9 @@ public abstract record AdoptionResult
             {
                 if (disc.ValueKind == JsonValueKind.Null)
                 {
-                    throw new JsonException("Missing discriminator property 'outcome' in AdoptionResult");
+                    throw new JsonException(
+                        "Missing discriminator property 'outcome' in AdoptionResult"
+                    );
                 }
                 if (disc.ValueKind != JsonValueKind.String)
                 {
@@ -44,8 +46,16 @@ public abstract record AdoptionResult
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "approved" => JsonSerializer.Deserialize<ApprovedAdoption>(raw, options),
-                    "rejected" => JsonSerializer.Deserialize<RejectedAdoption>(raw, options),
+                    "approved" =>
+                        global::PetstoreClient.ObjectSerializer.ReadJson<ApprovedAdoption>(
+                            raw,
+                            options
+                        ),
+                    "rejected" =>
+                        global::PetstoreClient.ObjectSerializer.ReadJson<RejectedAdoption>(
+                            raw,
+                            options
+                        ),
                     _ => throw new JsonException(
                         $"Unknown discriminator value '{discValue}' for AdoptionResult"
                     ),
@@ -60,7 +70,12 @@ public abstract record AdoptionResult
             JsonSerializerOptions options
         )
         {
-            JsonSerializer.Serialize(writer, value, value.GetType(), options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value,
+                value.GetType(),
+                options
+            );
         }
     }
 }

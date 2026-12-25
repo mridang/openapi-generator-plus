@@ -449,6 +449,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `set_pet_avatar_thumbnail` | `PUT /pet/{petId}/avatar/thumbnail` | none |
 | `set_pet_preferences` | `POST /pet/{petId}/preferences` | none |
 | `update_pet` | `PUT /pet/{petId}` | none |
+| `update_pet_profile` | `PATCH /pet/{petId}/profile` | none |
 | `upload_pet_certificate` | `POST /pet/{petId}/certificate` | none |
 | `upload_pet_document` | `POST /pet/{petId}/documents` | none |
 | `upload_pet_document_octet` | `POST /pet/{petId}/documents` | none |
@@ -690,6 +691,8 @@ and represent the full 64-bit range without loss.
 ### Optional and nullable
 
 A property that is optional and a property that is nullable are both `nil`, so a missing key and an explicit `null` read the same once decoded, and neither is written back. A property that is required and nullable must be present when decoding and is always written, as `null` when it has no value. A required nullable query parameter is kept the same way: when its value is `nil` the key is still sent, with an empty value (`?key=`).
+
+A JSON `PATCH` body keeps an absent key, a null and a value apart, so a partial update can leave a property as it is or clear it. A property that is optional and nullable is left out of such a body until it is set, and a null one is written as `null`. No schema default is sent for the caller. Such a property is a struct field: `PatchValue.absent()` is its default, `nil` clears it and a value sets it.
 
 ### Unknown enum values and discriminators
 

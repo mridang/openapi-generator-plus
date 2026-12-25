@@ -298,6 +298,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             filePlan.add("body_source_files_web.mustache", srcDir, "body_source_files_web.dart");
             filePlan.add("byte_stream.mustache", srcDir, "byte_stream.dart");
             filePlan.add("secret_string.mustache", srcDir, "secret_string.dart");
+            filePlan.add(FileCondition.THREE_STATE, "patch_value.mustache", srcDir, "patch_value.dart");
             filePlan.add("paginator.mustache", srcDir, "paginator.dart");
             filePlan.add("page.mustache", srcDir, "page.dart");
             filePlan.add("link_header.mustache", srcDir, "link_header.dart");

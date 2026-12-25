@@ -159,6 +159,10 @@ var constraintsPetNickname = []constraintCheck{
 	{kind: constraintPattern, pattern: "^(?!admin)[a-z']+$", rule: "must match the pattern ^(?!admin)[a-z']+$"},
 }
 
+var constraintsPetProfileUpdateNickname = []constraintCheck{
+	{kind: constraintMaxLength, limit: 40, rule: "must be at most 40 characters long"},
+}
+
 var constraintsPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsLabel = []constraintCheck{
 	{kind: constraintMaxLength, limit: 40, rule: "must be at most 40 characters long"},
 }
@@ -270,6 +274,20 @@ func validateConstraintValue(value any, path string) error {
 			}
 		}
 	case *[]models.Pet:
+		if v != nil {
+			return validateConstraintValue(*v, path)
+		}
+	case models.PetProfileUpdate:
+		return validatePetProfileUpdateConstraints(&v, path)
+	case *models.PetProfileUpdate:
+		return validatePetProfileUpdateConstraints(v, path)
+	case []models.PetProfileUpdate:
+		for i := range v {
+			if err := validatePetProfileUpdateConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
+				return err
+			}
+		}
+	case *[]models.PetProfileUpdate:
 		if v != nil {
 			return validateConstraintValue(*v, path)
 		}
@@ -434,6 +452,16 @@ func validatePetConstraints(o *models.Pet, path string) error {
 		return nil
 	}
 	if err := checkConstraints(o.Nickname, joinConstraintPath(path, "nickname"), constraintsPetNickname); err != nil {
+		return err
+	}
+	return nil
+}
+
+func validatePetProfileUpdateConstraints(o *models.PetProfileUpdate, path string) error {
+	if o == nil {
+		return nil
+	}
+	if err := checkConstraints(o.Nickname.Ptr(), joinConstraintPath(path, "nickname"), constraintsPetProfileUpdateNickname); err != nil {
 		return err
 	}
 	return nil

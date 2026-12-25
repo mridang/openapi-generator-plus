@@ -210,6 +210,11 @@
          `null` is a provided value and is kept. */
       {{name}}: json.containsKey('{{{wireLiteral}}}') ? ({{{coded.readOptional}}}) : {{{.}}},
 {{/defaultedReads}}
+{{#threeStateReads}}
+      {{name}}: json.containsKey('{{{wireLiteral}}}')
+          ? {{threeStateType}}.ofNullable({{{coded.readOptional}}})
+          : const {{threeStateType}}.absent(),
+{{/threeStateReads}}
 {{#optionalReads}}
       {{name}}: {{{coded.readOptional}}},
 {{/optionalReads}}
@@ -239,6 +244,13 @@
       json['{{{wireLiteral}}}'] = null;
     }
 {{/nullWrites}}
+{{#threeStateWrites}}
+    if ({{name}}.isNull) {
+      json['{{{wireLiteral}}}'] = null;
+    } else if (!{{name}}.isAbsent) {
+      json['{{{wireLiteral}}}'] = {{{coded.writeOptional}}};
+    }
+{{/threeStateWrites}}
 {{#looseWrites}}
     if ({{name}} != null) {
       json['{{{wireLiteral}}}'] = {{{coded.writeOptional}}};
@@ -266,14 +278,18 @@
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
+{{#threeStateModels}}
+  /// A [{{threeStateType}}] field is cleared with `{{threeStateType}}.ofNull()` and taken
+  /// out of the body with `{{threeStateType}}.absent()`.
+{{/threeStateModels}}
   {{classname}} copyWith({
 {{#modelFields}}
-{{#strictWrites}}
+{{#typedCopies}}
     {{{typeText}}}? {{name}},
-{{/strictWrites}}
-{{#looseWrites}}
+{{/typedCopies}}
+{{#looseCopies}}
     Object? {{name}} = copyUnset,
-{{/looseWrites}}
+{{/looseCopies}}
 {{/modelFields}}
 {{#extras}}
     Map<String, {{{extraType}}}>? additionalProperties,
@@ -281,12 +297,12 @@
   }) {
     return {{classname}}(
 {{#modelFields}}
-{{#strictWrites}}
+{{#typedCopies}}
       {{name}}: {{name}} ?? this.{{name}},
-{{/strictWrites}}
-{{#looseWrites}}
+{{/typedCopies}}
+{{#looseCopies}}
       {{name}}: copyField<{{{bareType}}}>({{name}}, this.{{name}}),
-{{/looseWrites}}
+{{/looseCopies}}
 {{/modelFields}}
 {{#extras}}
       additionalProperties: additionalProperties ?? this.additionalProperties,

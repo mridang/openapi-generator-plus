@@ -50,9 +50,6 @@ public final class RustConstraintView {
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final Object property : RustTexts.items(model.vendorExtensions.get("constraintProps"))) {
             final Map<String, Object> row = RustTexts.copy(property);
-            row.put("checked", OptionalBlock.when(OptionalBlock.isSet(row.get("hasChecks"))));
-            row.put("nested", OptionalBlock.when(OptionalBlock.isSet(row.get("hasNestedModel"))));
-            row.put("nestedItems", OptionalBlock.when(OptionalBlock.isSet(row.get("hasNestedItemsModel"))));
             final List<Map<String, Object>> checks = new ArrayList<>();
             for (final Object check : RustTexts.items(row.get("checks"))) {
                 final Map<String, Object> decided = new HashMap<>(RustTexts.copy(check));
@@ -78,9 +75,29 @@ public final class RustConstraintView {
                 });
                 row.put("tableId", table.get("tableId"));
             }
+            row.put("validationLines", validationLines(row));
             rows.add(row);
         }
         return rows;
+    }
+
+    /** The statements that validate one property: its own checks, then the model or the list of models it holds. */
+    private static List<String> validationLines(Map<String, Object> row) {
+        final String wire = row.get("vendorExtensions") instanceof Map<?, ?> extensions
+                ? RustTexts.text(extensions.get("wireLiteral")) : "";
+        final String path = "&join(path, \"" + wire + "\")";
+        final List<String> lines = new ArrayList<>();
+        if (OptionalBlock.isSet(row.get("hasChecks"))) {
+            lines.add("check(&self." + row.get("name") + ", " + path + ", CHECKS_" + row.get("tableId") + ")?;");
+        }
+        final String nested = "self." + row.get("name") + ".validate(" + path + ")?;";
+        if (OptionalBlock.isSet(row.get("hasNestedModel"))) {
+            lines.add(nested);
+        }
+        if (OptionalBlock.isSet(row.get("hasNestedItemsModel"))) {
+            lines.add(nested);
+        }
+        return lines;
     }
 
     /**

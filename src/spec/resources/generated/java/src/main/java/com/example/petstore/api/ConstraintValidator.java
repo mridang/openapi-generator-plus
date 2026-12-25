@@ -110,6 +110,11 @@ final class ConstraintValidator {
         validatePet(model, prefix);
         return true;
       }
+      if (value instanceof com.example.petstore.models.PetProfileUpdate model
+          && value.getClass() == com.example.petstore.models.PetProfileUpdate.class) {
+        validatePetProfileUpdate(model, prefix);
+        return true;
+      }
       if (value
               instanceof
               com.example.petstore.models
@@ -217,6 +222,12 @@ final class ConstraintValidator {
           prefix,
           "nickname",
           "must match the pattern ^(?!admin)[a-z']+$");
+    }
+
+    private static void validatePetProfileUpdate(
+        com.example.petstore.models.PetProfileUpdate model, String prefix) {
+      maxLength(
+          model.nickname.value(), 40, prefix, "nickname", "must be at most 40 characters long");
     }
 
     private static void

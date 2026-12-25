@@ -102,7 +102,8 @@ public final class SwiftApiFile {
                         : "Server variant for "
                                 + Objects.toString(typeName, "") + ".",
                 "templatedUrls", OptionalBlock.when(!variables.isEmpty()),
-                "fixedUrls", OptionalBlock.when(variables.isEmpty()));
+                "fixedUrls", OptionalBlock.of(variables.isEmpty()
+                        ? "return \"" + Objects.toString(variant.get("urlLiteral"), "") + "\"" : null));
     }
 
     private static List<?> listOf(@Nullable Object value) {

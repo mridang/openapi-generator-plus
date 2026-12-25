@@ -79,11 +79,6 @@ dotnet_diagnostic.CA1724.severity = none
 # be sealed, so this rule's two fixes are both unavailable here.
 dotnet_diagnostic.CA1033.severity = none
 
-# The serializer resolves models reflectively, which the trimmer cannot follow.
-# ILLink.Descriptors.xml preserves exactly those members, and the SDK's own
-# trimmed round-trip spec publishes a consumer with TrimMode=full and proves it.
-dotnet_diagnostic.IL2026.severity = none
-
 # Every object this rule flags is handed straight to an owner that disposes it:
 # HttpClient owns its handler (disposeHandler: true), MultipartFormDataContent
 # owns the parts added to it, and each decompression stream is disposed by the

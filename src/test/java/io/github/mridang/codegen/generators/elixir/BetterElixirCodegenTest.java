@@ -598,12 +598,11 @@ class BetterElixirCodegenTest {
     void aServerVariantIsDescribedByItsOwnTextOrTheDefault() {
         final Map<String, Object> described = new HashMap<>(Map.of("hasDescription", true, "description", "eu"));
         BetterElixirCodegen.decideServerVariant(described, text -> '<' + text + '>');
-        assertThat(described).containsEntry("elixirDescriptions", List.of("<eu>"))
-                .containsEntry("elixirDefaultDescriptions", List.of())
-                .containsEntry("elixirPlain", List.of(true)).containsEntry("elixirStructs", List.of());
-        final Map<String, Object> bare = new HashMap<>();
+        assertThat(described).containsEntry("elixirModuleDoc", "<eu>").containsEntry("elixirStructs", List.of());
+        final Map<String, Object> bare = new HashMap<>(Map.of("variantName", "Server0", "urlLiteral", "/v1"));
         BetterElixirCodegen.decideServerVariant(bare, text -> text);
-        assertThat(bare).containsEntry("elixirDefaultDescriptions", List.of(true));
+        assertThat(bare).containsEntry("elixirModuleDoc", "\"Server0 server variant.\"")
+                .containsEntry("elixirPlainUrls", List.of("\"/v1\""));
     }
 
     @Test
@@ -614,7 +613,7 @@ class BetterElixirCodegenTest {
         final Map<String, Object> variant =
                 new HashMap<>(Map.of("hasVariables", true, "serverVariables", List.of(first, last)));
         BetterElixirCodegen.decideServerVariant(variant, text -> text);
-        assertThat(variant).containsEntry("elixirStructs", List.of(true));
+        assertThat(variant).containsEntry("elixirStructs", List.of(true)).containsEntry("elixirPlainUrls", List.of());
         assertThat(first).containsEntry("elixirSep", ",").containsEntry("elixirEnums", List.of(true));
         assertThat(last).containsEntry("elixirSep", "").containsEntry("elixirEnums", List.of());
         assertThat(((List<?>) java.util.Objects.requireNonNull(first.get("enumValues"))).get(0))
@@ -635,6 +634,15 @@ class BetterElixirCodegenTest {
                         Map.of("text", "host", "comma", ",", "spacedComma", ", "),
                         Map.of("text", "token", "comma", "", "spacedComma", "")));
         assertThat((List<?>) java.util.Objects.requireNonNull(ctx.get("exCredentials"))).hasSize(1);
+    }
+
+    @Test
+    void aDeprecatedSchemeIsNamedInItsDeprecationLine() {
+        final Map<String, Object> ctx = new HashMap<>(Map.of("schemeDeprecated", true, "schemeName", "basicAuth",
+                "constructorParams", List.of(), "superArgs", List.of()));
+        BetterElixirCodegen.putSchemeBlocks(ctx);
+        assertThat(ctx).containsEntry("exDeprecations",
+                List.of("Deprecated: the API marks the security scheme 'basicAuth' as deprecated."));
     }
 
     @Test

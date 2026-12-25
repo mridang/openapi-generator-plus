@@ -21,7 +21,7 @@ namespace {{packageName}}.Models;
 [JsonConverter(typeof({{classname}}Converter))]
 public abstract record {{classname}}
 {
-    private sealed class {{classname}}Converter : JsonConverter<{{classname}}>
+    internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
     {
         public override {{classname}}? Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
         {
@@ -41,7 +41,7 @@ public abstract record {{classname}}
             };
             if (!listed)
             {
-                return JsonSerializer.Deserialize<{{vendorExtensions.discriminatorDefault}}>(raw, options);
+                return global::{{packageName}}.ObjectSerializer.ReadJson<{{vendorExtensions.discriminatorDefault}}>(raw, options);
             }
             {{/vendorExtensions.cs.discriminatorDefaults}}
             if (doc.RootElement.TryGetProperty("{{{vendorExtensions.decided.discriminatorLiteral}}}", out JsonElement disc))
@@ -60,7 +60,7 @@ public abstract record {{classname}}
                 return discValue switch
                 {
                     {{#vendorExtensions.cs.derivedVariants}}
-                    "{{{discriminatorValueLiteral}}}" => JsonSerializer.Deserialize<{{{typeText}}}>(raw, options),
+                    "{{{discriminatorValueLiteral}}}" => global::{{packageName}}.ObjectSerializer.ReadJson<{{{typeText}}}>(raw, options),
                     {{/vendorExtensions.cs.derivedVariants}}
                     _ => throw new JsonException(
                         $"Unknown discriminator value '{discValue}' for {{classname}}")
@@ -71,7 +71,7 @@ public abstract record {{classname}}
 
         public override void Write(Utf8JsonWriter writer, {{classname}} value, JsonSerializerOptions options)
         {
-            JsonSerializer.Serialize(writer, value, value.GetType(), options);
+            global::{{packageName}}.ObjectSerializer.WriteJson(writer, value, value.GetType(), options);
         }
     }
 }
@@ -132,7 +132,7 @@ public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{
         return global::{{packageName}}.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class {{classname}}Converter : JsonConverter<{{classname}}>
+    internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
     {
         public override {{classname}}? Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
         {
@@ -146,10 +146,13 @@ public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{
             object? variant = found switch
             {
                 {{#entries}}
-                "{{value}}" => JsonSerializer.Deserialize<{{{variantType}}}>(raw, options),
+                "{{value}}" => global::{{packageName}}.ObjectSerializer.ReadJson<{{{variantType}}}>(raw, options),
                 {{/entries}}
-                {{{fallback}}}
+                {{#fallbackTypes}}
+                _ => global::{{packageName}}.ObjectSerializer.ReadJson<{{{.}}}>(raw, options),
+                {{/fallbackTypes}}
                 {{#refusals}}
+                null => throw new JsonException("Missing discriminator property '{{property}}'"),
                 _ => throw new JsonException($"Unknown discriminator value for {{classname}}: '{found}'"),
                 {{/refusals}}
             };
@@ -159,7 +162,7 @@ public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{
             /* Variants are tried in schema declaration order (composedSchemas
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
             {{#vendorExtensions.decided.variants}}
-            try { return new {{classname}}(JsonSerializer.Deserialize<{{{typeText}}}>(raw, options)!); }
+            try { return new {{classname}}(global::{{packageName}}.ObjectSerializer.ReadJson<{{{typeText}}}>(raw, options)!); }
             catch (JsonException) { }
             {{/vendorExtensions.decided.variants}}
             /* No schema in the union matched — throw rather than silently
@@ -179,7 +182,7 @@ public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{
                 throw new JsonException(
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the {{classname}} union");
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::{{packageName}}.ObjectSerializer.WriteJson(writer, value.ActualInstance, options);
         }
     }
 }

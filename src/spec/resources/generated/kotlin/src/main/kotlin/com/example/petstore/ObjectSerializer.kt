@@ -726,6 +726,7 @@ internal class ObjectSerializer(
     ): JsonElement =
         when {
             value == null || isLeafValue(value) -> encoded
+            value is PatchValue<*> -> mergeAdditionalProperties(encoded, value.value)
             value is Map<*, *> ->
                 if (encoded is JsonObject) {
                     JsonObject(encoded.mapValues { (key, child) -> mergeAdditionalProperties(child, value[key]) })
@@ -1450,6 +1451,8 @@ internal class ObjectSerializer(
          * property whose value may be null (OAS 3.1 `required` plus a `null`
          * type), always written because required constrains presence, or an
          * optional nullable property with a schema default ([WritesNull], D222).
+         * A three-state property of a PATCH body carries the mark too: an absent one
+         * is not encoded at all, so a null there is one the caller set (D460).
          */
         @OptIn(ExperimentalSerializationApi::class)
         private fun writesNull(

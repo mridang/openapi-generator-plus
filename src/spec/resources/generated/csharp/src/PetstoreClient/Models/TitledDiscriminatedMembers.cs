@@ -91,7 +91,7 @@ public class TitledDiscriminatedMembers(object value)
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class TitledDiscriminatedMembersConverter
+    internal sealed class TitledDiscriminatedMembersConverter
         : JsonConverter<TitledDiscriminatedMembers>
     {
         public override TitledDiscriminatedMembers? Read(
@@ -107,14 +107,14 @@ public class TitledDiscriminatedMembers(object value)
             try
             {
                 return new TitledDiscriminatedMembers(
-                    JsonSerializer.Deserialize<DryFood>(raw, options)!
+                    global::PetstoreClient.ObjectSerializer.ReadJson<DryFood>(raw, options)!
                 );
             }
             catch (JsonException) { }
             try
             {
                 return new TitledDiscriminatedMembers(
-                    JsonSerializer.Deserialize<WetFood>(raw, options)!
+                    global::PetstoreClient.ObjectSerializer.ReadJson<WetFood>(raw, options)!
                 );
             }
             catch (JsonException) { }
@@ -140,7 +140,11 @@ public class TitledDiscriminatedMembers(object value)
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the TitledDiscriminatedMembers union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

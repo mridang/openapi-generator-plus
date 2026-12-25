@@ -28,7 +28,7 @@ public record Allowance
     /// Serializes <see cref="GradeEnum"/> to and from its OpenAPI wire integer
     /// values; unknown values throw a <see cref="System.Text.Json.JsonException"/>.
     /// </summary>
-    private sealed class GradeEnumConverter : JsonConverter<GradeEnum>
+    internal sealed class GradeEnumConverter : JsonConverter<GradeEnum>
     {
         public override GradeEnum Read(
             ref System.Text.Json.Utf8JsonReader reader,
@@ -89,7 +89,7 @@ public record Allowance
     /// Serializes <see cref="OffsetEnum"/> to and from its OpenAPI wire integer
     /// values; unknown values throw a <see cref="System.Text.Json.JsonException"/>.
     /// </summary>
-    private sealed class OffsetEnumConverter : JsonConverter<OffsetEnum>
+    internal sealed class OffsetEnumConverter : JsonConverter<OffsetEnum>
     {
         public override OffsetEnum Read(
             ref System.Text.Json.Utf8JsonReader reader,
@@ -151,7 +151,7 @@ public record Allowance
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class WeightEnumConverter : JsonConverter<WeightEnum>
+    internal sealed class WeightEnumConverter : JsonConverter<WeightEnum>
     {
         public override WeightEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -159,7 +159,7 @@ public record Allowance
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            double? value = global::System.Text.Json.JsonSerializer.Deserialize<double>(
+            double? value = global::PetstoreClient.ObjectSerializer.ReadJson<double>(
                 ref reader,
                 options
             );
@@ -180,7 +180,7 @@ public record Allowance
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {
@@ -207,7 +207,7 @@ public record Allowance
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class ConfirmedEnumConverter : JsonConverter<ConfirmedEnum>
+    internal sealed class ConfirmedEnumConverter : JsonConverter<ConfirmedEnum>
     {
         public override ConfirmedEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -215,7 +215,7 @@ public record Allowance
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            bool? value = global::System.Text.Json.JsonSerializer.Deserialize<bool>(
+            bool? value = global::PetstoreClient.ObjectSerializer.ReadJson<bool>(
                 ref reader,
                 options
             );
@@ -234,7 +234,7 @@ public record Allowance
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {

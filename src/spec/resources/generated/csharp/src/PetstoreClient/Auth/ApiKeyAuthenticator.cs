@@ -20,7 +20,10 @@ public class ApiKeyAuthenticator : BaseAuthenticator
     private readonly string _keyParamName;
     private readonly SecretString _apiKey;
     private readonly ApiKeyLocation _location;
-    private readonly Func<CancellationToken, global::System.Threading.Tasks.Task<string>>? _keyProvider;
+    private readonly Func<
+        CancellationToken,
+        global::System.Threading.Tasks.Task<string>
+    >? _keyProvider;
 
     /// <summary>
     /// Create an API key authenticator whose key is a secret. It is checked like a plain one.

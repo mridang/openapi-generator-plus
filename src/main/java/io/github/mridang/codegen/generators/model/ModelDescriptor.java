@@ -499,6 +499,9 @@ public final class ModelDescriptor {
     private final Map<Presence, FieldCell> fieldCells;
     /** The cells of the fields that have a schema default, by presence; a presence with none takes its field cell. */
     private final Map<Presence, FieldCell> defaultedFieldCells;
+    @Nullable
+    private final FieldCell threeStateFieldCell;
+    private final String threeStateValue;
     private final Map<Presence, String> ifNilableContainer;
     private final Map<Literal.Kind, String> literals;
     private final Set<Literal.Kind> decimalPoint;
@@ -800,6 +803,8 @@ public final class ModelDescriptor {
         this.boxingPattern = b.boxingPattern;
         this.fieldCells = Collections.unmodifiableMap(new EnumMap<>(b.fieldCells));
         this.defaultedFieldCells = Collections.unmodifiableMap(new EnumMap<>(b.defaultedFieldCells));
+        this.threeStateFieldCell = b.threeStateFieldCell;
+        this.threeStateValue = b.threeStateValue;
         this.ifNilableContainer = Collections.unmodifiableMap(new EnumMap<>(b.ifNilableContainer));
         this.literals = Collections.unmodifiableMap(new EnumMap<>(b.literals));
         this.decimalPoint = b.decimalPoint.isEmpty() ? Collections.<Literal.Kind>emptySet()
@@ -2000,6 +2005,25 @@ public final class ModelDescriptor {
         return defaultedCell != null ? defaultedCell : fieldCell(presence);
     }
 
+    /**
+     * The name of the type that holds three states in a language that declares one (D460): the same word in each, so
+     * the generated documentation reads alike. No model may take it while the option is on.
+     */
+    public static final String THREE_STATE_TYPE = "PatchValue";
+
+    /** The expression that reads a three-state field's value, or null when it has none, from its name (D460). */
+    public String threeStateValue(String name) {
+        return threeStateValue.replace("{0}", name);
+    }
+
+    /**
+     * The cell of a field whose absent, null and set states are apart (D460): the one the language declares,
+     * or the cell of an optional nullable field in a language that keeps the states apart without a type.
+     */
+    public FieldCell threeStateFieldCell() {
+        return threeStateFieldCell != null ? threeStateFieldCell : fieldCell(Presence.OPTIONAL_NULLABLE);
+    }
+
     /** True when the model's summary must end in sentence punctuation for the doc linter. */
     public boolean summaryEndsWithPeriod() {
         return summaryEndsWithPeriod;
@@ -2922,6 +2946,9 @@ public final class ModelDescriptor {
         private String boxingPattern;
         private final Map<Presence, FieldCell> fieldCells = new EnumMap<>(Presence.class);
         private final Map<Presence, FieldCell> defaultedFieldCells = new EnumMap<>(Presence.class);
+        @Nullable
+        private FieldCell threeStateFieldCell;
+        private String threeStateValue = "{0}";
         private final Map<Presence, String> ifNilableContainer = new EnumMap<>(Presence.class);
         private final Map<Literal.Kind, String> literals = new EnumMap<>(Literal.Kind.class);
         private final Set<Literal.Kind> decimalPoint = EnumSet.noneOf(Literal.Kind.class);
@@ -3650,6 +3677,20 @@ public final class ModelDescriptor {
          */
         public Builder defaultedFieldCell(Presence presence, FieldCell cell) {
             defaultedFieldCells.put(presence, cell);
+            return this;
+        }
+
+        /**
+         * Declares the cell of an optional nullable property of a JSON PATCH body, which holds absent, null and
+         * a value apart (D460). Optional: a language that tells the three apart without a type of its own
+         * declares none.
+         *
+         * @param value the expression that reads the value of such a field, or null when it has none, with the
+         *     name of the field as its hole
+         */
+        public Builder threeStateFieldCell(FieldCell cell, String value) {
+            threeStateFieldCell = cell;
+            threeStateValue = value;
             return this;
         }
 
@@ -4460,6 +4501,10 @@ public final class ModelDescriptor {
             }
             for (FieldCell cell : defaultedFieldCells.values()) {
                 requireHole(cell.type(), "defaulted field cell");
+            }
+            if (threeStateFieldCell != null) {
+                requireHole(threeStateFieldCell.type(), "three-state field cell");
+                requireHole(threeStateValue, "three-state value");
             }
             if (!ifNilableContainer.isEmpty()) {
                 for (Presence presence : Presence.values()) {

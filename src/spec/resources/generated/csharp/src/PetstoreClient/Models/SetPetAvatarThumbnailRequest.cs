@@ -91,7 +91,7 @@ public class SetPetAvatarThumbnailRequest(object value)
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class SetPetAvatarThumbnailRequestConverter
+    internal sealed class SetPetAvatarThumbnailRequestConverter
         : JsonConverter<SetPetAvatarThumbnailRequest>
     {
         public override SetPetAvatarThumbnailRequest? Read(
@@ -107,14 +107,14 @@ public class SetPetAvatarThumbnailRequest(object value)
             try
             {
                 return new SetPetAvatarThumbnailRequest(
-                    JsonSerializer.Deserialize<byte[]>(raw, options)!
+                    global::PetstoreClient.ObjectSerializer.ReadJson<byte[]>(raw, options)!
                 );
             }
             catch (JsonException) { }
             try
             {
                 return new SetPetAvatarThumbnailRequest(
-                    JsonSerializer.Deserialize<List<byte[]>>(raw, options)!
+                    global::PetstoreClient.ObjectSerializer.ReadJson<List<byte[]>>(raw, options)!
                 );
             }
             catch (JsonException) { }
@@ -140,7 +140,11 @@ public class SetPetAvatarThumbnailRequest(object value)
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the SetPetAvatarThumbnailRequest union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

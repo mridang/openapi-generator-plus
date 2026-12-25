@@ -146,6 +146,23 @@ class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hasha
     ];
 
 {{/writtenNullTables}}
+{{#threeStateTables}}
+    /**
+     * The optional nullable properties of a PATCH body (D460): null is written as null, and one that was
+     * left out is not written. Both read as null, and {@see isAbsent()} tells them apart.
+     *
+     * @var list<string>
+     */
+    protected const array THREE_STATE_PROPERTIES = [
+{{#wires}}
+        '{{{.}}}',
+{{/wires}}
+    ];
+
+    /** @var list<string> the names of the properties that were left out */
+    private readonly array $threeStateAbsentNames;
+
+{{/threeStateTables}}
 {{#properties}}
 {{#declarations}}
 {{>models/model_property}}
@@ -208,11 +225,34 @@ class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hasha
 {{#direct}}
         $this->{{name}} = ${{argName}};
 {{/direct}}
+{{#threeStates}}
+        $this->{{name}} = ${{argName}} instanceof \{{invokerPackage}}\{{threeStateType}} ? null : ${{argName}};
+{{/threeStates}}
 {{/assignments}}
+{{#threeStateTables}}
+        $this->threeStateAbsentNames = array_keys(array_filter([
+{{#threeStateFields}}
+            '{{name}}' => ${{argName}},
+{{/threeStateFields}}
+        ], static fn (mixed $value): bool => $value === \{{invokerPackage}}\{{threeStateType}}::Absent));
+{{/threeStateTables}}
 {{#open}}
         $this->additionalProperties = $additionalProperties ?? new \Ds\Map();
 {{/open}}
     }
+{{#threeStateTables}}
+
+    /**
+     * Whether an optional nullable property was left out, so its key is not written. A property that
+     * holds null and is not absent is written as null.
+     *
+     * @param string $name the name of the property
+     */
+    public function isAbsent(string $name): bool
+    {
+        return in_array($name, $this->threeStateAbsentNames, true);
+    }
+{{/threeStateTables}}
 {{#copies}}
 
     /**
@@ -250,7 +290,14 @@ class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hasha
     {
         return [
 {{#values}}
+{{#presents}}
             '{{argName}}' => $this->{{name}},
+{{/presents}}
+{{#absents}}
+            '{{argName}}' => $this->isAbsent('{{name}}')
+                ? \{{invokerPackage}}\{{threeStateType}}::Absent
+                : $this->{{name}},
+{{/absents}}
 {{/values}}
 {{#open}}
             'additionalProperties' => $this->additionalProperties,

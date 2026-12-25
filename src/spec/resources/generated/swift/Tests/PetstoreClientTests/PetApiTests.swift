@@ -1137,7 +1137,8 @@ final class PetApiTests {
 
   /* An error status is thrown as the class for that status, through the typed routes. */
   // bhv: operations138
-  @Test("an error response is thrown as the exception class for its status through the typed routes")
+  @Test(
+    "an error response is thrown as the exception class for its status through the typed routes")
   func testAnErrorResponseIsRaisedAsTheErrorTypeOfItsStatusThroughTheTypedRoutes() async throws {
     let mockApi = petApiForMock(statusCode: 404, body: "{\"message\":\"Item not found\"}")
     let error = await #expect(throws: NotFoundException.self) {
@@ -1397,7 +1398,9 @@ final class PetApiTests {
 
   /* A multipart part whose encoding lists several content types is sent with the one the caller chose. */
   // bhv: serializationwire504
-  @Test("a multipart part whose encoding lists several content types is sent with the one the caller picks")
+  @Test(
+    "a multipart part whose encoding lists several content types is sent with the one the caller picks"
+  )
   func testAMultipartPartSendsTheContentTypeTheCallerChoseFromThoseItsEncodingLists() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
@@ -1417,7 +1420,9 @@ final class PetApiTests {
 
   /* A multipart part whose encoding lists several content types is sent as before when the caller chose none. */
   // bhv: serializationwire505
-  @Test("a multipart part whose encoding lists several content types sends the SDK default when none is picked")
+  @Test(
+    "a multipart part whose encoding lists several content types sends the SDK default when none is picked"
+  )
   func testAMultipartPartWithNoChosenContentTypeIsSentWithTheDefaultContentType() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
@@ -1644,7 +1649,7 @@ final class PetApiTests {
      argument cannot be left out or nil, so the empty value that stands for it is refused. */
   // bhv: misc012
   @Test(
-    "a call whose required argument is nil raises an argument error naming it and nothing is sent")
+    "a call whose required argument is null raises an argument error naming it and nothing is sent")
   func testACallWhoseRequiredArgumentIsNilRaisesAnArgumentErrorNamingItAndNothingIsSent()
     async throws
   {
@@ -1664,7 +1669,7 @@ final class PetApiTests {
 
   // bhv: operations164
   @Test(
-    "a call with a missing or nil required parameter raises an argument error and sends nothing")
+    "a call with a missing or null required parameter raises an argument error and sends nothing")
   func testACallWithAMissingOrNilRequiredParameterRaisesAnArgumentErrorAndSendsNothing()
     async throws
   {
@@ -2710,7 +2715,8 @@ final class PetApiTests {
     mockWithQuery.responseStatusCode = 200
     mockWithQuery.responseBody = "[]"
     let withQuery = PetApi(
-      apiClient: mockWithQuery, config: ConfigurationBuilder().baseURL("http://localhost/v2?cursor=2").build())
+      apiClient: mockWithQuery,
+      config: ConfigurationBuilder().baseURL("http://localhost/v2?cursor=2").build())
     _ = try await withQuery.findPetsByStatus(options: FindPetsByStatusOptions(status: "sold"))
     #expect(mockWithQuery.lastURL.filter { $0 == "?" }.count == 1)
     #expect(mockWithQuery.lastURL.hasSuffix("&status=sold"))
@@ -4281,6 +4287,30 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       String(describing: petId)
     ]
     var call = "updatePetWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func updatePetProfile(
+    petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions?
+  ) async throws {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "updatePetProfile(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func updatePetProfileWithHTTPInfo(
+    petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions?
+  ) async throws -> ApiResult<Void> {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "updatePetProfileWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
     throw NotFoundException(message: "missing")

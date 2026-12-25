@@ -19,7 +19,7 @@ namespace PetstoreClient.Models;
 [JsonConverter(typeof(PetFoodConverter))]
 public abstract record PetFood
 {
-    private sealed class PetFoodConverter : JsonConverter<PetFood>
+    internal sealed class PetFoodConverter : JsonConverter<PetFood>
     {
         public override PetFood? Read(
             ref Utf8JsonReader reader,
@@ -44,8 +44,14 @@ public abstract record PetFood
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "dry" => JsonSerializer.Deserialize<DryFood>(raw, options),
-                    "wet" => JsonSerializer.Deserialize<WetFood>(raw, options),
+                    "dry" => global::PetstoreClient.ObjectSerializer.ReadJson<DryFood>(
+                        raw,
+                        options
+                    ),
+                    "wet" => global::PetstoreClient.ObjectSerializer.ReadJson<WetFood>(
+                        raw,
+                        options
+                    ),
                     _ => throw new JsonException(
                         $"Unknown discriminator value '{discValue}' for PetFood"
                     ),
@@ -60,7 +66,12 @@ public abstract record PetFood
             JsonSerializerOptions options
         )
         {
-            JsonSerializer.Serialize(writer, value, value.GetType(), options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value,
+                value.GetType(),
+                options
+            );
         }
     }
 }

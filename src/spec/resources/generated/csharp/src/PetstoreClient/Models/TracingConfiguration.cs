@@ -91,7 +91,7 @@ public class TracingConfiguration(object value)
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class TracingConfigurationConverter : JsonConverter<TracingConfiguration>
+    internal sealed class TracingConfigurationConverter : JsonConverter<TracingConfiguration>
     {
         public override TracingConfiguration? Read(
             ref Utf8JsonReader reader,
@@ -105,13 +105,18 @@ public class TracingConfiguration(object value)
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
             try
             {
-                return new TracingConfiguration(JsonSerializer.Deserialize<string>(raw, options)!);
+                return new TracingConfiguration(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<string>(raw, options)!
+                );
             }
             catch (JsonException) { }
             try
             {
                 return new TracingConfiguration(
-                    JsonSerializer.Deserialize<TracingConfiguration2>(raw, options)!
+                    global::PetstoreClient.ObjectSerializer.ReadJson<TracingConfiguration2>(
+                        raw,
+                        options
+                    )!
                 );
             }
             catch (JsonException) { }
@@ -137,7 +142,11 @@ public class TracingConfiguration(object value)
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the TracingConfiguration union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

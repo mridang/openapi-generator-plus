@@ -50,7 +50,7 @@ module {{moduleName}}
       def {{operationId}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> {{{vendorExtensions.rbsMethodReturn}}}
       def {{vendorExtensions.op.httpInfoName}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
 {{#vendorExtensions.rubyOp.urlPagedBlocks}}
-      def {{vendorExtensions.op.pageFetchName}}: ({{{vendorExtensions.rubyOp.rbsPageUrlArgs}}}) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
+      private def {{vendorExtensions.op.pageFetchName}}: ({{{vendorExtensions.rubyOp.rbsPageUrlArgs}}}) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
 {{/vendorExtensions.rubyOp.urlPagedBlocks}}
       {{#vendorExtensions.rubyOp.pagedBlocks}}
       def {{vendorExtensions.op.pagesMethodName}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::Paginator[{{{vendorExtensions.op.pagination.rbsItemType}}}, {{{vendorExtensions.op.pagination.rbsPagerCursor}}}]

@@ -44,7 +44,7 @@ public struct {{serverVariantTypeName}}: {{serverTypeName}} {
         return url
 {{/templatedUrls}}
 {{#fixedUrls}}
-        return "{{{urlLiteral}}}"
+        {{{.}}}
 {{/fixedUrls}}
     }
 }
@@ -98,12 +98,7 @@ public final class {{operations.classname}}: BaseApi, {{operations.apiInterfaceN
     ///   - {{paramName}}: {{{doc}}}
 {{/vendorExtensions.swiftView.argumentDocs}}
 {{#vendorExtensions.swiftView.slotDocs}}
-{{#optionSlots}}
-    ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
-{{/optionSlots}}
-{{#serverSlots}}
-    ///   - server: Optional per-operation server override.
-{{/serverSlots}}
+    ///   - {{{.}}}
 {{/vendorExtensions.swiftView.slotDocs}}
 {{#vendorExtensions.swiftView.requestContentTypeDocLines}}
     {{{.}}}

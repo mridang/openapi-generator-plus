@@ -30,11 +30,18 @@ class RustConstraintViewTest {
     @Test
     void aPropertyIsCheckedNestedOrBoth() {
         model.vendorExtensions.put("constraintProps", List.of(
-                Map.of("hasChecks", true, "hasNestedModel", false, "hasNestedItemsModel", true)));
-        final Map<String, Object> property = view.properties().get(0);
-        assertEquals(YES, property.get("checked"));
-        assertEquals(NO, property.get("nested"));
-        assertEquals(YES, property.get("nestedItems"));
+                Map.of("name", "tags", "vendorExtensions", Map.of("wireLiteral", "Tags"), "hasChecks", true,
+                        "checks", List.of(Map.of("checkKind", "MinItems", "checkLimit", "1.0", "message", "a")),
+                        "hasNestedModel", false, "hasNestedItemsModel", true),
+                Map.of("name", "owner", "vendorExtensions", Map.of("wireLiteral", "Owner"), "hasNestedModel", true),
+                Map.of("name", "plain")));
+        final List<Map<String, Object>> properties = view.properties();
+        assertEquals(
+                List.of("check(&self.tags, &join(path, \"Tags\"), CHECKS_0)?;", "self.tags.validate(&join(path, \"Tags\"))?;"),
+                properties.get(0).get("validationLines"));
+        assertEquals(
+                List.of("self.owner.validate(&join(path, \"Owner\"))?;"), properties.get(1).get("validationLines"));
+        assertEquals(List.of(), properties.get(2).get("validationLines"));
     }
 
     @Test

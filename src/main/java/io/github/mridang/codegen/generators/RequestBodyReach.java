@@ -11,11 +11,13 @@ import io.swagger.v3.oas.models.parameters.RequestBody;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
+import org.openapitools.codegen.utils.ModelUtils;
 
 /**
  * The component schemas a request body can carry, directly or through any schema it holds.
@@ -39,10 +41,22 @@ public final class RequestBodyReach {
      * @return the schema names in the order they were found; empty when there is no document
      */
     public static Set<String> schemaNames(@Nullable OpenAPI openAPI) {
+        return openAPI == null ? new LinkedHashSet<>() : reach(openAPI, false);
+    }
+
+    /**
+     * Finds the names of the component schemas reachable from a JSON request body of a PATCH operation:
+     * the bodies of a partial update, where an absent key, a null and a value mean three things (D460).
+     *
+     * @param openAPI the document, or null
+     * @return the schema names in the order they were found; empty when there is no document
+     */
+    public static Set<String> patchSchemaNames(@Nullable OpenAPI openAPI) {
+        return openAPI == null ? new LinkedHashSet<>() : reach(openAPI, true);
+    }
+
+    private static Set<String> reach(OpenAPI openAPI, boolean jsonPatchBodiesOnly) {
         final Set<String> reached = new LinkedHashSet<>();
-        if (openAPI == null) {
-            return reached;
-        }
         final Components components = openAPI.getComponents();
         final Map<String, Schema> schemas = components == null || components.getSchemas() == null
                 ? Map.of()
@@ -51,7 +65,9 @@ public final class RequestBodyReach {
         final List<RequestBody> bodies = new ArrayList<>();
         if (openAPI.getPaths() != null) {
             for (final PathItem item : openAPI.getPaths().values()) {
-                for (final Operation operation : item.readOperations()) {
+                final List<Operation> operations = !jsonPatchBodiesOnly ? item.readOperations()
+                        : item.getPatch() == null ? List.of() : List.of(item.getPatch());
+                for (final Operation operation : operations) {
                     if (operation.getRequestBody() != null) {
                         bodies.add(operation.getRequestBody());
                     }
@@ -59,8 +75,9 @@ public final class RequestBodyReach {
             }
         }
         for (final RequestBody body : bodies) {
-            collect(resolve(body, components), pending);
+            collect(resolve(body, components), jsonPatchBodiesOnly, pending);
         }
+        final Set<String> mixedIn = new HashSet<>();
         boolean grew = true;
         while (grew) {
             while (!pending.isEmpty()) {
@@ -69,7 +86,9 @@ public final class RequestBodyReach {
                     continue;
                 }
                 final Schema<?> schema = schemas.get(name);
-                if (schema != null) {
+                if (schema != null && jsonPatchBodiesOnly) {
+                    walkBody(schema, schemas, mixedIn, pending);
+                } else if (schema != null) {
                     walk(schema, pending);
                 }
             }
@@ -83,6 +102,47 @@ public final class RequestBodyReach {
             }
         }
         return reached;
+    }
+
+    /**
+     * Walks a schema of a PATCH body. An {@code allOf} part that is no base class only lends its properties
+     * to the schema, so what those properties name is reached and the part itself is not: another schema that
+     * takes the same part is not carried by the body.
+     */
+    private static void walkBody(Schema<?> schema, Map<String, Schema> schemas, Set<String> mixedIn,
+            Deque<String> pending) {
+        final List<Schema> parts = schema.getAllOf();
+        if (parts == null) {
+            walk(schema, pending);
+            return;
+        }
+        for (final Schema<?> part : parts) {
+            final String name = name(part.get$ref(), SCHEMA_PREFIX);
+            final Schema<?> target = name == null ? null : schemas.get(name);
+            if (target == null || isBase(target, schemas, new HashSet<>())) {
+                walk(part, pending);
+            } else if (mixedIn.add(name)) {
+                walkBody(target, schemas, mixedIn, pending);
+            }
+        }
+        walkMembers(schema, pending);
+    }
+
+    /** Whether models extend the schema: it, or a schema it extends, has a discriminator or asks to be a parent. */
+    private static boolean isBase(Schema<?> schema, Map<String, Schema> schemas, Set<String> seen) {
+        if (schema.getDiscriminator() != null || ModelUtils.isExtensionParent(schema)) {
+            return true;
+        }
+        if (schema.getAllOf() != null) {
+            for (final Schema<?> part : schema.getAllOf()) {
+                final String name = name(part.get$ref(), SCHEMA_PREFIX);
+                final Schema<?> target = name == null ? null : schemas.get(name);
+                if (target != null && seen.add(name) && isBase(target, schemas, seen)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static boolean extendsReached(Schema<?> schema, Set<String> reached) {
@@ -110,14 +170,14 @@ public final class RequestBodyReach {
         return body;
     }
 
-    private static void collect(RequestBody body, Deque<String> pending) {
+    private static void collect(RequestBody body, boolean jsonOnly, Deque<String> pending) {
         final Content content = body.getContent();
         if (content == null) {
             return;
         }
-        for (final MediaType media : content.values()) {
-            if (media.getSchema() != null) {
-                walk(media.getSchema(), pending);
+        for (final Map.Entry<String, MediaType> media : content.entrySet()) {
+            if (media.getValue().getSchema() != null && (!jsonOnly || MediaTypeVariants.isJson(media.getKey()))) {
+                walk(media.getValue().getSchema(), pending);
             }
         }
     }
@@ -129,6 +189,12 @@ public final class RequestBodyReach {
             pending.push(name);
             return;
         }
+        walkMembers(schema, pending);
+        walkAll(schema.getAllOf(), pending);
+    }
+
+    /** Walks everything inside a schema but its {@code allOf} parts. */
+    private static void walkMembers(Schema<?> schema, Deque<String> pending) {
         if (schema.getProperties() != null) {
             for (final Schema<?> property : schema.getProperties().values()) {
                 walk(property, pending);
@@ -140,7 +206,6 @@ public final class RequestBodyReach {
         if (schema.getAdditionalProperties() instanceof Schema) {
             walk((Schema<?>) schema.getAdditionalProperties(), pending);
         }
-        walkAll(schema.getAllOf(), pending);
         walkAll(schema.getOneOf(), pending);
         walkAll(schema.getAnyOf(), pending);
         if (schema.getDiscriminator() != null && schema.getDiscriminator().getMapping() != null) {

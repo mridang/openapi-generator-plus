@@ -1328,7 +1328,9 @@ defmodule PetstoreClient.Api.PetApiTest do
   end
 
   @tag bhv: "operations042"
-  test "find pets by status with http info returns the full result with its status code", %{api: api} do
+  test "find pets by status with http info returns the full result with its status code", %{
+    api: api
+  } do
     options = %PetstoreClient.Api.Options.FindPetsByStatusOptions{status: "available"}
 
     assert {:ok, result} =
@@ -3703,6 +3705,30 @@ defmodule PetstoreClient.Api.PetApiTest do
     @impl true
     def update_pet_with_http_info(_api, pet_id, _pet, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :update_pet_with_http_info, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def update_pet_profile(_api, pet_id, _pet_profile_update, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :update_pet_profile, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def update_pet_profile!(_api, pet_id, _pet_profile_update, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :update_pet_profile!, [pet_id]})
+      raise failure()
+    end
+
+    @impl true
+    def update_pet_profile_with_http_info(
+          _api,
+          pet_id,
+          _pet_profile_update,
+          _options \\ nil,
+          _opts \\ []
+        ) do
+      send(self(), {:called, :update_pet_profile_with_http_info, [pet_id]})
       {:error, failure()}
     end
 

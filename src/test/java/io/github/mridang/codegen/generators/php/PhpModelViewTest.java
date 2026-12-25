@@ -50,7 +50,7 @@ class PhpModelViewTest {
     }
 
     private static Map<?, ?> view(CodegenModel model) {
-        PhpModelView.attach(model, TEXT);
+        PhpModelView.attach(model, TEXT, "Acme");
         return (Map<?, ?>) model.vendorExtensions.get("phpModel");
     }
 
@@ -69,7 +69,7 @@ class PhpModelViewTest {
     @Test
     void aModelWithoutADecidedViewGetsNothing() {
         CodegenModel model = new CodegenModel();
-        PhpModelView.attach(model, TEXT);
+        PhpModelView.attach(model, TEXT, "Acme");
         assertEquals(null, model.vendorExtensions.get("phpModel"));
     }
 

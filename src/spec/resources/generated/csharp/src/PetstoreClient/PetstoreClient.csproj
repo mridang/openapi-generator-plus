@@ -13,6 +13,8 @@
         <AnalysisLevel>latest-all</AnalysisLevel>
         <AnalysisMode>All</AnalysisMode>
         <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+        <!-- Marks the package as safe for trimming and Native AOT, and turns on the analysers that prove it. -->
+        <IsAotCompatible>true</IsAotCompatible>
         <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
         <Authors>Petstore API support</Authors>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -27,18 +29,6 @@
     <ItemGroup>
         <!-- The package page shows the README, so it is packed at the package root. -->
         <None Include="../../README.md" Pack="true" PackagePath="/" />
-    </ItemGroup>
-    <ItemGroup>
-        <!-- Trimmer keep-list. Embedded under the magic LogicalName
-         `ILLink.Descriptors.xml` so the .NET trimmer applies it when a
-         consuming app is published with `PublishTrimmed` (Release Blazor
-         WebAssembly, single-file, etc.). It preserves the reflection-based
-         model members so System.Text.Json deserialization survives trimming;
-         see ILLink.Descriptors.xml for the rationale. Inert for non-trimmed
-         builds. -->
-        <EmbeddedResource Include="ILLink.Descriptors.xml">
-            <LogicalName>ILLink.Descriptors.xml</LogicalName>
-        </EmbeddedResource>
     </ItemGroup>
     <ItemGroup>
         <!-- The spec test project is a separate assembly. Expose the SDK's

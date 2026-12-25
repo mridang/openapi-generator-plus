@@ -108,7 +108,14 @@ class ObjectSerializer
     {
         if (!self::$serializer instanceof Serializer) {
             $phpDocExtractor = new PhpDocExtractor();
+{{#threeStateSections}}
+            /* A value is read as the type its property declares: the constructor of a PATCH body
+             * also takes the absent case, which no payload holds (D460). */
+            $reflectionExtractor = new ReflectionExtractor(enableConstructorExtraction: false);
+{{/threeStateSections}}
+{{#twoStateSections}}
             $reflectionExtractor = new ReflectionExtractor();
+{{/twoStateSections}}
 
             $propertyTypeExtractor = new PropertyInfoExtractor(
                 listExtractors: [$reflectionExtractor],
@@ -650,6 +657,20 @@ class ObjectSerializer
                 $normalized[$wireName] = null;
             }
         }
+{{#threeStateSections}}
+        /* A null property of a PATCH body is written as null when it was set
+         * and left out when it was not (D460). */
+        foreach (self::dateProperties($value::class, 'THREE_STATE_PROPERTIES') as $wireName) {
+            if (
+                !array_key_exists($wireName, $normalized)
+                && isset($properties[$wireName])
+                && method_exists($value, 'isAbsent')
+                && $value->isAbsent($properties[$wireName]->getName()) === false
+            ) {
+                $normalized[$wireName] = null;
+            }
+        }
+{{/threeStateSections}}
         /* A `format: date` property, or each element of an array of them, is
          * written as its calendar day, YYYY-MM-DD. */
         foreach (self::dateProperties($value::class) as $wireName) {

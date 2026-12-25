@@ -546,14 +546,19 @@ public final class SwiftOperationView {
         return docs;
     }
 
-    /** For each argument of the signature, which of the two shared slots it is documented as. */
-    public List<Map<String, Object>> slotDocs() {
-        final List<Map<String, Object>> docs = new ArrayList<>();
+    /** The documentation of the arguments that are not parameters of the operation: its options and its server. */
+    public List<String> slotDocs() {
+        final List<String> docs = new ArrayList<>();
         for (final Item argument : signature()) {
             final DecidedArgumentSlot slot = (DecidedArgumentSlot) Objects.requireNonNull(argument.get("decidedSlot"));
-            docs.add(Map.of(
-                    "optionSlots", OptionalBlock.when(slot.slotOptions()),
-                    "serverSlots", OptionalBlock.when(slot.slotServer())));
+            if (slot.slotOptions()) {
+                docs.add("options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and "
+                        + "`rawBody`) and, where the operation has them, its query, header, form and cookie "
+                        + "parameters.");
+            }
+            if (slot.slotServer()) {
+                docs.add("server: Optional per-operation server override.");
+            }
         }
         return docs;
     }

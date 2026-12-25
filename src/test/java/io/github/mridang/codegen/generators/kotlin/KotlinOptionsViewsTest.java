@@ -22,13 +22,15 @@ class KotlinOptionsViewsTest {
         final Map<String, Object> row = row(Map.of("deprecated", true, "description", "old"));
         assertEquals(List.of("c:old"), row.get("deprecatedDocs"));
         assertEquals(List.of(), row.get("bareDeprecatedDocs"));
-        assertEquals(List.of(true), row.get("deprecations"));
+        assertEquals(List.of("@Deprecated(\"This parameter is deprecated.\")"), row.get("deprecations"));
         assertEquals(List.of(), row.get("plainDocs"));
     }
 
     @Test
     void anUndescribedDeprecatedParameterGetsTheBareComment() {
-        assertEquals(List.of(true), row(Map.of("deprecated", true)).get("bareDeprecatedDocs"));
+        assertEquals(
+                List.of("/** @deprecated This parameter is deprecated. */"),
+                row(Map.of("deprecated", true)).get("bareDeprecatedDocs"));
     }
 
     @Test
@@ -65,7 +67,7 @@ class KotlinOptionsViewsTest {
         final Map<String, Object> context = new HashMap<>(Map.of("usesUuid", true, "hasCopy", false,
                 "requiredParams", List.of(new HashMap<String, Object>(Map.of("description", "a")))));
         KotlinOptionsViews.options(context, text -> "c:" + text);
-        assertEquals(List.of(true), context.get("fileOptIns"));
+        assertEquals(List.of("@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)"), context.get("fileOptIns"));
         assertEquals(List.of(), context.get("copies"));
         final Map<String, Object> plain = new HashMap<>(Map.of("hasCopy", true));
         KotlinOptionsViews.options(plain, text -> "c:" + text);
@@ -112,20 +114,23 @@ class KotlinOptionsViewsTest {
 
     @Test
     void aTextHeaderIsReadAsIs() {
-        assertEquals(List.of(true), read(false, false).get("textReads"));
+        assertEquals(List.of("value = header(headers, \"X-Thing\"),"), read(false, false).get("textLines"));
+        assertEquals(
+                List.of("The `X-Thing` response header; null when the response does not carry it."),
+                read(false, false).get("plainDocs"));
         assertEquals(List.of(), read(false, false).get("parsedReads"));
     }
 
     @Test
     void aTypedHeaderIsReadThroughItsParser() {
         assertEquals(List.of("parseInteger"), read(false, true).get("parsedReads"));
-        assertEquals(List.of(), read(false, true).get("textReads"));
+        assertEquals(List.of(), read(false, true).get("textLines"));
     }
 
     @Test
     void anArrayHeaderIsReadAsATrimmedList() {
         assertEquals(List.of(true), read(true, false).get("textListReads"));
-        assertEquals(List.of(), read(true, false).get("textReads"));
+        assertEquals(List.of(), read(true, false).get("textLines"));
     }
 
     private static Map<String, Object> headersContext(String wireName, boolean array) {

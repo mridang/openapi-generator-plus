@@ -411,6 +411,10 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
    * Nullable fields whose null is written as null: the required ones, and
    * the optional ones with a schema default (D222). ObjectSerializer.serialize
    * drops a null value everywhere else. Empty when the model has no such field.
+{{#threeStateSections}}
+   * An optional field of a PATCH body is here too: left undefined it is not
+   * written, and set to null it is written as null (D460).
+{{/threeStateSections}}
    */
   static readonly __requiredNullableFields: ReadonlySet<string> = new Set([
 {{#vendorExtensions.nodeView.writesNullNames}}
@@ -1283,6 +1287,12 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
     }
 {{/vendorExtensions.nodeView.parentNames}}
 {{#vars}}
+{{#vendorExtensions.nodeView.threeStateBlocks}}
+    /* An explicit null and an absent property of a PATCH body are two states (D460). */
+    if ((this.{{name}} === null) !== ((other as {{classname}}).{{name}} === null)) {
+      return false;
+    }
+{{/vendorExtensions.nodeView.threeStateBlocks}}
     if (!{{classname}}.__deepEquals(this.{{name}}, (other as {{classname}}).{{name}}{{{vendorExtensions.nodeView.decimalEqualityArgument}}})) {
       return false;
     }

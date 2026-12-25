@@ -414,6 +414,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `SetPetAvatarThumbnail` | `PUT /pet/{petId}/avatar/thumbnail` | none |
 | `SetPetPreferences` | `POST /pet/{petId}/preferences` | none |
 | `UpdatePet` | `PUT /pet/{petId}` | none |
+| `UpdatePetProfile` | `PATCH /pet/{petId}/profile` | none |
 | `UploadPetCertificate` | `POST /pet/{petId}/certificate` | none |
 | `UploadPetDocument` | `POST /pet/{petId}/documents` | none |
 | `UploadPetDocumentOctet` | `POST /pet/{petId}/documents` | none |
@@ -649,26 +650,18 @@ summaries and the sources.
 
 ## Platform notes
 
-**Trimming and Blazor WebAssembly.** This SDK works in applications published with **`PublishTrimmed`**
-(Release Blazor WebAssembly, single-file deployments, etc.). The SDK
-serializes through `System.Text.Json`'s reflection-based resolver, which
-trimming would normally break, so two things keep it safe: the models
-are preserved by an embedded `ILLink.Descriptors.xml` keep-list, and the
-serializer pins a `DefaultJsonTypeInfoResolver` so reflection stays
-enabled under trimming. The generated models deserialize through a
-parameterless constructor and `required` init accessors (with a
-backward-compatible convenience constructor), so the trimmer has no
-constructor parameter names to strip. A trimmed consumer will emit
-`IL2026`/`IL2075` trim-analysis warnings pointing at the SDK — these are
-expected for any reflection-based serializer and are non-fatal; the
-keep-list guarantees the required types survive.
+**Native AOT, trimming and Blazor WebAssembly.** This SDK works in applications published with **`PublishAot`**
+and with **`PublishTrimmed`** (Release Blazor WebAssembly, single-file deployments, etc.), and adds no
+trim or AOT warning to the publish. It reads and writes JSON through metadata that the `System.Text.Json`
+source generator makes when the SDK is compiled, for every type the API document names, so it needs no
+reflection.
 
-**Native AOT is not supported.** Full ahead-of-time compilation
-(`PublishAot` / `RunAOTCompilation`) removes reflection entirely, which
-the custom converters and reflection-based serialization rely on.
-Supporting AOT would require regenerating the serialization layer with
-the System.Text.Json source generator. Use the (default, interpreted or
-trimmed) JIT/IL runtime instead.
+An application published this way has no reflection for JSON, so a value of a type the document does not
+name has no metadata: a class, an anonymous object or a list of a type
+no operation uses, such as `List<double>`, put in a free-form value, or a type argument of
+`GetTypedErrorBody<T>()` that is no model of this SDK, fails with a `SerializationException`. Put a
+`Dictionary<string, object>`, a `List<object>` or a `JsonNode` in a free-form value instead. An application
+that runs on the JIT reads such a type by reflection.
 
 **Enum string forms.** A generated enum is a native C# `enum`, so `ToString()` and string interpolation give
 the member name (`Color.Red` prints `Red`), not the value on the wire (`red`). The
@@ -697,6 +690,8 @@ full 64-bit range without precision loss.
 ### Optional and nullable
 
 A property that is optional and a property that is nullable are both a nullable type (`T?`), so a missing key and an explicit `null` read the same once decoded, and neither is written back. A property that is required and nullable must be present when decoding and is always written, as `null` when it has no value. A required nullable query parameter is kept the same way: when its value is `null` the key is still sent, with an empty value (`?key=`).
+
+A JSON `PATCH` body keeps an absent key, a null and a value apart, so a partial update can leave a property as it is or clear it. A property that is optional and nullable is left out of such a body until it is set, and a null one is written as `null`. No schema default is sent for the caller. Such a property is a `PatchValue<T>`: an initializer that does not name it leaves it absent, `null` clears it and a value sets it.
 
 ### Unknown enum values and discriminators
 

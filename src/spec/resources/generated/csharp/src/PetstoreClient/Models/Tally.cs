@@ -92,7 +92,7 @@ public class Tally(object value) : IEquatable<Tally>, global::PetstoreClient.IOn
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class TallyConverter : JsonConverter<Tally>
+    internal sealed class TallyConverter : JsonConverter<Tally>
     {
         public override Tally? Read(
             ref Utf8JsonReader reader,
@@ -107,13 +107,18 @@ public class Tally(object value) : IEquatable<Tally>, global::PetstoreClient.IOn
             try
             {
                 return new Tally(
-                    JsonSerializer.Deserialize<Dictionary<string, int>>(raw, options)!
+                    global::PetstoreClient.ObjectSerializer.ReadJson<Dictionary<string, int>>(
+                        raw,
+                        options
+                    )!
                 );
             }
             catch (JsonException) { }
             try
             {
-                return new Tally(JsonSerializer.Deserialize<Medication>(raw, options)!);
+                return new Tally(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<Medication>(raw, options)!
+                );
             }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
@@ -136,7 +141,11 @@ public class Tally(object value) : IEquatable<Tally>, global::PetstoreClient.IOn
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the Tally union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

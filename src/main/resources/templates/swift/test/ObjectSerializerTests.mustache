@@ -4537,6 +4537,81 @@ import Testing
         #expect(result.map { $0.key } == ["order[id]", "order[status]", "order[complete]"])
     }
 
+    // bhv: threestate001
+    @Test("a PATCH body property that is left out is not written and takes no schema default")
+    func testAPatchBodyPropertyThatIsLeftOutIsNotWrittenAndTakesNoSchemaDefault() throws {
+        #expect(try ObjectSerializer.serialize({{packageName}}.PetProfileUpdate()) == "{}")
+    }
+
+    // bhv: threestate002
+    @Test("a PATCH body property set to null is written as null")
+    func testAPatchBodyPropertySetToNullIsWrittenAsNull() throws {
+        let json = try ObjectSerializer.serialize({{packageName}}.PetProfileUpdate(nickname: .null, motto: .null))
+        let wire = try #require(try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+        #expect(wire.count == 2, "\(json)")
+        #expect(wire["nickname"] is NSNull && wire["motto"] is NSNull, "\(json)")
+    }
+
+    // bhv: threestate003
+    @Test("a PATCH body property set to a value is written as that value")
+    func testAPatchBodyPropertySetToAValueIsWrittenAsThatValue() throws {
+        let update = {{packageName}}.PetProfileUpdate(
+            nickname: .value("Rex"), birthday: .value(DateComponents(year: 2024, month: 2, day: 29)),
+            aliases: .value(["Rexy"]), accessCode: .value({{secretTypeName}}("1234")),
+            keeper: .value({{packageName}}.PetKeeperUpdate(phone: .null)))
+        let json = try ObjectSerializer.serialize(update)
+        let wire = try #require(try JSONSerialization.jsonObject(with: Data(json.utf8)) as? NSDictionary)
+        let expected = "{\"nickname\":\"Rex\",\"birthday\":\"2024-02-29\",\"aliases\":[\"Rexy\"],\"accessCode\":\"1234\",\"keeper\":{\"phone\":null}}"
+        #expect(wire == (try JSONSerialization.jsonObject(with: Data(expected.utf8)) as? NSDictionary), "\(json)")
+        #expect(!String(reflecting: update).contains("1234"))
+    }
+
+    // bhv: threestate007
+    @Test("a PATCH body reads a union, a free-form object and a subtype and writes each back")
+    func testAPatchBodyReadsAUnionAFreeFormObjectAndASubtypeAndWritesEachBack() throws {
+        for json in [
+            "{\"treat\":5,\"notes\":{\"a\":1},\"kennel\":{\"kind\":\"kennel\",\"address\":null,\"doors\":2}}",
+            "{\"treat\":\"bone\",\"notes\":null,\"kennel\":{\"kind\":\"kennel\",\"doors\":null}}",
+        ] {
+            let update = try #require(
+                try ObjectSerializer.deserialize(Data(json.utf8), as: {{packageName}}.PetProfileUpdate.self))
+            let written = try ObjectSerializer.serialize(update)
+            let wire = try #require(try JSONSerialization.jsonObject(with: Data(written.utf8)) as? NSDictionary)
+            #expect(wire == (try JSONSerialization.jsonObject(with: Data(json.utf8)) as? NSDictionary), "\(written)")
+        }
+    }
+
+    // bhv: threestate004
+    @Test("a PATCH body reads an absent key, a null and a value as three states and writes each back")
+    func testAPatchBodyReadsAnAbsentKeyANullAndAValueAsThreeStatesAndWritesEachBack() throws {
+        let json = "{\"nickname\":null,\"weight\":4.5,\"temperament\":\"calm\",\"keeper\":{\"phone\":null}}"
+        let update = try #require(
+            try ObjectSerializer.deserialize(Data(json.utf8), as: {{packageName}}.PetProfileUpdate.self))
+        #expect(update.nickname.isNull)
+        #expect(update.weight.value == 4.5)
+        #expect(update.motto.isAbsent)
+        #expect(update.keeper.value?.phone.isNull == true)
+        let written = try ObjectSerializer.serialize(update)
+        let wire = try #require(try JSONSerialization.jsonObject(with: Data(written.utf8)) as? NSDictionary)
+        #expect(wire == (try JSONSerialization.jsonObject(with: Data(json.utf8)) as? NSDictionary), "\(written)")
+    }
+
+    // bhv: threestate005
+    @Test("a PATCH body with a null property is not equal to one with that property absent")
+    func testAPatchBodyWithANullPropertyIsNotEqualToOneWithThatPropertyAbsent() throws {
+        let cleared = {{packageName}}.PetProfileUpdate(nickname: .null)
+        #expect(cleared != {{packageName}}.PetProfileUpdate())
+        #expect(cleared == {{packageName}}.PetProfileUpdate(nickname: .null))
+    }
+
+    // bhv: threestate006
+    @Test("a copy of a PATCH body can clear one property and keeps the absent ones absent")
+    func testACopyOfAPatchBodyCanClearOnePropertyAndKeepsTheAbsentOnesAbsent() throws {
+        let update = {{packageName}}.PetProfileUpdate(nickname: .value("Rex"))
+        #expect(try ObjectSerializer.serialize(update.copy(nickname: .null)) == "{\"nickname\":null}")
+        #expect(try ObjectSerializer.serialize(update) == "{\"nickname\":\"Rex\"}")
+    }
+
     // bhv: serialization851
     @Test("a nullable property with a default that is null is written as null and reads back as null")
     func testANullablePropertyWithADefaultThatIsNullIsWrittenAsNull() throws {

@@ -39,6 +39,8 @@ public abstract sealed class Model permits EnumModel, ObjectModel, UnionModel {
         private final String doc;
         private final boolean secret;
         private boolean constant;
+        private boolean partial;
+        private boolean threeState;
 
         public Field(String wireName, TypeNode type, Presence presence, @Nullable Literal defaultValue,
                 boolean readOnly, boolean writeOnly, @Nullable String doc) {
@@ -103,7 +105,38 @@ public abstract sealed class Model permits EnumModel, ObjectModel, UnionModel {
         Field asConstant() {
             Field copy = new Field(wireName, type, presence, defaultValue, readOnly, writeOnly, deprecated, doc, secret);
             copy.constant = true;
+            copy.partial = partial;
+            copy.threeState = threeState;
             return copy;
+        }
+
+        /**
+         * This field marked as an optional property of a JSON PATCH body (D460): it takes no schema default,
+         * because a key the caller leaves out must stay out.
+         *
+         * @param holdsThreeStates whether the property is nullable too, so absent, null and a value are apart
+         */
+        Field asPartial(boolean holdsThreeStates) {
+            Field copy = constant ? asConstant()
+                    : new Field(wireName, type, presence, defaultValue, readOnly, writeOnly, deprecated, doc, secret);
+            copy.partial = true;
+            copy.threeState = holdsThreeStates;
+            return copy;
+        }
+
+        /** True for an optional property of a JSON PATCH body, when the run asks for three states (D460). */
+        public boolean partial() {
+            return partial;
+        }
+
+        /** True when the field takes no schema default: it is partial, and no constant it always carries. */
+        public boolean undefaulted() {
+            return partial && (threeState || !constant);
+        }
+
+        /** True when absent, null and a value are three states of this field (D460). */
+        public boolean threeState() {
+            return threeState;
         }
 
         /** True when the default comes from {@code const}, or an inline enum of one value. */
@@ -124,12 +157,13 @@ public abstract sealed class Model permits EnumModel, ObjectModel, UnionModel {
             return f.wireName.equals(wireName) && f.type.equals(type) && f.presence == presence
                     && Objects.equals(f.defaultValue, defaultValue) && f.readOnly == readOnly
                     && f.writeOnly == writeOnly && f.deprecated == deprecated && f.doc.equals(doc)
-                    && f.secret == secret;
+                    && f.secret == secret && f.partial == partial && f.threeState == threeState;
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(wireName, type, presence, defaultValue, readOnly, writeOnly, deprecated, doc, secret);
+            return Objects.hash(wireName, type, presence, defaultValue, readOnly, writeOnly, deprecated, doc, secret, partial,
+                    threeState);
         }
     }
 

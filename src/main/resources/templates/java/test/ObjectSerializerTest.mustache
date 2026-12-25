@@ -5107,6 +5107,90 @@ class ObjectSerializerTest {
     }
 
     @Test
+    @Tag("threestate001")
+    @DisplayName("a PATCH body property that is left out is not written and takes no schema default")
+    void patchBodyPropertyThatIsLeftOutIsNotWrittenAndTakesNoSchemaDefault() throws Exception {
+        assertEquals("{}", serializer.serialize(new {{modelPackage}}.PetProfileUpdate()));
+    }
+
+    @Test
+    @Tag("threestate002")
+    @DisplayName("a PATCH body property set to null is written as null")
+    void patchBodyPropertySetToNullIsWrittenAsNull() throws Exception {
+        {{modelPackage}}.PetProfileUpdate update =
+                {{modelPackage}}.PetProfileUpdate.builder().nickname(null).accessCode(null).motto(null).build();
+        assertEquals("{\"nickname\":null,\"accessCode\":null,\"motto\":null}", serializer.serialize(update));
+    }
+
+    @Test
+    @Tag("threestate003")
+    @DisplayName("a PATCH body property set to a value is written as that value")
+    void patchBodyPropertySetToAValueIsWrittenAsThatValue() throws Exception {
+        {{modelPackage}}.PetProfileUpdate update =
+                {{modelPackage}}.PetProfileUpdate.builder()
+                        .nickname("Rex")
+                        .birthday(java.time.LocalDate.of(2024, 2, 29))
+                        .aliases(List.of("Rexy"))
+                        .accessCode(new {{secretTypeName}}("1234"))
+                        .keeper({{modelPackage}}.PetKeeperUpdate.builder().phone(null).build())
+                        .build();
+        com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        String expected = "{\"nickname\":\"Rex\",\"birthday\":\"2024-02-29\",\"aliases\":[\"Rexy\"],\"accessCode\":\"1234\",\"keeper\":{\"phone\":null}}";
+        assertEquals(mapper.readTree(expected), mapper.readTree(serializer.serialize(update)));
+        assertFalse(update.toString().contains("1234"));
+    }
+
+    @Test
+    @Tag("threestate007")
+    @DisplayName("a PATCH body reads a union, a free-form object and a subtype and writes each back")
+    void patchBodyReadsAUnionAFreeFormObjectAndASubtypeAndWritesEachBack() throws Exception {
+        com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        for (String json : java.util.List.of(
+                "{\"treat\":5,\"notes\":{\"a\":1},\"kennel\":{\"kind\":\"kennel\",\"address\":null,\"doors\":2}}",
+                "{\"treat\":\"bone\",\"notes\":null,\"kennel\":{\"kind\":\"kennel\",\"doors\":null}}")) {
+            {{modelPackage}}.PetProfileUpdate update =
+                    serializer.deserialize(json, {{modelPackage}}.PetProfileUpdate.class);
+            assertEquals(mapper.readTree(json), mapper.readTree(serializer.serialize(update)));
+        }
+    }
+
+    @Test
+    @Tag("threestate004")
+    @DisplayName("a PATCH body reads an absent key, a null and a value as three states and writes each back")
+    void patchBodyReadsAnAbsentKeyANullAndAValueAsThreeStatesAndWritesEachBack() throws Exception {
+        String json = "{\"nickname\":null,\"weight\":4.5,\"temperament\":\"calm\",\"keeper\":{\"phone\":null}}";
+        {{modelPackage}}.PetProfileUpdate update =
+                serializer.deserialize(json, {{modelPackage}}.PetProfileUpdate.class);
+        assertTrue(update.nickname.isNull());
+        assertEquals(4.5, update.weight.value());
+        assertTrue(update.motto.isAbsent());
+        assertTrue(update.keeper.value().phone.isNull());
+        com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        assertEquals(mapper.readTree(json), mapper.readTree(serializer.serialize(update)));
+    }
+
+    @Test
+    @Tag("threestate005")
+    @DisplayName("a PATCH body with a null property is not equal to one with that property absent")
+    void patchBodyWithANullPropertyIsNotEqualToOneWithThatPropertyAbsent() throws Exception {
+        {{modelPackage}}.PetProfileUpdate cleared =
+                {{modelPackage}}.PetProfileUpdate.builder().nickname(null).build();
+        assertNotEquals(new {{modelPackage}}.PetProfileUpdate(), cleared);
+        assertEquals({{modelPackage}}.PetProfileUpdate.builder().nickname(null).build(), cleared);
+    }
+
+    @Test
+    @Tag("threestate006")
+    @DisplayName("a copy of a PATCH body can clear one property and keeps the absent ones absent")
+    void copyOfAPatchBodyCanClearOnePropertyAndKeepsTheAbsentOnesAbsent() throws Exception {
+        {{modelPackage}}.PetProfileUpdate update =
+                {{modelPackage}}.PetProfileUpdate.builder().nickname("Rex").build();
+        {{modelPackage}}.PetProfileUpdate cleared = update.toBuilder().nickname(null).build();
+        assertEquals("{\"nickname\":null}", serializer.serialize(cleared));
+        assertEquals("{\"nickname\":\"Rex\"}", serializer.serialize(update));
+    }
+
+    @Test
     @Tag("serialization851")
     @DisplayName("a nullable property with a default that is null is written as null and reads back as null")
     void nullablePropertyWithADefaultThatIsNullIsWrittenAsNull() throws Exception {

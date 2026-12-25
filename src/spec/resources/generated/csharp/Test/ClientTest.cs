@@ -875,6 +875,8 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("SetPetPreferencesWithHttpInfoAsync", PetListed);
         Assert.Contains("UpdatePetAsync", PetListed);
         Assert.Contains("UpdatePetWithHttpInfoAsync", PetListed);
+        Assert.Contains("UpdatePetProfileAsync", PetListed);
+        Assert.Contains("UpdatePetProfileWithHttpInfoAsync", PetListed);
         Assert.Contains("UploadPetCertificateAsync", PetListed);
         Assert.Contains("UploadPetCertificateWithHttpInfoAsync", PetListed);
         Assert.Contains("UploadPetDocumentAsync", PetListed);
@@ -1259,7 +1261,9 @@ public sealed class ClientTest : IDisposable
         Assert.Equal("Bearer explicit-token", handler.Authorization);
     }
 
-    [Fact(DisplayName = "a token from a provider function of the client is obtained again for each request")]
+    [Fact(
+        DisplayName = "a token from a provider function of the client is obtained again for each request"
+    )]
     [Trait("bhv", "langcsharp100")]
     public async global::System.Threading.Tasks.Task ATokenFromAProviderFunctionOfTheClientIsObtainedAgainForEachRequest()
     {
@@ -2266,7 +2270,11 @@ public sealed class ClientTest : IDisposable
     public async global::System.Threading.Tasks.Task TheRequestMethodRaisesTheTypedErrorOfTheStatusForANon2xxAnswerTheSameTypeADocumentedCallRaises()
     {
         List<string> bodies = [];
-        using RawServer server = ReplyingServer(bodies, status: 404, reply: "{\"message\":\"gone\"}");
+        using RawServer server = ReplyingServer(
+            bodies,
+            status: 404,
+            reply: "{\"message\":\"gone\"}"
+        );
         using var client = ClientOf(server);
 
         var ex = await Assert.ThrowsAsync<PetstoreClient.Errors.NotFoundException>(() =>
@@ -2389,7 +2397,11 @@ public sealed class ClientTest : IDisposable
             new Dictionary<string, object?> { ["y"] = 2 }
         );
         using var local = ClientOf(server);
-        await local.RequestAsync("GET", "/rel?a=1", new Dictionary<string, object?> { ["b"] = "c" });
+        await local.RequestAsync(
+            "GET",
+            "/rel?a=1",
+            new Dictionary<string, object?> { ["b"] = "c" }
+        );
 
         Assert.Equal("GET /abs?x=1&y=2 HTTP/1.1", RequestLine(server.Heads[0]));
         Assert.Equal("GET /rel?a=1&b=c HTTP/1.1", RequestLine(server.Heads[1]));

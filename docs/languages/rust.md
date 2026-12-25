@@ -75,6 +75,7 @@ Test-only dependencies are `opentelemetry_sdk` and `testcontainers`. The default
 | `documentationUrl` | none | Documentation URL, written to the manifest and README. |
 | `issueTrackerUrl` | none | Issue tracker URL, written to the manifest and README. |
 | `envVarPrefix` | The API title without a trailing `SDK`, in upper snake case | Prefix of the environment variables the credentials default from (see "Credentials and environment variables"). Shared by all twelve generators. |
+| `threeStateOptional` | `false` | keep an absent key, a null and a value apart in the optional nullable properties of a JSON PATCH body ([D460](../decisions.md)) |
 
 ## Clock
 
@@ -138,6 +139,7 @@ HTTP Digest (D192) is `DigestAuthenticator::new(host, username, password)`, whic
 - Lint exclusions live in one place, the `[lints]` tables of `Cargo.toml`. Generated source files carry no `allow` attributes, and `cargo clippy -- -D warnings` is the gate.
 - Testing your code: `<Group>ApiTrait` in the group file and `ClientTrait` in `client.rs`, re-exported from the crate root. The trait methods are `fn ... -> impl Future<Output = ...>` and not `async fn`, which keeps the `async_fn_in_trait` lint quiet; they are not required to be `Send`, because the per-operation server traits have no `Send + Sync` bound and requiring it would be a breaking change. No `async-trait`, no `dyn`. `ClientTrait` has one associated type per group so `Client` keeps its concrete group structs. The Rust gate compiles only on CI.
 - With `generateExamples` on, the crate ships `examples/quickstart.rs`, a `#[tokio::main]` program that reads `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN` with `std::env::var`, builds the client with `Client::with_token`, calls the example operation, closes the client and lets any error escape with `?`. Cargo finds it with no manifest entry; `make examples` runs `cargo build --examples`, `make examples-run` runs it with `cargo run --example quickstart`, and `cargo clippy --all-targets` lints it. The README Usage fence is the quickstart's statements.
+- **Three states in a PATCH body (D460).** With `threeStateOptional` on, an optional nullable property of a JSON `PATCH` body is an `Option<Option<T>>`: `None` is absent, `Some(None)` is null and `Some(Some(value))` is a value. An absent one is not written, a null one is written as `null`, and no optional property of such a body takes its schema default.
 
 A multipart part whose Encoding Object lists several content types, or a range such as `image/*`, takes an optional `<part>_content_type` field in its Options struct (D297), which is checked against that list and sent as the part's Content-Type. A multipart part header with no fixed value takes an optional `<part>_<header>` field in its Options struct (D298), which is sent after the fixed headers when it is set.
 
@@ -260,7 +262,7 @@ The native-only dependencies (`flate2`, `brotli`, `zstd`, Tokio's multi-threaded
 - A number such as `1e400` that overflows is rejected, where several other SDKs accept it as infinity.
 - Schema constraints (`pattern`, `minLength`, `maximum` and so on) are not enforced by the client unless `validate_constraints` is on (D189, see Idiom notes).
 - Callbacks and webhooks, XML bodies, Link Objects and mutual TLS are out of scope in every language.
-- An optional and nullable property has no third state: an absent value and an explicit `null` are the same, by decision D112. A three-state type for PATCH-style APIs is declined for now.
+- An optional and nullable property has no third state: an absent value and an explicit `null` are the same, by decision D112. The `threeStateOptional` option adds one for PATCH bodies (D460).
 - The crate compiles for `wasm32-unknown-unknown` (D299, which supersedes D110) and is not run in a browser: no test does that, and `std::time::Instant` and `tokio::time::sleep`, which the retry and timeout code use, do not work on that target. `wasm32-wasip1` is not supported, because reqwest has no web client for it. See "Browser target" below for what the web transport does with each setting.
 - Operations are asynchronous only, as `async fn` futures, by decision D111. There is no blocking variant of an operation, because each SDK follows the style of its own language. Call it from your language's async machinery.
 - An `integer` with no format is 64 bits, the same as `int64`, by decision D113 ([#159](https://github.com/mridang/openapi-generator-plus/issues/159)). A value above 2^31, such as a large identifier, decodes exactly.

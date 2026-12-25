@@ -1007,7 +1007,7 @@ import Testing
     // bhv: langswift004
     @Test("a status error built with no response data has no typed body until one is decoded")
     func testAStatusErrorBuiltWithNoResponseDataHasNoTypedBodyUntilOneIsDecoded() {
-        let err = {{{className}}}({{#familyParents}}statusCode: {{sampleStatus}}, {{/familyParents}}message: "declared")
+        let err = {{{className}}}({{{statusCodeArgument}}}message: "declared")
 
         #expect(err.statusCode == {{sampleStatus}})
         #expect(err.message == "declared")

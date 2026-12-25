@@ -1,11 +1,13 @@
 package io.github.mridang.codegen.generators.csharp;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -51,10 +53,10 @@ final class CSharpSupportingText {
         out.put("digestCheckText", digests ? " || AcceptsChallenge(effectiveAuth, response.Headers)" : "");
         out.put("csTests", when("generateTests"));
         out.put("csExamples", when("generateExamples"));
-        out.put("csModels", models());
         putPackage(out);
         putServers(out);
         out.put("csTupleTypes", tupleTypes());
+        putJsonTypes(out);
         completeConstraints();
         out.put("csSchemeBlocks", when("hasClientSchemes"));
         out.put("csApiKeyBlocks", when("hasApiKeyHeaderNames"));
@@ -276,6 +278,58 @@ final class CSharpSupportingText {
         for (final Object entry : rows(lookup.apply("models"))) {
             out.add(((ModelMap) entry).getModel());
         }
+        return out;
+    }
+
+    /** What the serializer context names, and how each model is built when it is decoded. */
+    private void putJsonTypes(Map<String, Object> out) {
+        final Map<String, CodegenModel> byName = new LinkedHashMap<>();
+        models().stream().filter(model -> model.vendorExtensions.get("decided") instanceof DecidedModel)
+                .forEach(model -> byName.put(model.classname, model));
+        final CSharpJsonTypes types = new CSharpJsonTypes(String.valueOf(lookup.apply("packageName")),
+                String.valueOf(lookup.apply("secretTypeName")), byName.keySet(),
+                name -> Objects.requireNonNull(byName.get(name)).isEnum);
+        final List<CSharpJsonShape> shapes = new ArrayList<>();
+        for (final CodegenModel model : byName.values()) {
+            final Map<String, String> nested = CSharpJsonShape.nestedEnums(model, byName::get);
+            types.add(model.classname, Map.of());
+            nested.keySet().forEach(name -> types.add(name + "?", nested));
+            for (final DecidedModel.Variant variant : ((DecidedModel) Objects.requireNonNull(
+                    model.vendorExtensions.get("decided"))).variants()) {
+                types.add(variant.typeText(), nested);
+            }
+            final CSharpJsonShape shape = CSharpJsonShape.of(model, byName::get, types, literal);
+            if (shape != null) {
+                shapes.add(shape);
+            }
+        }
+        for (final Object group : apiGroups()) {
+            for (final Object entry : rows(((Map<?, ?>) group).get("operation"))) {
+                operationTypes((CodegenOperation) entry).forEach(type -> types.add(type, Map.of()));
+            }
+        }
+        for (final Object entry : rows(lookup.apply("tupleTypes"))) {
+            types.add(((DecidedTuple) entry).typeText(), Map.of());
+        }
+        out.put("csJsonTypes", types.entries());
+        out.put("csJsonLists", types.listItems());
+        out.put("csJsonMaps", types.mapValues());
+        out.put("csJsonSets", types.setItems());
+        out.put("csJsonPatchValues", types.patchValues());
+        out.put("csJsonShapes", shapes);
+    }
+
+    /** The types an operation sends or reads: its parameters, its result and each response schema. */
+    private static List<String> operationTypes(CodegenOperation op) {
+        final List<String> out = new ArrayList<>();
+        op.allParams.forEach(param -> out.add(param.dataType));
+        op.bodyParams.forEach(param -> out.add(param.dataType));
+        op.responses.forEach(response -> out.add(response.dataType));
+        out.add(op.returnType);
+        for (final Object entry : rows(decided(op).callSuccessResponses())) {
+            out.add(Objects.toString(((Map<?, ?>) entry).get("returnType"), null));
+        }
+        out.removeIf(Objects::isNull);
         return out;
     }
 

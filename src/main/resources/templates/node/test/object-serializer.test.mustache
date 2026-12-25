@@ -16,7 +16,7 @@ import {
 } from '../src/object-serializer{{importFileExtension}}';
 import { ValueSerializer } from '../src/value-serializer{{importFileExtension}}';
 import { {{rootErrorClassName}}, SerializationException } from '../src/errors/index{{importFileExtension}}';
-import { GeoPoint, NativeValues, Account, Allowance, BinaryVault, Category, Department, Employee, EdgeCases, ModelError, ModelResult, Separator, DryFood, WetFood, PetFood, PetPassport, Pet, PetStatusEnum, Order, OrderStatusEnum, TreeNode, Defaults, DefaultsModeEnum, FormatDefaults, StockItem, Priority, Availability, PhotoMetadata, PhotoMetadataLocation, Metadata, PetWithOwner, StrictTag, Ledger, Roster, Tag, RequiredNullable, Tier, Rank, Stage, Subscription, SubscriptionIntervalEnum, Swatch, Reading, Audit, Shipment, Parcel, ParcelSeal, ParcelSealKeyed, Letter, Packet, EnumFlags, Moments, Quota, DocumentShapes } from '../src/models/index{{importFileExtension}}';
+import { GeoPoint, NativeValues, Account, Allowance, BinaryVault, Category, Department, Employee, EdgeCases, ModelError, ModelResult, Separator, DryFood, WetFood, PetFood, PetPassport, Pet, PetKeeperUpdate, PetProfileUpdate, PetStatusEnum, Order, OrderStatusEnum, TreeNode, Defaults, DefaultsModeEnum, FormatDefaults, StockItem, Priority, Availability, PhotoMetadata, PhotoMetadataLocation, Metadata, PetWithOwner, StrictTag, Ledger, Roster, Tag, RequiredNullable, Tier, Rank, Stage, Subscription, SubscriptionIntervalEnum, Swatch, Reading, Audit, Shipment, Parcel, ParcelSeal, ParcelSealKeyed, Letter, Packet, EnumFlags, Moments, Quota, DocumentShapes } from '../src/models/index{{importFileExtension}}';
 // SetPetAvatarThumbnailRequest is a non-discriminated oneOf rendered as a
 // bare type alias (Array<Buffer> | Buffer), so it is a type-only import.
 import type { SetPetAvatarThumbnailRequest } from '../src/models/index{{importFileExtension}}';
@@ -4447,6 +4447,76 @@ describe('round trip of every model', () => {
     const first = ObjectSerializer.deserialize({ name: 'Fido', photoUrls: [], location: [1.5, 2.25, 'north'] }, Pet) as Pet;
     const second = ObjectSerializer.deserialize(JSON.parse(ObjectSerializer.serialize(first)), Pet) as Pet;
     expect(second.location).toEqual([1.5, 2.25, 'north']);
+  });
+
+  // bhv: threestate001
+  test('a PATCH body property that is left out is not written and takes no schema default', () => {
+    expect(ObjectSerializer.serialize(new PetProfileUpdate())).toBe('{}');
+  });
+
+  // bhv: threestate002
+  test('a PATCH body property set to null is written as null', () => {
+    const update = new PetProfileUpdate({ nickname: null, motto: null });
+    expect(JSON.parse(ObjectSerializer.serialize(update))).toEqual({ nickname: null, motto: null });
+  });
+
+  // bhv: threestate003
+  test('a PATCH body property set to a value is written as that value', () => {
+    const json = '{"nickname":"Rex","birthday":"2024-02-29","aliases":["Rexy"],"accessCode":"1234","keeper":{"phone":null}}';
+    const update = ObjectSerializer.deserialize(JSON.parse(json), PetProfileUpdate) as PetProfileUpdate;
+    const built = new PetProfileUpdate({
+      nickname: 'Rex',
+      birthday: update.birthday,
+      aliases: ['Rexy'],
+      accessCode: new {{secretTypeName}}('1234'),
+      keeper: new PetKeeperUpdate({ phone: null }),
+    });
+    expect(JSON.parse(ObjectSerializer.serialize(built))).toEqual(JSON.parse(json));
+  });
+
+  // bhv: threestate007
+  test('a PATCH body reads a union, a free-form object and a subtype and writes each back', () => {
+    for (const json of [
+      '{"treat":5,"notes":{"a":1},"kennel":{"kind":"kennel","address":null,"doors":2}}',
+      '{"treat":"bone","notes":null,"kennel":{"kind":"kennel","doors":null}}',
+    ]) {
+      const update = ObjectSerializer.deserialize(JSON.parse(json), PetProfileUpdate) as PetProfileUpdate;
+      expect(JSON.parse(ObjectSerializer.serialize(update))).toEqual(JSON.parse(json));
+    }
+  });
+
+  // bhv: langnode214
+  test('a null in an object literal body is written where the model writes it', () => {
+    const body = { nickname: null, listed: null, keeper: { phone: null } };
+    expect(ObjectSerializer.serialize(ObjectSerializer.withSchemaDefaults(body, 'PetProfileUpdate'))).toBe(
+      '{"nickname":null,"keeper":{"phone":null}}'
+    );
+  });
+
+  // bhv: threestate004
+  test('a PATCH body reads an absent key, a null and a value as three states and writes each back', () => {
+    const json = '{"nickname":null,"weight":4.5,"temperament":"calm","keeper":{"phone":null}}';
+    const update = ObjectSerializer.deserialize(JSON.parse(json), PetProfileUpdate) as PetProfileUpdate;
+    expect(update.nickname).toBeNull();
+    expect(update.weight).toBe(4.5);
+    expect(update.motto).toBeUndefined();
+    expect(update.keeper?.phone).toBeNull();
+    expect(JSON.parse(ObjectSerializer.serialize(update))).toEqual(JSON.parse(json));
+  });
+
+  // bhv: threestate005
+  test('a PATCH body with a null property is not equal to one with that property absent', () => {
+    const cleared = new PetProfileUpdate({ nickname: null });
+    expect(cleared.equals(new PetProfileUpdate())).toBe(false);
+    expect(cleared.equals(new PetProfileUpdate({ nickname: null }))).toBe(true);
+  });
+
+  // bhv: threestate006
+  test('a copy of a PATCH body can clear one property and keeps the absent ones absent', () => {
+    const update = new PetProfileUpdate({ nickname: 'Rex' });
+    const cleared = update.with({ nickname: null });
+    expect(ObjectSerializer.serialize(cleared)).toBe('{"nickname":null}');
+    expect(ObjectSerializer.serialize(update)).toBe('{"nickname":"Rex"}');
   });
 
   // bhv: serialization851

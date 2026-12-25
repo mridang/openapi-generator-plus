@@ -2533,6 +2533,16 @@ PatchMemoResponseHeaders::final DateTime? xExpiresAt
 PatchMemoResponseHeaders::final List<String>? xLabels
 PatchMemoResponseHeaders::final bool? xArchived
 PatchMemoResponseHeaders::final int? xRevision
+PatchValue::PatchValue<T>.absent()
+PatchValue::PatchValue<T>.of(T value)
+PatchValue::PatchValue<T>.ofNull()
+PatchValue::PatchValue<T>.ofNullable(T? value)
+PatchValue::String toString()
+PatchValue::bool ==(Object other)
+PatchValue::bool get isNull
+PatchValue::final T? value
+PatchValue::final bool isAbsent
+PatchValue::int get hashCode
 PayloadTooLargeException::PayloadTooLargeException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 PaymentRequiredException::PaymentRequiredException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 Pet::Map<String, dynamic> toJson()
@@ -2627,6 +2637,7 @@ PetApi::Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(int petId, BodySour
 PetApi::Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(int petId, BodySource body, SetPetAvatarPngOptions? options)
 PetApi::Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
 PetApi::Future<ApiResult<void>> setPetAvatarWithHttpInfo(int petId, SetPetAvatarRequest setPetAvatarRequest, SetPetAvatarOptions? options)
+PetApi::Future<ApiResult<void>> updatePetProfileWithHttpInfo(int petId, PetProfileUpdate petProfileUpdate, UpdatePetProfileOptions? options)
 PetApi::Future<ByteStream> downloadPetDocument(int petId, int documentId, DownloadPetDocumentOptions? options)
 PetApi::Future<ByteStream> getPetAvatar(int petId, GetPetAvatarOptions? options)
 PetApi::Future<ByteStream> getPetPhoto(int petId, int photoId, GetPetPhotoOptions? options)
@@ -2674,6 +2685,7 @@ PetApi::Future<void> setPetAvatar(int petId, SetPetAvatarRequest setPetAvatarReq
 PetApi::Future<void> setPetAvatarJpeg(int petId, BodySource body, SetPetAvatarJpegOptions? options)
 PetApi::Future<void> setPetAvatarPng(int petId, BodySource body, SetPetAvatarPngOptions? options)
 PetApi::Future<void> setPetAvatarThumbnail(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
+PetApi::Future<void> updatePetProfile(int petId, PetProfileUpdate petProfileUpdate, UpdatePetProfileOptions? options)
 PetApi::Paginator<Pet, String> listPetCatalogPages(ListPetCatalogOptions? options)
 PetApi::Paginator<Pet, String> listPetsAfterPages(ListPetsAfterOptions? options)
 PetApi::Paginator<Pet, int> listPetOffsetsPages(ListPetOffsetsOptions? options)
@@ -2745,6 +2757,7 @@ PetApiInterface::Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(int petId,
 PetApiInterface::Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(int petId, BodySource body, SetPetAvatarPngOptions? options)
 PetApiInterface::Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
 PetApiInterface::Future<ApiResult<void>> setPetAvatarWithHttpInfo(int petId, SetPetAvatarRequest setPetAvatarRequest, SetPetAvatarOptions? options)
+PetApiInterface::Future<ApiResult<void>> updatePetProfileWithHttpInfo(int petId, PetProfileUpdate petProfileUpdate, UpdatePetProfileOptions? options)
 PetApiInterface::Future<ByteStream> downloadPetDocument(int petId, int documentId, DownloadPetDocumentOptions? options)
 PetApiInterface::Future<ByteStream> getPetAvatar(int petId, GetPetAvatarOptions? options)
 PetApiInterface::Future<ByteStream> getPetPhoto(int petId, int photoId, GetPetPhotoOptions? options)
@@ -2792,6 +2805,7 @@ PetApiInterface::Future<void> setPetAvatar(int petId, SetPetAvatarRequest setPet
 PetApiInterface::Future<void> setPetAvatarJpeg(int petId, BodySource body, SetPetAvatarJpegOptions? options)
 PetApiInterface::Future<void> setPetAvatarPng(int petId, BodySource body, SetPetAvatarPngOptions? options)
 PetApiInterface::Future<void> setPetAvatarThumbnail(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
+PetApiInterface::Future<void> updatePetProfile(int petId, PetProfileUpdate petProfileUpdate, UpdatePetProfileOptions? options)
 PetApiInterface::Paginator<Pet, String> listPetCatalogPages(ListPetCatalogOptions? options)
 PetApiInterface::Paginator<Pet, String> listPetsAfterPages(ListPetsAfterOptions? options)
 PetApiInterface::Paginator<Pet, int> listPetOffsetsPages(ListPetOffsetsOptions? options)
@@ -2858,6 +2872,30 @@ PetFoodType::enum value dry
 PetFoodType::enum value wet
 PetFoodType::final String value
 PetFoodType::static PetFoodType fromJson(String value)
+PetHousingUpdate::Map<String, dynamic> toJson()
+PetHousingUpdate::PetHousingUpdate({required String kind, PatchValue<String> address = const PatchValue.absent()})
+PetHousingUpdate::PetHousingUpdate.fromJson(Map<String, dynamic> json)
+PetHousingUpdate::String toString()
+PetHousingUpdate::bool ==(Object other)
+PetHousingUpdate::final PatchValue<String> address
+PetHousingUpdate::final String kind
+PetHousingUpdate::int get hashCode
+PetKeeperUpdate::Map<String, dynamic> toJson()
+PetKeeperUpdate::PetKeeperUpdate copyWith({PatchValue<String>? phone})
+PetKeeperUpdate::PetKeeperUpdate({PatchValue<String> phone = const PatchValue.absent()})
+PetKeeperUpdate::PetKeeperUpdate.fromJson(Map<String, dynamic> json)
+PetKeeperUpdate::String toString()
+PetKeeperUpdate::bool ==(Object other)
+PetKeeperUpdate::final PatchValue<String> phone
+PetKeeperUpdate::int get hashCode
+PetKennelUpdate::Map<String, dynamic> toJson()
+PetKennelUpdate::PetKennelUpdate copyWith({String? kind, PatchValue<String>? address, PatchValue<int>? doors})
+PetKennelUpdate::PetKennelUpdate({String kind = 'kennel', PatchValue<String> address = const PatchValue.absent(), PatchValue<int> doors = const PatchValue.absent()})
+PetKennelUpdate::PetKennelUpdate.fromJson(Map<String, dynamic> json)
+PetKennelUpdate::String toString()
+PetKennelUpdate::bool ==(Object other)
+PetKennelUpdate::final PatchValue<int> doors
+PetKennelUpdate::int get hashCode
 PetLabel::Map<String, dynamic> toJson()
 PetLabel::PetLabel copyWith({String? label})
 PetLabel::PetLabel({required String label})
@@ -2924,6 +2962,37 @@ PetPassport::final Pet? pet
 PetPassport::final Uint8List? biometricChip
 PetPassport::final Uint8List? thumbnail
 PetPassport::int get hashCode
+PetProfileUpdate::Map<String, dynamic> toJson()
+PetProfileUpdate::PetProfileUpdate copyWith({PatchValue<String>? nickname, PatchValue<double>? weight, PatchValue<DateTime>? birthday, PatchValue<DateTime>? checkedAt, PatchValue<PetProfileUpdateTemperamentEnum>? temperament, PatchValue<List<String>>? aliases, PatchValue<SecretString>? accessCode, PatchValue<UuidValue>? trackerId, PatchValue<Decimal>? insuredFor, PatchValue<Duration>? walkTime, PatchValue<Uint8List>? pawPrint, PatchValue<String>? motto, PatchValue<PetKeeperUpdate>? keeper, Object? listed = copyUnset, PatchValue<PetTreatUpdate>? treat, PatchValue<Object>? notes, Object? kennel = copyUnset}) [uses decimal:Decimal]
+PetProfileUpdate::PetProfileUpdate({PatchValue<String> nickname = const PatchValue.absent(), PatchValue<double> weight = const PatchValue.absent(), PatchValue<DateTime> birthday = const PatchValue.absent(), PatchValue<DateTime> checkedAt = const PatchValue.absent(), PatchValue<PetProfileUpdateTemperamentEnum> temperament = const PatchValue.absent(), PatchValue<List<String>> aliases = const PatchValue.absent(), PatchValue<SecretString> accessCode = const PatchValue.absent(), PatchValue<UuidValue> trackerId = const PatchValue.absent(), PatchValue<Decimal> insuredFor = const PatchValue.absent(), PatchValue<Duration> walkTime = const PatchValue.absent(), PatchValue<Uint8List> pawPrint = const PatchValue.absent(), PatchValue<String> motto = const PatchValue.absent(), PatchValue<PetKeeperUpdate> keeper = const PatchValue.absent(), bool? listed, PatchValue<PetTreatUpdate> treat = const PatchValue.absent(), PatchValue<Object> notes = const PatchValue.absent(), PetKennelUpdate? kennel}) [uses decimal:Decimal]
+PetProfileUpdate::PetProfileUpdate.fromJson(Map<String, dynamic> json)
+PetProfileUpdate::String toString()
+PetProfileUpdate::bool ==(Object other)
+PetProfileUpdate::final PatchValue<DateTime> birthday
+PetProfileUpdate::final PatchValue<DateTime> checkedAt
+PetProfileUpdate::final PatchValue<Decimal> insuredFor [uses decimal:Decimal]
+PetProfileUpdate::final PatchValue<Duration> walkTime
+PetProfileUpdate::final PatchValue<List<String>> aliases
+PetProfileUpdate::final PatchValue<Object> notes
+PetProfileUpdate::final PatchValue<PetKeeperUpdate> keeper
+PetProfileUpdate::final PatchValue<PetProfileUpdateTemperamentEnum> temperament
+PetProfileUpdate::final PatchValue<PetTreatUpdate> treat
+PetProfileUpdate::final PatchValue<SecretString> accessCode
+PetProfileUpdate::final PatchValue<String> motto
+PetProfileUpdate::final PatchValue<String> nickname
+PetProfileUpdate::final PatchValue<Uint8List> pawPrint
+PetProfileUpdate::final PatchValue<UuidValue> trackerId
+PetProfileUpdate::final PatchValue<double> weight
+PetProfileUpdate::final PetKennelUpdate? kennel
+PetProfileUpdate::final bool? listed
+PetProfileUpdate::int get hashCode
+PetProfileUpdateTemperamentEnum::PetProfileUpdateTemperamentEnum(String value)
+PetProfileUpdateTemperamentEnum::String toJson()
+PetProfileUpdateTemperamentEnum::String toString()
+PetProfileUpdateTemperamentEnum::enum value calm
+PetProfileUpdateTemperamentEnum::enum value playful
+PetProfileUpdateTemperamentEnum::final String value
+PetProfileUpdateTemperamentEnum::static PetProfileUpdateTemperamentEnum fromJson(String value)
 PetStatusEnum::PetStatusEnum(String value)
 PetStatusEnum::String toJson()
 PetStatusEnum::String toString()
@@ -2951,6 +3020,19 @@ PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExt
 PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::final String? label
 PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::final String? note
 PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::int get hashCode
+PetTreatUpdate::Object? get actualInstance
+PetTreatUpdate::Object? toJson()
+PetTreatUpdate::PetTreatUpdate(Object? actualInstance)
+PetTreatUpdate::PetTreatUpdate.fromJson(Object? json)
+PetTreatUpdate::PetTreatUpdate.int(int value)
+PetTreatUpdate::PetTreatUpdate.string(String value)
+PetTreatUpdate::String toString()
+PetTreatUpdate::String? get asString
+PetTreatUpdate::bool ==(Object other)
+PetTreatUpdate::bool get isInt
+PetTreatUpdate::bool get isString
+PetTreatUpdate::int get hashCode
+PetTreatUpdate::int? get asInt
 PetTreatment::List<Object?> get matchedInstances
 PetTreatment::Medication? get asMedication
 PetTreatment::Object? get actualInstance
@@ -4485,6 +4567,13 @@ UpdatePetOptions::final Map<String, String>? headers
 UpdatePetOptions::final String? rawQuery
 UpdatePetOptions::final int? maxRetries
 UpdatePetOptions::final int? timeout
+UpdatePetProfileOptions::UpdatePetProfileOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+UpdatePetProfileOptions::final CancellationToken? cancellationToken
+UpdatePetProfileOptions::final Map<String, Object?>? rawBody
+UpdatePetProfileOptions::final Map<String, String>? headers
+UpdatePetProfileOptions::final String? rawQuery
+UpdatePetProfileOptions::final int? maxRetries
+UpdatePetProfileOptions::final int? timeout
 UploadAdoptionContractOptions::UploadAdoptionContractOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 UploadAdoptionContractOptions::final CancellationToken? cancellationToken
 UploadAdoptionContractOptions::final Map<String, Object?>? rawBody
@@ -4729,6 +4818,7 @@ abstract class GetPetByIdServer
 abstract class GetStagingPetInfoServer
 abstract class HttpAwareAuthenticator implements Authenticator
 abstract class OpenAPIException implements Exception
+abstract class PetHousingUpdate
 abstract class RetryingApiClient implements ApiClient
 abstract class ScopedTokenRequesting
 abstract class Shape
@@ -5021,6 +5111,8 @@ class PetCatalogPage
 class PetCriteria
 class PetEventPage
 class PetFood
+class PetKeeperUpdate
+class PetKennelUpdate extends PetHousingUpdate
 class PetLabel
 class PetMatchPage
 class PetNextUrlPage
@@ -5028,10 +5120,12 @@ class PetNotePage
 class PetOffsetPage
 class PetPageNumberPage
 class PetPassport
+class PetProfileUpdate
 class PetStoreBasicAuthenticator extends BasicAuthenticator
 class PetStoreBearerAuthenticator extends BearerAuthenticator
 class PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 class PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+class PetTreatUpdate
 class PetTreatment
 class PetWithOwner
 class PhaseHolder
@@ -5172,6 +5266,7 @@ class UniqueRosters
 class UnprocessableEntityException extends ClientException
 class UnsupportedMediaTypeException extends ClientException
 class UpdatePetOptions
+class UpdatePetProfileOptions
 class UploadAdoptionContractOptions
 class UploadPetCertificateOptions
 class UploadPetCertificateRequest
@@ -5240,6 +5335,7 @@ enum OrderStatusEnum
 enum PackageRootsKindEnum
 enum PackageRootsUiControlEnum
 enum PetFoodType
+enum PetProfileUpdateTemperamentEnum
 enum PetStatusEnum
 enum PetWithOwnerStatusEnum
 enum Phase2
@@ -5270,6 +5366,7 @@ final class CancelledException implements Exception
 final class JsonLinesStream<T> extends Stream<T>
 final class Page<T, C>
 final class Paginator<T, C>
+final class PatchValue<T extends Object>
 final class ResponseHeaders
 final class SecretString
 final class SseStream<T> extends Stream<ServerSentEvent<T>>

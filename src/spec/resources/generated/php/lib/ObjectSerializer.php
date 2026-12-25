@@ -123,7 +123,9 @@ class ObjectSerializer
     {
         if (!self::$serializer instanceof Serializer) {
             $phpDocExtractor = new PhpDocExtractor();
-            $reflectionExtractor = new ReflectionExtractor();
+            /* A value is read as the type its property declares: the constructor of a PATCH body
+             * also takes the absent case, which no payload holds (D460). */
+            $reflectionExtractor = new ReflectionExtractor(enableConstructorExtraction: false);
 
             $propertyTypeExtractor = new PropertyInfoExtractor(
                 listExtractors: [$reflectionExtractor],
@@ -669,6 +671,18 @@ class ObjectSerializer
          * values are otherwise skipped. */
         foreach (self::requiredNullableProperties($value::class) as $wireName) {
             if (!array_key_exists($wireName, $normalized)) {
+                $normalized[$wireName] = null;
+            }
+        }
+        /* A null property of a PATCH body is written as null when it was set
+         * and left out when it was not (D460). */
+        foreach (self::dateProperties($value::class, 'THREE_STATE_PROPERTIES') as $wireName) {
+            if (
+                !array_key_exists($wireName, $normalized)
+                && isset($properties[$wireName])
+                && method_exists($value, 'isAbsent')
+                && $value->isAbsent($properties[$wireName]->getName()) === false
+            ) {
                 $normalized[$wireName] = null;
             }
         }

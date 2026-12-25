@@ -120,8 +120,14 @@ public final class RustFieldView {
         return !field().required() && !field().holdsDiscriminator() && !defaulted();
     }
 
-    /** The type a wither takes: an optional field is set to a value, never to None. */
+    /**
+     * The type a wither takes: an optional field is set to a value, never to None, and a three-state one to a
+     * value or to null (D460).
+     */
     public String witherType() {
+        if (field().threeState()) {
+            return "Option<" + field().bareType() + ">";
+        }
         return field().required() ? field().typeText() : field().bareType();
     }
 
@@ -232,6 +238,13 @@ public final class RustFieldView {
 
     /** The serde options after the rename of an optional field: default, skip, codec, sorted and UUID adapters. */
     public String optionalSerdeTail() {
+        if (field().threeState()) {
+            final String reader = heldSerdeLines().isEmpty()
+                    ? ", deserialize_with = \"crate::object_serializer::three_state::deserialize\""
+                    : ", serialize_with = \"write_" + field().fieldBareName() + "\", deserialize_with = \"read_"
+                            + field().fieldBareName() + "\"";
+            return ", default, skip_serializing_if = \"Option::is_none\"" + reader;
+        }
         return (namedDefault() ? ", default = \"default_" + field().fieldBareName() + "\"" : "")
                 + (field().writesNull() ? "" : ", skip_serializing_if = \"Option::is_none\"")
                 + (namedDefault() ? coded("serdeSeeded") : "")
@@ -245,6 +258,27 @@ public final class RustFieldView {
                 + (holdsFloat32() ? FINITE_FLOAT : "");
     }
 
+    /** The name of the private type that reads and writes the value of a three-state field (D460). */
+    public String heldTypeName() {
+        return "Held" + io.github.mridang.codegen.generators.NamingConvention.PASCAL_CASE.apply(field().fieldBareName());
+    }
+
+    /**
+     * The serde attribute of the value a three-state field holds: the codecs of a nullable value, which the
+     * reader and the writer of the field apply inside its outer Option (D460). None when it has no codec.
+     */
+    public List<String> heldSerdeLines() {
+        if (!field().threeState()) {
+            return List.of();
+        }
+        final String options = coded("serdeNullable")
+                + (sortedSet() || sortedListSet() ? SORTED_SET_OPTION : "")
+                + (sortedMap() ? SORTED_MAP_OPTION : "")
+                + (shape().uuid() ? UUID_OPTION : "")
+                + (holdsFloat32() ? FINITE_FLOAT : "");
+        return OptionalBlock.of(options.isEmpty() ? null : "#[serde(" + options.substring(2) + ")]");
+    }
+
     /** The type a discriminator field is declared with: String for an enum shape, else its value type. */
     public String discriminatorTypeText() {
         return enumShaped() ? "String" : RustTexts.text(field().valueTypeText());
@@ -255,23 +289,23 @@ public final class RustFieldView {
         return OptionalBlock.of(deprecations() ? "#[deprecated(note = \"This property is deprecated.\")]" : null);
     }
 
-    /** One item when a plain property is an argument of the constructor, which prints its parameter. */
-    public List<Boolean> plainParameterBlock() {
-        return OptionalBlock.when(plain());
+    /** The parameter of the constructor for a plain property, none for a discriminator. */
+    public List<String> plainParameters() {
+        return OptionalBlock.of(plain() ? field().fieldText().get("constructorParameter") : null);
     }
 
-    /** One item when a required property that is not a discriminator is set by the struct's default. */
-    public List<Boolean> requiredPlainBlock() {
-        return OptionalBlock.when(requiredPlain());
+    /** The name of a required property that is not a discriminator, which the constructor and the default set. */
+    public List<String> requiredPlainNames() {
+        return OptionalBlock.of(requiredPlain() ? field().name() : null);
     }
 
-    /** One item when an optional property with a schema default is seeded with that default. */
-    public List<Boolean> seededFieldBlock() {
-        return OptionalBlock.when(optionalSeeded());
+    /** The initialiser of an optional property with a schema default, which is seeded with that default. */
+    public List<String> seededFieldLines() {
+        return OptionalBlock.of(optionalSeeded() ? field().name() + ": " + field().fieldOptionalDefault() + "," : null);
     }
 
-    /** One item when an optional property with no default starts as None. */
-    public List<Boolean> emptyFieldBlock() {
-        return OptionalBlock.when(optionalEmpty());
+    /** The initialiser of an optional property with no default, which starts as None. */
+    public List<String> emptyFieldLines() {
+        return OptionalBlock.of(optionalEmpty() ? field().name() + ": None," : null);
     }
 }

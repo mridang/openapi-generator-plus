@@ -58,7 +58,9 @@ public class ApiExceptionTest
         );
     }
 
-    [Fact(DisplayName = "an error with no headers and no body marks a transport failure with no response")]
+    [Fact(
+        DisplayName = "an error with no headers and no body marks a transport failure with no response"
+    )]
     [Trait("bhv", "errors021")]
     public void NullHeadersAndBodyMarkTransportNoResponse()
     {
