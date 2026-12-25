@@ -357,6 +357,10 @@ Limits: constraint keywords are checked on request bodies only (D189), so none f
 Where: `transport_options`, `api_client`, `base_api`, `default_api_client`, `call_hook`, `retry_info`, `object_serializer`, `errors/serialization_error`, `models/*`, `SwiftFieldView`, `SwiftModelDescriptor`.
 Test: `BaseApiTests` (retries066 to 068, hooks026 to 028), `TransportOptionsTests` (retries069), `ObjectSerializerTests` (errors206 to 208).
 
+### Default query, retry decision, retry switch and match (D1100 to D1103)
+Rule (D1100): `BaseApi.withDefaultQuery` runs in `prepareCall` after the query of the call and before `appendRawQuery`, so the Digest answer covers the defaults; the order is the key order. Rule (D1101): the closure goes the way of `onRetry`, through the internal `sendObserved` and `openStreaming` to `withRetries`, which asks it after the budget check and before the response is discarded. It cannot throw. Rule (D1102): `SwiftOperationView.maxRetriesArgument` prints `0`. Rule (D1103): `SwiftModelView.matches` gives every union a `match`, because `is` tests the element type of a list or a map; the trap at its end is unreachable, as a union is built only from its variants.
+Test: `PetApiTests`, `ClientTests`, `ConfigurationTests` (options1100 to 1103), `BaseApiTests`, `StoreApiTests` (retries1101 to 1104, 1106, 1107), `ComposedSchemaTests` (unions1101).
+
 ## Streaming: binary responses (capability 1 of #114, D118 to D122)
 
 ### The transport returns an unread body

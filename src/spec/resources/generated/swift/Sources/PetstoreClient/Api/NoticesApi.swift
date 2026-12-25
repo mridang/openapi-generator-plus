@@ -83,6 +83,7 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )
@@ -162,6 +163,7 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )

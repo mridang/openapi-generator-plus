@@ -85,6 +85,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody,
       errorSchemas: [
@@ -157,6 +158,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody,
       errorSchemas: [
@@ -230,6 +232,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody,
       errorSchemas: [
@@ -301,6 +304,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody,
       errorSchemas: [
@@ -374,6 +378,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody,
       errorSchemas: [
@@ -447,6 +452,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody,
       errorSchemas: [

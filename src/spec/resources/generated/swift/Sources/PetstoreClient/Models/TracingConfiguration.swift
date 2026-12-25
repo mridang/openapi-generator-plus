@@ -57,6 +57,29 @@ public struct TracingConfiguration: Codable, @unchecked Sendable {
     return _value as? TracingConfiguration2
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed.
+  /// The first declared variant that holds is the one called.
+  ///
+  /// - Parameters:
+  ///   - onString: Called with a `String`.
+  ///   - onTracingConfiguration2: Called with a `TracingConfiguration2`.
+  /// - Returns: What the called function returned.
+  /// - Throws: What the called function threw.
+  public func match<R>(
+    onString: (String) throws -> R,
+    onTracingConfiguration2: (TracingConfiguration2) throws -> R
+  ) rethrows -> R {
+    if let value = asString {
+      return try onString(value)
+    }
+    if let value = asTracingConfiguration2 {
+      return try onTracingConfiguration2(value)
+    }
+    preconditionFailure("The TracingConfiguration union holds no declared variant")
+  }
+
   public init(from decoder: Decoder) throws {
     let container = try decoder.singleValueContainer()
     let data = try container.decode(AnyCodable.self)

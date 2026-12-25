@@ -2754,6 +2754,47 @@ final class PetApiTests {
     #expect(querySent(mockClient) == "status=sold")
   }
 
+  private func defaultQueryApi(_ defaults: [String: AnyCodable]) -> (PetApi, MockApiClient) {
+    let (_, mockClient) = rawQueryApi()
+    let config = ConfigurationBuilder().baseURL("http://localhost").defaultQueryParams(defaults)
+      .build()
+    return (PetApi(apiClient: mockClient, config: config), mockClient)
+  }
+
+  // bhv: options1100
+  @Test(
+    "the default query parameters are added after the parameters of the call and before its raw query"
+  )
+  func testTheDefaultQueryParametersAreAddedAfterTheParametersOfTheCallAndBeforeItsRawQuery()
+    async throws
+  {
+    let (api, mockClient) = defaultQueryApi([
+      "tenant": AnyCodable("a b"), "version": AnyCodable(2), "beta": AnyCodable(true),
+      "tag": AnyCodable([AnyCodable("x"), AnyCodable(nil), AnyCodable("y")]),
+      "none": AnyCodable(nil),
+    ])
+    _ = try await api.findPetsByStatus(
+      options: FindPetsByStatusOptions(status: "sold", rawQuery: "z=1"))
+    #expect(querySent(mockClient) == "status=sold&beta=true&tag=x&tag=y&tenant=a%20b&version=2&z=1")
+    _ = try await api.findPetsByStatus()
+    #expect(querySent(mockClient) == "beta=true&tag=x&tag=y&tenant=a%20b&version=2")
+  }
+
+  // bhv: options1101
+  @Test(
+    "a default query parameter is left out when the call sends the same name as a parameter or in its raw query"
+  )
+  func testADefaultQueryParameterIsLeftOutWhenTheCallSendsTheSameNameAsAParameterOrInItsRawQuery()
+    async throws
+  {
+    let (api, mockClient) = defaultQueryApi([
+      "status": AnyCodable("pending"), "tenant": AnyCodable("one"),
+    ])
+    _ = try await api.findPetsByStatus(
+      options: FindPetsByStatusOptions(status: "sold", rawQuery: "tenant=two"))
+    #expect(querySent(mockClient) == "status=sold&tenant=two")
+  }
+
   private func rawBodyApi() -> (PetApi, MockApiClient) {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200

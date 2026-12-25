@@ -65,6 +65,7 @@ public final class TasksApi: BaseApi, TasksApiProtocol, @unchecked Sendable {
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       rawBodyFields: options?.rawBody
     )

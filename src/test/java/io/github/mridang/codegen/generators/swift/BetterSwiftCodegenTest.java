@@ -83,6 +83,7 @@ class BetterSwiftCodegenTest {
                         "timeout",
                         "headers",
                         "maxRetries",
+                        "shouldRetry",
                         "rawQuery",
                         "rawBody")) {
             assertTrue(codegen.modelDescriptor().injectedArguments().contains(name), name);

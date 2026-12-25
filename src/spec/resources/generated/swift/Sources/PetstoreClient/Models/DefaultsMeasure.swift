@@ -72,6 +72,29 @@ public struct DefaultsMeasure: Codable, @unchecked Sendable {
     return _values.lazy.compactMap { $0 as? Int64 }.first
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed.
+  /// The first declared variant that holds is the one called.
+  ///
+  /// - Parameters:
+  ///   - onString: Called with a `String`.
+  ///   - onInt64: Called with a `Int64`.
+  /// - Returns: What the called function returned.
+  /// - Throws: What the called function threw.
+  public func match<R>(
+    onString: (String) throws -> R,
+    onInt64: (Int64) throws -> R
+  ) rethrows -> R {
+    if let value = asString {
+      return try onString(value)
+    }
+    if let value = asInt64 {
+      return try onInt64(value)
+    }
+    preconditionFailure("The DefaultsMeasure union holds no declared variant")
+  }
+
   public init(from decoder: Decoder) throws {
     let container = try decoder.singleValueContainer()
     let data = try container.decode(AnyCodable.self)

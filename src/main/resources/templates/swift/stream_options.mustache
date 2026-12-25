@@ -3,8 +3,8 @@ import Foundation
 
 /// Settings of one JSON Lines or server-sent events call, passed last to its
 /// `...Stream` method. A setting left `nil` keeps its default. They live here
-/// and not in the per-call options, which carry only `timeout`, `maxRetries`
-/// and `headers`.
+/// and not in the per-call options, which carry only `timeout`, `maxRetries`,
+/// `shouldRetry`, `headers`, `rawQuery` and `rawBody`.
 public struct StreamOptions: Sendable, Equatable {
     /// The longest the body may stay silent, in milliseconds, for this call; 0
     /// disables it. The default is the transport's `idleTimeout`.

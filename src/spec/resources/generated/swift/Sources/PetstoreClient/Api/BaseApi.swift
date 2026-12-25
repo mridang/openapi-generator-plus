@@ -190,6 +190,9 @@ public class BaseApi: @unchecked Sendable {
     /// Per-call retry limit, from the operation's options; nil keeps the
     /// transport's own and 0 turns retries off.
     var maxRetries: Int? = nil
+    /// Decides for this call whether a failed attempt is sent again, from the
+    /// operation's options; nil keeps the rule of the SDK.
+    var shouldRetry: (@Sendable (RetryInfo, Bool) -> Bool)? = nil
     /// Per-call raw query, from the operation's options: appended verbatim
     /// after the encoded query; nil or empty adds nothing.
     var rawQuery: String? = nil
@@ -306,13 +309,15 @@ public class BaseApi: @unchecked Sendable {
   private func send(
     method: String, url: String, headers: [String: String], body: Any?,
     refresh: (@Sendable () async throws -> [String: String])?,
-    timeout: Int? = nil, maxRetries: Int? = nil, onRetry: (@Sendable (RetryInfo) -> Void)? = nil
+    timeout: Int? = nil, maxRetries: Int? = nil, onRetry: (@Sendable (RetryInfo) -> Void)? = nil,
+    shouldRetry: (@Sendable (RetryInfo, Bool) -> Bool)? = nil
   ) async throws -> ApiHttpResponse {
     do {
       if let client = apiClient as? DefaultApiClient {
         return try await client.sendObserved(
           method: method, url: url, headers: headers, body: body, noRedirect: false,
-          refreshHeaders: refresh, timeout: timeout, maxRetries: maxRetries, onRetry: onRetry)
+          refreshHeaders: refresh, timeout: timeout, maxRetries: maxRetries, onRetry: onRetry,
+          shouldRetry: shouldRetry)
       }
       return try await apiClient.sendRequest(method: method, url: url, headers: headers, body: body)
     } catch let error as ApiException {
@@ -412,12 +417,7 @@ public class BaseApi: @unchecked Sendable {
       throw ConfigurationException.invalidRequest(
         "The path must start with '/' or be an absolute URL")
     }
-    var queryParams = OrderedParams<Any?>()
-    for key in (query ?? [:]).keys.sorted() {
-      if let value = Self.requestQueryValue(query?[key]) {
-        queryParams[key] = value
-      }
-    }
+    let queryParams = Self.presentQuery(query ?? [:])
     var requestBody: Any?
     if let body = body, !(body.value is NSNull) {
       requestBody = body
@@ -427,11 +427,43 @@ public class BaseApi: @unchecked Sendable {
       body: requestBody, accepts: ["application/json"], contentType: "application/json",
       returnType: "AnyCodable", auth: nil, operation: "Client.request",
       operationId: "request", urlTemplate: path,
-      timeout: options?.timeout, requestHeaders: headers, maxRetries: options?.maxRetries)
+      timeout: options?.timeout, requestHeaders: headers, maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry)
     let run = CallRun(hook: config.callHook, clock: apiClient.clock)
     return try await run.observe(
       { try await decodeUntyped(params, run: run) },
       describe: { ($0.statusCode, $0.headers) })
+  }
+
+  /// The values of an untyped query in key order, without the absent ones: a
+  /// null value, or a null item of a list.
+  private static func presentQuery(_ query: [String: AnyCodable]) -> OrderedParams<Any?> {
+    var present = OrderedParams<Any?>()
+    for name in query.keys.sorted() {
+      if let value = requestQueryValue(query[name]) {
+        present[name] = value
+      }
+    }
+    return present
+  }
+
+  /// `url` with the default query parameters of the client added in key order
+  /// (D1100). One whose name the URL or the raw query of the call already
+  /// carries is left out, so what the call sends wins.
+  private func withDefaultQuery(_ url: String, rawQuery: String?) -> String {
+    if config.defaultQueryParams.isEmpty {
+      return url
+    }
+    let query = url.firstIndex(of: "?").map { String(url[url.index(after: $0)...]) } ?? ""
+    let sent = Set(
+      (query + "&" + (rawQuery ?? "")).split(separator: "&")
+        .map { String($0.prefix { $0 != "=" }) })
+    let missing = config.defaultQueryParams.filter { entry in
+      let encoded = entry.key.addingPercentEncoding(
+        withAllowedCharacters: BaseApi.queryComponentAllowed)
+      return !sent.contains(entry.key) && !sent.contains(encoded ?? entry.key)
+    }
+    return Self.appendRawQuery(url, Self.buildQueryString(Self.presentQuery(missing)))
   }
 
   /// A query value of ``invokeRequest(method:path:query:headers:body:options:)`` as the query
@@ -573,7 +605,7 @@ public class BaseApi: @unchecked Sendable {
     var response = try await send(
       method: params.method, url: requestURL, headers: headers, body: serializedBody,
       refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries,
-      onRetry: run.onRetry)
+      onRetry: run.onRetry, shouldRetry: params.shouldRetry)
 
     /* A 401 with a challenge the challenge authenticator (HTTP Digest)
      * accepts is answered: the request is replayed once with the answer. */
@@ -585,7 +617,7 @@ public class BaseApi: @unchecked Sendable {
       response = try await send(
         method: params.method, url: requestURL, headers: headers, body: serializedBody,
         refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries,
-        onRetry: run.onRetry)
+        onRetry: run.onRetry, shouldRetry: params.shouldRetry)
     }
 
     /* A revoked or rotated token keeps failing while it is cached. On a 401
@@ -605,7 +637,7 @@ public class BaseApi: @unchecked Sendable {
         response = try await send(
           method: params.method, url: requestURL, headers: headers, body: serializedBody,
           refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries,
-          onRetry: run.onRetry)
+          onRetry: run.onRetry, shouldRetry: params.shouldRetry)
       }
     }
 
@@ -806,6 +838,7 @@ public class BaseApi: @unchecked Sendable {
     if !queryString.isEmpty {
       requestURL = requestURL + (requestURL.contains("?") ? "&" : "?") + queryString
     }
+    requestURL = withDefaultQuery(requestURL, rawQuery: params.rawQuery)
     /* The per-call raw query goes after everything the SDK encoded, as written. */
     requestURL = Self.appendRawQuery(requestURL, params.rawQuery)
 
@@ -1020,7 +1053,8 @@ public class BaseApi: @unchecked Sendable {
           method: call.method, url: call.url, headers: headers, body: call.body,
           timeout: params.timeout, maxRetries: params.maxRetries,
           idleTimeout: params.idleTimeout, refreshHeaders: call.refresh,
-          acceptCompression: params.acceptCompression, onRetry: onRetry)
+          acceptCompression: params.acceptCompression, onRetry: onRetry,
+          shouldRetry: params.shouldRetry)
       }
       return try await apiClient.sendStreaming(
         method: call.method, url: call.url, headers: headers, body: call.body,

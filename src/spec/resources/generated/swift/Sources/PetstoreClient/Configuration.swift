@@ -47,14 +47,19 @@ public final class Configuration: Sendable {
   /// of its schema before it is sent. Off by default.
   public let validateConstraints: Bool
 
+  /// Query parameters added to every request that does not send them itself,
+  /// in key order.
+  public let defaultQueryParams: [String: AnyCodable]
+
   fileprivate init(
     baseURL: String, defaultHeaders: [String: String], callHook: (any CallHook)?,
-    validateConstraints: Bool
+    validateConstraints: Bool, defaultQueryParams: [String: AnyCodable]
   ) {
     self.baseURL = baseURL
     self.defaultHeaders = defaultHeaders
     self.callHook = callHook
     self.validateConstraints = validateConstraints
+    self.defaultQueryParams = defaultQueryParams
   }
 
   /// Create a new builder for constructing ``Configuration`` instances.
@@ -81,6 +86,7 @@ public final class ConfigurationBuilder {
   private var defaultHeaders: [String: String] = [:]
   private var callHook: (any CallHook)?
   private var validateConstraints: Bool = false
+  private var defaultQueryParams: [String: AnyCodable] = [:]
 
   public init() {}
 
@@ -113,6 +119,23 @@ public final class ConfigurationBuilder {
   @discardableResult
   public func callHook(_ hook: (any CallHook)?) -> ConfigurationBuilder {
     self.callHook = hook
+    return self
+  }
+
+  /// Set query parameters that every request carries, for example a tenant or
+  /// an API version.
+  ///
+  /// The values are by name and sent in key order: a string, number or
+  /// boolean, or a list of them (the name repeats); a null value is left out.
+  /// A parameter the call sends itself, as a documented parameter or in its
+  /// raw query, wins over the default of the same name. The defaults go to
+  /// every URL the client calls, like a default header; the OAuth2 token
+  /// requests do not carry them.
+  @discardableResult
+  public func defaultQueryParams(_ params: [String: AnyCodable]) -> ConfigurationBuilder {
+    for (name, value) in params {
+      self.defaultQueryParams[name] = value
+    }
     return self
   }
 
@@ -153,17 +176,22 @@ public final class ConfigurationBuilder {
       baseURL: baseURL,
       defaultHeaders: defaultHeaders,
       callHook: callHook,
-      validateConstraints: validateConstraints
+      validateConstraints: validateConstraints,
+      defaultQueryParams: defaultQueryParams
     )
   }
 }
 
 extension Configuration: CustomStringConvertible, CustomDebugStringConvertible {
-  /// The configuration with every credential-bearing default header shown as `***`
+  /// The configuration with every credential-bearing default header and default query
+  /// parameter shown as `***`
   /// (the same rule ``ApiException`` applies to response headers).
   public var description: String {
     let headers = ApiException.compactJson(ApiException.maskingSecrets(defaultHeaders))
-    return "\(type(of: self))(baseURL: \(baseURL), defaultHeaders: \(headers))"
+    let query = ApiException.compactJson(
+      ApiException.maskingSecrets(defaultQueryParams.mapValues { $0.description }))
+    return
+      "\(type(of: self))(baseURL: \(baseURL), defaultHeaders: \(headers), defaultQueryParams: \(query))"
   }
 
   /// The same text as ``description``, so `String(reflecting:)` never shows a secret either.

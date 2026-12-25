@@ -12,6 +12,13 @@ public struct ListPetEventsOptions: Sendable {
   /// Per-call retry limit. Replaces the transport's `maxRetries` for this
   /// call; 0 turns retries off and nil keeps the transport's value.
   public let maxRetries: Int?
+  /// Decides for this call only whether a failed attempt is sent again. It is
+  /// asked before each retry that is still possible, with the attempt that
+  /// failed and whether the SDK would retry it by its own rule, and its answer
+  /// decides: `false` stops, `true` retries. It is not asked when no retry is
+  /// left, when the body can be sent only once, when the timeout leaves no
+  /// time for the wait, or after a timeout. Nil keeps the SDK's own rule.
+  public let shouldRetry: (@Sendable (_ retry: RetryInfo, _ byDefault: Bool) -> Bool)?
   /// Query text appended after the encoded query parameters exactly as
   /// written, for a parameter the specification does not declare. It may hold
   /// only URL query characters and complete percent-encodings.
@@ -24,22 +31,25 @@ public struct ListPetEventsOptions: Sendable {
 
   public init(
     since: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil,
-    maxRetries: Int? = nil, rawQuery: String? = nil, rawBody: [String: AnyCodable]? = nil
+    maxRetries: Int? = nil,
+    shouldRetry: (@Sendable (_ retry: RetryInfo, _ byDefault: Bool) -> Bool)? = nil,
+    rawQuery: String? = nil, rawBody: [String: AnyCodable]? = nil
   ) {
     self.since = since
     self.timeout = timeout
     self.headers = headers
     self.maxRetries = maxRetries
+    self.shouldRetry = shouldRetry
     self.rawQuery = rawQuery
     self.rawBody = rawBody
   }
 
   /// Returns a copy of these options that continues the list at `cursor`: the
   /// same value for every other parameter and the same timeout, headers,
-  /// retry count, raw query and raw body. A paged list uses it to send each page with its own cursor.
+  /// retry count, retry decision, raw query and raw body. A paged list uses it to send each page with its own cursor.
   public func withCursor(_ cursor: String) -> ListPetEventsOptions {
     return ListPetEventsOptions(
-      since: cursor, timeout: timeout, headers: headers, maxRetries: maxRetries, rawQuery: rawQuery,
-      rawBody: rawBody)
+      since: cursor, timeout: timeout, headers: headers, maxRetries: maxRetries,
+      shouldRetry: shouldRetry, rawQuery: rawQuery, rawBody: rawBody)
   }
 }

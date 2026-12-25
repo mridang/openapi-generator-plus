@@ -72,6 +72,29 @@ public struct DossierEnvelope: Codable, @unchecked Sendable {
     return _values.lazy.compactMap { $0 as? DossierParcel }.first
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed.
+  /// The first declared variant that holds is the one called.
+  ///
+  /// - Parameters:
+  ///   - onDossierLetter: Called with a `DossierLetter`.
+  ///   - onDossierParcel: Called with a `DossierParcel`.
+  /// - Returns: What the called function returned.
+  /// - Throws: What the called function threw.
+  public func match<R>(
+    onDossierLetter: (DossierLetter) throws -> R,
+    onDossierParcel: (DossierParcel) throws -> R
+  ) rethrows -> R {
+    if let value = asDossierLetter {
+      return try onDossierLetter(value)
+    }
+    if let value = asDossierParcel {
+      return try onDossierParcel(value)
+    }
+    preconditionFailure("The DossierEnvelope union holds no declared variant")
+  }
+
   public init(from decoder: Decoder) throws {
     let container = try decoder.singleValueContainer()
     let data = try container.decode(AnyCodable.self)

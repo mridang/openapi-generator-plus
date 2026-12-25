@@ -115,7 +115,8 @@
             rawBody: true{{/vendorExtensions.swiftView.rawBodies}}{{#vendorExtensions.swiftView.optionsArguments}},
             timeout: {{{optionsMember}}}timeout,
             requestHeaders: {{{optionsMember}}}headers,
-            maxRetries: {{{optionsMember}}}maxRetries,
+            maxRetries: {{{maxRetries}}},
+            shouldRetry: {{{optionsMember}}}shouldRetry,
             rawQuery: {{{rawQuery}}},
             rawBodyFields: {{{optionsMember}}}rawBody{{/vendorExtensions.swiftView.optionsArguments}}{{#vendorExtensions.swiftView.when.hasErrorSchemaResponses}},
             errorSchemas: [

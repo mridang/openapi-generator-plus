@@ -366,6 +366,14 @@ class SwiftOperationViewTest {
     }
 
     @Test
+    void theRetryCountIsTheOneOfTheOptionsUnlessTheDocumentTurnsRetriesOff() {
+        decorators.put("hasOptionsObject", true);
+        assertEquals("options?.maxRetries", view.optionsArguments().get(0).get("maxRetries"));
+        operation.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+        assertEquals("0", view.optionsArguments().get(0).get("maxRetries"));
+    }
+
+    @Test
     void theRawQueryArgumentReadsThePageRequestOnlyWhenItIsOne() {
         decorators.put("hasOptionsObject", true);
         decorators.put("optionsParamRequired", true);

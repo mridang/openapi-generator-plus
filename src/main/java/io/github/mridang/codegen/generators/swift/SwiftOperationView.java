@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.RetrySwitch;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
 import java.util.function.UnaryOperator;
 import org.openapitools.codegen.CodegenParameter;
@@ -444,7 +445,8 @@ public final class SwiftOperationView {
 
     /** How a field of the options argument is reached, when the signature has the argument. */
     public List<Map<String, Object>> optionsArguments() {
-        return OptionalBlock.isSet(decorators.get("hasOptionsObject")) ? List.of(Map.of("optionsMember", optionsMember(), "rawQuery", rawQueryArgument())) : List.of();
+        return OptionalBlock.isSet(decorators.get("hasOptionsObject")) ? List.of(Map.of(
+                "optionsMember", optionsMember(), "maxRetries", maxRetriesArgument(), "rawQuery", rawQueryArgument())) : List.of();
     }
 
     /** How a field of the options argument is reached. */
@@ -467,6 +469,11 @@ public final class SwiftOperationView {
     /** One item when the body is sent as raw bytes, so the call names the raw body argument; none otherwise. */
     public List<Boolean> rawBodies() {
         return OptionalBlock.when(rawBodiesFlag());
+    }
+
+    /** The retry count argument: the one of the options, or 0 when the document turns retries off. */
+    private String maxRetriesArgument() {
+        return RetrySwitch.isOff(operation.vendorExtensions) ? "0" : optionsMember() + "maxRetries";
     }
 
     /** The raw query argument: the query of a page request when the request goes to a page, then the options' raw query. */

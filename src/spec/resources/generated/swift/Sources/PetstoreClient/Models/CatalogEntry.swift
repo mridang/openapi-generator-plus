@@ -55,6 +55,29 @@ public struct CatalogEntry: Codable, @unchecked Sendable {
     return _value as? EpisodeEntry
   }
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed.
+  /// The first declared variant that holds is the one called.
+  ///
+  /// - Parameters:
+  ///   - onTrackEntry: Called with a `TrackEntry`.
+  ///   - onEpisodeEntry: Called with a `EpisodeEntry`.
+  /// - Returns: What the called function returned.
+  /// - Throws: What the called function threw.
+  public func match<R>(
+    onTrackEntry: (TrackEntry) throws -> R,
+    onEpisodeEntry: (EpisodeEntry) throws -> R
+  ) rethrows -> R {
+    if let value = asTrackEntry {
+      return try onTrackEntry(value)
+    }
+    if let value = asEpisodeEntry {
+      return try onEpisodeEntry(value)
+    }
+    preconditionFailure("The CatalogEntry union holds no declared variant")
+  }
+
   public init(from decoder: Decoder) throws {
     /* Use discriminator to determine type */
     let container = try decoder.singleValueContainer()
