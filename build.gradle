@@ -434,6 +434,10 @@ tasks.register('nativeDist', Tar) {
 	destinationDirectory = layout.buildDirectory.dir('native-dist')
 	from(nativeImageDir) {
 		include 'kaminoid'
+		// Gradle gives every file of an archive the same permissions, without the one to run it.
+		filePermissions {
+			unix('rwxr-xr-x')
+		}
 	}
 	from 'LICENSE', 'README.md'
 	into folder
@@ -444,6 +448,20 @@ tasks.register('nativeDist', Tar) {
 		def digest = java.security.MessageDigest.getInstance('SHA-256').digest(archive.bytes).encodeHex()
 		// The format that sha256sum --check reads.
 		checksum.get().asFile.text = "${digest}  ${archive.name}\n"
+	}
+	finalizedBy 'nativeDistTest'
+}
+
+tasks.register('nativeDistTest', Exec) {
+	group = 'verification'
+	description = 'Checks the checksum of the release archive, unpacks it and runs the binary in it.'
+	def archive = tasks.named('nativeDist').flatMap { it.archiveFile }
+	dependsOn 'nativeDist'
+	workingDir layout.buildDirectory.dir('native-dist')
+	doFirst {
+		def name = archive.get().asFile.name
+		commandLine 'sh', '-ec', 'sha256sum --check "$1.sha256"; tar -xzf "$1" -C "$2"; "$2/${1%.tar.gz}/kaminoid" version',
+			'sh', name, temporaryDir.path
 	}
 }
 
