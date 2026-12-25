@@ -422,16 +422,40 @@ public class BaseApi: @unchecked Sendable {
     if let body = body, !(body.value is NSNull) {
       requestBody = body
     }
+    /* A nil authenticator is the credential of the client, the sentinel is none. */
+    let credential: Authenticator? =
+      credentialAllowed(path, origins: options?.credentialOrigins ?? [])
+      ? nil : BaseApi.noAuthSentinel
     let params = InvokeAPIParams(
       method: method.uppercased(), path: path, queryParams: queryParams, headerParams: [:],
       body: requestBody, accepts: ["application/json"], contentType: "application/json",
-      returnType: "AnyCodable", auth: nil, operation: "Client.request",
+      returnType: "AnyCodable", auth: credential, operation: "Client.request",
       operationId: "request", urlTemplate: path,
       timeout: options?.timeout, requestHeaders: headers, maxRetries: options?.maxRetries)
     let run = CallRun(hook: config.callHook, clock: apiClient.clock)
     return try await run.observe(
       { try await decodeUntyped(params, run: run) },
       describe: { ($0.statusCode, $0.headers) })
+  }
+
+  /// Whether ``invokeRequest(method:path:query:headers:body:options:)`` may send the
+  /// credential of the client to `path`: always for a path under the base URL, and
+  /// for an absolute URL only when its origin is that of the base URL or one of
+  /// `origins`. A URL that holds user information or a backslash before its path is
+  /// refused, because two URL parsers can read a different host from it.
+  private func credentialAllowed(_ path: String, origins: [String]) -> Bool {
+    if path.hasPrefix("/") {
+      return true
+    }
+    /* Unicode scalars, because a combining mark would hide a delimiter in a Character. */
+    let rest = path.unicodeScalars.dropFirst(path.hasPrefix("https://") ? 8 : 7)
+    let authority = rest.prefix { !["/", "?", "#"].contains($0) }
+    guard !authority.contains("@"), !authority.contains("\\"), let target = URL(string: path) else {
+      return false
+    }
+    return ([config.baseURL] + origins).contains { origin in
+      URL(string: origin).map { DefaultApiClient.sameOrigin($0, target) } ?? false
+    }
   }
 
   /// A query value of ``invokeRequest(method:path:query:headers:body:options:)`` as the query

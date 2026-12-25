@@ -143,6 +143,20 @@ import Testing
         }
     }
 
+    /// The tokens a listener was given, in order.
+    private final class SavedTokens: @unchecked Sendable {
+        private let lock = NSLock()
+        private var _tokens: [OAuth2Token] = []
+
+        var tokens: [OAuth2Token] {
+            lock.withLock { _tokens }
+        }
+
+        func append(_ token: OAuth2Token) {
+            lock.withLock { _tokens.append(token) }
+        }
+    }
+
     private func makeResponse(body: String, statusCode: Int = 200) -> ApiHttpResponse {
         return ApiHttpResponse(statusCode: statusCode, body: body, headers: [:])
     }
@@ -1715,6 +1729,168 @@ import Testing
         #expect(error?.code == nil)
         #expect(error?.errorDescription?.contains("plain text failure") == true)
     }
+    /* The token parameters a caller sets are sent with every token request, refreshes included, after the fields of the grant, and never replace one of them. */
+    // bhv: authoauthtwotokenmgr950
+    @Test("the token parameters are sent with every token request and never replace a field of the grant")
+    func testTheTokenParametersAreSentWithEveryTokenRequestAndNeverReplaceAFieldOfTheGrant() async throws {
+        let client = MockApiClient()
+        client.responses.append(
+            makeResponse(body: "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}"))
+        client.responses.append(makeResponse(body: "{\"access_token\":\"tok2\",\"expires_in\":3600}"))
+        let manager = OAuth2TokenManager()
+        manager.setApiClient(client)
+        manager.setTokenParams(["audience": "https://api.example.com", "grant_type": "ignored"])
+
+        for _ in 0..<2 {
+            _ = try await manager.getAccessToken(
+                tokenURL: "https://auth.example.com/token", params: ["grant_type": "client_credentials", "client_id": "id"])
+        }
+
+        #expect(
+            client.requests.map(\.body) == [
+                "grant_type=client_credentials&client_id=id&audience=https%3A%2F%2Fapi.example.com",
+                "grant_type=refresh_token&refresh_token=ref1&client_id=id&audience=https%3A%2F%2Fapi.example.com",
+            ])
+    }
+
+    /* The token listener is given every token that a grant or a refresh obtains, with its refresh token and expiry, and is not told of a cached token. */
+    // bhv: authoauthtwotokenmgr951
+    @Test("the token listener is given every token a grant or a refresh obtains and no cached one")
+    func testTheTokenListenerIsGivenEveryTokenAGrantOrARefreshObtainsAndNoCachedOne() async throws {
+        let clock = FakeTokenClock()
+        let start = clock.now()
+        let client = MockApiClient()
+        client.clock = clock
+        client.responses.append(
+            makeResponse(body: "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":3600}"))
+        client.responses.append(makeResponse(body: "{\"access_token\":\"tok2\"}"))
+        let manager = OAuth2TokenManager()
+        manager.setApiClient(client)
+        let saved = SavedTokens()
+        manager.setTokenListener { saved.append($0) }
+
+        for seconds in [0.0, 60, 3600] {
+            clock.advance(seconds)
+            _ = try await manager.getAccessToken(
+                tokenURL: "https://auth.example.com/token", params: ["grant_type": "client_credentials"])
+        }
+
+        #expect(
+            saved.tokens == [
+                OAuth2Token(accessToken: "tok1", refreshToken: "ref1", expiresAt: start + 59 * 60),
+                OAuth2Token(accessToken: "tok2", refreshToken: "ref1"),
+            ])
+        let printed = String(describing: saved.tokens) + String(reflecting: saved.tokens)
+        #expect(!printed.contains("tok1") && !printed.contains("ref1"))
+    }
+
+    /* A restored token is used without a token request until it expires, and its refresh token then obtains the next one. */
+    // bhv: authoauthtwotokenmgr952
+    @Test("a restored token is used until it expires and its refresh token then obtains the next one")
+    func testARestoredTokenIsUsedUntilItExpiresAndItsRefreshTokenThenObtainsTheNextOne() async throws {
+        let clock = FakeTokenClock()
+        let client = MockApiClient()
+        client.clock = clock
+        client.responses.append(makeResponse(body: "{\"access_token\":\"tok2\",\"expires_in\":3600}"))
+        let manager = OAuth2TokenManager()
+        manager.restoreToken(
+            OAuth2Token(accessToken: "saved", refreshToken: "saved-refresh", expiresAt: clock.now() + 60))
+        manager.setApiClient(client)
+        let grant = ["grant_type": "client_credentials"]
+
+        #expect(try await manager.getAccessToken(tokenURL: "https://auth.example.com/token", params: grant) == "saved")
+        #expect(client.requests.isEmpty)
+
+        clock.advance(60)
+        #expect(try await manager.getAccessToken(tokenURL: "https://auth.example.com/token", params: grant) == "tok2")
+        #expect(client.requests.map(\.body) == ["grant_type=refresh_token&refresh_token=saved-refresh"])
+    }
+
+    /* An error of the token listener fails the call and keeps the token, and the original grant is not run again. */
+    // bhv: authoauthtwotokenmgr953
+    @Test("an error of the token listener fails the call and keeps the token")
+    func testAnErrorOfTheTokenListenerFailsTheCallAndKeepsTheToken() async throws {
+        let client = MockApiClient()
+        client.responses.append(makeResponse(body: "{\"access_token\":\"tok2\",\"expires_in\":3600}"))
+        let manager = OAuth2TokenManager()
+        manager.setApiClient(client)
+        manager.restoreToken(OAuth2Token(accessToken: "", refreshToken: "saved-refresh"))
+        manager.setTokenListener { _ in throw URLError(.cannotWriteToFile) }
+        let grant = ["grant_type": "client_credentials"]
+
+        let error = await #expect(throws: URLError.self) {
+            _ = try await manager.getAccessToken(tokenURL: "https://auth.example.com/token", params: grant)
+        }
+        #expect(error?.code == .cannotWriteToFile)
+        #expect(try await manager.getAccessToken(tokenURL: "https://auth.example.com/token", params: grant) == "tok2")
+        #expect(client.requests.count == 1)
+    }
+
+    /* Revoking posts the refresh token, or the access token when no refresh token is held, with the client authentication and forgets the session, and a refused revocation keeps it. */
+    // bhv: authoauthtwotokenmgr954
+    @Test("revoking posts the refresh token or the access token and forgets the session")
+    func testRevokingPostsTheRefreshTokenOrTheAccessTokenAndForgetsTheSession() async throws {
+        let client = MockApiClient()
+        client.responses.append(makeResponse(body: "{\"error\":\"temporarily_unavailable\"}", statusCode: 503))
+        client.responses.append(makeResponse(body: ""))
+        client.responses.append(makeResponse(body: ""))
+        let manager = OAuth2TokenManager()
+        manager.setApiClient(client)
+        manager.setTokenParams(["audience": "a"])
+        manager.restoreToken(OAuth2Token(accessToken: "acc", refreshToken: "ref"))
+        let url = "https://auth.example.com/revoke"
+        let authentication = ["client_id": "id"]
+
+        await #expect(throws: OAuth2ServerException.self) {
+            try await manager.revokeToken(revocationURL: url, params: authentication)
+        }
+        #expect(manager.refreshToken == "ref")
+
+        try await manager.revokeToken(revocationURL: url, params: authentication)
+        #expect(manager.refreshToken.isEmpty)
+        try await manager.revokeToken(revocationURL: url, params: authentication)
+        #expect(client.requests.count == 2)
+
+        manager.restoreToken(OAuth2Token(accessToken: "acc"))
+        try await manager.revokeToken(revocationURL: url, params: authentication)
+        #expect(client.requests.map(\.url) == [url, url, url])
+        #expect(
+            client.requests.dropFirst().map(\.body) == [
+                "client_id=id&token=ref&token_type_hint=refresh_token",
+                "client_id=id&token=acc&token_type_hint=access_token",
+            ])
+    }
+
+    /* A scope set shares the token parameters and the listener of its manager, and its token is saved, restored and revoked with its scopes. */
+    // bhv: authoauthtwotokenmgr955
+    @Test("a scope set shares the token parameters and the listener and is restored and revoked")
+    func testAScopeSetSharesTheTokenParametersAndTheListenerAndIsRestoredAndRevoked() async throws {
+        let client = MockApiClient()
+        client.responses.append(makeResponse(body: "{\"access_token\":\"tok1\"}"))
+        client.responses.append(makeResponse(body: ""))
+        let manager = OAuth2TokenManager()
+        manager.setApiClient(client)
+        let scoped = manager.forScopes(["write", "read"])
+        manager.setTokenParams(["audience": "a"])
+        let saved = SavedTokens()
+        manager.setTokenListener { saved.append($0) }
+        let grant = ["grant_type": "client_credentials"]
+
+        _ = try await scoped.getAccessToken(tokenURL: "https://auth.example.com/token", params: grant)
+        let token = try #require(saved.tokens.first)
+        #expect(token.scopes == ["read", "write"])
+        #expect(client.requests[0].body == "grant_type=client_credentials&audience=a")
+
+        let later = OAuth2TokenManager()
+        later.restoreToken(token)
+        later.setApiClient(client)
+        let restored = try await later.forScopes(["read", "write"]).getAccessToken(
+            tokenURL: "https://auth.example.com/token", params: grant)
+        #expect(restored == "tok1")
+        try await later.revokeToken(revocationURL: "https://auth.example.com/revoke")
+        #expect(client.requests[1].body == "token=tok1&token_type_hint=access_token")
+    }
+
 {{#decided.clientWhen.hasOAuth2DeviceAuthorization}}
 
     // MARK: - Device authorization (RFC 8628)
@@ -1907,6 +2083,24 @@ import Testing
             deviceCode: "dev-1", userCode: "u", verificationURI: "v", expiresIn: 600, interval: 5))
         let headers = try await auth.authHeaders()
         #expect(headers["Authorization"] == "Bearer device-token")
+    }
+
+    /* A restored token lets the device authorization authenticator authenticate without a poll, and a revoked one needs a new approval. */
+    // bhv: authoauthtwodevice950
+    @Test("a restored token needs no poll and a revoked one needs a new approval")
+    func testARestoredTokenNeedsNoPollAndARevokedOneNeedsANewApproval() async throws {
+        let client = MockApiClient()
+        client.responses.append(makeResponse(body: ""))
+        let auth = makeDeviceAuthenticator(client: client)
+        auth.restoreToken(OAuth2Token(accessToken: "saved"))
+
+        #expect(try await auth.authHeaders() == ["Authorization": "Bearer saved"])
+
+        try await auth.revokeToken(revocationURL: "https://auth.example.com/revoke")
+        #expect(client.requests[0].body == "client_id=device-client&token=saved&token_type_hint=access_token")
+        await #expect(throws: OAuth2AuthorizationCodeException.deviceTokenNotPolled) {
+            _ = try await auth.authHeaders()
+        }
     }
 
     /* The per-scheme wrapper passes the spec's device authorization URL, token URL and scopes in declared order. */

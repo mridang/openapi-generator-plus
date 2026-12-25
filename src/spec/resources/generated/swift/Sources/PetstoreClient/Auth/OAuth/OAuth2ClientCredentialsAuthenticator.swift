@@ -52,6 +52,39 @@ public class OAuth2ClientCredentialsAuthenticator: BaseAuthenticator, HttpAwareA
     return scoped
   }
 
+  /// Sets fields to add to every token request, refreshes included, such as the
+  /// `audience` some servers require. A field the grant itself sends keeps its
+  /// value.
+  public func setTokenParams(_ params: [String: String]) {
+    tokenManager.setTokenParams(params)
+  }
+
+  /// Sets the function told of every token this authenticator obtains, by a
+  /// grant or a refresh, so that it can be saved for a later process. Nil
+  /// removes it.
+  public func setTokenListener(_ listener: TokenListener?) {
+    tokenManager.setTokenListener(listener)
+  }
+
+  /// Makes the authenticator use a token saved earlier, as if it had obtained it
+  /// itself.
+  public func restoreToken(_ token: OAuth2Token) {
+    tokenManager.restoreToken(token)
+  }
+
+  /// Revokes the held tokens at `revocationURL` (RFC 7009) and forgets them, for
+  /// a sign-out. It sends the
+  /// refresh token, which ends its access tokens too, or the access token when
+  /// there is no refresh token.
+  ///
+  /// - Throws: ``OAuth2ServerException`` when the server refuses; the token is
+  ///   then kept.
+  public func revokeToken(revocationURL: String) async throws {
+    let client = clientAuthMethod.credentials(clientID: clientID, clientSecret: clientSecret)
+    try await tokenManager.revokeToken(
+      revocationURL: revocationURL, params: client.params, extraHeaders: client.headers)
+  }
+
   /// Drops the cached access token so that the next call fetches a fresh one
   /// (a refresh grant first when a refresh token is held). The SDK calls this
   /// itself when the API answers 401.
@@ -78,31 +111,9 @@ public class OAuth2ClientCredentialsAuthenticator: BaseAuthenticator, HttpAwareA
 
   /// Returns the Bearer authentication header with a valid access token.
   override public func authHeaders() async throws -> [String: String] {
-    var params: [String: String] = [
-      "grant_type": "client_credentials"
-    ]
-    var extraHeaders: [String: String] = [:]
-    if clientAuthMethod == .basic {
-      /* RFC 6749 §2.3.1: form-urlencode the client_id and client_secret
-       * separately before joining with ':' and base64-encoding. */
-      let unreserved = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
-      /* RFC 6749 §2.3.1 specifies application/x-www-form-urlencoded, in
-       * which a space is encoded as `+`, not `%20`. Normalise after
-       * percent-encoding so a credential containing a space matches the
-       * other SDKs (Java/Kotlin/Go/Rust/Ruby/Elixir). */
-      let encodedID =
-        (clientID.addingPercentEncoding(withAllowedCharacters: unreserved) ?? clientID)
-        .replacingOccurrences(of: "%20", with: "+")
-      let encodedSecret =
-        (clientSecret.addingPercentEncoding(withAllowedCharacters: unreserved) ?? clientSecret)
-        .replacingOccurrences(of: "%20", with: "+")
-      let credentials =
-        "\(encodedID):\(encodedSecret)".data(using: .utf8)?.base64EncodedString() ?? ""
-      extraHeaders["Authorization"] = "Basic \(credentials)"
-    } else {
-      params["client_id"] = clientID
-      params["client_secret"] = clientSecret
-    }
+    let client = clientAuthMethod.credentials(clientID: clientID, clientSecret: clientSecret)
+    var params = client.params
+    params["grant_type"] = "client_credentials"
     if !scopes.isEmpty {
       params["scope"] = scopes.joined(separator: " ")
     }
@@ -112,7 +123,7 @@ public class OAuth2ClientCredentialsAuthenticator: BaseAuthenticator, HttpAwareA
      * empty header map that would send the API request unauthenticated
      * and produce a confusing downstream 401. */
     let accessToken = try await tokenManager.getAccessToken(
-      tokenURL: tokenURL, params: params, extraHeaders: extraHeaders)
+      tokenURL: tokenURL, params: params, extraHeaders: client.headers)
     return ["Authorization": "Bearer \(accessToken)"]
   }
 }
