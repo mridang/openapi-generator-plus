@@ -4065,7 +4065,7 @@ func TestPetApi_ACallWithARequestURLIsSentThereAndReturnsTheTypedModel(t *testin
 	t.Parallel()
 	server := recordPets(t)
 	api := controlledPetApi(t, server, nil, nil)
-	pet, err := api.GetPetById(context.Background(), 1, nil, petstore.WithRequestURL(server.URL+"/saved/link?token=a%2Fb"), petstore.WithRawQuery("extra=1"))
+	pet, err := api.GetPetById(context.Background(), 1, nil, petstore.WithRequestURL(server.URL+"/saved/link?token=a%2Fb#part"), petstore.WithRawQuery("extra=1"))
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

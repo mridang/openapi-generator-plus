@@ -52,7 +52,7 @@ public final class PythonModelDescriptor {
             .operationCasing(NamingConvention.SNAKE_CASE)
             .reservedOperationNames(Set.of("object", "str", "int", "float", "bool", "bytes"))
             .injectedArguments("_param", "self", "options", "server", "request_content_type", "timeout",
-                    "headers", "max_retries", "raw_query", "raw_body")
+                    "headers", "max_retries", "raw_query", "raw_body", "omit_headers", "request_url")
             .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
             .casing(CasingKind.FIELD, NamingConvention.SNAKE_CASE)
             .casing(CasingKind.ENUM_MEMBER, NamingConvention.UPPER_SNAKE_CASE)

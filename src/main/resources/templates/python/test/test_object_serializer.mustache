@@ -8,7 +8,7 @@ from decimal import Decimal
 import pytest
 from faker import Faker
 from pydantic import ValidationError
-from {{packageName}}.api.base_api import BaseApi
+from {{packageName}}.api.base_api import BaseApi, _ApiCall
 from {{packageName}}.api_http_response import ApiHttpResponse, ResponseHeaders
 from {{packageName}}.configuration import Configuration
 from {{packageName}}.secret_string import SecretString
@@ -426,7 +426,7 @@ class _FixedReplyClient:
         self._body = body
 
     def send_request(
-        self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False
+        self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()
     ) -> ApiHttpResponse:
         return ApiHttpResponse(status_code=200, body=self._body, headers=ResponseHeaders({'content-type': 'application/json'}))
 
@@ -487,7 +487,7 @@ class TestDecodeFailurePath:
         # The same body as the response of a call fails with the same text.
         api = BaseApi(api_client=_FixedReplyClient(payload), config=Configuration(base_url='http://localhost'))
         with pytest.raises(SerializationException) as failure:
-            await api._invoke_api('GET', '/items', {}, {}, None, ['application/json'], 'application/json', type_name)
+            await api._invoke_api(_ApiCall('GET', '/items', {}, {}, None, ['application/json'], 'application/json', type_name))
         assert str(failure.value) == text
         assert failure.value.status_code == 200
         assert failure.value.cause is not None

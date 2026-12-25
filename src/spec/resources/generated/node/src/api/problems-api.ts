@@ -10,9 +10,12 @@
 import type { ApiClient, RequestOptions } from "../api-client.js";
 import { ApiException } from "../errors/api-exception.js";
 import type { ApiResult } from "../api-result.js";
+import type { BuiltRequest } from "../built-request.js";
+import type { ByteStream } from "../byte-stream.js";
 import type { Authenticator } from "../auth/authenticator.js";
 import { NO_AUTH } from "../auth/authenticator.js";
 import { BaseApi } from "./base-api.js";
+import type { OperationCall } from "./base-api.js";
 import { Configuration } from "../configuration.js";
 import { ObjectSerializer } from "../object-serializer.js";
 import { ValueSerializer } from "../value-serializer.js";
@@ -28,7 +31,7 @@ import {
 
 /**
  * The contract of {@link ProblemsApi}: every operation of the Problems API group and its
- * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
+ * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to substitute a hand-written fake in
  * your own tests; the class has protected members, so a plain object cannot stand in for it.
  */
 export interface ProblemsApiInterface {
@@ -40,6 +43,14 @@ export interface ProblemsApiInterface {
     fallbackId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ModelResult>>;
+  getFallbackAsRequest(
+    fallbackId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  getFallbackWithStreamingResponse(
+    fallbackId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   getMember(
     memberId: string,
     requestOptions?: RequestOptions,
@@ -48,6 +59,14 @@ export interface ProblemsApiInterface {
     memberId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ModelResult>>;
+  getMemberAsRequest(
+    memberId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  getMemberWithStreamingResponse(
+    memberId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   getProject(
     projectId: string,
     requestOptions?: RequestOptions,
@@ -56,6 +75,14 @@ export interface ProblemsApiInterface {
     projectId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ModelResult>>;
+  getProjectAsRequest(
+    projectId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  getProjectWithStreamingResponse(
+    projectId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   getRange(
     rangeId: string,
     requestOptions?: RequestOptions,
@@ -64,6 +91,14 @@ export interface ProblemsApiInterface {
     rangeId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ModelResult>>;
+  getRangeAsRequest(
+    rangeId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  getRangeWithStreamingResponse(
+    rangeId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   getUpstream(
     upstreamId: string,
     requestOptions?: RequestOptions,
@@ -72,6 +107,14 @@ export interface ProblemsApiInterface {
     upstreamId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ModelResult>>;
+  getUpstreamAsRequest(
+    upstreamId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  getUpstreamWithStreamingResponse(
+    upstreamId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   takeLock(
     lockId: string,
     requestOptions?: RequestOptions,
@@ -80,6 +123,14 @@ export interface ProblemsApiInterface {
     lockId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ModelResult>>;
+  takeLockAsRequest(
+    lockId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  takeLockWithStreamingResponse(
+    lockId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
 }
 
 /**
@@ -99,7 +150,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read a fallback, declaring a default response
    * @param fallbackId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws UnexpectedFailureException on HTTP default with a UnexpectedFailure body
@@ -129,7 +180,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a fallback, declaring a default response (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @throws {ApiException} if fails to make API call
    * @throws UnexpectedFailureException on HTTP default with a UnexpectedFailure body
    */
@@ -137,6 +188,34 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     fallbackId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ModelResult>> {
+    return await this.invokeForResult(
+      this.#getFallbackCall(fallbackId, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, ModelResult)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `getFallback` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getFallbackAsRequest(
+    fallbackId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#getFallbackCall(fallbackId, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of getFallback and describes its call. */
+  #getFallbackCall(
+    fallbackId: string,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (fallbackId == null || fallbackId === "") {
       throw new TypeError(
         "Missing the required parameter 'fallbackId' when calling ProblemsApi.getFallback",
@@ -158,21 +237,19 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
+    return this.atRequestUrl({
+      method: "GET",
+      path: path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, ModelResult)!,
-      NO_AUTH,
-      false,
-      "model",
-      "getFallback",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getFallback",
       requestOptions,
-      {
+      errorSchemas: {
         default: (statusCode, responseHeaders, responseBody, request) =>
           UnexpectedFailureException.fromErrorResponse(
             statusCode,
@@ -181,15 +258,33 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
             request,
           ),
       },
-      "getFallback",
-      "/fallbacks/{fallbackId}",
+      operationId: "getFallback",
+      urlTemplate: "/fallbacks/{fallbackId}",
+    });
+  }
+
+  /**
+   * Performs `getFallback` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   * @throws UnexpectedFailureException on HTTP default with a UnexpectedFailure body
+   */
+  async getFallbackWithStreamingResponse(
+    fallbackId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getFallbackCall(fallbackId, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
    * Read a member, declaring a 404 with a different schema
    * @param memberId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws MemberNotFoundException on HTTP 404 with a MemberNotFound body
@@ -219,7 +314,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a member, declaring a 404 with a different schema (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @throws {ApiException} if fails to make API call
    * @throws MemberNotFoundException on HTTP 404 with a MemberNotFound body
    */
@@ -227,6 +322,34 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     memberId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ModelResult>> {
+    return await this.invokeForResult(
+      this.#getMemberCall(memberId, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, ModelResult)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `getMember` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getMemberAsRequest(
+    memberId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#getMemberCall(memberId, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of getMember and describes its call. */
+  #getMemberCall(
+    memberId: string,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (memberId == null || memberId === "") {
       throw new TypeError(
         "Missing the required parameter 'memberId' when calling ProblemsApi.getMember",
@@ -248,21 +371,19 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
+    return this.atRequestUrl({
+      method: "GET",
+      path: path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, ModelResult)!,
-      NO_AUTH,
-      false,
-      "model",
-      "getMember",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getMember",
       requestOptions,
-      {
+      errorSchemas: {
         "404": (statusCode, responseHeaders, responseBody, request) =>
           MemberNotFoundException.fromErrorResponse(
             statusCode,
@@ -271,15 +392,33 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
             request,
           ),
       },
-      "getMember",
-      "/members/{memberId}",
+      operationId: "getMember",
+      urlTemplate: "/members/{memberId}",
+    });
+  }
+
+  /**
+   * Performs `getMember` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   * @throws MemberNotFoundException on HTTP 404 with a MemberNotFound body
+   */
+  async getMemberWithStreamingResponse(
+    memberId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getMemberCall(memberId, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
    * Read a project, declaring a 404 with its own schema
    * @param projectId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws ProjectNotFoundException on HTTP 404 with a ProjectNotFound body
@@ -309,7 +448,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a project, declaring a 404 with its own schema (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @throws {ApiException} if fails to make API call
    * @throws ProjectNotFoundException on HTTP 404 with a ProjectNotFound body
    */
@@ -317,6 +456,34 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     projectId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ModelResult>> {
+    return await this.invokeForResult(
+      this.#getProjectCall(projectId, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, ModelResult)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `getProject` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getProjectAsRequest(
+    projectId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#getProjectCall(projectId, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of getProject and describes its call. */
+  #getProjectCall(
+    projectId: string,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (projectId == null || projectId === "") {
       throw new TypeError(
         "Missing the required parameter 'projectId' when calling ProblemsApi.getProject",
@@ -338,21 +505,19 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
+    return this.atRequestUrl({
+      method: "GET",
+      path: path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, ModelResult)!,
-      NO_AUTH,
-      false,
-      "model",
-      "getProject",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getProject",
       requestOptions,
-      {
+      errorSchemas: {
         "404": (statusCode, responseHeaders, responseBody, request) =>
           ProjectNotFoundException.fromErrorResponse(
             statusCode,
@@ -361,15 +526,33 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
             request,
           ),
       },
-      "getProject",
-      "/projects/{projectId}",
+      operationId: "getProject",
+      urlTemplate: "/projects/{projectId}",
+    });
+  }
+
+  /**
+   * Performs `getProject` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   * @throws ProjectNotFoundException on HTTP 404 with a ProjectNotFound body
+   */
+  async getProjectWithStreamingResponse(
+    projectId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getProjectCall(projectId, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
    * Read a range, declaring one schema for every 4XX status
    * @param rangeId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws RejectedRequestException on HTTP 4XX with a RejectedRequest body
@@ -399,7 +582,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a range, declaring one schema for every 4XX status (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @throws {ApiException} if fails to make API call
    * @throws RejectedRequestException on HTTP 4XX with a RejectedRequest body
    */
@@ -407,6 +590,34 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     rangeId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ModelResult>> {
+    return await this.invokeForResult(
+      this.#getRangeCall(rangeId, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, ModelResult)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `getRange` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getRangeAsRequest(
+    rangeId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#getRangeCall(rangeId, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of getRange and describes its call. */
+  #getRangeCall(
+    rangeId: string,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (rangeId == null || rangeId === "") {
       throw new TypeError(
         "Missing the required parameter 'rangeId' when calling ProblemsApi.getRange",
@@ -428,21 +639,19 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
+    return this.atRequestUrl({
+      method: "GET",
+      path: path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, ModelResult)!,
-      NO_AUTH,
-      false,
-      "model",
-      "getRange",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getRange",
       requestOptions,
-      {
+      errorSchemas: {
         "4XX": (statusCode, responseHeaders, responseBody, request) =>
           RejectedRequestException.fromErrorResponse(
             statusCode,
@@ -451,15 +660,33 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
             request,
           ),
       },
-      "getRange",
-      "/ranges/{rangeId}",
+      operationId: "getRange",
+      urlTemplate: "/ranges/{rangeId}",
+    });
+  }
+
+  /**
+   * Performs `getRange` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   * @throws RejectedRequestException on HTTP 4XX with a RejectedRequest body
+   */
+  async getRangeWithStreamingResponse(
+    rangeId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getRangeCall(rangeId, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
    * Read an upstream, declaring one schema for every 5XX status
    * @param upstreamId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws UpstreamFailureException on HTTP 5XX with a UpstreamFailure body
@@ -489,7 +716,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read an upstream, declaring one schema for every 5XX status (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @throws {ApiException} if fails to make API call
    * @throws UpstreamFailureException on HTTP 5XX with a UpstreamFailure body
    */
@@ -497,6 +724,34 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     upstreamId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ModelResult>> {
+    return await this.invokeForResult(
+      this.#getUpstreamCall(upstreamId, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, ModelResult)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `getUpstream` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getUpstreamAsRequest(
+    upstreamId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#getUpstreamCall(upstreamId, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of getUpstream and describes its call. */
+  #getUpstreamCall(
+    upstreamId: string,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (upstreamId == null || upstreamId === "") {
       throw new TypeError(
         "Missing the required parameter 'upstreamId' when calling ProblemsApi.getUpstream",
@@ -518,21 +773,19 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
+    return this.atRequestUrl({
+      method: "GET",
+      path: path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, ModelResult)!,
-      NO_AUTH,
-      false,
-      "model",
-      "getUpstream",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getUpstream",
       requestOptions,
-      {
+      errorSchemas: {
         "5XX": (statusCode, responseHeaders, responseBody, request) =>
           UpstreamFailureException.fromErrorResponse(
             statusCode,
@@ -541,15 +794,33 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
             request,
           ),
       },
-      "getUpstream",
-      "/upstreams/{upstreamId}",
+      operationId: "getUpstream",
+      urlTemplate: "/upstreams/{upstreamId}",
+    });
+  }
+
+  /**
+   * Performs `getUpstream` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   * @throws UpstreamFailureException on HTTP 5XX with a UpstreamFailure body
+   */
+  async getUpstreamWithStreamingResponse(
+    upstreamId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getUpstreamCall(upstreamId, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
    * Take a lock, declaring one schema under two statuses
    * @param lockId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws StateConflictException on HTTP 409 with a StateConflict body
@@ -580,7 +851,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Take a lock, declaring one schema under two statuses (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl` apply to this call only
    * @throws {ApiException} if fails to make API call
    * @throws StateConflictException on HTTP 409 with a StateConflict body
    * @throws StateConflictException on HTTP 423 with a StateConflict body
@@ -589,6 +860,34 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     lockId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ModelResult>> {
+    return await this.invokeForResult(
+      this.#takeLockCall(lockId, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, ModelResult)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `takeLock` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async takeLockAsRequest(
+    lockId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#takeLockCall(lockId, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of takeLock and describes its call. */
+  #takeLockCall(
+    lockId: string,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (lockId == null || lockId === "") {
       throw new TypeError(
         "Missing the required parameter 'lockId' when calling ProblemsApi.takeLock",
@@ -610,21 +909,19 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "PUT",
-      path,
+    return this.atRequestUrl({
+      method: "PUT",
+      path: path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, ModelResult)!,
-      NO_AUTH,
-      false,
-      "model",
-      "takeLock",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "takeLock",
       requestOptions,
-      {
+      errorSchemas: {
         "409": (statusCode, responseHeaders, responseBody, request) =>
           StateConflictException.fromErrorResponse(
             statusCode,
@@ -640,8 +937,27 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
             request,
           ),
       },
-      "takeLock",
-      "/locks/{lockId}",
+      operationId: "takeLock",
+      urlTemplate: "/locks/{lockId}",
+    });
+  }
+
+  /**
+   * Performs `takeLock` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   * @throws StateConflictException on HTTP 409 with a StateConflict body
+   * @throws StateConflictException on HTTP 423 with a StateConflict body
+   */
+  async takeLockWithStreamingResponse(
+    lockId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#takeLockCall(lockId, requestOptions),
     );
+    return result.data as ByteStream;
   }
 }

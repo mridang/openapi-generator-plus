@@ -1,0 +1,16 @@
+
+  /**
+   * Performs `{{vendorExtensions.nodeView.methodName}}` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+{{>api/operation_throws_docs}}
+{{#vendorExtensions.nodeView.deprecatedBlocks}}
+   * @deprecated This operation is deprecated.
+{{/vendorExtensions.nodeView.deprecatedBlocks}}
+   */
+  async {{vendorExtensions.op.streamingResponseName}}({{{vendorExtensions.nodeText.signature}}}): Promise<ByteStream> {
+    const result = await this.invokeForStream(this.{{vendorExtensions.nodeView.callName}}({{{vendorExtensions.nodeText.args}}}));
+    return result.data as ByteStream;
+  }

@@ -49,7 +49,8 @@ from petstore_client.paginator import Paginator
 from ..api_client import ApiClient
 from ..api_result import ApiResult
 from ..configuration import Configuration
-from .base_api import BaseApi, _is_valid_cookie_value
+from ..built_request import BuiltRequest
+from .base_api import BaseApi, _ApiCall, _is_valid_cookie_value
 from .base_api import NO_AUTH
 from ..value_serializer import ValueSerializer
 from ..auth.authenticator import Authenticator
@@ -254,7 +255,7 @@ class GetStagingPetInfoServerStagingServer(GetStagingPetInfoServer):
 
 class PetApiProtocol(Protocol):
     """The contract of :class:`PetApi`: every operation of the Pet API group and its
-    ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
+    variants. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
 
@@ -272,6 +273,22 @@ class PetApiProtocol(Protocol):
         options: Optional[AddPetOptions] = None,
     ) -> "ApiResult[Pet]":
         """The ``add_pet`` operation with its status code, headers and body."""
+        ...
+
+    async def add_pet_as_request(
+        self,
+        pet: Pet,
+        options: Optional[AddPetOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``add_pet`` operation, not sent."""
+        ...
+
+    async def add_pet_with_streaming_response(
+        self,
+        pet: Pet,
+        options: Optional[AddPetOptions] = None,
+    ) -> ByteStream:
+        """The ``add_pet`` operation with its unread response body."""
         ...
 
     async def add_pet_label(
@@ -292,6 +309,15 @@ class PetApiProtocol(Protocol):
         """The ``add_pet_label`` operation with its status code, headers and body."""
         ...
 
+    async def add_pet_label_as_request(
+        self,
+        pet_id: Int64,
+        pet_label: PetLabel,
+        options: Optional[AddPetLabelOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``add_pet_label`` operation, not sent."""
+        ...
+
     async def add_pet_label_form(
         self,
         pet_id: Int64,
@@ -308,6 +334,14 @@ class PetApiProtocol(Protocol):
         """The ``add_pet_label_form`` operation with its status code, headers and body."""
         ...
 
+    async def add_pet_label_form_as_request(
+        self,
+        pet_id: Int64,
+        options: AddPetLabelFormOptions,
+    ) -> BuiltRequest:
+        """The finished request of the ``add_pet_label_form`` operation, not sent."""
+        ...
+
     async def add_pet_photos(
         self,
         pet_id: Int64,
@@ -322,6 +356,22 @@ class PetApiProtocol(Protocol):
         options: AddPetPhotosOptions,
     ) -> "ApiResult[List[Photo]]":
         """The ``add_pet_photos`` operation with its status code, headers and body."""
+        ...
+
+    async def add_pet_photos_as_request(
+        self,
+        pet_id: Int64,
+        options: AddPetPhotosOptions,
+    ) -> BuiltRequest:
+        """The finished request of the ``add_pet_photos`` operation, not sent."""
+        ...
+
+    async def add_pet_photos_with_streaming_response(
+        self,
+        pet_id: Int64,
+        options: AddPetPhotosOptions,
+    ) -> ByteStream:
+        """The ``add_pet_photos`` operation with its unread response body."""
         ...
 
     async def add_pet_treatment(
@@ -342,6 +392,24 @@ class PetApiProtocol(Protocol):
         """The ``add_pet_treatment`` operation with its status code, headers and body."""
         ...
 
+    async def add_pet_treatment_as_request(
+        self,
+        pet_id: Int64,
+        pet_treatment: PetTreatment,
+        options: Optional[AddPetTreatmentOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``add_pet_treatment`` operation, not sent."""
+        ...
+
+    async def add_pet_treatment_with_streaming_response(
+        self,
+        pet_id: Int64,
+        pet_treatment: PetTreatment,
+        options: Optional[AddPetTreatmentOptions] = None,
+    ) -> ByteStream:
+        """The ``add_pet_treatment`` operation with its unread response body."""
+        ...
+
     async def append_pet_note(
         self,
         pet_id: Int64,
@@ -356,6 +424,14 @@ class PetApiProtocol(Protocol):
         options: Optional[AppendPetNoteOptions] = None,
     ) -> "ApiResult[None]":
         """The ``append_pet_note`` operation with its status code, headers and body."""
+        ...
+
+    async def append_pet_note_as_request(
+        self,
+        pet_id: Int64,
+        options: Optional[AppendPetNoteOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``append_pet_note`` operation, not sent."""
         ...
 
     async def attach_pet_files(
@@ -374,6 +450,22 @@ class PetApiProtocol(Protocol):
         """The ``attach_pet_files`` operation with its status code, headers and body."""
         ...
 
+    async def attach_pet_files_as_request(
+        self,
+        pet_id: Int64,
+        options: AttachPetFilesOptions,
+    ) -> BuiltRequest:
+        """The finished request of the ``attach_pet_files`` operation, not sent."""
+        ...
+
+    async def attach_pet_files_with_streaming_response(
+        self,
+        pet_id: Int64,
+        options: AttachPetFilesOptions,
+    ) -> ByteStream:
+        """The ``attach_pet_files`` operation with its unread response body."""
+        ...
+
     async def attach_pet_image(
         self,
         pet_id: Int64,
@@ -388,6 +480,22 @@ class PetApiProtocol(Protocol):
         options: AttachPetImageOptions,
     ) -> "ApiResult[ApiResponse]":
         """The ``attach_pet_image`` operation with its status code, headers and body."""
+        ...
+
+    async def attach_pet_image_as_request(
+        self,
+        pet_id: Int64,
+        options: AttachPetImageOptions,
+    ) -> BuiltRequest:
+        """The finished request of the ``attach_pet_image`` operation, not sent."""
+        ...
+
+    async def attach_pet_image_with_streaming_response(
+        self,
+        pet_id: Int64,
+        options: AttachPetImageOptions,
+    ) -> ByteStream:
+        """The ``attach_pet_image`` operation with its unread response body."""
         ...
 
     async def create_adoption(
@@ -406,6 +514,22 @@ class PetApiProtocol(Protocol):
         """The ``create_adoption`` operation with its status code, headers and body."""
         ...
 
+    async def create_adoption_as_request(
+        self,
+        adoption: Adoption,
+        options: Optional[CreateAdoptionOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``create_adoption`` operation, not sent."""
+        ...
+
+    async def create_adoption_with_streaming_response(
+        self,
+        adoption: Adoption,
+        options: Optional[CreateAdoptionOptions] = None,
+    ) -> ByteStream:
+        """The ``create_adoption`` operation with its unread response body."""
+        ...
+
     async def delete_pet(
         self,
         pet_id: Int64,
@@ -420,6 +544,14 @@ class PetApiProtocol(Protocol):
         options: Optional[DeletePetOptions] = None,
     ) -> "ApiResult[None]":
         """The ``delete_pet`` operation with its status code, headers and body."""
+        ...
+
+    async def delete_pet_as_request(
+        self,
+        pet_id: Int64,
+        options: Optional[DeletePetOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``delete_pet`` operation, not sent."""
         ...
 
     async def download_pet_document(
@@ -440,6 +572,15 @@ class PetApiProtocol(Protocol):
         """The ``download_pet_document`` operation with its status code, headers and body."""
         ...
 
+    async def download_pet_document_as_request(
+        self,
+        pet_id: Int64,
+        document_id: Int64,
+        options: Optional[DownloadPetDocumentOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``download_pet_document`` operation, not sent."""
+        ...
+
     async def find_pets_born_on(
         self,
         born_on: date,
@@ -456,6 +597,22 @@ class PetApiProtocol(Protocol):
         """The ``find_pets_born_on`` operation with its status code, headers and body."""
         ...
 
+    async def find_pets_born_on_as_request(
+        self,
+        born_on: date,
+        options: Optional[FindPetsBornOnOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``find_pets_born_on`` operation, not sent."""
+        ...
+
+    async def find_pets_born_on_with_streaming_response(
+        self,
+        born_on: date,
+        options: Optional[FindPetsBornOnOptions] = None,
+    ) -> ByteStream:
+        """The ``find_pets_born_on`` operation with its unread response body."""
+        ...
+
     async def find_pets_by_status(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
@@ -468,6 +625,20 @@ class PetApiProtocol(Protocol):
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> "ApiResult[List[Pet]]":
         """The ``find_pets_by_status`` operation with its status code, headers and body. This operation is deprecated."""
+        ...
+
+    async def find_pets_by_status_as_request(
+        self,
+        options: Optional[FindPetsByStatusOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``find_pets_by_status`` operation, not sent. This operation is deprecated."""
+        ...
+
+    async def find_pets_by_status_with_streaming_response(
+        self,
+        options: Optional[FindPetsByStatusOptions] = None,
+    ) -> ByteStream:
+        """The ``find_pets_by_status`` operation with its unread response body. This operation is deprecated."""
         ...
 
     async def get_external_pet_info(
@@ -488,6 +659,24 @@ class PetApiProtocol(Protocol):
         """The ``get_external_pet_info`` operation with its status code, headers and body."""
         ...
 
+    async def get_external_pet_info_as_request(
+        self,
+        pet_id: Int64,
+        server: Optional["GetExternalPetInfoServer"] = None,
+        options: Optional[GetExternalPetInfoOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_external_pet_info`` operation, not sent."""
+        ...
+
+    async def get_external_pet_info_with_streaming_response(
+        self,
+        pet_id: Int64,
+        server: Optional["GetExternalPetInfoServer"] = None,
+        options: Optional[GetExternalPetInfoOptions] = None,
+    ) -> ByteStream:
+        """The ``get_external_pet_info`` operation with its unread response body."""
+        ...
+
     async def get_multi_server_pet_info(
         self,
         pet_id: Int64,
@@ -506,6 +695,24 @@ class PetApiProtocol(Protocol):
         """The ``get_multi_server_pet_info`` operation with its status code, headers and body."""
         ...
 
+    async def get_multi_server_pet_info_as_request(
+        self,
+        pet_id: Int64,
+        server: Optional["GetMultiServerPetInfoServer"] = None,
+        options: Optional[GetMultiServerPetInfoOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_multi_server_pet_info`` operation, not sent."""
+        ...
+
+    async def get_multi_server_pet_info_with_streaming_response(
+        self,
+        pet_id: Int64,
+        server: Optional["GetMultiServerPetInfoServer"] = None,
+        options: Optional[GetMultiServerPetInfoOptions] = None,
+    ) -> ByteStream:
+        """The ``get_multi_server_pet_info`` operation with its unread response body."""
+        ...
+
     async def get_pet_avatar(
         self,
         pet_id: Int64,
@@ -522,6 +729,14 @@ class PetApiProtocol(Protocol):
         """The ``get_pet_avatar`` operation with its status code, headers and body."""
         ...
 
+    async def get_pet_avatar_as_request(
+        self,
+        pet_id: Int64,
+        options: Optional[GetPetAvatarOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_pet_avatar`` operation, not sent."""
+        ...
+
     async def get_pet_avatar_thumbnail(
         self,
         pet_id: Int64,
@@ -536,6 +751,22 @@ class PetApiProtocol(Protocol):
         options: Optional[GetPetAvatarThumbnailOptions] = None,
     ) -> "ApiResult[bytes]":
         """The ``get_pet_avatar_thumbnail`` operation with its status code, headers and body."""
+        ...
+
+    async def get_pet_avatar_thumbnail_as_request(
+        self,
+        pet_id: Int64,
+        options: Optional[GetPetAvatarThumbnailOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_pet_avatar_thumbnail`` operation, not sent."""
+        ...
+
+    async def get_pet_avatar_thumbnail_with_streaming_response(
+        self,
+        pet_id: Int64,
+        options: Optional[GetPetAvatarThumbnailOptions] = None,
+    ) -> ByteStream:
+        """The ``get_pet_avatar_thumbnail`` operation with its unread response body."""
         ...
 
     async def get_pet_by_id(
@@ -556,6 +787,24 @@ class PetApiProtocol(Protocol):
         """The ``get_pet_by_id`` operation with its status code, headers and body. This operation is deprecated."""
         ...
 
+    async def get_pet_by_id_as_request(
+        self,
+        pet_id: Int64,
+        server: Optional["GetPetByIdServer"] = None,
+        options: Optional[GetPetByIdOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_pet_by_id`` operation, not sent. This operation is deprecated."""
+        ...
+
+    async def get_pet_by_id_with_streaming_response(
+        self,
+        pet_id: Int64,
+        server: Optional["GetPetByIdServer"] = None,
+        options: Optional[GetPetByIdOptions] = None,
+    ) -> ByteStream:
+        """The ``get_pet_by_id`` operation with its unread response body. This operation is deprecated."""
+        ...
+
     async def get_pet_by_name(
         self,
         name: StrictStr,
@@ -572,6 +821,22 @@ class PetApiProtocol(Protocol):
         """The ``get_pet_by_name`` operation with its status code, headers and body."""
         ...
 
+    async def get_pet_by_name_as_request(
+        self,
+        name: StrictStr,
+        options: GetPetByNameOptions,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_pet_by_name`` operation, not sent."""
+        ...
+
+    async def get_pet_by_name_with_streaming_response(
+        self,
+        name: StrictStr,
+        options: GetPetByNameOptions,
+    ) -> ByteStream:
+        """The ``get_pet_by_name`` operation with its unread response body."""
+        ...
+
     async def get_pet_by_note(
         self,
         options: GetPetByNoteOptions,
@@ -584,6 +849,20 @@ class PetApiProtocol(Protocol):
         options: GetPetByNoteOptions,
     ) -> "ApiResult[Pet]":
         """The ``get_pet_by_note`` operation with its status code, headers and body."""
+        ...
+
+    async def get_pet_by_note_as_request(
+        self,
+        options: GetPetByNoteOptions,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_pet_by_note`` operation, not sent."""
+        ...
+
+    async def get_pet_by_note_with_streaming_response(
+        self,
+        options: GetPetByNoteOptions,
+    ) -> ByteStream:
+        """The ``get_pet_by_note`` operation with its unread response body."""
         ...
 
     async def get_pet_passport(
@@ -600,6 +879,22 @@ class PetApiProtocol(Protocol):
         options: Optional[GetPetPassportOptions] = None,
     ) -> "ApiResult[PetPassport]":
         """The ``get_pet_passport`` operation with its status code, headers and body."""
+        ...
+
+    async def get_pet_passport_as_request(
+        self,
+        pet_id: Int64,
+        options: Optional[GetPetPassportOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_pet_passport`` operation, not sent."""
+        ...
+
+    async def get_pet_passport_with_streaming_response(
+        self,
+        pet_id: Int64,
+        options: Optional[GetPetPassportOptions] = None,
+    ) -> ByteStream:
+        """The ``get_pet_passport`` operation with its unread response body."""
         ...
 
     async def get_pet_photo(
@@ -620,6 +915,15 @@ class PetApiProtocol(Protocol):
         """The ``get_pet_photo`` operation with its status code, headers and body."""
         ...
 
+    async def get_pet_photo_as_request(
+        self,
+        pet_id: Int64,
+        photo_id: Int64,
+        options: Optional[GetPetPhotoOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_pet_photo`` operation, not sent."""
+        ...
+
     async def get_pet_photo_jpeg(
         self,
         pet_id: Int64,
@@ -636,6 +940,15 @@ class PetApiProtocol(Protocol):
         options: Optional[GetPetPhotoJpegOptions] = None,
     ) -> "ApiResult[ByteStream]":
         """The ``get_pet_photo_jpeg`` operation with its status code, headers and body."""
+        ...
+
+    async def get_pet_photo_jpeg_as_request(
+        self,
+        pet_id: Int64,
+        photo_id: Int64,
+        options: Optional[GetPetPhotoJpegOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_pet_photo_jpeg`` operation, not sent."""
         ...
 
     async def get_pet_photo_png(
@@ -656,6 +969,15 @@ class PetApiProtocol(Protocol):
         """The ``get_pet_photo_png`` operation with its status code, headers and body."""
         ...
 
+    async def get_pet_photo_png_as_request(
+        self,
+        pet_id: Int64,
+        photo_id: Int64,
+        options: Optional[GetPetPhotoPngOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_pet_photo_png`` operation, not sent."""
+        ...
+
     async def get_pet_summary(
         self,
         pet_id: Int64,
@@ -672,6 +994,24 @@ class PetApiProtocol(Protocol):
         options: GetPetSummaryOptions,
     ) -> "ApiResult[StrictStr]":
         """The ``get_pet_summary`` operation with its status code, headers and body."""
+        ...
+
+    async def get_pet_summary_as_request(
+        self,
+        pet_id: Int64,
+        as_of: date,
+        options: GetPetSummaryOptions,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_pet_summary`` operation, not sent."""
+        ...
+
+    async def get_pet_summary_with_streaming_response(
+        self,
+        pet_id: Int64,
+        as_of: date,
+        options: GetPetSummaryOptions,
+    ) -> ByteStream:
+        """The ``get_pet_summary`` operation with its unread response body."""
         ...
 
     async def get_pet_tag(
@@ -692,6 +1032,24 @@ class PetApiProtocol(Protocol):
         """The ``get_pet_tag`` operation with its status code, headers and body."""
         ...
 
+    async def get_pet_tag_as_request(
+        self,
+        pet_id: Int64,
+        tag_name: StrictStr,
+        options: Optional[GetPetTagOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_pet_tag`` operation, not sent."""
+        ...
+
+    async def get_pet_tag_with_streaming_response(
+        self,
+        pet_id: Int64,
+        tag_name: StrictStr,
+        options: Optional[GetPetTagOptions] = None,
+    ) -> ByteStream:
+        """The ``get_pet_tag`` operation with its unread response body."""
+        ...
+
     async def get_staging_pet_info(
         self,
         pet_id: Int64,
@@ -710,6 +1068,24 @@ class PetApiProtocol(Protocol):
         """The ``get_staging_pet_info`` operation with its status code, headers and body."""
         ...
 
+    async def get_staging_pet_info_as_request(
+        self,
+        pet_id: Int64,
+        server: Optional["GetStagingPetInfoServer"] = None,
+        options: Optional[GetStagingPetInfoOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_staging_pet_info`` operation, not sent."""
+        ...
+
+    async def get_staging_pet_info_with_streaming_response(
+        self,
+        pet_id: Int64,
+        server: Optional["GetStagingPetInfoServer"] = None,
+        options: Optional[GetStagingPetInfoOptions] = None,
+    ) -> ByteStream:
+        """The ``get_staging_pet_info`` operation with its unread response body."""
+        ...
+
     async def list_pet_archive(
         self,
         options: Optional[ListPetArchiveOptions] = None,
@@ -724,6 +1100,20 @@ class PetApiProtocol(Protocol):
         """The ``list_pet_archive`` operation with its status code, headers and body."""
         ...
 
+    async def list_pet_archive_as_request(
+        self,
+        options: Optional[ListPetArchiveOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``list_pet_archive`` operation, not sent."""
+        ...
+
+    async def list_pet_archive_with_streaming_response(
+        self,
+        options: Optional[ListPetArchiveOptions] = None,
+    ) -> ByteStream:
+        """The ``list_pet_archive`` operation with its unread response body."""
+        ...
+
     async def list_pet_catalog(
         self,
         options: Optional[ListPetCatalogOptions] = None,
@@ -736,6 +1126,20 @@ class PetApiProtocol(Protocol):
         options: Optional[ListPetCatalogOptions] = None,
     ) -> "ApiResult[PetCatalogPage]":
         """The ``list_pet_catalog`` operation with its status code, headers and body."""
+        ...
+
+    async def list_pet_catalog_as_request(
+        self,
+        options: Optional[ListPetCatalogOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``list_pet_catalog`` operation, not sent."""
+        ...
+
+    async def list_pet_catalog_with_streaming_response(
+        self,
+        options: Optional[ListPetCatalogOptions] = None,
+    ) -> ByteStream:
+        """The ``list_pet_catalog`` operation with its unread response body."""
         ...
 
     def list_pet_catalog_pages(
@@ -759,6 +1163,20 @@ class PetApiProtocol(Protocol):
         """The ``list_pet_events`` operation with its status code, headers and body."""
         ...
 
+    async def list_pet_events_as_request(
+        self,
+        options: Optional[ListPetEventsOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``list_pet_events`` operation, not sent."""
+        ...
+
+    async def list_pet_events_with_streaming_response(
+        self,
+        options: Optional[ListPetEventsOptions] = None,
+    ) -> ByteStream:
+        """The ``list_pet_events`` operation with its unread response body."""
+        ...
+
     def list_pet_events_pages(
         self,
         options: Optional[ListPetEventsOptions] = None,
@@ -778,6 +1196,20 @@ class PetApiProtocol(Protocol):
         options: Optional[ListPetFeedOptions] = None,
     ) -> "ApiResult[List[Pet]]":
         """The ``list_pet_feed`` operation with its status code, headers and body."""
+        ...
+
+    async def list_pet_feed_as_request(
+        self,
+        options: Optional[ListPetFeedOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``list_pet_feed`` operation, not sent."""
+        ...
+
+    async def list_pet_feed_with_streaming_response(
+        self,
+        options: Optional[ListPetFeedOptions] = None,
+    ) -> ByteStream:
+        """The ``list_pet_feed`` operation with its unread response body."""
         ...
 
     def list_pet_feed_pages(
@@ -801,6 +1233,20 @@ class PetApiProtocol(Protocol):
         """The ``list_pet_matches`` operation with its status code, headers and body."""
         ...
 
+    async def list_pet_matches_as_request(
+        self,
+        options: Optional[ListPetMatchesOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``list_pet_matches`` operation, not sent."""
+        ...
+
+    async def list_pet_matches_with_streaming_response(
+        self,
+        options: Optional[ListPetMatchesOptions] = None,
+    ) -> ByteStream:
+        """The ``list_pet_matches`` operation with its unread response body."""
+        ...
+
     async def list_pet_next_url(
         self,
         options: Optional[ListPetNextUrlOptions] = None,
@@ -813,6 +1259,20 @@ class PetApiProtocol(Protocol):
         options: Optional[ListPetNextUrlOptions] = None,
     ) -> "ApiResult[PetNextUrlPage]":
         """The ``list_pet_next_url`` operation with its status code, headers and body."""
+        ...
+
+    async def list_pet_next_url_as_request(
+        self,
+        options: Optional[ListPetNextUrlOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``list_pet_next_url`` operation, not sent."""
+        ...
+
+    async def list_pet_next_url_with_streaming_response(
+        self,
+        options: Optional[ListPetNextUrlOptions] = None,
+    ) -> ByteStream:
+        """The ``list_pet_next_url`` operation with its unread response body."""
         ...
 
     def list_pet_next_url_pages(
@@ -836,6 +1296,20 @@ class PetApiProtocol(Protocol):
         """The ``list_pet_notes`` operation with its status code, headers and body."""
         ...
 
+    async def list_pet_notes_as_request(
+        self,
+        options: Optional[ListPetNotesOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``list_pet_notes`` operation, not sent."""
+        ...
+
+    async def list_pet_notes_with_streaming_response(
+        self,
+        options: Optional[ListPetNotesOptions] = None,
+    ) -> ByteStream:
+        """The ``list_pet_notes`` operation with its unread response body."""
+        ...
+
     def list_pet_notes_pages(
         self,
         options: Optional[ListPetNotesOptions] = None,
@@ -855,6 +1329,20 @@ class PetApiProtocol(Protocol):
         options: Optional[ListPetOffsetsOptions] = None,
     ) -> "ApiResult[PetOffsetPage]":
         """The ``list_pet_offsets`` operation with its status code, headers and body."""
+        ...
+
+    async def list_pet_offsets_as_request(
+        self,
+        options: Optional[ListPetOffsetsOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``list_pet_offsets`` operation, not sent."""
+        ...
+
+    async def list_pet_offsets_with_streaming_response(
+        self,
+        options: Optional[ListPetOffsetsOptions] = None,
+    ) -> ByteStream:
+        """The ``list_pet_offsets`` operation with its unread response body."""
         ...
 
     def list_pet_offsets_pages(
@@ -878,6 +1366,20 @@ class PetApiProtocol(Protocol):
         """The ``list_pet_page_numbers`` operation with its status code, headers and body."""
         ...
 
+    async def list_pet_page_numbers_as_request(
+        self,
+        options: Optional[ListPetPageNumbersOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``list_pet_page_numbers`` operation, not sent."""
+        ...
+
+    async def list_pet_page_numbers_with_streaming_response(
+        self,
+        options: Optional[ListPetPageNumbersOptions] = None,
+    ) -> ByteStream:
+        """The ``list_pet_page_numbers`` operation with its unread response body."""
+        ...
+
     def list_pet_page_numbers_pages(
         self,
         options: Optional[ListPetPageNumbersOptions] = None,
@@ -897,6 +1399,20 @@ class PetApiProtocol(Protocol):
         options: Optional[ListPetsAfterOptions] = None,
     ) -> "ApiResult[PetAfterPage]":
         """The ``list_pets_after`` operation with its status code, headers and body."""
+        ...
+
+    async def list_pets_after_as_request(
+        self,
+        options: Optional[ListPetsAfterOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``list_pets_after`` operation, not sent."""
+        ...
+
+    async def list_pets_after_with_streaming_response(
+        self,
+        options: Optional[ListPetsAfterOptions] = None,
+    ) -> ByteStream:
+        """The ``list_pets_after`` operation with its unread response body."""
         ...
 
     def list_pets_after_pages(
@@ -922,6 +1438,14 @@ class PetApiProtocol(Protocol):
         """The ``post_note`` operation with its status code, headers and body."""
         ...
 
+    async def post_note_as_request(
+        self,
+        post_note_request: PostNoteRequest,
+        options: Optional[PostNoteOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``post_note`` operation, not sent."""
+        ...
+
     async def post_note_xml(
         self,
         post_note_request: PostNoteRequest,
@@ -938,6 +1462,14 @@ class PetApiProtocol(Protocol):
         """The ``post_note_xml`` operation with its status code, headers and body."""
         ...
 
+    async def post_note_xml_as_request(
+        self,
+        post_note_request: PostNoteRequest,
+        options: Optional[PostNoteXmlOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``post_note_xml`` operation, not sent."""
+        ...
+
     async def read_pet_as_machine(
         self,
         pet_id: Int64,
@@ -952,6 +1484,22 @@ class PetApiProtocol(Protocol):
         options: Optional[ReadPetAsMachineOptions] = None,
     ) -> "ApiResult[Pet]":
         """The ``read_pet_as_machine`` operation with its status code, headers and body."""
+        ...
+
+    async def read_pet_as_machine_as_request(
+        self,
+        pet_id: Int64,
+        options: Optional[ReadPetAsMachineOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``read_pet_as_machine`` operation, not sent."""
+        ...
+
+    async def read_pet_as_machine_with_streaming_response(
+        self,
+        pet_id: Int64,
+        options: Optional[ReadPetAsMachineOptions] = None,
+    ) -> ByteStream:
+        """The ``read_pet_as_machine`` operation with its unread response body."""
         ...
 
     async def record_pet_catalog_entry(
@@ -972,6 +1520,15 @@ class PetApiProtocol(Protocol):
         """The ``record_pet_catalog_entry`` operation with its status code, headers and body."""
         ...
 
+    async def record_pet_catalog_entry_as_request(
+        self,
+        pet_id: Int64,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Optional[RecordPetCatalogEntryOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``record_pet_catalog_entry`` operation, not sent."""
+        ...
+
     async def register_pet_webhook(
         self,
         pet_id: Int64,
@@ -986,6 +1543,14 @@ class PetApiProtocol(Protocol):
         options: RegisterPetWebhookOptions,
     ) -> "ApiResult[None]":
         """The ``register_pet_webhook`` operation with its status code, headers and body."""
+        ...
+
+    async def register_pet_webhook_as_request(
+        self,
+        pet_id: Int64,
+        options: RegisterPetWebhookOptions,
+    ) -> BuiltRequest:
+        """The finished request of the ``register_pet_webhook`` operation, not sent."""
         ...
 
     async def schedule_pet_reminder(
@@ -1006,6 +1571,15 @@ class PetApiProtocol(Protocol):
         """The ``schedule_pet_reminder`` operation with its status code, headers and body."""
         ...
 
+    async def schedule_pet_reminder_as_request(
+        self,
+        pet_id: Int64,
+        options: SchedulePetReminderOptions,
+        pet_label: Optional[PetLabel] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``schedule_pet_reminder`` operation, not sent."""
+        ...
+
     async def search_pets_by_owner(
         self,
         options: SearchPetsByOwnerOptions,
@@ -1018,6 +1592,20 @@ class PetApiProtocol(Protocol):
         options: SearchPetsByOwnerOptions,
     ) -> "ApiResult[PetNotePage]":
         """The ``search_pets_by_owner`` operation with its status code, headers and body."""
+        ...
+
+    async def search_pets_by_owner_as_request(
+        self,
+        options: SearchPetsByOwnerOptions,
+    ) -> BuiltRequest:
+        """The finished request of the ``search_pets_by_owner`` operation, not sent."""
+        ...
+
+    async def search_pets_by_owner_with_streaming_response(
+        self,
+        options: SearchPetsByOwnerOptions,
+    ) -> ByteStream:
+        """The ``search_pets_by_owner`` operation with its unread response body."""
         ...
 
     def search_pets_by_owner_pages(
@@ -1045,6 +1633,15 @@ class PetApiProtocol(Protocol):
         """The ``set_pet_avatar`` operation with its status code, headers and body."""
         ...
 
+    async def set_pet_avatar_as_request(
+        self,
+        pet_id: Int64,
+        set_pet_avatar_request: SetPetAvatarRequest,
+        options: Optional[SetPetAvatarOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``set_pet_avatar`` operation, not sent."""
+        ...
+
     async def set_pet_avatar_jpeg(
         self,
         pet_id: Int64,
@@ -1061,6 +1658,15 @@ class PetApiProtocol(Protocol):
         options: Optional[SetPetAvatarJpegOptions] = None,
     ) -> "ApiResult[None]":
         """The ``set_pet_avatar_jpeg`` operation with its status code, headers and body."""
+        ...
+
+    async def set_pet_avatar_jpeg_as_request(
+        self,
+        pet_id: Int64,
+        body: BodySource,
+        options: Optional[SetPetAvatarJpegOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``set_pet_avatar_jpeg`` operation, not sent."""
         ...
 
     async def set_pet_avatar_png(
@@ -1081,6 +1687,15 @@ class PetApiProtocol(Protocol):
         """The ``set_pet_avatar_png`` operation with its status code, headers and body."""
         ...
 
+    async def set_pet_avatar_png_as_request(
+        self,
+        pet_id: Int64,
+        body: BodySource,
+        options: Optional[SetPetAvatarPngOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``set_pet_avatar_png`` operation, not sent."""
+        ...
+
     async def set_pet_avatar_thumbnail(
         self,
         pet_id: Int64,
@@ -1099,6 +1714,15 @@ class PetApiProtocol(Protocol):
         """The ``set_pet_avatar_thumbnail`` operation with its status code, headers and body."""
         ...
 
+    async def set_pet_avatar_thumbnail_as_request(
+        self,
+        pet_id: Int64,
+        set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
+        options: Optional[SetPetAvatarThumbnailOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``set_pet_avatar_thumbnail`` operation, not sent."""
+        ...
+
     async def set_pet_preferences(
         self,
         pet_id: Int64,
@@ -1113,6 +1737,22 @@ class PetApiProtocol(Protocol):
         options: SetPetPreferencesOptions,
     ) -> "ApiResult[ApiResponse]":
         """The ``set_pet_preferences`` operation with its status code, headers and body."""
+        ...
+
+    async def set_pet_preferences_as_request(
+        self,
+        pet_id: Int64,
+        options: SetPetPreferencesOptions,
+    ) -> BuiltRequest:
+        """The finished request of the ``set_pet_preferences`` operation, not sent."""
+        ...
+
+    async def set_pet_preferences_with_streaming_response(
+        self,
+        pet_id: Int64,
+        options: SetPetPreferencesOptions,
+    ) -> ByteStream:
+        """The ``set_pet_preferences`` operation with its unread response body."""
         ...
 
     async def update_pet(
@@ -1133,6 +1773,24 @@ class PetApiProtocol(Protocol):
         """The ``update_pet`` operation with its status code, headers and body."""
         ...
 
+    async def update_pet_as_request(
+        self,
+        pet_id: Int64,
+        pet: Pet,
+        options: Optional[UpdatePetOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``update_pet`` operation, not sent."""
+        ...
+
+    async def update_pet_with_streaming_response(
+        self,
+        pet_id: Int64,
+        pet: Pet,
+        options: Optional[UpdatePetOptions] = None,
+    ) -> ByteStream:
+        """The ``update_pet`` operation with its unread response body."""
+        ...
+
     async def update_pet_profile(
         self,
         pet_id: Int64,
@@ -1151,6 +1809,15 @@ class PetApiProtocol(Protocol):
         """The ``update_pet_profile`` operation with its status code, headers and body."""
         ...
 
+    async def update_pet_profile_as_request(
+        self,
+        pet_id: Int64,
+        pet_profile_update: PetProfileUpdate,
+        options: Optional[UpdatePetProfileOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``update_pet_profile`` operation, not sent."""
+        ...
+
     async def upload_pet_certificate(
         self,
         pet_id: Int64,
@@ -1167,6 +1834,22 @@ class PetApiProtocol(Protocol):
         """The ``upload_pet_certificate`` operation with its status code, headers and body."""
         ...
 
+    async def upload_pet_certificate_as_request(
+        self,
+        pet_id: Int64,
+        options: UploadPetCertificateOptions,
+    ) -> BuiltRequest:
+        """The finished request of the ``upload_pet_certificate`` operation, not sent."""
+        ...
+
+    async def upload_pet_certificate_with_streaming_response(
+        self,
+        pet_id: Int64,
+        options: UploadPetCertificateOptions,
+    ) -> ByteStream:
+        """The ``upload_pet_certificate`` operation with its unread response body."""
+        ...
+
     async def upload_pet_document(
         self,
         pet_id: Int64,
@@ -1181,6 +1864,22 @@ class PetApiProtocol(Protocol):
         options: UploadPetDocumentOptions,
     ) -> "ApiResult[ApiResponse]":
         """The ``upload_pet_document`` operation with its status code, headers and body."""
+        ...
+
+    async def upload_pet_document_as_request(
+        self,
+        pet_id: Int64,
+        options: UploadPetDocumentOptions,
+    ) -> BuiltRequest:
+        """The finished request of the ``upload_pet_document`` operation, not sent."""
+        ...
+
+    async def upload_pet_document_with_streaming_response(
+        self,
+        pet_id: Int64,
+        options: UploadPetDocumentOptions,
+    ) -> ByteStream:
+        """The ``upload_pet_document`` operation with its unread response body."""
         ...
 
     async def upload_pet_document_octet(
@@ -1201,6 +1900,24 @@ class PetApiProtocol(Protocol):
         """The ``upload_pet_document_octet`` operation with its status code, headers and body."""
         ...
 
+    async def upload_pet_document_octet_as_request(
+        self,
+        pet_id: Int64,
+        body: BodySource,
+        options: Optional[UploadPetDocumentOctetOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``upload_pet_document_octet`` operation, not sent."""
+        ...
+
+    async def upload_pet_document_octet_with_streaming_response(
+        self,
+        pet_id: Int64,
+        body: BodySource,
+        options: Optional[UploadPetDocumentOctetOptions] = None,
+    ) -> ByteStream:
+        """The ``upload_pet_document_octet`` operation with its unread response body."""
+        ...
+
     async def upload_pet_scan(
         self,
         pet_id: Int64,
@@ -1219,6 +1936,16 @@ class PetApiProtocol(Protocol):
         request_content_type: Optional[str] = None,
     ) -> "ApiResult[ByteStream]":
         """The ``upload_pet_scan`` operation with its status code, headers and body."""
+        ...
+
+    async def upload_pet_scan_as_request(
+        self,
+        pet_id: Int64,
+        body: BodySource,
+        options: Optional[UploadPetScanOptions] = None,
+        request_content_type: Optional[str] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``upload_pet_scan`` operation, not sent."""
         ...
 
 
@@ -1281,6 +2008,18 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
         """
+        call = self._add_pet_call(
+            pet=pet,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _add_pet_call(
+        self,
+        pet: Pet,
+        options: Optional[AddPetOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``add_pet`` and describe its call."""
         if pet is None:
             raise ValueError(
                 "Missing the required parameter 'pet' when calling PetApi.add_pet"
@@ -1290,7 +2029,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = pet
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -1299,12 +2038,50 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "Pet",
-            self._scheme_authenticator("apiKeyHeader", "petStoreBearer"),
+            auth=self._scheme_authenticator("apiKeyHeader", "petStoreBearer"),
             operation_name="add_pet",
             operation_id="addPet",
             url_template="/pet",
             request_options=options,
         )
+
+    async def add_pet_as_request(
+        self,
+        pet: Pet,
+        options: Optional[AddPetOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``add_pet`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._add_pet_call(
+            pet=pet,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def add_pet_with_streaming_response(
+        self,
+        pet: Pet,
+        options: Optional[AddPetOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``add_pet`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._add_pet_call(
+            pet=pet,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def add_pet_label(
         self,
@@ -1343,6 +2120,20 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._add_pet_label_call(
+            pet_id,
+            pet_label=pet_label,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _add_pet_label_call(
+        self,
+        pet_id: Int64,
+        pet_label: PetLabel,
+        options: Optional[AddPetLabelOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``add_pet_label`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.add_pet_label"
@@ -1365,7 +2156,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = pet_label
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -1374,12 +2165,33 @@ class PetApi(BaseApi):
             [],
             "application/json",
             None,
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="add_pet_label",
             operation_id="addPetLabel",
             url_template="/pet/{petId}/label",
             request_options=options,
         )
+
+    async def add_pet_label_as_request(
+        self,
+        pet_id: Int64,
+        pet_label: PetLabel,
+        options: Optional[AddPetLabelOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``add_pet_label`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._add_pet_label_call(
+            pet_id,
+            pet_label=pet_label,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def add_pet_label_form(
         self,
@@ -1413,6 +2225,18 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._add_pet_label_form_call(
+            pet_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _add_pet_label_form_call(
+        self,
+        pet_id: Int64,
+        options: AddPetLabelFormOptions,
+    ) -> _ApiCall:
+        """Check the arguments of ``add_pet_label_form`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.add_pet_label_form"
@@ -1437,7 +2261,7 @@ class PetApi(BaseApi):
         body: Dict[str, Any] = {}
         if options is not None:
             body["label"] = options.label
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -1446,12 +2270,31 @@ class PetApi(BaseApi):
             [],
             "application/x-www-form-urlencoded",
             None,
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="add_pet_label_form",
             operation_id="addPetLabel_form",
             url_template="/pet/{petId}/label",
             request_options=options,
         )
+
+    async def add_pet_label_form_as_request(
+        self,
+        pet_id: Int64,
+        options: AddPetLabelFormOptions,
+    ) -> BuiltRequest:
+        """Build the request of ``add_pet_label_form`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._add_pet_label_form_call(
+            pet_id,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def add_pet_photos(
         self,
@@ -1497,6 +2340,18 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._add_pet_photos_call(
+            pet_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _add_pet_photos_call(
+        self,
+        pet_id: Int64,
+        options: AddPetPhotosOptions,
+    ) -> _ApiCall:
+        """Check the arguments of ``add_pet_photos`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.add_pet_photos"
@@ -1530,7 +2385,7 @@ class PetApi(BaseApi):
             body["metadata"] = ValueSerializer.encoded_part(
                 options.metadata, "application/json", {}, None
             )
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -1539,12 +2394,50 @@ class PetApi(BaseApi):
             ["application/json"],
             "multipart/form-data",
             "List[Photo]",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="add_pet_photos",
             operation_id="addPetPhotos",
             url_template="/pet/{petId}/photos",
             request_options=options,
         )
+
+    async def add_pet_photos_as_request(
+        self,
+        pet_id: Int64,
+        options: AddPetPhotosOptions,
+    ) -> BuiltRequest:
+        """Build the request of ``add_pet_photos`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._add_pet_photos_call(
+            pet_id,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def add_pet_photos_with_streaming_response(
+        self,
+        pet_id: Int64,
+        options: AddPetPhotosOptions,
+    ) -> ByteStream:
+        """Perform the ``add_pet_photos`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._add_pet_photos_call(
+            pet_id,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def add_pet_treatment(
         self,
@@ -1591,6 +2484,20 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._add_pet_treatment_call(
+            pet_id,
+            pet_treatment=pet_treatment,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _add_pet_treatment_call(
+        self,
+        pet_id: Int64,
+        pet_treatment: PetTreatment,
+        options: Optional[AddPetTreatmentOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``add_pet_treatment`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.add_pet_treatment"
@@ -1613,7 +2520,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = pet_treatment
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -1622,12 +2529,54 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "PetTreatment",
-            None,
+            auth=None,
             operation_name="add_pet_treatment",
             operation_id="addPetTreatment",
             url_template="/pet/{petId}/treatment",
             request_options=options,
         )
+
+    async def add_pet_treatment_as_request(
+        self,
+        pet_id: Int64,
+        pet_treatment: PetTreatment,
+        options: Optional[AddPetTreatmentOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``add_pet_treatment`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._add_pet_treatment_call(
+            pet_id,
+            pet_treatment=pet_treatment,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def add_pet_treatment_with_streaming_response(
+        self,
+        pet_id: Int64,
+        pet_treatment: PetTreatment,
+        options: Optional[AddPetTreatmentOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``add_pet_treatment`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._add_pet_treatment_call(
+            pet_id,
+            pet_treatment=pet_treatment,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def append_pet_note(
         self,
@@ -1657,6 +2606,18 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._append_pet_note_call(
+            pet_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _append_pet_note_call(
+        self,
+        pet_id: Int64,
+        options: Optional[AppendPetNoteOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``append_pet_note`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.append_pet_note"
@@ -1678,7 +2639,7 @@ class PetApi(BaseApi):
             body["note"] = options.note
         if options is not None and options.pinned is not None:
             body["pinned"] = options.pinned
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -1687,12 +2648,31 @@ class PetApi(BaseApi):
             [],
             "application/x-www-form-urlencoded",
             None,
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="append_pet_note",
             operation_id="appendPetNote",
             url_template="/pet/{petId}/notes/append",
             request_options=options,
         )
+
+    async def append_pet_note_as_request(
+        self,
+        pet_id: Int64,
+        options: Optional[AppendPetNoteOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``append_pet_note`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._append_pet_note_call(
+            pet_id,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def attach_pet_files(
         self,
@@ -1736,6 +2716,18 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._attach_pet_files_call(
+            pet_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _attach_pet_files_call(
+        self,
+        pet_id: Int64,
+        options: AttachPetFilesOptions,
+    ) -> _ApiCall:
+        """Check the arguments of ``attach_pet_files`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.attach_pet_files"
@@ -1767,7 +2759,7 @@ class PetApi(BaseApi):
                 {"X-Caption-Format": "commonmark"},
                 None,
             )
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -1776,12 +2768,50 @@ class PetApi(BaseApi):
             ["application/json"],
             "multipart/mixed",
             "ApiResponse",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="attach_pet_files",
             operation_id="attachPetFiles",
             url_template="/pet/{petId}/attachments",
             request_options=options,
         )
+
+    async def attach_pet_files_as_request(
+        self,
+        pet_id: Int64,
+        options: AttachPetFilesOptions,
+    ) -> BuiltRequest:
+        """Build the request of ``attach_pet_files`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._attach_pet_files_call(
+            pet_id,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def attach_pet_files_with_streaming_response(
+        self,
+        pet_id: Int64,
+        options: AttachPetFilesOptions,
+    ) -> ByteStream:
+        """Perform the ``attach_pet_files`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._attach_pet_files_call(
+            pet_id,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def attach_pet_image(
         self,
@@ -1825,6 +2855,18 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._attach_pet_image_call(
+            pet_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _attach_pet_image_call(
+        self,
+        pet_id: Int64,
+        options: AttachPetImageOptions,
+    ) -> _ApiCall:
+        """Check the arguments of ``attach_pet_image`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.attach_pet_image"
@@ -1869,7 +2911,7 @@ class PetApi(BaseApi):
                 ),
                 None,
             )
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -1878,12 +2920,50 @@ class PetApi(BaseApi):
             ["application/json"],
             "multipart/form-data",
             "ApiResponse",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="attach_pet_image",
             operation_id="attachPetImage",
             url_template="/pet/{petId}/images",
             request_options=options,
         )
+
+    async def attach_pet_image_as_request(
+        self,
+        pet_id: Int64,
+        options: AttachPetImageOptions,
+    ) -> BuiltRequest:
+        """Build the request of ``attach_pet_image`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._attach_pet_image_call(
+            pet_id,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def attach_pet_image_with_streaming_response(
+        self,
+        pet_id: Int64,
+        options: AttachPetImageOptions,
+    ) -> ByteStream:
+        """Perform the ``attach_pet_image`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._attach_pet_image_call(
+            pet_id,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def create_adoption(
         self,
@@ -1927,6 +3007,18 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._create_adoption_call(
+            adoption=adoption,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _create_adoption_call(
+        self,
+        adoption: Adoption,
+        options: Optional[CreateAdoptionOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``create_adoption`` and describe its call."""
         if adoption is None:
             raise ValueError(
                 "Missing the required parameter 'adoption' when calling PetApi.create_adoption"
@@ -1936,7 +3028,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = adoption
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -1945,7 +3037,7 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "Adoption",
-            self._scheme_authenticator(
+            auth=self._scheme_authenticator(
                 "adoptionAuth",
                 scopes={
                     "adoptionAuth": ("adoptions:write",),
@@ -1956,6 +3048,44 @@ class PetApi(BaseApi):
             url_template="/adoptions",
             request_options=options,
         )
+
+    async def create_adoption_as_request(
+        self,
+        adoption: Adoption,
+        options: Optional[CreateAdoptionOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``create_adoption`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._create_adoption_call(
+            adoption=adoption,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def create_adoption_with_streaming_response(
+        self,
+        adoption: Adoption,
+        options: Optional[CreateAdoptionOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``create_adoption`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._create_adoption_call(
+            adoption=adoption,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def delete_pet(
         self,
@@ -1989,6 +3119,18 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
         """
+        call = self._delete_pet_call(
+            pet_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _delete_pet_call(
+        self,
+        pet_id: Int64,
+        options: Optional[DeletePetOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``delete_pet`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.delete_pet"
@@ -2027,7 +3169,7 @@ class PetApi(BaseApi):
         if cookie_parts:
             header_params["Cookie"] = "; ".join(cookie_parts)
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "DELETE",
             path,
             query_params,
@@ -2036,7 +3178,7 @@ class PetApi(BaseApi):
             [],
             "application/json",
             None,
-            self._scheme_authenticator(
+            auth=self._scheme_authenticator(
                 "adminBasic",
                 "machineAuth",
                 scopes={
@@ -2048,6 +3190,25 @@ class PetApi(BaseApi):
             url_template="/pet/{petId}",
             request_options=options,
         )
+
+    async def delete_pet_as_request(
+        self,
+        pet_id: Int64,
+        options: Optional[DeletePetOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``delete_pet`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._delete_pet_call(
+            pet_id,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def download_pet_document(
         self,
@@ -2098,6 +3259,20 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._download_pet_document_call(
+            pet_id,
+            document_id,
+            options=options,
+        )
+        return await self._invoke_api_for_stream(call)
+
+    def _download_pet_document_call(
+        self,
+        pet_id: Int64,
+        document_id: Int64,
+        options: Optional[DownloadPetDocumentOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``download_pet_document`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.download_pet_document"
@@ -2128,7 +3303,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_stream(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2136,12 +3311,33 @@ class PetApi(BaseApi):
             body,
             ["application/octet-stream"],
             "application/json",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="download_pet_document",
             operation_id="downloadPetDocument",
             url_template="/pet/{petId}/documents/{documentId}",
             request_options=options,
         )
+
+    async def download_pet_document_as_request(
+        self,
+        pet_id: Int64,
+        document_id: Int64,
+        options: Optional[DownloadPetDocumentOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``download_pet_document`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._download_pet_document_call(
+            pet_id,
+            document_id,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def find_pets_born_on(
         self,
@@ -2183,6 +3379,18 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._find_pets_born_on_call(
+            born_on,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _find_pets_born_on_call(
+        self,
+        born_on: date,
+        options: Optional[FindPetsBornOnOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``find_pets_born_on`` and describe its call."""
         if born_on is None:
             raise ValueError(
                 "Missing the required parameter 'bornOn' when calling PetApi.find_pets_born_on"
@@ -2200,7 +3408,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2209,12 +3417,50 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "List[Pet]",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="find_pets_born_on",
             operation_id="findPetsBornOn",
             url_template="/pet/born-on/{bornOn}",
             request_options=options,
         )
+
+    async def find_pets_born_on_as_request(
+        self,
+        born_on: date,
+        options: Optional[FindPetsBornOnOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``find_pets_born_on`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._find_pets_born_on_call(
+            born_on,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def find_pets_born_on_with_streaming_response(
+        self,
+        born_on: date,
+        options: Optional[FindPetsBornOnOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``find_pets_born_on`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._find_pets_born_on_call(
+            born_on,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def find_pets_by_status(
         self,
@@ -2262,6 +3508,16 @@ class PetApi(BaseApi):
         .. deprecated::
             This operation is deprecated.
         """
+        call = self._find_pets_by_status_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _find_pets_by_status_call(
+        self,
+        options: Optional[FindPetsByStatusOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``find_pets_by_status`` and describe its call."""
         path = "/pet/findByStatus"
         query_params: Dict[str, Any] = {}
         if options is not None and options.status is not None:
@@ -2336,7 +3592,7 @@ class PetApi(BaseApi):
                 )
             )
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2345,12 +3601,52 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "List[Pet]",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="find_pets_by_status",
             operation_id="findPetsByStatus",
             url_template="/pet/findByStatus",
             request_options=options,
         )
+
+    async def find_pets_by_status_as_request(
+        self,
+        options: Optional[FindPetsByStatusOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``find_pets_by_status`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+
+        .. deprecated::
+            This operation is deprecated.
+        """
+        call = self._find_pets_by_status_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def find_pets_by_status_with_streaming_response(
+        self,
+        options: Optional[FindPetsByStatusOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``find_pets_by_status`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+
+        .. deprecated::
+            This operation is deprecated.
+        """
+        call = self._find_pets_by_status_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_external_pet_info(
         self,
@@ -2395,6 +3691,20 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_external_pet_info_call(
+            pet_id,
+            options=options,
+            server=server,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_external_pet_info_call(
+        self,
+        pet_id: Int64,
+        server: Optional["GetExternalPetInfoServer"] = None,
+        options: Optional[GetExternalPetInfoOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_external_pet_info`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.get_external_pet_info"
@@ -2416,7 +3726,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2425,12 +3735,54 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "Pet",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_external_pet_info",
             operation_id="getExternalPetInfo",
             url_template="/pet/{petId}/external",
             request_options=options,
         )
+
+    async def get_external_pet_info_as_request(
+        self,
+        pet_id: Int64,
+        server: Optional["GetExternalPetInfoServer"] = None,
+        options: Optional[GetExternalPetInfoOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_external_pet_info`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_external_pet_info_call(
+            pet_id,
+            options=options,
+            server=server,
+        )
+        return await self._build_request(call)
+
+    async def get_external_pet_info_with_streaming_response(
+        self,
+        pet_id: Int64,
+        server: Optional["GetExternalPetInfoServer"] = None,
+        options: Optional[GetExternalPetInfoOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_external_pet_info`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_external_pet_info_call(
+            pet_id,
+            options=options,
+            server=server,
+        )
+        return await self._open_stream(call)
 
     async def get_multi_server_pet_info(
         self,
@@ -2475,6 +3827,20 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_multi_server_pet_info_call(
+            pet_id,
+            options=options,
+            server=server,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_multi_server_pet_info_call(
+        self,
+        pet_id: Int64,
+        server: Optional["GetMultiServerPetInfoServer"] = None,
+        options: Optional[GetMultiServerPetInfoOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_multi_server_pet_info`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.get_multi_server_pet_info"
@@ -2496,7 +3862,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2505,12 +3871,54 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "Pet",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_multi_server_pet_info",
             operation_id="getMultiServerPetInfo",
             url_template="/pet/{petId}/multi",
             request_options=options,
         )
+
+    async def get_multi_server_pet_info_as_request(
+        self,
+        pet_id: Int64,
+        server: Optional["GetMultiServerPetInfoServer"] = None,
+        options: Optional[GetMultiServerPetInfoOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_multi_server_pet_info`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_multi_server_pet_info_call(
+            pet_id,
+            options=options,
+            server=server,
+        )
+        return await self._build_request(call)
+
+    async def get_multi_server_pet_info_with_streaming_response(
+        self,
+        pet_id: Int64,
+        server: Optional["GetMultiServerPetInfoServer"] = None,
+        options: Optional[GetMultiServerPetInfoOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_multi_server_pet_info`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_multi_server_pet_info_call(
+            pet_id,
+            options=options,
+            server=server,
+        )
+        return await self._open_stream(call)
 
     async def get_pet_avatar(
         self,
@@ -2556,6 +3964,18 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._get_pet_avatar_call(
+            pet_id,
+            options=options,
+        )
+        return await self._invoke_api_for_stream(call)
+
+    def _get_pet_avatar_call(
+        self,
+        pet_id: Int64,
+        options: Optional[GetPetAvatarOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_pet_avatar`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.get_pet_avatar"
@@ -2573,7 +3993,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_stream(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2581,12 +4001,31 @@ class PetApi(BaseApi):
             body,
             ["image/jpeg", "image/png"],
             "application/json",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_avatar",
             operation_id="getPetAvatar",
             url_template="/pet/{petId}/avatar",
             request_options=options,
         )
+
+    async def get_pet_avatar_as_request(
+        self,
+        pet_id: Int64,
+        options: Optional[GetPetAvatarOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_pet_avatar`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_pet_avatar_call(
+            pet_id,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def get_pet_avatar_thumbnail(
         self,
@@ -2632,6 +4071,18 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._get_pet_avatar_thumbnail_call(
+            pet_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_pet_avatar_thumbnail_call(
+        self,
+        pet_id: Int64,
+        options: Optional[GetPetAvatarThumbnailOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_pet_avatar_thumbnail`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.get_pet_avatar_thumbnail"
@@ -2649,7 +4100,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2658,12 +4109,50 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "bytes",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_avatar_thumbnail",
             operation_id="getPetAvatarThumbnail",
             url_template="/pet/{petId}/avatar/thumbnail",
             request_options=options,
         )
+
+    async def get_pet_avatar_thumbnail_as_request(
+        self,
+        pet_id: Int64,
+        options: Optional[GetPetAvatarThumbnailOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_pet_avatar_thumbnail`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_pet_avatar_thumbnail_call(
+            pet_id,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_pet_avatar_thumbnail_with_streaming_response(
+        self,
+        pet_id: Int64,
+        options: Optional[GetPetAvatarThumbnailOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_pet_avatar_thumbnail`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_pet_avatar_thumbnail_call(
+            pet_id,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_pet_by_id(
         self,
@@ -2729,6 +4218,20 @@ class PetApi(BaseApi):
         .. deprecated::
             This operation is deprecated.
         """
+        call = self._get_pet_by_id_call(
+            pet_id,
+            options=options,
+            server=server,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_pet_by_id_call(
+        self,
+        pet_id: Int64,
+        server: Optional["GetPetByIdServer"] = None,
+        options: Optional[GetPetByIdOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_pet_by_id`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.get_pet_by_id"
@@ -2750,7 +4253,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2759,12 +4262,60 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "Pet",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_by_id",
             operation_id="getPetById",
             url_template="/pet/{petId}",
             request_options=options,
         )
+
+    async def get_pet_by_id_as_request(
+        self,
+        pet_id: Int64,
+        server: Optional["GetPetByIdServer"] = None,
+        options: Optional[GetPetByIdOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_pet_by_id`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+
+        .. deprecated::
+            This operation is deprecated.
+        """
+        call = self._get_pet_by_id_call(
+            pet_id,
+            options=options,
+            server=server,
+        )
+        return await self._build_request(call)
+
+    async def get_pet_by_id_with_streaming_response(
+        self,
+        pet_id: Int64,
+        server: Optional["GetPetByIdServer"] = None,
+        options: Optional[GetPetByIdOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_pet_by_id`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+
+        .. deprecated::
+            This operation is deprecated.
+        """
+        call = self._get_pet_by_id_call(
+            pet_id,
+            options=options,
+            server=server,
+        )
+        return await self._open_stream(call)
 
     async def get_pet_by_name(
         self,
@@ -2806,6 +4357,18 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_pet_by_name_call(
+            name,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_pet_by_name_call(
+        self,
+        name: StrictStr,
+        options: GetPetByNameOptions,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_pet_by_name`` and describe its call."""
         if name is None or name == "":
             raise ValueError(
                 "Missing the required parameter 'name' when calling PetApi.get_pet_by_name"
@@ -2867,7 +4430,7 @@ class PetApi(BaseApi):
                 )
             )
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2876,12 +4439,50 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "Pet",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_by_name",
             operation_id="getPetByName",
             url_template="/pet/byName/{name}",
             request_options=options,
         )
+
+    async def get_pet_by_name_as_request(
+        self,
+        name: StrictStr,
+        options: GetPetByNameOptions,
+    ) -> BuiltRequest:
+        """Build the request of ``get_pet_by_name`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_pet_by_name_call(
+            name,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_pet_by_name_with_streaming_response(
+        self,
+        name: StrictStr,
+        options: GetPetByNameOptions,
+    ) -> ByteStream:
+        """Perform the ``get_pet_by_name`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_pet_by_name_call(
+            name,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_pet_by_note(
         self,
@@ -2918,6 +4519,16 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_pet_by_note_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_pet_by_note_call(
+        self,
+        options: GetPetByNoteOptions,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_pet_by_note`` and describe its call."""
         if options is None or options.note == "":
             raise ValueError(
                 "Missing the required parameter 'note' when calling PetApi.get_pet_by_note"
@@ -2960,7 +4571,7 @@ class PetApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2969,12 +4580,46 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "Pet",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_by_note",
             operation_id="getPetByNote",
             url_template="/pet/byNote",
             request_options=options,
         )
+
+    async def get_pet_by_note_as_request(
+        self,
+        options: GetPetByNoteOptions,
+    ) -> BuiltRequest:
+        """Build the request of ``get_pet_by_note`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_pet_by_note_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_pet_by_note_with_streaming_response(
+        self,
+        options: GetPetByNoteOptions,
+    ) -> ByteStream:
+        """Perform the ``get_pet_by_note`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_pet_by_note_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_pet_passport(
         self,
@@ -3020,6 +4665,18 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._get_pet_passport_call(
+            pet_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_pet_passport_call(
+        self,
+        pet_id: Int64,
+        options: Optional[GetPetPassportOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_pet_passport`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.get_pet_passport"
@@ -3037,7 +4694,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -3046,12 +4703,50 @@ class PetApi(BaseApi):
             ["application/json", "application/vnd.petstore.passport+json"],
             "application/json",
             "PetPassport",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_passport",
             operation_id="getPetPassport",
             url_template="/pet/{petId}/passport",
             request_options=options,
         )
+
+    async def get_pet_passport_as_request(
+        self,
+        pet_id: Int64,
+        options: Optional[GetPetPassportOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_pet_passport`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_pet_passport_call(
+            pet_id,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_pet_passport_with_streaming_response(
+        self,
+        pet_id: Int64,
+        options: Optional[GetPetPassportOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_pet_passport`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_pet_passport_call(
+            pet_id,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_pet_photo(
         self,
@@ -3102,6 +4797,20 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._get_pet_photo_call(
+            pet_id,
+            photo_id,
+            options=options,
+        )
+        return await self._invoke_api_for_stream(call)
+
+    def _get_pet_photo_call(
+        self,
+        pet_id: Int64,
+        photo_id: Int64,
+        options: Optional[GetPetPhotoOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_pet_photo`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.get_pet_photo"
@@ -3132,7 +4841,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_stream(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -3140,12 +4849,33 @@ class PetApi(BaseApi):
             body,
             ["image/jpeg", "image/png", "application/json"],
             "application/json",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_photo",
             operation_id="getPetPhoto",
             url_template="/pet/{petId}/photos/{photoId}",
             request_options=options,
         )
+
+    async def get_pet_photo_as_request(
+        self,
+        pet_id: Int64,
+        photo_id: Int64,
+        options: Optional[GetPetPhotoOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_pet_photo`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_pet_photo_call(
+            pet_id,
+            photo_id,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def get_pet_photo_jpeg(
         self,
@@ -3196,6 +4926,20 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._get_pet_photo_jpeg_call(
+            pet_id,
+            photo_id,
+            options=options,
+        )
+        return await self._invoke_api_for_stream(call)
+
+    def _get_pet_photo_jpeg_call(
+        self,
+        pet_id: Int64,
+        photo_id: Int64,
+        options: Optional[GetPetPhotoJpegOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_pet_photo_jpeg`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.get_pet_photo_jpeg"
@@ -3226,7 +4970,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_stream(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -3234,12 +4978,33 @@ class PetApi(BaseApi):
             body,
             ["image/jpeg"],
             "application/json",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_photo_jpeg",
             operation_id="getPetPhoto_jpeg",
             url_template="/pet/{petId}/photos/{photoId}",
             request_options=options,
         )
+
+    async def get_pet_photo_jpeg_as_request(
+        self,
+        pet_id: Int64,
+        photo_id: Int64,
+        options: Optional[GetPetPhotoJpegOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_pet_photo_jpeg`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_pet_photo_jpeg_call(
+            pet_id,
+            photo_id,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def get_pet_photo_png(
         self,
@@ -3290,6 +5055,20 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._get_pet_photo_png_call(
+            pet_id,
+            photo_id,
+            options=options,
+        )
+        return await self._invoke_api_for_stream(call)
+
+    def _get_pet_photo_png_call(
+        self,
+        pet_id: Int64,
+        photo_id: Int64,
+        options: Optional[GetPetPhotoPngOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_pet_photo_png`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.get_pet_photo_png"
@@ -3320,7 +5099,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_stream(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -3328,12 +5107,33 @@ class PetApi(BaseApi):
             body,
             ["image/png"],
             "application/json",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_photo_png",
             operation_id="getPetPhoto_png",
             url_template="/pet/{petId}/photos/{photoId}",
             request_options=options,
         )
+
+    async def get_pet_photo_png_as_request(
+        self,
+        pet_id: Int64,
+        photo_id: Int64,
+        options: Optional[GetPetPhotoPngOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_pet_photo_png`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_pet_photo_png_call(
+            pet_id,
+            photo_id,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def get_pet_summary(
         self,
@@ -3387,6 +5187,20 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._get_pet_summary_call(
+            pet_id,
+            as_of,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_pet_summary_call(
+        self,
+        pet_id: Int64,
+        as_of: date,
+        options: GetPetSummaryOptions,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_pet_summary`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.get_pet_summary"
@@ -3461,7 +5275,7 @@ class PetApi(BaseApi):
         if cookie_parts:
             header_params["Cookie"] = "; ".join(cookie_parts)
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -3470,12 +5284,54 @@ class PetApi(BaseApi):
             ["text/plain"],
             "application/json",
             "StrictStr",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_summary",
             operation_id="getPetSummary",
             url_template="/pet/{petId}/summary/{asOf}",
             request_options=options,
         )
+
+    async def get_pet_summary_as_request(
+        self,
+        pet_id: Int64,
+        as_of: date,
+        options: GetPetSummaryOptions,
+    ) -> BuiltRequest:
+        """Build the request of ``get_pet_summary`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_pet_summary_call(
+            pet_id,
+            as_of,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_pet_summary_with_streaming_response(
+        self,
+        pet_id: Int64,
+        as_of: date,
+        options: GetPetSummaryOptions,
+    ) -> ByteStream:
+        """Perform the ``get_pet_summary`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_pet_summary_call(
+            pet_id,
+            as_of,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_pet_tag(
         self,
@@ -3522,6 +5378,20 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_pet_tag_call(
+            pet_id,
+            tag_name,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_pet_tag_call(
+        self,
+        pet_id: Int64,
+        tag_name: StrictStr,
+        options: Optional[GetPetTagOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_pet_tag`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.get_pet_tag"
@@ -3708,7 +5578,7 @@ class PetApi(BaseApi):
                 )
             )
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -3717,12 +5587,54 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "Pet",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_tag",
             operation_id="getPetTag",
             url_template="/pet/{petId}/tag/{tagName}",
             request_options=options,
         )
+
+    async def get_pet_tag_as_request(
+        self,
+        pet_id: Int64,
+        tag_name: StrictStr,
+        options: Optional[GetPetTagOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_pet_tag`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_pet_tag_call(
+            pet_id,
+            tag_name,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_pet_tag_with_streaming_response(
+        self,
+        pet_id: Int64,
+        tag_name: StrictStr,
+        options: Optional[GetPetTagOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_pet_tag`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_pet_tag_call(
+            pet_id,
+            tag_name,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_staging_pet_info(
         self,
@@ -3767,6 +5679,20 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_staging_pet_info_call(
+            pet_id,
+            options=options,
+            server=server,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_staging_pet_info_call(
+        self,
+        pet_id: Int64,
+        server: Optional["GetStagingPetInfoServer"] = None,
+        options: Optional[GetStagingPetInfoOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_staging_pet_info`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.get_staging_pet_info"
@@ -3788,7 +5714,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -3797,12 +5723,54 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "Pet",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_staging_pet_info",
             operation_id="getStagingPetInfo",
             url_template="/pet/{petId}/staging",
             request_options=options,
         )
+
+    async def get_staging_pet_info_as_request(
+        self,
+        pet_id: Int64,
+        server: Optional["GetStagingPetInfoServer"] = None,
+        options: Optional[GetStagingPetInfoOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_staging_pet_info`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_staging_pet_info_call(
+            pet_id,
+            options=options,
+            server=server,
+        )
+        return await self._build_request(call)
+
+    async def get_staging_pet_info_with_streaming_response(
+        self,
+        pet_id: Int64,
+        server: Optional["GetStagingPetInfoServer"] = None,
+        options: Optional[GetStagingPetInfoOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_staging_pet_info`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_staging_pet_info_call(
+            pet_id,
+            options=options,
+            server=server,
+        )
+        return await self._open_stream(call)
 
     async def list_pet_archive(
         self,
@@ -3839,6 +5807,16 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._list_pet_archive_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _list_pet_archive_call(
+        self,
+        options: Optional[ListPetArchiveOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``list_pet_archive`` and describe its call."""
         path = "/pet/archive"
         query_params: Dict[str, Any] = {}
         if options is not None and options.cursor is not None:
@@ -3861,7 +5839,7 @@ class PetApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -3870,12 +5848,46 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "PetArchivePage",
-            self._scheme_authenticator("petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pet_archive",
             operation_id="listPetArchive",
             url_template="/pet/archive",
             request_options=options,
         )
+
+    async def list_pet_archive_as_request(
+        self,
+        options: Optional[ListPetArchiveOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``list_pet_archive`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._list_pet_archive_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def list_pet_archive_with_streaming_response(
+        self,
+        options: Optional[ListPetArchiveOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``list_pet_archive`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._list_pet_archive_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def list_pet_catalog(
         self,
@@ -3912,6 +5924,16 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._list_pet_catalog_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _list_pet_catalog_call(
+        self,
+        options: Optional[ListPetCatalogOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``list_pet_catalog`` and describe its call."""
         path = "/pet/catalog"
         query_params: Dict[str, Any] = {}
         if options is not None and options.bucket is not None:
@@ -3970,7 +5992,7 @@ class PetApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -3979,12 +6001,46 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "PetCatalogPage",
-            self._scheme_authenticator("petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pet_catalog",
             operation_id="listPetCatalog",
             url_template="/pet/catalog",
             request_options=options,
         )
+
+    async def list_pet_catalog_as_request(
+        self,
+        options: Optional[ListPetCatalogOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``list_pet_catalog`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._list_pet_catalog_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def list_pet_catalog_with_streaming_response(
+        self,
+        options: Optional[ListPetCatalogOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``list_pet_catalog`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._list_pet_catalog_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     def list_pet_catalog_pages(
         self,
@@ -4005,7 +6061,14 @@ class PetApi(BaseApi):
 
         async def fetch(cursor: Optional[StrictStr]) -> "ApiResult[PetCatalogPage]":
             return await self.list_pet_catalog_with_http_info(
-                options=_replace_options(page_options, cursor=cursor),
+                options=_replace_options(
+                    page_options,
+                    cursor=cursor,
+                    # A request URL names the first page only (D966).
+                    request_url=page_options.request_url
+                    if cursor is page_options.cursor
+                    else None,
+                ),
             )
 
         return Paginator.of_cursor(
@@ -4051,6 +6114,16 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._list_pet_events_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _list_pet_events_call(
+        self,
+        options: Optional[ListPetEventsOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``list_pet_events`` and describe its call."""
         path = "/pet/events"
         query_params: Dict[str, Any] = {}
         if options is not None and options.since is not None:
@@ -4073,7 +6146,7 @@ class PetApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -4082,12 +6155,46 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "PetEventPage",
-            self._scheme_authenticator("petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pet_events",
             operation_id="listPetEvents",
             url_template="/pet/events",
             request_options=options,
         )
+
+    async def list_pet_events_as_request(
+        self,
+        options: Optional[ListPetEventsOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``list_pet_events`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._list_pet_events_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def list_pet_events_with_streaming_response(
+        self,
+        options: Optional[ListPetEventsOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``list_pet_events`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._list_pet_events_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     def list_pet_events_pages(
         self,
@@ -4108,7 +6215,14 @@ class PetApi(BaseApi):
 
         async def fetch(cursor: Optional[StrictStr]) -> "ApiResult[PetEventPage]":
             return await self.list_pet_events_with_http_info(
-                options=_replace_options(page_options, since=cursor),
+                options=_replace_options(
+                    page_options,
+                    since=cursor,
+                    # A request URL names the first page only (D966).
+                    request_url=page_options.request_url
+                    if cursor is page_options.since
+                    else None,
+                ),
             )
 
         return Paginator.of_cursor(
@@ -4154,16 +6268,16 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
-        return await self._list_pet_feed_page(
+        call = self._list_pet_feed_call(
             options=options,
         )
+        return await self._invoke_api_for_result(call)
 
-    async def _list_pet_feed_page(
+    def _list_pet_feed_call(
         self,
         options: Optional[ListPetFeedOptions] = None,
-        page_url: Optional[str] = None,
-    ) -> "ApiResult[List[Pet]]":
-        """One page of the list: the first when ``page_url`` is ``None``, else the URL the previous page named."""
+    ) -> _ApiCall:
+        """Check the arguments of ``list_pet_feed`` and describe its call."""
         path = "/pet/feed"
         query_params: Dict[str, Any] = {}
         if options is not None and options.limit is not None:
@@ -4186,13 +6300,7 @@ class PetApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        if page_url is not None:
-            path = page_url
-            query_params.clear()
-            if options is not None and options.raw_query:
-                # The next URL is used as given, so the raw query is not appended again.
-                options = _replace_options(options, raw_query=None)
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -4201,12 +6309,46 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "List[Pet]",
-            self._scheme_authenticator("petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pet_feed",
             operation_id="listPetFeed",
             url_template="/pet/feed",
             request_options=options,
         )
+
+    async def list_pet_feed_as_request(
+        self,
+        options: Optional[ListPetFeedOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``list_pet_feed`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._list_pet_feed_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def list_pet_feed_with_streaming_response(
+        self,
+        options: Optional[ListPetFeedOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``list_pet_feed`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._list_pet_feed_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     def list_pet_feed_pages(
         self,
@@ -4226,9 +6368,13 @@ class PetApi(BaseApi):
         page_options = options if options is not None else ListPetFeedOptions()
 
         async def fetch(page_url: Optional[str]) -> "ApiResult[List[Pet]]":
-            return await self._list_pet_feed_page(
-                options=page_options,
-                page_url=page_url,
+            return await self.list_pet_feed_with_http_info(
+                options=page_options
+                if page_url is None
+                # The next URL is used as given, so the raw query is not appended again.
+                else _replace_options(
+                    page_options, request_url=page_url, raw_query=None
+                ),
             )
 
         return Paginator.of_link(
@@ -4273,6 +6419,16 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._list_pet_matches_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _list_pet_matches_call(
+        self,
+        options: Optional[ListPetMatchesOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``list_pet_matches`` and describe its call."""
         path = "/pet/matches"
         query_params: Dict[str, Any] = {}
         if options is not None and options.cursor is not None:
@@ -4295,7 +6451,7 @@ class PetApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -4304,12 +6460,46 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "PetMatchPage",
-            self._scheme_authenticator("petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pet_matches",
             operation_id="listPetMatches",
             url_template="/pet/matches",
             request_options=options,
         )
+
+    async def list_pet_matches_as_request(
+        self,
+        options: Optional[ListPetMatchesOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``list_pet_matches`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._list_pet_matches_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def list_pet_matches_with_streaming_response(
+        self,
+        options: Optional[ListPetMatchesOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``list_pet_matches`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._list_pet_matches_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def list_pet_next_url(
         self,
@@ -4346,16 +6536,16 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
-        return await self._list_pet_next_url_page(
+        call = self._list_pet_next_url_call(
             options=options,
         )
+        return await self._invoke_api_for_result(call)
 
-    async def _list_pet_next_url_page(
+    def _list_pet_next_url_call(
         self,
         options: Optional[ListPetNextUrlOptions] = None,
-        page_url: Optional[str] = None,
-    ) -> "ApiResult[PetNextUrlPage]":
-        """One page of the list: the first when ``page_url`` is ``None``, else the URL the previous page named."""
+    ) -> _ApiCall:
+        """Check the arguments of ``list_pet_next_url`` and describe its call."""
         path = "/pet/next"
         query_params: Dict[str, Any] = {}
         if options is not None and options.limit is not None:
@@ -4378,13 +6568,7 @@ class PetApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        if page_url is not None:
-            path = page_url
-            query_params.clear()
-            if options is not None and options.raw_query:
-                # The next URL is used as given, so the raw query is not appended again.
-                options = _replace_options(options, raw_query=None)
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -4393,12 +6577,46 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "PetNextUrlPage",
-            self._scheme_authenticator("petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pet_next_url",
             operation_id="listPetNextUrl",
             url_template="/pet/next",
             request_options=options,
         )
+
+    async def list_pet_next_url_as_request(
+        self,
+        options: Optional[ListPetNextUrlOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``list_pet_next_url`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._list_pet_next_url_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def list_pet_next_url_with_streaming_response(
+        self,
+        options: Optional[ListPetNextUrlOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``list_pet_next_url`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._list_pet_next_url_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     def list_pet_next_url_pages(
         self,
@@ -4418,9 +6636,13 @@ class PetApi(BaseApi):
         page_options = options if options is not None else ListPetNextUrlOptions()
 
         async def fetch(page_url: Optional[str]) -> "ApiResult[PetNextUrlPage]":
-            return await self._list_pet_next_url_page(
-                options=page_options,
-                page_url=page_url,
+            return await self.list_pet_next_url_with_http_info(
+                options=page_options
+                if page_url is None
+                # The next URL is used as given, so the raw query is not appended again.
+                else _replace_options(
+                    page_options, request_url=page_url, raw_query=None
+                ),
             )
 
         return Paginator.of_next_url(
@@ -4466,6 +6688,16 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._list_pet_notes_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _list_pet_notes_call(
+        self,
+        options: Optional[ListPetNotesOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``list_pet_notes`` and describe its call."""
         path = "/pet/notes"
         query_params: Dict[str, Any] = {}
         if options is not None and options.pos is not None:
@@ -4482,7 +6714,7 @@ class PetApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -4491,12 +6723,46 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "PetNotePage",
-            self._scheme_authenticator("petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pet_notes",
             operation_id="listPetNotes",
             url_template="/pet/notes",
             request_options=options,
         )
+
+    async def list_pet_notes_as_request(
+        self,
+        options: Optional[ListPetNotesOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``list_pet_notes`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._list_pet_notes_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def list_pet_notes_with_streaming_response(
+        self,
+        options: Optional[ListPetNotesOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``list_pet_notes`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._list_pet_notes_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     def list_pet_notes_pages(
         self,
@@ -4517,7 +6783,14 @@ class PetApi(BaseApi):
 
         async def fetch(cursor: Optional[StrictStr]) -> "ApiResult[PetNotePage]":
             return await self.list_pet_notes_with_http_info(
-                options=_replace_options(page_options, pos=cursor),
+                options=_replace_options(
+                    page_options,
+                    pos=cursor,
+                    # A request URL names the first page only (D966).
+                    request_url=page_options.request_url
+                    if cursor is page_options.pos
+                    else None,
+                ),
             )
 
         return Paginator.of_cursor(
@@ -4563,6 +6836,16 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._list_pet_offsets_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _list_pet_offsets_call(
+        self,
+        options: Optional[ListPetOffsetsOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``list_pet_offsets`` and describe its call."""
         path = "/pet/offsets"
         query_params: Dict[str, Any] = {}
         if options is not None and options.offset is not None:
@@ -4603,7 +6886,7 @@ class PetApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -4612,12 +6895,46 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "PetOffsetPage",
-            self._scheme_authenticator("petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pet_offsets",
             operation_id="listPetOffsets",
             url_template="/pet/offsets",
             request_options=options,
         )
+
+    async def list_pet_offsets_as_request(
+        self,
+        options: Optional[ListPetOffsetsOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``list_pet_offsets`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._list_pet_offsets_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def list_pet_offsets_with_streaming_response(
+        self,
+        options: Optional[ListPetOffsetsOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``list_pet_offsets`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._list_pet_offsets_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     def list_pet_offsets_pages(
         self,
@@ -4639,7 +6956,14 @@ class PetApi(BaseApi):
 
         async def fetch(cursor: Optional[int]) -> "ApiResult[PetOffsetPage]":
             return await self.list_pet_offsets_with_http_info(
-                options=_replace_options(page_options, offset=cursor),
+                options=_replace_options(
+                    page_options,
+                    offset=cursor,
+                    # A request URL names the first page only (D966).
+                    request_url=page_options.request_url
+                    if cursor is page_options.offset
+                    else None,
+                ),
             )
 
         return Paginator.of_offset(
@@ -4685,6 +7009,16 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._list_pet_page_numbers_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _list_pet_page_numbers_call(
+        self,
+        options: Optional[ListPetPageNumbersOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``list_pet_page_numbers`` and describe its call."""
         path = "/pet/pages"
         query_params: Dict[str, Any] = {}
         if options is not None and options.page is not None:
@@ -4719,7 +7053,7 @@ class PetApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -4728,12 +7062,46 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "PetPageNumberPage",
-            self._scheme_authenticator("petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pet_page_numbers",
             operation_id="listPetPageNumbers",
             url_template="/pet/pages",
             request_options=options,
         )
+
+    async def list_pet_page_numbers_as_request(
+        self,
+        options: Optional[ListPetPageNumbersOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``list_pet_page_numbers`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._list_pet_page_numbers_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def list_pet_page_numbers_with_streaming_response(
+        self,
+        options: Optional[ListPetPageNumbersOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``list_pet_page_numbers`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._list_pet_page_numbers_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     def list_pet_page_numbers_pages(
         self,
@@ -4755,7 +7123,14 @@ class PetApi(BaseApi):
 
         async def fetch(cursor: Optional[int]) -> "ApiResult[PetPageNumberPage]":
             return await self.list_pet_page_numbers_with_http_info(
-                options=_replace_options(page_options, page=cursor),
+                options=_replace_options(
+                    page_options,
+                    page=cursor,
+                    # A request URL names the first page only (D966).
+                    request_url=page_options.request_url
+                    if cursor is page_options.page
+                    else None,
+                ),
             )
 
         return Paginator.of_page(
@@ -4801,6 +7176,16 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._list_pets_after_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _list_pets_after_call(
+        self,
+        options: Optional[ListPetsAfterOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``list_pets_after`` and describe its call."""
         path = "/pet/after"
         query_params: Dict[str, Any] = {}
         if options is not None and options.starting_after is not None:
@@ -4841,7 +7226,7 @@ class PetApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -4850,12 +7235,46 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "PetAfterPage",
-            self._scheme_authenticator("petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pets_after",
             operation_id="listPetsAfter",
             url_template="/pet/after",
             request_options=options,
         )
+
+    async def list_pets_after_as_request(
+        self,
+        options: Optional[ListPetsAfterOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``list_pets_after`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._list_pets_after_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def list_pets_after_with_streaming_response(
+        self,
+        options: Optional[ListPetsAfterOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``list_pets_after`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._list_pets_after_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     def list_pets_after_pages(
         self,
@@ -4877,7 +7296,14 @@ class PetApi(BaseApi):
 
         async def fetch(cursor: Optional[StrictStr]) -> "ApiResult[PetAfterPage]":
             return await self.list_pets_after_with_http_info(
-                options=_replace_options(page_options, starting_after=cursor),
+                options=_replace_options(
+                    page_options,
+                    starting_after=cursor,
+                    # A request URL names the first page only (D966).
+                    request_url=page_options.request_url
+                    if cursor is page_options.starting_after
+                    else None,
+                ),
             )
 
         return Paginator.of_cursor(
@@ -4917,6 +7343,18 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._post_note_call(
+            post_note_request=post_note_request,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _post_note_call(
+        self,
+        post_note_request: PostNoteRequest,
+        options: Optional[PostNoteOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``post_note`` and describe its call."""
         if post_note_request is None:
             raise ValueError(
                 "Missing the required parameter 'post_note_request' when calling PetApi.post_note"
@@ -4926,7 +7364,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = post_note_request
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -4935,12 +7373,31 @@ class PetApi(BaseApi):
             [],
             "application/json",
             None,
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="post_note",
             operation_id="postNote",
             url_template="/notes",
             request_options=options,
         )
+
+    async def post_note_as_request(
+        self,
+        post_note_request: PostNoteRequest,
+        options: Optional[PostNoteOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``post_note`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._post_note_call(
+            post_note_request=post_note_request,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def post_note_xml(
         self,
@@ -4970,6 +7427,18 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._post_note_xml_call(
+            post_note_request=post_note_request,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _post_note_xml_call(
+        self,
+        post_note_request: PostNoteRequest,
+        options: Optional[PostNoteXmlOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``post_note_xml`` and describe its call."""
         if post_note_request is None:
             raise ValueError(
                 "Missing the required parameter 'post_note_request' when calling PetApi.post_note_xml"
@@ -4979,7 +7448,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = post_note_request
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -4988,12 +7457,31 @@ class PetApi(BaseApi):
             [],
             "application/xml",
             None,
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="post_note_xml",
             operation_id="postNote_xml",
             url_template="/notes",
             request_options=options,
         )
+
+    async def post_note_xml_as_request(
+        self,
+        post_note_request: PostNoteRequest,
+        options: Optional[PostNoteXmlOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``post_note_xml`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._post_note_xml_call(
+            post_note_request=post_note_request,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def read_pet_as_machine(
         self,
@@ -5041,6 +7529,18 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._read_pet_as_machine_call(
+            pet_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _read_pet_as_machine_call(
+        self,
+        pet_id: Int64,
+        options: Optional[ReadPetAsMachineOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``read_pet_as_machine`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.read_pet_as_machine"
@@ -5058,7 +7558,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -5067,7 +7567,7 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "Pet",
-            self._scheme_authenticator(
+            auth=self._scheme_authenticator(
                 "machineAuth",
                 scopes={
                     "machineAuth": ("pets:read",),
@@ -5078,6 +7578,44 @@ class PetApi(BaseApi):
             url_template="/pet/{petId}/machine-read",
             request_options=options,
         )
+
+    async def read_pet_as_machine_as_request(
+        self,
+        pet_id: Int64,
+        options: Optional[ReadPetAsMachineOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``read_pet_as_machine`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._read_pet_as_machine_call(
+            pet_id,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def read_pet_as_machine_with_streaming_response(
+        self,
+        pet_id: Int64,
+        options: Optional[ReadPetAsMachineOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``read_pet_as_machine`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._read_pet_as_machine_call(
+            pet_id,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def record_pet_catalog_entry(
         self,
@@ -5112,6 +7650,20 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._record_pet_catalog_entry_call(
+            pet_id,
+            pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields=pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _record_pet_catalog_entry_call(
+        self,
+        pet_id: Int64,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Optional[RecordPetCatalogEntryOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``record_pet_catalog_entry`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.record_pet_catalog_entry"
@@ -5137,7 +7689,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -5146,12 +7698,33 @@ class PetApi(BaseApi):
             [],
             "application/json",
             None,
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="record_pet_catalog_entry",
             operation_id="recordPetCatalogEntry",
             url_template="/pet/{petId}/catalog-entries",
             request_options=options,
         )
+
+    async def record_pet_catalog_entry_as_request(
+        self,
+        pet_id: Int64,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Optional[RecordPetCatalogEntryOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``record_pet_catalog_entry`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._record_pet_catalog_entry_call(
+            pet_id,
+            pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields=pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def register_pet_webhook(
         self,
@@ -5181,6 +7754,18 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._register_pet_webhook_call(
+            pet_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _register_pet_webhook_call(
+        self,
+        pet_id: Int64,
+        options: RegisterPetWebhookOptions,
+    ) -> _ApiCall:
+        """Check the arguments of ``register_pet_webhook`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.register_pet_webhook"
@@ -5244,7 +7829,7 @@ class PetApi(BaseApi):
         body: Dict[str, Any] = {}
         if options is not None:
             body["Url"] = options.url
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -5253,12 +7838,31 @@ class PetApi(BaseApi):
             [],
             "application/x-www-form-urlencoded",
             None,
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="register_pet_webhook",
             operation_id="registerPetWebhook",
             url_template="/pet/{petId}/webhooks",
             request_options=options,
         )
+
+    async def register_pet_webhook_as_request(
+        self,
+        pet_id: Int64,
+        options: RegisterPetWebhookOptions,
+    ) -> BuiltRequest:
+        """Build the request of ``register_pet_webhook`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._register_pet_webhook_call(
+            pet_id,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def schedule_pet_reminder(
         self,
@@ -5295,6 +7899,20 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._schedule_pet_reminder_call(
+            pet_id,
+            options=options,
+            pet_label=pet_label,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _schedule_pet_reminder_call(
+        self,
+        pet_id: Int64,
+        options: SchedulePetReminderOptions,
+        pet_label: Optional[PetLabel] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``schedule_pet_reminder`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.schedule_pet_reminder"
@@ -5353,7 +7971,7 @@ class PetApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = pet_label
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -5362,12 +7980,33 @@ class PetApi(BaseApi):
             [],
             "application/json",
             None,
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="schedule_pet_reminder",
             operation_id="schedulePetReminder",
             url_template="/pet/{petId}/reminder",
             request_options=options,
         )
+
+    async def schedule_pet_reminder_as_request(
+        self,
+        pet_id: Int64,
+        options: SchedulePetReminderOptions,
+        pet_label: Optional[PetLabel] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``schedule_pet_reminder`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._schedule_pet_reminder_call(
+            pet_id,
+            options=options,
+            pet_label=pet_label,
+        )
+        return await self._build_request(call)
 
     async def search_pets_by_owner(
         self,
@@ -5404,6 +8043,16 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._search_pets_by_owner_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _search_pets_by_owner_call(
+        self,
+        options: SearchPetsByOwnerOptions,
+    ) -> _ApiCall:
+        """Check the arguments of ``search_pets_by_owner`` and describe its call."""
         if options is None or options.owner is None or options.owner == "":
             raise ValueError(
                 "Missing the required parameter 'owner' when calling PetApi.search_pets_by_owner"
@@ -5497,7 +8146,7 @@ class PetApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -5506,12 +8155,46 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "PetNotePage",
-            self._scheme_authenticator("petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="search_pets_by_owner",
             operation_id="searchPetsByOwner",
             url_template="/pet/search",
             request_options=options,
         )
+
+    async def search_pets_by_owner_as_request(
+        self,
+        options: SearchPetsByOwnerOptions,
+    ) -> BuiltRequest:
+        """Build the request of ``search_pets_by_owner`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._search_pets_by_owner_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def search_pets_by_owner_with_streaming_response(
+        self,
+        options: SearchPetsByOwnerOptions,
+    ) -> ByteStream:
+        """Perform the ``search_pets_by_owner`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._search_pets_by_owner_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     def search_pets_by_owner_pages(
         self,
@@ -5532,7 +8215,14 @@ class PetApi(BaseApi):
 
         async def fetch(cursor: Optional[StrictStr]) -> "ApiResult[PetNotePage]":
             return await self.search_pets_by_owner_with_http_info(
-                options=_replace_options(page_options, cursor=cursor),
+                options=_replace_options(
+                    page_options,
+                    cursor=cursor,
+                    # A request URL names the first page only (D966).
+                    request_url=page_options.request_url
+                    if cursor is page_options.cursor
+                    else None,
+                ),
             )
 
         return Paginator.of_cursor(
@@ -5580,6 +8270,20 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._set_pet_avatar_call(
+            pet_id,
+            set_pet_avatar_request=set_pet_avatar_request,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _set_pet_avatar_call(
+        self,
+        pet_id: Int64,
+        set_pet_avatar_request: SetPetAvatarRequest,
+        options: Optional[SetPetAvatarOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``set_pet_avatar`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.set_pet_avatar"
@@ -5602,7 +8306,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = set_pet_avatar_request
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "PUT",
             path,
             query_params,
@@ -5611,12 +8315,33 @@ class PetApi(BaseApi):
             [],
             "application/json",
             None,
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="set_pet_avatar",
             operation_id="setPetAvatar",
             url_template="/pet/{petId}/avatar",
             request_options=options,
         )
+
+    async def set_pet_avatar_as_request(
+        self,
+        pet_id: Int64,
+        set_pet_avatar_request: SetPetAvatarRequest,
+        options: Optional[SetPetAvatarOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``set_pet_avatar`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._set_pet_avatar_call(
+            pet_id,
+            set_pet_avatar_request=set_pet_avatar_request,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def set_pet_avatar_jpeg(
         self,
@@ -5655,6 +8380,20 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._set_pet_avatar_jpeg_call(
+            pet_id,
+            body=body,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _set_pet_avatar_jpeg_call(
+        self,
+        pet_id: Int64,
+        body: BodySource,
+        options: Optional[SetPetAvatarJpegOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``set_pet_avatar_jpeg`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.set_pet_avatar_jpeg"
@@ -5677,7 +8416,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = body
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "PUT",
             path,
             query_params,
@@ -5686,13 +8425,34 @@ class PetApi(BaseApi):
             [],
             "image/jpeg",
             None,
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             raw_body=True,
             operation_name="set_pet_avatar_jpeg",
             operation_id="setPetAvatar_jpeg",
             url_template="/pet/{petId}/avatar",
             request_options=options,
         )
+
+    async def set_pet_avatar_jpeg_as_request(
+        self,
+        pet_id: Int64,
+        body: BodySource,
+        options: Optional[SetPetAvatarJpegOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``set_pet_avatar_jpeg`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._set_pet_avatar_jpeg_call(
+            pet_id,
+            body=body,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def set_pet_avatar_png(
         self,
@@ -5731,6 +8491,20 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._set_pet_avatar_png_call(
+            pet_id,
+            body=body,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _set_pet_avatar_png_call(
+        self,
+        pet_id: Int64,
+        body: BodySource,
+        options: Optional[SetPetAvatarPngOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``set_pet_avatar_png`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.set_pet_avatar_png"
@@ -5753,7 +8527,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = body
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "PUT",
             path,
             query_params,
@@ -5762,13 +8536,34 @@ class PetApi(BaseApi):
             [],
             "image/png",
             None,
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             raw_body=True,
             operation_name="set_pet_avatar_png",
             operation_id="setPetAvatar_png",
             url_template="/pet/{petId}/avatar",
             request_options=options,
         )
+
+    async def set_pet_avatar_png_as_request(
+        self,
+        pet_id: Int64,
+        body: BodySource,
+        options: Optional[SetPetAvatarPngOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``set_pet_avatar_png`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._set_pet_avatar_png_call(
+            pet_id,
+            body=body,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def set_pet_avatar_thumbnail(
         self,
@@ -5807,6 +8602,20 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._set_pet_avatar_thumbnail_call(
+            pet_id,
+            set_pet_avatar_thumbnail_request=set_pet_avatar_thumbnail_request,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _set_pet_avatar_thumbnail_call(
+        self,
+        pet_id: Int64,
+        set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
+        options: Optional[SetPetAvatarThumbnailOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``set_pet_avatar_thumbnail`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.set_pet_avatar_thumbnail"
@@ -5829,7 +8638,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = set_pet_avatar_thumbnail_request
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "PUT",
             path,
             query_params,
@@ -5838,12 +8647,33 @@ class PetApi(BaseApi):
             [],
             "application/json",
             None,
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="set_pet_avatar_thumbnail",
             operation_id="setPetAvatarThumbnail",
             url_template="/pet/{petId}/avatar/thumbnail",
             request_options=options,
         )
+
+    async def set_pet_avatar_thumbnail_as_request(
+        self,
+        pet_id: Int64,
+        set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
+        options: Optional[SetPetAvatarThumbnailOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``set_pet_avatar_thumbnail`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._set_pet_avatar_thumbnail_call(
+            pet_id,
+            set_pet_avatar_thumbnail_request=set_pet_avatar_thumbnail_request,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def set_pet_preferences(
         self,
@@ -5889,6 +8719,18 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._set_pet_preferences_call(
+            pet_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _set_pet_preferences_call(
+        self,
+        pet_id: Int64,
+        options: SetPetPreferencesOptions,
+    ) -> _ApiCall:
+        """Check the arguments of ``set_pet_preferences`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.set_pet_preferences"
@@ -5956,7 +8798,7 @@ class PetApi(BaseApi):
             body["labels"] = ValueSerializer.encoded_part(
                 options.labels, "application/json", {}, None
             )
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -5965,12 +8807,50 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/x-www-form-urlencoded",
             "ApiResponse",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="set_pet_preferences",
             operation_id="setPetPreferences",
             url_template="/pet/{petId}/preferences",
             request_options=options,
         )
+
+    async def set_pet_preferences_as_request(
+        self,
+        pet_id: Int64,
+        options: SetPetPreferencesOptions,
+    ) -> BuiltRequest:
+        """Build the request of ``set_pet_preferences`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._set_pet_preferences_call(
+            pet_id,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def set_pet_preferences_with_streaming_response(
+        self,
+        pet_id: Int64,
+        options: SetPetPreferencesOptions,
+    ) -> ByteStream:
+        """Perform the ``set_pet_preferences`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._set_pet_preferences_call(
+            pet_id,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def update_pet(
         self,
@@ -6021,6 +8901,20 @@ class PetApi(BaseApi):
         :raises BadRequestException: on HTTP 400
         :raises NotFoundException: on HTTP 404
         """
+        call = self._update_pet_call(
+            pet_id,
+            pet=pet,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _update_pet_call(
+        self,
+        pet_id: Int64,
+        pet: Pet,
+        options: Optional[UpdatePetOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``update_pet`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.update_pet"
@@ -6043,7 +8937,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = pet
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "PUT",
             path,
             query_params,
@@ -6052,12 +8946,54 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/json",
             "Pet",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="update_pet",
             operation_id="updatePet",
             url_template="/pet/{petId}",
             request_options=options,
         )
+
+    async def update_pet_as_request(
+        self,
+        pet_id: Int64,
+        pet: Pet,
+        options: Optional[UpdatePetOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``update_pet`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._update_pet_call(
+            pet_id,
+            pet=pet,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def update_pet_with_streaming_response(
+        self,
+        pet_id: Int64,
+        pet: Pet,
+        options: Optional[UpdatePetOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``update_pet`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._update_pet_call(
+            pet_id,
+            pet=pet,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def update_pet_profile(
         self,
@@ -6094,6 +9030,20 @@ class PetApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._update_pet_profile_call(
+            pet_id,
+            pet_profile_update=pet_profile_update,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _update_pet_profile_call(
+        self,
+        pet_id: Int64,
+        pet_profile_update: PetProfileUpdate,
+        options: Optional[UpdatePetProfileOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``update_pet_profile`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.update_pet_profile"
@@ -6116,7 +9066,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = pet_profile_update
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "PATCH",
             path,
             query_params,
@@ -6125,12 +9075,33 @@ class PetApi(BaseApi):
             [],
             "application/json",
             None,
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="update_pet_profile",
             operation_id="updatePetProfile",
             url_template="/pet/{petId}/profile",
             request_options=options,
         )
+
+    async def update_pet_profile_as_request(
+        self,
+        pet_id: Int64,
+        pet_profile_update: PetProfileUpdate,
+        options: Optional[UpdatePetProfileOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``update_pet_profile`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._update_pet_profile_call(
+            pet_id,
+            pet_profile_update=pet_profile_update,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def upload_pet_certificate(
         self,
@@ -6176,6 +9147,18 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._upload_pet_certificate_call(
+            pet_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _upload_pet_certificate_call(
+        self,
+        pet_id: Int64,
+        options: UploadPetCertificateOptions,
+    ) -> _ApiCall:
+        """Check the arguments of ``upload_pet_certificate`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.upload_pet_certificate"
@@ -6200,7 +9183,7 @@ class PetApi(BaseApi):
         body: Dict[str, Any] = {}
         if options is not None:
             body["file"] = options.file
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -6209,12 +9192,50 @@ class PetApi(BaseApi):
             ["application/json"],
             "multipart/form-data",
             "ApiResponse",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="upload_pet_certificate",
             operation_id="uploadPetCertificate",
             url_template="/pet/{petId}/certificate",
             request_options=options,
         )
+
+    async def upload_pet_certificate_as_request(
+        self,
+        pet_id: Int64,
+        options: UploadPetCertificateOptions,
+    ) -> BuiltRequest:
+        """Build the request of ``upload_pet_certificate`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._upload_pet_certificate_call(
+            pet_id,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def upload_pet_certificate_with_streaming_response(
+        self,
+        pet_id: Int64,
+        options: UploadPetCertificateOptions,
+    ) -> ByteStream:
+        """Perform the ``upload_pet_certificate`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._upload_pet_certificate_call(
+            pet_id,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def upload_pet_document(
         self,
@@ -6260,6 +9281,18 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._upload_pet_document_call(
+            pet_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _upload_pet_document_call(
+        self,
+        pet_id: Int64,
+        options: UploadPetDocumentOptions,
+    ) -> _ApiCall:
+        """Check the arguments of ``upload_pet_document`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.upload_pet_document"
@@ -6296,7 +9329,7 @@ class PetApi(BaseApi):
             body["takenAt"] = options.taken_at
         if options is not None and options.swatch is not None:
             body["swatch"] = options.swatch
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -6305,12 +9338,50 @@ class PetApi(BaseApi):
             ["application/json"],
             "multipart/form-data",
             "ApiResponse",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="upload_pet_document",
             operation_id="uploadPetDocument",
             url_template="/pet/{petId}/documents",
             request_options=options,
         )
+
+    async def upload_pet_document_as_request(
+        self,
+        pet_id: Int64,
+        options: UploadPetDocumentOptions,
+    ) -> BuiltRequest:
+        """Build the request of ``upload_pet_document`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._upload_pet_document_call(
+            pet_id,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def upload_pet_document_with_streaming_response(
+        self,
+        pet_id: Int64,
+        options: UploadPetDocumentOptions,
+    ) -> ByteStream:
+        """Perform the ``upload_pet_document`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._upload_pet_document_call(
+            pet_id,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def upload_pet_document_octet(
         self,
@@ -6361,6 +9432,20 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._upload_pet_document_octet_call(
+            pet_id,
+            body=body,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _upload_pet_document_octet_call(
+        self,
+        pet_id: Int64,
+        body: BodySource,
+        options: Optional[UploadPetDocumentOctetOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``upload_pet_document_octet`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.upload_pet_document_octet"
@@ -6383,7 +9468,7 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = body
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -6392,13 +9477,55 @@ class PetApi(BaseApi):
             ["application/json"],
             "application/octet-stream",
             "ApiResponse",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             raw_body=True,
             operation_name="upload_pet_document_octet",
             operation_id="uploadPetDocument_octet",
             url_template="/pet/{petId}/documents",
             request_options=options,
         )
+
+    async def upload_pet_document_octet_as_request(
+        self,
+        pet_id: Int64,
+        body: BodySource,
+        options: Optional[UploadPetDocumentOctetOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``upload_pet_document_octet`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._upload_pet_document_octet_call(
+            pet_id,
+            body=body,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def upload_pet_document_octet_with_streaming_response(
+        self,
+        pet_id: Int64,
+        body: BodySource,
+        options: Optional[UploadPetDocumentOctetOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``upload_pet_document_octet`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._upload_pet_document_octet_call(
+            pet_id,
+            body=body,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def upload_pet_scan(
         self,
@@ -6454,6 +9581,22 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._upload_pet_scan_call(
+            pet_id,
+            body=body,
+            options=options,
+            request_content_type=request_content_type,
+        )
+        return await self._invoke_api_for_stream(call)
+
+    def _upload_pet_scan_call(
+        self,
+        pet_id: Int64,
+        body: BodySource,
+        options: Optional[UploadPetScanOptions] = None,
+        request_content_type: Optional[str] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``upload_pet_scan`` and describe its call."""
         if pet_id is None:
             raise ValueError(
                 "Missing the required parameter 'petId' when calling PetApi.upload_pet_scan"
@@ -6507,7 +9650,7 @@ class PetApi(BaseApi):
                     f"upload_pet_scan; declared types are [{', '.join(_declared_consumes)}]"
                 )
             content_type = request_content_type
-        return await self._invoke_api_for_stream(
+        return _ApiCall(
             "PUT",
             path,
             query_params,
@@ -6515,10 +9658,33 @@ class PetApi(BaseApi):
             body,
             ["*/*"],
             content_type,
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             raw_body=True,
             operation_name="upload_pet_scan",
             operation_id="uploadPetScan",
             url_template="/pet/{petId}/scan",
             request_options=options,
         )
+
+    async def upload_pet_scan_as_request(
+        self,
+        pet_id: Int64,
+        body: BodySource,
+        options: Optional[UploadPetScanOptions] = None,
+        request_content_type: Optional[str] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``upload_pet_scan`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._upload_pet_scan_call(
+            pet_id,
+            body=body,
+            options=options,
+            request_content_type=request_content_type,
+        )
+        return await self._build_request(call)

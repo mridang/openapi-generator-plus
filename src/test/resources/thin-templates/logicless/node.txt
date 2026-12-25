@@ -9,6 +9,8 @@ template node/api/operation_error_decoders.mustache
 template node/api/operation_page_param_docs.mustache
 template node/api/operation_param_docs.mustache
 template node/api/operation_prelude.mustache
+template node/api/operation_request.mustache
+template node/api/operation_streaming_response.mustache
 template node/api/operation_throws_docs.mustache
 template node/api/options.mustache
 template node/api/options_index.mustache
@@ -38,6 +40,7 @@ template node/authenticator.mustache
 template node/base_api.mustache
 template node/body_source.mustache
 template node/brand.mustache
+template node/built_request.mustache
 template node/byte_stream.mustache
 template node/bytes.mustache
 template node/call_hook.mustache
@@ -251,6 +254,9 @@ loop tagParentLines
 loop tagExternalDocLines
 loop vendorExtensions.nodeView.streamOnlyBlocks
 loop vendorExtensions.nodeView.requestBlocks
+loop vendorExtensions.decided.when.opHasStreamingResponse
+loop vendorExtensions.nodeView.sseArgumentBlocks
+loop vendorExtensions.nodeView.jsonLinesArgumentBlocks
 loop vendorExtensions.nodeView.pagesBlocks
 loop vendorExtensions.nodeView.deprecatedBlocks
 loop vendorExtensions.nodeView.summaryLines
@@ -268,8 +274,6 @@ loop vendorExtensions.nodeView.multipleSuccessBlocks
 loop vendorExtensions.op.successResponses
 loop vendorExtensions.nodeView.bodyTypeLiterals
 loop vendorExtensions.nodeView.producesItems
-loop vendorExtensions.nodeView.sseArgumentBlocks
-loop vendorExtensions.nodeView.jsonLinesArgumentBlocks
 loop vendorExtensions.nodeView.tokenBlocks
 loop vendorExtensions.nodeView.idBlocks
 loop vendorExtensions.nodeView.offsetBlocks
