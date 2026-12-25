@@ -1656,6 +1656,30 @@ class ValueSerializerTest {
   }
 
   @Test
+  @Tag("serializationwire514")
+  @DisplayName(
+      "an exploded object field named like another query parameter leaves both pairs in declaration"
+          + " order")
+  void explodedObjectFieldNamedLikeAnotherQueryParameterLeavesBothPairsInDeclarationOrder() {
+    Map<String, Object> criteria = new java.util.TreeMap<>(Map.of("breed", "pug", "limit", 1));
+    Map<String, Object> query = new java.util.LinkedHashMap<>();
+    ValueSerializer.putQuery(
+        query,
+        "criteria",
+        ValueSerializer.serializeStyled(
+            "criteria", criteria, "query", "object", null, "form", true),
+        false);
+    ValueSerializer.putQuery(
+        query,
+        "limit",
+        ValueSerializer.serializeStyled("limit", 2, "query", "integer", null, "form", true),
+        false);
+    UrlRecorder client = new UrlRecorder();
+    new QueryApi(client).send(query);
+    assertTrue(client.url.endsWith("?breed=pug&limit=1&limit=2"), client.url);
+  }
+
+  @Test
   @Tag("misc107")
   @DisplayName("a scalar form query parameter is emitted under its own name with its string value")
   void scalarFormQueryParameterIsEmittedUnderItsOwnNameWithItsStringValue() {

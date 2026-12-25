@@ -1483,42 +1483,6 @@ public class BaseApiTest {
     }
 
     @Test
-    @Tag("serializationwire514")
-    @DisplayName(
-        "an exploded object field named like another query parameter leaves both pairs in"
-            + " declaration order")
-    void explodedObjectFieldNamedLikeAnotherQueryParameterLeavesBothPairsInDeclarationOrder()
-        throws ApiException {
-      var client = new CapturingApiClient();
-      var testApi = new TestableApi(client, "http://localhost");
-      Map<String, Object> criteria = new java.util.TreeMap<>(Map.of("breed", "pug", "limit", 1));
-      Map<String, Object> queryParams = new java.util.LinkedHashMap<>();
-      com.example.petstore.api.ValueSerializer.putQuery(
-          queryParams,
-          "criteria",
-          com.example.petstore.api.ValueSerializer.serializeStyled(
-              "criteria", criteria, "query", "object", null, "form", true),
-          false);
-      com.example.petstore.api.ValueSerializer.putQuery(
-          queryParams,
-          "limit",
-          com.example.petstore.api.ValueSerializer.serializeStyled(
-              "limit", 2, "query", "integer", null, "form", true),
-          false);
-      testApi.call(
-          "GET",
-          "/test/echo",
-          queryParams,
-          new HashMap<>(),
-          null,
-          new String[] {"application/json"},
-          "application/json",
-          null,
-          null);
-      assertEquals("http://localhost/test/echo?breed=pug&limit=1&limit=2", client.capturedUrl);
-    }
-
-    @Test
     @Tag("serializationwire015")
     @DisplayName("a call with no query parameters sends no query string")
     void handlesEmptyQueryParams() throws ApiException {
