@@ -107,6 +107,9 @@ func (m *OAuth2TokenManager) SetApiClient(client auth.ApiClient) {
 	defer m.mu.Unlock()
 	m.apiClient = client
 	m.clock = clockOf(client)
+	for _, manager := range m.scoped {
+		manager.SetApiClient(client)
+	}
 }
 
 // SetTokenParams sets fields to add to every token request, refreshes included,

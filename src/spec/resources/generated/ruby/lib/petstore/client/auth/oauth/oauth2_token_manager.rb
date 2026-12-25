@@ -55,6 +55,7 @@ module Petstore::Client
         def api_client=(value)
           @api_client = value
           @clock = ::Petstore::Client.clock_of(value)
+          @scoped.each_value { |manager| manager.api_client = value }
         end
 
         # Create a new token manager.

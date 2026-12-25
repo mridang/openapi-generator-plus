@@ -1648,6 +1648,10 @@ class TestSavedTokens:
         later.set_api_client(api_client)
         later.restore_token(saved[0])
         token = later.for_scopes(['read', 'write']).get_access_token(_TOKEN_URL, {'grant_type': 'client_credentials'})
+        # The scope set exists before the client is injected, and gets it all the same.
+        later = OAuth2TokenManager()
+        later.restore_token(saved[0])
+        later.set_api_client(api_client)
         later.revoke_token(_REVOCATION_URL, {})
 
         assert token == 'tok1'

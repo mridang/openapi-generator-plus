@@ -203,6 +203,7 @@ public class OAuth2TokenManager {
         try {
             this.apiClient = apiClient;
             this.clock = apiClient == null ? new SystemClock() : apiClient.clock();
+            scoped.values().forEach(manager -> manager.setApiClient(apiClient));
         } finally {
             lock.unlock();
         }

@@ -2696,12 +2696,16 @@ class OAuth2TokenManagerTest {
     assertEquals(java.util.List.of("read", "write"), saved.get(0).scopes());
 
     OAuth2TokenManager later = new OAuth2TokenManager();
-    later.setApiClient(client);
     later.restoreToken(saved.get(0));
+    later.setApiClient(client);
     assertEquals(
         "tok1",
         later.forScopes(java.util.List.of("read", "write")).getAccessToken(TOKEN_URL, grant));
-    later.revokeToken("https://auth.example.com/revoke", Map.of(), Map.of());
+    /* The scope set exists before the client is injected, and gets it all the same. */
+    OAuth2TokenManager last = new OAuth2TokenManager();
+    last.restoreToken(saved.get(0));
+    last.setApiClient(client);
+    last.revokeToken("https://auth.example.com/revoke", Map.of(), Map.of());
 
     assertEquals(
         java.util.List.of(

@@ -2344,12 +2344,16 @@ func TestOAuth2TokenManager_AScopeSetSharesTheTokenParametersAndTheListenerAndIs
 	}
 
 	later := oauth.NewOAuth2TokenManager()
-	later.SetApiClient(client)
 	later.RestoreToken(saved[0])
+	later.SetApiClient(client)
 	token, err := later.ForScopes([]string{"read", "write"}).GetAccessToken("https://auth.example.com/token", grant)
 	if err != nil || token != "tok1" {
 		t.Errorf("expected the restored token of the scope set, got %q (%v)", token, err)
 	}
+	/* The scope set exists before the client is injected, and gets it all the same. */
+	later = oauth.NewOAuth2TokenManager()
+	later.RestoreToken(saved[0])
+	later.SetApiClient(client)
 	if err := later.RevokeToken(context.Background(), "https://auth.example.com/revoke", nil, nil); err != nil {
 		t.Errorf("unexpected error: %v", err)
 	}

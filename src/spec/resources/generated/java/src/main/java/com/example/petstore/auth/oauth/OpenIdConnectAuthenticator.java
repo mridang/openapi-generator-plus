@@ -530,14 +530,7 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
    */
   @Override
   public void invalidateAccessToken() {
-    lock.lock();
-    try {
-      if (delegate != null) {
-        delegate.invalidateAccessToken();
-      }
-    } finally {
-      lock.unlock();
-    }
+    tokenManager.invalidateAccessToken();
   }
 
   /**
@@ -548,14 +541,7 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
    */
   @Override
   public void invalidateRefusedToken(String refusedToken) {
-    lock.lock();
-    try {
-      if (delegate != null) {
-        delegate.invalidateRefusedToken(refusedToken);
-      }
-    } finally {
-      lock.unlock();
-    }
+    tokenManager.invalidateRefusedToken(refusedToken);
   }
 
   @Override

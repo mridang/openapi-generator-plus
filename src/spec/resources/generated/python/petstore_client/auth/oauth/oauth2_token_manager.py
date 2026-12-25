@@ -128,6 +128,8 @@ class OAuth2TokenManager:
         """
         self._api_client = api_client
         self._clock = clock_of(api_client)
+        for manager in list(self._scoped.values()):
+            manager.set_api_client(api_client)
 
     def set_token_params(self, params: Mapping[str, str]) -> None:
         """Set fields to add to every token request, refreshes included.

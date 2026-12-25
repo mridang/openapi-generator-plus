@@ -1208,6 +1208,10 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     later.api_client = client
     later.restore_token(saved.first)
     _(later.for_scopes(%w[read write]).get_access_token('https://auth.example.com/token', grant)).must_equal 'tok1'
+    # The scope set exists before the client is injected, and gets it all the same.
+    later = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
+    later.restore_token(saved.first)
+    later.api_client = client
     later.revoke_token('https://auth.example.com/revoke', {})
 
     _(client.bodies.drop(1)).must_equal ['token=tok1&token_type_hint=access_token']
