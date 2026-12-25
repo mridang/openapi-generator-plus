@@ -2827,9 +2827,9 @@ func TestPetApi_OperationDocEndsWithTheMethodAndPath(t *testing.T) {
 func TestPetApi_NoOperationOptionsObjectOffersAPerCallAuthenticator(t *testing.T) {
 	t.Parallel()
 	cases := map[string]string{
-		"AddPet":        "param options: Options for this operation; it has no parameters of its own, so pass nil.",
-		"DeletePet":     "param options: Options for query, header, form, and cookie parameters.\n",
-		"GetPetSummary": "param options: Options for query, header, form, and cookie parameters.\n",
+		"AddPet":        "param options: The operation has no query, header, form or cookie parameters, so pass nil.",
+		"DeletePet":     "param options: The query, header, form and cookie parameters.\n",
+		"GetPetSummary": "param options: The query, header, form and cookie parameters.\n",
 	}
 	for name, want := range cases {
 		doc := declDoc(t, "../pkg/pet_api.go", name)

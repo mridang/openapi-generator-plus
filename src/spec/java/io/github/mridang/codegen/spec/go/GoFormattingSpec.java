@@ -56,8 +56,8 @@ public class GoFormattingSpec extends AbstractFormattingSpec implements GoSpec {
         String src = java.nio.file.Files.readString(petApi);
         assertThat(src)
                 .as("go pet_api.go should attribute plural examples to their parameter")
-                .contains("// Example for `petId` — Small breed ID: 1")
-                .contains("// Example for `petId` — Large breed ID: 42");
+                .contains("// Example for `petId` — Small breed ID (A common small-breed pet identifier): 1")
+                .contains("// Example for `petId` — Large breed ID (A common large-breed pet identifier): 42");
     }
 
     @Test

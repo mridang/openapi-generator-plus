@@ -838,6 +838,10 @@ module Petstore::Client
                       end
           StringIO.new(raw_bytes)
         elsif !resp_content_type || @header_selector.json_mime?(resp_content_type)
+          # Only a JSON string is base64: a byte result keeps any other JSON
+          # document as the bytes that arrived.
+          return response.body if decode_type == 'ByteArray' && !response.body.lstrip.start_with?('"')
+
           ::Petstore::Client::ObjectSerializer.deserialize(response.body, decode_type)
         elsif decode_type == 'ByteArray' && !text_response_content_type?(resp_content_type)
           # The transport carries a binary body as base64 text; a byte result is the bytes.

@@ -3473,7 +3473,7 @@ void main() {
         expect(
           source,
           contains(
-            '  /// `days` Extra dates to summarise (required)\n'
+            '  /// `days` Extra dates to summarise (optional)\n'
             '  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.\n'
             '  ///\n'
             '  /// Response 200 example: Example\n'

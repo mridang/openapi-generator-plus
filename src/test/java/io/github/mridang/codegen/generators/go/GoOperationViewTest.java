@@ -153,6 +153,10 @@ class GoOperationViewTest {
     assertEquals(List.of(), view().optionsDocLines());
     decisions.put("signatureArgs", List.of(Map.of("decidedSlot", DecidedArgumentSlot.class.cast(slot()))));
     assertEquals(
+        List.of("param options: The operation has no query, header, form or cookie parameters, so pass nil."),
+        view().optionsDocLines());
+    decisions.put("hasOptionsParam", true);
+    assertEquals(
         List.of("param options: The query, header, form and cookie parameters."), view().optionsDocLines());
     assertEquals("The per-call timeout, retry count, headers and raw query.", view().callOptionsDoc());
   }

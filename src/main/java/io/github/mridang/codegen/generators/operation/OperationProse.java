@@ -25,6 +25,10 @@ public final class OperationProse {
     /** Describes the argument that holds the parameters only, where the per-call settings are an argument of their own. */
     public static final String PARAMETERS = "The query, header, form and cookie parameters.";
 
+    /** Describes that same argument on an operation that has no such parameter. */
+    public static final String NO_PARAMETERS =
+            "The operation has no query, header, form or cookie parameters, so pass nil.";
+
     /**
      * Describes the options argument.
      *

@@ -1947,7 +1947,7 @@ No language is left out. What differs is what each one already has to tell absen
 **Decision.** `OperationProse` holds the sentences, and every template prints them.
 
 - The server argument: `The server to send the request to, or null for the default.`, with the word of the language for an absent value.
-- The options argument: `The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.`, without the first half when the operation has no such parameter. Go and Node pass the parameters and the per-call settings as two arguments, so each gets its half.
+- The options argument: `The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.`, without the first half when the operation has no such parameter. Go and Node pass the parameters and the per-call settings as two arguments, so each gets its half. On a Go operation with no such parameter the first says `The operation has no query, header, form or cookie parameters, so pass nil.`
 - The `WithHttpInfo` variant: the summary of the operation followed by `, with its status code, headers and body.`, and the link to the external documentation of the operation.
 - The description of a parameter ends with `(required)` or `(optional)`, and with `(deprecated)` when it is.
 - A member of the operations interface has one line, `The <operation> operation.`, and `with its status code, headers and body` for the variant. Java and PHP keep the full comment there, because their tools show the comment of the interface on the class that implements it.

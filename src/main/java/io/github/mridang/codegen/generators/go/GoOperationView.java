@@ -545,7 +545,8 @@ public final class GoOperationView {
         if (!takes(DecidedArgumentSlot::slotOptions)) {
             return List.of();
         }
-        return OptionalBlock.of("param options: " + OperationProse.PARAMETERS);
+        return OptionalBlock.of("param options: " + (OptionalBlock.isSet(decided().opHasOptionsParam())
+                ? OperationProse.PARAMETERS : OperationProse.NO_PARAMETERS));
     }
 
 
