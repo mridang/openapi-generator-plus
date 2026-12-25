@@ -1484,7 +1484,7 @@ class StoreApi(BaseApi):
         """Perform the ``audit_shelves`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -1667,7 +1667,7 @@ class StoreApi(BaseApi):
         """Perform the ``count_shelves`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -1781,7 +1781,7 @@ class StoreApi(BaseApi):
         """Perform the ``create_account`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -2230,7 +2230,7 @@ class StoreApi(BaseApi):
         """Perform the ``follow_orders`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -2399,7 +2399,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_audit_trail`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -2551,7 +2551,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_by_swatch`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -2651,7 +2651,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_defaults`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -2750,7 +2750,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_department`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -2849,7 +2849,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_grouped_categories`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -2948,7 +2948,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_inventory`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -3113,7 +3113,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_ledger_entry`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -3214,7 +3214,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_matrix`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -3360,7 +3360,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_memo`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -3461,7 +3461,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_native_amount`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -3656,7 +3656,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_native_values`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -3782,7 +3782,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_order_by_id`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -3951,7 +3951,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_order_by_tracking_id`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -4063,7 +4063,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_stock_item`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -4162,7 +4162,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_swatch`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -4261,7 +4261,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_swatch_groups`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -4360,7 +4360,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_timestamp_groups`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -4459,7 +4459,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_tree`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -4597,7 +4597,7 @@ class StoreApi(BaseApi):
         """Perform the ``get_workspace`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -4794,7 +4794,7 @@ class StoreApi(BaseApi):
         """Perform the ``list_native_amounts`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -4928,7 +4928,7 @@ class StoreApi(BaseApi):
         """Perform the ``lookup_account`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -5176,7 +5176,7 @@ class StoreApi(BaseApi):
         """Perform the ``patch_memo`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -5289,7 +5289,7 @@ class StoreApi(BaseApi):
         """Perform the ``place_order`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -5400,7 +5400,7 @@ class StoreApi(BaseApi):
         """Perform the ``plan_shelves`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -5517,7 +5517,7 @@ class StoreApi(BaseApi):
         """Perform the ``reserve_stock`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -5656,7 +5656,7 @@ class StoreApi(BaseApi):
         """Perform the ``search_store`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -5883,7 +5883,7 @@ class StoreApi(BaseApi):
         """Perform the ``submit_ticket`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -6076,7 +6076,7 @@ class StoreApi(BaseApi):
         """Perform the ``tickets_settings`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call

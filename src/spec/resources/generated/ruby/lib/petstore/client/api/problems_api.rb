@@ -22,7 +22,7 @@ module Petstore::Client
 
       # Read a fallback, declaring a default response
       # @param fallback_id [String]
-      # @param options [GetFallbackOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetFallbackOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [Result]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::UnexpectedFailureException] on HTTP default with a UnexpectedFailure body
@@ -57,7 +57,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param fallback_id [String]
-      # @param options [GetFallbackOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetFallbackOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::UnexpectedFailureException] on HTTP default with a UnexpectedFailure body
@@ -71,7 +71,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param fallback_id [String]
-      # @param options [GetFallbackOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetFallbackOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_fallback_as_request(fallback_id, options = nil)
@@ -123,7 +123,7 @@ module Petstore::Client
 
       # Read a member, declaring a 404 with a different schema
       # @param member_id [String]
-      # @param options [GetMemberOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetMemberOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [Result]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::MemberNotFoundException] on HTTP 404 with a MemberNotFound body
@@ -158,7 +158,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param member_id [String]
-      # @param options [GetMemberOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetMemberOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::MemberNotFoundException] on HTTP 404 with a MemberNotFound body
@@ -172,7 +172,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param member_id [String]
-      # @param options [GetMemberOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetMemberOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_member_as_request(member_id, options = nil)
@@ -224,7 +224,7 @@ module Petstore::Client
 
       # Read a project, declaring a 404 with its own schema
       # @param project_id [String]
-      # @param options [GetProjectOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetProjectOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [Result]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::ProjectNotFoundException] on HTTP 404 with a ProjectNotFound body
@@ -259,7 +259,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param project_id [String]
-      # @param options [GetProjectOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetProjectOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::ProjectNotFoundException] on HTTP 404 with a ProjectNotFound body
@@ -273,7 +273,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param project_id [String]
-      # @param options [GetProjectOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetProjectOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_project_as_request(project_id, options = nil)
@@ -325,7 +325,7 @@ module Petstore::Client
 
       # Read a range, declaring one schema for every 4XX status
       # @param range_id [String]
-      # @param options [GetRangeOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetRangeOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [Result]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::RejectedRequestException] on HTTP 4XX with a RejectedRequest body
@@ -360,7 +360,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param range_id [String]
-      # @param options [GetRangeOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetRangeOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::RejectedRequestException] on HTTP 4XX with a RejectedRequest body
@@ -374,7 +374,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param range_id [String]
-      # @param options [GetRangeOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetRangeOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_range_as_request(range_id, options = nil)
@@ -426,7 +426,7 @@ module Petstore::Client
 
       # Read an upstream, declaring one schema for every 5XX status
       # @param upstream_id [String]
-      # @param options [GetUpstreamOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetUpstreamOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [Result]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::UpstreamFailureException] on HTTP 5XX with a UpstreamFailure body
@@ -461,7 +461,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param upstream_id [String]
-      # @param options [GetUpstreamOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetUpstreamOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::UpstreamFailureException] on HTTP 5XX with a UpstreamFailure body
@@ -475,7 +475,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param upstream_id [String]
-      # @param options [GetUpstreamOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetUpstreamOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_upstream_as_request(upstream_id, options = nil)
@@ -527,7 +527,7 @@ module Petstore::Client
 
       # Take a lock, declaring one schema under two statuses
       # @param lock_id [String]
-      # @param options [TakeLockOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [TakeLockOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [Result]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::StateConflictException] on HTTP 409 with a StateConflict body
@@ -564,7 +564,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param lock_id [String]
-      # @param options [TakeLockOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [TakeLockOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::StateConflictException] on HTTP 409 with a StateConflict body
@@ -579,7 +579,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param lock_id [String]
-      # @param options [TakeLockOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [TakeLockOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def take_lock_as_request(lock_id, options = nil)

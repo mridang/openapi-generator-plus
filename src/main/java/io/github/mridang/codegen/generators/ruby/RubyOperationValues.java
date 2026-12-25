@@ -229,7 +229,8 @@ final class RubyOperationValues {
         row.put("type", argument.get("dataType"));
         final boolean optional = Boolean.TRUE.equals(argument.get("nullable"));
         row.put("optionals", when(optional));
-        row.put("optionDoc", "per-call options: the optional timeout, headers and max_retries"
+        row.put("optionDoc", "per-call options: the optional timeout, headers, max_retries, raw_query, raw_body,"
+                + " omit_headers and request_url"
                 + (parameters ? ", plus the query, header, form and cookie parameters" : ""));
         return row;
     }

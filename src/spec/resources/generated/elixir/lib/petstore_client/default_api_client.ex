@@ -2143,15 +2143,15 @@ defmodule PetstoreClient.DefaultApiClient do
     {text_disposition(name), nil, value}
   end
 
-  # A date, date-time, time, duration, decimal or secret is a primitive: a plain text part in
-  # the canonical stringify form, like a boolean, number or enum, with no part
-  # Content-Type. Only an object/model/map is an application/json part.
   # A BodySource given as a part is a file part under its own filename, else named by its field as a
   # raw one is.
   defp multipart_part(name, %PetstoreClient.BodySource{} = source) do
     multipart_file_part(name, set_text(source.filename) || to_string(name), source, nil)
   end
 
+  # A date, date-time, time, duration, decimal or secret is a primitive: a plain text part in
+  # the canonical stringify form, like a boolean, number or enum, with no part
+  # Content-Type. Only an object/model/map is an application/json part.
   defp multipart_part(name, %struct{} = value)
        when struct in [
               DateTime,

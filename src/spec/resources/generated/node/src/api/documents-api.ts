@@ -145,7 +145,7 @@ export class DocumentsApi extends BaseApi implements DocumentsApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,

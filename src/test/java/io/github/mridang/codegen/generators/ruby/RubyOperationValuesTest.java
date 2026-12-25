@@ -342,11 +342,13 @@ class RubyOperationValuesTest {
         optionsArgument.put("isOptions", true);
         decorators.put("signatureArgs", List.of(optionsArgument));
         final Map<?, ?> plain = decide(operation(), decorators);
-        assertEquals("per-call options: the optional timeout, headers and max_retries",
+        assertEquals("per-call options: the optional timeout, headers, max_retries, raw_query, raw_body,"
+                + " omit_headers and request_url",
                 ((Map<?, ?>) ((List<?>) Objects.requireNonNull(plain.get("options"))).get(0)).get("optionDoc"));
         decorators.put("hasOptionsParam", true);
         final Map<?, ?> parameters = decide(operation(), decorators);
-        assertEquals("per-call options: the optional timeout, headers and max_retries, plus the query, header,"
+        assertEquals("per-call options: the optional timeout, headers, max_retries, raw_query, raw_body,"
+                + " omit_headers and request_url, plus the query, header,"
                 + " form and cookie parameters",
                 ((Map<?, ?>) ((List<?>) Objects.requireNonNull(parameters.get("options"))).get(0)).get("optionDoc"));
     }

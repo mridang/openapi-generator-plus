@@ -1322,7 +1322,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: pet,
@@ -1443,7 +1443,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: petLabel,
@@ -1552,7 +1552,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: formBody,
@@ -1691,7 +1691,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: formBody,
@@ -1827,7 +1827,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: petTreatment,
@@ -1950,7 +1950,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: formBody,
@@ -2082,7 +2082,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: formBody,
@@ -2243,7 +2243,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: formBody,
@@ -2355,7 +2355,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: adoption,
@@ -2494,7 +2494,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     }
     return this.atRequestUrl({
       method: "DELETE",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -2628,7 +2628,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -2734,7 +2734,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -2912,7 +2912,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     }
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -3309,7 +3309,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -3416,7 +3416,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -3732,7 +3732,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     }
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -3877,7 +3877,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -4003,7 +4003,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -4152,7 +4152,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -4283,7 +4283,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -4414,7 +4414,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -4598,7 +4598,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     }
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -4891,7 +4891,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     }
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -5148,7 +5148,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -5334,7 +5334,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -5490,7 +5490,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -5648,7 +5648,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -5768,7 +5768,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -5927,7 +5927,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -6083,7 +6083,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -6253,7 +6253,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -6423,7 +6423,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -6594,7 +6594,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -6687,7 +6687,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: postNoteRequest,
@@ -6764,7 +6764,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: postNoteRequest,
@@ -6875,7 +6875,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -7009,7 +7009,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
@@ -7151,7 +7151,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: formBody,
@@ -7292,7 +7292,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: petLabel,
@@ -7500,7 +7500,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -7623,7 +7623,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "PUT",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: setPetAvatarRequest,
@@ -7726,7 +7726,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "PUT",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: body,
@@ -7828,7 +7828,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "PUT",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: body,
@@ -7942,7 +7942,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "PUT",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: setPetAvatarThumbnailRequest,
@@ -8145,7 +8145,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: formBody,
@@ -8285,7 +8285,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "PUT",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: pet,
@@ -8410,7 +8410,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "PATCH",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: petProfileUpdate,
@@ -8538,7 +8538,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: formBody,
@@ -8707,7 +8707,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: formBody,
@@ -8847,7 +8847,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: body,
@@ -9022,7 +9022,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     }
     return this.atRequestUrl({
       method: "PUT",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: body,

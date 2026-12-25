@@ -239,7 +239,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -373,7 +373,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -507,7 +507,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -641,7 +641,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -775,7 +775,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -911,7 +911,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "PUT",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,

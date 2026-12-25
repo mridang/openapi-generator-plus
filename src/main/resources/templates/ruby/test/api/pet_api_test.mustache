@@ -2200,7 +2200,8 @@ describe {{moduleName}}::Api::PetApi do
       block = doc_block('find_pets_by_status')
       _(block.first).must_equal '# Finds Pets by status'
       _(block).must_include '# @param options [FindPetsByStatusOptions] ' \
-                            'per-call options: the optional timeout, headers and max_retries, ' \
+                            'per-call options: the optional timeout, headers, max_retries, raw_query, ' \
+                            'raw_body, omit_headers and request_url, ' \
                             'plus the query, header, form and cookie parameters'
       _(block).must_include '# @raise [ApiException] if fails to make API call'
     end
@@ -2237,10 +2238,12 @@ describe {{moduleName}}::Api::PetApi do
     # bhv: operations082
     it 'no operation options object offers a per call authenticator' do
       _(doc_block('add_pet')).must_include '# @param options [AddPetOptions] ' \
-                                           'per-call options: the optional timeout, headers and max_retries'
+                                           'per-call options: the optional timeout, headers, max_retries, raw_query, ' \
+                                           'raw_body, omit_headers and request_url'
       _(doc_block('add_pet')).wont_include 'authenticator'
       _(doc_block('delete_pet')).must_include '# @param options [DeletePetOptions] ' \
-                                              'per-call options: the optional timeout, headers and max_retries, ' \
+                                              'per-call options: the optional timeout, headers, max_retries, raw_query, ' \
+                                              'raw_body, omit_headers and request_url, ' \
                                               'plus the query, header, form and cookie parameters'
       _(doc_block('delete_pet')).wont_include 'authenticator'
     end

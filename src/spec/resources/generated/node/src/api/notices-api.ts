@@ -156,7 +156,7 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
 
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: formBody,
@@ -290,7 +290,7 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
     }
     return this.atRequestUrl({
       method: "PUT",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: body,

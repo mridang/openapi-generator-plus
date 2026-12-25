@@ -196,7 +196,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: adoption,
@@ -377,7 +377,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     }
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -541,7 +541,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -667,7 +667,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "PUT",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: body,

@@ -137,6 +137,18 @@ class ElixirOperationBlocksTest {
     }
 
     @Test
+    @SuppressWarnings("deprecation")
+    void aStreamOpensWithItsPrivateFunctionHead() {
+        op.operationId = "list_pets";
+        op.vendorExtensions.put("elixirText", Map.of("argNames", ", id"));
+        assertThat(blocks().streamOpenName()).isEqualTo("list_pets_open");
+        assertThat(blocks().streamOpenHeads()).isEmpty();
+        decided.put("streamOnly", true);
+        assertThat(blocks().streamOpenHeads())
+                .containsExactly("defp list_pets_open(%__MODULE__{} = api, id, opts) do");
+    }
+
+    @Test
     void aCallWithoutAResultReturnsItsDecodedDataInAPlainClause() {
         assertThat(blocks().plainResultClauses()).containsExactly("{:ok, result} -> {:ok, result.data}");
         op.returnType = "Pet";

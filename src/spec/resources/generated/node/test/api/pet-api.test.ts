@@ -3218,6 +3218,32 @@ describe("PetApi request controls", () => {
     ]);
     expect(server.seen[0]!.headers.authorization).toBe("Bearer t0");
     expect(server.seen[1]!.body).toContain('"name":"tom"');
+
+    /* A subclass that sends a call of its own through the base class gets the same rule. */
+    class ReportsApi extends PetApi {
+      async report(requestUrl: string): Promise<unknown> {
+        return await this.invokeApiForResult(
+          "GET",
+          "/reports",
+          {},
+          {},
+          null,
+          ["application/json"],
+          "application/json",
+          (json) => json,
+          undefined,
+          false,
+          "model",
+          "report",
+          { requestUrl },
+        );
+      }
+    }
+    await new ReportsApi(
+      undefined,
+      Configuration.builder().baseUrl(server.url).build(),
+    ).report(`${server.url}/saved/report`);
+    expect(server.seen[2]!.line).toBe("GET /saved/report");
   });
 
   // bhv: options963

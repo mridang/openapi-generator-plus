@@ -1965,4 +1965,17 @@ class BetterCSharpCodegenTest {
     final String csproj = Files.readString(out.resolve("src/Probe/Probe.csproj"), StandardCharsets.UTF_8);
     assertTrue(csproj.contains("<TargetFramework>net10.0</TargetFramework>"), csproj);
   }
+
+  @Test
+  @SuppressWarnings("deprecation")
+  @DisplayName("the raw query is the page's query after a URL, the options' query for a plain call, or none")
+  void rawQueryValueIsDecidedPerOperation() {
+    final Map<String, Object> urlPaged = new HashMap<>();
+    urlPaged.put("pagination", Map.of("isUrlPaged", true));
+
+    assertEquals("pageUrl == null ? options?.RawQuery : null", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), urlPaged).rawQueryValue());
+    assertEquals("options?.RawQuery", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), new HashMap<>()).rawQueryValue());
+  }
 }

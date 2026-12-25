@@ -167,6 +167,35 @@ public final class ElixirOperationBlocks {
         return text(decorators.get("streamingResponseName")) + "!";
     }
 
+    /** One text the function writes for its arguments, by name; empty when the operation has no such text. */
+    private String elixirText(String name) {
+        final Object texts = op.vendorExtensions.get("elixirText");
+        return texts instanceof Map ? text(((Map<?, ?>) texts).get(name)) : "";
+    }
+
+    /**
+     * The name of the private function that opens the response of a streamed call.
+     *
+     * @deprecated no template reads it: a stream opens the call that the private call function describes (D964)
+     */
+    @Deprecated
+    @SuppressWarnings("InlineMeSuggester")
+    public String streamOpenName() {
+        return op.operationId + "_open";
+    }
+
+    /**
+     * The head of the private function that opens a stream, none for a call that is not a stream.
+     *
+     * @deprecated no template reads it: a stream opens the call that the private call function describes (D964)
+     */
+    @Deprecated
+    @SuppressWarnings("InlineMeSuggester")
+    public List<String> streamOpenHeads() {
+        return OptionalBlock.of(isSet(view.opStreamOnly())
+                ? "defp " + streamOpenName() + "(%__MODULE__{} = api" + elixirText("argNames") + ", opts) do" : null);
+    }
+
     /** The clause that returns the decoded result of a call that declares no result, none when it declares one. */
     public List<String> plainResultClauses() {
         return OptionalBlock.of(isSet(view.opReturns()) ? null : "{:ok, result} -> {:ok, result.data}");

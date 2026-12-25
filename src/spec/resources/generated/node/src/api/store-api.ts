@@ -738,7 +738,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -814,7 +814,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -914,7 +914,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -1023,7 +1023,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: account,
@@ -1134,7 +1134,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "DELETE",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -1188,7 +1188,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -1242,7 +1242,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -1294,7 +1294,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -1348,7 +1348,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -1423,7 +1423,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -1493,7 +1493,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -1569,7 +1569,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -1724,7 +1724,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     }
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -1817,7 +1817,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -1908,7 +1908,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -2008,7 +2008,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -2104,7 +2104,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -2272,7 +2272,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -2372,7 +2372,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -2612,7 +2612,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -2803,7 +2803,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     }
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -2930,7 +2930,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -3102,7 +3102,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -3223,7 +3223,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -3318,7 +3318,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -3421,7 +3421,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -3521,7 +3521,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -3611,7 +3611,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -3763,7 +3763,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -3872,7 +3872,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "HEAD",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -3954,7 +3954,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -4090,7 +4090,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     }
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -4198,7 +4198,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "OPTIONS",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -4326,7 +4326,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "PATCH",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: memo,
@@ -4435,7 +4435,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: order,
@@ -4557,7 +4557,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: formBody,
@@ -4687,7 +4687,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -4830,7 +4830,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     }
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -4923,7 +4923,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: allowance,
@@ -5045,7 +5045,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     }
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: submitTicket,
@@ -5151,7 +5151,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "POST",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -5257,7 +5257,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -5365,7 +5365,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "TRACE",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -5417,7 +5417,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -5471,7 +5471,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,
@@ -5546,7 +5546,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,

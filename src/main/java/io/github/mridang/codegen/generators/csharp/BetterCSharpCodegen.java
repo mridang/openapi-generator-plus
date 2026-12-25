@@ -1864,6 +1864,18 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return out;
         }
 
+        /**
+         * The value of the rawQuery argument: the query of the page when it follows a URL, the query of the options otherwise.
+         *
+         * @deprecated no template reads it: the raw query is part of the call that {@link #callMethodName()} describes
+         */
+        @Deprecated
+        @SuppressWarnings("InlineMeSuggester")
+        public String rawQueryValue() {
+            return (urlPagedMethods() ? "pageUrl == null ? options?.RawQuery : null" : "")
+                    + (plainMethods() ? "options?.RawQuery" : "");
+        }
+
         /** The name of the private method that checks the arguments of the operation and describes its call. */
         public String callMethodName() {
             return Objects.toString(decorators().get("helperName"), "") + "Call";

@@ -20,7 +20,7 @@ module Petstore::Client
       end
 
       # Acknowledge a notice
-      # @param options [AcknowledgeNoticeOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AcknowledgeNoticeOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       #
       # Response 200 example: Example
       # <tt>{"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}</tt>
@@ -55,7 +55,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [AcknowledgeNoticeOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AcknowledgeNoticeOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def acknowledge_notice_with_streaming_response(options = nil)
@@ -67,7 +67,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [AcknowledgeNoticeOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AcknowledgeNoticeOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def acknowledge_notice_as_request(options = nil)
@@ -107,7 +107,7 @@ module Petstore::Client
 
       # Attach an image to the notice board
       # @param body [BodySource]
-      # @param options [AttachNoticeImageOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [AttachNoticeImageOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @param request_content_type [String, nil] selects the request Content-Type among the declared types (image/*); defaults to 'application/octet-stream' when nil
       # @return [nil]
       # @raise [ApiException] if fails to make API call
@@ -127,7 +127,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param body [BodySource]
-      # @param options [AttachNoticeImageOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [AttachNoticeImageOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @param request_content_type [String, nil] selects the request Content-Type among the declared types (image/*); defaults to 'application/octet-stream' when nil
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid

@@ -233,6 +233,9 @@ class NodeOperationBlocksTest {
         assertEquals("serverUrl && (serverUrl.startsWith('http://') || serverUrl.startsWith('https://'))"
                 + " ? serverUrl + path : path", view(withServer, Map.of()).get("pathArgument"));
         assertEquals("path", view(new CodegenOperation(), Map.of()).get("pathArgument"));
+        assertEquals("path", view(new CodegenOperation(), Map.of()).get("pathProperty"));
+        assertEquals("path: " + view(withServer, Map.of()).get("pathArgument"),
+                view(withServer, Map.of()).get("pathProperty"));
     }
 
     @Test

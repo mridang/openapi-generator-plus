@@ -195,7 +195,7 @@ class NoticesApi(BaseApi):
         """Perform the ``acknowledge_notice`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call

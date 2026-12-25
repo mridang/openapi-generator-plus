@@ -111,7 +111,7 @@ export class TasksApi extends BaseApi implements TasksApiInterface {
     const headerParams: Record<string, string> = {};
     return this.atRequestUrl({
       method: "GET",
-      path: path,
+      path,
       queryParams,
       headerParams,
       body: null,

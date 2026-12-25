@@ -364,7 +364,7 @@ class ProblemsApi(BaseApi):
         """Perform the ``get_fallback`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -494,7 +494,7 @@ class ProblemsApi(BaseApi):
         """Perform the ``get_member`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -624,7 +624,7 @@ class ProblemsApi(BaseApi):
         """Perform the ``get_project`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -754,7 +754,7 @@ class ProblemsApi(BaseApi):
         """Perform the ``get_range`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -884,7 +884,7 @@ class ProblemsApi(BaseApi):
         """Perform the ``get_upstream`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -1017,7 +1017,7 @@ class ProblemsApi(BaseApi):
         """Perform the ``take_lock`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call

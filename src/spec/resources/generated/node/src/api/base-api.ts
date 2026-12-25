@@ -356,7 +356,7 @@ export abstract class BaseApi {
     bodyType?: string,
   ): Promise<ApiResult<T>> {
     return this.invokeForResult(
-      {
+      this.atRequestUrl({
         method,
         path,
         queryParams,
@@ -372,7 +372,7 @@ export abstract class BaseApi {
         operationId,
         urlTemplate,
         bodyType,
-      },
+      }),
       returnType,
       returnKind,
     );
@@ -429,23 +429,25 @@ export abstract class BaseApi {
     urlTemplate = "",
     bodyType?: string,
   ): Promise<ApiResult<ByteStream>> {
-    return this.invokeForStream({
-      method,
-      path,
-      queryParams,
-      headerParams,
-      body,
-      accepts,
-      contentType,
-      auth,
-      rawBody,
-      operationName,
-      requestOptions,
-      errorSchemas,
-      operationId,
-      urlTemplate,
-      bodyType,
-    });
+    return this.invokeForStream(
+      this.atRequestUrl({
+        method,
+        path,
+        queryParams,
+        headerParams,
+        body,
+        accepts,
+        contentType,
+        auth,
+        rawBody,
+        operationName,
+        requestOptions,
+        errorSchemas,
+        operationId,
+        urlTemplate,
+        bodyType,
+      }),
+    );
   }
 
   /**
@@ -492,7 +494,7 @@ export abstract class BaseApi {
     bodyType?: string,
   ): Promise<JsonLinesStream<T>> {
     return this.invokeForJsonLines(
-      {
+      this.atRequestUrl({
         method,
         path,
         queryParams,
@@ -508,7 +510,7 @@ export abstract class BaseApi {
         operationId,
         urlTemplate,
         bodyType,
-      },
+      }),
       decode,
       recordSeparated,
     );
@@ -561,7 +563,7 @@ export abstract class BaseApi {
     bodyType?: string,
   ): Promise<SseStream<T>> {
     return this.invokeForSse(
-      {
+      this.atRequestUrl({
         method,
         path,
         queryParams,
@@ -577,7 +579,7 @@ export abstract class BaseApi {
         operationId,
         urlTemplate,
         bodyType,
-      },
+      }),
       decode,
       terminator,
     );

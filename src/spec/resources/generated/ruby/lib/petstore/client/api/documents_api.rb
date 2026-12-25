@@ -20,7 +20,7 @@ module Petstore::Client
       end
 
       #
-      # @param options [SearchDocumentsOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [SearchDocumentsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [DocumentShapes]
       # @raise [ApiException] if fails to make API call
       def search_documents(options = nil)
@@ -52,7 +52,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [SearchDocumentsOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [SearchDocumentsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def search_documents_with_streaming_response(options = nil)
@@ -64,7 +64,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [SearchDocumentsOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [SearchDocumentsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def search_documents_as_request(options = nil)

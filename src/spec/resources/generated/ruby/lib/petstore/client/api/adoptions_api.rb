@@ -23,7 +23,7 @@ module Petstore::Client
       # Create an adoption request
       # Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
       # @param adoption [Adoption]
-      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [Adoption]
       # @raise [ApiException] if fails to make API call
       def create_adoption(adoption, options = nil)
@@ -56,7 +56,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param adoption [Adoption]
-      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def create_adoption_with_streaming_response(adoption, options = nil)
@@ -69,7 +69,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param adoption [Adoption]
-      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def create_adoption_as_request(adoption, options = nil)
@@ -117,7 +117,7 @@ module Petstore::Client
       private :create_adoption_call_description
 
       # Finds Pets by status
-      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [Array<Pet>]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -154,7 +154,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -168,7 +168,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       # @deprecated This operation is deprecated.
@@ -234,7 +234,7 @@ module Petstore::Client
       # Fetch the decision on an adoption
       # Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
       # @param adoption_id [String]
-      # @param options [GetAdoptionOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetAdoptionOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [AdoptionResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -269,7 +269,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param adoption_id [String]
-      # @param options [GetAdoptionOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetAdoptionOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -283,7 +283,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param adoption_id [String]
-      # @param options [GetAdoptionOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetAdoptionOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_adoption_as_request(adoption_id, options = nil)
@@ -349,7 +349,7 @@ module Petstore::Client
       # Upload the signed adoption contract
       # @param adoption_id [String]
       # @param body [BodySource]
-      # @param options [UploadAdoptionContractOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [UploadAdoptionContractOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -371,7 +371,7 @@ module Petstore::Client
       #
       # @param adoption_id [String]
       # @param body [BodySource]
-      # @param options [UploadAdoptionContractOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [UploadAdoptionContractOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def upload_adoption_contract_as_request(adoption_id, body, options = nil)

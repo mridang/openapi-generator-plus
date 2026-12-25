@@ -2072,7 +2072,7 @@ class PetApi(BaseApi):
         """Perform the ``add_pet`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -2428,7 +2428,7 @@ class PetApi(BaseApi):
         """Perform the ``add_pet_photos`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -2566,7 +2566,7 @@ class PetApi(BaseApi):
         """Perform the ``add_pet_treatment`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -2802,7 +2802,7 @@ class PetApi(BaseApi):
         """Perform the ``attach_pet_files`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -2954,7 +2954,7 @@ class PetApi(BaseApi):
         """Perform the ``attach_pet_image`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -3076,7 +3076,7 @@ class PetApi(BaseApi):
         """Perform the ``create_adoption`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -3451,7 +3451,7 @@ class PetApi(BaseApi):
         """Perform the ``find_pets_born_on`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -3635,7 +3635,7 @@ class PetApi(BaseApi):
         """Perform the ``find_pets_by_status`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -3772,7 +3772,7 @@ class PetApi(BaseApi):
         """Perform the ``get_external_pet_info`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -3908,7 +3908,7 @@ class PetApi(BaseApi):
         """Perform the ``get_multi_server_pet_info`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -4143,7 +4143,7 @@ class PetApi(BaseApi):
         """Perform the ``get_pet_avatar_thumbnail`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -4302,7 +4302,7 @@ class PetApi(BaseApi):
         """Perform the ``get_pet_by_id`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -4473,7 +4473,7 @@ class PetApi(BaseApi):
         """Perform the ``get_pet_by_name`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -4611,7 +4611,7 @@ class PetApi(BaseApi):
         """Perform the ``get_pet_by_note`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -4737,7 +4737,7 @@ class PetApi(BaseApi):
         """Perform the ``get_pet_passport`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -5321,7 +5321,7 @@ class PetApi(BaseApi):
         """Perform the ``get_pet_summary`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -5624,7 +5624,7 @@ class PetApi(BaseApi):
         """Perform the ``get_pet_tag`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -5760,7 +5760,7 @@ class PetApi(BaseApi):
         """Perform the ``get_staging_pet_info`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -5879,7 +5879,7 @@ class PetApi(BaseApi):
         """Perform the ``list_pet_archive`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -6032,7 +6032,7 @@ class PetApi(BaseApi):
         """Perform the ``list_pet_catalog`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -6186,7 +6186,7 @@ class PetApi(BaseApi):
         """Perform the ``list_pet_events`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -6340,7 +6340,7 @@ class PetApi(BaseApi):
         """Perform the ``list_pet_feed`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -6491,7 +6491,7 @@ class PetApi(BaseApi):
         """Perform the ``list_pet_matches`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -6608,7 +6608,7 @@ class PetApi(BaseApi):
         """Perform the ``list_pet_next_url`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -6754,7 +6754,7 @@ class PetApi(BaseApi):
         """Perform the ``list_pet_notes`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -6926,7 +6926,7 @@ class PetApi(BaseApi):
         """Perform the ``list_pet_offsets`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -7093,7 +7093,7 @@ class PetApi(BaseApi):
         """Perform the ``list_pet_page_numbers`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -7266,7 +7266,7 @@ class PetApi(BaseApi):
         """Perform the ``list_pets_after`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -7606,7 +7606,7 @@ class PetApi(BaseApi):
         """Perform the ``read_pet_as_machine`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -8186,7 +8186,7 @@ class PetApi(BaseApi):
         """Perform the ``search_pets_by_owner`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -8841,7 +8841,7 @@ class PetApi(BaseApi):
         """Perform the ``set_pet_preferences`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -8983,7 +8983,7 @@ class PetApi(BaseApi):
         """Perform the ``update_pet`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -9226,7 +9226,7 @@ class PetApi(BaseApi):
         """Perform the ``upload_pet_certificate`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -9372,7 +9372,7 @@ class PetApi(BaseApi):
         """Perform the ``upload_pet_document`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call
@@ -9515,7 +9515,7 @@ class PetApi(BaseApi):
         """Perform the ``upload_pet_document_octet`` operation and return once the response headers arrive.
 
         The body is unread and undecoded, so a very large response can be read as a stream.
-        Close the :class:`ByteStream` when you are done.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
 
         :return: the open response body with its status code and headers
         :raises ApiException: if fails to make API call

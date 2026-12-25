@@ -180,7 +180,7 @@ module Petstore::Client
 
       # Add a new pet to the store
       # @param pet [Pet] Create a new pet in the store
-      # @param options [AddPetOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [AddPetOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [Pet]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -215,7 +215,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param pet [Pet] Create a new pet in the store
-      # @param options [AddPetOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [AddPetOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -229,7 +229,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param pet [Pet] Create a new pet in the store
-      # @param options [AddPetOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [AddPetOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def add_pet_as_request(pet, options = nil)
@@ -280,7 +280,7 @@ module Petstore::Client
       # Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
       # @param pet_id [Integer]
       # @param pet_label [PetLabel]
-      # @param options [AddPetLabelOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [AddPetLabelOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -302,7 +302,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param pet_label [PetLabel]
-      # @param options [AddPetLabelOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [AddPetLabelOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def add_pet_label_as_request(pet_id, pet_label, options = nil)
@@ -358,7 +358,7 @@ module Petstore::Client
       # Add a label to a pet
       # Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
       # @param pet_id [Integer]
-      # @param options [AddPetLabelFormOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AddPetLabelFormOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -379,7 +379,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param pet_id [Integer]
-      # @param options [AddPetLabelFormOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AddPetLabelFormOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def add_pet_label_form_as_request(pet_id, options)
@@ -436,7 +436,7 @@ module Petstore::Client
       # Add photos to the pet's gallery
       # Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
       # @param pet_id [Integer]
-      # @param options [AddPetPhotosOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AddPetPhotosOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [Array<Photo>]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -471,7 +471,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param pet_id [Integer]
-      # @param options [AddPetPhotosOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AddPetPhotosOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -485,7 +485,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param pet_id [Integer]
-      # @param options [AddPetPhotosOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AddPetPhotosOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def add_pet_photos_as_request(pet_id, options)
@@ -543,7 +543,7 @@ module Petstore::Client
       # Record a treatment for a pet
       # @param pet_id [Integer]
       # @param pet_treatment [PetTreatment]
-      # @param options [AddPetTreatmentOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [AddPetTreatmentOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [PetTreatment]
       # @raise [ApiException] if fails to make API call
       def add_pet_treatment(pet_id, pet_treatment, options = nil)
@@ -577,7 +577,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param pet_treatment [PetTreatment]
-      # @param options [AddPetTreatmentOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [AddPetTreatmentOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def add_pet_treatment_with_streaming_response(pet_id, pet_treatment, options = nil)
@@ -591,7 +591,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param pet_treatment [PetTreatment]
-      # @param options [AddPetTreatmentOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [AddPetTreatmentOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def add_pet_treatment_as_request(pet_id, pet_treatment, options = nil)
@@ -646,7 +646,7 @@ module Petstore::Client
 
       # Appends a note to a pet, where every option is optional and the body is a form
       # @param pet_id [Integer]
-      # @param options [AppendPetNoteOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AppendPetNoteOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def append_pet_note(pet_id, options = nil)
@@ -665,7 +665,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param pet_id [Integer]
-      # @param options [AppendPetNoteOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AppendPetNoteOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def append_pet_note_as_request(pet_id, options = nil)
@@ -713,7 +713,7 @@ module Petstore::Client
       # Attach files in a multipart/mixed request
       # Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
       # @param pet_id [Integer]
-      # @param options [AttachPetFilesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AttachPetFilesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ApiResponse]
       # @raise [ApiException] if fails to make API call
       def attach_pet_files(pet_id, options)
@@ -746,7 +746,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param pet_id [Integer]
-      # @param options [AttachPetFilesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AttachPetFilesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def attach_pet_files_with_streaming_response(pet_id, options)
@@ -759,7 +759,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param pet_id [Integer]
-      # @param options [AttachPetFilesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AttachPetFilesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def attach_pet_files_as_request(pet_id, options)
@@ -812,7 +812,7 @@ module Petstore::Client
       # Upload an image whose content type the caller chooses
       # The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
       # @param pet_id [Integer]
-      # @param options [AttachPetImageOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AttachPetImageOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ApiResponse]
       # @raise [ApiException] if fails to make API call
       def attach_pet_image(pet_id, options)
@@ -845,7 +845,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param pet_id [Integer]
-      # @param options [AttachPetImageOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AttachPetImageOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def attach_pet_image_with_streaming_response(pet_id, options)
@@ -858,7 +858,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param pet_id [Integer]
-      # @param options [AttachPetImageOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AttachPetImageOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def attach_pet_image_as_request(pet_id, options)
@@ -911,7 +911,7 @@ module Petstore::Client
       # Create an adoption request
       # Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
       # @param adoption [Adoption]
-      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [Adoption]
       # @raise [ApiException] if fails to make API call
       def create_adoption(adoption, options = nil)
@@ -944,7 +944,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param adoption [Adoption]
-      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def create_adoption_with_streaming_response(adoption, options = nil)
@@ -957,7 +957,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param adoption [Adoption]
-      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def create_adoption_as_request(adoption, options = nil)
@@ -1007,7 +1007,7 @@ module Petstore::Client
       # Deletes a pet
       # Requires the OAuth scopes `pets:write` of `machineAuth`.
       # @param pet_id [Integer] Pet id to delete
-      # @param options [DeletePetOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [DeletePetOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -1028,7 +1028,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param pet_id [Integer] Pet id to delete
-      # @param options [DeletePetOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [DeletePetOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def delete_pet_as_request(pet_id, options = nil)
@@ -1087,7 +1087,7 @@ module Petstore::Client
       # Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
       # @param pet_id [Integer]
       # @param document_id [Integer]
-      # @param options [DownloadPetDocumentOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [DownloadPetDocumentOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -1123,7 +1123,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param document_id [Integer]
-      # @param options [DownloadPetDocumentOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [DownloadPetDocumentOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def download_pet_document_as_request(pet_id, document_id, options = nil)
@@ -1173,7 +1173,7 @@ module Petstore::Client
 
       # List pets born on a given date
       # @param born_on [Date] Date of birth to match
-      # @param options [FindPetsBornOnOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [FindPetsBornOnOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [Array<Pet>]
       # @raise [ApiException] if fails to make API call
       def find_pets_born_on(born_on, options = nil)
@@ -1206,7 +1206,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param born_on [Date] Date of birth to match
-      # @param options [FindPetsBornOnOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [FindPetsBornOnOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def find_pets_born_on_with_streaming_response(born_on, options = nil)
@@ -1219,7 +1219,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param born_on [Date] Date of birth to match
-      # @param options [FindPetsBornOnOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [FindPetsBornOnOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def find_pets_born_on_as_request(born_on, options = nil)
@@ -1262,7 +1262,7 @@ module Petstore::Client
       private :find_pets_born_on_call_description
 
       # Finds Pets by status
-      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [Array<Pet>]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -1299,7 +1299,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -1313,7 +1313,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       # @deprecated This operation is deprecated.
@@ -1378,7 +1378,7 @@ module Petstore::Client
 
       # Get external pet info
       # @param pet_id [Integer]
-      # @param options [GetExternalPetInfoOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetExternalPetInfoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [Pet]
       # @raise [ApiException] if fails to make API call
       def get_external_pet_info(pet_id, options = nil, server: nil)
@@ -1411,7 +1411,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param pet_id [Integer]
-      # @param options [GetExternalPetInfoOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetExternalPetInfoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_external_pet_info_with_streaming_response(pet_id, options = nil, server: nil)
@@ -1424,7 +1424,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param pet_id [Integer]
-      # @param options [GetExternalPetInfoOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetExternalPetInfoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_external_pet_info_as_request(pet_id, options = nil, server: nil)
@@ -1472,7 +1472,7 @@ module Petstore::Client
 
       # Get multi-server pet info
       # @param pet_id [Integer]
-      # @param options [GetMultiServerPetInfoOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetMultiServerPetInfoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [Pet]
       # @raise [ApiException] if fails to make API call
       def get_multi_server_pet_info(pet_id, options = nil, server: nil)
@@ -1505,7 +1505,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param pet_id [Integer]
-      # @param options [GetMultiServerPetInfoOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetMultiServerPetInfoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_multi_server_pet_info_with_streaming_response(pet_id, options = nil, server: nil)
@@ -1518,7 +1518,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param pet_id [Integer]
-      # @param options [GetMultiServerPetInfoOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetMultiServerPetInfoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_multi_server_pet_info_as_request(pet_id, options = nil, server: nil)
@@ -1567,7 +1567,7 @@ module Petstore::Client
       # Get the pet's profile photo
       # Returns the raw image bytes of the pet's current avatar.
       # @param pet_id [Integer]
-      # @param options [GetPetAvatarOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetPetAvatarOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -1602,7 +1602,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param pet_id [Integer]
-      # @param options [GetPetAvatarOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetPetAvatarOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_pet_avatar_as_request(pet_id, options = nil)
@@ -1647,7 +1647,7 @@ module Petstore::Client
       # Get the pet's avatar thumbnail as base64
       # Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
       # @param pet_id [Integer]
-      # @param options [GetPetAvatarThumbnailOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetPetAvatarThumbnailOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [String]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -1682,7 +1682,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param pet_id [Integer]
-      # @param options [GetPetAvatarThumbnailOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetPetAvatarThumbnailOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -1696,7 +1696,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param pet_id [Integer]
-      # @param options [GetPetAvatarThumbnailOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetPetAvatarThumbnailOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_pet_avatar_thumbnail_as_request(pet_id, options = nil)
@@ -1744,7 +1744,7 @@ module Petstore::Client
       # Example for +pet_id+ — Small breed ID: 1
       # Example for +pet_id+ — Large breed ID: 42
       # Example for +pet_id+ — Any id of a list kept in C:\users\Nina or under */*: 7
-      # @param options [GetPetByIdOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetPetByIdOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [Pet]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -1786,7 +1786,7 @@ module Petstore::Client
       # Example for +pet_id+ — Small breed ID: 1
       # Example for +pet_id+ — Large breed ID: 42
       # Example for +pet_id+ — Any id of a list kept in C:\users\Nina or under */*: 7
-      # @param options [GetPetByIdOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetPetByIdOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -1805,7 +1805,7 @@ module Petstore::Client
       # Example for +pet_id+ — Small breed ID: 1
       # Example for +pet_id+ — Large breed ID: 42
       # Example for +pet_id+ — Any id of a list kept in C:\users\Nina or under */*: 7
-      # @param options [GetPetByIdOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetPetByIdOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       # @deprecated This operation is deprecated.
@@ -1854,7 +1854,7 @@ module Petstore::Client
 
       # Look up a pet by name (simple string path param + required query)
       # @param name [String]
-      # @param options [GetPetByNameOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetPetByNameOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [Pet]
       # @raise [ApiException] if fails to make API call
       def get_pet_by_name(name, options)
@@ -1887,7 +1887,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param name [String]
-      # @param options [GetPetByNameOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetPetByNameOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_pet_by_name_with_streaming_response(name, options)
@@ -1900,7 +1900,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param name [String]
-      # @param options [GetPetByNameOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetPetByNameOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_pet_by_name_as_request(name, options)
@@ -1977,7 +1977,7 @@ module Petstore::Client
       private :get_pet_by_name_call_description
 
       # Look up a pet by note (required query parameters whose value may be null)
-      # @param options [GetPetByNoteOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetPetByNoteOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [Pet]
       # @raise [ApiException] if fails to make API call
       def get_pet_by_note(options)
@@ -2009,7 +2009,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [GetPetByNoteOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetPetByNoteOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_pet_by_note_with_streaming_response(options)
@@ -2021,7 +2021,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [GetPetByNoteOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetPetByNoteOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_pet_by_note_as_request(options)
@@ -2095,7 +2095,7 @@ module Petstore::Client
       # Get the pet's passport
       # Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
       # @param pet_id [Integer]
-      # @param options [GetPetPassportOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetPetPassportOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [PetPassport]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -2130,7 +2130,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param pet_id [Integer]
-      # @param options [GetPetPassportOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetPetPassportOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -2144,7 +2144,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param pet_id [Integer]
-      # @param options [GetPetPassportOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetPetPassportOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_pet_passport_as_request(pet_id, options = nil)
@@ -2190,7 +2190,7 @@ module Petstore::Client
       # Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
       # @param pet_id [Integer]
       # @param photo_id [Integer]
-      # @param options [GetPetPhotoOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetPetPhotoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -2226,7 +2226,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param photo_id [Integer]
-      # @param options [GetPetPhotoOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetPetPhotoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_pet_photo_as_request(pet_id, photo_id, options = nil)
@@ -2278,7 +2278,7 @@ module Petstore::Client
       # Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
       # @param pet_id [Integer]
       # @param photo_id [Integer]
-      # @param options [GetPetPhotoJpegOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetPetPhotoJpegOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -2314,7 +2314,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param photo_id [Integer]
-      # @param options [GetPetPhotoJpegOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetPetPhotoJpegOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_pet_photo_jpeg_as_request(pet_id, photo_id, options = nil)
@@ -2366,7 +2366,7 @@ module Petstore::Client
       # Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
       # @param pet_id [Integer]
       # @param photo_id [Integer]
-      # @param options [GetPetPhotoPngOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetPetPhotoPngOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -2402,7 +2402,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param photo_id [Integer]
-      # @param options [GetPetPhotoPngOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetPetPhotoPngOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_pet_photo_png_as_request(pet_id, photo_id, options = nil)
@@ -2454,7 +2454,7 @@ module Petstore::Client
       # Returns '''plain''' text for <tt>/pets/#{id}</tt> and <b> & "c" it's done
       # @param pet_id [Integer]
       # @param as_of [Date] Summary date, sent as a matrix-style path segment
-      # @param options [GetPetSummaryOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetPetSummaryOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       #
       # Response 200 example: Example
       # hello
@@ -2493,7 +2493,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param as_of [Date] Summary date, sent as a matrix-style path segment
-      # @param options [GetPetSummaryOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetPetSummaryOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -2508,7 +2508,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param as_of [Date] Summary date, sent as a matrix-style path segment
-      # @param options [GetPetSummaryOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetPetSummaryOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_pet_summary_as_request(pet_id, as_of, options)
@@ -2590,7 +2590,7 @@ module Petstore::Client
       # Get a tag for a pet
       # @param pet_id [Integer]
       # @param tag_name [String]
-      # @param options [GetPetTagOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetPetTagOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [Pet]
       # @raise [ApiException] if fails to make API call
       def get_pet_tag(pet_id, tag_name, options = nil)
@@ -2624,7 +2624,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param tag_name [String]
-      # @param options [GetPetTagOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetPetTagOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_pet_tag_with_streaming_response(pet_id, tag_name, options = nil)
@@ -2638,7 +2638,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param tag_name [String]
-      # @param options [GetPetTagOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [GetPetTagOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_pet_tag_as_request(pet_id, tag_name, options = nil)
@@ -2752,7 +2752,7 @@ module Petstore::Client
 
       # Get staging pet info
       # @param pet_id [Integer]
-      # @param options [GetStagingPetInfoOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetStagingPetInfoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [Pet]
       # @raise [ApiException] if fails to make API call
       def get_staging_pet_info(pet_id, options = nil, server: nil)
@@ -2785,7 +2785,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param pet_id [Integer]
-      # @param options [GetStagingPetInfoOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetStagingPetInfoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def get_staging_pet_info_with_streaming_response(pet_id, options = nil, server: nil)
@@ -2798,7 +2798,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param pet_id [Integer]
-      # @param options [GetStagingPetInfoOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetStagingPetInfoOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def get_staging_pet_info_as_request(pet_id, options = nil, server: nil)
@@ -2845,7 +2845,7 @@ module Petstore::Client
       private :get_staging_pet_info_call_description
 
       # Lists archived pets; it looks paged, and the generator option says it is not
-      # @param options [ListPetArchiveOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetArchiveOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [PetArchivePage]
       # @raise [ApiException] if fails to make API call
       def list_pet_archive(options = nil)
@@ -2877,7 +2877,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [ListPetArchiveOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetArchiveOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def list_pet_archive_with_streaming_response(options = nil)
@@ -2889,7 +2889,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [ListPetArchiveOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetArchiveOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def list_pet_archive_as_request(options = nil)
@@ -2934,7 +2934,7 @@ module Petstore::Client
       private :list_pet_archive_call_description
 
       # Lists the pet catalog one page at a time with a next-cursor token
-      # @param options [ListPetCatalogOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetCatalogOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [PetCatalogPage]
       # @raise [ApiException] if fails to make API call
       def list_pet_catalog(options = nil)
@@ -2966,7 +2966,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [ListPetCatalogOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetCatalogOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def list_pet_catalog_with_streaming_response(options = nil)
@@ -2978,7 +2978,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [ListPetCatalogOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetCatalogOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def list_pet_catalog_as_request(options = nil)
@@ -3045,7 +3045,7 @@ module Petstore::Client
       # The value of the +cursor+ option is where the
       # list starts, and the page after each one is requested with the +next_cursor+
       # it returned.
-      # @param options [ListPetCatalogOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetCatalogOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [Paginator] the paginator over the items
       def list_pet_catalog_pages(options = nil)
         paged_options = options || Options::ListPetCatalogOptions.new
@@ -3059,7 +3059,7 @@ module Petstore::Client
       end
 
       # Lists pet events; only the generator option says it is paged
-      # @param options [ListPetEventsOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetEventsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [PetEventPage]
       # @raise [ApiException] if fails to make API call
       def list_pet_events(options = nil)
@@ -3091,7 +3091,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [ListPetEventsOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetEventsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def list_pet_events_with_streaming_response(options = nil)
@@ -3103,7 +3103,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [ListPetEventsOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetEventsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def list_pet_events_as_request(options = nil)
@@ -3154,7 +3154,7 @@ module Petstore::Client
       # The value of the +since+ option is where the
       # list starts, and the page after each one is requested with the +upto+
       # it returned.
-      # @param options [ListPetEventsOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetEventsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [Paginator] the paginator over the items
       def list_pet_events_pages(options = nil)
         paged_options = options || Options::ListPetEventsOptions.new
@@ -3168,7 +3168,7 @@ module Petstore::Client
       end
 
       # Lists the pet feed one page at a time with a Link header
-      # @param options [ListPetFeedOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetFeedOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [Array<Pet>]
       # @raise [ApiException] if fails to make API call
       def list_pet_feed(options = nil)
@@ -3210,7 +3210,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [ListPetFeedOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetFeedOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def list_pet_feed_with_streaming_response(options = nil)
@@ -3222,7 +3222,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [ListPetFeedOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetFeedOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def list_pet_feed_as_request(options = nil)
@@ -3272,7 +3272,7 @@ module Petstore::Client
       # ordinary call of +list_pet_feed_with_http_info+, with the same options on each page.
       # The page after each one is the +rel="next"+ link of its +Link+ header, followed
       # only within the origin of the client.
-      # @param options [ListPetFeedOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetFeedOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [Paginator] the paginator over the items
       def list_pet_feed_pages(options = nil)
         paged_options = options || Options::ListPetFeedOptions.new
@@ -3285,7 +3285,7 @@ module Petstore::Client
       end
 
       # Finds pets and their owners; two lists make it ambiguous, so it is not paged
-      # @param options [ListPetMatchesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetMatchesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [PetMatchPage]
       # @raise [ApiException] if fails to make API call
       def list_pet_matches(options = nil)
@@ -3317,7 +3317,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [ListPetMatchesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetMatchesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def list_pet_matches_with_streaming_response(options = nil)
@@ -3329,7 +3329,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [ListPetMatchesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetMatchesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def list_pet_matches_as_request(options = nil)
@@ -3374,7 +3374,7 @@ module Petstore::Client
       private :list_pet_matches_call_description
 
       # Lists pets with the URL of the next page in the body
-      # @param options [ListPetNextUrlOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetNextUrlOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [PetNextUrlPage]
       # @raise [ApiException] if fails to make API call
       def list_pet_next_url(options = nil)
@@ -3416,7 +3416,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [ListPetNextUrlOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetNextUrlOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def list_pet_next_url_with_streaming_response(options = nil)
@@ -3428,7 +3428,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [ListPetNextUrlOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetNextUrlOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def list_pet_next_url_as_request(options = nil)
@@ -3478,7 +3478,7 @@ module Petstore::Client
       # ordinary call of +list_pet_next_url_with_http_info+, with the same options on each page.
       # The page after each one is the URL in the +next_url+
       # property of its body, followed only within the origin of the client.
-      # @param options [ListPetNextUrlOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetNextUrlOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [Paginator] the paginator over the items
       def list_pet_next_url_pages(options = nil)
         paged_options = options || Options::ListPetNextUrlOptions.new
@@ -3492,7 +3492,7 @@ module Petstore::Client
       end
 
       # Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
-      # @param options [ListPetNotesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetNotesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [PetNotePage]
       # @raise [ApiException] if fails to make API call
       def list_pet_notes(options = nil)
@@ -3524,7 +3524,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [ListPetNotesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetNotesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def list_pet_notes_with_streaming_response(options = nil)
@@ -3536,7 +3536,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [ListPetNotesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetNotesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def list_pet_notes_as_request(options = nil)
@@ -3587,7 +3587,7 @@ module Petstore::Client
       # The value of the +pos+ option is where the
       # list starts, and the page after each one is requested with the +following+
       # it returned.
-      # @param options [ListPetNotesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetNotesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [Paginator] the paginator over the items
       def list_pet_notes_pages(options = nil)
         paged_options = options || Options::ListPetNotesOptions.new
@@ -3601,7 +3601,7 @@ module Petstore::Client
       end
 
       # Lists pets by offset and limit; the list ends on an empty page
-      # @param options [ListPetOffsetsOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetOffsetsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [PetOffsetPage]
       # @raise [ApiException] if fails to make API call
       def list_pet_offsets(options = nil)
@@ -3633,7 +3633,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [ListPetOffsetsOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetOffsetsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def list_pet_offsets_with_streaming_response(options = nil)
@@ -3645,7 +3645,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [ListPetOffsetsOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetOffsetsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def list_pet_offsets_as_request(options = nil)
@@ -3704,7 +3704,7 @@ module Petstore::Client
       # The value of the +offset+ option is the offset of
       # the first item, and the offset of each next page is the offset sent plus the items received; the list
       # ends on an empty page or when the +has_more+ flag is false.
-      # @param options [ListPetOffsetsOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetOffsetsOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [Paginator] the paginator over the items
       def list_pet_offsets_pages(options = nil)
         paged_options = options || Options::ListPetOffsetsOptions.new
@@ -3718,7 +3718,7 @@ module Petstore::Client
       end
 
       # Lists pets one numbered page at a time; the list ends on an empty page
-      # @param options [ListPetPageNumbersOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetPageNumbersOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [PetPageNumberPage]
       # @raise [ApiException] if fails to make API call
       def list_pet_page_numbers(options = nil)
@@ -3750,7 +3750,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [ListPetPageNumbersOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetPageNumbersOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def list_pet_page_numbers_with_streaming_response(options = nil)
@@ -3762,7 +3762,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [ListPetPageNumbersOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetPageNumbersOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def list_pet_page_numbers_as_request(options = nil)
@@ -3821,7 +3821,7 @@ module Petstore::Client
       # The value of the +page+ option is the page number
       # of the first page, and each next page asks for the page after the one it asked for; the list ends on an
       # empty page or when the +has_more+ flag is false.
-      # @param options [ListPetPageNumbersOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetPageNumbersOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [Paginator] the paginator over the items
       def list_pet_page_numbers_pages(options = nil)
         paged_options = options || Options::ListPetPageNumbersOptions.new
@@ -3835,7 +3835,7 @@ module Petstore::Client
       end
 
       # Lists pets after the id of the last one; the has_more flag says when the list ends
-      # @param options [ListPetsAfterOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetsAfterOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [PetAfterPage]
       # @raise [ApiException] if fails to make API call
       def list_pets_after(options = nil)
@@ -3867,7 +3867,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [ListPetsAfterOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetsAfterOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def list_pets_after_with_streaming_response(options = nil)
@@ -3879,7 +3879,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [ListPetsAfterOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetsAfterOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def list_pets_after_as_request(options = nil)
@@ -3938,7 +3938,7 @@ module Petstore::Client
       # The value of the +starting_after+ option is where the
       # list starts, and the page after each one is requested with the +last_id+
       # it returned; the list ends when its +has_more+ flag is false.
-      # @param options [ListPetsAfterOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [ListPetsAfterOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [Paginator] the paginator over the items
       def list_pets_after_pages(options = nil)
         paged_options = options || Options::ListPetsAfterOptions.new
@@ -3954,7 +3954,7 @@ module Petstore::Client
 
       # Post a note in either JSON or XML
       # @param post_note_request [PostNoteRequest]
-      # @param options [PostNoteOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [PostNoteOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def post_note(post_note_request, options = nil)
@@ -3973,7 +3973,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param post_note_request [PostNoteRequest]
-      # @param options [PostNoteOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [PostNoteOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def post_note_as_request(post_note_request, options = nil)
@@ -4022,7 +4022,7 @@ module Petstore::Client
 
       # Post a note in either JSON or XML
       # @param post_note_request [PostNoteRequest]
-      # @param options [PostNoteXmlOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [PostNoteXmlOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def post_note_xml(post_note_request, options = nil)
@@ -4041,7 +4041,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param post_note_request [PostNoteRequest]
-      # @param options [PostNoteXmlOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [PostNoteXmlOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def post_note_xml_as_request(post_note_request, options = nil)
@@ -4092,7 +4092,7 @@ module Petstore::Client
       # Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
       # Requires the OAuth scopes `pets:read` of `machineAuth`.
       # @param pet_id [Integer]
-      # @param options [ReadPetAsMachineOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [ReadPetAsMachineOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [Pet]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -4127,7 +4127,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param pet_id [Integer]
-      # @param options [ReadPetAsMachineOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [ReadPetAsMachineOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -4141,7 +4141,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param pet_id [Integer]
-      # @param options [ReadPetAsMachineOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [ReadPetAsMachineOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def read_pet_as_machine_as_request(pet_id, options = nil)
@@ -4186,7 +4186,7 @@ module Petstore::Client
       # Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
       # @param pet_id [Integer]
       # @param pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields [PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields]
-      # @param options [RecordPetCatalogEntryOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [RecordPetCatalogEntryOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def record_pet_catalog_entry(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = nil)
@@ -4206,7 +4206,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields [PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields]
-      # @param options [RecordPetCatalogEntryOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [RecordPetCatalogEntryOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def record_pet_catalog_entry_as_request(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = nil)
@@ -4261,7 +4261,7 @@ module Petstore::Client
 
       # Registers a callback for a pet, with a uri query parameter and a required uri form field
       # @param pet_id [Integer]
-      # @param options [RegisterPetWebhookOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [RegisterPetWebhookOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def register_pet_webhook(pet_id, options)
@@ -4280,7 +4280,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param pet_id [Integer]
-      # @param options [RegisterPetWebhookOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [RegisterPetWebhookOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def register_pet_webhook_as_request(pet_id, options)
@@ -4363,7 +4363,7 @@ module Petstore::Client
       # Schedule a reminder for a pet
       # @param pet_id [Integer]
       # @param pet_label [PetLabel]
-      # @param options [SchedulePetReminderOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [SchedulePetReminderOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -4385,7 +4385,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param pet_label [PetLabel]
-      # @param options [SchedulePetReminderOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [SchedulePetReminderOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def schedule_pet_reminder_as_request(pet_id, options, pet_label = nil)
@@ -4460,7 +4460,7 @@ module Petstore::Client
       private :schedule_pet_reminder_call_description
 
       # Searches pets by owner; a required query sits beside optional array filters, and the list is paged
-      # @param options [SearchPetsByOwnerOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [SearchPetsByOwnerOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [PetNotePage]
       # @raise [ApiException] if fails to make API call
       def search_pets_by_owner(options)
@@ -4492,7 +4492,7 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
-      # @param options [SearchPetsByOwnerOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [SearchPetsByOwnerOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       def search_pets_by_owner_with_streaming_response(options)
@@ -4504,7 +4504,7 @@ module Petstore::Client
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
       #
-      # @param options [SearchPetsByOwnerOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [SearchPetsByOwnerOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def search_pets_by_owner_as_request(options)
@@ -4597,7 +4597,7 @@ module Petstore::Client
       # The value of the +cursor+ option is where the
       # list starts, and the page after each one is requested with the +following+
       # it returned.
-      # @param options [SearchPetsByOwnerOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [SearchPetsByOwnerOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [Paginator] the paginator over the items
       def search_pets_by_owner_pages(options)
         paged_options = options
@@ -4614,7 +4614,7 @@ module Petstore::Client
       # Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
       # @param pet_id [Integer]
       # @param set_pet_avatar_request [SetPetAvatarRequest]
-      # @param options [SetPetAvatarOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [SetPetAvatarOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -4636,7 +4636,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param set_pet_avatar_request [SetPetAvatarRequest]
-      # @param options [SetPetAvatarOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [SetPetAvatarOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def set_pet_avatar_as_request(pet_id, set_pet_avatar_request, options = nil)
@@ -4693,7 +4693,7 @@ module Petstore::Client
       # Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
       # @param pet_id [Integer]
       # @param body [BodySource]
-      # @param options [SetPetAvatarJpegOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [SetPetAvatarJpegOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -4715,7 +4715,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param body [BodySource]
-      # @param options [SetPetAvatarJpegOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [SetPetAvatarJpegOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def set_pet_avatar_jpeg_as_request(pet_id, body, options = nil)
@@ -4773,7 +4773,7 @@ module Petstore::Client
       # Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
       # @param pet_id [Integer]
       # @param body [BodySource]
-      # @param options [SetPetAvatarPngOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [SetPetAvatarPngOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -4795,7 +4795,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param body [BodySource]
-      # @param options [SetPetAvatarPngOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [SetPetAvatarPngOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def set_pet_avatar_png_as_request(pet_id, body, options = nil)
@@ -4853,7 +4853,7 @@ module Petstore::Client
       # Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
       # @param pet_id [Integer]
       # @param set_pet_avatar_thumbnail_request [SetPetAvatarThumbnailRequest]
-      # @param options [SetPetAvatarThumbnailOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [SetPetAvatarThumbnailOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -4875,7 +4875,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param set_pet_avatar_thumbnail_request [SetPetAvatarThumbnailRequest]
-      # @param options [SetPetAvatarThumbnailOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [SetPetAvatarThumbnailOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def set_pet_avatar_thumbnail_as_request(pet_id, set_pet_avatar_thumbnail_request, options = nil)
@@ -4931,7 +4931,7 @@ module Petstore::Client
       # Update a pet's notification preferences
       # Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
       # @param pet_id [Integer]
-      # @param options [SetPetPreferencesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [SetPetPreferencesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ApiResponse]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -4966,7 +4966,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param pet_id [Integer]
-      # @param options [SetPetPreferencesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [SetPetPreferencesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -4980,7 +4980,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param pet_id [Integer]
-      # @param options [SetPetPreferencesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [SetPetPreferencesOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def set_pet_preferences_as_request(pet_id, options)
@@ -5058,7 +5058,7 @@ module Petstore::Client
       # Update an existing pet
       # @param pet_id [Integer] ID of pet to update
       # @param pet [Pet] Pet object that needs to be updated
-      # @param options [UpdatePetOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [UpdatePetOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [Pet]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -5096,7 +5096,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer] ID of pet to update
       # @param pet [Pet] Pet object that needs to be updated
-      # @param options [UpdatePetOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [UpdatePetOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -5112,7 +5112,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer] ID of pet to update
       # @param pet [Pet] Pet object that needs to be updated
-      # @param options [UpdatePetOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [UpdatePetOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def update_pet_as_request(pet_id, pet, options = nil)
@@ -5169,7 +5169,7 @@ module Petstore::Client
       # A property that is left out keeps its value, and a property that is null is cleared.
       # @param pet_id [Integer] ID of the pet to update
       # @param pet_profile_update [PetProfileUpdate]
-      # @param options [UpdatePetProfileOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [UpdatePetProfileOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       def update_pet_profile(pet_id, pet_profile_update, options = nil)
@@ -5189,7 +5189,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer] ID of the pet to update
       # @param pet_profile_update [PetProfileUpdate]
-      # @param options [UpdatePetProfileOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [UpdatePetProfileOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def update_pet_profile_as_request(pet_id, pet_profile_update, options = nil)
@@ -5245,7 +5245,7 @@ module Petstore::Client
       # Upload the pet's adoption certificate
       # Attaches a single adoption certificate document. No metadata fields are required alongside the file.
       # @param pet_id [Integer]
-      # @param options [UploadPetCertificateOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [UploadPetCertificateOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ApiResponse]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -5280,7 +5280,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param pet_id [Integer]
-      # @param options [UploadPetCertificateOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [UploadPetCertificateOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -5294,7 +5294,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param pet_id [Integer]
-      # @param options [UploadPetCertificateOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [UploadPetCertificateOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def upload_pet_certificate_as_request(pet_id, options)
@@ -5346,7 +5346,7 @@ module Petstore::Client
       # Attach a vet document or health record
       # Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
       # @param pet_id [Integer]
-      # @param options [UploadPetDocumentOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [UploadPetDocumentOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ApiResponse]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -5381,7 +5381,7 @@ module Petstore::Client
       # read as a stream. Close it when you are done.
       #
       # @param pet_id [Integer]
-      # @param options [UploadPetDocumentOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [UploadPetDocumentOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -5395,7 +5395,7 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param pet_id [Integer]
-      # @param options [UploadPetDocumentOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [UploadPetDocumentOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url, plus the query, header, form and cookie parameters
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def upload_pet_document_as_request(pet_id, options)
@@ -5454,7 +5454,7 @@ module Petstore::Client
       # Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
       # @param pet_id [Integer]
       # @param body [BodySource]
-      # @param options [UploadPetDocumentOctetOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [UploadPetDocumentOctetOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ApiResponse]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -5490,7 +5490,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param body [BodySource]
-      # @param options [UploadPetDocumentOctetOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [UploadPetDocumentOctetOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -5505,7 +5505,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param body [BodySource]
-      # @param options [UploadPetDocumentOctetOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [UploadPetDocumentOctetOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
       def upload_pet_document_octet_as_request(pet_id, body, options = nil)
@@ -5563,7 +5563,7 @@ module Petstore::Client
       # Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
       # @param pet_id [Integer]
       # @param body [BodySource] The scanned paperwork
-      # @param options [UploadPetScanOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [UploadPetScanOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @param request_content_type [String, nil] selects the request Content-Type among the declared types (image/*); defaults to 'application/octet-stream' when nil
       # @return [ByteStream]
       # @raise [ApiException] if fails to make API call
@@ -5600,7 +5600,7 @@ module Petstore::Client
       #
       # @param pet_id [Integer]
       # @param body [BodySource] The scanned paperwork
-      # @param options [UploadPetScanOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [UploadPetScanOptions] per-call options: the optional timeout, headers, max_retries, raw_query, raw_body, omit_headers and request_url
       # @param request_content_type [String, nil] selects the request Content-Type among the declared types (image/*); defaults to 'application/octet-stream' when nil
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid

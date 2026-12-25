@@ -374,6 +374,7 @@ final class NodeOperationBlocks {
                 ? "serverUrl && (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) ? serverUrl + path : path"
                 : "path";
         view.put("pathArgument", path);
+        view.put("pathProperty", on(op.servers) ? "path: " + path : path);
         view.put("hasMoreArgument", on(pagination.get("hasHasMore"))
                 ? "(page) => page." + text(pagination.get("hasMorePropertyName")) + ","
                 : "undefined,");

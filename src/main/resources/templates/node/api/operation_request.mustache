@@ -18,7 +18,7 @@
 {{>api/operation_prelude}}
     return this.atRequestUrl({
       method: '{{httpMethod}}',
-      path: {{{vendorExtensions.nodeView.pathArgument}}},
+      {{{vendorExtensions.nodeView.pathProperty}}},
       queryParams,
       headerParams,
       body: {{{vendorExtensions.nodeText.bodyArgument}}},
