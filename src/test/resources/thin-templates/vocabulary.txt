@@ -2375,6 +2375,8 @@ collection vendorExtensions.decided.paramLines.objectPairsNote
 collection vendorExtensions.cs.dispatches
 collection vendorExtensions.cs.trials
 collection vendorExtensions.javaModel.dispatches
+collection vendorExtensions.javaModel.matches
+collection matchCases
 collection vendorExtensions.javaModel.trials
 collection queryStringValue
 collection queryStrings

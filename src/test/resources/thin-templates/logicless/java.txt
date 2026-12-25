@@ -419,6 +419,8 @@ template java/models/model_required_constructor.mustache
 loop vendorExtensions.javaOp.positionalBody
 loop nestedClasses
 loop vendorExtensions.javaModel.dispatches
+loop vendorExtensions.javaModel.matches
+loop matchCases
 loop entries
 loop vendorExtensions.javaModel.trials
 loop queryStringValue
@@ -467,3 +469,4 @@ template java/models/untyped_variant_match.mustache
 template java/models/typed_variant_match.mustache
 template java/models/exclusive_untyped_return.mustache
 template java/models/exclusive_typed_return.mustache
+template java/models/union_match.mustache

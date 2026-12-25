@@ -4,21 +4,21 @@
    * function per variant, so a variant that the document gains later is a compile error here and
    * never a case that is silently missed. The first declared variant that holds is the one called.
    *
-{{#vendorExtensions.javaModel.matchCases}}
+{{#matchCases}}
    * @param on{{name}} called with a {@code {{{typeText}}}}
-{{/vendorExtensions.javaModel.matchCases}}
+{{/matchCases}}
    * @param <R> the type of the result
    * @return what the called function returned
    * @throws IllegalStateException if this union holds no declared variant
    */
   public <R> R match(
-{{#vendorExtensions.javaModel.matchCases}}
+{{#matchCases}}
       java.util.function.Function<? super {{{typeText}}}, ? extends R> on{{name}}{{{end}}}
-{{/vendorExtensions.javaModel.matchCases}}
-{{#vendorExtensions.javaModel.matchCases}}
+{{/matchCases}}
+{{#matchCases}}
     if ({{{test}}}) {
       return on{{name}}.apply({{{held}}});
     }
-{{/vendorExtensions.javaModel.matchCases}}
+{{/matchCases}}
     throw new IllegalStateException("The {{classname}} union holds no declared variant");
   }

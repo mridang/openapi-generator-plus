@@ -51,6 +51,22 @@ class JavaOperationViewTest {
     }
 
     @Test
+    void theRetryCountIsTheOneOfTheOptionsUnlessTheDocumentTurnsRetriesOff() {
+        assertEquals("null", view.maxRetriesArgument());
+        assertEquals("null", view.shouldRetryArgument());
+        decorators.put("optionsParamRequired", true);
+        assertEquals("options.maxRetries()", view.maxRetriesValue());
+        assertEquals("callMaxRetries", view.maxRetriesArgument());
+        assertEquals("callShouldRetry", view.shouldRetryArgument());
+        decorators.put("optionsArgOptional", true);
+        assertEquals("options != null ? options.maxRetries() : null", view.maxRetriesValue());
+        operation.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+        assertEquals("0", view.maxRetriesValue());
+        decorators.clear();
+        assertEquals("0", view.maxRetriesArgument());
+    }
+
+    @Test
     void responseSummariesAreAListEvenWhenNoneWereDecided() {
         assertEquals(List.of(), view.responseSummaryDocs());
         decorators.put("responseSummaries", List.of("200: ok"));
