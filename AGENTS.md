@@ -121,6 +121,20 @@ The error contract, the test layout, the linting rules, the guardrails that bit 
 - No generated file may disable a whole tool or rule set; a rule that cannot be met is named in the shipped config with a one-line reason.
 - A difference between two languages is a defect until a named language feature forces it; the forced ones are listed there so that nobody aligns them away.
 
+## Dependencies of the generated clients
+
+The goal is a client with the fewest dependencies possible, so that nobody has to manage them after the client is generated. These are the owner's rules.
+
+- Each SDK is one package and one module. Do not split a client into extra modules or packages to make a dependency optional. Do not split the test or tool requirements into another module.
+- Make a feature optional with the mechanism of the language, inside that one package: an optional dependency in Java, an extra in Python, a rescued require in Ruby, `suggest` in PHP, an optional peer dependency in Node, a Cargo feature in Rust, an optional dependency in Elixir, and in Go a separate package of the same module that the user imports.
+- Compression codecs such as brotli and zstd, and OpenTelemetry, are optional in every language.
+- If a language uses a library, the other languages use the same library or have a reason that is written down. If the code that a library replaces is small and simple, write it inline and drop the library.
+- Do not ship a test, build or documentation tool to consumers. Test-only packages stay in the test scope, and the documentation plugin stays out of the runtime manifest.
+- Use the BOM of a library family when one is published, such as `jackson-bom`. Declare each artifact that the code imports directly.
+- Use the current major version of a library when it exists and the tests pass. A new major version that adds a dependency is still allowed, but the issue says so.
+- Tests are identical across all SDKs. Do not use a faker library. Use the same hard-coded sample values in every language.
+- Every dependency has a reason that can be checked in the code. Remove a dependency that nothing imports.
+
 ## The client SDKs
 
 Six real SDKs are generated from this repo (Zitadel: java, dotnet, php, python, ruby,
