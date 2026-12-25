@@ -53,7 +53,7 @@ module {{moduleName}}
                  '{{callLog.attempts}}' => @attempts,
                  '{{callLog.requestSize}}' => outcome.request_body_size,
                  '{{callLog.responseSize}}' => Integer(outcome.headers&.get('content-length'), 10, exception: false),
-                 '{{callLog.contentType}}' => outcome.headers&.get('content-type')&.split(';')&.first&.strip&.downcase,
+                 '{{callLog.contentType}}' => media_type_of(outcome.headers&.get('content-type')),
                  '{{callLog.errorType}}' => error_type(outcome),
                  '{{callLog.requestId}}' => outcome.headers&.get('x-request-id'),
                  '{{callLog.traceId}}' => @trace_id)
@@ -68,6 +68,10 @@ module {{moduleName}}
 
       def status_of(ended)
         ended.status_code if ended.status_code.positive?
+      end
+
+      def media_type_of(content_type)
+        content_type.sub(/;.*/, '').strip.downcase if content_type
       end
 
       def retry_reason(info)

@@ -33,7 +33,10 @@ module Petstore::Client
   #   @return [ISO8601::Duration]
   # @!attribute [r] request_body_size
   #   @return [Integer, nil]
-  CallOutcome = Data.define(:status_code, :headers, :error, :duration, :request_body_size) do
+  CallOutcome = Data.define(:status_code, :headers, :error, :duration, :request_body_size)
+
+  # The size of the body is optional, so an outcome is built without it too.
+  class CallOutcome
     def initialize(status_code:, headers:, error:, duration:, request_body_size: nil)
       super
     end

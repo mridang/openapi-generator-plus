@@ -576,6 +576,7 @@ hooks025 | When a later hook of a chain throws from start, the observers already
 hooks026 | The observer of a call hook is told of each retry before its wait with the number of the attempt that failed, the wait in milliseconds, the status code (0 when no response arrived) and the error, once per retry and before finish
 hooks027 | A call that is not retried, the replay after a 401 and a redirect give no retry notification, and a retry the time budget refuses gives none
 hooks028 | An error thrown by the retry notification is swallowed and the call goes on, and chain tells the observers of a retry in the order of the hooks
+hooks029 | finish gets the size of the encoded request body in bytes, not in characters
 langcsharp001 | Constructing a model with an unknown enum value keeps that value without throwing
 langcsharp002 | Malformed JSON raises the library serialization error and no native parser error escapes
 langcsharp003 | A null in a free-form field stays null after decoding

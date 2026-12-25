@@ -60,7 +60,7 @@ module Petstore::Client
                  'http.request.attempts' => @attempts,
                  'http.request.body.size' => outcome.request_body_size,
                  'http.response.body.size' => Integer(outcome.headers&.get('content-length'), 10, exception: false),
-                 'http.response.content_type' => outcome.headers&.get('content-type')&.split(';')&.first&.strip&.downcase,
+                 'http.response.content_type' => media_type_of(outcome.headers&.get('content-type')),
                  'error.type' => error_type(outcome),
                  'http.response.request_id' => outcome.headers&.get('x-request-id'),
                  'trace_id' => @trace_id)
@@ -75,6 +75,10 @@ module Petstore::Client
 
       def status_of(ended)
         ended.status_code if ended.status_code.positive?
+      end
+
+      def media_type_of(content_type)
+        content_type.sub(/;.*/, '').strip.downcase if content_type
       end
 
       def retry_reason(info)

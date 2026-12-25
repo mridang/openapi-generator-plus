@@ -218,6 +218,7 @@ defmodule PetstoreClient.CallHookTest do
     end)
   end
 
+  @tag :capture_log
   @tag bhv: "logging001"
   test "the logging hook writes one debug record with the agreed fields" do
     assert [{:debug, report}] = logged_call()
@@ -226,11 +227,13 @@ defmodule PetstoreClient.CallHookTest do
              "message,operation.name,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id"
   end
 
+  @tag :capture_log
   @tag bhv: "logging002"
   test "no record of the logging hook holds a query string a header value or a credential" do
     refute inspect(logged_call()) =~ "hidden-value"
   end
 
+  @tag :capture_log
   @tag bhv: "logging003"
   test "the logging hook writes one warning record for a retry" do
     [{level, report}] =

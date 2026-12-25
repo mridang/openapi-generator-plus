@@ -104,6 +104,7 @@
 
       def record: (String, Hash[String, untyped]) -> Hash[String, untyped]
       def status_of: (CallOutcome | RetryInfo) -> Integer?
+      def media_type_of: (String?) -> String?
       def retry_reason: (RetryInfo) -> String
       def error_type: (CallOutcome) -> String?
     end

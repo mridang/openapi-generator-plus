@@ -174,17 +174,20 @@ defmodule {{moduleName}}.CallHookTest do
     end)
   end
 
+  @tag :capture_log
   @tag bhv: "logging001"
   test "the logging hook writes one debug record with the agreed fields" do
     assert [{:debug, report}] = logged_call()
     assert Enum.map_join(report, ",", fn {name, _value} -> name end) == "message,{{callLog.finishedFieldsText}}"
   end
 
+  @tag :capture_log
   @tag bhv: "logging002"
   test "no record of the logging hook holds a query string a header value or a credential" do
     refute inspect(logged_call()) =~ "hidden-value"
   end
 
+  @tag :capture_log
   @tag bhv: "logging003"
   test "the logging hook writes one warning record for a retry" do
     [{level, report}] =
