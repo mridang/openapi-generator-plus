@@ -9625,7 +9625,7 @@ async fn the_as_request_method_returns_the_request_of_the_call_and_sends_nothing
         .await
         .expect("a request");
     assert!(matches!(built.body, Some(RequestBody::Source(_))));
-    assert!(built.headers["Content-Type"].starts_with("multipart/form-data; boundary="));
+    assert!(built.headers["Content-Type"].starts_with("multipart/mixed; boundary="));
     client
         .send_request(
             &built.method,
