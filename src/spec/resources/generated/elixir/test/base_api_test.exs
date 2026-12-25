@@ -8605,6 +8605,28 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert names_of(pages) == ["f1", "f2"]
     assert Enum.map(seen(links), & &1.path) == ["/saved/feed", "/pet/next"]
     assert seen_param(links, "x") == ["1", nil]
+
+    # A next link relative to a base URL with user information is no foreign URL.
+    base = "https://user:pass@api.example.com/v1"
+    bearer = PetstoreClient.Auth.BearerAuthenticator.new(base, "t0")
+    client = PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new([]))
+
+    api =
+      PetstoreClient.Api.PetApi.new(
+        client,
+        PetstoreClient.Configuration.new(base_url: base),
+        bearer
+      )
+
+    for {url, sent} <- [
+          {base <> "/pet/feed?page=1", "Bearer t0"},
+          {"https://user:other@api.example.com/v1", nil}
+        ] do
+      assert {:ok, built} =
+               PetstoreClient.Api.PetApi.list_pet_feed_as_request(api, nil, request_url: url)
+
+      assert built.headers["Authorization"] == sent
+    end
   end
 
   @tag bhv: "pagination012"

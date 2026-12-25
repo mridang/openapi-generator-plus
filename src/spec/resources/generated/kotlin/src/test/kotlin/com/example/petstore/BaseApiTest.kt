@@ -1393,7 +1393,7 @@ class BaseApiTest {
             val sent = mutableListOf<Pair<String?, Any?>>()
             val own =
                 object : CapturingApiClient() {
-                    override fun compressRequests(omitDefaultHeaders: List<String>) = true
+                    override fun compressRequestsFor(omitDefaultHeaders: List<String>) = true
 
                     override suspend fun sendRequest(
                         method: String,

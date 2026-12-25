@@ -59,9 +59,9 @@ class ListPetCatalogOptions(
 ) {
     /**
      * Returns a copy of these options with the given values: every parameter, the timeout, the retry
-     * count, the headers, the raw query, the raw body, the omitted headers and the request URL keep the value they have
-     * here unless a new one is passed. A paged list
-     * uses it to send each page with its own cursor and leaves the caller's options untouched.
+     * count, the headers, the raw query, the raw body, the omitted headers and the request URL keep the
+     * value they have here unless a new one is passed. A paged list uses it to send each page with its own
+     * cursor and leaves the caller's options untouched.
      */
     internal fun copy(
         bucket: Bucket? = this.bucket,

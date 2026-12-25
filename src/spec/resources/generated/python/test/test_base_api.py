@@ -62,6 +62,7 @@ from petstore_client.default_api_client import DefaultApiClient
 from petstore_client.transport_options import TransportOptions
 from petstore_client.api_client import ApiClient
 from petstore_client.auth.authenticator import Authenticator
+from petstore_client.auth.bearer_authenticator import BearerAuthenticator
 from petstore_client.auth.oauth.oauth2_client_credentials_authenticator import (
     OAuth2ClientCredentialsAuthenticator,
 )
@@ -8065,6 +8066,20 @@ class TestPagedLists:
         assert _params_seen(links, "extra") == ["1", None], (
             "the next URL holds the whole query"
         )
+
+        # A next link relative to a base URL with user information is no foreign URL.
+        base = "https://user:pass@api.example.com/v1"
+        api = PetApi(
+            None, Configuration(base_url=base), BearerAuthenticator(base, "t0")
+        )
+        for url, sent in (
+            (base + "/pet/feed?page=1", "Bearer t0"),
+            ("https://user:other@api.example.com/v1", None),
+        ):
+            built = await api.list_pet_feed_as_request(
+                ListPetFeedOptions(request_url=url)
+            )
+            assert built.headers.get("Authorization") == sent
 
     @pytest.mark.bhv("pagination001")
     async def test_a_paged_operation_reads_no_page_until_the_first_item_or_page_is_requested(

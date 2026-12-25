@@ -1423,6 +1423,7 @@ module Petstore::Client
       def event_stream_headers: (Hash[String, String], untyped) -> Hash[String, String]
       def at_request_url: (CallDescription) -> CallDescription
       def absolute_http_url?: (untyped) -> bool
+      def authority_of: (String) -> String?
       def credential_allowed?: (String, String, Array[String]) -> bool
       def same_origin?: (String, String) -> bool
       def gzip: (String) -> String

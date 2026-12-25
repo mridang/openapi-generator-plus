@@ -1,21 +1,21 @@
-com/example/petstore/ApiClient$DefaultImpls: public static fun attemptHeader (Lcom/example/petstore/ApiClient;Ljava/util/List;)Ljava/lang/String;
+com/example/petstore/ApiClient$DefaultImpls: public static fun attemptHeaderFor (Lcom/example/petstore/ApiClient;Ljava/util/List;)Ljava/lang/String;
 com/example/petstore/ApiClient$DefaultImpls: public static fun close (Lcom/example/petstore/ApiClient;)V
-com/example/petstore/ApiClient$DefaultImpls: public static fun compressRequests (Lcom/example/petstore/ApiClient;Ljava/util/List;)Z
+com/example/petstore/ApiClient$DefaultImpls: public static fun compressRequestsFor (Lcom/example/petstore/ApiClient;Ljava/util/List;)Z
 com/example/petstore/ApiClient$DefaultImpls: public static fun getClock (Lcom/example/petstore/ApiClient;)Lcom/example/petstore/Clock;
 com/example/petstore/ApiClient$DefaultImpls: public static fun getIdempotencyHeader (Lcom/example/petstore/ApiClient;)Ljava/lang/String;
 com/example/petstore/ApiClient$DefaultImpls: public static fun getJitter (Lcom/example/petstore/ApiClient;)Z
-com/example/petstore/ApiClient$DefaultImpls: public static fun idempotencyHeader (Lcom/example/petstore/ApiClient;Ljava/util/List;)Ljava/lang/String;
+com/example/petstore/ApiClient$DefaultImpls: public static fun idempotencyHeaderFor (Lcom/example/petstore/ApiClient;Ljava/util/List;)Ljava/lang/String;
 com/example/petstore/ApiClient$DefaultImpls: public static fun sendRequest (Lcom/example/petstore/ApiClient;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;ZZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiClient$DefaultImpls: public static fun sendStreaming (Lcom/example/petstore/ApiClient;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiClient$DefaultImpls: public static fun sendTokenRequest (Lcom/example/petstore/ApiClient;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiClient: public abstract fun sendRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-com/example/petstore/ApiClient: public fun attemptHeader (Ljava/util/List;)Ljava/lang/String;
+com/example/petstore/ApiClient: public fun attemptHeaderFor (Ljava/util/List;)Ljava/lang/String;
 com/example/petstore/ApiClient: public fun close ()V
-com/example/petstore/ApiClient: public fun compressRequests (Ljava/util/List;)Z
+com/example/petstore/ApiClient: public fun compressRequestsFor (Ljava/util/List;)Z
 com/example/petstore/ApiClient: public fun getClock ()Lcom/example/petstore/Clock;
 com/example/petstore/ApiClient: public fun getIdempotencyHeader ()Ljava/lang/String;
 com/example/petstore/ApiClient: public fun getJitter ()Z
-com/example/petstore/ApiClient: public fun idempotencyHeader (Ljava/util/List;)Ljava/lang/String;
+com/example/petstore/ApiClient: public fun idempotencyHeaderFor (Ljava/util/List;)Ljava/lang/String;
 com/example/petstore/ApiClient: public fun sendRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;ZZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiClient: public fun sendStreaming (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/ApiClient: public fun sendTokenRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -176,13 +176,13 @@ com/example/petstore/Configuration: public fun toString ()Ljava/lang/String;
 com/example/petstore/Configuration: public static final field Companion Lcom/example/petstore/Configuration$Companion;
 com/example/petstore/DefaultApiClient: public fun <init> ()V
 com/example/petstore/DefaultApiClient: public fun <init> (Lcom/example/petstore/TransportOptions;)V
-com/example/petstore/DefaultApiClient: public fun attemptHeader (Ljava/util/List;)Ljava/lang/String;
+com/example/petstore/DefaultApiClient: public fun attemptHeaderFor (Ljava/util/List;)Ljava/lang/String;
 com/example/petstore/DefaultApiClient: public fun close ()V
-com/example/petstore/DefaultApiClient: public fun compressRequests (Ljava/util/List;)Z
+com/example/petstore/DefaultApiClient: public fun compressRequestsFor (Ljava/util/List;)Z
 com/example/petstore/DefaultApiClient: public fun getClock ()Lcom/example/petstore/Clock;
 com/example/petstore/DefaultApiClient: public fun getIdempotencyHeader ()Ljava/lang/String;
 com/example/petstore/DefaultApiClient: public fun getJitter ()Z
-com/example/petstore/DefaultApiClient: public fun idempotencyHeader (Ljava/util/List;)Ljava/lang/String;
+com/example/petstore/DefaultApiClient: public fun idempotencyHeaderFor (Ljava/util/List;)Ljava/lang/String;
 com/example/petstore/DefaultApiClient: public fun sendRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/DefaultApiClient: public fun sendRequest (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;ZZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/DefaultApiClient: public fun sendStreaming (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

@@ -300,10 +300,16 @@ defmodule {{moduleName}}.Api.BaseApi do
         params
 
       url ->
-        auth = if credential_allowed?(url, state.config.base_url, []), do: params.auth, else: @no_auth
+        # A base URL with user information gives it to the next links that a paginator resolves
+        # against it, and those stay at home.
+        home = authority_of(url) == authority_of(state.config.base_url)
+        auth = if home or credential_allowed?(url, state.config.base_url, []), do: params.auth, else: @no_auth
         %{params | path: url |> String.split("#", parts: 2) |> hd(), query_params: [], auth: auth}
     end
   end
+
+  # The text of a URL before its path, from the scheme on.
+  defp authority_of(url), do: ~r{\A[^:]*://[^/?#]*} |> Regex.run(url) |> List.wrap() |> List.first()
 
   # Whether a call may send the credential of the client to `path`: always for a path under the base
   # URL, and for an absolute URL only when its origin is that of the base URL or one of `origins`. A

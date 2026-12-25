@@ -687,7 +687,10 @@ module Petstore::Client
         no_query = {} # : Hash[String, untyped]
         # A fragment is never sent, and a query appended after it would be lost.
         target = request_url.sub(/#.*\z/m, '')
-        auth = credential_allowed?(request_url, @config.base_url, []) ? call.auth : NO_AUTH
+        # A base URL with user information gives it to the next links that a paginator
+        # resolves against it, and those stay at home.
+        home = authority_of(request_url) == authority_of(@config.base_url)
+        auth = home || credential_allowed?(request_url, @config.base_url, []) ? call.auth : NO_AUTH
         CallDescription.new([method, target, no_query, header_params, body, accepts, content_type], auth, call.settings)
       end
 
@@ -696,6 +699,11 @@ module Petstore::Client
         text.is_a?(String) && text.start_with?('http://', 'https://') && !URI.parse(text).host.to_s.empty?
       rescue URI::InvalidURIError
         false
+      end
+
+      # The text of a URL before its path, from the scheme on.
+      def authority_of(url)
+        url[%r{\A[^:]*://[^/?#]*}]
       end
 
       # Whether a call may send the credential of the client to +path+: always for

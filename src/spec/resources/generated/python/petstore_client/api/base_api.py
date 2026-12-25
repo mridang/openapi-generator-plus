@@ -294,6 +294,12 @@ def _without_encoded_part(value: Any) -> Any:
     return value.value if isinstance(value, EncodedPart) else value
 
 
+def _authority_of(url: str) -> str:
+    """The text of a URL before its path, from the scheme on."""
+    scheme, _, rest = url.partition("://")
+    return scheme + "://" + re.split(r"[/?#]", rest, maxsplit=1)[0]
+
+
 def _credential_allowed(path: str, base_url: str, origins: Sequence[str] = ()) -> bool:
     """Whether a request to ``path`` may carry the credential of the client (D966).
 
@@ -661,7 +667,10 @@ class BaseApi:
         if request_url is not None:
             path = request_url.partition("#")[0]
             query_params = {}
-            if not _credential_allowed(path, self._config.base_url):
+            # A base URL with user information gives it to the next links that a paginator
+            # resolves against it, and those stay at home.
+            home = _authority_of(path) == _authority_of(self._config.base_url)
+            if not home and not _credential_allowed(path, self._config.base_url):
                 auth = NO_AUTH
         if path.startswith("http://") or path.startswith("https://"):
             url = path

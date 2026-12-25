@@ -815,7 +815,7 @@ abstract class BaseApi {
         /* D962: the first number is on the headers before the hook sees them; the transport writes the
          * next one before each retry. */
         val attemptHeader =
-            apiClient.attemptHeader(omitted)?.takeUnless { name -> headers.keys.any { it.equals(name, ignoreCase = true) } }
+            apiClient.attemptHeaderFor(omitted)?.takeUnless { name -> headers.keys.any { it.equals(name, ignoreCase = true) } }
         if (attemptHeader != null) {
             headers[attemptHeader] = "1"
         }
@@ -835,7 +835,7 @@ abstract class BaseApi {
         }
         if (requestBody is String &&
             requestBody.isNotEmpty() &&
-            apiClient.compressRequests(request.call.omitHeaders.orEmpty()) &&
+            apiClient.compressRequestsFor(request.call.omitHeaders.orEmpty()) &&
             headers.keys.none { it.equals("Content-Encoding", ignoreCase = true) }
         ) {
             request.sendCompressed(requestBody)
@@ -1078,7 +1078,7 @@ abstract class BaseApi {
         headers: MutableMap<String, String>,
         omitted: List<String>,
     ) {
-        val name = apiClient.idempotencyHeader(omitted) ?: return
+        val name = apiClient.idempotencyHeaderFor(omitted) ?: return
         if (method.uppercase(java.util.Locale.ROOT) in SAFE_METHODS || headers.keys.any { it.equals(name, ignoreCase = true) }) {
             return
         }

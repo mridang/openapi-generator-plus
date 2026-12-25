@@ -583,6 +583,15 @@ describe Petstore::Client::Paginator do
     options = Petstore::Client::Api::Options::ListPetNextUrlOptions.new(request_url: "#{links.url}/saved/feed?p=1")
     _(names(pet_api_for(links).list_pet_next_url_pages(options))).must_equal %w[f1 f2]
     _(links.seen.map(&:path)).must_equal %w[/saved/feed /pet/next]
+
+    # A next link relative to a base URL with user information is no foreign URL.
+    base = 'https://user:pass@api.example.com/v1'
+    config = Petstore::Client::Configuration.new(base_url: base, default_headers: {})
+    api = Petstore::Client::Api::PetApi.new(nil, config, Petstore::Client::Auth::BearerAuthenticator.new(base, 't0'))
+    { "#{base}/pet/feed?page=1" => 'Bearer t0', 'https://user:other@api.example.com/v1' => '' }.each do |url, sent|
+      feed = Petstore::Client::Api::Options::ListPetFeedOptions.new(request_url: url)
+      _(api.list_pet_feed_as_request(feed).headers['Authorization'].to_s).must_equal sent
+    end
   ensure
     server&.close
     links&.close

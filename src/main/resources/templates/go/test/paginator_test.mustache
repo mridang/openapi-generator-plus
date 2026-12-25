@@ -1061,4 +1061,23 @@ func TestPaginator_ARequestURLIsTheFirstPageOnlyAndTheNextPagesAreFoundAsTheDocu
 	if links.seen[0].path != "/saved/feed" || links.seen[1].path != "/pet/next" {
 		t.Errorf("expected the next link to be followed, got %+v", links.seen)
 	}
+
+	/* A next link relative to a base URL with user information is no foreign URL. */
+	feed := servePaged(t, func(r pagedRequest, n int) pagedReply {
+		if n == 1 {
+			return okReply("["+petJSON("f0")+"]", `Link: </pet/feed?page=1>; rel="next"`)
+		}
+		return okReply("[" + petJSON("f1") + "]")
+	})
+	client := NewDefaultApiClient(nil)
+	t.Cleanup(func() { _ = client.Close() })
+	base := strings.Replace(feed.url(""), "://", "://user:pass@", 1)
+	api := NewPetApi(client, NewConfigurationBuilder().BaseURL(base).Build(), &attemptTokens{}, Credentials{})
+	names, err = petNames(api.ListPetFeedPages(context.Background(), nil).Items())
+	wantNames(t, names, err, "f0", "f1")
+	for i := range 2 {
+		if got := feed.request(i).headers["authorization"]; got != "Bearer t0" {
+			t.Errorf("page %d: expected the credential of the client, got %q", i, got)
+		}
+	}
 }

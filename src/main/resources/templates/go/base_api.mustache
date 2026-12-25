@@ -1302,10 +1302,22 @@ func (b *baseApi) atRequestURL(params *invokeApiParams) *invokeApiParams {
 	/* A fragment is never sent, and a query appended after it would be lost. */
 	params.path, _, _ = strings.Cut(requestURL, "#")
 	params.queryParams = nil
-	if !credentialAllowed(requestURL, b.config.BaseURL(), nil) {
+	/* A base URL with user information gives it to the next links that a paginator
+	 * resolves against it, and those stay at home. */
+	home := authorityOf(requestURL) == authorityOf(b.config.BaseURL())
+	if !home && !credentialAllowed(requestURL, b.config.BaseURL(), nil) {
 		params.auth = noAuth
 	}
 	return params
+}
+
+// authorityOf returns the text of a URL before its path, from the scheme on.
+func authorityOf(text string) string {
+	scheme, rest, _ := strings.Cut(text, "://")
+	if end := strings.IndexAny(rest, "/?#"); end >= 0 {
+		rest = rest[:end]
+	}
+	return scheme + "://" + rest
 }
 
 // credentialAllowed reports whether Request may send the credential of the client

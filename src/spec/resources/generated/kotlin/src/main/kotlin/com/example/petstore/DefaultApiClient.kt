@@ -205,15 +205,15 @@ class DefaultApiClient internal constructor(
 
     /** [TransportOptions.idempotencyHeader], or null when a default header of that name is the key. */
     override val idempotencyHeader: String?
-        get() = idempotencyHeader(emptyList())
+        get() = idempotencyHeaderFor(emptyList())
 
-    override fun idempotencyHeader(omitDefaultHeaders: List<String>): String? = transportOptions.idempotencyHeader?.takeUnless { hasHeader(defaultHeadersWithout(omitDefaultHeaders), it) }
+    override fun idempotencyHeaderFor(omitDefaultHeaders: List<String>): String? = transportOptions.idempotencyHeader?.takeUnless { hasHeader(defaultHeadersWithout(omitDefaultHeaders), it) }
 
     /** [TransportOptions.attemptHeader], or null when a default header of that name is sent instead. */
-    override fun attemptHeader(omitDefaultHeaders: List<String>): String? = transportOptions.attemptHeader?.takeUnless { hasHeader(defaultHeadersWithout(omitDefaultHeaders), it) }
+    override fun attemptHeaderFor(omitDefaultHeaders: List<String>): String? = transportOptions.attemptHeader?.takeUnless { hasHeader(defaultHeadersWithout(omitDefaultHeaders), it) }
 
     /** [TransportOptions.compressRequests], unless a default header already names a `Content-Encoding`. */
-    override fun compressRequests(omitDefaultHeaders: List<String>): Boolean = transportOptions.compressRequests && !hasHeader(defaultHeadersWithout(omitDefaultHeaders), "Content-Encoding")
+    override fun compressRequestsFor(omitDefaultHeaders: List<String>): Boolean = transportOptions.compressRequests && !hasHeader(defaultHeadersWithout(omitDefaultHeaders), "Content-Encoding")
 
     private fun defaultHeadersWithout(omitted: List<String>): Map<String, String> = withoutHeaders(transportOptions.defaultHeaders, omitted)
 

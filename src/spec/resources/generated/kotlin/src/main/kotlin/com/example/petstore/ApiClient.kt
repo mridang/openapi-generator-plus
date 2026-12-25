@@ -149,7 +149,7 @@ interface ApiClient : AutoCloseable {
      * @param omitDefaultHeaders the names, in any letter case, of the default headers the call leaves out
      * @return the header name, or `null` when no key is added
      */
-    fun idempotencyHeader(omitDefaultHeaders: List<String>): String? = idempotencyHeader
+    fun idempotencyHeaderFor(omitDefaultHeaders: List<String>): String? = idempotencyHeader
 
     /**
      * The name of the header an operation puts the number of its attempt in, or `null` (the default)
@@ -160,7 +160,7 @@ interface ApiClient : AutoCloseable {
      * @param omitDefaultHeaders the names, in any letter case, of the default headers the call leaves out
      * @return the header name, or `null` when the attempts are not numbered
      */
-    fun attemptHeader(omitDefaultHeaders: List<String>): String? = null
+    fun attemptHeaderFor(omitDefaultHeaders: List<String>): String? = null
 
     /**
      * Whether an operation gzips the body it serialised before it hands it to this transport, `false`
@@ -171,5 +171,5 @@ interface ApiClient : AutoCloseable {
      * @param omitDefaultHeaders the names, in any letter case, of the default headers the call leaves out
      * @return `true` when the bodies are gzipped
      */
-    fun compressRequests(omitDefaultHeaders: List<String>): Boolean = false
+    fun compressRequestsFor(omitDefaultHeaders: List<String>): Boolean = false
 }
