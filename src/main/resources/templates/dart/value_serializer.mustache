@@ -795,3 +795,12 @@ List<String>? _toStringList(Object? value) {
   }
   return null;
 }
+
+/// Whether two URLs have the same scheme, host and effective port.
+bool sameOrigin(Uri a, Uri b) {
+  if (a.scheme.toLowerCase() != b.scheme.toLowerCase()) return false;
+  if (a.host.toLowerCase() != b.host.toLowerCase()) return false;
+  final int portA = a.hasPort ? a.port : (a.scheme == 'https' ? 443 : 80);
+  final int portB = b.hasPort ? b.port : (b.scheme == 'https' ? 443 : 80);
+  return portA == portB;
+}

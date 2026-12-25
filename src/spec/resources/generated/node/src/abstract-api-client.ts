@@ -2903,8 +2903,10 @@ export abstract class AbstractApiClient implements ApiClient {
 
   /**
    * Compare two URLs by scheme + host + effective port.
+   *
+   * @internal
    */
-  private static sameOrigin(a: string, b: string): boolean {
+  static sameOrigin(a: string, b: string): boolean {
     try {
       const ua = new URL(a);
       const ub = new URL(b);

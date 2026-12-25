@@ -11,6 +11,8 @@ import type { ApiClient } from "../../api-client.js";
 import { systemClock, type Clock } from "../../clock.js";
 import { OAuth2ServerException } from "../../errors/oauth2-server-exception.js";
 import { OAuth2TokenException } from "../../errors/oauth2-token-exception.js";
+import { SecretString } from "../../secret-string.js";
+import type { OAuth2Token, TokenListener } from "./oauth2-token.js";
 
 /** The fixed order of the token request body keys shared by every SDK; keys outside it follow, sorted. */
 const TOKEN_FORM_KEY_ORDER = [
@@ -34,8 +36,8 @@ const TOKEN_FORM_KEY_ORDER = [
  */
 export class OAuth2TokenManager {
   /**
-   * Largest safety margin (in milliseconds) applied once, when the cached
-   * token is read, so that we refresh slightly before the token actually
+   * Largest safety margin (in milliseconds) applied once, when the token
+   * is kept, so that we refresh slightly before the token actually
    * expires, avoiding a race against the server clock. The margin is half the
    * token's lifetime rounded up to whole seconds, capped at this value, so a
    * token of 30 to 120 seconds is still reused for part of its life, and a
@@ -50,16 +52,24 @@ export class OAuth2TokenManager {
   private apiClient: ApiClient | null = null;
   private clock: Clock = systemClock;
   private accessToken: string | null = null;
+  /* When to ask for a new token: the server's expiry minus the safety margin. */
   private tokenExpiry: number | null = null;
-  private tokenLifetimeMs = 0;
   private refreshToken: string | null = null;
   private inflightRefresh: Promise<string> | null = null;
+  private inflightRevocation: Promise<void> | null = null;
   private exchanged = false;
   private stopped = false;
   /* The id_token of the last token response: null when it carried none, an
    * empty string when its value was not a JSON string. */
   private lastIdToken: string | null = null;
-  /* One manager per scope set an operation asks for, sharing this one's client. */
+  /* The fields added to every token request. */
+  private tokenParams: Readonly<Record<string, string>> = {};
+  /* Told of every token this manager obtains; null when nobody listens. */
+  private tokenListener: TokenListener | null = null;
+  /* The scope set this manager caches the token of, empty for the configured scopes. */
+  private scopes: readonly string[] = [];
+  /* One manager per scope set an operation asks for, sharing this one's client,
+   * token parameters and listener. */
   private readonly scoped = new Map<string, OAuth2TokenManager>();
 
   /**
@@ -71,10 +81,14 @@ export class OAuth2TokenManager {
    * @returns the manager of that set
    */
   forScopes(scopes: readonly string[]): OAuth2TokenManager {
-    const key = [...new Set(scopes)].sort().join(" ");
+    const unique = [...new Set(scopes)].sort();
+    const key = unique.join(" ");
     let manager = this.scoped.get(key);
     if (manager === undefined) {
       manager = new OAuth2TokenManager();
+      manager.scopes = Object.freeze(unique);
+      manager.tokenParams = this.tokenParams;
+      manager.tokenListener = this.tokenListener;
       this.scoped.set(key, manager);
     }
     if (this.apiClient !== null) {
@@ -112,6 +126,128 @@ export class OAuth2TokenManager {
   }
 
   /**
+   * Set fields to add to every token request, refreshes included, such as the
+   * audience some servers require. A field the grant itself sends keeps its
+   * value. The object is copied.
+   *
+   * @param params the names and values to add
+   */
+  setTokenParams(params: Readonly<Record<string, string>>): void {
+    const copied = { ...params };
+    this.tokenParams = copied;
+    this.scoped.forEach((manager) => manager.setTokenParams(copied));
+  }
+
+  /**
+   * Set the function told of every token this manager obtains.
+   *
+   * @param listener the function, or null to remove it
+   */
+  setTokenListener(listener: TokenListener | null): void {
+    this.tokenListener = listener;
+    this.scoped.forEach((manager) => manager.setTokenListener(listener));
+  }
+
+  /**
+   * Replace the session with a token saved earlier. A token with scopes
+   * becomes the token of that scope set. The listener is not told.
+   *
+   * @param token the saved token
+   */
+  restoreToken(token: OAuth2Token): void {
+    if (token.scopes !== undefined && token.scopes.length > 0) {
+      this.forScopes(token.scopes).restoreToken({ ...token, scopes: [] });
+      return;
+    }
+    this.accessToken = token.accessToken.expose() || null;
+    this.refreshToken = token.refreshToken?.expose() || null;
+    this.tokenExpiry = token.expiresAt?.getTime() ?? null;
+    this.exchanged = true;
+  }
+
+  /**
+   * Revoke the tokens of this manager and of its scope sets (RFC 7009) and
+   * forget them. For each it sends the refresh token, which ends the access
+   * tokens of the same grant with it, or the access token when no refresh token
+   * is held; a manager that holds neither sends nothing. Serialised with the
+   * token requests.
+   *
+   * @param revocationUrl the revocation endpoint URL
+   * @param params the form fields of the client authentication
+   * @param extraHeaders the headers of the client authentication
+   * @param signal cancels the request
+   * @throws OAuth2ServerException if the server refuses; that token is kept, so the call can be repeated
+   * @throws OAuth2TokenException if the manager has been stopped
+   */
+  async revokeToken(
+    revocationUrl: string,
+    params: Record<string, string> = {},
+    extraHeaders: Record<string, string> = {},
+    signal?: AbortSignal,
+  ): Promise<void> {
+    for (
+      let running = this.inflight();
+      running !== null;
+      running = this.inflight()
+    ) {
+      await OAuth2TokenManager.settled(running);
+    }
+    const revocation = this.revokeSession(
+      revocationUrl,
+      params,
+      extraHeaders,
+      signal,
+    );
+    this.inflightRevocation = revocation;
+    try {
+      await revocation;
+    } finally {
+      this.inflightRevocation = null;
+    }
+  }
+
+  /** Revoke and forget the session of this manager, then those of its scope sets. */
+  private async revokeSession(
+    revocationUrl: string,
+    params: Record<string, string>,
+    extraHeaders: Record<string, string>,
+    signal: AbortSignal | undefined,
+  ): Promise<void> {
+    signal?.throwIfAborted();
+    this.assertRunning();
+    const token = this.refreshToken ?? this.accessToken;
+    if (token !== null) {
+      const hint =
+        this.refreshToken === null ? "access_token" : "refresh_token";
+      await this.postForm(
+        revocationUrl,
+        { token, token_type_hint: hint, ...params },
+        extraHeaders,
+        signal,
+      );
+    }
+    this.accessToken = null;
+    this.refreshToken = null;
+    this.tokenExpiry = null;
+    this.exchanged = false;
+    for (const manager of this.scoped.values()) {
+      await manager.revokeToken(revocationUrl, params, extraHeaders, signal);
+    }
+  }
+
+  /** The token request or revocation in flight, null when there is none. */
+  private inflight(): Promise<unknown> | null {
+    return this.inflightRefresh ?? this.inflightRevocation;
+  }
+
+  /** Refuse a request once the manager has been stopped. */
+  private assertRunning(): void {
+    if (this.stopped) {
+      throw new OAuth2TokenException("The token manager has been stopped.");
+    }
+  }
+
+  /**
    * Get a valid access token, fetching or refreshing as necessary.
    *
    * When a refresh token is held and the given grant is not itself a
@@ -138,61 +274,104 @@ export class OAuth2TokenManager {
     extraHeaders: Record<string, string> = {},
     refreshUrl: string = tokenUrl,
   ): Promise<string> {
-    if (
-      this.accessToken &&
-      (this.tokenExpiry === null ||
-        this.now() <
-          this.tokenExpiry -
-            Math.min(
-              OAuth2TokenManager.EXPIRY_SAFETY_MARGIN_MS,
-              Math.ceil(this.tokenLifetimeMs / 2000) * 1000,
-            ))
-    ) {
-      return this.accessToken;
+    while (this.inflightRevocation !== null && !this.hasUsableToken()) {
+      await OAuth2TokenManager.settled(this.inflightRevocation);
+    }
+    if (this.hasUsableToken()) {
+      return this.accessToken!;
     }
     if (this.inflightRefresh) {
       return this.inflightRefresh;
     }
+    if (params.grant_type === "refresh_token" && !params.refresh_token) {
+      throw new OAuth2TokenException(
+        "The access token has expired and no refresh token is held",
+      );
+    }
     this.inflightRefresh = (async () => {
       try {
-        if (this.refreshToken && params.grant_type !== "refresh_token") {
-          const refreshParams: Record<string, string> = {
-            grant_type: "refresh_token",
-            refresh_token: this.refreshToken,
-          };
-          if (params.client_id !== undefined) {
-            refreshParams.client_id = params.client_id;
-          }
-          if (params.client_secret !== undefined) {
-            refreshParams.client_secret = params.client_secret;
-          }
-          try {
-            await this.fetchToken(refreshUrl, refreshParams, extraHeaders);
-            if (this.accessToken) {
-              return this.accessToken;
-            }
-          } catch (error) {
-            /* A cancelled refresh is the caller's cancellation, not a revoked
-             * token: rethrow it and never run the original grant. */
-            if (OAuth2TokenManager.isCancellation(error)) {
-              throw error;
-            }
-            /* Refresh failed (e.g. refresh token revoked or expired).
-             * Fall back to re-running the original grant below. */
-          }
-        }
-        if (params.grant_type === "refresh_token" && !params.refresh_token) {
-          throw new OAuth2TokenException(
-            "The access token has expired and no refresh token is held",
-          );
-        }
-        await this.fetchToken(tokenUrl, params, extraHeaders);
-        return this.accessToken!;
+        const token = await this.requestToken(
+          tokenUrl,
+          params,
+          extraHeaders,
+          refreshUrl,
+        );
+        await this.notifyListener(token);
+        return token;
       } finally {
         this.inflightRefresh = null;
       }
     })();
     return this.inflightRefresh;
+  }
+
+  /** Whether an access token is held that has not reached its refresh time. */
+  private hasUsableToken(): boolean {
+    return (
+      Boolean(this.accessToken) &&
+      (this.tokenExpiry === null || this.now() < this.tokenExpiry)
+    );
+  }
+
+  /** Wait for a request in flight to end. Its own caller sees its failure. */
+  private static async settled(running: Promise<unknown>): Promise<void> {
+    await running.catch(() => undefined);
+  }
+
+  /**
+   * Run the refresh grant when a refresh token is held, else the given grant,
+   * and keep the answer.
+   *
+   * @returns the new access token
+   */
+  private async requestToken(
+    tokenUrl: string,
+    params: Record<string, string>,
+    extraHeaders: Record<string, string>,
+    refreshUrl: string,
+  ): Promise<string> {
+    if (this.refreshToken && params.grant_type !== "refresh_token") {
+      const refreshParams: Record<string, string> = {
+        grant_type: "refresh_token",
+        refresh_token: this.refreshToken,
+      };
+      if (params.client_id !== undefined) {
+        refreshParams.client_id = params.client_id;
+      }
+      if (params.client_secret !== undefined) {
+        refreshParams.client_secret = params.client_secret;
+      }
+      try {
+        return await this.fetchToken(refreshUrl, refreshParams, extraHeaders);
+      } catch (error) {
+        /* A cancelled refresh is the caller's cancellation, not a revoked
+         * token: rethrow it and never run the original grant. */
+        if (OAuth2TokenManager.isCancellation(error)) {
+          throw error;
+        }
+        /* Refresh failed (e.g. refresh token revoked or expired).
+         * Fall back to re-running the original grant below. */
+      }
+    }
+    return await this.fetchToken(tokenUrl, params, extraHeaders);
+  }
+
+  /**
+   * Hand the session to the listener. It runs before the token request in
+   * flight ends, so the listener sees one token at a time, in the order they
+   * were obtained.
+   */
+  private async notifyListener(accessToken: string): Promise<void> {
+    await this.tokenListener?.({
+      accessToken: new SecretString(accessToken),
+      refreshToken:
+        this.refreshToken === null
+          ? undefined
+          : new SecretString(this.refreshToken),
+      expiresAt:
+        this.tokenExpiry === null ? undefined : new Date(this.tokenExpiry),
+      scopes: this.scopes,
+    });
   }
 
   /**
@@ -225,43 +404,72 @@ export class OAuth2TokenManager {
     idTokenCheck: ((idToken: string | null) => void) | null = null,
     signal?: AbortSignal,
   ): Promise<string> {
-    while (this.inflightRefresh) {
-      try {
-        await this.inflightRefresh;
-      } catch {
-        /* The earlier request's caller sees its own failure. */
-      }
+    for (
+      let running = this.inflight();
+      running !== null;
+      running = this.inflight()
+    ) {
+      await OAuth2TokenManager.settled(running);
     }
     this.inflightRefresh = (async () => {
-      const previous = {
-        accessToken: this.accessToken,
-        refreshToken: this.refreshToken,
-        tokenExpiry: this.tokenExpiry,
-        tokenLifetimeMs: this.tokenLifetimeMs,
-        exchanged: this.exchanged,
-      };
-      this.accessToken = null;
-      this.refreshToken = null;
-      this.tokenExpiry = null;
       try {
-        await this.fetchToken(tokenUrl, params, extraHeaders, signal);
-        if (idTokenCheck !== null) {
-          idTokenCheck(this.lastIdToken);
-        }
-        this.exchanged = true;
-        return this.accessToken!;
-      } catch (error) {
-        this.accessToken = previous.accessToken;
-        this.refreshToken = previous.refreshToken;
-        this.tokenExpiry = previous.tokenExpiry;
-        this.tokenLifetimeMs = previous.tokenLifetimeMs;
-        this.exchanged = previous.exchanged;
-        throw error;
+        const token = await this.replaceSession(
+          tokenUrl,
+          params,
+          extraHeaders,
+          idTokenCheck,
+          signal,
+        );
+        await this.notifyListener(token);
+        return token;
       } finally {
         this.inflightRefresh = null;
       }
     })();
     return this.inflightRefresh;
+  }
+
+  /**
+   * Run the grant of {@link exchange} on an empty session. On any failure the
+   * previous session is restored and the error is rethrown.
+   *
+   * @returns the new access token
+   */
+  private async replaceSession(
+    tokenUrl: string,
+    params: Record<string, string>,
+    extraHeaders: Record<string, string>,
+    idTokenCheck: ((idToken: string | null) => void) | null,
+    signal: AbortSignal | undefined,
+  ): Promise<string> {
+    const previous = {
+      accessToken: this.accessToken,
+      refreshToken: this.refreshToken,
+      tokenExpiry: this.tokenExpiry,
+      exchanged: this.exchanged,
+    };
+    this.accessToken = null;
+    this.refreshToken = null;
+    this.tokenExpiry = null;
+    try {
+      const token = await this.fetchToken(
+        tokenUrl,
+        params,
+        extraHeaders,
+        signal,
+      );
+      if (idTokenCheck !== null) {
+        idTokenCheck(this.lastIdToken);
+      }
+      this.exchanged = true;
+      return token;
+    } catch (error) {
+      this.accessToken = previous.accessToken;
+      this.refreshToken = previous.refreshToken;
+      this.tokenExpiry = previous.tokenExpiry;
+      this.exchanged = previous.exchanged;
+      throw error;
+    }
   }
 
   /**
@@ -274,7 +482,7 @@ export class OAuth2TokenManager {
   /**
    * Whether an authorization code exchange has established this session.
    *
-   * @returns true once {@link exchange} (or {@link markExchanged}) succeeded
+   * @returns true once {@link exchange} (or {@link markExchanged}) succeeded or {@link restoreToken} was called
    */
   isExchanged(): boolean {
     return this.exchanged;
@@ -330,7 +538,7 @@ export class OAuth2TokenManager {
   /**
    * POST a form-encoded body to an OAuth2 endpoint through the injected
    * ApiClient and return the body of a 2xx answer. The device authorization
-   * request (RFC 8628 section 3.1) uses it too, so both requests share the
+   * request (RFC 8628 section 3.1) and the revocation use it too, so they all share the
    * encoding, the transport and the server error.
    *
    * @internal
@@ -347,9 +555,7 @@ export class OAuth2TokenManager {
     extraHeaders: Record<string, string> = {},
     signal?: AbortSignal,
   ): Promise<string> {
-    if (this.stopped) {
-      throw new OAuth2TokenException("The token manager has been stopped.");
-    }
+    this.assertRunning();
     if (this.apiClient == null) {
       throw new Error(
         "ApiClient has not been injected. " +
@@ -420,16 +626,17 @@ export class OAuth2TokenManager {
    * @param params the token request parameters
    * @param extraHeaders headers sent with the token request
    * @param signal cancels the token request
+   * @returns the new access token
    */
   private async fetchToken(
     tokenUrl: string,
     params: Record<string, string>,
     extraHeaders: Record<string, string> = {},
     signal?: AbortSignal,
-  ): Promise<void> {
+  ): Promise<string> {
     const responseBody = await this.postForm(
       tokenUrl,
-      params,
+      { ...this.tokenParams, ...params },
       extraHeaders,
       signal,
     );
@@ -476,7 +683,6 @@ export class OAuth2TokenManager {
     /* No expires_in means no expiry: a stale expiry from an earlier response
      * must not make every following call refresh again. */
     this.tokenExpiry = null;
-    this.tokenLifetimeMs = 0;
     if (
       typeof json.refresh_token === "string" &&
       json.refresh_token.length > 0
@@ -495,12 +701,16 @@ export class OAuth2TokenManager {
         OAuth2TokenManager.MAX_EXPIRES_IN_SECONDS,
       );
       if (expiresIn > 0) {
-        this.tokenLifetimeMs = expiresIn * 1000;
-        this.tokenExpiry = this.now() + this.tokenLifetimeMs;
+        const margin = Math.min(
+          OAuth2TokenManager.EXPIRY_SAFETY_MARGIN_MS,
+          Math.ceil(expiresIn / 2) * 1000,
+        );
+        this.tokenExpiry = this.now() + expiresIn * 1000 - margin;
       } else {
         this.tokenExpiry = this.now();
       }
     }
+    return accessTokenValue;
   }
 
   /**

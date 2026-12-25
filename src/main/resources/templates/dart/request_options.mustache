@@ -5,7 +5,12 @@ import 'cancellation_token.dart';
 /// keeps the default of the client.
 class RequestOptions {
   /// Creates options that keep every default that is not named.
-  const RequestOptions({this.timeout, this.maxRetries, this.cancellationToken});
+  const RequestOptions({
+    this.timeout,
+    this.maxRetries,
+    this.credentialOrigins = const [],
+    this.cancellationToken,
+  });
 
   /// End-to-end timeout in milliseconds for this call only. When non-null it
   /// replaces the transport's timeout; null keeps it. Must not be negative.
@@ -15,6 +20,12 @@ class RequestOptions {
   /// replacing the transport's `maxRetries`. 0 disables retries; null keeps
   /// the transport's value.
   final int? maxRetries;
+
+  /// The origins, such as `https://files.example.com`, that a call with an
+  /// absolute URL may send the credential of the client to, besides the origin
+  /// of the base URL. An origin is the scheme, the host and the port. A request
+  /// to any other origin goes out without the credential.
+  final List<String> credentialOrigins;
 
   /// Cancels this call: a token that is already cancelled sends nothing, and
   /// one cancelled while the call runs aborts its request (and the token

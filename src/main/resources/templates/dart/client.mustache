@@ -186,7 +186,9 @@ class {{clientClassName}} implements {{clientInterfaceName}} {
   ///
   /// [method] is one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS or TRACE,
   /// in any case. [path] starts with `/` (it is joined to the base URL) or is an
-  /// absolute http or https URL, and is sent as written. A value of [query] is a
+  /// absolute http or https URL, and is sent as written. An absolute URL gets the
+  /// credential of the client only when its scheme, host and port are those of
+  /// the base URL or of an origin in `credentialOrigins`. A value of [query] is a
   /// string, a number, a boolean or a list of those (the key repeats); a null
   /// value is left out. [headers] win over the default headers. [body] is any
   /// JSON value, sent as JSON with `Content-Type: application/json` unless
