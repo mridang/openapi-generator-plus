@@ -73,7 +73,7 @@ class ClientTest {
             () ->
                 client
                     .transport()
-                    .sendRequest("GET", "http://localhost:1/", java.util.Map.of(), null));
+                    .sendRequest("GET", "http://api.invalid/", java.util.Map.of(), null));
     assertEquals("ApiClient has been closed and can no longer send requests", refused.getMessage());
   }
 
@@ -189,7 +189,7 @@ class ClientTest {
     assertThrows(
         IllegalStateException.class,
         () ->
-            client.transport().sendRequest("GET", "http://localhost:1/", java.util.Map.of(), null));
+            client.transport().sendRequest("GET", "http://api.invalid/", java.util.Map.of(), null));
   }
 
   @Test
@@ -239,7 +239,7 @@ class ClientTest {
     assertThrows(
         IllegalStateException.class,
         () ->
-            client.transport().sendRequest("GET", "http://localhost:1/", java.util.Map.of(), null));
+            client.transport().sendRequest("GET", "http://api.invalid/", java.util.Map.of(), null));
   }
 
   @Test
@@ -258,7 +258,7 @@ class ClientTest {
 
     assertEquals(
         200,
-        transport.sendRequest("GET", "http://localhost:1/", java.util.Map.of(), null).statusCode());
+        transport.sendRequest("GET", "http://api.invalid/", java.util.Map.of(), null).statusCode());
   }
 
   @Test
@@ -425,24 +425,22 @@ class ClientTest {
       throws Exception {
     java.util.concurrent.atomic.AtomicReference<String> seenPath =
         new java.util.concurrent.atomic.AtomicReference<>();
-    HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          seenPath.set(exchange.getRequestURI().getPath());
-          exchange.sendResponseHeaders(200, -1);
-          exchange.close();
-        });
-    server.start();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              seenPath.set(exchange.getRequestURI().getPath());
+              exchange.sendResponseHeaders(200, -1);
+              exchange.close();
+            });
     try {
-      String host = "http://localhost:" + server.getAddress().getPort();
+      String host = server.url();
       try (Client client = new Client(new BearerAuthenticator(host, "test-token"))) {
         client.store.deleteOrder(2L);
       }
     } finally {
-      server.stop(0);
+      server.close();
     }
-    assertEquals("/store/order/2", seenPath.get());
+    assertEquals(server.path() + "/store/order/2", seenPath.get());
   }
 
   @Test
@@ -467,23 +465,21 @@ class ClientTest {
   void withTokenTakesATokenProviderInsteadOfAToken() throws Exception {
     java.util.Iterator<String> tokens = List.of("one", "two").iterator();
     List<String> seen = new java.util.concurrent.CopyOnWriteArrayList<>();
-    HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          seen.add(exchange.getRequestHeaders().getFirst("Authorization"));
-          exchange.sendResponseHeaders(200, -1);
-          exchange.close();
-        });
-    server.start();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              seen.add(exchange.getRequestHeaders().getFirst("Authorization"));
+              exchange.sendResponseHeaders(200, -1);
+              exchange.close();
+            });
     try {
-      String host = "http://localhost:" + server.getAddress().getPort();
+      String host = server.url();
       try (Client client = new Client(new BearerAuthenticator(host, tokens::next))) {
         client.store.deleteOrder(1L);
         client.store.deleteOrder(1L);
       }
     } finally {
-      server.stop(0);
+      server.close();
     }
     assertEquals(List.of("Bearer one", "Bearer two"), seen);
   }
@@ -505,24 +501,22 @@ class ClientTest {
   void theBaseURLComesFromTheDefaultAuthenticatorThenTheFirstSchemeCredential() throws Exception {
     java.util.concurrent.atomic.AtomicReference<String> seenPath =
         new java.util.concurrent.atomic.AtomicReference<>();
-    HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          seenPath.set(exchange.getRequestURI().getPath());
-          exchange.sendResponseHeaders(200, -1);
-          exchange.close();
-        });
-    server.start();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              seenPath.set(exchange.getRequestURI().getPath());
+              exchange.sendResponseHeaders(200, -1);
+              exchange.close();
+            });
     try {
-      String host = "http://localhost:" + server.getAddress().getPort();
+      String host = server.url();
       try (Client client = new Client(new BearerAuthenticator(host, "test-token"))) {
         client.store.deleteOrder(1L);
       }
     } finally {
-      server.stop(0);
+      server.close();
     }
-    assertEquals("/store/order/1", seenPath.get());
+    assertEquals(server.path() + "/store/order/1", seenPath.get());
   }
 
   @Test
@@ -540,22 +534,20 @@ class ClientTest {
   void credentialThatSendsHTTPRequestsUsesTheClientsTransport() throws Exception {
     // The credential has no transport of its own: the token request it sends must go
     // through the transport the client was built with, which reaches this server.
-    HttpServer tokenServer = HttpServer.create(new InetSocketAddress(0), 0);
-    tokenServer.createContext(
-        "/token",
-        exchange -> {
-          byte[] body =
-              "{\"access_token\":\"from-transport\",\"expires_in\":3600}"
-                  .getBytes(StandardCharsets.UTF_8);
-          exchange.getResponseHeaders().add("Content-Type", "application/json");
-          exchange.sendResponseHeaders(200, body.length);
-          try (OutputStream os = exchange.getResponseBody()) {
-            os.write(body);
-          }
-        });
-    tokenServer.start();
+    ChasmContainer.Mount tokenServer =
+        ChasmContainer.mount(
+            exchange -> {
+              byte[] body =
+                  "{\"access_token\":\"from-transport\",\"expires_in\":3600}"
+                      .getBytes(StandardCharsets.UTF_8);
+              exchange.getResponseHeaders().add("Content-Type", "application/json");
+              exchange.sendResponseHeaders(200, body.length);
+              try (OutputStream os = exchange.getResponseBody()) {
+                os.write(body);
+              }
+            });
     try {
-      String tokenUrl = "http://127.0.0.1:" + tokenServer.getAddress().getPort() + "/token";
+      String tokenUrl = tokenServer.url() + "/token";
       OAuth2ClientCredentialsAuthenticator credential =
           new OAuth2ClientCredentialsAuthenticator(
               "/api/v3", "client-id", "client-secret", tokenUrl, List.of());
@@ -564,7 +556,7 @@ class ClientTest {
         assertEquals("Bearer from-transport", credential.getAuthHeaders().get("Authorization"));
       }
     } finally {
-      tokenServer.stop(0);
+      tokenServer.close();
     }
   }
 
@@ -953,7 +945,7 @@ class ClientTest {
     assertThrows(
         IllegalStateException.class,
         () ->
-            client.transport().sendRequest("GET", "http://localhost:1/", java.util.Map.of(), null));
+            client.transport().sendRequest("GET", "http://api.invalid/", java.util.Map.of(), null));
   }
 
   @Test
@@ -1059,19 +1051,15 @@ class ClientTest {
   @Tag("hooks010")
   @DisplayName("a hook set on the configuration still fires when the caller supplied the transport")
   void hookSetOnTheConfigurationStillFiresWhenTheCallerSuppliedTheTransport() throws Exception {
-    com.sun.net.httpserver.HttpServer server =
-        com.sun.net.httpserver.HttpServer.create(
-            new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          byte[] body = "{}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
-          exchange.getResponseHeaders().add("Content-Type", "application/json");
-          exchange.sendResponseHeaders(200, body.length);
-          exchange.getResponseBody().write(body);
-          exchange.close();
-        });
-    server.start();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              byte[] body = "{}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+              exchange.getResponseHeaders().add("Content-Type", "application/json");
+              exchange.sendResponseHeaders(200, body.length);
+              exchange.getResponseBody().write(body);
+              exchange.close();
+            });
     java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
     java.util.List<String> started = new java.util.concurrent.CopyOnWriteArrayList<>();
     java.util.List<Integer> finished = new java.util.concurrent.CopyOnWriteArrayList<>();
@@ -1082,7 +1070,7 @@ class ClientTest {
         };
     try (supplied) {
       Client client =
-          Client.builder("http://127.0.0.1:" + server.getAddress().getPort())
+          Client.builder(server.url())
               .transportOptions(TransportOptions.builder().httpClient(supplied).build())
               .callHook(hook)
               .build();
@@ -1092,7 +1080,7 @@ class ClientTest {
       assertEquals(java.util.List.of(200), finished);
       client.close();
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -1100,34 +1088,27 @@ class ClientTest {
   @Tag("lifecycle042")
   @DisplayName("a client built with a caller supplied HTTP transport sends its requests through it")
   void clientBuiltWithACallerSuppliedHTTPTransportSendsItsRequestsThroughIt() throws Exception {
-    com.sun.net.httpserver.HttpServer server =
-        com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(0), 0);
     java.util.concurrent.atomic.AtomicInteger hits =
         new java.util.concurrent.atomic.AtomicInteger();
-    server.createContext(
-        "/ping",
-        exchange -> {
-          hits.incrementAndGet();
-          exchange.sendResponseHeaders(200, -1);
-          exchange.close();
-        });
-    server.start();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              hits.incrementAndGet();
+              exchange.sendResponseHeaders(200, -1);
+              exchange.close();
+            });
     java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
     try {
       com.example.petstore.DefaultApiClient apiClient =
           new com.example.petstore.DefaultApiClient(
               TransportOptions.builder().httpClient(supplied).build());
       com.example.petstore.ApiHttpResponse response =
-          apiClient.sendRequest(
-              "GET",
-              "http://localhost:" + server.getAddress().getPort() + "/ping",
-              java.util.Map.of(),
-              null);
+          apiClient.sendRequest("GET", server.url() + "/ping", java.util.Map.of(), null);
       assertEquals(200, response.statusCode());
       assertEquals(1, hits.get());
     } finally {
       supplied.close();
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -1135,24 +1116,21 @@ class ClientTest {
   @Tag("lifecycle044")
   @DisplayName("a request in flight when the client is closed retries included still completes")
   void requestInFlightWhenTheClientIsClosedRetriesIncludedStillCompletes() throws Exception {
-    com.sun.net.httpserver.HttpServer server =
-        com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(0), 0);
     java.util.concurrent.CountDownLatch arrived = new java.util.concurrent.CountDownLatch(1);
-    server.createContext(
-        "/slow",
-        exchange -> {
-          arrived.countDown();
-          try {
-            Thread.sleep(400);
-          } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-          }
-          byte[] out = "ok".getBytes(java.nio.charset.StandardCharsets.UTF_8);
-          exchange.sendResponseHeaders(200, out.length);
-          exchange.getResponseBody().write(out);
-          exchange.close();
-        });
-    server.start();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              arrived.countDown();
+              try {
+                Thread.sleep(400);
+              } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+              }
+              byte[] out = "ok".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+              exchange.sendResponseHeaders(200, out.length);
+              exchange.getResponseBody().write(out);
+              exchange.close();
+            });
     com.example.petstore.DefaultApiClient apiClient = new com.example.petstore.DefaultApiClient();
     java.util.concurrent.atomic.AtomicReference<com.example.petstore.ApiHttpResponse> result =
         new java.util.concurrent.atomic.AtomicReference<>();
@@ -1161,11 +1139,7 @@ class ClientTest {
             () -> {
               try {
                 result.set(
-                    apiClient.sendRequest(
-                        "GET",
-                        "http://localhost:" + server.getAddress().getPort() + "/slow",
-                        java.util.Map.of(),
-                        null));
+                    apiClient.sendRequest("GET", server.url() + "/slow", java.util.Map.of(), null));
               } catch (RuntimeException e) {
                 result.set(null);
               }
@@ -1180,7 +1154,7 @@ class ClientTest {
       assertNotNull(result.get());
       assertEquals(200, result.get().statusCode());
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -1189,15 +1163,12 @@ class ClientTest {
   @DisplayName(
       "closing the SDK client does not close an HTTP client or session the caller supplied")
   void closingTheSDKClientDoesNotCloseAnHTTPClientOrSessionTheCallerSupplied() throws Exception {
-    com.sun.net.httpserver.HttpServer server =
-        com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(0), 0);
-    server.createContext(
-        "/after",
-        exchange -> {
-          exchange.sendResponseHeaders(200, -1);
-          exchange.close();
-        });
-    server.start();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              exchange.sendResponseHeaders(200, -1);
+              exchange.close();
+            });
     java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
     try {
       com.example.petstore.DefaultApiClient apiClient =
@@ -1206,15 +1177,13 @@ class ClientTest {
       apiClient.close();
       java.net.http.HttpResponse<Void> response =
           supplied.send(
-              java.net.http.HttpRequest.newBuilder(
-                      java.net.URI.create(
-                          "http://localhost:" + server.getAddress().getPort() + "/after"))
+              java.net.http.HttpRequest.newBuilder(java.net.URI.create(server.url() + "/after"))
                   .build(),
               java.net.http.HttpResponse.BodyHandlers.discarding());
       assertEquals(200, response.statusCode());
     } finally {
       supplied.close();
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -1226,22 +1195,20 @@ class ClientTest {
       throws Exception {
     // The credential has no transport of its own: the token request it sends must go
     // through the transport the client was built with, which reaches this server.
-    HttpServer tokenServer = HttpServer.create(new InetSocketAddress(0), 0);
-    tokenServer.createContext(
-        "/token",
-        exchange -> {
-          byte[] body =
-              "{\"access_token\":\"from-transport\",\"expires_in\":3600}"
-                  .getBytes(StandardCharsets.UTF_8);
-          exchange.getResponseHeaders().add("Content-Type", "application/json");
-          exchange.sendResponseHeaders(200, body.length);
-          try (OutputStream os = exchange.getResponseBody()) {
-            os.write(body);
-          }
-        });
-    tokenServer.start();
+    ChasmContainer.Mount tokenServer =
+        ChasmContainer.mount(
+            exchange -> {
+              byte[] body =
+                  "{\"access_token\":\"from-transport\",\"expires_in\":3600}"
+                      .getBytes(StandardCharsets.UTF_8);
+              exchange.getResponseHeaders().add("Content-Type", "application/json");
+              exchange.sendResponseHeaders(200, body.length);
+              try (OutputStream os = exchange.getResponseBody()) {
+                os.write(body);
+              }
+            });
     try {
-      String tokenUrl = "http://127.0.0.1:" + tokenServer.getAddress().getPort() + "/token";
+      String tokenUrl = tokenServer.url() + "/token";
       OAuth2ClientCredentialsAuthenticator credential =
           new OAuth2ClientCredentialsAuthenticator(
               "/api/v3", "client-id", "client-secret", tokenUrl, List.of());
@@ -1250,7 +1217,7 @@ class ClientTest {
         assertEquals("Bearer from-transport", credential.getAuthHeaders().get("Authorization"));
       }
     } finally {
-      tokenServer.stop(0);
+      tokenServer.close();
     }
   }
 
@@ -1658,7 +1625,7 @@ class ClientTest {
       throws Exception {
     try (RequestServer server = new RequestServer()) {
       try (Client client =
-          new Client(new BearerAuthenticator("http://127.0.0.1:1", "test-token"))) {
+          new Client(new BearerAuthenticator("http://api.invalid", "test-token"))) {
         client.request("GET", server.url() + "/absolute/path?x=1", null, null, null, null);
         assertEquals("/absolute/path?x=1", server.target);
       }

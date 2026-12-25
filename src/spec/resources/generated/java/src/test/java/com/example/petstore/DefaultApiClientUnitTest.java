@@ -23,6 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.example.petstore.errors.ApiException;
 import com.example.petstore.errors.OpenAPIException;
+import com.sun.net.httpserver.HttpContext;
+import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -488,6 +490,34 @@ class DefaultApiClientUnitTest {
   @AfterAll
   static void stopServer() {
     server.stop(0);
+  }
+
+  /**
+   * Serves a handler below a path of its own on the server of this class, until it is unmounted.
+   */
+  private static HttpContext mount(HttpHandler handler) {
+    return server.createContext("/" + java.util.UUID.randomUUID(), handler);
+  }
+
+  private static void unmount(HttpContext mounted) {
+    server.removeContext(mounted);
+  }
+
+  private static String urlOf(HttpContext mounted) {
+    return baseUrl + mounted.getPath();
+  }
+
+  static String urlOf(java.net.Socket refusing) {
+    return "http://127.0.0.1:" + refusing.getLocalPort();
+  }
+
+  /**
+   * A port that refuses every connection: bound, so no other process gets it, and never listening.
+   */
+  static java.net.Socket refusingPort() throws IOException {
+    java.net.Socket held = new java.net.Socket();
+    held.bind(new InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0));
+    return held;
   }
 
   /** Forwards every call to a real client and records the requests it was asked to send. */
@@ -1040,19 +1070,21 @@ class DefaultApiClientUnitTest {
   @Test
   @Tag("errors078")
   @DisplayName("a transport failure message never shows the query string of the request URL")
-  void transportFailureMessageNeverShowsTheQueryStringOfTheRequestURL() {
-    DefaultApiClient client =
-        new DefaultApiClient(TransportOptions.builder().maxRetries(0).build());
-    com.example.petstore.errors.NetworkException ex =
-        assertThrowsExactly(
-            com.example.petstore.errors.NetworkException.class,
-            () ->
-                client.sendRequest(
-                    "GET", "http://127.0.0.1:1/never?token=QUERYSECRET", Map.of(), null));
-    assertFalse(
-        ex.getMessage() != null && ex.getMessage().contains("QUERYSECRET"), ex.getMessage());
-    assertFalse(
-        String.valueOf(ex.getCause()).contains("QUERYSECRET"), String.valueOf(ex.getCause()));
+  void transportFailureMessageNeverShowsTheQueryStringOfTheRequestURL() throws Exception {
+    try (java.net.Socket refusing = refusingPort()) {
+      DefaultApiClient client =
+          new DefaultApiClient(TransportOptions.builder().maxRetries(0).build());
+      com.example.petstore.errors.NetworkException ex =
+          assertThrowsExactly(
+              com.example.petstore.errors.NetworkException.class,
+              () ->
+                  client.sendRequest(
+                      "GET", urlOf(refusing) + "/never?token=QUERYSECRET", Map.of(), null));
+      assertFalse(
+          ex.getMessage() != null && ex.getMessage().contains("QUERYSECRET"), ex.getMessage());
+      assertFalse(
+          String.valueOf(ex.getCause()).contains("QUERYSECRET"), String.valueOf(ex.getCause()));
+    }
   }
 
   @Test
@@ -1304,7 +1336,7 @@ class DefaultApiClientUnitTest {
     // F901: userinfo is percent-decoded, but a literal '+' is not a space.
     String credentials = "svc" + ":" + "p" + "+" + "q%20r";
     TransportOptions transport =
-        TransportOptions.builder().proxy("http://" + credentials + "@127.0.0.1:9999").build();
+        TransportOptions.builder().proxy("http://" + credentials + "@proxy.invalid").build();
     DefaultApiClient client = new DefaultApiClient(transport);
 
     Field field = DefaultApiClient.class.getDeclaredField("proxyAuthHeader");
@@ -1319,7 +1351,7 @@ class DefaultApiClientUnitTest {
   @DisplayName(
       "a request that opts out of default headers sends none of the transport default headers")
   void noDefaultHeadersLeavesTheTransportDefaultHeadersOffARequest() throws Exception {
-    TransportOptions transport = TransportOptions.builder().proxy("http://127.0.0.1:9999").build();
+    TransportOptions transport = TransportOptions.builder().proxy("http://proxy.invalid").build();
     DefaultApiClient client = new DefaultApiClient(transport);
 
     Field field = DefaultApiClient.class.getDeclaredField("proxyAuthHeader");
@@ -1584,25 +1616,28 @@ class DefaultApiClientUnitTest {
   @Tag("misc036")
   @DisplayName("a callers body part stays readable after the request it was sent with fails")
   void callersBodyPartStaysReadableAfterTheRequestItWasSentWithFails() throws Exception {
-    String url;
-    try (java.net.ServerSocket probe = new java.net.ServerSocket(0)) {
-      url = "http://127.0.0.1:" + probe.getLocalPort() + "/gone";
+    try (java.net.Socket refusing = refusingPort()) {
+      java.util.concurrent.atomic.AtomicBoolean closed =
+          new java.util.concurrent.atomic.AtomicBoolean();
+      java.io.InputStream part =
+          new java.io.ByteArrayInputStream("content".getBytes(StandardCharsets.UTF_8)) {
+            @Override
+            public void close() {
+              closed.set(true);
+            }
+          };
+      DefaultApiClient client =
+          new DefaultApiClient(TransportOptions.builder().maxRetries(0).build());
+      assertThrowsExactly(
+          com.example.petstore.errors.NetworkException.class,
+          () ->
+              client.sendRequest(
+                  "POST",
+                  urlOf(refusing) + "/gone",
+                  Map.of(),
+                  Map.of("file", BodySource.once(part))));
+      assertFalse(closed.get(), "a failed request must not close the caller's body part");
     }
-    java.util.concurrent.atomic.AtomicBoolean closed =
-        new java.util.concurrent.atomic.AtomicBoolean();
-    java.io.InputStream part =
-        new java.io.ByteArrayInputStream("content".getBytes(StandardCharsets.UTF_8)) {
-          @Override
-          public void close() {
-            closed.set(true);
-          }
-        };
-    DefaultApiClient client =
-        new DefaultApiClient(TransportOptions.builder().maxRetries(0).build());
-    assertThrowsExactly(
-        com.example.petstore.errors.NetworkException.class,
-        () -> client.sendRequest("POST", url, Map.of(), Map.of("file", BodySource.once(part))));
-    assertFalse(closed.get(), "a failed request must not close the caller's body part");
   }
 
   @Test
@@ -1778,21 +1813,24 @@ class DefaultApiClientUnitTest {
   @DisplayName(
       "a deadline that expires during connection or body send raises the timeout error not a"
           + " connection error")
-  void deadlineThatExpiresDuringConnectionOrBodySendRaisesTheTimeoutErrorNotAConnectionError() {
-    DefaultApiClient timed =
-        new DefaultApiClient(TransportOptions.builder().timeout(300).maxRetries(0).build());
-    assertThrowsExactly(
-        com.example.petstore.errors.NetworkTimeoutException.class,
-        () -> timed.sendRequest("POST", "http://192.0.2.1:81/never", Map.of(), "payload"));
-    DefaultApiClient refused =
-        new DefaultApiClient(TransportOptions.builder().timeout(5000).maxRetries(0).build());
-    com.example.petstore.errors.NetworkException ex =
-        assertThrowsExactly(
-            com.example.petstore.errors.NetworkException.class,
-            () -> refused.sendRequest("GET", "http://127.0.0.1:1/never", Map.of(), null));
-    assertFalse(
-        ex instanceof com.example.petstore.errors.NetworkTimeoutException,
-        "a refused connection is not a timeout");
+  void deadlineThatExpiresDuringConnectionOrBodySendRaisesTheTimeoutErrorNotAConnectionError()
+      throws Exception {
+    try (java.net.Socket refusing = refusingPort()) {
+      DefaultApiClient timed =
+          new DefaultApiClient(TransportOptions.builder().timeout(300).maxRetries(0).build());
+      assertThrowsExactly(
+          com.example.petstore.errors.NetworkTimeoutException.class,
+          () -> timed.sendRequest("POST", "http://192.0.2.1:81/never", Map.of(), "payload"));
+      DefaultApiClient refused =
+          new DefaultApiClient(TransportOptions.builder().timeout(5000).maxRetries(0).build());
+      com.example.petstore.errors.NetworkException ex =
+          assertThrowsExactly(
+              com.example.petstore.errors.NetworkException.class,
+              () -> refused.sendRequest("GET", urlOf(refusing) + "/never", Map.of(), null));
+      assertFalse(
+          ex instanceof com.example.petstore.errors.NetworkTimeoutException,
+          "a refused connection is not a timeout");
+    }
   }
 
   @Test
@@ -1838,25 +1876,27 @@ class DefaultApiClientUnitTest {
   @Test
   @Tag("transport032")
   @DisplayName("connection refused raises network error")
-  void connectionRefusedRaisesNetworkError() {
-    // A send-phase transport failure (connection refused on a closed port)
-    // must surface as a NetworkException (an ApiException with status 0)
-    // whose getCause() is the underlying IOException.
-    DefaultApiClient client =
-        new DefaultApiClient(TransportOptions.builder().maxRetries(0).build());
-    com.example.petstore.errors.NetworkException ex =
-        assertThrowsExactly(
-            com.example.petstore.errors.NetworkException.class,
-            () -> client.sendRequest("GET", "http://127.0.0.1:1/never", Map.of(), null));
-    assertInstanceOf(ApiException.class, ex);
-    assertEquals(0, ex.getStatusCode());
-    assertFalse(
-        ex instanceof com.example.petstore.errors.NetworkTimeoutException,
-        "connection refused is not a timeout");
-    assertNotNull(ex.getCause(), "transport exception must be preserved as the cause");
-    assertTrue(
-        ex.getCause() instanceof java.io.IOException,
-        "cause should be the underlying IOException, was: " + ex.getCause());
+  void connectionRefusedRaisesNetworkError() throws Exception {
+    try (java.net.Socket refusing = refusingPort()) {
+      // A send-phase transport failure (a refused connection)
+      // must surface as a NetworkException (an ApiException with status 0)
+      // whose getCause() is the underlying IOException.
+      DefaultApiClient client =
+          new DefaultApiClient(TransportOptions.builder().maxRetries(0).build());
+      com.example.petstore.errors.NetworkException ex =
+          assertThrowsExactly(
+              com.example.petstore.errors.NetworkException.class,
+              () -> client.sendRequest("GET", urlOf(refusing) + "/never", Map.of(), null));
+      assertInstanceOf(ApiException.class, ex);
+      assertEquals(0, ex.getStatusCode());
+      assertFalse(
+          ex instanceof com.example.petstore.errors.NetworkTimeoutException,
+          "connection refused is not a timeout");
+      assertNotNull(ex.getCause(), "transport exception must be preserved as the cause");
+      assertTrue(
+          ex.getCause() instanceof java.io.IOException,
+          "cause should be the underlying IOException, was: " + ex.getCause());
+    }
   }
 
   @Test
@@ -2160,7 +2200,7 @@ class DefaultApiClientUnitTest {
           }
         };
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted = scriptedServer(n -> new Reply(200, ""), hits);
+    HttpContext scripted = scriptedServer(n -> new Reply(200, ""), hits);
     try {
       ApiHttpResponse response =
           new DefaultApiClient().sendRequest("PUT", urlOf(scripted), Map.of(), body);
@@ -2168,7 +2208,7 @@ class DefaultApiClientUnitTest {
       assertEquals(1, hits.get());
       assertFalse(closed.get(), "the caller owns the stream; the SDK must not close it");
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -2188,7 +2228,7 @@ class DefaultApiClientUnitTest {
       "a multipart field or file name with a NUL byte or line break is refused before sending")
   void multipartFieldOrFileNameWithANULByteOrLineBreakIsRefusedBeforeSending() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted = scriptedServer(n -> new Reply(200, ""), hits);
+    HttpContext scripted = scriptedServer(n -> new Reply(200, ""), hits);
     try {
       for (String name : List.of("bad\0name", "bad\r\nname", "bad\nname")) {
         IllegalArgumentException refused =
@@ -2209,7 +2249,7 @@ class DefaultApiClientUnitTest {
           "multipart filename must not contain CR, LF, or NUL characters", badFile.getMessage());
       assertEquals(0, hits.get(), "no request may reach the server");
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -2300,24 +2340,20 @@ class DefaultApiClientUnitTest {
     String labels = renderMultipartPart("labels", Map.of("a", 1));
     assertTrue(labels.contains("Content-Type: application/json\r\n\r\n{\"a\":1}\r\n"), labels);
     List<String> bodies = new java.util.concurrent.CopyOnWriteArrayList<>();
-    HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
-    server.createContext(
-        "/upload",
-        exchange -> {
-          bodies.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
-          exchange.sendResponseHeaders(204, -1);
-          exchange.close();
-        });
-    server.start();
+    HttpContext server =
+        mount(
+            exchange -> {
+              bodies.add(
+                  new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+              exchange.sendResponseHeaders(204, -1);
+              exchange.close();
+            });
     try {
       new DefaultApiClient()
           .sendRequest(
-              "POST",
-              "http://localhost:" + server.getAddress().getPort() + "/upload",
-              Map.of(),
-              Map.of("sizes", List.of(1, 300)));
+              "POST", urlOf(server) + "/upload", Map.of(), Map.of("sizes", List.of(1, 300)));
     } finally {
-      server.stop(0);
+      unmount(server);
     }
     assertTrue(
         bodies.get(0).contains("Content-Disposition: form-data; name=\"sizes\"\r\n\r\n1\r\n"),
@@ -3262,29 +3298,22 @@ class DefaultApiClientUnitTest {
   void theCharsetInAResponseContentTypeIsHonouredMatchedByParameterNameOnly() throws Exception {
     // A parameter that only ends in "charset" is not the charset, so the UTF-8 body decodes as
     // UTF-8.
-    HttpServer suffixed = HttpServer.create(new InetSocketAddress(0), 0);
-    suffixed.createContext(
-        "/",
-        exchange -> {
-          byte[] body = "héllo".getBytes(StandardCharsets.UTF_8);
-          exchange.getResponseHeaders().add("Content-Type", "text/plain; xcharset=ISO-8859-1");
-          exchange.sendResponseHeaders(200, body.length);
-          try (OutputStream os = exchange.getResponseBody()) {
-            os.write(body);
-          }
-        });
-    suffixed.start();
+    HttpContext suffixed =
+        mount(
+            exchange -> {
+              byte[] body = "héllo".getBytes(StandardCharsets.UTF_8);
+              exchange.getResponseHeaders().add("Content-Type", "text/plain; xcharset=ISO-8859-1");
+              exchange.sendResponseHeaders(200, body.length);
+              try (OutputStream os = exchange.getResponseBody()) {
+                os.write(body);
+              }
+            });
     try {
       ApiHttpResponse response =
-          new DefaultApiClient()
-              .sendRequest(
-                  "GET",
-                  "http://localhost:" + suffixed.getAddress().getPort() + "/",
-                  Map.of(),
-                  null);
+          new DefaultApiClient().sendRequest("GET", urlOf(suffixed) + "/", Map.of(), null);
       assertEquals("héllo", response.body());
     } finally {
-      suffixed.stop(0);
+      unmount(suffixed);
     }
   }
 
@@ -3825,13 +3854,11 @@ class DefaultApiClientUnitTest {
   /** What a scripted server answers: a status and an optional Retry-After value. */
   private record Reply(int status, String retryAfter) {}
 
-  /** A throwaway server that answers request number n (from 1) with {@code script(n)}. */
-  private static HttpServer scriptedServer(
+  /** A handler of its own that answers request number n (from 1) with {@code script(n)}. */
+  private static HttpContext scriptedServer(
       java.util.function.IntFunction<Reply> script, java.util.concurrent.atomic.AtomicInteger hits)
       throws IOException {
-    HttpServer scripted = HttpServer.create(new InetSocketAddress(0), 0);
-    scripted.createContext(
-        "/",
+    return mount(
         exchange -> {
           exchange.getRequestBody().readAllBytes();
           Reply reply = script.apply(hits.incrementAndGet());
@@ -3844,12 +3871,6 @@ class DefaultApiClientUnitTest {
             os.write(body);
           }
         });
-    scripted.start();
-    return scripted;
-  }
-
-  private static String urlOf(HttpServer scripted) {
-    return "http://localhost:" + scripted.getAddress().getPort() + "/resource";
   }
 
   @Test
@@ -3857,7 +3878,7 @@ class DefaultApiClientUnitTest {
   @DisplayName("a 503 is sent again until it succeeds")
   void a503IsSentAgainUntilItSucceeds() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted =
+    HttpContext scripted =
         scriptedServer(n -> n <= 2 ? new Reply(503, "0") : new Reply(200, ""), hits);
     try {
       ApiHttpResponse response =
@@ -3865,7 +3886,7 @@ class DefaultApiClientUnitTest {
       assertEquals(200, response.statusCode());
       assertEquals(3, hits.get(), "the default is two retries");
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -3874,14 +3895,14 @@ class DefaultApiClientUnitTest {
   @DisplayName("stops after max retries and returns the last response")
   void stopsAfterMaxRetriesAndReturnsTheLastResponse() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted = scriptedServer(n -> new Reply(503, "0"), hits);
+    HttpContext scripted = scriptedServer(n -> new Reply(503, "0"), hits);
     try {
       DefaultApiClient client =
           new DefaultApiClient(TransportOptions.builder().maxRetries(1).build());
       assertEquals(503, client.sendRequest("GET", urlOf(scripted), Map.of(), null).statusCode());
       assertEquals(2, hits.get());
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -3890,14 +3911,14 @@ class DefaultApiClientUnitTest {
   @DisplayName("a retry limit of 0 sends the request once")
   void maxRetries0SendsTheRequestOnce() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted = scriptedServer(n -> new Reply(503, "0"), hits);
+    HttpContext scripted = scriptedServer(n -> new Reply(503, "0"), hits);
     try {
       DefaultApiClient client =
           new DefaultApiClient(TransportOptions.builder().maxRetries(0).build());
       assertEquals(503, client.sendRequest("GET", urlOf(scripted), Map.of(), null).statusCode());
       assertEquals(1, hits.get());
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -3907,7 +3928,7 @@ class DefaultApiClientUnitTest {
   void retriesExactlyTheRetryableStatuses() throws Exception {
     for (int status : new int[] {408, 409, 429, 500, 502, 503, 504, 599}) {
       var hits = new java.util.concurrent.atomic.AtomicInteger();
-      HttpServer scripted =
+      HttpContext scripted =
           scriptedServer(n -> n == 1 ? new Reply(status, "0") : new Reply(200, ""), hits);
       try {
         ApiHttpResponse response =
@@ -3915,19 +3936,19 @@ class DefaultApiClientUnitTest {
         assertEquals(200, response.statusCode(), "status " + status);
         assertEquals(2, hits.get(), "status " + status + " is retried");
       } finally {
-        scripted.stop(0);
+        unmount(scripted);
       }
     }
     for (int status : new int[] {400, 401, 403, 404, 422, 501}) {
       var hits = new java.util.concurrent.atomic.AtomicInteger();
-      HttpServer scripted = scriptedServer(n -> new Reply(status, "0"), hits);
+      HttpContext scripted = scriptedServer(n -> new Reply(status, "0"), hits);
       try {
         ApiHttpResponse response =
             new DefaultApiClient().sendRequest("GET", urlOf(scripted), Map.of(), null);
         assertEquals(status, response.statusCode());
         assertEquals(1, hits.get(), "status " + status + " is not retried");
       } finally {
-        scripted.stop(0);
+        unmount(scripted);
       }
     }
   }
@@ -3937,7 +3958,7 @@ class DefaultApiClientUnitTest {
   @DisplayName("waits for a retry after given in seconds")
   void waitsForARetryAfterGivenInSeconds() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted =
+    HttpContext scripted =
         scriptedServer(n -> n == 1 ? new Reply(429, "1") : new Reply(200, ""), hits);
     try {
       List<java.time.Duration> slept = new java.util.ArrayList<>();
@@ -3948,7 +3969,7 @@ class DefaultApiClientUnitTest {
       assertEquals(200, response.statusCode());
       assertEquals(List.of(java.time.Duration.ofSeconds(1)), slept);
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -3957,7 +3978,7 @@ class DefaultApiClientUnitTest {
   @DisplayName("falls back to the backoff when retry after is not understood")
   void fallsBackToTheBackoffWhenRetryAfterIsNotUnderstood() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted =
+    HttpContext scripted =
         scriptedServer(n -> n == 1 ? new Reply(503, "soon") : new Reply(200, ""), hits);
     try {
       List<java.time.Duration> slept = new java.util.ArrayList<>();
@@ -3972,7 +3993,7 @@ class DefaultApiClientUnitTest {
       assertEquals(2, hits.get(), "the unreadable Retry-After is retried once");
       assertEquals(List.of(java.time.Duration.ofMillis(500)), slept);
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -4129,7 +4150,7 @@ class DefaultApiClientUnitTest {
   @DisplayName("the retries never extend the end to end timeout")
   void theRetriesNeverExtendTheEndToEndTimeout() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted = scriptedServer(n -> new Reply(503, "30"), hits);
+    HttpContext scripted = scriptedServer(n -> new Reply(503, "30"), hits);
     try {
       DefaultApiClient client =
           new DefaultApiClient(TransportOptions.builder().timeout(1500).maxRetries(5).build());
@@ -4139,7 +4160,7 @@ class DefaultApiClientUnitTest {
       assertEquals(1, hits.get(), "the wait does not fit the budget, so no retry is sent");
       assertTrue(elapsedMillis < 1500, "returned without waiting: " + elapsedMillis);
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -4153,7 +4174,7 @@ class DefaultApiClientUnitTest {
      * a warm-up that absorbs the cold start of the HTTP client. The budget of 3000 ms
      * covers one such wait plus the request latency of that call, but not one wait left
      * over from the call before (two waits would take 4000 ms). */
-    HttpServer scripted =
+    HttpContext scripted =
         scriptedServer(n -> n % 2 == 1 ? new Reply(200, "") : new Reply(503, "2"), hits);
     try {
       DefaultApiClient client =
@@ -4164,7 +4185,7 @@ class DefaultApiClientUnitTest {
       assertEquals(200, client.sendRequest("GET", url, Map.of(), null).statusCode(), "second call");
       assertEquals(5, hits.get(), "each call's two-second wait fits its own budget");
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -4192,22 +4213,21 @@ class DefaultApiClientUnitTest {
   void stringBodyIsSentAgainUnchangedOnEveryRetry() throws Exception {
     List<String> bodies = new java.util.concurrent.CopyOnWriteArrayList<>();
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted = HttpServer.create(new InetSocketAddress(0), 0);
-    scripted.createContext(
-        "/resource",
-        exchange -> {
-          bodies.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
-          exchange.sendResponseHeaders(hits.incrementAndGet() == 1 ? 503 : 200, -1);
-          exchange.close();
-        });
-    scripted.start();
+    HttpContext scripted =
+        mount(
+            exchange -> {
+              bodies.add(
+                  new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+              exchange.sendResponseHeaders(hits.incrementAndGet() == 1 ? 503 : 200, -1);
+              exchange.close();
+            });
     try {
       ApiHttpResponse response =
           new DefaultApiClient().sendRequest("POST", urlOf(scripted), Map.of(), "{\"a\":1}");
       assertEquals(200, response.statusCode());
       assertEquals(List.of("{\"a\":1}", "{\"a\":1}"), bodies);
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -4305,7 +4325,7 @@ class DefaultApiClientUnitTest {
   @DisplayName("every retry is a fresh request that carries the same authentication headers again")
   void everyRetryIsAFreshRequestThatCarriesTheSameAuthenticationHeadersAgain() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted =
+    HttpContext scripted =
         scriptedServer(n -> n == 1 ? new Reply(500, "0") : new Reply(200, ""), hits);
     try {
       RecordingHttpClient transport = new RecordingHttpClient();
@@ -4318,7 +4338,7 @@ class DefaultApiClientUnitTest {
         assertEquals("Bearer abc", sent.headers().firstValue("Authorization").orElse(""));
       }
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -4327,7 +4347,7 @@ class DefaultApiClientUnitTest {
   @DisplayName("cancelling the caller during the wait stops the retrying")
   void cancellingTheCallerDuringTheWaitStopsTheRetrying() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted = scriptedServer(n -> new Reply(503, "30"), hits);
+    HttpContext scripted = scriptedServer(n -> new Reply(503, "30"), hits);
     Thread caller = Thread.currentThread();
     Thread interrupter =
         new Thread(
@@ -4355,7 +4375,7 @@ class DefaultApiClientUnitTest {
       assertEquals(1, hits.get());
     } finally {
       Thread.interrupted();
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -4364,7 +4384,7 @@ class DefaultApiClientUnitTest {
   @DisplayName("a per call max retries replaces the transport setting for that call only")
   void perCallMaxRetriesReplacesTheTransportSettingForThatCallOnly() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted = scriptedServer(n -> new Reply(503, "0"), hits);
+    HttpContext scripted = scriptedServer(n -> new Reply(503, "0"), hits);
     try {
       DefaultApiClient client = new DefaultApiClient();
       assertEquals(
@@ -4378,7 +4398,7 @@ class DefaultApiClientUnitTest {
       assertEquals(503, client.sendRequest("GET", urlOf(scripted), Map.of(), null).statusCode());
       assertEquals(3, hits.get(), "the next call is back to the transport's two retries");
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -4386,7 +4406,7 @@ class DefaultApiClientUnitTest {
       String method, int status, java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry)
       throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted = scriptedServer(n -> new Reply(status, "0"), hits);
+    HttpContext scripted = scriptedServer(n -> new Reply(status, "0"), hits);
     try {
       new DefaultApiClient()
           .sendRequest(
@@ -4403,7 +4423,7 @@ class DefaultApiClientUnitTest {
               shouldRetry);
       return hits.get();
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -4512,7 +4532,7 @@ class DefaultApiClientUnitTest {
   @DisplayName("a per call max retries of 0 disables the retries the transport allows")
   void perCallMaxRetriesOf0DisablesTheRetriesTheTransportAllows() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted = scriptedServer(n -> new Reply(503, "0"), hits);
+    HttpContext scripted = scriptedServer(n -> new Reply(503, "0"), hits);
     try {
       DefaultApiClient client =
           new DefaultApiClient(TransportOptions.builder().maxRetries(0).build());
@@ -4520,7 +4540,7 @@ class DefaultApiClientUnitTest {
           503, client.sendRequest("GET", urlOf(scripted), Map.of(), null, null, 3).statusCode());
       assertEquals(4, hits.get());
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -4528,19 +4548,17 @@ class DefaultApiClientUnitTest {
   @Tag("transport028")
   @DisplayName("a per call timeout replaces the transport timeout")
   void perCallTimeoutReplacesTheTransportTimeout() throws Exception {
-    HttpServer slow = HttpServer.create(new InetSocketAddress(0), 0);
-    slow.createContext(
-        "/",
-        exchange -> {
-          try {
-            Thread.sleep(1500);
-          } catch (InterruptedException ignored) {
-            Thread.currentThread().interrupt();
-          }
-          exchange.sendResponseHeaders(200, -1);
-          exchange.close();
-        });
-    slow.start();
+    HttpContext slow =
+        mount(
+            exchange -> {
+              try {
+                Thread.sleep(1500);
+              } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+              }
+              exchange.sendResponseHeaders(200, -1);
+              exchange.close();
+            });
     try {
       DefaultApiClient client =
           new DefaultApiClient(TransportOptions.builder().timeout(null).maxRetries(0).build());
@@ -4548,7 +4566,7 @@ class DefaultApiClientUnitTest {
           com.example.petstore.errors.NetworkTimeoutException.class,
           () -> client.sendRequest("GET", urlOf(slow), Map.of(), null, 300, null));
     } finally {
-      slow.stop(0);
+      unmount(slow);
     }
   }
 
@@ -4666,15 +4684,13 @@ class DefaultApiClientUnitTest {
   void requestSentWithoutDefaultHeadersCarriesOnlyTheHeadersTheCallerPassedForIt()
       throws Exception {
     var seen = new java.util.concurrent.atomic.AtomicReference<String>("unset");
-    HttpServer echo = HttpServer.create(new InetSocketAddress(0), 0);
-    echo.createContext(
-        "/",
-        exchange -> {
-          seen.set(String.valueOf(exchange.getRequestHeaders().getFirst("X-Default")));
-          exchange.sendResponseHeaders(200, -1);
-          exchange.close();
-        });
-    echo.start();
+    HttpContext echo =
+        mount(
+            exchange -> {
+              seen.set(String.valueOf(exchange.getRequestHeaders().getFirst("X-Default")));
+              exchange.sendResponseHeaders(200, -1);
+              exchange.close();
+            });
     try {
       DefaultApiClient client =
           new DefaultApiClient(
@@ -4684,7 +4700,7 @@ class DefaultApiClientUnitTest {
       client.sendRequest("GET", urlOf(echo), Map.of(), null, false, true);
       assertEquals("null", seen.get(), "the default header never reached the other origin");
     } finally {
-      echo.stop(0);
+      unmount(echo);
     }
   }
 
@@ -4694,23 +4710,21 @@ class DefaultApiClientUnitTest {
   void closingTheClientLetsARunningRequestFinish() throws Exception {
     var entered = new java.util.concurrent.CountDownLatch(1);
     var release = new java.util.concurrent.CountDownLatch(1);
-    HttpServer slow = HttpServer.create(new InetSocketAddress(0), 0);
-    slow.createContext(
-        "/",
-        exchange -> {
-          entered.countDown();
-          try {
-            release.await();
-          } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-          }
-          byte[] response = "done".getBytes(StandardCharsets.UTF_8);
-          exchange.sendResponseHeaders(200, response.length);
-          try (OutputStream os = exchange.getResponseBody()) {
-            os.write(response);
-          }
-        });
-    slow.start();
+    HttpContext slow =
+        mount(
+            exchange -> {
+              entered.countDown();
+              try {
+                release.await();
+              } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+              }
+              byte[] response = "done".getBytes(StandardCharsets.UTF_8);
+              exchange.sendResponseHeaders(200, response.length);
+              try (OutputStream os = exchange.getResponseBody()) {
+                os.write(response);
+              }
+            });
     var result = new java.util.concurrent.atomic.AtomicReference<ApiHttpResponse>();
     try {
       DefaultApiClient client = new DefaultApiClient();
@@ -4736,7 +4750,7 @@ class DefaultApiClientUnitTest {
       assertTrue(client.isTransportReleased(), "the last request released the transport");
     } finally {
       release.countDown();
-      slow.stop(0);
+      unmount(slow);
     }
   }
 
@@ -4747,24 +4761,22 @@ class DefaultApiClientUnitTest {
     var entered = new java.util.concurrent.CountDownLatch(1);
     var release = new java.util.concurrent.CountDownLatch(1);
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer slow = HttpServer.create(new InetSocketAddress(0), 0);
-    slow.createContext(
-        "/",
-        exchange -> {
-          hits.incrementAndGet();
-          entered.countDown();
-          try {
-            release.await();
-          } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-          }
-          byte[] response = "done".getBytes(StandardCharsets.UTF_8);
-          exchange.sendResponseHeaders(200, response.length);
-          try (OutputStream os = exchange.getResponseBody()) {
-            os.write(response);
-          }
-        });
-    slow.start();
+    HttpContext slow =
+        mount(
+            exchange -> {
+              hits.incrementAndGet();
+              entered.countDown();
+              try {
+                release.await();
+              } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+              }
+              byte[] response = "done".getBytes(StandardCharsets.UTF_8);
+              exchange.sendResponseHeaders(200, response.length);
+              try (OutputStream os = exchange.getResponseBody()) {
+                os.write(response);
+              }
+            });
     var result = new java.util.concurrent.atomic.AtomicReference<ApiHttpResponse>();
     try {
       DefaultApiClient client = new DefaultApiClient();
@@ -4784,7 +4796,7 @@ class DefaultApiClientUnitTest {
       assertEquals(200, java.util.Objects.requireNonNull(result.get()).statusCode());
     } finally {
       release.countDown();
-      slow.stop(0);
+      unmount(slow);
     }
   }
 
@@ -4800,45 +4812,30 @@ class DefaultApiClientUnitTest {
     var secondEntered = new java.util.concurrent.CountDownLatch(1);
     var releaseFirst = new java.util.concurrent.CountDownLatch(1);
     var releaseSecond = new java.util.concurrent.CountDownLatch(1);
-    HttpServer slow = HttpServer.create(new InetSocketAddress(0), 0);
-    slow.setExecutor(java.util.concurrent.Executors.newCachedThreadPool());
-    slow.createContext(
-        "/first",
-        exchange -> {
-          firstEntered.countDown();
-          awaitQuietly(releaseFirst);
-          finishWith(exchange, "first");
-        });
-    slow.createContext(
-        "/second",
-        exchange -> {
-          secondEntered.countDown();
-          awaitQuietly(releaseSecond);
-          finishWith(exchange, "second");
-        });
-    slow.start();
+    HttpContext firstPath =
+        mount(
+            exchange -> {
+              firstEntered.countDown();
+              awaitQuietly(releaseFirst);
+              finishWith(exchange, "first");
+            });
+    HttpContext secondPath =
+        mount(
+            exchange -> {
+              secondEntered.countDown();
+              awaitQuietly(releaseSecond);
+              finishWith(exchange, "second");
+            });
     var firstResult = new java.util.concurrent.atomic.AtomicReference<ApiHttpResponse>();
     var secondResult = new java.util.concurrent.atomic.AtomicReference<ApiHttpResponse>();
     try {
       DefaultApiClient client = new DefaultApiClient();
       Thread first =
           new Thread(
-              () ->
-                  firstResult.set(
-                      client.sendRequest(
-                          "GET",
-                          "http://localhost:" + slow.getAddress().getPort() + "/first",
-                          Map.of(),
-                          null)));
+              () -> firstResult.set(client.sendRequest("GET", urlOf(firstPath), Map.of(), null)));
       Thread second =
           new Thread(
-              () ->
-                  secondResult.set(
-                      client.sendRequest(
-                          "GET",
-                          "http://localhost:" + slow.getAddress().getPort() + "/second",
-                          Map.of(),
-                          null)));
+              () -> secondResult.set(client.sendRequest("GET", urlOf(secondPath), Map.of(), null)));
       first.start();
       second.start();
       assertTrue(firstEntered.await(10, java.util.concurrent.TimeUnit.SECONDS));
@@ -4861,7 +4858,8 @@ class DefaultApiClientUnitTest {
     } finally {
       releaseFirst.countDown();
       releaseSecond.countDown();
-      slow.stop(0);
+      unmount(firstPath);
+      unmount(secondPath);
     }
   }
 
@@ -4904,31 +4902,24 @@ class DefaultApiClientUnitTest {
       throws Exception {
     java.util.concurrent.atomic.AtomicInteger hits =
         new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer counting = HttpServer.create(new InetSocketAddress(0), 0);
-    counting.createContext(
-        "/items",
-        exchange -> {
-          hits.incrementAndGet();
-          exchange.sendResponseHeaders(200, -1);
-          exchange.close();
-        });
-    counting.start();
+    HttpContext counting =
+        mount(
+            exchange -> {
+              hits.incrementAndGet();
+              exchange.sendResponseHeaders(200, -1);
+              exchange.close();
+            });
     try {
       DefaultApiClient client = new DefaultApiClient();
       client.close();
       IllegalStateException ex =
           assertThrowsExactly(
               IllegalStateException.class,
-              () ->
-                  client.sendRequest(
-                      "GET",
-                      "http://localhost:" + counting.getAddress().getPort() + "/items",
-                      Map.of(),
-                      null));
+              () -> client.sendRequest("GET", urlOf(counting) + "/items", Map.of(), null));
       assertEquals("ApiClient has been closed and can no longer send requests", ex.getMessage());
       assertEquals(0, hits.get());
     } finally {
-      counting.stop(0);
+      unmount(counting);
     }
   }
 
@@ -5042,7 +5033,7 @@ class DefaultApiClientUnitTest {
       "the default client retries a 503 over a real connection and returns the later success")
   void theDefaultClientRetriesA503OverARealConnectionAndReturnsTheLaterSuccess() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted =
+    HttpContext scripted =
         scriptedServer(n -> n == 1 ? new Reply(503, "0") : new Reply(200, ""), hits);
     try {
       ApiHttpResponse response =
@@ -5050,7 +5041,7 @@ class DefaultApiClientUnitTest {
       assertEquals(200, response.statusCode());
       assertEquals(2, hits.get());
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -5062,14 +5053,14 @@ class DefaultApiClientUnitTest {
   void theMaxRetriesSettingAllowsThatManyRetriesAfterTheFirstAttemptThenTheLastFailure()
       throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted = scriptedServer(n -> new Reply(503, "0"), hits);
+    HttpContext scripted = scriptedServer(n -> new Reply(503, "0"), hits);
     try {
       DefaultApiClient client =
           new DefaultApiClient(TransportOptions.builder().maxRetries(3).build());
       assertEquals(503, client.sendRequest("GET", urlOf(scripted), Map.of(), null).statusCode());
       assertEquals(4, hits.get(), "three retries after the first attempt");
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -5079,7 +5070,7 @@ class DefaultApiClientUnitTest {
       "a retry after header given as an HTTP date is honoured as the time left until that date")
   void retryAfterHeaderGivenAsAnHTTPDateIsHonouredAsTheTimeLeftUntilThatDate() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted =
+    HttpContext scripted =
         scriptedServer(
             n -> n == 1 ? new Reply(503, "Thu, 01 Jan 1970 00:00:00 GMT") : new Reply(200, ""),
             hits);
@@ -5089,7 +5080,7 @@ class DefaultApiClientUnitTest {
       assertEquals(200, response.statusCode());
       assertEquals(2, hits.get());
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -5551,20 +5542,16 @@ class DefaultApiClientUnitTest {
   void callWhoseCancelSignalIsAlreadyAbortedRejectsAtOnceAndSendsNothing() throws Exception {
     java.util.concurrent.atomic.AtomicInteger hits =
         new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer server =
-        HttpServer.create(
-            new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          hits.incrementAndGet();
-          exchange.sendResponseHeaders(200, -1);
-          exchange.close();
-        });
-    server.start();
+    HttpContext server =
+        mount(
+            exchange -> {
+              hits.incrementAndGet();
+              exchange.sendResponseHeaders(200, -1);
+              exchange.close();
+            });
     try {
       DefaultApiClient client = new DefaultApiClient();
-      String url = "http://127.0.0.1:" + server.getAddress().getPort() + "/";
+      String url = urlOf(server) + "/";
       Thread.currentThread().interrupt();
       try {
         assertThrowsExactly(
@@ -5574,7 +5561,7 @@ class DefaultApiClientUnitTest {
         Thread.interrupted();
       }
     } finally {
-      server.stop(0);
+      unmount(server);
     }
     assertEquals(0, hits.get());
   }
@@ -5646,14 +5633,14 @@ class DefaultApiClientUnitTest {
   @DisplayName("an error that is not a network failure is never retried")
   void anErrorThatIsNotANetworkFailureIsNeverRetried() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted = scriptedServer(n -> new Reply(400, "{}"), hits);
+    HttpContext scripted = scriptedServer(n -> new Reply(400, "{}"), hits);
     try {
       assertEquals(
           400,
           new DefaultApiClient().sendRequest("GET", urlOf(scripted), Map.of(), null).statusCode());
       assertEquals(1, hits.get());
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -5704,7 +5691,7 @@ class DefaultApiClientUnitTest {
   @DisplayName("a retry whose wait fits within the remaining timeout budget is sent")
   void retryWhoseWaitFitsWithinTheRemainingTimeoutBudgetIsSent() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted =
+    HttpContext scripted =
         scriptedServer(n -> n == 1 ? new Reply(503, "0") : new Reply(200, ""), hits);
     try {
       DefaultApiClient client =
@@ -5712,7 +5699,7 @@ class DefaultApiClientUnitTest {
       assertEquals(200, client.sendRequest("GET", urlOf(scripted), Map.of(), null).statusCode());
       assertEquals(2, hits.get());
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -5740,7 +5727,7 @@ class DefaultApiClientUnitTest {
   @DisplayName("a call that disables its deadline is not cut short while it waits to retry")
   void callThatDisablesItsDeadlineIsNotCutShortWhileItWaitsToRetry() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted =
+    HttpContext scripted =
         scriptedServer(n -> n == 1 ? new Reply(503, "0") : new Reply(200, ""), hits);
     try {
       DefaultApiClient client =
@@ -5748,7 +5735,7 @@ class DefaultApiClientUnitTest {
       assertEquals(200, client.sendRequest("GET", urlOf(scripted), Map.of(), null).statusCode());
       assertEquals(2, hits.get());
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -5758,14 +5745,14 @@ class DefaultApiClientUnitTest {
       "a request still receiving a retryable status is attempted up to the limit then fails")
   void requestStillReceivingARetryableStatusIsAttemptedUpToTheLimitThenFails() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted = scriptedServer(n -> new Reply(503, "0"), hits);
+    HttpContext scripted = scriptedServer(n -> new Reply(503, "0"), hits);
     try {
       DefaultApiClient client =
           new DefaultApiClient(TransportOptions.builder().maxRetries(2).build());
       assertEquals(503, client.sendRequest("GET", urlOf(scripted), Map.of(), null).statusCode());
       assertEquals(3, hits.get());
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -5774,7 +5761,7 @@ class DefaultApiClientUnitTest {
   @DisplayName("with no retry setting a failing request is sent three times with pauses between")
   void withNoRetrySettingAFailingRequestIsSentThreeTimesWithPausesBetween() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted = scriptedServer(n -> new Reply(503, ""), hits);
+    HttpContext scripted = scriptedServer(n -> new Reply(503, ""), hits);
     try {
       List<java.time.Duration> slept = new java.util.ArrayList<>();
       new DefaultApiClient(
@@ -5787,7 +5774,7 @@ class DefaultApiClientUnitTest {
       assertEquals(
           List.of(java.time.Duration.ofMillis(500), java.time.Duration.ofSeconds(1)), slept);
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -5830,7 +5817,7 @@ class DefaultApiClientUnitTest {
       "a per call retry count above the transport limit applies to that call and allows more")
   void perCallRetryCountAboveTheTransportLimitAppliesToThatCallAndAllowsMore() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted =
+    HttpContext scripted =
         scriptedServer(n -> n <= 2 ? new Reply(503, "0") : new Reply(200, ""), hits);
     try {
       DefaultApiClient client =
@@ -5841,7 +5828,7 @@ class DefaultApiClientUnitTest {
           200, client.sendRequest("GET", urlOf(scripted), Map.of(), null, null, 2).statusCode());
       assertEquals(3, hits.get());
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -6104,7 +6091,7 @@ class DefaultApiClientUnitTest {
   void anUnparseableRetryAfterHeaderIsIgnoredAndTheRetryUsesTheNormalBackoffDelay()
       throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted =
+    HttpContext scripted =
         scriptedServer(n -> n == 1 ? new Reply(503, "soon") : new Reply(200, ""), hits);
     try {
       List<java.time.Duration> slept = new java.util.ArrayList<>();
@@ -6119,7 +6106,7 @@ class DefaultApiClientUnitTest {
       assertEquals(2, hits.get(), "the unreadable Retry-After is retried once");
       assertEquals(List.of(java.time.Duration.ofMillis(500)), slept);
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -6128,7 +6115,7 @@ class DefaultApiClientUnitTest {
   @DisplayName("a call that finishes before the injected clock passes its timeout is not cancelled")
   void theCallThatFinishesBeforeTheInjectedClockPassesItsTimeoutIsNotCancelled() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted =
+    HttpContext scripted =
         scriptedServer(n -> n == 1 ? new Reply(503, "1") : new Reply(200, ""), hits);
     try {
       List<java.time.Duration> slept = new java.util.ArrayList<>();
@@ -6145,7 +6132,7 @@ class DefaultApiClientUnitTest {
           2, hits.get(), "the clock is 1 s short of the 5 s timeout, so the retry is sent");
       assertEquals(List.of(java.time.Duration.ofSeconds(1)), slept);
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -6194,7 +6181,7 @@ class DefaultApiClientUnitTest {
           + " timeout")
   void theRetryBudgetEndsACallOnceTheInjectedClockPassesItsTimeout() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted = scriptedServer(n -> new Reply(503, "1"), hits);
+    HttpContext scripted = scriptedServer(n -> new Reply(503, "1"), hits);
     try {
       List<java.time.Duration> slept = new java.util.ArrayList<>();
       ApiHttpResponse response =
@@ -6210,7 +6197,7 @@ class DefaultApiClientUnitTest {
       assertEquals(2, hits.get(), "the 500 ms left on the clock cannot cover the next 1 s wait");
       assertEquals(List.of(java.time.Duration.ofSeconds(1)), slept);
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -6220,7 +6207,7 @@ class DefaultApiClientUnitTest {
   void theStreamedCallReadsTheTimeLeftOfItsResponseHeaderDeadlineOnTheInjectedClock()
       throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted = scriptedServer(n -> new Reply(503, "1"), hits);
+    HttpContext scripted = scriptedServer(n -> new Reply(503, "1"), hits);
     try {
       List<java.time.Duration> slept = new java.util.ArrayList<>();
       DefaultApiClient client =
@@ -6239,7 +6226,7 @@ class DefaultApiClientUnitTest {
           "the 500 ms left of the 1500 ms header deadline cannot cover the next 1 s wait");
       assertEquals(List.of(java.time.Duration.ofSeconds(1)), slept);
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -6248,7 +6235,7 @@ class DefaultApiClientUnitTest {
   @DisplayName("a retry after given as an HTTP date is counted on the injected clock")
   void theRetryAfterGivenAsAnHTTPDateIsCountedOnTheInjectedClock() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted =
+    HttpContext scripted =
         scriptedServer(
             n -> n == 1 ? new Reply(429, "Thu, 01 Jan 2026 00:00:30 GMT") : new Reply(200, ""),
             hits);
@@ -6267,7 +6254,7 @@ class DefaultApiClientUnitTest {
           slept,
           "30 s remain on the clock until that date");
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -6276,7 +6263,7 @@ class DefaultApiClientUnitTest {
   @DisplayName("a per call max retries value overrides the client setting for that call")
   void perCallMaxRetriesValueOverridesTheClientSettingForThatCall() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted =
+    HttpContext scripted =
         scriptedServer(n -> n <= 2 ? new Reply(503, "0") : new Reply(200, ""), hits);
     try {
       DefaultApiClient client =
@@ -6285,7 +6272,7 @@ class DefaultApiClientUnitTest {
           200, client.sendRequest("GET", urlOf(scripted), Map.of(), null, null, 2).statusCode());
       assertEquals(3, hits.get(), "the call allowed two retries");
     } finally {
-      scripted.stop(0);
+      unmount(scripted);
     }
   }
 
@@ -6365,28 +6352,26 @@ class DefaultApiClientUnitTest {
   @Tag("misc237")
   @DisplayName("an ISO 88591 error response body decodes to UTF-8 text in the error")
   void anISO88591ErrorResponseBodyDecodesToUTF8TextInTheError() throws Exception {
-    HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
-    server.createContext(
-        "/fail",
-        exchange -> {
-          byte[] body = "café".getBytes(StandardCharsets.ISO_8859_1);
-          exchange.getResponseHeaders().add("Content-Type", "application/json; charset=ISO-8859-1");
-          exchange.sendResponseHeaders(404, body.length);
-          try (OutputStream os = exchange.getResponseBody()) {
-            os.write(body);
-          }
-        });
-    server.start();
+    HttpContext server =
+        mount(
+            exchange -> {
+              byte[] body = "café".getBytes(StandardCharsets.ISO_8859_1);
+              exchange
+                  .getResponseHeaders()
+                  .add("Content-Type", "application/json; charset=ISO-8859-1");
+              exchange.sendResponseHeaders(404, body.length);
+              try (OutputStream os = exchange.getResponseBody()) {
+                os.write(body);
+              }
+            });
     try {
       DefaultApiClient client =
           new DefaultApiClient(TransportOptions.builder().maxRetries(0).build());
-      ApiHttpResponse response =
-          client.sendRequest(
-              "GET", "http://localhost:" + server.getAddress().getPort() + "/fail", Map.of(), null);
+      ApiHttpResponse response = client.sendRequest("GET", urlOf(server) + "/fail", Map.of(), null);
       assertEquals(404, response.statusCode());
       assertEquals("café", response.body());
     } finally {
-      server.stop(0);
+      unmount(server);
     }
   }
 
@@ -6426,35 +6411,27 @@ class DefaultApiClientUnitTest {
   @Tag("misc263")
   @DisplayName("a per call timeout longer than the client timeout lets a slow response complete")
   void perCallTimeoutLongerThanTheClientTimeoutLetsASlowResponseComplete() throws Exception {
-    HttpServer slow = HttpServer.create(new InetSocketAddress(0), 0);
-    slow.createContext(
-        "/slow",
-        exchange -> {
-          try {
-            Thread.sleep(500);
-          } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
-          }
-          exchange.sendResponseHeaders(200, 2);
-          try (OutputStream os = exchange.getResponseBody()) {
-            os.write("{}".getBytes(StandardCharsets.UTF_8));
-          }
-        });
-    slow.start();
+    HttpContext slow =
+        mount(
+            exchange -> {
+              try {
+                Thread.sleep(500);
+              } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+              }
+              exchange.sendResponseHeaders(200, 2);
+              try (OutputStream os = exchange.getResponseBody()) {
+                os.write("{}".getBytes(StandardCharsets.UTF_8));
+              }
+            });
     try {
       DefaultApiClient client =
           new DefaultApiClient(TransportOptions.builder().timeout(200).maxRetries(0).build());
       ApiHttpResponse response =
-          client.sendRequest(
-              "GET",
-              "http://localhost:" + slow.getAddress().getPort() + "/slow",
-              Map.of(),
-              null,
-              5000,
-              null);
+          client.sendRequest("GET", urlOf(slow) + "/slow", Map.of(), null, 5000, null);
       assertEquals(200, response.statusCode());
     } finally {
-      slow.stop(0);
+      unmount(slow);
     }
   }
 
