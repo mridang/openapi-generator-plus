@@ -303,7 +303,7 @@ test('a propagator handed to the adapter writes the trace headers instead of the
         }
 
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        public function extract($carrier, ?PropagationGetterInterface $getter = null, ?ContextInterface $context = null): ContextInterface
+        public function extract(mixed $carrier, ?PropagationGetterInterface $getter = null, ?ContextInterface $context = null): ContextInterface
         {
             return $context ?? Context::getCurrent();
         }

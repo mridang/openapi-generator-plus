@@ -296,7 +296,7 @@ test('a propagator handed to the adapter writes the trace headers instead of the
             ($setter ?? ArrayAccessGetterSetter::getInstance())->set($carrier, 'x-marker', $span->getContext()->getSpanId());
         }
 
-        public function extract($carrier, ?PropagationGetterInterface $getter = null, ?ContextInterface $context = null): ContextInterface
+        public function extract(mixed $carrier, ?PropagationGetterInterface $getter = null, ?ContextInterface $context = null): ContextInterface
         {
             return $context ?? Context::getCurrent();
         }

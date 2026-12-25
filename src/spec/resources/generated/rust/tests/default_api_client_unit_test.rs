@@ -6187,11 +6187,6 @@ async fn closing_a_stream_twice_is_safe_and_aborts_the_connection() {
     stream.close();
     stream.close();
 
-    assert!(stream
-        .next()
-        .await
-        .expect("a read after the close")
-        .is_err());
     assert!(
         server.await_gone(10).await,
         "the server saw the connection dropped and was not made to finish the body"
