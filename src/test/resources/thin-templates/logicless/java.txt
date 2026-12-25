@@ -25,12 +25,16 @@ template java/api_result.mustache
 template java/api_stream_response.mustache
 template java/auth/api_key_authenticator.mustache
 template java/auth/api_key_location.mustache
+template java/auth/authentication_challenge.mustache
 template java/auth/base_authenticator.mustache
 template java/auth/basic_authenticator.mustache
 template java/auth/bearer_authenticator.mustache
 template java/auth/challenge_authenticator.mustache
+template java/auth/challenge_callback.mustache
+template java/auth/challenge_responder.mustache
 template java/auth/digest_authenticator.mustache
 template java/auth/http_aware_authenticator.mustache
+template java/auth/oauth/auth_server_client.mustache
 template java/auth/oauth/client_auth_method.mustache
 template java/auth/oauth/oauth2_token.mustache
 template java/auth/oauth/oauth2_auth_code_authenticator.mustache
@@ -110,6 +114,8 @@ template java/paginator_factory.mustache
 template java/patch_value.mustache
 template java/pom.mustache
 template java/readme.mustache
+template java/recipes/backchannel_sign_in.mustache
+template java/recipes/step_up.mustache
 template java/reflect_config.mustache
 template java/request_options.mustache
 template java/retry_info.mustache
@@ -162,9 +168,11 @@ template java/trace_context_util.mustache
 template java/transport_options.mustache
 template java/usage_statements.mustache
 template java/value_serializer.mustache
+loop challenges.cases
 loop decided.clientAppNameComments
 loop decided.clientDescriptionComments
 loop decided.clientVersionComments
+loop javaFiles.digestCredentialTests
 loop typedVariantBlocks
 loop untypedVariantBlocks
 loop vendorExtensions.javaOp.notes

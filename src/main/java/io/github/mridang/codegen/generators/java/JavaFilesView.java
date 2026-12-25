@@ -53,6 +53,11 @@ public final class JavaFilesView {
         return OptionalBlock.when(flagged("hasDigestAuth"));
     }
 
+    /** The test for a Digest credential, whose replay counts the retries, or no item without such a scheme. */
+    public List<String> digestCredentialTests() {
+        return line(flagged("hasDigestAuth"), "|| auth instanceof ChallengeAuthenticator");
+    }
+
     /** One item when the client uses HTTP Digest authentication, for the static assertion import in a test. */
     public List<Boolean> staticAssertNullImport() {
         return OptionalBlock.when(flagged("hasDigestAuth"));

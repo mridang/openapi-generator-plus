@@ -1573,15 +1573,16 @@ public class BaseApiTest {
         throws Exception {
       try (var server =
           new ChallengingServer(
-              received ->
-                  switch (received.path()) {
-                    case "/ok" ->
-                        new ChallengingServer.Answer(200, "{\"interval\":2,\"id\":\"a\"}");
-                    case "/list" -> new ChallengingServer.Answer(200, "[\"secret-token\"]");
-                    default ->
-                        new ChallengingServer.Answer(
-                            503, "{\"error\":\"busy\",\"error_description\":\"later\"}");
-                  })) {
+              received -> {
+                if (received.path().equals("/ok")) {
+                  return new ChallengingServer.Answer(200, "{\"interval\":2,\"id\":\"a\"}");
+                }
+                if (received.path().equals("/list")) {
+                  return new ChallengingServer.Answer(200, "[\"secret-token\"]");
+                }
+                return new ChallengingServer.Answer(
+                    503, "{\"error\":\"busy\",\"error_description\":\"later\"}");
+              })) {
         var authServer =
             new com.example.petstore.auth.oauth.AuthServerClient(
                 new DefaultApiClient(
@@ -1655,20 +1656,20 @@ public class BaseApiTest {
     private ChallengingServer backchannelServer(String... pollAnswers) throws java.io.IOException {
       var polls = new java.util.concurrent.atomic.AtomicInteger();
       return new ChallengingServer(
-          received ->
-              switch (received.path()) {
-                case "/bc-authorize" ->
-                    new ChallengingServer.Answer(
-                        200, "{\"auth_req_id\":\"req-1\",\"expires_in\":120,\"interval\":2}");
-                case "/token" -> {
-                  String answer = pollAnswers[polls.getAndIncrement()];
-                  yield answer.startsWith("token:")
-                      ? new ChallengingServer.Answer(
-                          200, "{\"access_token\":\"" + answer.substring(6) + "\"}")
-                      : new ChallengingServer.Answer(400, "{\"error\":\"" + answer + "\"}");
-                }
-                default -> accepting(received, "approved", 401, STEP_UP);
-              });
+          received -> {
+            if (received.path().equals("/bc-authorize")) {
+              return new ChallengingServer.Answer(
+                  200, "{\"auth_req_id\":\"req-1\",\"expires_in\":120,\"interval\":2}");
+            }
+            if (!received.path().equals("/token")) {
+              return accepting(received, "approved", 401, STEP_UP);
+            }
+            String answer = pollAnswers[polls.getAndIncrement()];
+            return answer.startsWith("token:")
+                ? new ChallengingServer.Answer(
+                    200, "{\"access_token\":\"" + answer.substring(6) + "\"}")
+                : new ChallengingServer.Answer(400, "{\"error\":\"" + answer + "\"}");
+          });
     }
 
     private Client backchannelClient(ChallengingServer server, Clock clock) {

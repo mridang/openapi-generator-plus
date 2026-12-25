@@ -8,6 +8,7 @@
 #   separator, text, project, lambda  no template needs one today
 
 # Standard collections the templates iterate: a loop, not a decision.
+collection challenges.cases
 collection defaultAttributes
 collection elixirView.appsTestsDirectories
 collection elixirView.testsDirectories
@@ -2528,6 +2529,7 @@ collection vendorExtensions.go.streamInterfaceLines
 
 # Texts, values and blocks the java views decide.
 collection javaFiles.challengeImport
+collection javaFiles.digestCredentialTests
 collection javaFiles.closeAssertLines
 collection javaFiles.deviceAuthorizationLines
 collection javaFiles.digestAuthLines

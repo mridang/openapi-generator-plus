@@ -1768,9 +1768,9 @@ public abstract class BaseApi {
             this.retryListener =
                     request.challenged != null
                                     || auth instanceof HttpAwareAuthenticator
-{{#decided.clientWhen.hasDigestAuth}}
-                                    || auth instanceof ChallengeAuthenticator
-{{/decided.clientWhen.hasDigestAuth}}
+{{#javaFiles.digestCredentialTests}}
+                                    {{{.}}}
+{{/javaFiles.digestCredentialTests}}
                             ? retry -> {
                                 retriesUsed++;
                                 if (ownListener != null) {
