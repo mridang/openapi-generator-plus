@@ -708,7 +708,7 @@ impl ApiClient for DefaultApiClient {
     ///
     /// Merges headers according to the priority order documented on the struct,
     /// then dispatches via reqwest. The request is sent once: whoever calls this
-    /// method, such as [`BaseApi`](crate::api::base_api::BaseApi) through a client
+    /// method, such as `BaseApi` through a client
     /// that wraps this one, makes its own retries.
     fn send_request(
         &self,
