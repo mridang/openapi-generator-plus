@@ -9,7 +9,8 @@
 
 import type { ApiClient, RequestOptions } from "./api-client.js";
 import type { ApiResult } from "./api-result.js";
-import type { Authenticator } from "./auth/authenticator.js";
+import { AbstractApiClient } from "./abstract-api-client.js";
+import { NO_AUTH, type Authenticator } from "./auth/authenticator.js";
 import { BaseApi } from "./api/base-api.js";
 import { isHttpAwareAuthenticator } from "./auth/http-aware-authenticator.js";
 import { BearerAuthenticator } from "./auth/bearer-authenticator.js";
@@ -150,6 +151,30 @@ const METHODS: ReadonlySet<string> = new Set(
 );
 
 /**
+ * Whether `request` may send the credential of the client to a path: always for a path under the
+ * base URL, and for an absolute URL only when its origin is that of the base URL or one of the
+ * allowed origins. A URL that holds user information or a backslash before its path is refused,
+ * because two URL parsers can read a different host from it.
+ */
+function credentialAllowed(
+  path: string,
+  baseUrl: string,
+  origins: readonly string[],
+): boolean {
+  if (path.startsWith("/")) {
+    return true;
+  }
+  const authority =
+    path.slice(path.indexOf("://") + 3).split(/[/?#]/, 1)[0] ?? "";
+  return (
+    !/[@\\]/.test(authority) &&
+    [baseUrl, ...origins].some((origin) =>
+      AbstractApiClient.sameOrigin(origin, path),
+    )
+  );
+}
+
+/**
  * The generic call of {@link Client.request}: the pipeline of a documented operation
  * (the client's authenticator, the default headers, the call hook, retries, redirects, the
  * timeout and cancellation) for an endpoint the document does not describe.
@@ -199,6 +224,11 @@ class UndocumentedApi extends BaseApi {
         ? value.filter((item) => item != null)
         : value;
     }
+    const allowed = credentialAllowed(
+      path,
+      this.config.baseUrl,
+      options?.credentialOrigins ?? [],
+    );
     const result = await this.invokeApiForResult<unknown>(
       method.toUpperCase(),
       path,
@@ -208,7 +238,7 @@ class UndocumentedApi extends BaseApi {
       ["application/json"],
       "application/json",
       null,
-      undefined,
+      allowed ? undefined : NO_AUTH,
       false,
       undefined,
       "request",
@@ -485,12 +515,15 @@ export class Client implements ClientInterface {
    * errors as a documented call, and returns the status, the headers, the raw body and the decoded
    * JSON of the response (`data` is absent unless the response is JSON with a body).
    *
+   * An absolute URL gets the credential of the client only when its scheme, host and port are
+   * those of the base URL or of an origin given with `credentialOrigins`.
+   *
    * @param method one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case
    * @param path a path that starts with `/` (joined to the base URL) or an absolute http or https URL
    * @param query query values: a string, number or boolean, or a list of them (the key repeats); `null` is left out
    * @param headers extra request headers; they replace a default header of the same name
    * @param body any JSON value, sent as `application/json` unless `headers` names a content type; `null` sends no body
-   * @param options per-call options: `signal`, `timeout` and `maxRetries` (and `headers`, `rawQuery`, `rawBody`)
+   * @param options per-call options: `signal`, `timeout`, `maxRetries` and `credentialOrigins` (and `headers`, `rawQuery`, `rawBody`)
    * @returns the status code, the lower-cased headers, the raw body and the decoded JSON
    * @throws TypeError if the method or the path is not accepted; an `ApiException` of its status otherwise
    */

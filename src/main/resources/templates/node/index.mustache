@@ -110,6 +110,9 @@ export { OpenIdConnectAuthenticator } from './auth/oauth/openid-connect-authenti
 {{#perSchemeAuthExports}}
 export { {{className}} } from './{{path}}{{importFileExtension}}';
 {{/perSchemeAuthExports}}
+{{#barrelOAuth2TokenBlocks}}
+export type { OAuth2Token, TokenListener } from './auth/oauth/oauth2-token{{importFileExtension}}';
+{{/barrelOAuth2TokenBlocks}}
 {{#barrelClientAuthMethodBlocks}}
 export { ClientAuthMethod } from './auth/oauth/client-auth-method{{importFileExtension}}';
 {{/barrelClientAuthMethodBlocks}}
