@@ -3558,7 +3558,7 @@ async fn a_request_sent_without_options_is_sent_once_whatever_the_retry_setting(
         .expect("valid transport options");
 
     let response = DefaultApiClient::new(Some(transport))
-        .send_request("GET", &server.url("/pets"), &HashMap::new(), None)
+        .send_request("GET", &server.url("/test"), &HashMap::new(), None)
         .await
         .expect("the 503 is returned");
 
