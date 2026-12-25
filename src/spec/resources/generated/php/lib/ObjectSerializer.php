@@ -148,7 +148,7 @@ class ObjectSerializer
                 new BackedEnumNormalizer(),
                 /* A pure enum (no backing type) is a JSON number or boolean, read and written
                  * through ValueSerializer. Symfony's BackedEnumNormalizer covers the rest. */
-                new class () implements NormalizerInterface, DenormalizerInterface {
+                new class implements NormalizerInterface, DenormalizerInterface {
                     /** @param array<string, mixed> $context */
                     public function normalize(mixed $object, ?string $format = null, array $context = []): float|bool
                     {
@@ -209,7 +209,7 @@ class ObjectSerializer
                  * offset-less text read in the host zone). Encode, and the
                  * \DateTimeImmutable `format: time` fields, stay with
                  * DateTimeNormalizer. */
-                new class () implements DenormalizerInterface {
+                new class implements DenormalizerInterface {
                     /** @param array<string, mixed> $context */
                     public function denormalize(
                         mixed $data,
@@ -246,7 +246,7 @@ class ObjectSerializer
                  * partial-time on the wire (H:i:s, plus .SSS only when the
                  * milliseconds are non-zero), never a full date-time. Registered
                  * before DateTimeNormalizer so it wins for both directions. */
-                new class () implements NormalizerInterface, DenormalizerInterface {
+                new class implements NormalizerInterface, DenormalizerInterface {
                     /** @param array<string, mixed> $context */
                     public function normalize(mixed $data, ?string $format = null, array $context = []): string
                     {
@@ -303,7 +303,7 @@ class ObjectSerializer
                  * canonical form is the lowercase RFC 4122 text. Symfony also reads
                  * the base58 and base32 spellings, so the decode goes through
                  * parseUuid, which accepts the hyphenated text only. */
-                new class () implements DenormalizerInterface {
+                new class implements DenormalizerInterface {
                     /** @param array<string, mixed> $context */
                     public function denormalize(
                         mixed $data,
@@ -333,7 +333,7 @@ class ObjectSerializer
                 new UidNormalizer(),
                 /* A tuple model nested in another model is written as its JSON array and read back
                  * through the same length-checked path as a top-level tuple. */
-                new class () implements NormalizerInterface, DenormalizerInterface {
+                new class implements NormalizerInterface, DenormalizerInterface {
                     /** @return array<mixed> */
                     public function normalize(mixed $data, ?string $format = null, array $context = []): array
                     {
@@ -1573,7 +1573,7 @@ class ObjectSerializer
          * from the byte-decoding SDKs (python/go/java/rust). */
         if ($class === 'byte') {
             $data = $decoded ? $data : self::decodeJson($data);
-            if ($data === null || $data === '') {
+            if ($data === null) {
                 return null;
             }
             if (!is_string($data)) {

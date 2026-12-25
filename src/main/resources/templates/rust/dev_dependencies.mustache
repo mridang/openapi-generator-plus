@@ -8,11 +8,9 @@
 #
 # One entry per line: <name> <version-range>  # <which test needs it>
 opentelemetry_sdk 0.32  # src/trace_context_util.rs{{{rustClient.baseApiTestComment}}}, src/open_telemetry_call_hook.rs
-{{#decided.clientWhen.generateTests}}
-fake 4  # tests/object_serializer_test.rs (the D220 round trip)
-rand 0.9  # tests/object_serializer_test.rs (the D220 round trip)
-testcontainers 0.24  # tests/testcontainers_helper.rs
-{{/decided.clientWhen.generateTests}}
+{{#rustClient.testcontainersDevDependencyLines}}
+{{{.}}}
+{{/rustClient.testcontainersDevDependencyLines}}
 {{#rustClient.rustlsDevDependencyLines}}
 {{{.}}}
 {{/rustClient.rustlsDevDependencyLines}}

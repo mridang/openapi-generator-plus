@@ -508,9 +508,15 @@ A model is a plain struct, and every property has a `With<Property>` method with
 
 ### Response compression
 
-Requests advertise `Accept-Encoding: gzip, deflate, br, zstd` unless you set your own, and the SDK decodes `gzip`, `deflate`, `br` and `zstd` responses before it reads them, dropping `Content-Encoding` and `Content-Length` from the headers it returns. A response in another encoding is returned as it arrived.
+Requests advertise `Accept-Encoding: gzip, deflate` unless you set your own, and the SDK decodes both before it reads a response, dropping `Content-Encoding` and `Content-Length` from the headers it returns. A response in another encoding fails with an `*ApiException`.
 
-To decode an encoding the SDK has no codec for, register a decoder on the transport options: `NewTransportOptionsBuilder().ContentDecoder("zstd", func(encoded []byte) ([]byte, error) { return zstd.Decompress(nil, encoded) })`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
+Import the package `codecs` once, anywhere in your program, to add `br` and `zstd`. Every client then advertises and decodes them too, in buffered and in streamed calls. Without the import your program does not link the two libraries.
+
+```go file
+import _ "{{packageName}}/pkg/codecs"
+```
+
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `NewTransportOptionsBuilder().ContentDecoder("zstd", func(encoded []byte) ([]byte, error) { return zstd.Decompress(nil, encoded) })`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs and those of the package `codecs`.
 
 ### Logging
 

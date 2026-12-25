@@ -295,7 +295,7 @@ func (t *TransportOptions) IdleTimeout() *int { return t.idleTimeout }
 // buffered response, or nil for no limit (the default).
 //
 // The limit counts both the bytes on the wire and the bytes after
-// decompression (gzip, deflate, br, zstd), so a small compressed body that
+// decompression, so a small compressed body that
 // inflates past it fails too. A body that passes it fails the call with a
 // *ResponseTooLargeException carrying the response's status and headers; the
 // connection is dropped and the call is not retried. A streamed response is

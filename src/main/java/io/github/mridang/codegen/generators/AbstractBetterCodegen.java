@@ -880,6 +880,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public void processOpts() {
         sdkOwnNameCache = null;
+        additionalProperties.put("jacksonBomVersion", JACKSON_BOM_VERSION);
         additionalProperties.put("secretTypeName", SensitiveValues.TYPE_NAME);
         additionalProperties.put("secretAccessor", SensitiveValues.accessorFor(modelDescriptor().language()));
         additionalProperties.put("secretPlaceholder", SensitiveValues.PLACEHOLDER);
@@ -11534,7 +11535,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** Gives the rows of the round-trip test the decided view its template reads. */
     private void decideRoundTripRows(final Map<String, Object> objs) {
-        for (final String key : List.of("roundTripModels", "roundTripSchemaChunks")) {
+        for (final String key : List.of("roundTripModels", "roundTripSampleChunks")) {
             if (objs.get(key) instanceof List) {
                 @SuppressWarnings("unchecked")
                 final List<Map<String, Object>> rows = (List<Map<String, Object>>) objs.get(key);
@@ -12011,6 +12012,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             model.parentModel = null;
                         });
     }
+
+    /** The one version of the Jackson libraries: the Java client ships them and the Kotlin tests use them (D1130). */
+    static final String JACKSON_BOM_VERSION = "2.22.0";
 
     /** Named Docker volume that caches downloads across formatter runs. */
     private static final String FORMATTER_CACHE_VOLUME = "kaminoid-formatter-cache";

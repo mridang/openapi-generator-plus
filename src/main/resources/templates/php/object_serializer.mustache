@@ -1557,7 +1557,7 @@ class ObjectSerializer
          * from the byte-decoding SDKs (python/go/java/rust). */
         if ($class === 'byte') {
             $data = $decoded ? $data : self::decodeJson($data);
-            if ($data === null || $data === '') {
+            if ($data === null) {
                 return null;
             }
             if (!is_string($data)) {

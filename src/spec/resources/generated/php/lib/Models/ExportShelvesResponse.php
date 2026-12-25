@@ -45,7 +45,7 @@ class ExportShelvesResponse implements \Ds\Hashable, \Stringable
         return [
             \PetstoreClient\ObjectSerializer::decodeByteOneOfScalar(...),
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            fn (mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName(\PetstoreClient\Models\ReservationReceipt::class)),
+            fn(mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName(\PetstoreClient\Models\ReservationReceipt::class)),
         ];
     }
 

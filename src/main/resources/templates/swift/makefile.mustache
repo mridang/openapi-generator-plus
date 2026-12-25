@@ -33,7 +33,7 @@ analyse: analyze
 
 docs:
 	mkdir -p .out/docs
-	swift package --allow-writing-to-directory .out/docs \
+	SWIFT_SDK_DOCS=1 swift package --allow-writing-to-directory .out/docs \
 		generate-documentation \
 		--target {{packageName}} \
 		--output-path .out/docs \

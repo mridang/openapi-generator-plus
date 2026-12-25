@@ -2228,11 +2228,21 @@ fn is_text_media_type(media_type: &str) -> bool {
 
 /// Compresses a request body. The header holds no time, so the same body always
 /// gives the same bytes.
+#[cfg(feature = "gzip")]
 fn gzip_bytes(plain: &[u8]) -> std::io::Result<Vec<u8>> {
     use std::io::Write as _;
     let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
     encoder.write_all(plain)?;
     encoder.finish()
+}
+
+/// Refuses to compress a request body in a build without the `gzip` feature.
+#[cfg(not(feature = "gzip"))]
+fn gzip_bytes(_plain: &[u8]) -> std::io::Result<Vec<u8>> {
+    Err(std::io::Error::new(
+        std::io::ErrorKind::Unsupported,
+        "compress_requests needs the `gzip` feature of this crate",
+    ))
 }
 
 /// The host part of an absolute URL as it is written, user information and port
@@ -2357,7 +2367,7 @@ fn with_default_query(
     missing.retain(|(name, _, _)| {
         !sent
             .iter()
-            .any(|held| *held == name || *held == urlencoding::encode(name))
+            .any(|held| *held == name || *held == crate::value_serializer::percent_encode(name))
     });
     let query = build_query_string(&missing);
     Ok(append_raw_query(url, &query))
@@ -2377,9 +2387,13 @@ fn build_query_string(query_params: &[(String, String, bool)]) -> String {
             let encoded_value = if *allow_reserved {
                 crate::value_serializer::encode_query_allowing_reserved(v)
             } else {
-                urlencoding::encode(v).into_owned()
+                crate::value_serializer::percent_encode(v)
             };
-            format!("{}={}", urlencoding::encode(k), encoded_value)
+            format!(
+                "{}={}",
+                crate::value_serializer::percent_encode(k),
+                encoded_value
+            )
         })
         .collect();
 

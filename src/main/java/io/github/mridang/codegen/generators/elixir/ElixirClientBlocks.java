@@ -246,8 +246,8 @@ public final class ElixirClientBlocks {
         return group instanceof Map ? List.of(map(group)) : Collections.emptyList();
     }
 
-    public List<?> roundTripSchemaChunks() {
-        return list(data.get("roundTripSchemaChunks"));
+    public List<?> roundTripSampleChunks() {
+        return list(data.get("roundTripSampleChunks"));
     }
 
     public List<?> roundTripModels() {

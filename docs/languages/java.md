@@ -52,8 +52,8 @@ A positional `prefixItems` tuple is a Java `record` named after its schema, such
 
 | Dependency | Why |
 |---|---|
-| `jackson-core`, `jackson-annotations`, `jackson-databind` 2.19.4 | JSON encoding and decoding |
-| `jackson-datatype-jsr310` 2.19.4 | `java.time` support in Jackson |
+| `jackson-core`, `jackson-annotations`, `jackson-databind` 2.22 (the version of `jackson-bom`, set once) | JSON encoding and decoding |
+| `jackson-datatype-jsr310` (from the same BOM) | `java.time` support in Jackson |
 | `jsr305` 3.0.2 | `@Nullable` annotations, checked by NullAway at build time |
 | `opentelemetry-api` 1.62.0 (optional) | W3C trace context on outgoing requests, and the `OpenTelemetryCallHook` adapter, when OpenTelemetry is on the class path |
 | `org.brotli:dec` 0.1.2 and `zstd-jni` 1.5.6-4 (optional) | decoding `br` and `zstd` responses; without them only `gzip` and `deflate` are advertised |
@@ -235,7 +235,7 @@ Choose the operations with the normaliser rather than a generator option: the `F
 
 ## Testing
 
-The generated test suite round-trips every model in the specification (D220). Each model is filled with random values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The seed is fixed, so a failure is reproducible, and each model is checked with five values. The values come from Datafaker (`net.datafaker:datafaker` 2.4.2), a test-only dependency. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left empty and `contains` is not applied.
+The generated test suite round-trips every model in the specification (D220). Each model is filled with sample values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The documents are the same in every SDK and need no library: the generator builds them from one list of sample values (`RoundTripSamples`, D1132), which holds empty text, text outside ASCII, the largest and smallest numbers, and dates and times at their edges. Each model has one document with only its required properties, one with every null, and enough full ones to use every value of its lists. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left empty and `contains` is not applied.
 
 **Browser test.** The SDK has no browser target, so no browser test runs.
 

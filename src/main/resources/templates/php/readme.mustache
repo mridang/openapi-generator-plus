@@ -30,7 +30,7 @@ Auto-generated PHP SDK client for the {{{appNameMarkdown}}} API.
 
 - PHP 8.3 or newer
 - Composer 2.x
-- PHP extensions: `ext-curl`, `ext-json`, `ext-mbstring`, `ext-zlib`
+- PHP extensions: `ext-curl`, `ext-mbstring`, `ext-zlib`
 - Optional: PECL `ext-ds` (auto-replaces the `php-ds/php-ds` userland
   `\Ds\Vector` / `\Ds\Set` / `\Ds\Map` classes with their native C
   implementations for ~5–10x throughput on container-heavy payloads)
@@ -597,8 +597,8 @@ analyser, and Rector configuration. Run any of them via Composer's
 `vendor/bin`:
 
 ```bash
-# Formatter — PHP-CS-Fixer (@PSR12 ruleset)
-vendor/bin/php-cs-fixer fix
+# Formatter — PHP_CodeSniffer (PSR-12)
+vendor/bin/phpcbf
 
 # Linter — PHP_CodeSniffer (PSR-12)
 vendor/bin/phpcs

@@ -167,7 +167,7 @@ loop decided.clientApiKeyHeaderNames
 loop decided.clientErrorSchemas
 loop decided.clientPerSchemeAuthEntries
 loop decided.clientRoundTripModels
-loop decided.clientRoundTripSchemaChunks
+loop decided.clientRoundTripSampleChunks
 loop decided.clientSecuritySchemeEnvVars
 loop decided.clientServerConfigs
 loop declaringFields
@@ -409,6 +409,7 @@ loop rustClient.deviceAuthorizationDocLines
 loop rustClient.digestAuthDocLines
 loop rustClient.oauthModuleLines
 loop rustClient.rustlsDevDependencyLines
+loop rustClient.testcontainersDevDependencyLines
 loop rustOptions.bodySourceImportLines
 loop rustOptions.modelImportLines
 loop setCookieLines

@@ -5,7 +5,6 @@
 require 'uri'
 require 'cgi/escape'
 require 'json'
-require 'base64'
 require 'securerandom'
 require 'stringio'
 require 'zlib'
@@ -1010,14 +1009,14 @@ module {{moduleName}}
           raw_bytes = if text_response_content_type?(resp_content_type)
                         response.body
                       else
-                        Base64.strict_decode64(response.body)
+                        response.body.unpack1('m0').to_s
                       end
           StringIO.new(raw_bytes)
         elsif !resp_content_type || @header_selector.json_mime?(resp_content_type)
           ::{{moduleName}}::ObjectSerializer.deserialize(response.body, decode_type)
         elsif decode_type == 'ByteArray' && !text_response_content_type?(resp_content_type)
           # The transport carries a binary body as base64 text; a byte result is the bytes.
-          Base64.strict_decode64(response.body)
+          response.body.unpack1('m0')
         elsif decode_type == 'String'
           # The transport base64-encodes a binary content type as its carrier;
           # a string result is the decoded body, never that carrier text.
@@ -1365,7 +1364,7 @@ module {{moduleName}}
       # The bytes a binary body's base64 carrier holds, as text where they are
       # valid UTF-8; a body that is not base64 is returned as it came.
       def decode_carrier(body)
-        decoded = Base64.strict_decode64(body)
+        decoded = body.unpack1('m0').to_s
         text = decoded.dup.force_encoding(Encoding::UTF_8)
         text.valid_encoding? ? text : decoded
       rescue ArgumentError

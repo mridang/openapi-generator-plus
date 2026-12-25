@@ -14,7 +14,6 @@ import * as fs from 'node:fs';
 const DEV_DEPENDENCIES = '.openapi-generator/DEV-DEPENDENCIES';
 
 const REQUIRED_TEST_PACKAGES = [
-  '@faker-js/faker',
   '@opentelemetry/api',
   '@opentelemetry/context-async-hooks',
   '@opentelemetry/core',

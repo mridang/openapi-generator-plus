@@ -383,7 +383,7 @@ loop classBlocks
 loop firstOfBlocks
 loop variants
 loop classTypes
-loop decided.clientRoundTripSchemaChunks
+loop decided.clientRoundTripSampleChunks
 loop infoBlocks
 loop summaryLines
 loop contactNameLines

@@ -40,11 +40,4 @@ class SwiftProjectViewTest {
         assertEquals(" examples examples-run", view.phonyExamples());
         assertEquals(" examples", view.examplesOperand());
     }
-
-    @Test
-    void theTestsSeparatorIsACommaOnlyWhenThePackageHasTests() {
-        assertEquals("", view.testsSeparator());
-        properties.put("generateTests", true);
-        assertEquals(",", view.testsSeparator());
-    }
 }

@@ -2,7 +2,6 @@
 
 {{>api_info}}
 
-require 'base64'
 
 module {{moduleName}}
   # An HTTP response whose body has not been read yet: the status code, the
@@ -43,7 +42,7 @@ module {{moduleName}}
     def read_bounded(max_bytes)
       bytes = read_up_to(max_bytes)
       content_type = @headers.get('content-type').to_s
-      text = text_content_type?(content_type) ? decode_text(bytes, content_type) : Base64.strict_encode64(bytes)
+      text = text_content_type?(content_type) ? decode_text(bytes, content_type) : [bytes].pack('m0')
       ApiHttpResponse.new(status_code: @status_code, body: text, headers: @headers)
     ensure
       close

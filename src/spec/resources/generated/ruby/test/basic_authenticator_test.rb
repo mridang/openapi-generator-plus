@@ -170,7 +170,7 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
       'https://api.example.com', env: { "#{prefix}_USERNAME" => 'alice', "#{prefix}_PASSWORD" => 'pw' }
     )
 
-    _(auth.auth_headers['Authorization']).must_equal "Basic #{Base64.strict_encode64('alice:pw')}"
+    _(auth.auth_headers['Authorization']).must_equal "Basic #{['alice:pw'].pack('m0')}"
   end
 
   # bhv: authbasic003

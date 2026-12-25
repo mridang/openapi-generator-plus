@@ -333,11 +333,9 @@ describe 'gem manifest' do
     _(spec.description.strip).wont_be_empty
   end
 
-  # default-gem-undeclared: base64 and json are required by the generated
-  # runtime (object serializer, base API, authenticators) but are default
-  # gems that Ruby is unbundling from the standard library (base64 is no
-  # longer a default gem on Ruby 3.4+). They must be declared explicitly so
-  # the gem keeps working once they are removed.
+  # default-gem-undeclared: json is required by the generated runtime but is a
+  # default gem that Ruby may unbundle from the standard library. It must be
+  # declared explicitly so the gem keeps working once it is removed.
   # bhv: langruby043
   it 'the runtimes default gems are declared in the gemspec' do
     gemspec_path = File.join(File.expand_path('..', File.dirname(__FILE__)), 'petstore_client.gemspec')
@@ -349,7 +347,7 @@ describe 'gem manifest' do
     declared = spec.dependencies.to_h { |dependency| [dependency.name, dependency.requirement] }
     # Each requirement admits the version Ruby 4.0 bundles, so an application on
     # Ruby 4.0 resolves the SDK without downgrading it.
-    { 'base64' => '0.3.0', 'bigdecimal' => '4.0.1', 'json' => '2.18.0' }.each do |gem_name, bundled|
+    { 'bigdecimal' => '4.0.1', 'json' => '2.18.0' }.each do |gem_name, bundled|
       _(declared.keys).must_include(gem_name)
       _(declared[gem_name].satisfied_by?(Gem::Version.new(bundled))).must_equal(true)
     end

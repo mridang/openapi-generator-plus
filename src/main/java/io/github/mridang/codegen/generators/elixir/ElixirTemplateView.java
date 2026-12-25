@@ -57,13 +57,6 @@ public final class ElixirTemplateView {
         return OptionalBlock.of(isSet("hasUnitTests") ? "\"apps/*/test/\"," : null);
     }
 
-    /** The line of the dependency list for the round trip test, which only the whole test tree has. */
-    public List<String> roundTripDependencyLines() {
-        return OptionalBlock.of(isSet("generateTests")
-                ? "stream_data ~> 1.1  # test/object_serializer_test.exs (the D220 round trip)"
-                : null);
-    }
-
     /** The clause that passes over an absent three-state field, none when the package has no such field (D460). */
     public List<String> absentFieldClauses() {
         return OptionalBlock.of(isSet("threeStateOptional")

@@ -142,7 +142,6 @@ template php/page.mustache
 template php/paginator.mustache
 template php/patch_value.mustache
 template php/per_call_arguments.mustache
-template php/php_cs_fixer.mustache
 template php/phpcs_xml.mustache
 template php/phpdoc_dist_xml.mustache
 template php/phpdoc_type.mustache
@@ -435,7 +434,7 @@ loop replaced
 loop resolvedBuilds
 loop results
 loop returned
-loop roundTripSchemaChunks
+loop roundTripSampleChunks
 loop scalars
 loop schemaBodies
 loop schemeCredentials

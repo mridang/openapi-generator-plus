@@ -34,9 +34,9 @@ class AuditShelvesResponse implements \Ds\Hashable, \Stringable
     {
         return [
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            fn (mixed $d): mixed => is_array($d) && !array_is_list($d) ? throw new \UnexpectedValueException('A JSON object is not a list') : \PetstoreClient\ObjectSerializer::deserialize($d, \PetstoreClient\ObjectSerializer::qualifySchemaName(\Ds\Vector::class)),
+            fn(mixed $d): mixed => is_array($d) && !array_is_list($d) ? throw new \UnexpectedValueException('A JSON object is not a list') : \PetstoreClient\ObjectSerializer::deserialize($d, \PetstoreClient\ObjectSerializer::qualifySchemaName(\Ds\Vector::class)),
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            fn (mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName(\Ds\Map::class)),
+            fn(mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName(\Ds\Map::class)),
         ];
     }
 

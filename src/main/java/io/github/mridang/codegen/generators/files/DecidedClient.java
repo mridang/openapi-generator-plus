@@ -410,10 +410,10 @@ public class DecidedClient {
     return data.get("roundTripModels");
   }
 
-  /** The decided value of {@code roundTripSchemaChunks}. */
+  /** The decided value of {@code roundTripSampleChunks}. */
   @Nullable
-  public Object clientRoundTripSchemaChunks() {
-    return data.get("roundTripSchemaChunks");
+  public Object clientRoundTripSampleChunks() {
+    return data.get("roundTripSampleChunks");
   }
 
   /** The decided value of {@code hasInfoBlock}. */

@@ -1,0 +1,33 @@
+{{>api_info}}
+
+// Package codecs makes the SDK decode br and zstd responses. Import it once, for
+// its side effect, anywhere in the program:
+//
+//	import _ "{{packageName}}/pkg/codecs"
+//
+// Every client then advertises both encodings in Accept-Encoding and decodes them,
+// in buffered and in streamed calls. Without the import the SDK advertises and
+// decodes gzip and deflate only, and the program does not link the two libraries.
+package codecs
+
+import (
+	"io"
+
+	"github.com/andybalholm/brotli"
+	"github.com/klauspost/compress/zstd"
+
+	"{{packageName}}/pkg/internal/codec"
+)
+
+func init() {
+	codec.Register("br", func(body io.Reader) (io.ReadCloser, error) {
+		return io.NopCloser(brotli.NewReader(body)), nil
+	})
+	codec.Register("zstd", func(body io.Reader) (io.ReadCloser, error) {
+		reader, err := zstd.NewReader(body)
+		if err != nil {
+			return nil, err
+		}
+		return reader.IOReadCloser(), nil
+	})
+}

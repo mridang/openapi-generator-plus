@@ -291,7 +291,7 @@ loop dartTagSummaries
 loop dartTests
 loop dartTokenManager
 loop dartTupleRoundTrips
-loop decided.clientRoundTripSchemaChunks
+loop decided.clientRoundTripSampleChunks
 loop declarations
 loop decoded
 loop decoders

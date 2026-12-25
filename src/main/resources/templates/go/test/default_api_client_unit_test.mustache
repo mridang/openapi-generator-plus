@@ -3189,8 +3189,31 @@ func TestDefaultApiClientUnit_AdvertisesTheCodecsItCanDecodeInAcceptEncodingByDe
 	if _, err := client.SendRequest("GET", server.URL+"/test", map[string]string{}, nil); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if want := "gzip, deflate, br, zstd"; accept != want {
+	if want := "gzip, deflate"; accept != want {
 		t.Errorf("expected Accept-Encoding %q, got %q", want, accept)
+	}
+}
+
+// This test program does not import package codecs, so the client knows only the codecs of the standard library.
+// bhv: langgo1022
+func TestDefaultApiClientUnit_BrAndZstdAreNeitherAdvertisedNorDecodedUntilTheCodecsPackageIsImported(t *testing.T) {
+	t.Parallel()
+	for _, encoding := range []string{"br", "zstd"} {
+		var accept string
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			accept = r.Header.Get("Accept-Encoding")
+			w.Header().Set("Content-Encoding", encoding)
+			_, _ = w.Write([]byte("encoded"))
+		}))
+		_, err := NewDefaultApiClient(nil).SendRequest("GET", server.URL+"/codec", map[string]string{}, nil)
+		server.Close()
+		if accept != "gzip, deflate" {
+			t.Errorf("%s: expected Accept-Encoding %q, got %q", encoding, "gzip, deflate", accept)
+		}
+		var apiErr *pkgerrors.ApiException
+		if !errors.As(err, &apiErr) || !strings.Contains(err.Error(), "unsupported Content-Encoding '"+encoding+"'") {
+			t.Errorf("%s: expected an *ApiException naming the encoding, got %T: %v", encoding, err, err)
+		}
 	}
 }
 

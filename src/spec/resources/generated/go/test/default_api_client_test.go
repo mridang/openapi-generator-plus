@@ -34,6 +34,7 @@ import (
 	"time"
 
 	. "petstore/pkg"
+	_ "petstore/pkg/codecs"
 	pkgerrors "petstore/pkg/errors"
 
 	"github.com/klauspost/compress/zstd"

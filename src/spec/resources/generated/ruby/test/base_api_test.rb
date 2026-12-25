@@ -1753,9 +1753,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: misc216
   it 'a binary response is returned as decoded bytes while the raw body keeps the encoded text' do
-    require 'base64'
     original_bytes = "\x00\xFF\x42".b
-    encoded = Base64.strict_encode64(original_bytes)
+    encoded = [original_bytes].pack('m0')
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: encoded, headers: { 'Content-Type' => 'application/octet-stream' })
     )
@@ -1768,9 +1767,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: misc081
   it 'a string result under a binary content type is the decoded body never base64 text' do
-    require 'base64'
     client = FixedResponseApiClient.new(
-      Petstore::Client::ApiHttpResponse.new(status_code: 200, body: Base64.strict_encode64('hello'), headers: { 'Content-Type' => 'application/pdf' })
+      Petstore::Client::ApiHttpResponse.new(status_code: 200, body: ['hello'].pack('m0'), headers: { 'Content-Type' => 'application/pdf' })
     )
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
@@ -1780,9 +1778,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: serializationwire017
   it 'octet stream binary response roundtrips exactly via base64 decode' do
-    require 'base64'
     original_bytes = "\x00\xFF\x42".b
-    encoded = Base64.strict_encode64(original_bytes)
+    encoded = [original_bytes].pack('m0')
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: encoded, headers: { 'Content-Type' => 'application/octet-stream' })
     )
@@ -1795,9 +1792,8 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: operations012
   it 'image png response decoded as bytes' do
-    require 'base64'
     original_bytes = "\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR".b
-    encoded = Base64.strict_encode64(original_bytes)
+    encoded = [original_bytes].pack('m0')
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 200, body: encoded, headers: { 'Content-Type' => 'image/png' })
     )

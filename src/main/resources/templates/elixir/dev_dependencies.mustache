@@ -7,9 +7,6 @@
 # declared in mix.exs.
 #
 # One entry per line: <name> <version-range>  # <which test needs it>
-{{#elixirView.roundTripDependencyLines}}
-{{{.}}}
-{{/elixirView.roundTripDependencyLines}}
 {{#elixirView.when.hasUnitTests}}
 excoveralls ~> 0.18  # mix test --cover, the coverage reporter mix.exs configures
 junit_formatter ~> 3.4  # test/test_helper.exs

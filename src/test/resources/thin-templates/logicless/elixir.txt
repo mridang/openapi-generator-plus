@@ -189,7 +189,7 @@ loop ex.petGroups
 loop ex.repositoryUrlLiterals
 loop ex.repositoryUrls
 loop ex.roundTripModels
-loop ex.roundTripSchemaChunks
+loop ex.roundTripSampleChunks
 loop ex.schemeEntries
 loop ex.scopedOperations
 loop ex.securitySchemeDescriptions
@@ -336,7 +336,6 @@ loop vendorExtensions.ex.requiredFormFieldLines
 loop vendorExtensions.ex.optionalFormFieldLines
 loop vendorExtensions.ex.plainResultClauses
 loop vendorExtensions.ex.plainContentTypeChecks
-loop elixirView.roundTripDependencyLines
 loop decidedDoc.docDescriptions
 loop ex.basicSchemeEntries
 loop ex.deviceSchemeEntries

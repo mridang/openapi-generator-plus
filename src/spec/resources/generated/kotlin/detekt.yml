@@ -5,32 +5,6 @@
 build:
   maxIssues: 0
 
-formatting:
-  # ktlint is this project's formatter of record: the ktlint Gradle plugin runs
-  # the same rules over the same sources, in ktlint_official style, reading
-  # .editorconfig. detekt-formatting re-runs a vendored copy of them with its
-  # own defaults (a 120-column line), so these contradict the layout ktlint
-  # itself produces at its 140-column limit.
-  # ktlint also breaks the line of a type argument with an annotation, as in PatchValue<...>.
-  AnnotationOnSeparateLine:
-    active: false
-  ArgumentListWrapping:
-    active: false
-  Indentation:
-    active: false
-  MaximumLineLength:
-    active: false
-  ParameterListWrapping:
-    active: false
-  ParameterWrapping:
-    active: false
-  PropertyWrapping:
-    active: false
-  Wrapping:
-    active: false
-  NoWildcardImports:
-    active: false
-
 libraries:
   # Every type a generated SDK emits is its published surface; there is no
   # internal half to hide behind.

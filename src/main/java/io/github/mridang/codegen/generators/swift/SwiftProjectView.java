@@ -35,11 +35,6 @@ public final class SwiftProjectView {
         return when("generateTests", true);
     }
 
-    /** The comma that follows the documentation plugin when the package has tests; nothing otherwise. */
-    public String testsSeparator() {
-        return tests() ? "," : "";
-    }
-
     /** One item when the package has examples. */
     public boolean examples() {
         return when("generateExamples", true);

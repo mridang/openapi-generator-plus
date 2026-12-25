@@ -540,7 +540,9 @@ Requests send `Accept-Encoding: gzip, deflate, br, zstd` unless you set that
 header, and the response body is decoded from `gzip`, `deflate`, `br` or `zstd`
 before it reaches you; `Content-Encoding: identity` passes through.
 
-To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions::builder().content_decoder("zstd", |encoded| zstd::stream::decode_all(encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions::builder().content_decoder("zstd", |encoded| zstd::stream::decode_all(encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs.
+
+Each codec library is a Cargo feature that is on by default: `gzip` (which also covers `deflate` and compressed request bodies), `brotli` and `zstd`. To leave them out of your build, set `default-features = false` and name the ones you want. An encoding without its feature is not advertised, and a response sent with it fails.
 
 ### Logging
 

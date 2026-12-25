@@ -290,7 +290,7 @@ loop csExampleCalls
 template csharp/test/OAuth2TokenManagerTest.mustache
 loop csDeviceFlows
 template csharp/test/ObjectSerializerTest.mustache
-loop roundTripSchemaChunks
+loop roundTripSampleChunks
 loop roundTripModels
 template csharp/test/tests_csproj.mustache
 template csharp/test/SchemeAuthenticatorTest.mustache

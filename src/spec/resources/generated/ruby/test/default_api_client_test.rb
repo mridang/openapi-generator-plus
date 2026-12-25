@@ -300,7 +300,6 @@ describe Petstore::Client::DefaultApiClient do
     # userinfo end-to-end.
     # bhv: transport021
     it 'proxy with credentials injects basic authorization' do
-      require 'base64'
       require 'uri'
 
       transport = Petstore::Client::TransportOptions.builder
@@ -312,7 +311,7 @@ describe Petstore::Client::DefaultApiClient do
       _(uri.password).must_equal('s3cret')
       user = URI.decode_www_form_component(uri.user.to_s)
       pass = URI.decode_www_form_component(uri.password.to_s)
-      encoded = Base64.strict_encode64("#{user}:#{pass}")
+      encoded = ["#{user}:#{pass}"].pack('m0')
       _("Basic #{encoded}").must_equal('Basic YWxpY2U6czNjcmV0')
     end
 
@@ -325,8 +324,6 @@ describe Petstore::Client::DefaultApiClient do
     # user/password from the proxy URL. Canonical = creds carried.
     # bhv: misc031
     it 'a proxy credential is sent to the proxy exactly when the proxy URL has user information' do
-      require 'base64'
-
       transport = Petstore::Client::TransportOptions.builder
         .proxy('http://user:pass@127.0.0.1:3128')
         .build
@@ -343,14 +340,12 @@ describe Petstore::Client::DefaultApiClient do
       _(conn.proxy.password).must_equal('pass')
 
       # And they encode to the canonical Proxy-Authorization Basic value.
-      encoded = Base64.strict_encode64('user:pass')
+      encoded = ['user:pass'].pack('m0')
       _("Basic #{encoded}").must_equal('Basic dXNlcjpwYXNz')
     end
 
     # bhv: transport020
     it 'a proxy URL with user and password in its userinfo carries proxy credentials' do
-      require 'base64'
-
       transport = Petstore::Client::TransportOptions.builder
         .proxy('http://user:pass@127.0.0.1:3128')
         .build
@@ -367,7 +362,7 @@ describe Petstore::Client::DefaultApiClient do
       _(conn.proxy.password).must_equal('pass')
 
       # And they encode to the canonical Proxy-Authorization Basic value.
-      encoded = Base64.strict_encode64('user:pass')
+      encoded = ['user:pass'].pack('m0')
       _("Basic #{encoded}").must_equal('Basic dXNlcjpwYXNz')
     end
   end

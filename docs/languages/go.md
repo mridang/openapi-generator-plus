@@ -45,12 +45,14 @@ Runtime modules, from the generated `go.mod`:
 
 | Module | Version | Used for |
 |---|---|---|
-| `github.com/andybalholm/brotli` | v1.2.1 | Decoding `br` responses |
-| `github.com/klauspost/compress` | v1.18.6 | Decoding `zstd` responses |
+| `github.com/andybalholm/brotli` | v1.2.1 | Decoding `br` responses, in the package `pkg/codecs` only |
+| `github.com/klauspost/compress` | v1.18.6 | Decoding `zstd` responses, in the package `pkg/codecs` only |
 | `github.com/google/uuid` | v1.6.0 | The `uuid` type |
 | `github.com/shopspring/decimal` | v1.6.0 | The `decimal.Decimal` type for `format: decimal` (pure Go, arbitrary precision) |
 | `cloud.google.com/go` | v0.121.4 | The `civil.Date` type for `format: date` (the `civil` package imports only the standard library) |
-| `go.opentelemetry.io/otel`, `otel/metric` and `otel/trace` | v1.47.0 | Trace-context propagation, and the `pkg/otelhook` adapter (the core package imports none of them) |
+| `go.opentelemetry.io/otel`, `otel/metric` and `otel/trace` | v1.48.0 | Trace-context propagation, and the `pkg/otelhook` adapter (the core package imports none of them) |
+
+The SDK is one module. `br` and `zstd` are opt-in: a program imports `<module>/pkg/codecs` once, for its side effect, and every client then advertises and decodes both. Without the import only `gzip` and `deflate` are advertised, and the two libraries are not linked.
 
 HTTP is the standard library. Other requirements in the manifest are for the generated tests and tooling (`testcontainers-go`, the OpenTelemetry SDK, and a `tool` block with `gotestsum`, `staticcheck`, `gofumpt` and `gocover-cobertura`). `make audit` runs `govulncheck` at a pinned version through `go run`, so it is not in the manifest (D181). Dependencies that need cgo are not accepted.
 
@@ -249,7 +251,7 @@ An operation whose success response is `application/x-ndjson`, `application/json
 
 ## Testing
 
-The generated test suite round-trips every model in the specification (D220). Each model is filled with random values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The seed is fixed, so a failure is reproducible, and each model is checked with five values. The values come from gofakeit (`github.com/brianvoe/gofakeit/v7` v7.2.1), a test-only dependency. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left empty and `contains` is not applied.
+The generated test suite round-trips every model in the specification (D220). Each model is filled with sample values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The documents are the same in every SDK and need no library: the generator builds them from one list of sample values (`RoundTripSamples`, D1132), which holds empty text, text outside ASCII, the largest and smallest numbers, and dates and times at their edges. Each model has one document with only its required properties, one with every null, and enough full ones to use every value of its lists. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left empty and `contains` is not applied.
 
 **Browser test.** The SDK has no browser target, so no browser test runs.
 

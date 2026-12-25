@@ -56,7 +56,6 @@ A `prefixItems` tuple, such as `[number, number, string]`, is generated as a dat
 | `ktor-client-cio` 3.5.0 (JVM source set) | the default HTTP engine |
 | `kotlinx-serialization-json` 1.11.0 | JSON encoding and decoding |
 | `kotlinx-coroutines-core` 1.11.0 | every operation is a `suspend` function |
-| `kotlinx-datetime` 0.7.0 | declared in the manifest but not imported by any generated source file today |
 | `opentelemetry-api` 1.62.0 (compile only) | W3C trace context when OpenTelemetry is on the class path, and the `OpenTelemetryCallHook` adapter in the JVM source set |
 | `org.brotli:dec` and `zstd-jni` (optional at run time) | decoding `br` and `zstd` responses; they are not declared in the main dependencies, so add them yourself to enable those encodings |
 
@@ -234,7 +233,7 @@ Choose the operations with the normaliser rather than a generator option: the `F
 
 ## Testing
 
-The generated test suite round-trips every model in the specification (D220). Each model is filled with random values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The seed is fixed, so a failure is reproducible, and each model is checked with five values. The values come from kotest-property (`io.kotest:kotest-property` 5.9.1), a test-only dependency. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left empty and `contains` is not applied.
+The generated test suite round-trips every model in the specification (D220). Each model is filled with sample values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The documents are the same in every SDK and need no library: the generator builds them from one list of sample values (`RoundTripSamples`, D1132), which holds empty text, text outside ASCII, the largest and smallest numbers, and dates and times at their edges. Each model has one document with only its required properties, one with every null, and enough full ones to use every value of its lists. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left empty and `contains` is not applied.
 
 **Browser test.** The SDK has no browser target, so no browser test runs.
 
@@ -265,7 +264,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 
 These are proposals from a review of the type mapping against current Kotlin. None of them is decided, and none changes what the generator produces today.
 
-- Decide between staying JVM-only and becoming multiplatform. Today `kotlinx-datetime` is declared but unused while the code uses `java.time`. Staying JVM-only would mean dropping the dependency; going multiplatform would mean `kotlinx.datetime` types, `kotlin.time.Instant` and `kotlin.time.Duration`.
+- Decide between staying JVM-only and becoming multiplatform. Today the code uses `java.time`. Going multiplatform would mean `kotlinx.datetime` types, `kotlin.time.Instant` and `kotlin.time.Duration`.
 - Map `format: duration` to `kotlin.time.Duration`, keeping the protobuf-JSON string form.
 - Map free-form objects to `kotlinx.serialization.json.JsonElement` instead of `@Contextual Any?`.
 - Emit a sealed interface with data class variants for unions that have no discriminator, instead of the `actualInstance` wrapper.

@@ -1,6 +1,6 @@
 # Go SDK generator
 
-`BetterGoCodegen` (generator name `go-plus`) generates a Go module: one file per API tag, one struct per model, a generic `Set[T]`, an `ApiClient` interface with a `DefaultApiClient`, authenticators, sentinel and typed errors, and a `_test.go` suite. The HTTP stack is the standard library `net/http`; the SDK adds `brotli` and `klauspost/compress` for response decoding and `google/uuid`, and the transport accepts a caller-supplied `HttpDoer` or `http.RoundTripper`. JSON is written and read with the standard `encoding/json` (HTML escaping off on write; D214). Generated tests run with `go test` through `gotestsum` (JUnit XML, `-race`), with `testcontainers-go` for the Squid and Chasm fixtures. The floor is `go 1.25` in `go.mod` (the README states it), the Docker toolchain is `golang:1.26-alpine`, formatting is `gofmt -s` plus `gofumpt`, and `go vet` and `staticcheck` gate the code. The module also builds for `GOOS=wasip1 GOARCH=wasm` (`GoWasmSpec`).
+`BetterGoCodegen` (generator name `go-plus`) generates a Go module: one file per API tag, one struct per model, a generic `Set[T]`, an `ApiClient` interface with a `DefaultApiClient`, authenticators, sentinel and typed errors, and a `_test.go` suite. The HTTP stack is the standard library `net/http`; the SDK adds `google/uuid`, and `brotli` and `klauspost/compress` in the opt-in package `pkg/codecs`, and the transport accepts a caller-supplied `HttpDoer` or `http.RoundTripper`. JSON is written and read with the standard `encoding/json` (HTML escaping off on write; D214). Generated tests run with `go test` through `gotestsum` (JUnit XML, `-race`), with `testcontainers-go` for the Squid and Chasm fixtures. The floor is `go 1.26.0` in `go.mod` (the README states it), the Docker toolchain is `golang:1.26-alpine`, formatting is `gofmt -s` plus `gofumpt`, and `go vet` and `staticcheck` gate the code. The module also builds for `GOOS=wasip1 GOARCH=wasm` (`GoWasmSpec`).
 
 ## Read first
 
@@ -126,7 +126,7 @@ Where: `internal/exactdecimal.mustache`, `models/model.mustache`, `object_serial
 Test: `test/object_serializer_test.mustache` (serializationobject410 to 413).
 
 ### Dependencies (S10)
-Rule: a small pure module or a version bump is acceptable when it standardises behaviour; never a module that needs a native binary (cgo). `brotli`, `klauspost/compress`, `google/uuid` and `shopspring/decimal` are accepted; the tool block pins `gotestsum`, `staticcheck`, `gofumpt` and `gocover-cobertura`.
+Rule: a small pure module or a version bump is acceptable when it standardises behaviour; never a module that needs a native binary (cgo). `brotli`, `klauspost/compress`, `google/uuid` and `shopspring/decimal` are accepted, the first two only in the package `pkg/codecs`, which registers `br` and `zstd` in `pkg/internal/codec` when a program imports it (D1133); the tool block pins `gotestsum`, `staticcheck`, `gofumpt` and `gocover-cobertura`.
 Why: a native-binary dependency makes the client harder to install and test.
 Where: `go_mod.mustache`, `dev_dependencies.mustache`.
 Test: `GoBuildSpec`, `GoWasmSpec`.
@@ -177,7 +177,7 @@ Test: `test/transport_options_test.mustache`, `test/default_api_client_test.must
 
 ### Model decode on the standard encoding/json (D214, replaces D143)
 Rule: a struct model's `UnmarshalJSON` comes from the one partial `models/unmarshal_json.mustache`. `readObject` reads the object with `encoding/json` into its members by exact key (`map[string]json.RawMessage`, so a repeated key keeps its last value, a mis-cased key is a different key, and a null reads as `{}`); a non-object is refused naming the model. Each declared key is decoded with `decodeProperty` (`unmarshalValue` and the name of the property on a failure: `encoding/json` through `decodepath.Decode`, with a `time.Duration` read from its protobuf-JSON string through `protoduration.DecodeJSON`), or with `decodeChecked` when it has a check (`checkAbsoluteURI`, `checkIPv4`, `checkIPv6`, `checkUuid`, `checkDecimalNumber`, `checkDecimalString`, `checkBase64`, chosen by `BetterGoCodegen.decodeCheck`). The other keys, in sorted order, go to `AdditionalProperties`, are refused (`unevaluatedProperties: false`) or are skipped. The missing-key errors and the defaults run after the values are decoded. `BetterGoCodegen.markDecodeFields` combines the required, nullable and default flags into `decodeRejectsNull`, `decodeRequiresKey`, `decodeRequiredDefault`, `decodeOptionalDefault` (only on a model that neither keeps nor refuses extra keys) and `decodeTracksPresence`. `deserialize` and `unmarshalErrorBody` use `decodepath.Decode` (D452), with the strict base64 and duration rewrites for a bare byte or duration target. A union reads its discriminator with `readDiscriminator` (exact key) and then decodes the variant through `unmarshalValue`.
-Why: owner decision of 2026-11-29 (D214): no SDK ships a generated JSON codec. `encoding/json/v2` needs `GOEXPERIMENT=jsonv2` at the Go 1.25 floor and on the Go 1.26 toolchain, so the module `github.com/go-json-experiment/json` and the exported `UnmarshalJSONFrom` of D143 are gone and the standard `encoding/json` is used.
+Why: owner decision of 2026-11-29 (D214): no SDK ships a generated JSON codec. `encoding/json/v2` needs `GOEXPERIMENT=jsonv2` at the Go 1.26 floor, so the module `github.com/go-json-experiment/json` and the exported `UnmarshalJSONFrom` of D143 are gone and the standard `encoding/json` is used.
 Where: `models/unmarshal_json.mustache`, `models/model.mustache`, `models/json_marshal.mustache`, `object_serializer.mustache`, `api_exception.mustache`, `internal/protoduration.mustache`, `internal/exactdecimal.mustache`, `go_mod.mustache`, `BetterGoCodegen.markDecodeFields`.
 Test: every existing decode test, unchanged; `TestBhvLanggo133_*` and `TestBhvLanggo134_*` in `test/model_test.mustache` decode through `encoding/json` directly.
 
@@ -320,7 +320,7 @@ Where: `api/api.mustache`.
 Test: the golden.
 
 ### README floor
-Rule: the README "Requirements" version states the `go.mod` `go` directive (1.25); the toolchain is bumped at regeneration.
+Rule: the README "Requirements" version states the `go.mod` `go` directive (1.26). The template pins `otlptrace`, which testcontainers-go reaches without a version, so that `go mod tidy` does not raise `otel` and the floor.
 Why: go enforces its floor as a hard build gate, so an understated README advertises a version the build rejects.
 Where: `readme.mustache`, `go_mod.mustache`.
 Test: `test/readme_test.mustache`.
@@ -471,7 +471,7 @@ The "Skipped" lists of batches 6, 7, 9 and 10 above are history: every id implem
 - **F930, F1121, F1140 (tests).** `test/base_api_unit_test.mustache` refuses a nested object and an array of objects in a form-urlencoded body (internal, since no operation has such a field) and pins that an explicit Accept header parameter beats the client default and the negotiated one; `test/default_api_client_unit_test.mustache` pins that a followed, a refused and an exhausted redirect response is closed.
 
 ### Already satisfied or forced
-- **F1087.** go keeps its floor: `go.mod` says `go 1.25`, which is not newer than the oldest non-end-of-life Go.
+- **F1087.** go keeps its floor: `go.mod` says `go 1.26.0`, which is not newer than the oldest non-end-of-life Go.
 - **F1178, F1082.** java and node only.
 - **F875.** Done (D130, #126): `format: date` is `civil.Date` from `cloud.google.com/go/civil` in every parameter, option, form field and model field. Its text is `YYYY-MM-DD`, decoding refuses a value that is not a real date, and a zero date is refused as a missing path parameter. `format: time` stays a string.
 

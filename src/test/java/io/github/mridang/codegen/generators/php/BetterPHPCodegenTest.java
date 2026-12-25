@@ -1137,8 +1137,6 @@ class BetterPHPCodegenTest {
         final String script = String.join("\n", new BetterPHPCodegen().getFormatterCommands());
         assertThat(script)
             .contains("opcache.jit=tracing", "export PHP_INI_SCAN_DIR=:/tmp/php-ini")
-            .contains("->setParallelConfig(new PhpCsFixer\\\\Runner\\\\Parallel\\\\ParallelConfig(")
-            .contains("php-cs-fixer fix --quiet --config=/tmp/php-cs-fixer.php")
             .contains("xargs -0 -n1 -P \"$(nproc)\"", "vendor/bin/phpcbf \"$@\"");
     }
 

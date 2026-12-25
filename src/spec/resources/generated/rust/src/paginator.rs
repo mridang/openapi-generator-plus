@@ -13,7 +13,7 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 
-use futures_core::Stream;
+use futures_util::Stream;
 use futures_util::StreamExt as _;
 
 use crate::api_result::ApiResult;

@@ -49,20 +49,20 @@ Runtime dependencies, from the generated `Cargo.toml`:
 
 | Crate | Version | Used for |
 |---|---|---|
-| `reqwest` | 0.13 | HTTP, with `json`, `multipart`, `stream`, `http2`, `charset` and `rustls`, which builds rustls on the aws-lc-rs provider and verifies certificates against the platform roots (0.13 renamed `rustls-tls-native-roots`) |
+| `reqwest` | 0.13 | HTTP, with `stream`, `http2` and `rustls`, which builds rustls on the aws-lc-rs provider and verifies certificates against the platform roots (0.13 renamed `rustls-tls-native-roots`) |
 | `tokio` | 1 | Async runtime |
 | `tokio-util` | 0.7, no default features | `CancellationToken`, the per-call and client-level cancellation (D202) |
 | `serde`, `serde_repr`, `serde_json` | 1, 0.1, 1 | JSON. `serde_json` uses `unbounded_depth`, `preserve_order` and `raw_value` (the source text of a decimal number) |
-| `chrono` | 0.4 | Dates and times |
+| `chrono` | 0.4, with `std` and `serde` only | Dates and times |
 | `rust_decimal` | 1 | `format: decimal`, with `std` and `serde` only |
 | `uuid` | 1 | The `uuid` type |
 | `base64` | 0.22 | `byte` fields |
-| `flate2` | 1 | Gzip request bodies on every target (D963) and gzip and deflate responses, in pure Rust |
-| `brotli`, `zstd` | 7, 0.13 | Decoding `br` and `zstd` responses |
-| `sha2`, `regex`, `urlencoding`, `encoding_rs` | 0.10, 1, 2, 0.8 | Hashing, matching, parameter encoding and charsets |
+| `flate2` | 1, feature `gzip` | Gzip request bodies on every target (D963) and gzip and deflate responses, in pure Rust |
+| `brotli`, `zstd` | 7, 0.13, features `brotli` and `zstd` | Decoding `br` and `zstd` responses |
+| `sha2`, `regex`, `encoding_rs` | 0.10, 1, 0.8 | Hashing, matching and charsets |
 | `opentelemetry` | 0.32, optional | Trace-context propagation and the `OpenTelemetryCallHook` adapter (API only, traces and metrics), behind the `opentelemetry` feature |
 
-Test-only dependencies are `opentelemetry_sdk` and `testcontainers`. The default feature set is empty.
+Test-only dependencies are `opentelemetry_sdk` and `testcontainers`. The features `gzip`, `brotli` and `zstd` are on by default. With `default-features = false` a codec that is left out is not advertised, a response sent with it fails, and without `gzip` a request with `compress_requests` fails.
 
 ## Options
 
@@ -266,7 +266,7 @@ Choose the operations with the normaliser rather than a generator option: the `F
 
 ## Testing
 
-The generated test suite round-trips every model in the specification (D220). Each model is filled with random values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The seed is fixed, so a failure is reproducible, and each model is checked with five values. The values come from fake (`fake` 4 with `rand` 0.9 for the seeded generator), a test-only dependency. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left empty and `contains` is not applied.
+The generated test suite round-trips every model in the specification (D220). Each model is filled with sample values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The documents are the same in every SDK and need no library: the generator builds them from one list of sample values (`RoundTripSamples`, D1132), which holds empty text, text outside ASCII, the largest and smallest numbers, and dates and times at their edges. Each model has one document with only its required properties, one with every null, and enough full ones to use every value of its lists. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left empty and `contains` is not applied.
 
 **Browser target.** `src/platform_native.rs` and `src/platform_wasm.rs` hold everything that differs between a native build and `wasm32-unknown-unknown`, and `lib.rs` compiles one of them. The web build runs reqwest on the browser's `fetch`, and behaves as the Dart web client and the Node fetch client do (D299):
 

@@ -392,7 +392,6 @@ final class FileRoleNormaliser {
     manifest("node", "tsconfig.json", "typescript compiler configuration");
     manifest("node", "tsconfig.jest.json", "typescript configuration for the tests");
     manifest("node", "typedoc.json", "typedoc API documentation configuration");
-    manifest("php", ".php-cs-fixer.dist.php", "php-cs-fixer configuration");
     manifest("php", "composer.json", "composer package manifest");
     manifest("php", "phpcs.xml", "phpcs lint configuration");
     manifest("php", "phpdoc.dist.xml", "phpdoc API documentation configuration");

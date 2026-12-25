@@ -27,6 +27,12 @@ let strictSettings: [SwiftSetting] =
         )
     ]
 
+/* The documentation plugin serves `make docs` alone, which sets SWIFT_SDK_DOCS. */
+let documentation: [Package.Dependency] =
+    ProcessInfo.processInfo.environment["SWIFT_SDK_DOCS"] == nil
+    ? []
+    : [.package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.3.0")]
+
 let package = Package(
     name: "PetstoreClient",
     platforms: [
@@ -41,8 +47,7 @@ let package = Package(
             targets: ["PetstoreClient"]
         )
     ],
-    dependencies: [
-        .package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.3.0"),
+    dependencies: documentation + [
         /* Test-only: the integration tests run the containers through testcontainers-swift. */
         .package(url: "https://github.com/mridang/testcontainers-swift", from: "1.0.5"),
         /* Test-only: the trace-context tests configure a real OpenTelemetry

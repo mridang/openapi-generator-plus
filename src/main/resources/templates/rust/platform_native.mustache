@@ -9,7 +9,7 @@
 use std::pin::Pin;
 
 use bytes::Bytes;
-use futures_core::Stream;
+use futures_util::Stream;
 use reqwest::{Client, ClientBuilder, Proxy};
 
 use crate::body_source::BodyChunks;
@@ -22,8 +22,17 @@ pub(crate) type Response = reqwest::Response;
 pub(crate) type ChunkStream = Pin<Box<dyn Stream<Item = Result<Bytes, reqwest::Error>> + Send>>;
 
 /// The `Content-Encoding` values the client decodes itself, in the order they
-/// are advertised in `Accept-Encoding`.
-pub(crate) const BUILT_IN_ENCODINGS: &[&str] = &["gzip", "deflate", "br", "zstd"];
+/// are advertised in `Accept-Encoding`: those of the codec features that are on.
+pub(crate) const BUILT_IN_ENCODINGS: &[&str] = &[
+    #[cfg(feature = "gzip")]
+    "gzip",
+    #[cfg(feature = "gzip")]
+    "deflate",
+    #[cfg(feature = "brotli")]
+    "br",
+    #[cfg(feature = "zstd")]
+    "zstd",
+];
 
 /// The reason a transport setting cannot be honoured on this platform, or
 /// `None`. Every setting is honoured on a native platform.
@@ -67,7 +76,8 @@ pub(crate) fn build_http_client(opts: &TransportOptions) -> Client {
     /* F-W5-5: response bodies are decompressed by `decompress_body` after the
      * raw bytes are read, not by reqwest, so a body that arrived but cannot be
      * decoded is told apart from a body that never fully arrived. gzip, deflate,
-     * br and zstd are all advertised and decoded (see `decompress_body`). */
+     * br and zstd are advertised and decoded when their feature is on (see
+     * `decompress_body`). */
 
     /* `verify_ssl=false` must skip BOTH the certificate-chain check
      * and the hostname check, matching `curl -k` and the other SDKs. reqwest
@@ -116,14 +126,14 @@ pub(crate) fn build_http_client(opts: &TransportOptions) -> Client {
 fn read_decoded(
     mut decoder: impl std::io::Read,
     max_output: Option<u64>,
-    decoded: &mut Vec<u8>,
-) -> std::io::Result<()> {
+) -> std::io::Result<Vec<u8>> {
     use std::io::Read;
+    let mut decoded = Vec::new();
     match max_output {
-        Some(cap) => decoder.take(cap).read_to_end(decoded)?,
-        None => decoder.read_to_end(decoded)?,
+        Some(cap) => decoder.take(cap).read_to_end(&mut decoded)?,
+        None => decoder.read_to_end(&mut decoded)?,
     };
-    Ok(())
+    Ok(decoded)
 }
 
 
@@ -198,62 +208,102 @@ pub(crate) fn decode_buffered(
     raw: &[u8],
     max_output: Option<u64>,
 ) -> Option<std::io::Result<Option<Vec<u8>>>> {
-    let mut decoded = Vec::new();
-    let outcome = match token {
-        "gzip" | "x-gzip" => read_decoded(
-            flate2::read::MultiGzDecoder::new(raw),
-            max_output,
-            &mut decoded,
-        ),
-        "deflate" => read_decoded(
-            flate2::read::ZlibDecoder::new(raw),
-            max_output,
-            &mut decoded,
-        ),
-        "br" => read_decoded(
-            brotli::Decompressor::new(raw, 4096),
-            max_output,
-            &mut decoded,
-        ),
-        "zstd" => decode_zstd(raw, max_output, &mut decoded),
-        _ => return None,
-    };
-    Some(outcome.map(|()| Some(decoded)))
+    let decode = buffered_decoder(token)?;
+    Some(decode(raw, max_output).map(Some))
 }
 
-fn decode_zstd(raw: &[u8], max_output: Option<u64>, decoded: &mut Vec<u8>) -> std::io::Result<()> {
-    match max_output {
-        Some(_) => read_decoded(
-            zstd::stream::read::Decoder::with_buffer(raw)?,
-            max_output,
-            decoded,
-        ),
-        None => {
-            *decoded = zstd::stream::decode_all(raw)?;
-            Ok(())
-        }
+/// Decodes a whole body, or only its first bytes when a cap is given.
+type BufferedDecoder = fn(&[u8], Option<u64>) -> std::io::Result<Vec<u8>>;
+
+fn buffered_decoder(token: &str) -> Option<BufferedDecoder> {
+    match token {
+        #[cfg(feature = "gzip")]
+        "gzip" | "x-gzip" => Some(|raw, cap| read_decoded(flate2::read::MultiGzDecoder::new(raw), cap)),
+        #[cfg(feature = "gzip")]
+        "deflate" => Some(|raw, cap| read_decoded(flate2::read::ZlibDecoder::new(raw), cap)),
+        #[cfg(feature = "brotli")]
+        "br" => Some(|raw, cap| read_decoded(brotli::Decompressor::new(raw, 4096), cap)),
+        #[cfg(feature = "zstd")]
+        "zstd" => Some(|raw, cap| match cap {
+            Some(_) => read_decoded(zstd::stream::read::Decoder::with_buffer(raw)?, cap),
+            None => zstd::stream::decode_all(raw),
+        }),
+        _ => None,
+    }
+}
+
+/// A codec that takes the compressed body in pieces and writes what each piece
+/// decodes to into a buffer.
+trait PieceDecoder: std::io::Write + Send {
+    /// What was decoded and not handed out yet.
+    fn decoded(&mut self) -> &mut Vec<u8>;
+
+    /// Checks that the body is complete.
+    fn end(&mut self) -> std::io::Result<()>;
+}
+
+#[cfg(feature = "gzip")]
+impl PieceDecoder for flate2::write::MultiGzDecoder<Vec<u8>> {
+    fn decoded(&mut self) -> &mut Vec<u8> {
+        self.get_mut()
+    }
+
+    fn end(&mut self) -> std::io::Result<()> {
+        self.try_finish()
+    }
+}
+
+#[cfg(feature = "gzip")]
+impl PieceDecoder for flate2::write::ZlibDecoder<Vec<u8>> {
+    fn decoded(&mut self) -> &mut Vec<u8> {
+        self.get_mut()
+    }
+
+    fn end(&mut self) -> std::io::Result<()> {
+        self.try_finish()
+    }
+}
+
+#[cfg(feature = "brotli")]
+impl PieceDecoder for brotli::DecompressorWriter<Vec<u8>> {
+    fn decoded(&mut self) -> &mut Vec<u8> {
+        self.get_mut()
+    }
+
+    fn end(&mut self) -> std::io::Result<()> {
+        std::io::Write::flush(self)
+    }
+}
+
+#[cfg(feature = "zstd")]
+impl PieceDecoder for zstd::stream::write::Decoder<'static, Vec<u8>> {
+    fn decoded(&mut self) -> &mut Vec<u8> {
+        self.get_mut()
+    }
+
+    fn end(&mut self) -> std::io::Result<()> {
+        std::io::Write::flush(self)
     }
 }
 
 /// A decoder that takes the compressed body in pieces and hands out what each
 /// piece decodes to, so a stream is decoded as it arrives.
-pub(crate) enum StreamDecoder {
-    Gzip(flate2::write::MultiGzDecoder<Vec<u8>>),
-    Deflate(flate2::write::ZlibDecoder<Vec<u8>>),
-    Brotli(Box<brotli::DecompressorWriter<Vec<u8>>>),
-    Zstd(Box<zstd::stream::write::Decoder<'static, Vec<u8>>>),
-}
+pub(crate) struct StreamDecoder(Box<dyn PieceDecoder>);
 
 impl StreamDecoder {
     /// The decoder for a `Content-Encoding` value: `None` when the body is not
     /// encoded, an error naming an encoding the client cannot decode.
     pub(crate) fn for_encoding(encoding: &str) -> Result<Option<Self>, String> {
         match encoding.trim().to_ascii_lowercase().as_str() {
-            "gzip" | "x-gzip" => Ok(Some(Self::Gzip(flate2::write::MultiGzDecoder::new(Vec::new())))),
-            "deflate" => Ok(Some(Self::Deflate(flate2::write::ZlibDecoder::new(Vec::new())))),
-            "br" => Ok(Some(Self::Brotli(Box::new(brotli::DecompressorWriter::new(Vec::new(), 4096))))),
+            #[cfg(feature = "gzip")]
+            "gzip" | "x-gzip" => Ok(Some(Self(Box::new(flate2::write::MultiGzDecoder::new(Vec::new()))))),
+            #[cfg(feature = "gzip")]
+            "deflate" => Ok(Some(Self(Box::new(flate2::write::ZlibDecoder::new(Vec::new()))))),
+            #[cfg(feature = "brotli")]
+            "br" => Ok(Some(Self(Box::new(brotli::DecompressorWriter::new(Vec::new(), 4096))))),
+            #[cfg(feature = "zstd")]
             "zstd" => zstd::stream::write::Decoder::new(Vec::new())
-                .map(|decoder| Some(Self::Zstd(Box::new(decoder))))
+                .map(|decoder| Some(Self(Box::new(decoder))))
                 .map_err(|e| e.to_string()),
             "" | "identity" => Ok(None),
             other => Err(format!("Unsupported Content-Encoding '{other}'")),
@@ -262,48 +312,14 @@ impl StreamDecoder {
 
     /// Feeds a piece of the compressed body and returns what it decoded to.
     pub(crate) fn push(&mut self, chunk: &[u8]) -> std::io::Result<Vec<u8>> {
-        use std::io::Write;
-        match self {
-            Self::Gzip(d) => {
-                d.write_all(chunk)?;
-                d.flush()?;
-                Ok(std::mem::take(d.get_mut()))
-            }
-            Self::Deflate(d) => {
-                d.write_all(chunk)?;
-                d.flush()?;
-                Ok(std::mem::take(d.get_mut()))
-            }
-            Self::Brotli(d) => {
-                d.write_all(chunk)?;
-                d.flush()?;
-                Ok(std::mem::take(d.get_mut()))
-            }
-            Self::Zstd(d) => {
-                d.write_all(chunk)?;
-                d.flush()?;
-                Ok(std::mem::take(d.get_mut()))
-            }
-        }
+        self.0.write_all(chunk)?;
+        self.0.flush()?;
+        Ok(std::mem::take(self.0.decoded()))
     }
 
     /// Ends the body and returns what is left to hand out.
-    pub(crate) fn finish(self) -> std::io::Result<Vec<u8>> {
-        match self {
-            Self::Gzip(d) => d.finish(),
-            Self::Deflate(d) => d.finish(),
-            Self::Brotli(mut d) => {
-                use std::io::Write;
-                d.flush()?;
-                Ok(std::mem::take(d.get_mut()))
-            }
-            Self::Zstd(mut d) => {
-                use std::io::Write;
-                d.flush()?;
-                Ok(std::mem::take(d.get_mut()))
-            }
-        }
+    pub(crate) fn finish(mut self) -> std::io::Result<Vec<u8>> {
+        self.0.end()?;
+        Ok(std::mem::take(self.0.decoded()))
     }
 }
-
-

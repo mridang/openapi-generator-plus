@@ -26,26 +26,26 @@ import org.openapitools.codegen.model.ModelsMap;
 /**
  * Describes every generated model as a small schema for the round-trip test (D220).
  *
- * <p>The generated test of each SDK fills every model with random values drawn from a seeded
- * faker library, encodes it to JSON, decodes it and compares the two with the model's own
- * equality. The faker needs to know what a valid value of each model looks like: which properties
- * it has and which are required, the enum members, the formats, the bounds, the variants of a
- * oneOf or anyOf and the value schema of the additional properties. This class reads that from
- * the normalised document once, in the same way for all twelve languages, and hands the templates
- * one JSON document, base64-encoded so that no language has to escape it, split into short
- * chunks so that no line breaks a linter.
+ * <p>The generated test of each SDK reads JSON documents of every model, encodes each one, reads it
+ * again and compares the two with the model's own equality. {@link RoundTripSamples} writes the
+ * documents and needs to know what a valid value of each model looks like: which properties it has
+ * and which are required, the enum members, the formats, the bounds, the variants of a oneOf or
+ * anyOf and the value schema of the additional properties. This class reads that from the
+ * normalised document once, in the same way for all twelve languages, and hands the templates the
+ * JSON texts as one document, base64-encoded so that no language has to escape it, split into
+ * short chunks so that no line breaks a linter.
  *
- * <p>The descriptor of a model or property is a JSON object whose {@code t} names its kind:
- * {@code str} (with {@code fmt}, {@code minLen}, {@code maxLen} and {@code choices} when a pattern
- * is set), {@code int} (with {@code min}, {@code max} and {@code mult}) and {@code num} (whose
- * {@code min} and {@code max} count quarters: a number is drawn as {@code n / 4}), {@code
- * bool}, {@code enum} ({@code values}), {@code array} ({@code items}, {@code minItems}, {@code
- * maxItems}, {@code unique}), {@code map} ({@code values}, {@code minProps}, {@code maxProps}),
- * {@code ref} ({@code name}, the class name of a model), {@code any}, {@code null}, {@code object}
- * ({@code props}, each with {@code name}, {@code schema} and {@code required}, and {@code extra},
- * the schema of the additional properties) and {@code union} ({@code variants}). {@code nullable}
- * marks a schema that also takes null. A model whose required property is a file ({@code format:
- * binary}, or a list of files) is a multipart body, not JSON, and is left out.
+ * <p>The descriptor of a model or property is a map whose {@code t} names its kind: {@code str}
+ * (with {@code fmt}, {@code minLen}, {@code maxLen}, and {@code choices} or {@code words} when a
+ * pattern is set), {@code int} and {@code num} (with {@code fmt}, {@code min}, {@code max} and
+ * {@code mult} where the schema sets them, and {@code only} for a range without a quarter in it),
+ * {@code bool}, {@code enum} ({@code values}), {@code array} ({@code items}, {@code minItems},
+ * {@code maxItems}, {@code unique}), {@code map} ({@code values}, {@code minProps}, {@code
+ * maxProps}), {@code ref} ({@code name}, the class name of a model), {@code any}, {@code null},
+ * {@code object} ({@code props}, each with {@code name}, {@code schema} and {@code required}, and
+ * {@code extra}, the schema of the additional properties) and {@code union} ({@code variants}).
+ * {@code nullable} marks a schema that also takes null. A model whose required property is a file
+ * ({@code format: binary}, or a list of files) is a multipart body, not JSON, and is left out.
  */
 public final class RoundTripSchemas {
 
@@ -55,8 +55,6 @@ public final class RoundTripSchemas {
     /** The number of characters of base64 per chunk. */
     static final int CHUNK = 76;
 
-    private static final BigDecimal INT_SPAN = BigDecimal.valueOf(100_000L);
-    private static final BigDecimal NUM_SPAN = BigDecimal.valueOf(1_000L);
     private static final List<String> SAMPLE_WORDS =
             List.of("lorem", "ipsum", "dolor", "sit", "amet", "quis", "vel");
     private static final List<String> PATTERN_CANDIDATES =
@@ -80,8 +78,8 @@ public final class RoundTripSchemas {
      * @return {@code roundTripModels} (one entry per model that has a JSON form, with {@code
      *     classname}, {@code isEnum}, {@code isUnion}, {@code isObject}, {@code isOneOf}, {@code
      *     hasDiscriminator}, the generator's model object under the key "model" and {@code isLast}) and
-     *     {@code roundTripSchemaChunks} (the base64 chunks of the descriptor document, each with
-     *     {@code chunk} and {@code isLast})
+     *     {@code roundTripSampleChunks} (the base64 chunks of one JSON object that holds the
+     *     JSON texts of each model by class name, each with {@code chunk} and {@code isLast})
      */
     public static Map<String, Object> describe(
             @Nullable final OpenAPI openAPI, final List<ModelMap> models) {
@@ -89,7 +87,24 @@ public final class RoundTripSchemas {
         return schemas.build(models);
     }
 
+    /**
+     * The descriptor of each model that has a JSON form.
+     *
+     * @param openAPI the normalised document
+     * @param models the {@code models} list handed to the supporting files
+     * @return the descriptors by class name, in the order of the models
+     */
+    static Map<String, Object> descriptors(@Nullable final OpenAPI openAPI, final List<ModelMap> models) {
+        final Map<String, Object> document = new LinkedHashMap<>();
+        new RoundTripSchemas(openAPI).build(models, document);
+        return document;
+    }
+
     private Map<String, Object> build(final List<ModelMap> models) {
+        return build(models, new LinkedHashMap<>());
+    }
+
+    private Map<String, Object> build(final List<ModelMap> models, final Map<String, Object> document) {
         final Map<String, Schema<?>> components =
                 openAPI == null || openAPI.getComponents() == null
                                 || openAPI.getComponents().getSchemas() == null
@@ -116,7 +131,6 @@ public final class RoundTripSchemas {
                         .putIfAbsent(discriminator.getPropertyBaseName(), mapped.getMappingName());
             }
         }
-        final Map<String, Object> document = new LinkedHashMap<>();
         final List<Map<String, Object>> entries = new ArrayList<>();
         for (final CodegenModel model : present) {
             final Schema<?> schema = components.get(model.name);
@@ -142,7 +156,7 @@ public final class RoundTripSchemas {
         final Map<String, Object> result = new LinkedHashMap<>();
         result.put("roundTripModels", entries);
         result.put("hasRoundTripModels", !entries.isEmpty());
-        result.put("roundTripSchemaChunks", chunks(encode(document)));
+        result.put("roundTripSampleChunks", chunks(encode(RoundTripSamples.of(document))));
         return result;
     }
 
@@ -156,12 +170,12 @@ public final class RoundTripSchemas {
                 || (model.anyOf != null && !model.anyOf.isEmpty());
     }
 
-    static String encode(final Map<String, Object> document) {
+    static String encode(final Map<String, List<String>> document) {
         try {
             final String json = WRITER.writeValueAsString(document);
             return Base64.getEncoder().encodeToString(json.getBytes(StandardCharsets.UTF_8));
         } catch (final JsonProcessingException e) {
-            throw new IllegalStateException("The round-trip descriptor could not be written", e);
+            throw new IllegalStateException("The round-trip samples could not be written", e);
         }
     }
 
@@ -665,7 +679,9 @@ public final class RoundTripSchemas {
         }
         if (schema.getPattern() != null) {
             final List<String> choices = patternChoices(schema, minLength, maxLength);
-            if (choices != null) {
+            if (choices == null) {
+                node.put("words", true);
+            } else {
                 node.put("choices", choices);
             }
         }
@@ -673,8 +689,8 @@ public final class RoundTripSchemas {
     }
 
     /**
-     * Picks the strings that satisfy a pattern. A lowercase word of the right length is what the
-     * faker writes, so a pattern every such word matches needs no list; otherwise the example and
+     * Picks the strings that satisfy a pattern. A pattern that every lowercase word of the right length
+     * matches needs no list, because the samples hold such words; otherwise the example and
      * a few short candidates are tried against the pattern and the length bounds.
      */
     @Nullable
@@ -714,7 +730,7 @@ public final class RoundTripSchemas {
         return choices;
     }
 
-    private static String fit(final String word, final int minLength, final Integer maxLength) {
+    static String fit(final String word, final int minLength, @Nullable final Integer maxLength) {
         final StringBuilder fitted = new StringBuilder(word);
         while (fitted.length() < minLength) {
             fitted.append('a');
@@ -732,7 +748,6 @@ public final class RoundTripSchemas {
             node.put("fmt", schema.getFormat());
         }
         final boolean integer = "int".equals(kind);
-        final BigDecimal span = integer ? INT_SPAN : NUM_SPAN;
         BigDecimal min = schema.getMinimum();
         BigDecimal max = schema.getMaximum();
         boolean exclusiveMin = Boolean.TRUE.equals(schema.getExclusiveMinimum());
@@ -745,43 +760,34 @@ public final class RoundTripSchemas {
             max = schema.getExclusiveMaximumValue();
             exclusiveMax = true;
         }
-        if (min == null && max == null) {
-            min = BigDecimal.ZERO;
-            max = span;
-        } else if (min == null) {
-            min = max.subtract(span).max(BigDecimal.ZERO.min(max));
-        } else if (max == null) {
-            max = min.add(span);
+        if (schema.getMultipleOf() != null) {
+            node.put("mult", schema.getMultipleOf());
         }
-        if (integer) {
-            BigDecimal low = min.setScale(0, RoundingMode.CEILING);
-            BigDecimal high = max.setScale(0, RoundingMode.FLOOR);
-            if (exclusiveMin && low.compareTo(min) == 0) {
-                low = low.add(BigDecimal.ONE);
-            }
-            if (exclusiveMax && high.compareTo(max) == 0) {
-                high = high.subtract(BigDecimal.ONE);
-            }
-            node.put("min", low.longValueExact());
-            node.put("max", high.longValueExact());
-            if (schema.getMultipleOf() != null) {
-                node.put("mult", schema.getMultipleOf().longValue());
-            }
-        } else {
-            /* Numbers are drawn as quarters (n / 4), which every float type holds exactly. */
-            final BigDecimal four = BigDecimal.valueOf(4);
-            BigDecimal low = min.multiply(four).setScale(0, RoundingMode.CEILING);
-            BigDecimal high = max.multiply(four).setScale(0, RoundingMode.FLOOR);
-            if (exclusiveMin && low.compareTo(min.multiply(four)) == 0) {
-                low = low.add(BigDecimal.ONE);
-            }
-            if (exclusiveMax && high.compareTo(max.multiply(four)) == 0) {
-                high = high.subtract(BigDecimal.ONE);
-            }
-            node.put("min", low.longValueExact());
-            node.put("max", high.longValueExact());
+        /* The bounds count in quarters (n / 4) for a number, which every float type holds exactly. */
+        final BigDecimal unit = integer ? BigDecimal.ONE : new BigDecimal("0.25");
+        final BigDecimal low = min == null ? null : inside(min, unit, RoundingMode.CEILING, exclusiveMin);
+        final BigDecimal high = max == null ? null : inside(max, unit, RoundingMode.FLOOR, exclusiveMax);
+        if (low != null && high != null && low.compareTo(high) > 0) {
+            node.put("only", min.add(max).divide(BigDecimal.valueOf(2)));
+            return node;
+        }
+        if (low != null) {
+            node.put("min", low);
+        }
+        if (high != null) {
+            node.put("max", high);
         }
         return node;
+    }
+
+    /** The first multiple of the unit from a bound inwards, which is not the bound itself when that is excluded. */
+    private static BigDecimal inside(
+            final BigDecimal bound, final BigDecimal unit, final RoundingMode inwards, final boolean excluded) {
+        final BigDecimal nearest = bound.divide(unit, 0, inwards).multiply(unit);
+        if (!excluded || nearest.compareTo(bound) != 0) {
+            return nearest;
+        }
+        return inwards == RoundingMode.CEILING ? nearest.add(unit) : nearest.subtract(unit);
     }
 
     private static Map<String, Object> ref(final String classname) {

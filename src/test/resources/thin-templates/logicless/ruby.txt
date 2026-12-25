@@ -216,7 +216,7 @@ loop credentials
 loop schemeEnvironmentEntries
 loop deviceTests
 loop metadataUrlTests
-loop roundTripSchemaChunks
+loop roundTripSampleChunks
 loop roundTripModels
 loop rubyApiGroups
 loop serverTypeDefs

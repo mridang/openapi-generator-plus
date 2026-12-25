@@ -306,12 +306,12 @@ class ElixirClientBlocksTest {
     void theRemainingListsAreReadFromTheData() {
         data.put("petGroup", Map.of("classname", "PetApi"));
         data.put("roundTripModels", List.of("m"));
-        data.put("roundTripSchemaChunks", List.of("c"));
+        data.put("roundTripSampleChunks", List.of("c"));
         data.put("securitySchemeEnvVars", List.of("v"));
         data.put("authorList", List.of(Map.of("text", "A")));
         assertThat(blocks.petGroups()).containsExactly(Map.of("classname", "PetApi"));
         assertThat(blocks.roundTripModels().toString()).isEqualTo(List.of("m").toString());
-        assertThat(blocks.roundTripSchemaChunks().toString()).isEqualTo(List.of("c").toString());
+        assertThat(blocks.roundTripSampleChunks().toString()).isEqualTo(List.of("c").toString());
         assertThat(blocks.securitySchemeEnvVars().toString()).isEqualTo(List.of("v").toString());
         assertThat(blocks.authorNames()).extracting(row -> row.get("text")).containsExactly("A");
     }

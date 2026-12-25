@@ -9,7 +9,6 @@ require 'test_helper'
 # steep:ignore for that one diagnostic.
 require 'stringio'
 require 'socket'
-require 'base64'
 require 'date'
 
 # An ApiClient that records the URL, headers and body it is handed and answers
@@ -866,7 +865,7 @@ describe Petstore::Client::Api::PetApi do
         _(sent).wont_include 'Content-Disposition'
         _(sent).wont_include 'form-data'
         _(sent).wont_match(/\A--/) # multipart boundary delimiter
-        _(sent).wont_include Base64.strict_encode64(raw)
+        _(sent).wont_include [raw].pack('m0')
       ensure
         server.close
         thread.join(2)

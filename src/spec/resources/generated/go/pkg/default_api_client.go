@@ -13,8 +13,6 @@ package petstore
 
 import (
 	"bytes"
-	"compress/gzip"
-	"compress/zlib"
 	"context"
 	"crypto/tls"
 	"encoding/base64"
@@ -32,12 +30,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/andybalholm/brotli"
 	"github.com/google/uuid"
-	"github.com/klauspost/compress/zstd"
 
 	errors_pkg "petstore/pkg/errors"
 	"petstore/pkg/internal/clock"
+	"petstore/pkg/internal/codec"
 )
 
 // ErrClientClosed is returned by a request sent through a DefaultApiClient
@@ -845,10 +842,10 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 
 	respHeaders := NewResponseHeaders(resp.Header)
 	encoding := strings.ToLower(strings.TrimSpace(resp.Header.Get("Content-Encoding")))
-	switch encoding {
-	case "", "identity":
+	switch {
+	case encoding == "" || encoding == "identity":
 		encoding = ""
-	case "gzip", "x-gzip", "deflate", "br", "zstd":
+	case codec.Lookup(encoding) != nil:
 		/* D92: the body the caller receives is decoded, so the headers drop the
 		 * encoding and the encoded length. */
 		respHeaders = decodedResponseHeaders(resp.Header)
@@ -1069,31 +1066,18 @@ func (s *streamBody) shutdown() {
 // zlib read their header when they are built. The returned function releases the
 // decoder.
 func newDecodingReader(encoding string, body io.Reader) (io.Reader, func(), error) {
-	switch encoding {
-	case "":
+	if encoding == "" {
 		return body, nil, nil
-	case "gzip", "x-gzip":
-		reader, err := gzip.NewReader(body)
-		if err != nil {
-			return nil, nil, err
-		}
-		return reader, func() { _ = reader.Close() }, nil
-	case "deflate":
-		reader, err := zlib.NewReader(body)
-		if err != nil {
-			return nil, nil, err
-		}
-		return reader, func() { _ = reader.Close() }, nil
-	case "br":
-		return brotli.NewReader(body), nil, nil
-	case "zstd":
-		reader, err := zstd.NewReader(body)
-		if err != nil {
-			return nil, nil, err
-		}
-		return reader, reader.Close, nil
 	}
-	return nil, nil, fmt.Errorf("unsupported Content-Encoding '%s'", encoding)
+	open := codec.Lookup(encoding)
+	if open == nil {
+		return nil, nil, fmt.Errorf("unsupported Content-Encoding '%s'", encoding)
+	}
+	reader, err := open(body)
+	if err != nil {
+		return nil, nil, err
+	}
+	return reader, func() { _ = reader.Close() }, nil
 }
 
 // decodedResponseHeaders is NewResponseHeaders for a body the SDK decoded: the
@@ -1480,9 +1464,10 @@ func (c *DefaultApiClient) supportedEncodings() string {
 }
 
 // builtInEncodings is the codecs this client decodes without a registered
-// decoder, as advertised.
+// decoder, as advertised: gzip and deflate, and br and zstd in a program that
+// imports pkg/codecs.
 func builtInEncodings() string {
-	return "gzip, deflate, br, zstd"
+	return strings.Join(codec.Names(), ", ")
 }
 
 // readBounded reads r to its end. With a positive limit it stops as soon as
@@ -1527,39 +1512,23 @@ func decompressBody(contentEncoding string, raw []byte, decoders map[string]Cont
 		return decoded, false, nil
 	}
 
-	switch encoding {
-	case "gzip", "x-gzip":
-		reader, err := gzip.NewReader(bytes.NewReader(raw))
-		if err != nil {
-			return nil, false, err
-		}
-		defer func() { _ = reader.Close() }()
-		return readBounded(reader, limit)
-	case "deflate":
-		reader, err := zlib.NewReader(bytes.NewReader(raw))
-		if err != nil {
-			return nil, false, err
-		}
-		defer func() { _ = reader.Close() }()
-		return readBounded(reader, limit)
-	case "br":
-		return readBounded(brotli.NewReader(bytes.NewReader(raw)), limit)
-	case "zstd":
-		reader, err := zstd.NewReader(bytes.NewReader(raw))
-		if err != nil {
-			return nil, false, err
-		}
-		defer reader.Close()
-		return readBounded(reader, limit)
-	case "", "identity":
+	if encoding == "" || encoding == "identity" {
 		return raw, false, nil
-	default:
+	}
+	open := codec.Lookup(encoding)
+	if open == nil {
 		// An unrecognised (or multi-value) Content-Encoding is a response the
 		// client cannot honour. Return an error — the caller wraps it in an
 		// ApiException carrying the response status (matching csharp/elixir and the
 		// documented contract) rather than handing back still-encoded bytes.
 		return nil, false, fmt.Errorf("unsupported Content-Encoding '%s'", contentEncoding)
 	}
+	reader, err := open(bytes.NewReader(raw))
+	if err != nil {
+		return nil, false, err
+	}
+	defer func() { _ = reader.Close() }()
+	return readBounded(reader, limit)
 }
 
 // extractCharset returns the lower-cased charset parameter from a

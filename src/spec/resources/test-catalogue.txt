@@ -1057,6 +1057,7 @@ langgo160 | A per-call Cookie header is joined with the cookie of the authentica
 langgo163 | An empty object in a non-exploded form query is sent as an empty value.
 langgo860 | The replay after a 401 is part of the call: it has the retries that the first send left.
 langgo970 | A fixed option of the operation wins over the option of the call
+langgo1022 | br and zstd are neither advertised nor decoded until the package codecs is imported
 langjava001 | Closing a client leaves a transport the caller injected open, so another client can reuse it.
 langjava002 | A default header the caller sets wins over the SDK header of the same name, whatever the case of the name.
 langjava003 | The sensitive header names the SDK masks are stored lowercased so that lookups ignore case.
@@ -3025,7 +3026,7 @@ serialization131 | An integer with no format is 64-bit: a value above 2^31 decod
 serialization132 | A format: time value is read only as HH:MM:SS with an optional fraction, each field in range, so 10:30, noon, 24:00:00, a time with an offset and a date-time are refused and the host clock is never consulted.
 serialization133 | A trailing line feed is not accepted after a byte, uuid, duration or uri value: the whole text must match the format.
 serialization134 | A duration with a tenth fraction digit, or at the protobuf bound of 315576000000 seconds with any fraction, is refused.
-serialization850 | Every model, filled with random schema-valid values from a seeded faker (enum members, formats, bounds, oneOf and anyOf variants, nullable values and additional properties), encodes to JSON and decodes back to a value equal to the first decode
+serialization850 | Every sample document of every model, filled from the shared list of sample values (empty and non-ASCII text, the largest and smallest numbers, dates and times at their edges, enum members, formats, bounds, oneOf and anyOf variants, nulls, empty collections and additional properties), decodes, encodes to JSON and decodes back to a value equal to the first decode
 serialization851 | A nullable property with a schema default that is null is written as an explicit null, so it reads back as null and not as its default
 serialization852 | A union value in a list and a union default serialise to the branch wire value: a default array of a union writes each element as its wire value, and a scalar union default writes its wire value exactly
 serialization860 | A binary result keeps the bytes of a JSON body: a stream hands over every body as it arrived, and a format byte result decodes a JSON string as base64 and keeps the bytes of an array, a number, a boolean or null. | multi

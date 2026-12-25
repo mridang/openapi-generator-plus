@@ -33,9 +33,25 @@ fn encode_cookie_value(s: &str) -> String {
         .collect()
 }
 
+/// Percent-encodes every UTF-8 byte of `s` except the unreserved characters of
+/// RFC 3986 (`A-Z a-z 0-9 - _ . ~`), with uppercase hexadecimal digits.
+pub(crate) fn percent_encode(s: &str) -> String {
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    let mut encoded = String::with_capacity(s.len());
+    for byte in s.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push('%');
+            encoded.push(char::from(HEX[usize::from(byte >> 4)]));
+            encoded.push(char::from(HEX[usize::from(byte & 0x0F)]));
+        }
+    }
+    encoded
+}
+
 fn encode_path_segment(s: &str) -> String {
-    urlencoding::encode(s)
-        .into_owned()
+    percent_encode(s)
         .replace("%3B", ";")
         .replace("%3D", "=")
         .replace("%2C", ",")
@@ -81,9 +97,9 @@ pub fn reject_dot_segment(
 /// characters literal (OAS `allowReserved: true`).
 ///
 /// This is the reserved-preserving variant of the query encoder used by
-/// `base_api::build_query_string` (the `urlencoding` crate). Only the reserved
+/// `base_api::build_query_string` ([`percent_encode`]). Only the reserved
 /// characters RFC 3986 section 3.4 permits inside a query component,
-/// `: / ? @ ! $ & ' ( ) * + , ; =`, are restored after `urlencoding::encode`
+/// `: / ? @ ! $ & ' ( ) * + , ; =`, are restored after `percent_encode`
 /// over-encodes them. `#` (the fragment delimiter, which would truncate the
 /// query), `[` and `]` (not allowed in a query) stay percent-encoded as `%23`,
 /// `%5B` and `%5D`, as does everything else that is not unreserved: spaces
@@ -94,12 +110,11 @@ pub fn reject_dot_segment(
 /// to `%27`; that is a documented, value-preserving exception that the SDK
 /// does not try to defeat.
 ///
-/// `~` is left untouched: the `urlencoding` crate treats it as RFC 3986
+/// `~` is left untouched: `percent_encode` treats it as RFC 3986
 /// unreserved and never encodes it, so no restore is needed (unlike Java's
 /// `URLEncoder`).
 pub fn encode_query_allowing_reserved(s: &str) -> String {
-    urlencoding::encode(s)
-        .into_owned()
+    percent_encode(s)
         .replace("%3A", ":")
         .replace("%2F", "/")
         .replace("%3F", "?")

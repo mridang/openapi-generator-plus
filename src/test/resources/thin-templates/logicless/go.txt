@@ -87,6 +87,7 @@ template go/go_mod.mustache
 template go/golangci.mustache
 template go/header_selector.mustache
 template go/internal/clock.mustache
+template go/internal/codec.mustache
 template go/internal/decodepath.mustache
 template go/internal/digestseam.mustache
 template go/internal/exactdecimal.mustache
@@ -340,7 +341,7 @@ loop statusList
 loop statusParents
 loop validatedProperties
 loop bearerFailures
-loop decided.clientRoundTripSchemaChunks
+loop decided.clientRoundTripSampleChunks
 loop envVars
 loop first
 loop go.metadataUrls
@@ -453,6 +454,7 @@ template go/api/api_request.mustache
 template go/api/api_streaming_response.mustache
 template go/api/api_streaming_response_interface.mustache
 template go/built_request.mustache
+template go/codecs.mustache
 template go/code_samples.mustache
 template go/reference.mustache
 template go/reference_call.mustache

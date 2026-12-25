@@ -435,6 +435,12 @@ public final class RustClientView {
         return OptionalBlock.of(OptionalBlock.isSet(data.get("hasAnyOAuth2")) ? "pub mod oauth;" : null);
     }
 
+    /** The entry of the container library, which only the tests that need the mock server use. */
+    public List<String> testcontainersDevDependencyLines() {
+        return OptionalBlock.of(OptionalBlock.isSet(data.get("generateTests"))
+                ? "testcontainers 0.24  # tests/testcontainers_helper.rs" : null);
+    }
+
     /** The rustls dev dependency, which the raw server of the unit tests needs. */
     public List<String> rustlsDevDependencyLines() {
         return OptionalBlock.of(OptionalBlock.isSet(data.get("hasUnitTests")) ? "rustls 0.23  # tests/raw_server.rs" : null);

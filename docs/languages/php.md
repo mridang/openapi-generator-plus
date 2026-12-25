@@ -7,7 +7,7 @@ The PHP generator (`php-plus`, class `BetterPHPCodegen`) produces a Composer pac
 | What | Version | Where it comes from |
 |---|---|---|
 | PHP | 8.3 or newer (`^8.3`) | `require.php` in the generated `composer.json` |
-| Required extensions | `ext-curl`, `ext-json`, `ext-mbstring`, `ext-zlib` | `composer.json` |
+| Required extensions | `ext-curl`, `ext-mbstring`, `ext-zlib` | `composer.json` |
 | Composer | 2.x | the generated README |
 | Symfony components | `^6.4` or `^7.4` | `composer.json` |
 
@@ -59,7 +59,7 @@ A `prefixItems` tuple (a fixed-length array whose positions have their own types
 | `ext-brotli`, `ext-zstd` (suggested) | decoding `br` and `zstd` responses; without them only `gzip` and `deflate` are advertised |
 | `open-telemetry/api` (suggested) | W3C trace context on outgoing requests, and the `OpenTelemetryCallHook` adapter (PHP 8.2 or newer, below the 8.3 floor) |
 
-Development tooling is Pest, PHP-CS-Fixer (`@PSR12`), PHP_CodeSniffer, PHPStan at level 9 and Rector (`UP_TO_PHP_83`); none of it is a runtime dependency.
+Development tooling is Pest, PHP_CodeSniffer (`phpcs` and `phpcbf`, PSR-12), PHPStan at level 9 and Rector (`UP_TO_PHP_83`); none of it is a runtime dependency.
 
 ## Generator options
 
@@ -234,7 +234,7 @@ Choose the operations with the normaliser rather than a generator option: the `F
 
 ## Testing
 
-The generated test suite round-trips every model in the specification (D220). Each model is filled with random values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The seed is fixed, so a failure is reproducible, and each model is checked with five values. The values come from Faker (`fakerphp/faker` ^1.24), a test-only dependency. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left empty and `contains` is not applied.
+The generated test suite round-trips every model in the specification (D220). Each model is filled with sample values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The documents are the same in every SDK and need no library: the generator builds them from one list of sample values (`RoundTripSamples`, D1132), which holds empty text, text outside ASCII, the largest and smallest numbers, and dates and times at their edges. Each model has one document with only its required properties, one with every null, and enough full ones to use every value of its lists. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left empty and `contains` is not applied.
 
 **Browser test.** The SDK has no browser target, so no browser test runs.
 

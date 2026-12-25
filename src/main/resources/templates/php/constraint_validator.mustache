@@ -302,12 +302,12 @@ final class ConstraintValidator
 {{#phpNullables}}
         if ($property !== null) {
 {{/phpNullables}}
-            $path = self::join($prefix, '{{{vendorExtensions.wireLiteral}}}');
+        $path = self::join($prefix, '{{{vendorExtensions.wireLiteral}}}');
 {{#phpNestedModels}}
-            self::check{{{.}}}($property, $path);
+        self::check{{{.}}}($property, $path);
 {{/phpNestedModels}}
 {{#phpNestedItems}}
-            self::checkItems($property, $path);
+        self::checkItems($property, $path);
 {{/phpNestedItems}}
 {{#phpNullables}}
         }

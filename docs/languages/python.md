@@ -41,7 +41,7 @@ A `prefixItems` tuple (for example `GeoPoint`, a number, a number and a string) 
 
 ## Dependencies
 
-Runtime dependencies are `urllib3` (2.8 or newer, below 3) and `pydantic` (2.11 or newer, below 3). The HTTP transport is a synchronous urllib3 `PoolManager`, called from the async API through `asyncio.to_thread`.
+Runtime dependencies are `urllib3` (2.8 or newer, below 3), `pydantic` (2.11 or newer, below 3) and `pydantic-core` (2.33.2 or newer, below 3). The SDK imports two names from `pydantic-core`, so it declares it; each `pydantic` release pins its own exact version, so nothing more is installed. The HTTP transport is a synchronous urllib3 `PoolManager`, called from the async API through `asyncio.to_thread`.
 
 The async transport is an optional extra: `pip install <project-name>[httpx]` installs `httpx` (0.28 or newer, below 1). Only `<package>/_httpx_api_client.py` imports it, and only when `TransportOptions.async_transport` is on; see [Async transport](#async-transport).
 
@@ -251,7 +251,7 @@ Choose the operations with the normaliser rather than a generator option: the `F
 
 ## Testing
 
-The generated test suite round-trips every model in the specification (D220). Each model is filled with random values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The seed is fixed, so a failure is reproducible, and each model is checked with five values. The values come from Faker (`faker` >=30.0), a test-only dependency. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left out of that loop and covered by its own GeoPoint tests, and `contains` is not applied.
+The generated test suite round-trips every model in the specification (D220). Each model is filled with sample values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The documents are the same in every SDK and need no library: the generator builds them from one list of sample values (`RoundTripSamples`, D1132), which holds empty text, text outside ASCII, the largest and smallest numbers, and dates and times at their edges. Each model has one document with only its required properties, one with every null, and enough full ones to use every value of its lists. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left out of that loop and covered by its own GeoPoint tests, and `contains` is not applied.
 
 **Browser test.** The SDK has no browser target, so no browser test runs.
 

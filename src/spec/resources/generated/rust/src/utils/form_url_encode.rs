@@ -20,9 +20,8 @@
 /// This is the encoding used for OAuth2 token-endpoint request bodies and for
 /// `application/x-www-form-urlencoded` request bodies built by `base_api`.
 /// Centralising the helper here keeps the OAuth path and the generic form
-/// path byte-for-byte consistent (previously `base_api` delegated to the
-/// `urlencoding` crate which emits `%20` for space, while the OAuth helpers
-/// emitted `+`).
+/// path byte-for-byte consistent. A query string is not form encoding: there a
+/// space is `%20`.
 pub fn form_url_encode(s: &str) -> String {
     let mut result = String::new();
     for byte in s.bytes() {

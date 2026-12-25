@@ -25,16 +25,13 @@ Gem::Specification.new do |s|
   s.required_ruby_version = '>= 4.0'
   s.metadata['rubygems_mfa_required'] = 'true'
 
-  # base64 and json are default gems that Ruby is unbundling from the
-  # standard library (base64 is no longer a default gem on Ruby 3.4+).
-  # The generated runtime requires both, so declare them explicitly rather
-  # than relying on them being preinstalled. Set is core since Ruby 3.2 and
-  # needs no gem. iso8601
+  # json is a default gem that Ruby may unbundle from the standard library,
+  # so it is declared rather than relied on being preinstalled. Set is core
+  # since Ruby 3.2 and needs no gem. iso8601
   # covers `format: duration` (no stdlib equivalent; lighter than
   # ActiveSupport::Duration) and tod covers `format: time`, the
   # time-of-day values Ruby has no native type for. One alphabetical
   # run, which is what Gemspec/OrderedDependencies asks for.
-  s.add_dependency 'base64', '~> 0.3'
   s.add_dependency 'bigdecimal', '>= 3.1', '< 5'
   s.add_dependency 'dry-struct', '~> 1.6'
   s.add_dependency 'dry-types', '~> 1.7'
