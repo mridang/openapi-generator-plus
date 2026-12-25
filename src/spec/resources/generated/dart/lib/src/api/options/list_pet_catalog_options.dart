@@ -21,6 +21,12 @@ class ListPetCatalogOptions {
   /// case, is replaced.
   final Map<String, String>? headers;
 
+  /// Default headers to leave out of this call: it is sent as if neither the
+  /// configuration nor the transport options held a header of these names, in
+  /// any case. A header the call sets itself, and the credential of the client,
+  /// are still sent. A name that no default header has does nothing.
+  final List<String>? omitHeaders;
+
   /// How many times this call is sent again after a retryable failure,
   /// replacing the transport's `maxRetries`. 0 disables retries; null keeps
   /// the transport's value.
@@ -39,6 +45,16 @@ class ListPetCatalogOptions {
   /// with an `ArgumentError`.
   final Map<String, Object?>? rawBody;
 
+  /// An absolute http or https URL that the server returned, such as a saved
+  /// link or a delta link, to send this call to; the result is still the typed
+  /// one of the operation. It takes the place of the base URL, the path and the
+  /// documented query, so the path and query arguments of the call are not
+  /// sent. The credential of the client is sent only when the URL has the
+  /// origin (scheme, host and port) of the base URL. On a `...Pages` method the
+  /// URL is the first page. Any other text is refused with an `ArgumentError`
+  /// before anything is sent.
+  final String? requestUrl;
+
   /// Cancels this call: a token that is already cancelled sends nothing, and
   /// one cancelled while the call runs aborts its request (and the token
   /// request it started). Either way the call raises `CancelledException`
@@ -52,23 +68,26 @@ class ListPetCatalogOptions {
     this.cursor,
     this.timeout,
     this.headers,
+    this.omitHeaders,
     this.maxRetries,
     this.rawQuery,
     this.rawBody,
+    this.requestUrl,
     this.cancellationToken,
   });
 
   /// Returns a copy of these options that continues the list at [cursor]: the
   /// same value for every other parameter and the same timeout, headers,
-  /// retry count, raw query, raw body and cancellation token. A paged list uses it to send
-  /// each page with
-  /// its own cursor.
+  /// omitted headers, retry count, raw query, raw body and cancellation token.
+  /// A paged list uses it to send each page with its own cursor. The
+  /// `requestUrl` is not copied, because it names the first page only.
   ListPetCatalogOptions withCursor(String cursor) => ListPetCatalogOptions(
     bucket: bucket,
     limit: limit,
     cursor: cursor,
     timeout: timeout,
     headers: headers,
+    omitHeaders: omitHeaders,
     maxRetries: maxRetries,
     rawQuery: rawQuery,
     rawBody: rawBody,

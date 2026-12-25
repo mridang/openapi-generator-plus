@@ -9,6 +9,8 @@
 
 import '../api_result.dart';
 import '../auth/authenticator.dart';
+import '../built_request.dart';
+import '../byte_stream.dart';
 import 'base_api.dart';
 import '../object_serializer.dart';
 import '../errors/api_exception.dart';
@@ -16,12 +18,18 @@ import '../models/task.dart';
 import 'options/get_current_task_options.dart';
 
 /// The contract of [TasksApi]: every operation of the Tasks API group and its
-/// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
-/// your own tests.
+/// `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the
+/// class to substitute a hand-written fake in your own tests.
 abstract interface class TasksApiInterface {
   Future<Task> getCurrentTask(GetCurrentTaskOptions? options);
 
   Future<ApiResult<Task>> getCurrentTaskWithHttpInfo(
+    GetCurrentTaskOptions? options,
+  );
+
+  Future<BuiltRequest> getCurrentTaskAsRequest(GetCurrentTaskOptions? options);
+
+  Future<ByteStream> getCurrentTaskWithStreamingResponse(
     GetCurrentTaskOptions? options,
   );
 }
@@ -35,7 +43,7 @@ class TasksApi extends BaseApi implements TasksApiInterface {
     super.schemeAuthenticators,
   });
 
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` options carrying the per-call timeout, retry count, headers, omitted headers, raw query, raw body and request URL
   @override
   Future<Task> getCurrentTask(GetCurrentTaskOptions? options) async {
     final result = await getCurrentTaskWithHttpInfo(options);
@@ -62,6 +70,25 @@ class TasksApi extends BaseApi implements TasksApiInterface {
   Future<ApiResult<Task>> getCurrentTaskWithHttpInfo(
     GetCurrentTaskOptions? options,
   ) async {
+    return invokeForResult<Task>(
+      _getCurrentTaskCall(options),
+      returnType: 'Task',
+      deserialize: (body) => deserialize(body, Task.fromJson) as Task,
+    );
+  }
+
+  /// Builds the request of [getCurrentTask] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> getCurrentTaskAsRequest(
+    GetCurrentTaskOptions? options,
+  ) async {
+    return invokeForRequest(_getCurrentTaskCall(options));
+  }
+
+  /* Checks the arguments of getCurrentTask and describes its call. */
+  OperationCall _getCurrentTaskCall(GetCurrentTaskOptions? options) {
     var path = '/tasks/current';
 
     final queryParams = <String, Object?>{};
@@ -70,26 +97,38 @@ class TasksApi extends BaseApi implements TasksApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<Task>(
-      method: 'GET',
-      operation: 'TasksApi.getCurrentTask',
-      operationId: 'getCurrentTask',
-      urlTemplate: '/tasks/current',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'Task',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) => deserialize(body, Task.fromJson) as Task,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'TasksApi.getCurrentTask',
+        operationId: 'getCurrentTask',
+        urlTemplate: '/tasks/current',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
+  }
+
+  /// Performs [getCurrentTask] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> getCurrentTaskWithStreamingResponse(
+    GetCurrentTaskOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_getCurrentTaskCall(options));
   }
 }

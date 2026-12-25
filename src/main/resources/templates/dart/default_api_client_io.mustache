@@ -79,6 +79,11 @@ class DefaultApiClient extends AbstractApiClient {
     }
   }
 
+  /// Compresses a request body with the dart:io codec.
+  @override
+  Future<Uint8List> compressBytes(Uint8List bytes) async =>
+      Uint8List.fromList(gzip.encode(bytes));
+
   /// A raw `dart:io` socket, TLS or HTTP error means no HTTP response
   /// arrived, so it surfaces as a `NetworkException`.
   @override
