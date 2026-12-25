@@ -48,7 +48,6 @@ from ..sse_stream import SseStream
 from ..stream_options import StreamOptions
 from ..default_api_client import (
     DefaultApiClient,
-    RequestHandle,
     _IDEMPOTENT_METHODS,
     _has_header,
     _is_tls_failure,
@@ -1568,11 +1567,9 @@ class BaseApi:
         body: Any,
         deadline: Optional[float] = None,
     ) -> ApiHttpResponse:
-        """Send the request on a worker thread without stranding it.
+        """Send the request without blocking the event loop.
 
-        Cancelling the awaiting task aborts the request itself: the socket the
-        worker thread is using is shut down, so the thread ends and its
-        connection is dropped instead of the call running on in the background.
+        Cancelling the awaiting task aborts the request itself.
         ``deadline`` is the ``time.monotonic()`` instant the call must end by.
         """
         client = self._api_client
@@ -1580,18 +1577,7 @@ class BaseApi:
             return await asyncio.to_thread(
                 client.send_request, method, url, headers, body
             )
-        handle = RequestHandle()
-        handle._single_attempt = True
-        pending = asyncio.ensure_future(
-            asyncio.to_thread(
-                client.send_request, method, url, headers, body, False, handle, deadline
-            )
-        )
-        try:
-            return await pending
-        except asyncio.CancelledError:
-            handle.cancel()
-            raise
+        return await client._send_async(method, url, headers, body, deadline)
 
     async def _send_stream(
         self,
@@ -1614,24 +1600,9 @@ class BaseApi:
             return await asyncio.to_thread(
                 client.send_streaming, method, url, headers, body, idle_timeout
             )
-        handle = RequestHandle()
-        pending = asyncio.ensure_future(
-            asyncio.to_thread(
-                client.send_streaming,
-                method,
-                url,
-                headers,
-                body,
-                idle_timeout,
-                handle,
-                deadline,
-            )
+        return await client._send_streaming_async(
+            method, url, headers, body, idle_timeout, deadline
         )
-        try:
-            return await pending
-        except asyncio.CancelledError:
-            handle.cancel()
-            raise
 
     @staticmethod
     async def _read_bounded(response: ApiStreamResponse, limit: int) -> ApiHttpResponse:
@@ -1642,7 +1613,7 @@ class BaseApi:
         """
 
         try:
-            return await asyncio.to_thread(response.read_bounded, limit)
+            return await response._read_bounded_async(limit)
         except asyncio.CancelledError:
             response.body.close()
             raise

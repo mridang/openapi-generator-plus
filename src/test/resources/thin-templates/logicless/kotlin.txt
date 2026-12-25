@@ -100,6 +100,7 @@ template kotlin/page.mustache
 template kotlin/paginator.mustache
 template kotlin/patch_value.mustache
 template kotlin/per_call_options.mustache
+template kotlin/proguard_rules.mustache
 template kotlin/readme.mustache
 template kotlin/request_options.mustache
 template kotlin/root_exception.mustache

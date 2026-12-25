@@ -94,6 +94,7 @@ Classified per the refactor rules; each is intended and harmless, and none chang
 | Composed schemas | `RootModel` wrappers with plumbing members (`actual_instance`, `oneof_schemas` ...) | pydantic hooks |
 | Cancellation | no parameter; `asyncio` task cancellation (S7) | asyncio is the native handle |
 | Lifecycle | context manager plus graceful, idempotent `close()`, which the `ApiClient` interface does not require; a closed client raises `RuntimeError` | the interface does not require `close` |
+| Async transport | `TransportOptions.async_transport(True)` with the `[httpx]` extra | the default needs a worker thread per call (D982) |
 | Transport injection | a trailing `pool_manager` argument on `DefaultApiClient` and `Client` | urllib3 pool manager is the transport object |
 | Streaming transport | a second `runtime_checkable` Protocol `StreamingApiClient` (`send_streaming`), checked with `isinstance` at call time; the unsupported error is `NotImplementedException` naming the transport | a Protocol that a transport matches structurally cannot hand it a default method, so the default is the check (D118: second interface where defaults cannot exist) |
 | Binary response | `ByteStream`, an async context manager and async iterator of `bytes` with `read(n)`, `read_all()` and an idempotent sync `close()` | Python has no `InputStream`; the SDK is async-first, so the carrier is async (D119) |
@@ -308,7 +309,7 @@ Rule: a `prefixItems` tuple is the native `tuple[...]` alias, `GeoPoint = tuple[
 
 Not decided or not done, each with its reason.
 
-- The session decision S9 names httpx as the Python client object; the SDK uses urllib3 and the dependencies and the injection argument all say `pool_manager`. Decide whether the SDK keeps urllib3 (current code) or moves to httpx before editing; until then `Client` does not forward a transport (open) and only `DefaultApiClient` accepts one.
+- The default transport is urllib3 and the injected client object is a `PoolManager`; httpx is the optional async transport (D982). S9 named httpx for the injected object, and that stays undone: it would break `pool_manager`.
 - Cancellation (S7): a call running in `asyncio.to_thread` cannot be interrupted mid-socket-read; the socket is shut down from the cancelling task (`test_default_api_client.mustache`, `TestCancellation`).
 - `format: password` is `SecretString`; F450 and F046 need a petstore `secret` property to test that the real value reaches the wire.
 - `format: ipv4`, `ipv6` and `email` use validating pydantic types; whether to drop them is an owner decision, not made.
@@ -564,6 +565,8 @@ Where: `api_client.mustache`, `api_stream_response.mustache`, `base_api.mustache
 Test: `test_default_api_client_unit.mustache` (`TestByteStreamTransport`), `test_base_api.mustache` (`TestBinaryStreams`: 008, 012, 014, 015, 017, 018, 020, 030), `test_client.mustache` (021), golden `test_pet_api` (009); the raw-socket `RawServer` fixture is in `test/conftest.py`.
 
 ### One header phase for both paths; retries stay in BaseApi
+Two transports (D982): `DefaultApiClient._opening` and `_redirecting` are generators that hold the rules of a call and yield `_Exchange` and `_Drain` steps. `_open` performs them with urllib3, `HttpxApiClient._run_steps` (`_httpx_api_client.mustache`, only with `async_transport`) on the event loop. Never call urllib3 in a rule, and never write a rule in a transport. `_send_async` and `_send_streaming_async` are what `BaseApi` calls; a body with `_read_async` is read on the loop. Run the whole generated suite with `HttpxApiClient` in place of the default client after a change here.
+
 Rule: `DefaultApiClient._open` merges the headers, encodes the body and runs the redirect loop under the call budget, and returns the urllib3 response with the body unread; `_send` (buffered) and `send_streaming` both start from it. The retries, the `Retry-After` wait and the 401 replay are in `BaseApi._send_under_policy` and `_send_with_retries`, parametrised by the send function, so a stream is retried exactly as a buffered call until the headers and a refused response is closed unread; nothing is sent again after the first body byte because a returned stream is never sent again. A non-2xx status reads at most 64 KiB (`_read_bounded`), closes the stream and raises the typed error of a buffered call.
 Where: `default_api_client.mustache`, `base_api.mustache`.
 

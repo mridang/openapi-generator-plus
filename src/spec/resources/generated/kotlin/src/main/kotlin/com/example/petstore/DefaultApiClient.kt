@@ -1089,6 +1089,7 @@ class DefaultApiClient internal constructor(
         }
     }
 
+    @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
     private fun appendFormField(
         parts: MultipartWriter,
         fieldName: String,
@@ -1141,7 +1142,7 @@ class DefaultApiClient internal constructor(
             is java.time.Duration, is java.net.URI, is SecretString,
             -> parts.part(fieldName, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
             else ->
-                if (value::class.qualifiedName == "kotlin.uuid.Uuid") {
+                if (value is kotlin.uuid.Uuid) {
                     parts.part(fieldName, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
                 } else {
                     // Serialize the object part through the SDK's configured
@@ -2265,7 +2266,7 @@ internal fun buildProxyAuthHeader(proxyUrl: String?): String? {
     if (rawUserInfo.isEmpty()) return null
     // URLDecoder is form decoding and turns a literal '+' into a space; in a
     // URI userinfo '+' is a plain sub-delim (RFC 3986 section 3.2.1).
-    val decoded = java.net.URLDecoder.decode(rawUserInfo.replace("+", "%2B"), Charsets.UTF_8)
+    val decoded = java.net.URLDecoder.decode(rawUserInfo.replace("+", "%2B"), "UTF-8")
     val encoded =
         java.util.Base64
             .getEncoder()
