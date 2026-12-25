@@ -4,6 +4,7 @@ package {{package}};
 
 import {{invokerPackage}}.ApiResult;
 import {{invokerPackage}}.BodySource;
+import {{invokerPackage}}.BuiltRequest;
 import {{invokerPackage}}.ByteStream;
 import {{invokerPackage}}.JsonLinesStream;
 import {{invokerPackage}}.Paginator;
@@ -66,6 +67,10 @@ public interface {{apiInterfaceName}} {
 {{#vendorExtensions.javaOp.when.bufferedCall}}
 {{>api/api_interface_buffered_call}}
 {{/vendorExtensions.javaOp.when.bufferedCall}}
+{{>api/api_request_interface}}
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/api_streaming_response_interface}}
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}
 {{#vendorExtensions.javaOp.when.callPaged}}
 {{>api/operation_pages_interface}}
 {{/vendorExtensions.javaOp.when.callPaged}}

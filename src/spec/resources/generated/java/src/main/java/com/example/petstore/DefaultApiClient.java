@@ -162,8 +162,38 @@ public final class DefaultApiClient implements ApiClient {
   @Override
   @Nullable
   public String idempotencyHeader() {
-    String name = transportOptions.getIdempotencyHeader();
-    return name == null || hasHeader(transportOptions.getDefaultHeaders(), name) ? null : name;
+    return idempotencyHeader(List.of());
+  }
+
+  @Override
+  @Nullable
+  public String idempotencyHeader(List<String> omitDefaultHeaders) {
+    return unlessDefault(transportOptions.getIdempotencyHeader(), omitDefaultHeaders);
+  }
+
+  @Override
+  @Nullable
+  public String attemptHeader(List<String> omitDefaultHeaders) {
+    return unlessDefault(transportOptions.getAttemptHeader(), omitDefaultHeaders);
+  }
+
+  @Override
+  public boolean compressRequests(List<String> omitDefaultHeaders) {
+    return transportOptions.isCompressRequests()
+        && unlessDefault("Content-Encoding", omitDefaultHeaders) != null;
+  }
+
+  /** The name, or null when a default header that the call does not leave out has it. */
+  @Nullable
+  private String unlessDefault(@Nullable String name, List<String> omitDefaultHeaders) {
+    return name == null || hasHeader(defaultHeadersWithout(omitDefaultHeaders), name) ? null : name;
+  }
+
+  /** A copy of the default headers without those that {@code omitted} names, in any case. */
+  private Map<String, String> defaultHeadersWithout(List<String> omitted) {
+    Map<String, String> kept = new HashMap<>(transportOptions.getDefaultHeaders());
+    kept.keySet().removeIf(header -> omitted.stream().anyMatch(header::equalsIgnoreCase));
+    return kept;
   }
 
   /**
@@ -442,7 +472,8 @@ public final class DefaultApiClient implements ApiClient {
       Map<String, String> headers,
       @Nullable Object body,
       boolean noRedirect) {
-    return send(method, url, headers, body, noRedirect, false, null, null, null, null);
+    return send(
+        method, url, headers, body, noRedirect, false, null, null, null, null, List.of(), null);
   }
 
   /**
@@ -459,7 +490,19 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Object body,
       boolean noRedirect,
       boolean noDefaultHeaders) {
-    return send(method, url, headers, body, noRedirect, noDefaultHeaders, null, null, null, null);
+    return send(
+        method,
+        url,
+        headers,
+        body,
+        noRedirect,
+        noDefaultHeaders,
+        null,
+        null,
+        null,
+        null,
+        List.of(),
+        null);
   }
 
   /**
@@ -474,7 +517,19 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Object body,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries) {
-    return send(method, url, headers, body, false, false, timeoutMillis, maxRetries, null, null);
+    return send(
+        method,
+        url,
+        headers,
+        body,
+        false,
+        false,
+        timeoutMillis,
+        maxRetries,
+        null,
+        null,
+        List.of(),
+        null);
   }
 
   /**
@@ -492,7 +547,18 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Integer maxRetries,
       @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders) {
     return send(
-        method, url, headers, body, false, false, timeoutMillis, maxRetries, retryHeaders, null);
+        method,
+        url,
+        headers,
+        body,
+        false,
+        false,
+        timeoutMillis,
+        maxRetries,
+        retryHeaders,
+        null,
+        List.of(),
+        null);
   }
 
   /**
@@ -519,7 +585,40 @@ public final class DefaultApiClient implements ApiClient {
         timeoutMillis,
         maxRetries,
         retryHeaders,
-        retryListener);
+        retryListener,
+        List.of(),
+        null);
+  }
+
+  /**
+   * The call that leaves some default headers out and that may carry a compressed body: a 415 is
+   * then answered by one more send, at once, of the body that {@code plainBody} gives.
+   */
+  @Override
+  public ApiHttpResponse sendRequest(
+      String method,
+      String url,
+      Map<String, String> headers,
+      @Nullable Object body,
+      @Nullable Integer timeoutMillis,
+      @Nullable Integer maxRetries,
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener,
+      List<String> omitDefaultHeaders,
+      @Nullable java.util.function.Supplier<Object> plainBody) {
+    return send(
+        method,
+        url,
+        headers,
+        body,
+        false,
+        false,
+        timeoutMillis,
+        maxRetries,
+        retryHeaders,
+        retryListener,
+        omitDefaultHeaders,
+        plainBody);
   }
 
   /**
@@ -529,7 +628,7 @@ public final class DefaultApiClient implements ApiClient {
   @Override
   public ApiHttpResponse sendTokenRequest(
       String method, String url, Map<String, String> headers, @Nullable Object body) {
-    return send(method, url, headers, body, true, true, null, 0, null, null);
+    return send(method, url, headers, body, true, true, null, 0, null, null, List.of(), null);
   }
 
   /**
@@ -594,6 +693,36 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Integer idleTimeoutMillis,
       @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
       @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
+    return sendStreaming(
+        method,
+        url,
+        headers,
+        body,
+        timeoutMillis,
+        maxRetries,
+        idleTimeoutMillis,
+        retryHeaders,
+        retryListener,
+        List.of(),
+        null);
+  }
+
+  /**
+   * The streaming call that leaves some default headers out and that may carry a compressed body.
+   */
+  @Override
+  public ApiStreamResponse sendStreaming(
+      String method,
+      String url,
+      Map<String, String> headers,
+      @Nullable Object body,
+      @Nullable Integer timeoutMillis,
+      @Nullable Integer maxRetries,
+      @Nullable Integer idleTimeoutMillis,
+      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener,
+      List<String> omitDefaultHeaders,
+      @Nullable java.util.function.Supplier<Object> plainBody) {
     return withClientCancellation(
         () ->
             sendStreamingAdmitted(
@@ -605,7 +734,9 @@ public final class DefaultApiClient implements ApiClient {
                 maxRetries,
                 idleTimeoutMillis,
                 retryHeaders,
-                retryListener));
+                retryListener,
+                omitDefaultHeaders,
+                plainBody));
   }
 
   private ApiStreamResponse sendStreamingAdmitted(
@@ -617,19 +748,33 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis,
       @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
-      @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener,
+      List<String> omitDefaultHeaders,
+      @Nullable java.util.function.Supplier<Object> plainBody) {
     beginRequest();
     boolean handedOver = false;
     PreparedCall call = null;
     try {
-      call = prepare(method, url, headers, body, false, false, timeoutMillis, maxRetries, true);
+      call =
+          prepare(
+              method,
+              url,
+              headers,
+              body,
+              false,
+              false,
+              timeoutMillis,
+              maxRetries,
+              true,
+              omitDefaultHeaders);
       HttpResponse<InputStream> response =
           sendHeaderPhase(
               call,
               HttpResponse.BodyHandlers.ofInputStream(),
               DefaultApiClient::closeQuietly,
               retryHeaders,
-              retryListener);
+              retryListener,
+              plainBody);
       Integer idle =
           idleTimeoutMillis != null
               ? (idleTimeoutMillis == 0 ? null : idleTimeoutMillis)
@@ -1140,7 +1285,9 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Integer timeoutOverride,
       @Nullable Integer maxRetriesOverride,
       @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
-      @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener,
+      List<String> omitDefaultHeaders,
+      @Nullable java.util.function.Supplier<Object> plainBody) {
     beginRequest();
     try {
       return withClientCancellation(
@@ -1155,7 +1302,9 @@ public final class DefaultApiClient implements ApiClient {
                   timeoutOverride,
                   maxRetriesOverride,
                   retryHeaders,
-                  retryListener));
+                  retryListener,
+                  omitDefaultHeaders,
+                  plainBody));
     } finally {
       endRequest();
     }
@@ -1223,7 +1372,9 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Integer timeoutOverride,
       @Nullable Integer maxRetriesOverride,
       @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
-      @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener,
+      List<String> omitDefaultHeaders,
+      @Nullable java.util.function.Supplier<Object> plainBody) {
     final PreparedCall call =
         prepare(
             method,
@@ -1234,7 +1385,8 @@ public final class DefaultApiClient implements ApiClient {
             noDefaultHeaders,
             timeoutOverride,
             maxRetriesOverride,
-            false);
+            false,
+            omitDefaultHeaders);
     try {
       final Long maxResponseBytes = transportOptions.getMaxResponseBytes();
       HttpResponse<byte[]> response =
@@ -1243,7 +1395,8 @@ public final class DefaultApiClient implements ApiClient {
               bufferedBodyHandler(method, maxResponseBytes),
               ignored -> {},
               retryHeaders,
-              retryListener);
+              retryListener,
+              plainBody);
 
       /* Header names are lower-cased and every repeated line is kept as its own value,
       in order: firstValue() returns the first and allValues() every one. Nothing is
@@ -1522,6 +1675,29 @@ public final class DefaultApiClient implements ApiClient {
         openedBody.lock.unlock();
       }
     }
+
+    /**
+     * This call with the plain body in the place of the compressed one, under the same deadline and
+     * the same retry settings.
+     */
+    PreparedCall withPlainBody(HttpRequest.BodyPublisher plainPublisher) {
+      Map<String, String> plainHeaders = new HashMap<>(mergedHeaders);
+      plainHeaders.keySet().removeIf("Content-Encoding"::equalsIgnoreCase);
+      return new PreparedCall(
+          method,
+          url,
+          noRedirect,
+          plainHeaders,
+          plainPublisher,
+          request,
+          timeoutMillis,
+          deadlineNanos,
+          replayable,
+          singleUseBody,
+          maxRetries,
+          ownRequestId,
+          openedBody);
+    }
   }
 
   /** Merges the headers and builds the first request; the rules shared by every send path. */
@@ -1534,13 +1710,14 @@ public final class DefaultApiClient implements ApiClient {
       boolean noDefaultHeaders,
       @Nullable Integer timeoutOverride,
       @Nullable Integer maxRetriesOverride,
-      boolean streamed) {
+      boolean streamed,
+      List<String> omitDefaultHeaders) {
 
     /* A no-default-headers request goes to the identity provider, a different origin: it
      * carries only the SDK's own headers, never the caller's default headers (which may
-     * hold the API credentials). */
+     * hold the API credentials). Any other request leaves out the ones the call names (D961). */
     Map<String, String> mergedHeaders =
-        noDefaultHeaders ? new HashMap<>() : new HashMap<>(transportOptions.getDefaultHeaders());
+        noDefaultHeaders ? new HashMap<>() : defaultHeadersWithout(omitDefaultHeaders);
     final Integer timeoutMillis =
         timeoutOverride != null ? timeoutOverride : transportOptions.getTimeout();
     final int maxRetries =
@@ -1685,14 +1862,21 @@ public final class DefaultApiClient implements ApiClient {
    * connection of an idempotent method, waits and starts again from the first request, so the
    * retries of a call are counted once and every hop of an attempt carries that attempt's
    * X-Request-ID. The {@code retryHeaders} supplier, when given, renews the headers of each retry.
+   *
+   * <p>A 415 on a compressed body is answered here too (D963): the same attempt is sent once more,
+   * at once, with the body that {@code plainBody} gives. The server has refused the request without
+   * acting on it, so this holds for every method, costs no retry and is not told to the listener.
    */
   private <T> HttpResponse<T> sendHeaderPhase(
-      PreparedCall call,
+      PreparedCall prepared,
       HttpResponse.BodyHandler<T> handler,
       java.util.function.Consumer<HttpResponse<T>> discard,
       @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
-      @Nullable java.util.function.Consumer<RetryInfo> retryListener)
+      @Nullable java.util.function.Consumer<RetryInfo> retryListener,
+      @Nullable java.util.function.Supplier<Object> plainBody)
       throws IOException, InterruptedException {
+    PreparedCall call = prepared;
+    boolean compressed = plainBody != null;
     final int maxRetries = call.replayable ? call.maxRetries : 0;
     int retries = 0;
     Attempt attempt = new Attempt(call.mergedHeaders, call.request);
@@ -1726,6 +1910,19 @@ public final class DefaultApiClient implements ApiClient {
         }
         attempt = next;
         retries++;
+        continue;
+      }
+      if (compressed && plainBody != null && response.statusCode() == 415) {
+        compressed = false;
+        call = call.withPlainBody(HttpRequest.BodyPublishers.ofString(plainBody.get().toString()));
+        Map<String, String> plainHeaders = new HashMap<>(attempt.headers());
+        plainHeaders.keySet().removeIf("Content-Encoding"::equalsIgnoreCase);
+        HttpRequest plain = buildAttempt(call, plainHeaders);
+        if (plain == null) {
+          return response;
+        }
+        discard.accept(response);
+        attempt = new Attempt(plainHeaders, plain);
         continue;
       }
       if (attemptNumber >= maxRetries || !shouldRetry(response.statusCode(), response.headers())) {
@@ -2564,13 +2761,15 @@ public final class DefaultApiClient implements ApiClient {
   }
 
   /**
-   * Whether a header name is an entity header ({@code Content-Type} / {@code Content-Length}) that
-   * must be dropped when a redirect changes the request to a bodyless GET. Extracted from the
-   * redirect {@code removeIf} lambda so the ASCII case comparison sits in a named, annotated method
-   * rather than a synthetic lambda.
+   * Whether a header name is an entity header ({@code Content-Type}, {@code Content-Length} or
+   * {@code Content-Encoding}) that must be dropped when a redirect changes the request to a
+   * bodyless GET. Extracted from the redirect {@code removeIf} lambda so the ASCII case comparison
+   * sits in a named, annotated method rather than a synthetic lambda.
    */
   private static boolean isEntityHeader(String name) {
-    return "content-type".equalsIgnoreCase(name) || "content-length".equalsIgnoreCase(name);
+    return "content-type".equalsIgnoreCase(name)
+        || "content-length".equalsIgnoreCase(name)
+        || "content-encoding".equalsIgnoreCase(name);
   }
 
   /**
@@ -3118,6 +3317,7 @@ public final class DefaultApiClient implements ApiClient {
       partHeaders = encoded.headers();
     }
     @Nullable String contentType;
+    String disposition = "form-data";
     byte[] content = null;
     BodySource source = null;
     if (value instanceof java.io.File file) {
@@ -3131,7 +3331,12 @@ public final class DefaultApiClient implements ApiClient {
       contentType = "application/octet-stream";
     } else if (value instanceof BodySource file) {
       source = file;
-      contentType = "application/octet-stream";
+      if (file.filename() != null) {
+        validateMultipartFilename(file.filename());
+        disposition += "; " + buildFilenameDirective(file.filename());
+      }
+      contentType = guessMimeTypeFromName(file.filename());
+      partContentType = partContentTypeOf(file, partContentType);
     } else if (value instanceof CharSequence
         || value instanceof Number
         || value instanceof Boolean
@@ -3158,7 +3363,7 @@ public final class DefaultApiClient implements ApiClient {
       contentType = partContentType;
     }
     segments.add(
-        ("--" + boundary + "\r\nContent-Disposition: form-data\r\n")
+        ("--" + boundary + "\r\nContent-Disposition: " + disposition + "\r\n")
             .getBytes(StandardCharsets.UTF_8));
     StringBuilder head = new StringBuilder();
     if (contentType != null) {
@@ -3313,10 +3518,13 @@ public final class DefaultApiClient implements ApiClient {
       contentType = guessMimeTypeFromName(fieldName);
       content = bytes;
     } else if (value instanceof BodySource file) {
-      validateMultipartFilename(fieldName);
-      disposition = "\"" + safeName + "\"; " + buildFilenameDirective(fieldName);
-      contentType = guessMimeTypeFromName(fieldName);
+      /* D960: the source names the part and its type; the field name is the fallback. */
+      String fileName = file.filename() != null ? file.filename() : fieldName;
+      validateMultipartFilename(fileName);
+      disposition = "\"" + safeName + "\"; " + buildFilenameDirective(fileName);
+      contentType = guessMimeTypeFromName(fileName);
       source = file;
+      partContentType = partContentTypeOf(file, partContentType);
     } else if (value instanceof CharSequence
         || value instanceof Number
         || value instanceof Boolean
@@ -3364,6 +3572,20 @@ public final class DefaultApiClient implements ApiClient {
       segments.add(content);
     }
     segments.add("\r\n".getBytes(StandardCharsets.UTF_8));
+  }
+
+  /** The media type a source has of its own, else the one its Encoding Object declares, if any. */
+  @Nullable
+  private static String partContentTypeOf(BodySource source, @Nullable String declared) {
+    String own = source.contentType();
+    if (own == null) {
+      return declared;
+    }
+    if (own.indexOf('\r') >= 0 || own.indexOf('\n') >= 0 || own.indexOf('\0') >= 0) {
+      throw new IllegalArgumentException(
+          "multipart content type must not contain CR, LF, or NUL characters");
+    }
+    return own;
   }
 
   /**

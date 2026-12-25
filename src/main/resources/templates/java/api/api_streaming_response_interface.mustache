@@ -1,0 +1,91 @@
+
+    /**
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+     *
+     * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+     * unread and undecoded, so a very large response can be read as a stream.
+     *
+{{>api/operation_doc_args}}
+{{>api/operation_doc_options}}
+{{>api/operation_doc_server}}
+{{#vendorExtensions.javaOp.when.selectableContentType}}{{!}}
+     * @param requestContentType the request content-type to send, or {@code null} for the default
+{{!}}{{/vendorExtensions.javaOp.when.selectableContentType}}
+     * @return the open response body; close it when you are done
+     * @throws ApiException if fails to make API call
+     */
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    ByteStream {{vendorExtensions.op.streamingResponseName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}{{{vendorExtensions.javaOp.contentTypeParameter}}});
+{{#vendorExtensions.javaOp.when.selectableContentType}}
+    /**
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+     *
+     * <p>Convenience overload of {@link #{{vendorExtensions.op.streamingResponseName}}} that sends the default request
+     * content-type.
+     *
+{{>api/operation_doc_args}}
+{{>api/operation_doc_options}}
+{{>api/operation_doc_server}}
+     * @return the open response body; close it when you are done
+     * @throws ApiException if fails to make API call
+     */
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    default ByteStream {{vendorExtensions.op.streamingResponseName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
+        return {{vendorExtensions.op.streamingResponseName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}, null);
+    }
+{{/vendorExtensions.javaOp.when.selectableContentType}}
+{{#vendorExtensions.javaOp.firstServers}}
+    /**
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+     *
+     * <p>Convenience overload that uses the default server.
+     *
+{{>api/operation_doc_args}}
+{{>api/operation_doc_options}}
+     * @return the open response body; close it when you are done
+     * @throws ApiException if fails to make API call
+     */
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    default ByteStream {{vendorExtensions.op.streamingResponseName}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServer}}) {
+        return {{vendorExtensions.op.streamingResponseName}}({{#vendorExtensions.javaOp.nullServerArguments}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.nullServerArguments}});
+    }
+{{/vendorExtensions.javaOp.firstServers}}
+{{#vendorExtensions.javaOp.when.callOptionsOptional}}
+    /**
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+     *
+     * <p>Convenience overload that omits the optional {@code options} argument.
+     *
+{{>api/operation_doc_args}}
+     * @return the open response body; close it when you are done
+     * @throws ApiException if fails to make API call
+     */
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    default ByteStream {{vendorExtensions.op.streamingResponseName}}({{#vendorExtensions.javaOp.signatureNoServerNoOptions}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServerNoOptions}}) {
+        return {{vendorExtensions.op.streamingResponseName}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});
+    }
+{{/vendorExtensions.javaOp.when.callOptionsOptional}}
+{{#vendorExtensions.javaOp.when.optionalBodyOnly}}
+    /**
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+     *
+     * <p>Convenience overload that omits the optional request body.
+     *
+     * @return the open response body; close it when you are done
+     * @throws ApiException if fails to make API call
+     */
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    default ByteStream {{vendorExtensions.op.streamingResponseName}}() {
+        return {{vendorExtensions.op.streamingResponseName}}(null);
+    }
+{{/vendorExtensions.javaOp.when.optionalBodyOnly}}

@@ -13,6 +13,7 @@ package com.example.petstore.api;
 import com.example.petstore.ApiClient;
 import com.example.petstore.ApiResult;
 import com.example.petstore.BodySource;
+import com.example.petstore.BuiltRequest;
 import com.example.petstore.ByteStream;
 import com.example.petstore.Configuration;
 import com.example.petstore.Paginator;
@@ -557,6 +558,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
    */
   @Override
   public ApiResult<Pet> addPetWithHttpInfo(Pet pet, @Nullable AddPetOptions options) {
+    DescribedCall call = addPetDescribed(pet, options);
+    return invokeForResult(call, addPetTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest addPetAsRequest(Pet pet, @Nullable AddPetOptions options) {
+    return buildRequest(addPetDescribed(pet, options));
+  }
+
+  /* Checks the arguments of addPet and describes its call, for every method that sends or builds it. */
+  private DescribedCall addPetDescribed(Pet pet, @Nullable AddPetOptions options) {
     if (pet == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'pet' when calling PetApi.addPet");
@@ -569,28 +581,35 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "addPet",
         "POST",
         path,
         queryParams,
         headerParams,
         pet,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        addPetTypeRef,
         resolveSchemeAuth("apiKeyHeader", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "addPet",
         "/pet",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream addPetWithStreamingResponse(Pet pet, @Nullable AddPetOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(addPetDescribed(pet, options)).data());
   }
 
   /**
@@ -657,6 +676,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<Void> addPetLabelWithHttpInfo(
       Long petId, PetLabel petLabel, @Nullable AddPetLabelOptions options) {
+    DescribedCall call = addPetLabelDescribed(petId, petLabel, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest addPetLabelAsRequest(
+      Long petId, PetLabel petLabel, @Nullable AddPetLabelOptions options) {
+    return buildRequest(addPetLabelDescribed(petId, petLabel, options));
+  }
+
+  /* Checks the arguments of addPetLabel and describes its call, for every method that sends or builds it. */
+  private DescribedCall addPetLabelDescribed(
+      Long petId, PetLabel petLabel, @Nullable AddPetLabelOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.addPetLabel");
@@ -679,28 +711,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "addPetLabel",
         "POST",
         path,
         queryParams,
         headerParams,
         petLabel,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "addPetLabel",
         "/pet/{petId}/label",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -729,6 +763,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
    */
   @Override
   public ApiResult<Void> addPetLabelFormWithHttpInfo(Long petId, AddPetLabelFormOptions options) {
+    DescribedCall call = addPetLabelFormDescribed(petId, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest addPetLabelFormAsRequest(Long petId, AddPetLabelFormOptions options) {
+    return buildRequest(addPetLabelFormDescribed(petId, options));
+  }
+
+  /* Checks the arguments of addPetLabelForm and describes its call, for every method that sends or builds it. */
+  private DescribedCall addPetLabelFormDescribed(Long petId, AddPetLabelFormOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.addPetLabelForm");
@@ -754,28 +799,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "addPetLabelForm",
         "POST",
         path,
         queryParams,
         headerParams,
         formBody,
-        new String[] {},
+        List.of(),
         "application/x-www-form-urlencoded",
-        null,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "addPetLabel_form",
         "/pet/{petId}/label",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -805,6 +852,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
    */
   @Override
   public ApiResult<List<Photo>> addPetPhotosWithHttpInfo(Long petId, AddPetPhotosOptions options) {
+    DescribedCall call = addPetPhotosDescribed(petId, options);
+    return invokeForResult(call, addPetPhotosTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest addPetPhotosAsRequest(Long petId, AddPetPhotosOptions options) {
+    return buildRequest(addPetPhotosDescribed(petId, options));
+  }
+
+  /* Checks the arguments of addPetPhotos and describes its call, for every method that sends or builds it. */
+  private DescribedCall addPetPhotosDescribed(Long petId, AddPetPhotosOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.addPetPhotos");
@@ -838,28 +896,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "addPetPhotos",
         "POST",
         path,
         queryParams,
         headerParams,
         formBody,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "multipart/form-data",
-        addPetPhotosTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "addPetPhotos",
         "/pet/{petId}/photos",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream addPetPhotosWithStreamingResponse(Long petId, AddPetPhotosOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(addPetPhotosDescribed(petId, options)).data());
   }
 
   /**
@@ -925,6 +991,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<PetTreatment> addPetTreatmentWithHttpInfo(
       Long petId, PetTreatment petTreatment, @Nullable AddPetTreatmentOptions options) {
+    DescribedCall call = addPetTreatmentDescribed(petId, petTreatment, options);
+    return invokeForResult(call, addPetTreatmentTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest addPetTreatmentAsRequest(
+      Long petId, PetTreatment petTreatment, @Nullable AddPetTreatmentOptions options) {
+    return buildRequest(addPetTreatmentDescribed(petId, petTreatment, options));
+  }
+
+  /* Checks the arguments of addPetTreatment and describes its call, for every method that sends or builds it. */
+  private DescribedCall addPetTreatmentDescribed(
+      Long petId, PetTreatment petTreatment, @Nullable AddPetTreatmentOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.addPetTreatment");
@@ -947,28 +1026,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "addPetTreatment",
         "POST",
         path,
         queryParams,
         headerParams,
         petTreatment,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        addPetTreatmentTypeRef,
         null,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "addPetTreatment",
         "/pet/{petId}/treatment",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream addPetTreatmentWithStreamingResponse(
+      Long petId, PetTreatment petTreatment, @Nullable AddPetTreatmentOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(addPetTreatmentDescribed(petId, petTreatment, options)).data());
   }
 
   /**
@@ -1025,6 +1113,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<Void> appendPetNoteWithHttpInfo(
       Long petId, @Nullable AppendPetNoteOptions options) {
+    DescribedCall call = appendPetNoteDescribed(petId, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest appendPetNoteAsRequest(Long petId, @Nullable AppendPetNoteOptions options) {
+    return buildRequest(appendPetNoteDescribed(petId, options));
+  }
+
+  /* Checks the arguments of appendPetNote and describes its call, for every method that sends or builds it. */
+  private DescribedCall appendPetNoteDescribed(Long petId, @Nullable AppendPetNoteOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.appendPetNote");
@@ -1051,28 +1150,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "appendPetNote",
         "POST",
         path,
         queryParams,
         headerParams,
         formBody,
-        new String[] {},
+        List.of(),
         "application/x-www-form-urlencoded",
-        null,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "appendPetNote",
         "/pet/{petId}/notes/append",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -1101,6 +1202,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<ApiResponse> attachPetFilesWithHttpInfo(
       Long petId, AttachPetFilesOptions options) {
+    DescribedCall call = attachPetFilesDescribed(petId, options);
+    return invokeForResult(call, attachPetFilesTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest attachPetFilesAsRequest(Long petId, AttachPetFilesOptions options) {
+    return buildRequest(attachPetFilesDescribed(petId, options));
+  }
+
+  /* Checks the arguments of attachPetFiles and describes its call, for every method that sends or builds it. */
+  private DescribedCall attachPetFilesDescribed(Long petId, AttachPetFilesOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.attachPetFiles");
@@ -1135,28 +1247,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "attachPetFiles",
         "POST",
         path,
         queryParams,
         headerParams,
         formBody,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "multipart/mixed",
-        attachPetFilesTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "attachPetFiles",
         "/pet/{petId}/attachments",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream attachPetFilesWithStreamingResponse(Long petId, AttachPetFilesOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(attachPetFilesDescribed(petId, options)).data());
   }
 
   /**
@@ -1187,6 +1307,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<ApiResponse> attachPetImageWithHttpInfo(
       Long petId, AttachPetImageOptions options) {
+    DescribedCall call = attachPetImageDescribed(petId, options);
+    return invokeForResult(call, attachPetImageTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest attachPetImageAsRequest(Long petId, AttachPetImageOptions options) {
+    return buildRequest(attachPetImageDescribed(petId, options));
+  }
+
+  /* Checks the arguments of attachPetImage and describes its call, for every method that sends or builds it. */
+  private DescribedCall attachPetImageDescribed(Long petId, AttachPetImageOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.attachPetImage");
@@ -1231,28 +1362,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "attachPetImage",
         "POST",
         path,
         queryParams,
         headerParams,
         formBody,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "multipart/form-data",
-        attachPetImageTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "attachPetImage",
         "/pet/{petId}/images",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream attachPetImageWithStreamingResponse(Long petId, AttachPetImageOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(attachPetImageDescribed(petId, options)).data());
   }
 
   /**
@@ -1311,6 +1450,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<Adoption> createAdoptionWithHttpInfo(
       Adoption adoption, @Nullable CreateAdoptionOptions options) {
+    DescribedCall call = createAdoptionDescribed(adoption, options);
+    return invokeForResult(call, createAdoptionTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest createAdoptionAsRequest(
+      Adoption adoption, @Nullable CreateAdoptionOptions options) {
+    return buildRequest(createAdoptionDescribed(adoption, options));
+  }
+
+  /* Checks the arguments of createAdoption and describes its call, for every method that sends or builds it. */
+  private DescribedCall createAdoptionDescribed(
+      Adoption adoption, @Nullable CreateAdoptionOptions options) {
     if (adoption == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'adoption' when calling PetApi.createAdoption");
@@ -1323,29 +1475,38 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "createAdoption",
         "POST",
         path,
         queryParams,
         headerParams,
         adoption,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        createAdoptionTypeRef,
         resolveSchemeAuth(
             java.util.Map.of("adoptionAuth", java.util.List.of("adoptions:write")), "adoptionAuth"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "createAdoption",
         "/adoptions",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream createAdoptionWithStreamingResponse(
+      Adoption adoption, @Nullable CreateAdoptionOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(createAdoptionDescribed(adoption, options)).data());
   }
 
   /**
@@ -1405,6 +1566,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
    */
   @Override
   public ApiResult<Void> deletePetWithHttpInfo(Long petId, @Nullable DeletePetOptions options) {
+    DescribedCall call = deletePetDescribed(petId, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest deletePetAsRequest(Long petId, @Nullable DeletePetOptions options) {
+    return buildRequest(deletePetDescribed(petId, options));
+  }
+
+  /* Checks the arguments of deletePet and describes its call, for every method that sends or builds it. */
+  private DescribedCall deletePetDescribed(Long petId, @Nullable DeletePetOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.deletePet");
@@ -1449,19 +1621,20 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "deletePet",
         "DELETE",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         resolveSchemeAuth(
             java.util.Map.of("machineAuth", java.util.List.of("pets:write")),
             "adminBasic",
@@ -1469,11 +1642,12 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "deletePet",
         "/pet/{petId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -1544,6 +1718,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<ByteStream> downloadPetDocumentWithHttpInfo(
       Long petId, Long documentId, @Nullable DownloadPetDocumentOptions options) {
+    DescribedCall call = downloadPetDocumentDescribed(petId, documentId, options);
+    return invokeForStream(call);
+  }
+
+  @Override
+  public BuiltRequest downloadPetDocumentAsRequest(
+      Long petId, Long documentId, @Nullable DownloadPetDocumentOptions options) {
+    return buildRequest(downloadPetDocumentDescribed(petId, documentId, options));
+  }
+
+  /* Checks the arguments of downloadPetDocument and describes its call, for every method that sends or builds it. */
+  private DescribedCall downloadPetDocumentDescribed(
+      Long petId, Long documentId, @Nullable DownloadPetDocumentOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.downloadPetDocument");
@@ -1571,17 +1758,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForStream(
+    return new DescribedCall(
         "downloadPetDocument",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/octet-stream"},
+        List.of("application/octet-stream"),
         "application/json",
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
@@ -1590,7 +1779,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         "downloadPetDocument",
         "/pet/{petId}/documents/{documentId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -1649,6 +1840,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<List<Pet>> findPetsBornOnWithHttpInfo(
       LocalDate bornOn, @Nullable FindPetsBornOnOptions options) {
+    DescribedCall call = findPetsBornOnDescribed(bornOn, options);
+    return invokeForResult(call, findPetsBornOnTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest findPetsBornOnAsRequest(
+      LocalDate bornOn, @Nullable FindPetsBornOnOptions options) {
+    return buildRequest(findPetsBornOnDescribed(bornOn, options));
+  }
+
+  /* Checks the arguments of findPetsBornOn and describes its call, for every method that sends or builds it. */
+  private DescribedCall findPetsBornOnDescribed(
+      LocalDate bornOn, @Nullable FindPetsBornOnOptions options) {
     if (bornOn == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'bornOn' when calling PetApi.findPetsBornOn");
@@ -1667,28 +1871,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "findPetsBornOn",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        findPetsBornOnTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "findPetsBornOn",
         "/pet/born-on/{bornOn}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream findPetsBornOnWithStreamingResponse(
+      LocalDate bornOn, @Nullable FindPetsBornOnOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(findPetsBornOnDescribed(bornOn, options)).data());
   }
 
   /**
@@ -1755,6 +1968,18 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<List<Pet>> findPetsByStatusWithHttpInfo(
       @Nullable FindPetsByStatusOptions options) {
+    DescribedCall call = findPetsByStatusDescribed(options);
+    return invokeForResult(call, findPetsByStatusTypeRef, null);
+  }
+
+  @Deprecated
+  @Override
+  public BuiltRequest findPetsByStatusAsRequest(@Nullable FindPetsByStatusOptions options) {
+    return buildRequest(findPetsByStatusDescribed(options));
+  }
+
+  /* Checks the arguments of findPetsByStatus and describes its call, for every method that sends or builds it. */
+  private DescribedCall findPetsByStatusDescribed(@Nullable FindPetsByStatusOptions options) {
     String path = "/pet/findByStatus";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.status() != null) {
@@ -1797,28 +2022,38 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "findPetsByStatus",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        findPetsByStatusTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "findPetsByStatus",
         "/pet/findByStatus",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Deprecated
+  @Override
+  public ByteStream findPetsByStatusWithStreamingResponse(
+      @Nullable FindPetsByStatusOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(findPetsByStatusDescribed(options)).data());
   }
 
   /**
@@ -1912,6 +2147,23 @@ public class PetApi extends BaseApi implements PetApiInterface {
       Long petId,
       @Nullable GetExternalPetInfoServer server,
       @Nullable GetExternalPetInfoOptions options) {
+    DescribedCall call = getExternalPetInfoDescribed(petId, server, options);
+    return invokeForResult(call, getExternalPetInfoTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getExternalPetInfoAsRequest(
+      Long petId,
+      @Nullable GetExternalPetInfoServer server,
+      @Nullable GetExternalPetInfoOptions options) {
+    return buildRequest(getExternalPetInfoDescribed(petId, server, options));
+  }
+
+  /* Checks the arguments of getExternalPetInfo and describes its call, for every method that sends or builds it. */
+  private DescribedCall getExternalPetInfoDescribed(
+      Long petId,
+      @Nullable GetExternalPetInfoServer server,
+      @Nullable GetExternalPetInfoOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.getExternalPetInfo");
@@ -1936,28 +2188,39 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getExternalPetInfo",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getExternalPetInfoTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getExternalPetInfo",
         "/pet/{petId}/external",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getExternalPetInfoWithStreamingResponse(
+      Long petId,
+      @Nullable GetExternalPetInfoServer server,
+      @Nullable GetExternalPetInfoOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getExternalPetInfoDescribed(petId, server, options)).data());
   }
 
   /**
@@ -2051,6 +2314,23 @@ public class PetApi extends BaseApi implements PetApiInterface {
       Long petId,
       @Nullable GetMultiServerPetInfoServer server,
       @Nullable GetMultiServerPetInfoOptions options) {
+    DescribedCall call = getMultiServerPetInfoDescribed(petId, server, options);
+    return invokeForResult(call, getMultiServerPetInfoTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getMultiServerPetInfoAsRequest(
+      Long petId,
+      @Nullable GetMultiServerPetInfoServer server,
+      @Nullable GetMultiServerPetInfoOptions options) {
+    return buildRequest(getMultiServerPetInfoDescribed(petId, server, options));
+  }
+
+  /* Checks the arguments of getMultiServerPetInfo and describes its call, for every method that sends or builds it. */
+  private DescribedCall getMultiServerPetInfoDescribed(
+      Long petId,
+      @Nullable GetMultiServerPetInfoServer server,
+      @Nullable GetMultiServerPetInfoOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.getMultiServerPetInfo");
@@ -2075,28 +2355,39 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getMultiServerPetInfo",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getMultiServerPetInfoTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getMultiServerPetInfo",
         "/pet/{petId}/multi",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getMultiServerPetInfoWithStreamingResponse(
+      Long petId,
+      @Nullable GetMultiServerPetInfoServer server,
+      @Nullable GetMultiServerPetInfoOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getMultiServerPetInfoDescribed(petId, server, options)).data());
   }
 
   /**
@@ -2159,6 +2450,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<ByteStream> getPetAvatarWithHttpInfo(
       Long petId, @Nullable GetPetAvatarOptions options) {
+    DescribedCall call = getPetAvatarDescribed(petId, options);
+    return invokeForStream(call);
+  }
+
+  @Override
+  public BuiltRequest getPetAvatarAsRequest(Long petId, @Nullable GetPetAvatarOptions options) {
+    return buildRequest(getPetAvatarDescribed(petId, options));
+  }
+
+  /* Checks the arguments of getPetAvatar and describes its call, for every method that sends or builds it. */
+  private DescribedCall getPetAvatarDescribed(Long petId, @Nullable GetPetAvatarOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.getPetAvatar");
@@ -2177,17 +2479,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForStream(
+    return new DescribedCall(
         "getPetAvatar",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"image/jpeg", "image/png"},
+        List.of("image/jpeg", "image/png"),
         "application/json",
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
@@ -2196,7 +2500,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         "getPetAvatar",
         "/pet/{petId}/avatar",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -2261,6 +2567,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<byte[]> getPetAvatarThumbnailWithHttpInfo(
       Long petId, @Nullable GetPetAvatarThumbnailOptions options) {
+    DescribedCall call = getPetAvatarThumbnailDescribed(petId, options);
+    return invokeForResult(call, getPetAvatarThumbnailTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getPetAvatarThumbnailAsRequest(
+      Long petId, @Nullable GetPetAvatarThumbnailOptions options) {
+    return buildRequest(getPetAvatarThumbnailDescribed(petId, options));
+  }
+
+  /* Checks the arguments of getPetAvatarThumbnail and describes its call, for every method that sends or builds it. */
+  private DescribedCall getPetAvatarThumbnailDescribed(
+      Long petId, @Nullable GetPetAvatarThumbnailOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.getPetAvatarThumbnail");
@@ -2279,28 +2598,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getPetAvatarThumbnail",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getPetAvatarThumbnailTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getPetAvatarThumbnail",
         "/pet/{petId}/avatar/thumbnail",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getPetAvatarThumbnailWithStreamingResponse(
+      Long petId, @Nullable GetPetAvatarThumbnailOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getPetAvatarThumbnailDescribed(petId, options)).data());
   }
 
   /**
@@ -2428,6 +2756,20 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<Pet> getPetByIdWithHttpInfo(
       Long petId, @Nullable GetPetByIdServer server, @Nullable GetPetByIdOptions options) {
+    DescribedCall call = getPetByIdDescribed(petId, server, options);
+    return invokeForResult(call, getPetByIdTypeRef, null);
+  }
+
+  @Deprecated
+  @Override
+  public BuiltRequest getPetByIdAsRequest(
+      Long petId, @Nullable GetPetByIdServer server, @Nullable GetPetByIdOptions options) {
+    return buildRequest(getPetByIdDescribed(petId, server, options));
+  }
+
+  /* Checks the arguments of getPetById and describes its call, for every method that sends or builds it. */
+  private DescribedCall getPetByIdDescribed(
+      Long petId, @Nullable GetPetByIdServer server, @Nullable GetPetByIdOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.getPetById");
@@ -2452,28 +2794,38 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getPetById",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getPetByIdTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getPetById",
         "/pet/{petId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Deprecated
+  @Override
+  public ByteStream getPetByIdWithStreamingResponse(
+      Long petId, @Nullable GetPetByIdServer server, @Nullable GetPetByIdOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getPetByIdDescribed(petId, server, options)).data());
   }
 
   /**
@@ -2499,6 +2851,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
    */
   @Override
   public ApiResult<Pet> getPetByNameWithHttpInfo(String name, GetPetByNameOptions options) {
+    DescribedCall call = getPetByNameDescribed(name, options);
+    return invokeForResult(call, getPetByNameTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getPetByNameAsRequest(String name, GetPetByNameOptions options) {
+    return buildRequest(getPetByNameDescribed(name, options));
+  }
+
+  /* Checks the arguments of getPetByName and describes its call, for every method that sends or builds it. */
+  private DescribedCall getPetByNameDescribed(String name, GetPetByNameOptions options) {
     if (name == null || name.isEmpty()) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'name' when calling PetApi.getPetByName");
@@ -2550,28 +2913,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getPetByName",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getPetByNameTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getPetByName",
         "/pet/byName/{name}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getPetByNameWithStreamingResponse(String name, GetPetByNameOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getPetByNameDescribed(name, options)).data());
   }
 
   /**
@@ -2595,6 +2966,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
    */
   @Override
   public ApiResult<Pet> getPetByNoteWithHttpInfo(GetPetByNoteOptions options) {
+    DescribedCall call = getPetByNoteDescribed(options);
+    return invokeForResult(call, getPetByNoteTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getPetByNoteAsRequest(GetPetByNoteOptions options) {
+    return buildRequest(getPetByNoteDescribed(options));
+  }
+
+  /* Checks the arguments of getPetByNote and describes its call, for every method that sends or builds it. */
+  private DescribedCall getPetByNoteDescribed(GetPetByNoteOptions options) {
     if (java.util.Objects.isNull(options) || (options.note() != null && options.note().isEmpty())) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'note' when calling PetApi.getPetByNote");
@@ -2631,28 +3013,35 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getPetByNote",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getPetByNoteTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getPetByNote",
         "/pet/byNote",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getPetByNoteWithStreamingResponse(GetPetByNoteOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(getPetByNoteDescribed(options)).data());
   }
 
   /**
@@ -2719,6 +3108,18 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<PetPassport> getPetPassportWithHttpInfo(
       Long petId, @Nullable GetPetPassportOptions options) {
+    DescribedCall call = getPetPassportDescribed(petId, options);
+    return invokeForResult(call, getPetPassportTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getPetPassportAsRequest(Long petId, @Nullable GetPetPassportOptions options) {
+    return buildRequest(getPetPassportDescribed(petId, options));
+  }
+
+  /* Checks the arguments of getPetPassport and describes its call, for every method that sends or builds it. */
+  private DescribedCall getPetPassportDescribed(
+      Long petId, @Nullable GetPetPassportOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.getPetPassport");
@@ -2737,28 +3138,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getPetPassport",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json", "application/vnd.petstore.passport+json"},
+        List.of("application/json", "application/vnd.petstore.passport+json"),
         "application/json",
-        getPetPassportTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getPetPassport",
         "/pet/{petId}/passport",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getPetPassportWithStreamingResponse(
+      Long petId, @Nullable GetPetPassportOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getPetPassportDescribed(petId, options)).data());
   }
 
   /**
@@ -2827,6 +3237,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<ByteStream> getPetPhotoWithHttpInfo(
       Long petId, Long photoId, @Nullable GetPetPhotoOptions options) {
+    DescribedCall call = getPetPhotoDescribed(petId, photoId, options);
+    return invokeForStream(call);
+  }
+
+  @Override
+  public BuiltRequest getPetPhotoAsRequest(
+      Long petId, Long photoId, @Nullable GetPetPhotoOptions options) {
+    return buildRequest(getPetPhotoDescribed(petId, photoId, options));
+  }
+
+  /* Checks the arguments of getPetPhoto and describes its call, for every method that sends or builds it. */
+  private DescribedCall getPetPhotoDescribed(
+      Long petId, Long photoId, @Nullable GetPetPhotoOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.getPetPhoto");
@@ -2854,17 +3277,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForStream(
+    return new DescribedCall(
         "getPetPhoto",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"image/jpeg", "image/png", "application/json"},
+        List.of("image/jpeg", "image/png", "application/json"),
         "application/json",
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
@@ -2873,7 +3298,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         "getPetPhoto",
         "/pet/{petId}/photos/{photoId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -2943,6 +3370,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<ByteStream> getPetPhotoJpegWithHttpInfo(
       Long petId, Long photoId, @Nullable GetPetPhotoJpegOptions options) {
+    DescribedCall call = getPetPhotoJpegDescribed(petId, photoId, options);
+    return invokeForStream(call);
+  }
+
+  @Override
+  public BuiltRequest getPetPhotoJpegAsRequest(
+      Long petId, Long photoId, @Nullable GetPetPhotoJpegOptions options) {
+    return buildRequest(getPetPhotoJpegDescribed(petId, photoId, options));
+  }
+
+  /* Checks the arguments of getPetPhotoJpeg and describes its call, for every method that sends or builds it. */
+  private DescribedCall getPetPhotoJpegDescribed(
+      Long petId, Long photoId, @Nullable GetPetPhotoJpegOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.getPetPhotoJpeg");
@@ -2970,17 +3410,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForStream(
+    return new DescribedCall(
         "getPetPhotoJpeg",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"image/jpeg"},
+        List.of("image/jpeg"),
         "application/json",
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
@@ -2989,7 +3431,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         "getPetPhoto_jpeg",
         "/pet/{petId}/photos/{photoId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -3059,6 +3503,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<ByteStream> getPetPhotoPngWithHttpInfo(
       Long petId, Long photoId, @Nullable GetPetPhotoPngOptions options) {
+    DescribedCall call = getPetPhotoPngDescribed(petId, photoId, options);
+    return invokeForStream(call);
+  }
+
+  @Override
+  public BuiltRequest getPetPhotoPngAsRequest(
+      Long petId, Long photoId, @Nullable GetPetPhotoPngOptions options) {
+    return buildRequest(getPetPhotoPngDescribed(petId, photoId, options));
+  }
+
+  /* Checks the arguments of getPetPhotoPng and describes its call, for every method that sends or builds it. */
+  private DescribedCall getPetPhotoPngDescribed(
+      Long petId, Long photoId, @Nullable GetPetPhotoPngOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.getPetPhotoPng");
@@ -3086,17 +3543,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForStream(
+    return new DescribedCall(
         "getPetPhotoPng",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"image/png"},
+        List.of("image/png"),
         "application/json",
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
@@ -3105,7 +3564,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         "getPetPhoto_png",
         "/pet/{petId}/photos/{photoId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -3141,6 +3602,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
    */
   @Override
   public ApiResult<String> getPetSummaryWithHttpInfo(
+      Long petId, LocalDate asOf, GetPetSummaryOptions options) {
+    DescribedCall call = getPetSummaryDescribed(petId, asOf, options);
+    return invokeForResult(call, getPetSummaryTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getPetSummaryAsRequest(
+      Long petId, LocalDate asOf, GetPetSummaryOptions options) {
+    return buildRequest(getPetSummaryDescribed(petId, asOf, options));
+  }
+
+  /* Checks the arguments of getPetSummary and describes its call, for every method that sends or builds it. */
+  private DescribedCall getPetSummaryDescribed(
       Long petId, LocalDate asOf, GetPetSummaryOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
@@ -3209,28 +3683,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getPetSummary",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"text/plain"},
+        List.of("text/plain"),
         "application/json",
-        getPetSummaryTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getPetSummary",
         "/pet/{petId}/summary/{asOf}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getPetSummaryWithStreamingResponse(
+      Long petId, LocalDate asOf, GetPetSummaryOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getPetSummaryDescribed(petId, asOf, options)).data());
   }
 
   /**
@@ -3292,6 +3775,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
    */
   @Override
   public ApiResult<Pet> getPetTagWithHttpInfo(
+      Long petId, String tagName, @Nullable GetPetTagOptions options) {
+    DescribedCall call = getPetTagDescribed(petId, tagName, options);
+    return invokeForResult(call, getPetTagTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getPetTagAsRequest(
+      Long petId, String tagName, @Nullable GetPetTagOptions options) {
+    return buildRequest(getPetTagDescribed(petId, tagName, options));
+  }
+
+  /* Checks the arguments of getPetTag and describes its call, for every method that sends or builds it. */
+  private DescribedCall getPetTagDescribed(
       Long petId, String tagName, @Nullable GetPetTagOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
@@ -3400,28 +3896,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getPetTag",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getPetTagTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getPetTag",
         "/pet/{petId}/tag/{tagName}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getPetTagWithStreamingResponse(
+      Long petId, String tagName, @Nullable GetPetTagOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getPetTagDescribed(petId, tagName, options)).data());
   }
 
   /**
@@ -3514,6 +4019,23 @@ public class PetApi extends BaseApi implements PetApiInterface {
       Long petId,
       @Nullable GetStagingPetInfoServer server,
       @Nullable GetStagingPetInfoOptions options) {
+    DescribedCall call = getStagingPetInfoDescribed(petId, server, options);
+    return invokeForResult(call, getStagingPetInfoTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getStagingPetInfoAsRequest(
+      Long petId,
+      @Nullable GetStagingPetInfoServer server,
+      @Nullable GetStagingPetInfoOptions options) {
+    return buildRequest(getStagingPetInfoDescribed(petId, server, options));
+  }
+
+  /* Checks the arguments of getStagingPetInfo and describes its call, for every method that sends or builds it. */
+  private DescribedCall getStagingPetInfoDescribed(
+      Long petId,
+      @Nullable GetStagingPetInfoServer server,
+      @Nullable GetStagingPetInfoOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.getStagingPetInfo");
@@ -3538,28 +4060,39 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getStagingPetInfo",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getStagingPetInfoTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "getStagingPetInfo",
         "/pet/{petId}/staging",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream getStagingPetInfoWithStreamingResponse(
+      Long petId,
+      @Nullable GetStagingPetInfoServer server,
+      @Nullable GetStagingPetInfoOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getStagingPetInfoDescribed(petId, server, options)).data());
   }
 
   /**
@@ -3614,6 +4147,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<PetArchivePage> listPetArchiveWithHttpInfo(
       @Nullable ListPetArchiveOptions options) {
+    DescribedCall call = listPetArchiveDescribed(options);
+    return invokeForResult(call, listPetArchiveTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest listPetArchiveAsRequest(@Nullable ListPetArchiveOptions options) {
+    return buildRequest(listPetArchiveDescribed(options));
+  }
+
+  /* Checks the arguments of listPetArchive and describes its call, for every method that sends or builds it. */
+  private DescribedCall listPetArchiveDescribed(@Nullable ListPetArchiveOptions options) {
     String path = "/pet/archive";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.cursor() != null) {
@@ -3630,28 +4174,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "listPetArchive",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        listPetArchiveTypeRef,
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "listPetArchive",
         "/pet/archive",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream listPetArchiveWithStreamingResponse(@Nullable ListPetArchiveOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(listPetArchiveDescribed(options)).data());
   }
 
   /**
@@ -3706,6 +4258,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<PetCatalogPage> listPetCatalogWithHttpInfo(
       @Nullable ListPetCatalogOptions options) {
+    DescribedCall call = listPetCatalogDescribed(options);
+    return invokeForResult(call, listPetCatalogTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest listPetCatalogAsRequest(@Nullable ListPetCatalogOptions options) {
+    return buildRequest(listPetCatalogDescribed(options));
+  }
+
+  /* Checks the arguments of listPetCatalog and describes its call, for every method that sends or builds it. */
+  private DescribedCall listPetCatalogDescribed(@Nullable ListPetCatalogOptions options) {
     String path = "/pet/catalog";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.bucket() != null) {
@@ -3738,28 +4301,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "listPetCatalog",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        listPetCatalogTypeRef,
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "listPetCatalog",
         "/pet/catalog",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream listPetCatalogWithStreamingResponse(@Nullable ListPetCatalogOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(listPetCatalogDescribed(options)).data());
   }
 
   /**
@@ -3780,7 +4351,15 @@ public class PetApi extends BaseApi implements PetApiInterface {
         options == null ? new ListPetCatalogOptions() : options.copy();
     return Paginator.<Pet, String, PetCatalogPage>ofCursor(
         pageOptions.cursor(),
-        pageCursor -> listPetCatalogWithHttpInfo(pageOptions.copy().cursor(pageCursor)),
+        pageCursor ->
+            listPetCatalogWithHttpInfo(
+                pageOptions
+                    .copy()
+                    .cursor(pageCursor)
+                    .requestUrl(
+                        java.util.Objects.equals(pageCursor, pageOptions.cursor())
+                            ? pageOptions.requestUrl()
+                            : null)),
         page -> page.items,
         page -> page.nextCursor,
         "/pet/catalog");
@@ -3850,6 +4429,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
    */
   @Override
   public ApiResult<PetEventPage> listPetEventsWithHttpInfo(@Nullable ListPetEventsOptions options) {
+    DescribedCall call = listPetEventsDescribed(options);
+    return invokeForResult(call, listPetEventsTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest listPetEventsAsRequest(@Nullable ListPetEventsOptions options) {
+    return buildRequest(listPetEventsDescribed(options));
+  }
+
+  /* Checks the arguments of listPetEvents and describes its call, for every method that sends or builds it. */
+  private DescribedCall listPetEventsDescribed(@Nullable ListPetEventsOptions options) {
     String path = "/pet/events";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.since() != null) {
@@ -3866,28 +4456,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "listPetEvents",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        listPetEventsTypeRef,
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "listPetEvents",
         "/pet/events",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream listPetEventsWithStreamingResponse(@Nullable ListPetEventsOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(listPetEventsDescribed(options)).data());
   }
 
   /**
@@ -3908,7 +4506,15 @@ public class PetApi extends BaseApi implements PetApiInterface {
         options == null ? new ListPetEventsOptions() : options.copy();
     return Paginator.<String, String, PetEventPage>ofCursor(
         pageOptions.since(),
-        pageCursor -> listPetEventsWithHttpInfo(pageOptions.copy().since(pageCursor)),
+        pageCursor ->
+            listPetEventsWithHttpInfo(
+                pageOptions
+                    .copy()
+                    .since(pageCursor)
+                    .requestUrl(
+                        java.util.Objects.equals(pageCursor, pageOptions.since())
+                            ? pageOptions.requestUrl()
+                            : null)),
         page -> page.events,
         page -> page.upto,
         "/pet/events");
@@ -3984,6 +4590,18 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /* One page of the list: the first when pageUrl is null, else the URL the Link header named. */
   private ApiResult<List<Pet>> listPetFeedPage(
       @Nullable ListPetFeedOptions options, @Nullable String pageUrl) {
+    DescribedCall call = listPetFeedDescribed(options);
+    call = call.atPage(pageUrl);
+    return invokeForResult(call, listPetFeedTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest listPetFeedAsRequest(@Nullable ListPetFeedOptions options) {
+    return buildRequest(listPetFeedDescribed(options));
+  }
+
+  /* Checks the arguments of listPetFeed and describes its call, for every method that sends or builds it. */
+  private DescribedCall listPetFeedDescribed(@Nullable ListPetFeedOptions options) {
     String path = "/pet/feed";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.limit() != null) {
@@ -4000,33 +4618,35 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    if (pageUrl != null) {
-      path = pageUrl;
-      queryParams.clear();
-      callRawQuery = null;
-    }
-    return invokeApiForResult(
+    return new DescribedCall(
         "listPetFeed",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        listPetFeedTypeRef,
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "listPetFeed",
         "/pet/feed",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream listPetFeedWithStreamingResponse(@Nullable ListPetFeedOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(listPetFeedDescribed(options)).data());
   }
 
   /**
@@ -4117,6 +4737,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<PetMatchPage> listPetMatchesWithHttpInfo(
       @Nullable ListPetMatchesOptions options) {
+    DescribedCall call = listPetMatchesDescribed(options);
+    return invokeForResult(call, listPetMatchesTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest listPetMatchesAsRequest(@Nullable ListPetMatchesOptions options) {
+    return buildRequest(listPetMatchesDescribed(options));
+  }
+
+  /* Checks the arguments of listPetMatches and describes its call, for every method that sends or builds it. */
+  private DescribedCall listPetMatchesDescribed(@Nullable ListPetMatchesOptions options) {
     String path = "/pet/matches";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.cursor() != null) {
@@ -4133,28 +4764,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "listPetMatches",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        listPetMatchesTypeRef,
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "listPetMatches",
         "/pet/matches",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream listPetMatchesWithStreamingResponse(@Nullable ListPetMatchesOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(listPetMatchesDescribed(options)).data());
   }
 
   /**
@@ -4215,6 +4854,18 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /* One page of the list: the first when pageUrl is null, else the URL the Link header named. */
   private ApiResult<PetNextUrlPage> listPetNextUrlPage(
       @Nullable ListPetNextUrlOptions options, @Nullable String pageUrl) {
+    DescribedCall call = listPetNextUrlDescribed(options);
+    call = call.atPage(pageUrl);
+    return invokeForResult(call, listPetNextUrlTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest listPetNextUrlAsRequest(@Nullable ListPetNextUrlOptions options) {
+    return buildRequest(listPetNextUrlDescribed(options));
+  }
+
+  /* Checks the arguments of listPetNextUrl and describes its call, for every method that sends or builds it. */
+  private DescribedCall listPetNextUrlDescribed(@Nullable ListPetNextUrlOptions options) {
     String path = "/pet/next";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.limit() != null) {
@@ -4231,33 +4882,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    if (pageUrl != null) {
-      path = pageUrl;
-      queryParams.clear();
-      callRawQuery = null;
-    }
-    return invokeApiForResult(
+    return new DescribedCall(
         "listPetNextUrl",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        listPetNextUrlTypeRef,
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "listPetNextUrl",
         "/pet/next",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream listPetNextUrlWithStreamingResponse(@Nullable ListPetNextUrlOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(listPetNextUrlDescribed(options)).data());
   }
 
   /**
@@ -4348,6 +5002,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
    */
   @Override
   public ApiResult<PetNotePage> listPetNotesWithHttpInfo(@Nullable ListPetNotesOptions options) {
+    DescribedCall call = listPetNotesDescribed(options);
+    return invokeForResult(call, listPetNotesTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest listPetNotesAsRequest(@Nullable ListPetNotesOptions options) {
+    return buildRequest(listPetNotesDescribed(options));
+  }
+
+  /* Checks the arguments of listPetNotes and describes its call, for every method that sends or builds it. */
+  private DescribedCall listPetNotesDescribed(@Nullable ListPetNotesOptions options) {
     String path = "/pet/notes";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.pos() != null) {
@@ -4364,28 +5029,35 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "listPetNotes",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        listPetNotesTypeRef,
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "listPetNotes",
         "/pet/notes",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream listPetNotesWithStreamingResponse(@Nullable ListPetNotesOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(listPetNotesDescribed(options)).data());
   }
 
   /**
@@ -4406,7 +5078,15 @@ public class PetApi extends BaseApi implements PetApiInterface {
         options == null ? new ListPetNotesOptions() : options.copy();
     return Paginator.<String, String, PetNotePage>ofCursor(
         pageOptions.pos(),
-        pageCursor -> listPetNotesWithHttpInfo(pageOptions.copy().pos(pageCursor)),
+        pageCursor ->
+            listPetNotesWithHttpInfo(
+                pageOptions
+                    .copy()
+                    .pos(pageCursor)
+                    .requestUrl(
+                        java.util.Objects.equals(pageCursor, pageOptions.pos())
+                            ? pageOptions.requestUrl()
+                            : null)),
         page -> page.rows,
         page -> page.following,
         "/pet/notes");
@@ -4477,6 +5157,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<PetOffsetPage> listPetOffsetsWithHttpInfo(
       @Nullable ListPetOffsetsOptions options) {
+    DescribedCall call = listPetOffsetsDescribed(options);
+    return invokeForResult(call, listPetOffsetsTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest listPetOffsetsAsRequest(@Nullable ListPetOffsetsOptions options) {
+    return buildRequest(listPetOffsetsDescribed(options));
+  }
+
+  /* Checks the arguments of listPetOffsets and describes its call, for every method that sends or builds it. */
+  private DescribedCall listPetOffsetsDescribed(@Nullable ListPetOffsetsOptions options) {
     String path = "/pet/offsets";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.offset() != null) {
@@ -4501,28 +5192,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "listPetOffsets",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        listPetOffsetsTypeRef,
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "listPetOffsets",
         "/pet/offsets",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream listPetOffsetsWithStreamingResponse(@Nullable ListPetOffsetsOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(listPetOffsetsDescribed(options)).data());
   }
 
   /**
@@ -4544,7 +5243,15 @@ public class PetApi extends BaseApi implements PetApiInterface {
         options == null ? new ListPetOffsetsOptions() : options.copy();
     return Paginator.<Pet, PetOffsetPage>ofOffset(
         pageOptions.offset(),
-        pageOffset -> listPetOffsetsWithHttpInfo(pageOptions.copy().offset(pageOffset)),
+        pageOffset ->
+            listPetOffsetsWithHttpInfo(
+                pageOptions
+                    .copy()
+                    .offset(pageOffset)
+                    .requestUrl(
+                        java.util.Objects.equals(pageOffset, pageOptions.offset())
+                            ? pageOptions.requestUrl()
+                            : null)),
         page -> page.items,
         page -> page.hasMore,
         "/pet/offsets");
@@ -4615,6 +5322,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<PetPageNumberPage> listPetPageNumbersWithHttpInfo(
       @Nullable ListPetPageNumbersOptions options) {
+    DescribedCall call = listPetPageNumbersDescribed(options);
+    return invokeForResult(call, listPetPageNumbersTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest listPetPageNumbersAsRequest(@Nullable ListPetPageNumbersOptions options) {
+    return buildRequest(listPetPageNumbersDescribed(options));
+  }
+
+  /* Checks the arguments of listPetPageNumbers and describes its call, for every method that sends or builds it. */
+  private DescribedCall listPetPageNumbersDescribed(@Nullable ListPetPageNumbersOptions options) {
     String path = "/pet/pages";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.page() != null) {
@@ -4639,28 +5357,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "listPetPageNumbers",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        listPetPageNumbersTypeRef,
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "listPetPageNumbers",
         "/pet/pages",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream listPetPageNumbersWithStreamingResponse(
+      @Nullable ListPetPageNumbersOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(listPetPageNumbersDescribed(options)).data());
   }
 
   /**
@@ -4683,7 +5410,15 @@ public class PetApi extends BaseApi implements PetApiInterface {
         options == null ? new ListPetPageNumbersOptions() : options.copy();
     return Paginator.<Pet, PetPageNumberPage>ofPage(
         pageOptions.page(),
-        pageNumber -> listPetPageNumbersWithHttpInfo(pageOptions.copy().page(pageNumber)),
+        pageNumber ->
+            listPetPageNumbersWithHttpInfo(
+                pageOptions
+                    .copy()
+                    .page(pageNumber)
+                    .requestUrl(
+                        java.util.Objects.equals(pageNumber, pageOptions.page())
+                            ? pageOptions.requestUrl()
+                            : null)),
         page -> page.items,
         page -> page.hasMore,
         "/pet/pages");
@@ -4753,6 +5488,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
    */
   @Override
   public ApiResult<PetAfterPage> listPetsAfterWithHttpInfo(@Nullable ListPetsAfterOptions options) {
+    DescribedCall call = listPetsAfterDescribed(options);
+    return invokeForResult(call, listPetsAfterTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest listPetsAfterAsRequest(@Nullable ListPetsAfterOptions options) {
+    return buildRequest(listPetsAfterDescribed(options));
+  }
+
+  /* Checks the arguments of listPetsAfter and describes its call, for every method that sends or builds it. */
+  private DescribedCall listPetsAfterDescribed(@Nullable ListPetsAfterOptions options) {
     String path = "/pet/after";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.startingAfter() != null) {
@@ -4777,28 +5523,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "listPetsAfter",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        listPetsAfterTypeRef,
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "listPetsAfter",
         "/pet/after",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream listPetsAfterWithStreamingResponse(@Nullable ListPetsAfterOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(listPetsAfterDescribed(options)).data());
   }
 
   /**
@@ -4820,7 +5574,15 @@ public class PetApi extends BaseApi implements PetApiInterface {
         options == null ? new ListPetsAfterOptions() : options.copy();
     return Paginator.<Pet, String, PetAfterPage>ofCursor(
         pageOptions.startingAfter(),
-        pageCursor -> listPetsAfterWithHttpInfo(pageOptions.copy().startingAfter(pageCursor)),
+        pageCursor ->
+            listPetsAfterWithHttpInfo(
+                pageOptions
+                    .copy()
+                    .startingAfter(pageCursor)
+                    .requestUrl(
+                        java.util.Objects.equals(pageCursor, pageOptions.startingAfter())
+                            ? pageOptions.requestUrl()
+                            : null)),
         page -> page.data,
         page -> page.lastId,
         page -> page.hasMore,
@@ -4894,6 +5656,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<Void> postNoteWithHttpInfo(
       PostNoteRequest postNoteRequest, @Nullable PostNoteOptions options) {
+    DescribedCall call = postNoteDescribed(postNoteRequest, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest postNoteAsRequest(
+      PostNoteRequest postNoteRequest, @Nullable PostNoteOptions options) {
+    return buildRequest(postNoteDescribed(postNoteRequest, options));
+  }
+
+  /* Checks the arguments of postNote and describes its call, for every method that sends or builds it. */
+  private DescribedCall postNoteDescribed(
+      PostNoteRequest postNoteRequest, @Nullable PostNoteOptions options) {
     if (postNoteRequest == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'postNoteRequest' when calling PetApi.postNote");
@@ -4906,28 +5681,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "postNote",
         "POST",
         path,
         queryParams,
         headerParams,
         postNoteRequest,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "postNote",
         "/notes",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -4984,6 +5761,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<Void> postNoteXmlWithHttpInfo(
       PostNoteRequest postNoteRequest, @Nullable PostNoteXmlOptions options) {
+    DescribedCall call = postNoteXmlDescribed(postNoteRequest, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest postNoteXmlAsRequest(
+      PostNoteRequest postNoteRequest, @Nullable PostNoteXmlOptions options) {
+    return buildRequest(postNoteXmlDescribed(postNoteRequest, options));
+  }
+
+  /* Checks the arguments of postNoteXml and describes its call, for every method that sends or builds it. */
+  private DescribedCall postNoteXmlDescribed(
+      PostNoteRequest postNoteRequest, @Nullable PostNoteXmlOptions options) {
     if (postNoteRequest == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'postNoteRequest' when calling PetApi.postNoteXml");
@@ -4996,28 +5786,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "postNoteXml",
         "POST",
         path,
         queryParams,
         headerParams,
         postNoteRequest,
-        new String[] {},
+        List.of(),
         "application/xml",
-        null,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "postNote_xml",
         "/notes",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -5082,6 +5874,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<Pet> readPetAsMachineWithHttpInfo(
       Long petId, @Nullable ReadPetAsMachineOptions options) {
+    DescribedCall call = readPetAsMachineDescribed(petId, options);
+    return invokeForResult(call, readPetAsMachineTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest readPetAsMachineAsRequest(
+      Long petId, @Nullable ReadPetAsMachineOptions options) {
+    return buildRequest(readPetAsMachineDescribed(petId, options));
+  }
+
+  /* Checks the arguments of readPetAsMachine and describes its call, for every method that sends or builds it. */
+  private DescribedCall readPetAsMachineDescribed(
+      Long petId, @Nullable ReadPetAsMachineOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.readPetAsMachine");
@@ -5100,29 +5905,38 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "readPetAsMachine",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        readPetAsMachineTypeRef,
         resolveSchemeAuth(
             java.util.Map.of("machineAuth", java.util.List.of("pets:read")), "machineAuth"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "readPetAsMachine",
         "/pet/{petId}/machine-read",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream readPetAsMachineWithStreamingResponse(
+      Long petId, @Nullable ReadPetAsMachineOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(readPetAsMachineDescribed(petId, options)).data());
   }
 
   /**
@@ -5217,6 +6031,33 @@ public class PetApi extends BaseApi implements PetApiInterface {
       PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
           petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
       @Nullable RecordPetCatalogEntryOptions options) {
+    DescribedCall call =
+        recordPetCatalogEntryDescribed(
+            petId,
+            petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+            options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest recordPetCatalogEntryAsRequest(
+      Long petId,
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+          petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+      @Nullable RecordPetCatalogEntryOptions options) {
+    return buildRequest(
+        recordPetCatalogEntryDescribed(
+            petId,
+            petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+            options));
+  }
+
+  /* Checks the arguments of recordPetCatalogEntry and describes its call, for every method that sends or builds it. */
+  private DescribedCall recordPetCatalogEntryDescribed(
+      Long petId,
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+          petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+      @Nullable RecordPetCatalogEntryOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.recordPetCatalogEntry");
@@ -5242,28 +6083,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "recordPetCatalogEntry",
         "POST",
         path,
         queryParams,
         headerParams,
         petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "recordPetCatalogEntry",
         "/pet/{petId}/catalog-entries",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -5289,6 +6132,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<Void> registerPetWebhookWithHttpInfo(
       Long petId, RegisterPetWebhookOptions options) {
+    DescribedCall call = registerPetWebhookDescribed(petId, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest registerPetWebhookAsRequest(Long petId, RegisterPetWebhookOptions options) {
+    return buildRequest(registerPetWebhookDescribed(petId, options));
+  }
+
+  /* Checks the arguments of registerPetWebhook and describes its call, for every method that sends or builds it. */
+  private DescribedCall registerPetWebhookDescribed(Long petId, RegisterPetWebhookOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.registerPetWebhook");
@@ -5334,28 +6188,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "registerPetWebhook",
         "POST",
         path,
         queryParams,
         headerParams,
         formBody,
-        new String[] {},
+        List.of(),
         "application/x-www-form-urlencoded",
-        null,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "registerPetWebhook",
         "/pet/{petId}/webhooks",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -5385,6 +6241,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
    */
   @Override
   public ApiResult<Void> schedulePetReminderWithHttpInfo(
+      Long petId, SchedulePetReminderOptions options, @Nullable PetLabel petLabel) {
+    DescribedCall call = schedulePetReminderDescribed(petId, options, petLabel);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest schedulePetReminderAsRequest(
+      Long petId, SchedulePetReminderOptions options, @Nullable PetLabel petLabel) {
+    return buildRequest(schedulePetReminderDescribed(petId, options, petLabel));
+  }
+
+  /* Checks the arguments of schedulePetReminder and describes its call, for every method that sends or builds it. */
+  private DescribedCall schedulePetReminderDescribed(
       Long petId, SchedulePetReminderOptions options, @Nullable PetLabel petLabel) {
     if (petId == null) {
       throw new IllegalArgumentException(
@@ -5426,28 +6295,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "schedulePetReminder",
         "POST",
         path,
         queryParams,
         headerParams,
         petLabel,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "schedulePetReminder",
         "/pet/{petId}/reminder",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -5473,6 +6344,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
    */
   @Override
   public ApiResult<PetNotePage> searchPetsByOwnerWithHttpInfo(SearchPetsByOwnerOptions options) {
+    DescribedCall call = searchPetsByOwnerDescribed(options);
+    return invokeForResult(call, searchPetsByOwnerTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest searchPetsByOwnerAsRequest(SearchPetsByOwnerOptions options) {
+    return buildRequest(searchPetsByOwnerDescribed(options));
+  }
+
+  /* Checks the arguments of searchPetsByOwner and describes its call, for every method that sends or builds it. */
+  private DescribedCall searchPetsByOwnerDescribed(SearchPetsByOwnerOptions options) {
     if (java.util.Objects.isNull(options) || options.owner() == null || options.owner().isEmpty()) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'owner' when calling PetApi.searchPetsByOwner");
@@ -5525,28 +6407,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "searchPetsByOwner",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        searchPetsByOwnerTypeRef,
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "searchPetsByOwner",
         "/pet/search",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream searchPetsByOwnerWithStreamingResponse(SearchPetsByOwnerOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(searchPetsByOwnerDescribed(options)).data());
   }
 
   /**
@@ -5567,7 +6457,15 @@ public class PetApi extends BaseApi implements PetApiInterface {
     final SearchPetsByOwnerOptions pageOptions = options.copy();
     return Paginator.<String, String, PetNotePage>ofCursor(
         pageOptions.cursor(),
-        pageCursor -> searchPetsByOwnerWithHttpInfo(pageOptions.copy().cursor(pageCursor)),
+        pageCursor ->
+            searchPetsByOwnerWithHttpInfo(
+                pageOptions
+                    .copy()
+                    .cursor(pageCursor)
+                    .requestUrl(
+                        java.util.Objects.equals(pageCursor, pageOptions.cursor())
+                            ? pageOptions.requestUrl()
+                            : null)),
         page -> page.rows,
         page -> page.following,
         "/pet/search");
@@ -5643,6 +6541,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<Void> setPetAvatarWithHttpInfo(
       Long petId, SetPetAvatarRequest setPetAvatarRequest, @Nullable SetPetAvatarOptions options) {
+    DescribedCall call = setPetAvatarDescribed(petId, setPetAvatarRequest, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest setPetAvatarAsRequest(
+      Long petId, SetPetAvatarRequest setPetAvatarRequest, @Nullable SetPetAvatarOptions options) {
+    return buildRequest(setPetAvatarDescribed(petId, setPetAvatarRequest, options));
+  }
+
+  /* Checks the arguments of setPetAvatar and describes its call, for every method that sends or builds it. */
+  private DescribedCall setPetAvatarDescribed(
+      Long petId, SetPetAvatarRequest setPetAvatarRequest, @Nullable SetPetAvatarOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.setPetAvatar");
@@ -5665,28 +6576,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "setPetAvatar",
         "PUT",
         path,
         queryParams,
         headerParams,
         setPetAvatarRequest,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "setPetAvatar",
         "/pet/{petId}/avatar",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -5758,6 +6671,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<Void> setPetAvatarJpegWithHttpInfo(
       Long petId, BodySource body, @Nullable SetPetAvatarJpegOptions options) {
+    DescribedCall call = setPetAvatarJpegDescribed(petId, body, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest setPetAvatarJpegAsRequest(
+      Long petId, BodySource body, @Nullable SetPetAvatarJpegOptions options) {
+    return buildRequest(setPetAvatarJpegDescribed(petId, body, options));
+  }
+
+  /* Checks the arguments of setPetAvatarJpeg and describes its call, for every method that sends or builds it. */
+  private DescribedCall setPetAvatarJpegDescribed(
+      Long petId, BodySource body, @Nullable SetPetAvatarJpegOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.setPetAvatarJpeg");
@@ -5780,28 +6706,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "setPetAvatarJpeg",
         "PUT",
         path,
         queryParams,
         headerParams,
         body,
-        new String[] {},
+        List.of(),
         "image/jpeg",
-        null,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "setPetAvatar_jpeg",
         "/pet/{petId}/avatar",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -5873,6 +6801,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<Void> setPetAvatarPngWithHttpInfo(
       Long petId, BodySource body, @Nullable SetPetAvatarPngOptions options) {
+    DescribedCall call = setPetAvatarPngDescribed(petId, body, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest setPetAvatarPngAsRequest(
+      Long petId, BodySource body, @Nullable SetPetAvatarPngOptions options) {
+    return buildRequest(setPetAvatarPngDescribed(petId, body, options));
+  }
+
+  /* Checks the arguments of setPetAvatarPng and describes its call, for every method that sends or builds it. */
+  private DescribedCall setPetAvatarPngDescribed(
+      Long petId, BodySource body, @Nullable SetPetAvatarPngOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.setPetAvatarPng");
@@ -5895,28 +6836,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "setPetAvatarPng",
         "PUT",
         path,
         queryParams,
         headerParams,
         body,
-        new String[] {},
+        List.of(),
         "image/png",
-        null,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "setPetAvatar_png",
         "/pet/{petId}/avatar",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -5990,6 +6933,25 @@ public class PetApi extends BaseApi implements PetApiInterface {
       Long petId,
       SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
       @Nullable SetPetAvatarThumbnailOptions options) {
+    DescribedCall call =
+        setPetAvatarThumbnailDescribed(petId, setPetAvatarThumbnailRequest, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest setPetAvatarThumbnailAsRequest(
+      Long petId,
+      SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
+      @Nullable SetPetAvatarThumbnailOptions options) {
+    return buildRequest(
+        setPetAvatarThumbnailDescribed(petId, setPetAvatarThumbnailRequest, options));
+  }
+
+  /* Checks the arguments of setPetAvatarThumbnail and describes its call, for every method that sends or builds it. */
+  private DescribedCall setPetAvatarThumbnailDescribed(
+      Long petId,
+      SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
+      @Nullable SetPetAvatarThumbnailOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.setPetAvatarThumbnail");
@@ -6013,28 +6975,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "setPetAvatarThumbnail",
         "PUT",
         path,
         queryParams,
         headerParams,
         setPetAvatarThumbnailRequest,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "setPetAvatarThumbnail",
         "/pet/{petId}/avatar/thumbnail",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -6067,6 +7031,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<ApiResponse> setPetPreferencesWithHttpInfo(
       Long petId, SetPetPreferencesOptions options) {
+    DescribedCall call = setPetPreferencesDescribed(petId, options);
+    return invokeForResult(call, setPetPreferencesTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest setPetPreferencesAsRequest(Long petId, SetPetPreferencesOptions options) {
+    return buildRequest(setPetPreferencesDescribed(petId, options));
+  }
+
+  /* Checks the arguments of setPetPreferences and describes its call, for every method that sends or builds it. */
+  private DescribedCall setPetPreferencesDescribed(Long petId, SetPetPreferencesOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.setPetPreferences");
@@ -6138,28 +7113,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "setPetPreferences",
         "POST",
         path,
         queryParams,
         headerParams,
         formBody,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/x-www-form-urlencoded",
-        setPetPreferencesTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "setPetPreferences",
         "/pet/{petId}/preferences",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream setPetPreferencesWithStreamingResponse(
+      Long petId, SetPetPreferencesOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(setPetPreferencesDescribed(petId, options)).data());
   }
 
   /**
@@ -6230,6 +7214,18 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<Pet> updatePetWithHttpInfo(
       Long petId, Pet pet, @Nullable UpdatePetOptions options) {
+    DescribedCall call = updatePetDescribed(petId, pet, options);
+    return invokeForResult(call, updatePetTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest updatePetAsRequest(Long petId, Pet pet, @Nullable UpdatePetOptions options) {
+    return buildRequest(updatePetDescribed(petId, pet, options));
+  }
+
+  /* Checks the arguments of updatePet and describes its call, for every method that sends or builds it. */
+  private DescribedCall updatePetDescribed(
+      Long petId, Pet pet, @Nullable UpdatePetOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.updatePet");
@@ -6252,28 +7248,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "updatePet",
         "PUT",
         path,
         queryParams,
         headerParams,
         pet,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        updatePetTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "updatePet",
         "/pet/{petId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream updatePetWithStreamingResponse(
+      Long petId, Pet pet, @Nullable UpdatePetOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(updatePetDescribed(petId, pet, options)).data());
   }
 
   /**
@@ -6338,6 +7343,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<Void> updatePetProfileWithHttpInfo(
       Long petId, PetProfileUpdate petProfileUpdate, @Nullable UpdatePetProfileOptions options) {
+    DescribedCall call = updatePetProfileDescribed(petId, petProfileUpdate, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest updatePetProfileAsRequest(
+      Long petId, PetProfileUpdate petProfileUpdate, @Nullable UpdatePetProfileOptions options) {
+    return buildRequest(updatePetProfileDescribed(petId, petProfileUpdate, options));
+  }
+
+  /* Checks the arguments of updatePetProfile and describes its call, for every method that sends or builds it. */
+  private DescribedCall updatePetProfileDescribed(
+      Long petId, PetProfileUpdate petProfileUpdate, @Nullable UpdatePetProfileOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.updatePetProfile");
@@ -6360,28 +7378,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "updatePetProfile",
         "PATCH",
         path,
         queryParams,
         headerParams,
         petProfileUpdate,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "updatePetProfile",
         "/pet/{petId}/profile",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**
@@ -6412,6 +7432,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<ApiResponse> uploadPetCertificateWithHttpInfo(
       Long petId, UploadPetCertificateOptions options) {
+    DescribedCall call = uploadPetCertificateDescribed(petId, options);
+    return invokeForResult(call, uploadPetCertificateTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest uploadPetCertificateAsRequest(
+      Long petId, UploadPetCertificateOptions options) {
+    return buildRequest(uploadPetCertificateDescribed(petId, options));
+  }
+
+  /* Checks the arguments of uploadPetCertificate and describes its call, for every method that sends or builds it. */
+  private DescribedCall uploadPetCertificateDescribed(
+      Long petId, UploadPetCertificateOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.uploadPetCertificate");
@@ -6437,28 +7470,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "uploadPetCertificate",
         "POST",
         path,
         queryParams,
         headerParams,
         formBody,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "multipart/form-data",
-        uploadPetCertificateTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "uploadPetCertificate",
         "/pet/{petId}/certificate",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream uploadPetCertificateWithStreamingResponse(
+      Long petId, UploadPetCertificateOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(uploadPetCertificateDescribed(petId, options)).data());
   }
 
   /**
@@ -6491,6 +7533,17 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<ApiResponse> uploadPetDocumentWithHttpInfo(
       Long petId, UploadPetDocumentOptions options) {
+    DescribedCall call = uploadPetDocumentDescribed(petId, options);
+    return invokeForResult(call, uploadPetDocumentTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest uploadPetDocumentAsRequest(Long petId, UploadPetDocumentOptions options) {
+    return buildRequest(uploadPetDocumentDescribed(petId, options));
+  }
+
+  /* Checks the arguments of uploadPetDocument and describes its call, for every method that sends or builds it. */
+  private DescribedCall uploadPetDocumentDescribed(Long petId, UploadPetDocumentOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.uploadPetDocument");
@@ -6534,28 +7587,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "uploadPetDocument",
         "POST",
         path,
         queryParams,
         headerParams,
         formBody,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "multipart/form-data",
-        uploadPetDocumentTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "uploadPetDocument",
         "/pet/{petId}/documents",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream uploadPetDocumentWithStreamingResponse(
+      Long petId, UploadPetDocumentOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(uploadPetDocumentDescribed(petId, options)).data());
   }
 
   /**
@@ -6628,6 +7690,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public ApiResult<ApiResponse> uploadPetDocumentOctetWithHttpInfo(
       Long petId, BodySource body, @Nullable UploadPetDocumentOctetOptions options) {
+    DescribedCall call = uploadPetDocumentOctetDescribed(petId, body, options);
+    return invokeForResult(call, uploadPetDocumentOctetTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest uploadPetDocumentOctetAsRequest(
+      Long petId, BodySource body, @Nullable UploadPetDocumentOctetOptions options) {
+    return buildRequest(uploadPetDocumentOctetDescribed(petId, body, options));
+  }
+
+  /* Checks the arguments of uploadPetDocumentOctet and describes its call, for every method that sends or builds it. */
+  private DescribedCall uploadPetDocumentOctetDescribed(
+      Long petId, BodySource body, @Nullable UploadPetDocumentOctetOptions options) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.uploadPetDocumentOctet");
@@ -6650,28 +7725,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "uploadPetDocumentOctet",
         "POST",
         path,
         queryParams,
         headerParams,
         body,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/octet-stream",
-        uploadPetDocumentOctetTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
         null,
-        null,
         "uploadPetDocument_octet",
         "/pet/{petId}/documents",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream uploadPetDocumentOctetWithStreamingResponse(
+      Long petId, BodySource body, @Nullable UploadPetDocumentOctetOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(uploadPetDocumentOctetDescribed(petId, body, options)).data());
   }
 
   /**
@@ -6799,6 +7883,25 @@ public class PetApi extends BaseApi implements PetApiInterface {
       BodySource body,
       @Nullable UploadPetScanOptions options,
       @Nullable String requestContentType) {
+    DescribedCall call = uploadPetScanDescribed(petId, body, options, requestContentType);
+    return invokeForStream(call);
+  }
+
+  @Override
+  public BuiltRequest uploadPetScanAsRequest(
+      Long petId,
+      BodySource body,
+      @Nullable UploadPetScanOptions options,
+      @Nullable String requestContentType) {
+    return buildRequest(uploadPetScanDescribed(petId, body, options, requestContentType));
+  }
+
+  /* Checks the arguments of uploadPetScan and describes its call, for every method that sends or builds it. */
+  private DescribedCall uploadPetScanDescribed(
+      Long petId,
+      BodySource body,
+      @Nullable UploadPetScanOptions options,
+      @Nullable String requestContentType) {
     if (petId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'petId' when calling PetApi.uploadPetScan");
@@ -6854,17 +7957,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForStream(
+    return new DescribedCall(
         "uploadPetScan",
         "PUT",
         path,
         queryParams,
         headerParams,
         body,
-        new String[] {"*/*"},
+        List.of("*/*"),
         effectiveRequestContentType,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
@@ -6873,7 +7978,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         "uploadPetScan",
         "/pet/{petId}/scan",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
   }
 
   /**

@@ -13,6 +13,7 @@ import {{invokerPackage}}.auth.HttpAwareAuthenticator;
 import {{{importName}}};
 {{/javaFiles.schemes}}
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import javax.annotation.Nullable;
@@ -267,7 +268,8 @@ public final class {{clientClassName}} implements {{clientInterfaceName}} {
                 headers,
                 body,
                 options == null ? null : options.timeout(),
-                options == null ? null : options.maxRetries());
+                options == null ? null : options.maxRetries(),
+                options == null ? null : options.omitHeaders());
     }
 
     /** The API class behind {@link #request}: it holds no operation, only the shared pipeline. */
@@ -288,8 +290,10 @@ public final class {{clientClassName}} implements {{clientInterfaceName}} {
                 @Nullable Map<String, String> headers,
                 @Nullable Object body,
                 @Nullable Integer timeoutMillis,
-                @Nullable Integer maxRetries) {
-            return invokeRequest(method, path, query, headers, body, timeoutMillis, maxRetries);
+                @Nullable Integer maxRetries,
+                @Nullable List<String> omitHeaders) {
+            return invokeRequest(
+                    method, path, query, headers, body, timeoutMillis, maxRetries, omitHeaders);
         }
     }
 

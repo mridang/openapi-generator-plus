@@ -1,5 +1,6 @@
 package com.example.petstore.api.options;
 
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 
@@ -10,6 +11,8 @@ public final class SubmitTicket0Options {
   @Nullable private Map<String, String> headers;
   @Nullable private String rawQuery;
   @Nullable private Map<String, Object> rawBody;
+  @Nullable private List<String> omitHeaders;
+  @Nullable private String requestUrl;
 
   /** Creates an options instance with the required parameters. */
   public SubmitTicket0Options() {}
@@ -147,6 +150,71 @@ public final class SubmitTicket0Options {
   @Nullable
   public Map<String, Object> rawBody() {
     return rawBody == null ? null : new java.util.LinkedHashMap<>(rawBody);
+  }
+
+  /**
+   * Leaves default headers out of this call: it is sent as if neither the configuration nor the
+   * transport options held a header of these names, in any case. A header the call sets itself, and
+   * the credential of the client, are still sent. A name that no default header has does nothing.
+   *
+   * @param omitHeaders the names of the headers, or {@code null} for none
+   * @return this options instance for chaining
+   */
+  public SubmitTicket0Options omitHeaders(@Nullable List<String> omitHeaders) {
+    this.omitHeaders = omitHeaders == null ? null : List.copyOf(omitHeaders);
+    return this;
+  }
+
+  /**
+   * Returns the names of the default headers this call leaves out.
+   *
+   * @return the names, or {@code null} when none were set
+   */
+  @Nullable
+  public List<String> omitHeaders() {
+    return omitHeaders;
+  }
+
+  /**
+   * Sends this call to an absolute {@code http} or {@code https} URL that the server returned, such
+   * as a saved link or a delta link, and still returns the typed result of the operation. The URL
+   * takes the place of the base URL, the path and the documented query, so the path and query
+   * arguments of the call are not sent. The credential of the client is sent only when the URL has
+   * the origin (scheme, host and port) of the base URL. On a {@code Pages} method the URL is the
+   * first page.
+   *
+   * @param requestUrl the URL, or {@code null} to call the documented one
+   * @return this options instance for chaining
+   * @throws IllegalArgumentException if {@code requestUrl} is not an absolute {@code http} or
+   *     {@code https} URL
+   */
+  public SubmitTicket0Options requestUrl(@Nullable String requestUrl) {
+    if (requestUrl != null && !isAbsoluteHttpUrl(requestUrl)) {
+      throw new IllegalArgumentException("requestUrl must be an absolute http or https URL");
+    }
+    this.requestUrl = requestUrl;
+    return this;
+  }
+
+  /**
+   * Returns the URL this call is sent to in place of the documented one.
+   *
+   * @return the URL, or {@code null} when none was set
+   */
+  @Nullable
+  public String requestUrl() {
+    return requestUrl;
+  }
+
+  private static boolean isAbsoluteHttpUrl(String value) {
+    if (!value.startsWith("http://") && !value.startsWith("https://")) {
+      return false;
+    }
+    try {
+      return java.net.URI.create(value).getHost() != null;
+    } catch (IllegalArgumentException unparsable) {
+      return false;
+    }
   }
 
   /* RFC 3986 query characters: ASCII letters, digits, -._~, !$&'()*+,;=, :@/? and a percent

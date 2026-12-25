@@ -15,6 +15,7 @@ import com.example.petstore.ApiHttpResponse;
 import com.example.petstore.ApiResult;
 import com.example.petstore.ApiStreamResponse;
 import com.example.petstore.BodySource;
+import com.example.petstore.BuiltRequest;
 import com.example.petstore.ByteStream;
 import com.example.petstore.CallHook;
 import com.example.petstore.CallInfo;
@@ -566,27 +567,28 @@ public abstract class BaseApi {
       String urlTemplate,
       @Nullable String rawQuery,
       @Nullable Map<String, Object> rawBody) {
-    return invokeCall(
-        false,
-        operationId,
-        method,
-        path,
-        queryParams,
-        headerParams,
-        body,
-        accepts,
-        contentType,
+    return invokeForResult(
+        new DescribedCall(
+            operationId,
+            method,
+            path,
+            queryParams,
+            headerParams,
+            body,
+            List.of(accepts),
+            contentType,
+            auth,
+            timeoutMillis,
+            maxRetries,
+            errorSchemas,
+            specOperationId,
+            urlTemplate,
+            rawQuery,
+            rawBody,
+            null,
+            null),
         returnType,
-        auth,
-        timeoutMillis,
-        maxRetries,
-        null,
-        successDecoder,
-        errorSchemas,
-        specOperationId,
-        urlTemplate,
-        rawQuery,
-        rawBody);
+        successDecoder);
   }
 
   /**
@@ -633,27 +635,26 @@ public abstract class BaseApi {
       String urlTemplate,
       @Nullable String rawQuery,
       @Nullable Map<String, Object> rawBody) {
-    return invokeCall(
-        true,
-        operationId,
-        method,
-        path,
-        queryParams,
-        headerParams,
-        body,
-        accepts,
-        contentType,
-        null,
-        auth,
-        timeoutMillis,
-        maxRetries,
-        null,
-        null,
-        errorSchemas,
-        specOperationId,
-        urlTemplate,
-        rawQuery,
-        rawBody);
+    return invokeForStream(
+        new DescribedCall(
+            operationId,
+            method,
+            path,
+            queryParams,
+            headerParams,
+            body,
+            List.of(accepts),
+            contentType,
+            auth,
+            timeoutMillis,
+            maxRetries,
+            errorSchemas,
+            specOperationId,
+            urlTemplate,
+            rawQuery,
+            rawBody,
+            null,
+            null));
   }
 
   /**
@@ -707,38 +708,29 @@ public abstract class BaseApi {
       @Nullable Type itemType,
       @Nullable StreamOptions streamOptions,
       boolean recordSeparated) {
-    StreamOptions options = streamOptions == null ? new StreamOptions() : streamOptions;
-    ByteStream stream =
-        java.util.Objects.requireNonNull(
-            this.<ByteStream>invokeCall(
-                    true,
-                    operationId,
-                    method,
-                    path,
-                    queryParams,
-                    headerParams,
-                    body,
-                    accepts,
-                    contentType,
-                    null,
-                    auth,
-                    timeoutMillis,
-                    maxRetries,
-                    options.getIdleTimeout(),
-                    null,
-                    errorSchemas,
-                    specOperationId,
-                    urlTemplate,
-                    rawQuery,
-                    rawBody)
-                .data());
-    Function<String, T> decoder =
-        itemType == null
-            ? line -> (T) line
-            : line -> objectSerializer.<T>deserialize(line, itemType);
-    Integer limit = options.getMaxEventBytes();
-    return new JsonLinesStream<>(
-        stream, decoder, limit != null ? limit : 1024 * 1024, method, path, recordSeparated);
+    return invokeForJsonLines(
+        new DescribedCall(
+            operationId,
+            method,
+            path,
+            queryParams,
+            headerParams,
+            body,
+            List.of(accepts),
+            contentType,
+            auth,
+            timeoutMillis,
+            maxRetries,
+            errorSchemas,
+            specOperationId,
+            urlTemplate,
+            rawQuery,
+            rawBody,
+            null,
+            null),
+        itemType,
+        streamOptions,
+        recordSeparated);
   }
 
   /**
@@ -793,16 +785,187 @@ public abstract class BaseApi {
       @Nullable Type itemType,
       @Nullable String terminator,
       @Nullable StreamOptions streamOptions) {
-    StreamOptions options = streamOptions == null ? new StreamOptions() : streamOptions;
-    Map<String, String> sseHeaders = new java.util.HashMap<>(headerParams);
-    for (String name : new String[] {"Cache-Control", "Accept-Encoding"}) {
-      boolean set =
-          sseHeaders.keySet().stream().anyMatch(name::equalsIgnoreCase)
-              || config.getDefaultHeaders().keySet().stream().anyMatch(name::equalsIgnoreCase);
-      if (!set) {
-        sseHeaders.put(name, "Cache-Control".equals(name) ? "no-cache" : "identity");
-      }
+    return invokeForSse(
+        new DescribedCall(
+            operationId,
+            method,
+            path,
+            queryParams,
+            headerParams,
+            body,
+            List.of(accepts),
+            contentType,
+            auth,
+            timeoutMillis,
+            maxRetries,
+            errorSchemas,
+            specOperationId,
+            urlTemplate,
+            rawQuery,
+            rawBody,
+            null,
+            null),
+        itemType,
+        terminator,
+        streamOptions);
+  }
+
+  /**
+   * What one call of an operation sends, as the private method of the operation describes it once
+   * for its call, its request without a send, its unread response and its pages.
+   *
+   * @param operationId operation id, named in errors
+   * @param method HTTP method
+   * @param path URL path (with path params already substituted) or an absolute URL
+   * @param queryParams query parameters
+   * @param headerParams the header parameters and the headers of this call
+   * @param body request body (model object or null)
+   * @param accepts acceptable response content types
+   * @param contentType request content type
+   * @param auth the credential for the scheme the operation requires, or {@code NO_AUTH}
+   * @param timeoutMillis timeout in milliseconds for this call, or {@code null}
+   * @param maxRetries retry count for this call, or {@code null} to use the transport's
+   * @param errorSchemas the operation's error factories by declared status, or {@code null}
+   * @param specOperationId the operation id exactly as written in the spec, given to the hook
+   * @param urlTemplate the spec path template of the operation, given to the hook
+   * @param rawQuery query text appended after the encoded query exactly as written
+   * @param rawBody fields merged into the top level of a JSON object body
+   * @param omitHeaders the default headers this call leaves out, or {@code null} for none
+   * @param requestUrl the URL that takes the place of the path and the query, or {@code null}
+   */
+  record DescribedCall(
+      String operationId,
+      String method,
+      String path,
+      Map<String, Object> queryParams,
+      @Nullable Map<String, String> headerParams,
+      @Nullable Object body,
+      List<String> accepts,
+      String contentType,
+      @Nullable Authenticator auth,
+      @Nullable Integer timeoutMillis,
+      @Nullable Integer maxRetries,
+      @Nullable Map<String, ErrorFactory> errorSchemas,
+      String specOperationId,
+      String urlTemplate,
+      @Nullable String rawQuery,
+      @Nullable Map<String, Object> rawBody,
+      @Nullable List<String> omitHeaders,
+      @Nullable String requestUrl) {
+
+    /** The names of the default headers this call leaves out, never null. */
+    List<String> omitted() {
+      return omitHeaders == null ? List.of() : omitHeaders;
     }
+
+    /**
+     * This call for the page that a next link named, or this call itself when {@code pageUrl} is
+     * null, which is the first page. The link holds the whole query.
+     */
+    DescribedCall atPage(@Nullable String pageUrl) {
+      return pageUrl == null
+          ? this
+          : new DescribedCall(
+              operationId,
+              method,
+              path,
+              queryParams,
+              headerParams,
+              body,
+              accepts,
+              contentType,
+              auth,
+              timeoutMillis,
+              maxRetries,
+              errorSchemas,
+              specOperationId,
+              urlTemplate,
+              null,
+              rawBody,
+              omitHeaders,
+              pageUrl);
+    }
+
+    /**
+     * This call with its {@code requestUrl} in the place of the path and the query. The credential
+     * stays at home when the URL has another origin than the base URL.
+     */
+    DescribedCall located(String baseUrl) {
+      return requestUrl == null
+          ? this
+          : new DescribedCall(
+              operationId,
+              method,
+              requestUrl,
+              Map.of(),
+              headerParams,
+              body,
+              accepts,
+              contentType,
+              credentialAllowed(requestUrl, baseUrl, List.of()) ? auth : NO_AUTH,
+              timeoutMillis,
+              maxRetries,
+              errorSchemas,
+              specOperationId,
+              urlTemplate,
+              rawQuery,
+              rawBody,
+              omitHeaders,
+              null);
+    }
+  }
+
+  /** Sends a call and returns its decoded result. */
+  <T> ApiResult<T> invokeForResult(
+      DescribedCall call,
+      @Nullable Type returnType,
+      @Nullable BiFunction<Integer, String, T> successDecoder) {
+    DescribedCall located = call.located(config.getBaseUrl());
+    return invokeCall(false, located, located.headerParams(), returnType, null, successDecoder);
+  }
+
+  /** Sends a call and returns its body as a stream, unread and undecoded. */
+  ApiResult<ByteStream> invokeForStream(DescribedCall call) {
+    DescribedCall located = call.located(config.getBaseUrl());
+    return invokeCall(true, located, located.headerParams(), null, null, null);
+  }
+
+  /** Sends a call and returns the lines of its body as a lazy stream of items. */
+  <T> JsonLinesStream<T> invokeForJsonLines(
+      DescribedCall call,
+      @Nullable Type itemType,
+      @Nullable StreamOptions streamOptions,
+      boolean recordSeparated) {
+    StreamOptions options = streamOptions == null ? new StreamOptions() : streamOptions;
+    DescribedCall located = call.located(config.getBaseUrl());
+    ByteStream stream =
+        java.util.Objects.requireNonNull(
+            this.<ByteStream>invokeCall(
+                    true, located, located.headerParams(), null, options.getIdleTimeout(), null)
+                .data());
+    Function<String, T> decoder =
+        itemType == null
+            ? line -> (T) line
+            : line -> objectSerializer.<T>deserialize(line, itemType);
+    Integer limit = options.getMaxEventBytes();
+    return new JsonLinesStream<>(
+        stream,
+        decoder,
+        limit != null ? limit : 1024 * 1024,
+        located.method(),
+        located.path(),
+        recordSeparated);
+  }
+
+  /** Sends a call and returns its server-sent events as a lazy stream that reconnects. */
+  <T> SseStream<T> invokeForSse(
+      DescribedCall call,
+      @Nullable Type itemType,
+      @Nullable String terminator,
+      @Nullable StreamOptions streamOptions) {
+    StreamOptions options = streamOptions == null ? new StreamOptions() : streamOptions;
+    DescribedCall located = call.located(config.getBaseUrl());
+    Map<String, String> sseHeaders = eventStreamHeaders(located);
     Function<String, ByteStream> opener =
         lastEventId -> {
           Map<String, String> headers = new java.util.HashMap<>(sseHeaders);
@@ -811,31 +974,13 @@ public abstract class BaseApi {
           }
           return java.util.Objects.requireNonNull(
               this.<ByteStream>invokeCall(
-                      true,
-                      operationId,
-                      method,
-                      path,
-                      new java.util.LinkedHashMap<>(queryParams),
-                      headers,
-                      body,
-                      accepts,
-                      contentType,
-                      null,
-                      auth,
-                      timeoutMillis,
-                      maxRetries,
-                      options.getIdleTimeout(),
-                      null,
-                      errorSchemas,
-                      specOperationId,
-                      urlTemplate,
-                      rawQuery,
-                      rawBody)
+                      true, located, headers, null, options.getIdleTimeout(), null)
                   .data());
         };
     @Nullable
     Function<String, T> decoder =
         itemType == null ? null : data -> objectSerializer.<T>deserialize(data, itemType);
+    Object body = located.body();
     return SseStream.open(
         opener,
         decoder,
@@ -846,31 +991,203 @@ public abstract class BaseApi {
             || (body instanceof Map<?, ?> && !replayableBody(body)),
         apiClient.clock(),
         apiClient.jitter(),
-        method,
-        requestPathOf(path));
+        located.method(),
+        requestPathOf(located.path()));
+  }
+
+  /**
+   * The header parameters of a call that opens an event stream: those of the operation, and the
+   * ones every event stream sends unless the caller set them.
+   */
+  private Map<String, String> eventStreamHeaders(DescribedCall call) {
+    Map<String, String> headers =
+        call.headerParams() == null
+            ? new java.util.HashMap<>()
+            : new java.util.HashMap<>(call.headerParams());
+    Map<String, String> defaults = withoutHeaders(config.getDefaultHeaders(), call.omitted());
+    for (String name : new String[] {"Cache-Control", "Accept-Encoding"}) {
+      if (headerNamed(headers, name) == null && headerNamed(defaults, name) == null) {
+        headers.put(name, "Cache-Control".equals(name) ? "no-cache" : "identity");
+      }
+    }
+    return headers;
+  }
+
+  /**
+   * The request that a call would send first, without sending it and without starting the call hook
+   * (D964).
+   */
+  BuiltRequest buildRequest(DescribedCall call) {
+    DescribedCall located = call.located(config.getBaseUrl());
+    OutgoingRequest request =
+        prepareCall(
+            located,
+            located.accepts().contains("text/event-stream")
+                ? eventStreamHeaders(located)
+                : located.headerParams());
+    encodeBody(request);
+    return new BuiltRequest(request.method, request.url, request.headers, request.body);
+  }
+
+  /**
+   * Whether the credential of the client may go to {@code path}: always for a path under the base
+   * URL, and for an absolute URL only when its origin is that of the base URL or one of {@code
+   * origins}. A URL that holds user information, or a backslash before its path, is refused,
+   * because two URL parsers can read a different host from it.
+   */
+  static boolean credentialAllowed(String path, String baseUrl, List<String> origins) {
+    int scheme = path.indexOf("://");
+    if (path.startsWith("/") || scheme < 0) {
+      return true;
+    }
+    String authority = path.substring(scheme + 3).split("[/?#]", 2)[0];
+    if (authority.indexOf('@') >= 0 || authority.indexOf('\\') >= 0) {
+      return false;
+    }
+    String origin = originOf(path);
+    return !origin.isEmpty()
+        && (origin.equals(originOf(baseUrl))
+            || origins.stream().anyMatch(allowed -> origin.equals(originOf(allowed))));
+  }
+
+  /** The lower-case scheme and host of a URL and its port, or an empty text when it has none. */
+  private static String originOf(String url) {
+    try {
+      java.net.URI uri = java.net.URI.create(url);
+      if (uri.getScheme() == null || uri.getHost() == null) {
+        return "";
+      }
+      String scheme = uri.getScheme().toLowerCase(java.util.Locale.ROOT);
+      int port = uri.getPort() >= 0 ? uri.getPort() : "https".equals(scheme) ? 443 : 80;
+      return scheme + "://" + uri.getHost().toLowerCase(java.util.Locale.ROOT) + ":" + port;
+    } catch (IllegalArgumentException unparsable) {
+      return "";
+    }
+  }
+
+  /**
+   * One call on its way to the transport: what every send of it repeats. The header map is shared
+   * by the sends, so a header the call hook sets is on each of them.
+   */
+  private static final class OutgoingRequest {
+    final DescribedCall call;
+    final String method;
+    final String url;
+    final String urlWithoutQuery;
+    final Map<String, String> headers;
+    @Nullable final Map<String, String> headerParams;
+
+    /** The credential to renew after a 401, or null when there is none to renew. */
+    @Nullable final Authenticator auth;
+
+    final Map<String, String> sentAuthHeaders;
+
+    /**
+     * The header that numbers the attempts, or null when the option is off or the caller sends one.
+     */
+    @Nullable final String attemptHeader;
+
+    /** The body the transport takes. */
+    @Nullable Object body;
+
+    /**
+     * The text of a gzipped body, sent in its place after a 415; null when it is not compressed.
+     */
+    @Nullable Object plainBody;
+
+    @Nullable java.util.function.Consumer<RetryInfo> retryListener;
+
+    OutgoingRequest(
+        DescribedCall call,
+        String url,
+        String urlWithoutQuery,
+        Map<String, String> headers,
+        @Nullable Map<String, String> headerParams,
+        @Nullable Authenticator auth,
+        Map<String, String> sentAuthHeaders,
+        @Nullable String attemptHeader) {
+      this.call = call;
+      this.method = call.method();
+      this.url = url;
+      this.urlWithoutQuery = urlWithoutQuery;
+      this.headers = headers;
+      this.headerParams = headerParams;
+      this.auth = auth;
+      this.sentAuthHeaders = sentAuthHeaders;
+      this.attemptHeader = attemptHeader;
+    }
+
+    /** Gives up the compression: the plain body replaces the gzipped one in every later send. */
+    Object sendPlainBody() {
+      Object plain = java.util.Objects.requireNonNull(plainBody);
+      body = plain;
+      plainBody = null;
+      headers.keySet().removeIf("Content-Encoding"::equalsIgnoreCase);
+      return plain;
+    }
   }
 
   private <T> ApiResult<T> invokeCall(
       boolean stream,
-      String operationId,
-      String method,
-      String path,
-      Map<String, Object> queryParams,
-      Map<String, String> headerParams,
-      @Nullable Object body,
-      String[] accepts,
-      String contentType,
+      DescribedCall call,
+      @Nullable Map<String, String> headerParams,
       @Nullable Type returnType,
-      @Nullable Authenticator auth,
-      @Nullable Integer timeoutMillis,
-      @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis,
-      @Nullable BiFunction<Integer, String, T> successDecoder,
-      @Nullable Map<String, ErrorFactory> errorSchemas,
-      String specOperationId,
-      String urlTemplate,
-      @Nullable String rawQuery,
-      @Nullable Map<String, Object> rawBody) {
+      @Nullable BiFunction<Integer, String, T> successDecoder) {
+    final OutgoingRequest request = prepareCall(call, headerParams);
+    final CallHook hook = config.getCallHook();
+    /* D232: the duration starts once the hook's start has returned, so the time the hook
+     * spends starting is excluded; it runs to the moment the outcome is known. */
+    final CallObserver observer =
+        hook == null
+            ? null
+            : hook.start(
+                new CallInfo(
+                    call.specOperationId(),
+                    request.method.toUpperCase(java.util.Locale.ROOT),
+                    call.urlTemplate(),
+                    stripQueryAndFragment(request.urlWithoutQuery),
+                    serverAddressOf(request.urlWithoutQuery),
+                    apiClient.clock()),
+                request.headers);
+    if (observer == null) {
+      return sendAndDecode(stream, request, returnType, idleTimeoutMillis, successDecoder);
+    }
+    final long observedFromNanos = apiClient.clock().nanoTime();
+    request.retryListener = retry -> retryQuietly(observer, retry);
+    final ApiResult<T> result;
+    try {
+      result = sendAndDecode(stream, request, returnType, idleTimeoutMillis, successDecoder);
+    } catch (RuntimeException | Error failure) {
+      finishQuietly(
+          observer,
+          outcomeOf(failure, Duration.ofNanos(apiClient.clock().nanoTime() - observedFromNanos)));
+      throw failure;
+    }
+    finishQuietly(
+        observer,
+        new CallOutcome(
+            result.statusCode(),
+            result.headers(),
+            null,
+            Duration.ofNanos(apiClient.clock().nanoTime() - observedFromNanos)));
+    return result;
+  }
+
+  /**
+   * Checks a call and gives it its URL and its headers, the credential, the trace context, the
+   * idempotency key and the attempt number included. The body is encoded later, by {@link
+   * #encodeBody}, because the call hook comes between the two.
+   */
+  private OutgoingRequest prepareCall(
+      DescribedCall call, @Nullable Map<String, String> headerParams) {
+    final String method = call.method();
+    final String contentType = call.contentType();
+    final Object body = call.body();
+    final Map<String, Object> rawBody = call.rawBody();
+    final Integer timeoutMillis = call.timeoutMillis();
+    final Authenticator auth = call.auth();
+    final List<String> omitted = call.omitted();
 
     /* D405: a rawBody is only merged into a JSON object body; any other body is refused here,
      * before anything is encoded, the hook starts or a request is sent. */
@@ -884,7 +1201,7 @@ public abstract class BaseApi {
       ConstraintValidator.validate(body);
     }
 
-    String url = resolveUrl(path);
+    String url = resolveUrl(call.path());
 
     Authenticator effectiveAuth;
     if (auth == NO_AUTH) {
@@ -898,10 +1215,9 @@ public abstract class BaseApi {
       effectiveAuth = this.authenticator;
     }
     final long callStartNanos = apiClient.clock().nanoTime();
+    Map<String, Object> queryParams = new java.util.LinkedHashMap<>(call.queryParams());
     if (effectiveAuth != null) {
-      for (Map.Entry<String, String> entry : effectiveAuth.getQueryParams().entrySet()) {
-        queryParams.put(entry.getKey(), entry.getValue());
-      }
+      queryParams.putAll(effectiveAuth.getQueryParams());
     }
 
     final String urlWithoutQuery = url;
@@ -911,13 +1227,16 @@ public abstract class BaseApi {
     }
     /* D208: the per-call raw query goes after the whole encoded query, the credential's
      * query included, exactly as written. */
-    url = appendRawQuery(url, rawQuery);
+    url = appendRawQuery(url, call.rawQuery());
 
     boolean isMultipart = "multipart/form-data".equals(contentType);
-    Map<String, String> headers = headerSelector.selectHeaders(accepts, contentType, isMultipart);
+    Map<String, String> headers =
+        headerSelector.selectHeaders(
+            call.accepts().toArray(new String[0]), contentType, isMultipart);
     /* Header names are case-insensitive (RFC 9110 section 5.1): a default header spelled in
      * another case replaces the negotiated one rather than being sent beside it. */
-    for (Map.Entry<String, String> defaultHeader : config.getDefaultHeaders().entrySet()) {
+    for (Map.Entry<String, String> defaultHeader :
+        withoutHeaders(config.getDefaultHeaders(), omitted).entrySet()) {
       headers.keySet().removeIf(name -> name.equalsIgnoreCase(defaultHeader.getKey()));
       headers.put(defaultHeader.getKey(), defaultHeader.getValue());
     }
@@ -996,31 +1315,22 @@ public abstract class BaseApi {
     TraceContextUtil.injectTraceContext(headers);
     /* D450: one key for the whole call, made before the hook starts so the hook can see and
      * replace it. The one header map is shared by every send, so each repeats the key. */
-    final String idempotencyHeader = apiClient.idempotencyHeader();
+    final String idempotencyHeader = apiClient.idempotencyHeader(omitted);
     if (idempotencyHeader != null
         && !isSafeMethod(method)
         && headerNamed(headers, idempotencyHeader) == null) {
       headers.put(idempotencyHeader, java.util.UUID.randomUUID().toString());
     }
 
-    CallObserver observer = null;
-    /* D232: the duration starts once the hook's start has returned, so the time the hook
-     * spends starting is excluded; it runs to the moment the outcome is known. */
-    long observedFromNanos = 0L;
-    final CallHook hook = config.getCallHook();
-    if (hook != null) {
-      observer =
-          hook.start(
-              new CallInfo(
-                  specOperationId,
-                  method.toUpperCase(java.util.Locale.ROOT),
-                  urlTemplate,
-                  stripQueryAndFragment(urlWithoutQuery),
-                  serverAddressOf(urlWithoutQuery),
-                  apiClient.clock()),
-              headers);
-      observedFromNanos = apiClient.clock().nanoTime();
+    /* D962: the first number is on the headers before the hook sees them; the transport asks
+     * for the next one before each retry. */
+    String attemptHeader = apiClient.attemptHeader(omitted);
+    if (attemptHeader != null && headerNamed(headers, attemptHeader) == null) {
+      headers.put(attemptHeader, "1");
+    } else {
+      attemptHeader = null;
     }
+
     /* A 401 to the caller's own Authorization says nothing about the authenticator's credential,
      * so nothing is renewed and nothing is sent again. */
     final Authenticator renewableAuth =
@@ -1028,64 +1338,26 @@ public abstract class BaseApi {
                 && headerParams.keySet().stream().anyMatch("Authorization"::equalsIgnoreCase)
             ? null
             : effectiveAuth;
-    if (observer == null) {
-      return sendAndDecode(
-          stream,
-          operationId,
-          method,
-          url,
-          headers,
-          body,
-          contentType,
-          returnType,
-          renewableAuth,
-          sentAuthHeaders,
-          headerParams,
-          timeoutMillis,
-          maxRetries,
-          idleTimeoutMillis,
-          successDecoder,
-          errorSchemas,
-          rawBody,
-          null);
+    return new OutgoingRequest(
+        call,
+        url,
+        urlWithoutQuery,
+        headers,
+        headerParams,
+        renewableAuth,
+        sentAuthHeaders,
+        attemptHeader);
+  }
+
+  /** The headers without those that {@code names} lists, in any case. */
+  private static Map<String, String> withoutHeaders(
+      Map<String, String> headers, List<String> names) {
+    if (names.isEmpty()) {
+      return headers;
     }
-    final CallObserver observing = observer;
-    final ApiResult<T> result;
-    try {
-      result =
-          sendAndDecode(
-              stream,
-              operationId,
-              method,
-              url,
-              headers,
-              body,
-              contentType,
-              returnType,
-              renewableAuth,
-              sentAuthHeaders,
-              headerParams,
-              timeoutMillis,
-              maxRetries,
-              idleTimeoutMillis,
-              successDecoder,
-              errorSchemas,
-              rawBody,
-              retry -> retryQuietly(observing, retry));
-    } catch (RuntimeException | Error failure) {
-      finishQuietly(
-          observer,
-          outcomeOf(failure, Duration.ofNanos(apiClient.clock().nanoTime() - observedFromNanos)));
-      throw failure;
-    }
-    finishQuietly(
-        observer,
-        new CallOutcome(
-            result.statusCode(),
-            result.headers(),
-            null,
-            Duration.ofNanos(apiClient.clock().nanoTime() - observedFromNanos)));
-    return result;
+    Map<String, String> kept = new java.util.LinkedHashMap<>(headers);
+    kept.keySet().removeIf(header -> names.stream().anyMatch(header::equalsIgnoreCase));
+    return kept;
   }
 
   /** The URL of a path: an absolute URL as it is, any other path joined to the base URL. */
@@ -1215,27 +1487,15 @@ public abstract class BaseApi {
   }
 
   /**
-   * Encode the body, send the request and decode the response; the part of a call the hook wraps.
+   * Encodes the body of a request into the form the transport takes and gzips it when the transport
+   * asks for that; the headers that describe the body follow it.
    */
-  private <T> ApiResult<T> sendAndDecode(
-      boolean stream,
-      String operationId,
-      String method,
-      String url,
-      Map<String, String> headers,
-      @Nullable Object body,
-      String contentType,
-      @Nullable Type returnType,
-      @Nullable Authenticator effectiveAuth,
-      Map<String, String> sentAuthHeaders,
-      @Nullable Map<String, String> headerParams,
-      @Nullable Integer timeoutMillis,
-      @Nullable Integer maxRetries,
-      @Nullable Integer idleTimeoutMillis,
-      @Nullable BiFunction<Integer, String, T> successDecoder,
-      @Nullable Map<String, ErrorFactory> errorSchemas,
-      @Nullable Map<String, Object> rawFields,
-      @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
+  private void encodeBody(OutgoingRequest request) {
+    final Object body = request.call.body();
+    final String contentType = request.call.contentType();
+    final Map<String, Object> rawFields = request.call.rawBody();
+    final Map<String, String> headerParams = request.headerParams;
+    final Map<String, String> headers = request.headers;
     Object requestBody = null;
     final Map<String, Object> extraFields =
         rawFields != null && !rawFields.isEmpty() ? rawFields : null;
@@ -1334,34 +1594,50 @@ public abstract class BaseApi {
       headers.keySet().removeIf(name -> name.equalsIgnoreCase("Content-Type"));
     }
 
-    if (stream) {
-      return openStream(
-          method,
-          url,
-          headers,
-          requestBody,
-          effectiveAuth,
-          sentAuthHeaders,
-          headerParams,
-          timeoutMillis,
-          maxRetries,
-          idleTimeoutMillis,
-          errorSchemas,
-          retryListener);
+    request.body = requestBody;
+    /* D963: only a body the SDK serialised itself is text here. A source, a file and a multipart
+     * form are sent as they are. */
+    if (requestBody instanceof String text
+        && !text.isEmpty()
+        && apiClient.compressRequests(request.call.omitted())
+        && headerNamed(headers, "Content-Encoding") == null) {
+      request.plainBody = text;
+      request.body = gzip(text);
+      headers.put("Content-Encoding", "gzip");
     }
+  }
 
-    ApiHttpResponse response =
-        sendReplayingOnUnauthorized(
-            method,
-            url,
-            headers,
-            requestBody,
-            effectiveAuth,
-            sentAuthHeaders,
-            headerParams,
-            timeoutMillis,
-            maxRetries,
-            retryListener);
+  /**
+   * The gzipped UTF-8 bytes of a text. The header holds no time, so a text always gives the same
+   * bytes.
+   */
+  private static byte[] gzip(String text) {
+    java.io.ByteArrayOutputStream compressed = new java.io.ByteArrayOutputStream();
+    try (java.util.zip.GZIPOutputStream out = new java.util.zip.GZIPOutputStream(compressed)) {
+      out.write(text.getBytes(StandardCharsets.UTF_8));
+    } catch (java.io.IOException impossible) {
+      /* a write to memory does not fail */
+      throw new java.io.UncheckedIOException(impossible);
+    }
+    return compressed.toByteArray();
+  }
+
+  /**
+   * Encode the body, send the request and decode the response; the part of a call the hook wraps.
+   */
+  private <T> ApiResult<T> sendAndDecode(
+      boolean stream,
+      OutgoingRequest request,
+      @Nullable Type returnType,
+      @Nullable Integer idleTimeoutMillis,
+      @Nullable BiFunction<Integer, String, T> successDecoder) {
+    encodeBody(request);
+    if (stream) {
+      return openStream(request, idleTimeoutMillis);
+    }
+    final String method = request.method;
+    final String url = request.url;
+    ApiHttpResponse response = sendReplayingOnUnauthorized(request);
 
     if (response.statusCode() < 200 || response.statusCode() >= 300) {
       throw ApiException.fromResponse(
@@ -1370,7 +1646,7 @@ public abstract class BaseApi {
           response.statusCode(),
           response.headers(),
           response.body(),
-          errorSchemas);
+          request.call.errorSchemas());
     }
 
     T data = null;
@@ -1437,7 +1713,7 @@ public abstract class BaseApi {
                     + "' for "
                     + getClass().getSimpleName()
                     + "."
-                    + operationId
+                    + request.call.operationId()
                     + ": expected a JSON body");
           }
           /* A String return type is the body unchanged for a text content type.
@@ -1484,40 +1760,17 @@ public abstract class BaseApi {
    */
   @SuppressWarnings("unchecked")
   private <T> ApiResult<T> openStream(
-      String method,
-      String url,
-      Map<String, String> headers,
-      @Nullable Object requestBody,
-      @Nullable Authenticator auth,
-      Map<String, String> sentAuthHeaders,
-      @Nullable Map<String, String> headerParams,
-      @Nullable Integer timeoutMillis,
-      @Nullable Integer maxRetries,
-      @Nullable Integer idleTimeoutMillis,
-      @Nullable Map<String, ErrorFactory> errorSchemas,
-      @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
-    ApiStreamResponse response =
-        sendStreamReplayingOnUnauthorized(
-            method,
-            url,
-            headers,
-            requestBody,
-            auth,
-            sentAuthHeaders,
-            headerParams,
-            timeoutMillis,
-            maxRetries,
-            idleTimeoutMillis,
-            retryListener);
+      OutgoingRequest request, @Nullable Integer idleTimeoutMillis) {
+    ApiStreamResponse response = sendStreamReplayingOnUnauthorized(request, idleTimeoutMillis);
     if (response.statusCode() < 200 || response.statusCode() >= 300) {
       ApiHttpResponse failed = response.readBounded(STREAM_ERROR_BODY_LIMIT);
       throw ApiException.fromResponse(
-          method,
-          requestPathOf(url),
+          request.method,
+          requestPathOf(request.url),
           failed.statusCode(),
           failed.headers(),
           failed.body(),
-          errorSchemas);
+          request.call.errorSchemas());
     }
     ByteStream data = new ByteStream(response.statusCode(), response.headers(), response.body());
     return new ApiResult<>(response.statusCode(), (T) data, "", response.headers());
@@ -1525,59 +1778,25 @@ public abstract class BaseApi {
 
   /** {@link #sendReplayingOnUnauthorized} for a stream: the refused response is closed unread. */
   private ApiStreamResponse sendStreamReplayingOnUnauthorized(
-      String method,
-      String url,
-      Map<String, String> headers,
-      @Nullable Object requestBody,
-      @Nullable Authenticator auth,
-      Map<String, String> sentAuthHeaders,
-      @Nullable Map<String, String> headerParams,
-      @Nullable Integer timeoutMillis,
-      @Nullable Integer maxRetries,
-      @Nullable Integer idleTimeoutMillis,
-      @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
-    ApiStreamResponse response =
-        apiClient.sendStreaming(
-            method,
-            url,
-            headers,
-            requestBody,
-            timeoutMillis,
-            maxRetries,
-            idleTimeoutMillis,
-            retryAuth(auth, sentAuthHeaders, headers, headerParams),
-            retryListener);
+      OutgoingRequest request, @Nullable Integer idleTimeoutMillis) {
+    final Authenticator auth = request.auth;
+    ApiStreamResponse response = sendStream(request, idleTimeoutMillis, request.sentAuthHeaders);
     if (response.statusCode() == 401 && auth instanceof ChallengeAuthenticator challenged) {
-      String answer = answerChallenge(challenged, response.headers(), method, url, requestBody);
+      String answer = answerChallenge(challenged, response.headers(), request);
       if (answer == null) {
         return response;
       }
       response.close();
-      headers.keySet().removeIf(name -> name.equalsIgnoreCase("Authorization"));
-      headers.put("Authorization", answer);
-      return apiClient.sendStreaming(
-          method,
-          url,
-          headers,
-          requestBody,
-          timeoutMillis,
-          maxRetries,
-          idleTimeoutMillis,
-          retryAuth(auth, sentAuthHeaders, headers, headerParams),
-          retryListener);
+      request.headers.keySet().removeIf(name -> name.equalsIgnoreCase("Authorization"));
+      request.headers.put("Authorization", answer);
+      return sendStream(request, idleTimeoutMillis, request.sentAuthHeaders);
     }
-    if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
+    if (response.statusCode() != 401
+        || !(auth instanceof HttpAwareAuthenticator tokenAuth)
+        || !replayableBody(request.body)) {
       return response;
     }
-    boolean replayable =
-        requestBody == null
-            || requestBody instanceof String
-            || requestBody instanceof byte[]
-            || replayableBody(requestBody);
-    if (!replayable) {
-      return response;
-    }
-    dropRefusedToken(tokenAuth, headers);
+    dropRefusedToken(tokenAuth, request.headers);
     Map<String, String> fresh;
     try {
       fresh = tokenAuth.getAuthHeaders();
@@ -1586,18 +1805,12 @@ public abstract class BaseApi {
       return response;
     }
     response.close();
-    headers.keySet().removeIf(name -> fresh.keySet().stream().anyMatch(name::equalsIgnoreCase));
-    headers.putAll(fresh);
-    return apiClient.sendStreaming(
-        method,
-        url,
-        headers,
-        requestBody,
-        timeoutMillis,
-        maxRetries,
-        idleTimeoutMillis,
-        retryAuth(auth, fresh, headers, headerParams),
-        retryListener);
+    request
+        .headers
+        .keySet()
+        .removeIf(name -> fresh.keySet().stream().anyMatch(name::equalsIgnoreCase));
+    request.headers.putAll(fresh);
+    return sendStream(request, idleTimeoutMillis, fresh);
   }
 
   /**
@@ -1704,56 +1917,24 @@ public abstract class BaseApi {
    * key, basic, bearer) never replay, except a Digest authenticator, which answers the server's
    * challenge and replays once under the same rules (D192).
    */
-  private ApiHttpResponse sendReplayingOnUnauthorized(
-      String method,
-      String url,
-      Map<String, String> headers,
-      @Nullable Object requestBody,
-      @Nullable Authenticator auth,
-      Map<String, String> sentAuthHeaders,
-      @Nullable Map<String, String> headerParams,
-      @Nullable Integer timeoutMillis,
-      @Nullable Integer maxRetries,
-      @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
-    ApiHttpResponse response =
-        send(
-            method,
-            url,
-            headers,
-            requestBody,
-            timeoutMillis,
-            maxRetries,
-            retryAuth(auth, sentAuthHeaders, headers, headerParams),
-            retryListener);
+  private ApiHttpResponse sendReplayingOnUnauthorized(OutgoingRequest request) {
+    final Authenticator auth = request.auth;
+    ApiHttpResponse response = send(request, request.sentAuthHeaders);
     if (response.statusCode() == 401 && auth instanceof ChallengeAuthenticator challenged) {
-      String answer = answerChallenge(challenged, response.headers(), method, url, requestBody);
+      String answer = answerChallenge(challenged, response.headers(), request);
       if (answer == null) {
         return response;
       }
-      headers.keySet().removeIf(name -> name.equalsIgnoreCase("Authorization"));
-      headers.put("Authorization", answer);
-      return send(
-          method,
-          url,
-          headers,
-          requestBody,
-          timeoutMillis,
-          maxRetries,
-          retryAuth(auth, sentAuthHeaders, headers, headerParams),
-          retryListener);
+      request.headers.keySet().removeIf(name -> name.equalsIgnoreCase("Authorization"));
+      request.headers.put("Authorization", answer);
+      return send(request, request.sentAuthHeaders);
     }
-    if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
+    if (response.statusCode() != 401
+        || !(auth instanceof HttpAwareAuthenticator tokenAuth)
+        || !replayableBody(request.body)) {
       return response;
     }
-    boolean replayable =
-        requestBody == null
-            || requestBody instanceof String
-            || requestBody instanceof byte[]
-            || replayableBody(requestBody);
-    if (!replayable) {
-      return response;
-    }
-    dropRefusedToken(tokenAuth, headers);
+    dropRefusedToken(tokenAuth, request.headers);
     Map<String, String> fresh;
     try {
       fresh = tokenAuth.getAuthHeaders();
@@ -1761,17 +1942,12 @@ public abstract class BaseApi {
       /* A renewal that fails leaves the 401 as the answer. */
       return response;
     }
-    headers.keySet().removeIf(name -> fresh.keySet().stream().anyMatch(name::equalsIgnoreCase));
-    headers.putAll(fresh);
-    return send(
-        method,
-        url,
-        headers,
-        requestBody,
-        timeoutMillis,
-        maxRetries,
-        retryAuth(auth, fresh, headers, headerParams),
-        retryListener);
+    request
+        .headers
+        .keySet()
+        .removeIf(name -> fresh.keySet().stream().anyMatch(name::equalsIgnoreCase));
+    request.headers.putAll(fresh);
+    return send(request, fresh);
   }
 
   /**
@@ -1783,24 +1959,17 @@ public abstract class BaseApi {
   private static String answerChallenge(
       ChallengeAuthenticator challenged,
       ApiHttpResponse.ResponseHeaders responseHeaders,
-      String method,
-      String url,
-      @Nullable Object requestBody) {
+      OutgoingRequest request) {
     /* A server may send one line per scheme, so every line is read, joined as one value. */
     String challenge = String.join(", ", responseHeaders.allValues("WWW-Authenticate"));
     if (!challenged.acceptChallenge(challenge)) {
       return null;
     }
-    boolean replayable =
-        requestBody == null
-            || requestBody instanceof String
-            || requestBody instanceof byte[]
-            || replayableBody(requestBody);
-    if (!replayable) {
+    if (!replayableBody(request.body)) {
       return null;
     }
     return challenged.authorization(
-        method.toUpperCase(java.util.Locale.ROOT), requestTargetOf(url));
+        request.method.toUpperCase(java.util.Locale.ROOT), requestTargetOf(request.url));
   }
 
   /** The request target of a URL for a Digest answer: its path and query, without the fragment. */
@@ -1824,21 +1993,35 @@ public abstract class BaseApi {
   }
 
   /**
-   * The renewal of the authentication headers for the retries of one send. The headers the request
-   * carries are copied here, before the send, so that the renewal can tell which of them the call
-   * hook changed.
+   * The headers to renew before each retry of one send: those of the authenticator, and the number
+   * of the attempt (D962), which starts at 1 in every send. The headers the request carries are
+   * copied here, before the send, so that the renewal can tell which of them the call hook changed.
    */
   @Nullable
-  private static java.util.function.Supplier<Map<String, String>> retryAuth(
-      @Nullable Authenticator auth,
-      Map<String, String> sentAuthHeaders,
-      Map<String, String> headers,
-      @Nullable Map<String, String> headerParams) {
-    if (auth == null) {
+  private static java.util.function.Supplier<Map<String, String>> retryHeaders(
+      OutgoingRequest request, Map<String, String> sentAuthHeaders) {
+    Map<String, String> sent = Map.copyOf(request.headers);
+    final Authenticator auth = request.auth;
+    final String attemptHeader =
+        request.attemptHeader != null && "1".equals(headerNamed(sent, request.attemptHeader))
+            ? request.attemptHeader
+            : null;
+    if (auth == null && attemptHeader == null) {
       return null;
     }
-    Map<String, String> sent = Map.copyOf(headers);
-    return () -> renewedAuthHeaders(auth.getAuthHeaders(), sentAuthHeaders, sent, headerParams);
+    java.util.concurrent.atomic.AtomicInteger attempt =
+        new java.util.concurrent.atomic.AtomicInteger(1);
+    return () -> {
+      Map<String, String> renewed =
+          auth == null
+              ? new java.util.HashMap<>()
+              : renewedAuthHeaders(
+                  auth.getAuthHeaders(), sentAuthHeaders, sent, request.headerParams);
+      if (attemptHeader != null) {
+        renewed.put(attemptHeader, String.valueOf(attempt.incrementAndGet()));
+      }
+      return renewed;
+    };
   }
 
   /**
@@ -1877,31 +2060,79 @@ public abstract class BaseApi {
   }
 
   /** Send through the client, passing the per-call overrides only when there are any. */
-  private ApiHttpResponse send(
-      String method,
-      String url,
-      Map<String, String> headers,
-      @Nullable Object requestBody,
-      @Nullable Integer timeoutMillis,
-      @Nullable Integer maxRetries,
-      @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
-      @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
-    if (retryListener != null) {
+  private ApiHttpResponse send(OutgoingRequest request, Map<String, String> sentAuthHeaders) {
+    final Integer timeoutMillis = request.call.timeoutMillis();
+    final Integer maxRetries = request.call.maxRetries();
+    final java.util.function.Supplier<Map<String, String>> retryHeaders =
+        retryHeaders(request, sentAuthHeaders);
+    if (request.plainBody != null || !request.call.omitted().isEmpty()) {
       return apiClient.sendRequest(
-          method,
-          url,
-          headers,
-          requestBody,
+          request.method,
+          request.url,
+          request.headers,
+          request.body,
           timeoutMillis,
           maxRetries,
           retryHeaders,
-          retryListener);
+          request.retryListener,
+          request.call.omitted(),
+          request.plainBody == null ? null : request::sendPlainBody);
+    }
+    if (request.retryListener != null) {
+      return apiClient.sendRequest(
+          request.method,
+          request.url,
+          request.headers,
+          request.body,
+          timeoutMillis,
+          maxRetries,
+          retryHeaders,
+          request.retryListener);
     }
     if (timeoutMillis == null && maxRetries == null && retryHeaders == null) {
-      return apiClient.sendRequest(method, url, headers, requestBody);
+      return apiClient.sendRequest(request.method, request.url, request.headers, request.body);
     }
     return apiClient.sendRequest(
-        method, url, headers, requestBody, timeoutMillis, maxRetries, retryHeaders);
+        request.method,
+        request.url,
+        request.headers,
+        request.body,
+        timeoutMillis,
+        maxRetries,
+        retryHeaders);
+  }
+
+  /** {@link #send} for a stream. */
+  private ApiStreamResponse sendStream(
+      OutgoingRequest request,
+      @Nullable Integer idleTimeoutMillis,
+      Map<String, String> sentAuthHeaders) {
+    final java.util.function.Supplier<Map<String, String>> retryHeaders =
+        retryHeaders(request, sentAuthHeaders);
+    if (request.plainBody != null || !request.call.omitted().isEmpty()) {
+      return apiClient.sendStreaming(
+          request.method,
+          request.url,
+          request.headers,
+          request.body,
+          request.call.timeoutMillis(),
+          request.call.maxRetries(),
+          idleTimeoutMillis,
+          retryHeaders,
+          request.retryListener,
+          request.call.omitted(),
+          request.plainBody == null ? null : request::sendPlainBody);
+    }
+    return apiClient.sendStreaming(
+        request.method,
+        request.url,
+        request.headers,
+        request.body,
+        request.call.timeoutMillis(),
+        request.call.maxRetries(),
+        idleTimeoutMillis,
+        retryHeaders,
+        request.retryListener);
   }
 
   /**
@@ -1980,6 +2211,34 @@ public abstract class BaseApi {
       @Nullable Object body,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries) {
+    return invokeRequest(method, path, query, headers, body, timeoutMillis, maxRetries, null);
+  }
+
+  /**
+   * Send a request to an endpoint the document does not describe, and leave default headers out of
+   * it (D961).
+   *
+   * @param method one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case
+   * @param path a path that starts with {@code /} or an absolute {@code http} or {@code https} URL
+   * @param query query values by name; a {@code null} value is left out
+   * @param headers request headers, which win over the default headers
+   * @param body any JSON value, sent as {@code application/json}, or {@code null} for none
+   * @param timeoutMillis end-to-end timeout in milliseconds for this call, or {@code null}
+   * @param maxRetries retry count for this call, or {@code null} to use the transport's
+   * @param omitHeaders the default headers this call leaves out, or {@code null} for none
+   * @return the status code, headers, raw body and, for a JSON answer with a body, the decoded JSON
+   * @throws IllegalArgumentException if the method or the path is not accepted
+   * @throws ApiException if the API call fails
+   */
+  protected ApiResult<Object> invokeRequest(
+      String method,
+      String path,
+      @Nullable Map<String, Object> query,
+      @Nullable Map<String, String> headers,
+      @Nullable Object body,
+      @Nullable Integer timeoutMillis,
+      @Nullable Integer maxRetries,
+      @Nullable List<String> omitHeaders) {
     String verb = method.toUpperCase(java.util.Locale.ROOT);
     if (!REQUEST_METHODS.contains(verb)) {
       throw new IllegalArgumentException("Unsupported HTTP method '" + method + "'");
@@ -2007,23 +2266,26 @@ public abstract class BaseApi {
     Map<String, String> headerParams =
         headers == null ? new java.util.HashMap<>() : new java.util.HashMap<>(headers);
     ApiResult<Object> raw =
-        this.<Object>invokeApiForResult(
-            "request",
-            verb,
-            path,
-            queryParams,
-            headerParams,
-            body,
-            new String[] {"application/json"},
-            "application/json",
-            null,
-            null,
-            timeoutMillis,
-            maxRetries,
-            null,
-            null,
-            "request",
-            path,
+        this.<Object>invokeForResult(
+            new DescribedCall(
+                "request",
+                verb,
+                path,
+                queryParams,
+                headerParams,
+                body,
+                List.of("application/json"),
+                "application/json",
+                null,
+                timeoutMillis,
+                maxRetries,
+                null,
+                "request",
+                path,
+                null,
+                null,
+                omitHeaders,
+                null),
             null,
             null);
     Object data = null;

@@ -11,6 +11,8 @@
 package com.example.petstore.api;
 
 import com.example.petstore.ApiResult;
+import com.example.petstore.BuiltRequest;
+import com.example.petstore.ByteStream;
 import com.example.petstore.api.options.GetFallbackOptions;
 import com.example.petstore.api.options.GetMemberOptions;
 import com.example.petstore.api.options.GetProjectOptions;
@@ -89,6 +91,60 @@ public interface ProblemsApiInterface {
       String fallbackId, @Nullable GetFallbackOptions options);
 
   /**
+   * Read a fallback, declaring a default response
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param fallbackId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getFallbackAsRequest(String fallbackId, @Nullable GetFallbackOptions options);
+
+  /**
+   * Read a fallback, declaring a default response
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param fallbackId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getFallbackAsRequest(String fallbackId) {
+    return getFallbackAsRequest(fallbackId, null);
+  }
+
+  /**
+   * Read a fallback, declaring a default response
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param fallbackId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream getFallbackWithStreamingResponse(
+      String fallbackId, @Nullable GetFallbackOptions options);
+
+  /**
+   * Read a fallback, declaring a default response
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param fallbackId (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream getFallbackWithStreamingResponse(String fallbackId) {
+    return getFallbackWithStreamingResponse(fallbackId, null);
+  }
+
+  /**
    * Read a member, declaring a 404 with a different schema
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
@@ -145,6 +201,59 @@ public interface ProblemsApiInterface {
    *     MemberNotFound} body
    */
   ApiResult<Result> getMemberWithHttpInfo(String memberId, @Nullable GetMemberOptions options);
+
+  /**
+   * Read a member, declaring a 404 with a different schema
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param memberId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getMemberAsRequest(String memberId, @Nullable GetMemberOptions options);
+
+  /**
+   * Read a member, declaring a 404 with a different schema
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param memberId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getMemberAsRequest(String memberId) {
+    return getMemberAsRequest(memberId, null);
+  }
+
+  /**
+   * Read a member, declaring a 404 with a different schema
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param memberId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream getMemberWithStreamingResponse(String memberId, @Nullable GetMemberOptions options);
+
+  /**
+   * Read a member, declaring a 404 with a different schema
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param memberId (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream getMemberWithStreamingResponse(String memberId) {
+    return getMemberWithStreamingResponse(memberId, null);
+  }
 
   /**
    * Read a project, declaring a 404 with its own schema
@@ -205,6 +314,59 @@ public interface ProblemsApiInterface {
   ApiResult<Result> getProjectWithHttpInfo(String projectId, @Nullable GetProjectOptions options);
 
   /**
+   * Read a project, declaring a 404 with its own schema
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param projectId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getProjectAsRequest(String projectId, @Nullable GetProjectOptions options);
+
+  /**
+   * Read a project, declaring a 404 with its own schema
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param projectId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getProjectAsRequest(String projectId) {
+    return getProjectAsRequest(projectId, null);
+  }
+
+  /**
+   * Read a project, declaring a 404 with its own schema
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param projectId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream getProjectWithStreamingResponse(String projectId, @Nullable GetProjectOptions options);
+
+  /**
+   * Read a project, declaring a 404 with its own schema
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param projectId (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream getProjectWithStreamingResponse(String projectId) {
+    return getProjectWithStreamingResponse(projectId, null);
+  }
+
+  /**
    * Read a range, declaring one schema for every 4XX status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
@@ -261,6 +423,59 @@ public interface ProblemsApiInterface {
    *     RejectedRequest} body
    */
   ApiResult<Result> getRangeWithHttpInfo(String rangeId, @Nullable GetRangeOptions options);
+
+  /**
+   * Read a range, declaring one schema for every 4XX status
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param rangeId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getRangeAsRequest(String rangeId, @Nullable GetRangeOptions options);
+
+  /**
+   * Read a range, declaring one schema for every 4XX status
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param rangeId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getRangeAsRequest(String rangeId) {
+    return getRangeAsRequest(rangeId, null);
+  }
+
+  /**
+   * Read a range, declaring one schema for every 4XX status
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param rangeId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream getRangeWithStreamingResponse(String rangeId, @Nullable GetRangeOptions options);
+
+  /**
+   * Read a range, declaring one schema for every 4XX status
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param rangeId (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream getRangeWithStreamingResponse(String rangeId) {
+    return getRangeWithStreamingResponse(rangeId, null);
+  }
 
   /**
    * Read an upstream, declaring one schema for every 5XX status
@@ -320,6 +535,60 @@ public interface ProblemsApiInterface {
    */
   ApiResult<Result> getUpstreamWithHttpInfo(
       String upstreamId, @Nullable GetUpstreamOptions options);
+
+  /**
+   * Read an upstream, declaring one schema for every 5XX status
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param upstreamId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getUpstreamAsRequest(String upstreamId, @Nullable GetUpstreamOptions options);
+
+  /**
+   * Read an upstream, declaring one schema for every 5XX status
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param upstreamId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getUpstreamAsRequest(String upstreamId) {
+    return getUpstreamAsRequest(upstreamId, null);
+  }
+
+  /**
+   * Read an upstream, declaring one schema for every 5XX status
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param upstreamId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream getUpstreamWithStreamingResponse(
+      String upstreamId, @Nullable GetUpstreamOptions options);
+
+  /**
+   * Read an upstream, declaring one schema for every 5XX status
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param upstreamId (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream getUpstreamWithStreamingResponse(String upstreamId) {
+    return getUpstreamWithStreamingResponse(upstreamId, null);
+  }
 
   /**
    * Take a lock, declaring one schema under two statuses
@@ -386,4 +655,57 @@ public interface ProblemsApiInterface {
    *     StateConflict} body
    */
   ApiResult<Result> takeLockWithHttpInfo(String lockId, @Nullable TakeLockOptions options);
+
+  /**
+   * Take a lock, declaring one schema under two statuses
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param lockId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest takeLockAsRequest(String lockId, @Nullable TakeLockOptions options);
+
+  /**
+   * Take a lock, declaring one schema under two statuses
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param lockId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest takeLockAsRequest(String lockId) {
+    return takeLockAsRequest(lockId, null);
+  }
+
+  /**
+   * Take a lock, declaring one schema under two statuses
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param lockId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream takeLockWithStreamingResponse(String lockId, @Nullable TakeLockOptions options);
+
+  /**
+   * Take a lock, declaring one schema under two statuses
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param lockId (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream takeLockWithStreamingResponse(String lockId) {
+    return takeLockWithStreamingResponse(lockId, null);
+  }
 }

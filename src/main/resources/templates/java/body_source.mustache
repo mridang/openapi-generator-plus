@@ -57,7 +57,10 @@ public final class BodySource {
     @Nullable private final Supplier<? extends InputStream> factory;
     @Nullable private final InputStream stream;
     private final long length;
-    private final AtomicBoolean taken = new AtomicBoolean();
+    @Nullable private final String filename;
+    @Nullable private final String contentType;
+    /** Whether a single-use stream was handed out; shared by the copies, which hold the same stream. */
+    private final AtomicBoolean taken;
 
     private BodySource(
             Kind kind,
@@ -72,6 +75,21 @@ public final class BodySource {
         this.factory = factory;
         this.stream = stream;
         this.length = length;
+        this.filename = null;
+        this.contentType = null;
+        this.taken = new AtomicBoolean();
+    }
+
+    private BodySource(BodySource original, @Nullable String filename, @Nullable String contentType) {
+        this.kind = original.kind;
+        this.bytes = original.bytes;
+        this.path = original.path;
+        this.factory = original.factory;
+        this.stream = original.stream;
+        this.length = original.length;
+        this.filename = filename;
+        this.contentType = contentType;
+        this.taken = original.taken;
     }
 
     /**
@@ -189,6 +207,57 @@ public final class BodySource {
             }
         }
         return length < 0 ? OptionalLong.empty() : OptionalLong.of(length);
+    }
+
+    /**
+     * A copy of this body that is sent under {@code filename} when it is a file part of a multipart
+     * body, instead of under the name of the field. The extension also picks the media type of the
+     * part, unless the specification declares one or {@link #withContentType(String)} sets it. A raw
+     * binary body ignores it. A name with a CR, LF or NUL makes the call fail before anything is sent.
+     *
+     * @param filename the name of the file; {@code null} or an empty text is no name
+     * @return the copy; this body is unchanged
+     */
+    public BodySource withFilename(@Nullable String filename) {
+        return new BodySource(this, emptyToNull(filename), contentType);
+    }
+
+    /**
+     * A copy of this body that is sent with this media type when it is a file part of a multipart
+     * body. It replaces the type that the specification declares and the type of the filename. A raw
+     * binary body ignores it. A type with a CR, LF or NUL makes the call fail before anything is sent.
+     *
+     * @param contentType the media type; {@code null} or an empty text is no type
+     * @return the copy; this body is unchanged
+     */
+    public BodySource withContentType(@Nullable String contentType) {
+        return new BodySource(this, filename, emptyToNull(contentType));
+    }
+
+    @Nullable
+    private static String emptyToNull(@Nullable String text) {
+        return text == null || text.isEmpty() ? null : text;
+    }
+
+    /**
+     * The name set with {@link #withFilename(String)}. A body made from a path does not take the name
+     * of its file.
+     *
+     * @return the name, or {@code null} when none is set
+     */
+    @Nullable
+    public String filename() {
+        return filename;
+    }
+
+    /**
+     * The media type set with {@link #withContentType(String)}.
+     *
+     * @return the media type, or {@code null} when none is set
+     */
+    @Nullable
+    public String contentType() {
+        return contentType;
     }
 
     /** The bytes of an in-memory body, or {@code null}; shared with the transport, not copied. */

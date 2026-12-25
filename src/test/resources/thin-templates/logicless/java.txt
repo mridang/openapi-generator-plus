@@ -467,3 +467,8 @@ template java/models/untyped_variant_match.mustache
 template java/models/typed_variant_match.mustache
 template java/models/exclusive_untyped_return.mustache
 template java/models/exclusive_typed_return.mustache
+template java/built_request.mustache
+template java/api/api_request.mustache
+template java/api/api_request_interface.mustache
+template java/api/api_streaming_response.mustache
+template java/api/api_streaming_response_interface.mustache

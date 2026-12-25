@@ -1,0 +1,46 @@
+{{>api_info}}
+
+package {{invokerPackage}};
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import javax.annotation.Nullable;
+
+/**
+ * The finished request of an operation that was not sent. The {@code AsRequest} method of an
+ * operation returns one, for a batch, a sender of your own or a look at what would go out. Its four
+ * values are the arguments of {@link ApiClient#sendRequest(String, String, Map, Object)}: the
+ * transport adds its own default headers, {@code User-Agent}, {@code Accept-Encoding} and request id
+ * when it sends them.
+ *
+ * <p>The headers hold the credential of the call. {@link #toString()} shows the method and the URL
+ * without its query, never a header or the body.
+ *
+ * @param method the HTTP method
+ * @param url the full URL, the query included
+ * @param headers the headers of the call, the credential included (read-only)
+ * @param body the body as the transport takes it: the serialised text, its gzipped {@code byte[]}
+ *     when request bodies are compressed, a {@link BodySource} for a binary body, the parts for a
+ *     multipart body, whose file parts are {@link BodySource} values, or {@code null} for none
+ */
+public record BuiltRequest(
+        String method, String url, Map<String, String> headers, @Nullable Object body) {
+
+    /**
+     * Creates a built request; the headers are copied.
+     */
+    public BuiltRequest {
+        headers = Collections.unmodifiableMap(new LinkedHashMap<>(headers));
+    }
+
+    /**
+     * Describes the request by its method and its URL without the query.
+     *
+     * @return the redacted description
+     */
+    @Override
+    public String toString() {
+        return "BuiltRequest{method=" + method + ", url=" + DefaultApiClient.redactUrl(url) + "}";
+    }
+}
