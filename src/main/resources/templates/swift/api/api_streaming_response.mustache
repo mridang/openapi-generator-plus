@@ -1,0 +1,9 @@
+
+    /// Performs the {{operationId}} operation and returns once the response headers arrive, with the body
+    /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+    /// close it.
+{{>api/operation_doc_throws}}
+{{>api/deprecation}}
+    public func {{vendorExtensions.op.streamingResponseName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeParameter}}}) async throws -> ByteStream {
+        return try await openedStream({{vendorExtensions.swiftView.paramsName}}({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeArgument}}}))
+    }

@@ -1,0 +1,5 @@
+    func {{vendorExtensions.op.asRequestName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}{{{vendorExtensions.swiftView.streamOptionsRequirement}}}) async throws -> BuiltRequest
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/deprecation}}
+    func {{vendorExtensions.op.streamingResponseName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}) async throws -> ByteStream
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}

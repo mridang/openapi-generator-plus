@@ -469,6 +469,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             filePlan.add("retry_info.mustache", srcDir, "RetryInfo.swift");
             filePlan.add("api_response.mustache", srcDir, "ApiHttpResponse.swift");
             filePlan.add("api_result.mustache", srcDir, "ApiResult.swift");
+            filePlan.add("built_request.mustache", srcDir, "BuiltRequest.swift");
             filePlan.add("api_stream_response.mustache", srcDir, "ApiStreamResponse.swift");
             filePlan.add("body_source.mustache", srcDir, "BodySource.swift");
             filePlan.add("cancellation_token.mustache", srcDir, "CancellationToken.swift");

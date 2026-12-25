@@ -9,155 +9,282 @@
 
 import Foundation
 
-/// The contract of ``StoreApi``: every operation of the Store API group and its
-/// `WithHTTPInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
-/// your own tests. A fake implements the full form of each operation; the forms that leave out
-/// the optional parameters are provided by the extension below.
+/// The contract of ``StoreApi``: every operation of the Store API group with its
+/// `WithHTTPInfo` variant, the `AsRequest` method that builds its request and the
+/// `WithStreamingResponse` method that hands over its unread response. Depend on it instead of the class
+/// to substitute a hand-written fake in your own tests. A fake implements the full form of each
+/// operation; the forms that leave out the optional parameters are provided by the extension below.
 public protocol StoreApiProtocol: Sendable {
   func auditShelves(options: AuditShelvesOptions?) async throws -> AuditShelvesResponse
   func auditShelvesWithHTTPInfo(options: AuditShelvesOptions?) async throws -> ApiResult<
     AuditShelvesResponse
   >
+  func auditShelvesAsRequest(options: AuditShelvesOptions?) async throws -> BuiltRequest
+  func auditShelvesWithStreamingResponse(options: AuditShelvesOptions?) async throws -> ByteStream
   func auditr153(options: AUDITR153Options?) async throws
   func auditr153WithHTTPInfo(options: AUDITR153Options?) async throws -> ApiResult<Void>
+  func auditr153AsRequest(options: AUDITR153Options?) async throws -> BuiltRequest
   func countShelves(options: CountShelvesOptions?) async throws -> CountShelvesResponse
   func countShelvesWithHTTPInfo(options: CountShelvesOptions?) async throws -> ApiResult<
     CountShelvesResponse
   >
+  func countShelvesAsRequest(options: CountShelvesOptions?) async throws -> BuiltRequest
+  func countShelvesWithStreamingResponse(options: CountShelvesOptions?) async throws -> ByteStream
   func createAccount(account: Account, options: CreateAccountOptions?) async throws -> Account
   func createAccountWithHTTPInfo(account: Account, options: CreateAccountOptions?) async throws
     -> ApiResult<Account>
+  func createAccountAsRequest(account: Account, options: CreateAccountOptions?) async throws
+    -> BuiltRequest
+  func createAccountWithStreamingResponse(account: Account, options: CreateAccountOptions?)
+    async throws -> ByteStream
   func deleteOrder(orderId: Int64, options: DeleteOrderOptions?) async throws
   func deleteOrderWithHTTPInfo(orderId: Int64, options: DeleteOrderOptions?) async throws
     -> ApiResult<Void>
+  func deleteOrderAsRequest(orderId: Int64, options: DeleteOrderOptions?) async throws
+    -> BuiltRequest
   func exportOrderLinesStream(options: ExportOrderLinesOptions?, streamOptions: StreamOptions?)
     async throws -> JsonLinesStream<Order>
+  func exportOrderLinesStreamAsRequest(
+    options: ExportOrderLinesOptions?, streamOptions: StreamOptions?
+  ) async throws -> BuiltRequest
   func exportOrderPartsStream(options: ExportOrderPartsOptions?, streamOptions: StreamOptions?)
     async throws -> JsonLinesStream<Order>
+  func exportOrderPartsStreamAsRequest(
+    options: ExportOrderPartsOptions?, streamOptions: StreamOptions?
+  ) async throws -> BuiltRequest
   func exportOrdersStream(options: ExportOrdersOptions?, streamOptions: StreamOptions?) async throws
     -> JsonLinesStream<Order>
+  func exportOrdersStreamAsRequest(options: ExportOrdersOptions?, streamOptions: StreamOptions?)
+    async throws -> BuiltRequest
   func exportOrdersSequenceStream(
     options: ExportOrdersSequenceOptions?, streamOptions: StreamOptions?
   ) async throws -> JsonLinesStream<Order>
+  func exportOrdersSequenceStreamAsRequest(
+    options: ExportOrdersSequenceOptions?, streamOptions: StreamOptions?
+  ) async throws -> BuiltRequest
   func followOrders(options: FollowOrdersOptions?) async throws -> Order
   func followOrdersWithHTTPInfo(options: FollowOrdersOptions?) async throws -> ApiResult<Order>
+  func followOrdersAsRequest(options: FollowOrdersOptions?) async throws -> BuiltRequest
+  func followOrdersWithStreamingResponse(options: FollowOrdersOptions?) async throws -> ByteStream
   func followOrdersStream(options: FollowOrdersOptions?, streamOptions: StreamOptions?) async throws
     -> SseStream<Order>
+  func followOrdersStreamAsRequest(options: FollowOrdersOptions?, streamOptions: StreamOptions?)
+    async throws -> BuiltRequest
   func getAuditTrail(options: GetAuditTrailOptions?) async throws -> ApiResponse
   func getAuditTrailWithHTTPInfo(options: GetAuditTrailOptions?) async throws -> ApiResult<
     ApiResponse
   >
+  func getAuditTrailAsRequest(options: GetAuditTrailOptions?) async throws -> BuiltRequest
+  func getAuditTrailWithStreamingResponse(options: GetAuditTrailOptions?) async throws -> ByteStream
   func getBySwatch(pathSwatch: Swatch, options: GetBySwatchOptions?) async throws -> Category
   func getBySwatchWithHTTPInfo(pathSwatch: Swatch, options: GetBySwatchOptions?) async throws
     -> ApiResult<Category>
+  func getBySwatchAsRequest(pathSwatch: Swatch, options: GetBySwatchOptions?) async throws
+    -> BuiltRequest
+  func getBySwatchWithStreamingResponse(pathSwatch: Swatch, options: GetBySwatchOptions?)
+    async throws -> ByteStream
   func getDefaults(options: GetDefaultsOptions?) async throws -> Defaults
   func getDefaultsWithHTTPInfo(options: GetDefaultsOptions?) async throws -> ApiResult<Defaults>
+  func getDefaultsAsRequest(options: GetDefaultsOptions?) async throws -> BuiltRequest
+  func getDefaultsWithStreamingResponse(options: GetDefaultsOptions?) async throws -> ByteStream
   func getDepartment(options: GetDepartmentOptions?) async throws -> Department
   func getDepartmentWithHTTPInfo(options: GetDepartmentOptions?) async throws -> ApiResult<
     Department
   >
+  func getDepartmentAsRequest(options: GetDepartmentOptions?) async throws -> BuiltRequest
+  func getDepartmentWithStreamingResponse(options: GetDepartmentOptions?) async throws -> ByteStream
   func getGroupedCategories(options: GetGroupedCategoriesOptions?) async throws -> [[String:
     Category]]
   func getGroupedCategoriesWithHTTPInfo(options: GetGroupedCategoriesOptions?) async throws
     -> ApiResult<[[String: Category]]>
+  func getGroupedCategoriesAsRequest(options: GetGroupedCategoriesOptions?) async throws
+    -> BuiltRequest
+  func getGroupedCategoriesWithStreamingResponse(options: GetGroupedCategoriesOptions?) async throws
+    -> ByteStream
   func getInventory(options: GetInventoryOptions?) async throws -> [String: Int]
   func getInventoryWithHTTPInfo(options: GetInventoryOptions?) async throws -> ApiResult<
     [String: Int]
   >
+  func getInventoryAsRequest(options: GetInventoryOptions?) async throws -> BuiltRequest
+  func getInventoryWithStreamingResponse(options: GetInventoryOptions?) async throws -> ByteStream
   func getLedgerEntry(accountId: String, pathParam: String, options: GetLedgerEntryOptions?)
     async throws -> ApiResponse
   func getLedgerEntryWithHTTPInfo(
     accountId: String, pathParam: String, options: GetLedgerEntryOptions?
   ) async throws -> ApiResult<ApiResponse>
+  func getLedgerEntryAsRequest(
+    accountId: String, pathParam: String, options: GetLedgerEntryOptions?
+  ) async throws -> BuiltRequest
+  func getLedgerEntryWithStreamingResponse(
+    accountId: String, pathParam: String, options: GetLedgerEntryOptions?
+  ) async throws -> ByteStream
   func getMatrix(options: GetMatrixOptions?) async throws -> [[Int]]
   func getMatrixWithHTTPInfo(options: GetMatrixOptions?) async throws -> ApiResult<[[Int]]>
+  func getMatrixAsRequest(options: GetMatrixOptions?) async throws -> BuiltRequest
+  func getMatrixWithStreamingResponse(options: GetMatrixOptions?) async throws -> ByteStream
   func getMemo(memoId: String, server: (any GetMemoServer)?, options: GetMemoOptions?) async throws
     -> Memo
   func getMemoWithHTTPInfo(memoId: String, server: (any GetMemoServer)?, options: GetMemoOptions?)
     async throws -> ApiResult<Memo>
+  func getMemoAsRequest(memoId: String, server: (any GetMemoServer)?, options: GetMemoOptions?)
+    async throws -> BuiltRequest
+  func getMemoWithStreamingResponse(
+    memoId: String, server: (any GetMemoServer)?, options: GetMemoOptions?
+  ) async throws -> ByteStream
   func getNativeAmount(options: GetNativeAmountOptions?) async throws -> ExactDecimal
   func getNativeAmountWithHTTPInfo(options: GetNativeAmountOptions?) async throws -> ApiResult<
     ExactDecimal
   >
+  func getNativeAmountAsRequest(options: GetNativeAmountOptions?) async throws -> BuiltRequest
+  func getNativeAmountWithStreamingResponse(options: GetNativeAmountOptions?) async throws
+    -> ByteStream
   func getNativeValues(options: GetNativeValuesOptions?) async throws -> NativeValues
   func getNativeValuesWithHTTPInfo(options: GetNativeValuesOptions?) async throws -> ApiResult<
     NativeValues
   >
+  func getNativeValuesAsRequest(options: GetNativeValuesOptions?) async throws -> BuiltRequest
+  func getNativeValuesWithStreamingResponse(options: GetNativeValuesOptions?) async throws
+    -> ByteStream
   func getOrderById(orderId: Int64, options: GetOrderByIdOptions?) async throws -> Order
   func getOrderByIdWithHTTPInfo(orderId: Int64, options: GetOrderByIdOptions?) async throws
     -> ApiResult<Order>
+  func getOrderByIdAsRequest(orderId: Int64, options: GetOrderByIdOptions?) async throws
+    -> BuiltRequest
+  func getOrderByIdWithStreamingResponse(orderId: Int64, options: GetOrderByIdOptions?) async throws
+    -> ByteStream
   func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions) async throws
     -> Order
   func getOrderByTrackingIdWithHTTPInfo(trackingId: UUID, options: GetOrderByTrackingIdOptions)
     async throws -> ApiResult<Order>
+  func getOrderByTrackingIdAsRequest(trackingId: UUID, options: GetOrderByTrackingIdOptions)
+    async throws -> BuiltRequest
+  func getOrderByTrackingIdWithStreamingResponse(
+    trackingId: UUID, options: GetOrderByTrackingIdOptions
+  ) async throws -> ByteStream
   func getStockItem(options: GetStockItemOptions?) async throws -> StockItem
   func getStockItemWithHTTPInfo(options: GetStockItemOptions?) async throws -> ApiResult<StockItem>
+  func getStockItemAsRequest(options: GetStockItemOptions?) async throws -> BuiltRequest
+  func getStockItemWithStreamingResponse(options: GetStockItemOptions?) async throws -> ByteStream
   func getSwatch(options: GetSwatchOptions?) async throws -> Swatch
   func getSwatchWithHTTPInfo(options: GetSwatchOptions?) async throws -> ApiResult<Swatch>
+  func getSwatchAsRequest(options: GetSwatchOptions?) async throws -> BuiltRequest
+  func getSwatchWithStreamingResponse(options: GetSwatchOptions?) async throws -> ByteStream
   func getSwatchGroups(options: GetSwatchGroupsOptions?) async throws -> [[String: Swatch]]
   func getSwatchGroupsWithHTTPInfo(options: GetSwatchGroupsOptions?) async throws -> ApiResult<
     [[String: Swatch]]
   >
+  func getSwatchGroupsAsRequest(options: GetSwatchGroupsOptions?) async throws -> BuiltRequest
+  func getSwatchGroupsWithStreamingResponse(options: GetSwatchGroupsOptions?) async throws
+    -> ByteStream
   func getTimestampGroups(options: GetTimestampGroupsOptions?) async throws -> [[String: Date]]
   func getTimestampGroupsWithHTTPInfo(options: GetTimestampGroupsOptions?) async throws
     -> ApiResult<[[String: Date]]>
+  func getTimestampGroupsAsRequest(options: GetTimestampGroupsOptions?) async throws -> BuiltRequest
+  func getTimestampGroupsWithStreamingResponse(options: GetTimestampGroupsOptions?) async throws
+    -> ByteStream
   func getTree(options: GetTreeOptions?) async throws -> TreeNode
   func getTreeWithHTTPInfo(options: GetTreeOptions?) async throws -> ApiResult<TreeNode>
+  func getTreeAsRequest(options: GetTreeOptions?) async throws -> BuiltRequest
+  func getTreeWithStreamingResponse(options: GetTreeOptions?) async throws -> ByteStream
   func getWorkspace(quote: String, options: GetWorkspaceOptions) async throws -> Workspace
   func getWorkspaceWithHTTPInfo(quote: String, options: GetWorkspaceOptions) async throws
     -> ApiResult<Workspace>
+  func getWorkspaceAsRequest(quote: String, options: GetWorkspaceOptions) async throws
+    -> BuiltRequest
+  func getWorkspaceWithStreamingResponse(quote: String, options: GetWorkspaceOptions) async throws
+    -> ByteStream
   func headMemo(memoId: String, options: HeadMemoOptions?) async throws
   func headMemoWithHTTPInfo(memoId: String, options: HeadMemoOptions?) async throws -> ApiResult<
     Void
   >
+  func headMemoAsRequest(memoId: String, options: HeadMemoOptions?) async throws -> BuiltRequest
   func listNativeAmounts(options: ListNativeAmountsOptions?) async throws -> [ExactDecimal]
   func listNativeAmountsWithHTTPInfo(options: ListNativeAmountsOptions?) async throws -> ApiResult<
     [ExactDecimal]
   >
+  func listNativeAmountsAsRequest(options: ListNativeAmountsOptions?) async throws -> BuiltRequest
+  func listNativeAmountsWithStreamingResponse(options: ListNativeAmountsOptions?) async throws
+    -> ByteStream
   func lookupAccount(options: LookupAccountOptions) async throws -> Account
   func lookupAccountWithHTTPInfo(options: LookupAccountOptions) async throws -> ApiResult<Account>
+  func lookupAccountAsRequest(options: LookupAccountOptions) async throws -> BuiltRequest
+  func lookupAccountWithStreamingResponse(options: LookupAccountOptions) async throws -> ByteStream
   func optionsMemo(memoId: String, options: OptionsMemoOptions?) async throws
   func optionsMemoWithHTTPInfo(memoId: String, options: OptionsMemoOptions?) async throws
     -> ApiResult<Void>
+  func optionsMemoAsRequest(memoId: String, options: OptionsMemoOptions?) async throws
+    -> BuiltRequest
   func patchMemo(memoId: String, memo: Memo, options: PatchMemoOptions?) async throws -> Memo
   func patchMemoWithHTTPInfo(memoId: String, memo: Memo, options: PatchMemoOptions?) async throws
     -> ApiResult<Memo>
+  func patchMemoAsRequest(memoId: String, memo: Memo, options: PatchMemoOptions?) async throws
+    -> BuiltRequest
+  func patchMemoWithStreamingResponse(memoId: String, memo: Memo, options: PatchMemoOptions?)
+    async throws -> ByteStream
   func placeOrder(order: Order?, options: PlaceOrderOptions?) async throws -> Order
   func placeOrderWithHTTPInfo(order: Order?, options: PlaceOrderOptions?) async throws -> ApiResult<
     Order
   >
+  func placeOrderAsRequest(order: Order?, options: PlaceOrderOptions?) async throws -> BuiltRequest
+  func placeOrderWithStreamingResponse(order: Order?, options: PlaceOrderOptions?) async throws
+    -> ByteStream
   func planShelves(options: PlanShelvesOptions) async throws -> File2
   func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<File2>
+  func planShelvesAsRequest(options: PlanShelvesOptions) async throws -> BuiltRequest
+  func planShelvesWithStreamingResponse(options: PlanShelvesOptions) async throws -> ByteStream
   func reserveStock(options: ReserveStockOptions?) async throws -> ReserveStockResponse
   func reserveStockWithHTTPInfo(options: ReserveStockOptions?) async throws -> ApiResult<
     ReserveStockResponse
   >
+  func reserveStockAsRequest(options: ReserveStockOptions?) async throws -> BuiltRequest
+  func reserveStockWithStreamingResponse(options: ReserveStockOptions?) async throws -> ByteStream
   func searchStore(options: SearchStoreOptions?) async throws -> [Order]
   func searchStoreWithHTTPInfo(options: SearchStoreOptions?) async throws -> ApiResult<[Order]>
+  func searchStoreAsRequest(options: SearchStoreOptions?) async throws -> BuiltRequest
+  func searchStoreWithStreamingResponse(options: SearchStoreOptions?) async throws -> ByteStream
   func submitAllowance(allowance: Allowance, options: SubmitAllowanceOptions?) async throws
   func submitAllowanceWithHTTPInfo(allowance: Allowance, options: SubmitAllowanceOptions?)
     async throws -> ApiResult<Void>
+  func submitAllowanceAsRequest(allowance: Allowance, options: SubmitAllowanceOptions?) async throws
+    -> BuiltRequest
   func submitTicket(submitTicket: SubmitTicket, options: SubmitTicketOptions?) async throws
     -> SubmitTicket
   func submitTicketWithHTTPInfo(submitTicket: SubmitTicket, options: SubmitTicketOptions?)
     async throws -> ApiResult<SubmitTicket>
+  func submitTicketAsRequest(submitTicket: SubmitTicket, options: SubmitTicketOptions?) async throws
+    -> BuiltRequest
+  func submitTicketWithStreamingResponse(submitTicket: SubmitTicket, options: SubmitTicketOptions?)
+    async throws -> ByteStream
   func submitTicket_0(options: SubmitTicket0Options?) async throws
   func submitTicket_0WithHTTPInfo(options: SubmitTicket0Options?) async throws -> ApiResult<Void>
+  func submitTicket_0AsRequest(options: SubmitTicket0Options?) async throws -> BuiltRequest
   func ticketsSettings(ticketCode: String, options: TicketsSettingsOptions?) async throws
     -> TicketSettings
   func ticketsSettingsWithHTTPInfo(ticketCode: String, options: TicketsSettingsOptions?)
     async throws -> ApiResult<TicketSettings>
+  func ticketsSettingsAsRequest(ticketCode: String, options: TicketsSettingsOptions?) async throws
+    -> BuiltRequest
+  func ticketsSettingsWithStreamingResponse(ticketCode: String, options: TicketsSettingsOptions?)
+    async throws -> ByteStream
   func traceMemo(memoId: String, options: TraceMemoOptions?) async throws
   func traceMemoWithHTTPInfo(memoId: String, options: TraceMemoOptions?) async throws -> ApiResult<
     Void
   >
+  func traceMemoAsRequest(memoId: String, options: TraceMemoOptions?) async throws -> BuiltRequest
   func watchNoticesStream(options: WatchNoticesOptions?, streamOptions: StreamOptions?) async throws
     -> SseStream<String>
+  func watchNoticesStreamAsRequest(options: WatchNoticesOptions?, streamOptions: StreamOptions?)
+    async throws -> BuiltRequest
   func watchOrderEnvelopesStream(
     options: WatchOrderEnvelopesOptions?, streamOptions: StreamOptions?
   ) async throws -> SseStream<Order>
+  func watchOrderEnvelopesStreamAsRequest(
+    options: WatchOrderEnvelopesOptions?, streamOptions: StreamOptions?
+  ) async throws -> BuiltRequest
   func watchOrdersStream(options: WatchOrdersOptions?, streamOptions: StreamOptions?) async throws
     -> SseStream<Order>
+  func watchOrdersStreamAsRequest(options: WatchOrdersOptions?, streamOptions: StreamOptions?)
+    async throws -> BuiltRequest
 }
 
 extension StoreApiProtocol {
@@ -172,6 +299,16 @@ extension StoreApiProtocol {
     try await self.auditShelvesWithHTTPInfo(options: nil)
   }
 
+  /// The `auditShelvesAsRequest` operation with every optional parameter left out.
+  public func auditShelvesAsRequest() async throws -> BuiltRequest {
+    try await self.auditShelvesAsRequest(options: nil)
+  }
+
+  /// The `auditShelvesWithStreamingResponse` operation with every optional parameter left out.
+  public func auditShelvesWithStreamingResponse() async throws -> ByteStream {
+    try await self.auditShelvesWithStreamingResponse(options: nil)
+  }
+
   /// The `auditr153` operation with every optional parameter left out.
   public func auditr153() async throws {
     try await self.auditr153(options: nil)
@@ -180,6 +317,11 @@ extension StoreApiProtocol {
   /// The `auditr153WithHTTPInfo` operation with every optional parameter left out.
   public func auditr153WithHTTPInfo() async throws -> ApiResult<Void> {
     try await self.auditr153WithHTTPInfo(options: nil)
+  }
+
+  /// The `auditr153AsRequest` operation with every optional parameter left out.
+  public func auditr153AsRequest() async throws -> BuiltRequest {
+    try await self.auditr153AsRequest(options: nil)
   }
 
   /// The `countShelves` operation with every optional parameter left out.
@@ -192,6 +334,16 @@ extension StoreApiProtocol {
     try await self.countShelvesWithHTTPInfo(options: nil)
   }
 
+  /// The `countShelvesAsRequest` operation with every optional parameter left out.
+  public func countShelvesAsRequest() async throws -> BuiltRequest {
+    try await self.countShelvesAsRequest(options: nil)
+  }
+
+  /// The `countShelvesWithStreamingResponse` operation with every optional parameter left out.
+  public func countShelvesWithStreamingResponse() async throws -> ByteStream {
+    try await self.countShelvesWithStreamingResponse(options: nil)
+  }
+
   /// The `createAccount` operation with every optional parameter left out.
   public func createAccount(account: Account) async throws -> Account {
     try await self.createAccount(account: account, options: nil)
@@ -200,6 +352,16 @@ extension StoreApiProtocol {
   /// The `createAccountWithHTTPInfo` operation with every optional parameter left out.
   public func createAccountWithHTTPInfo(account: Account) async throws -> ApiResult<Account> {
     try await self.createAccountWithHTTPInfo(account: account, options: nil)
+  }
+
+  /// The `createAccountAsRequest` operation with every optional parameter left out.
+  public func createAccountAsRequest(account: Account) async throws -> BuiltRequest {
+    try await self.createAccountAsRequest(account: account, options: nil)
+  }
+
+  /// The `createAccountWithStreamingResponse` operation with every optional parameter left out.
+  public func createAccountWithStreamingResponse(account: Account) async throws -> ByteStream {
+    try await self.createAccountWithStreamingResponse(account: account, options: nil)
   }
 
   /// The `deleteOrder` operation with every optional parameter left out.
@@ -212,9 +374,19 @@ extension StoreApiProtocol {
     try await self.deleteOrderWithHTTPInfo(orderId: orderId, options: nil)
   }
 
+  /// The `deleteOrderAsRequest` operation with every optional parameter left out.
+  public func deleteOrderAsRequest(orderId: Int64) async throws -> BuiltRequest {
+    try await self.deleteOrderAsRequest(orderId: orderId, options: nil)
+  }
+
   /// The `exportOrderLinesStream` operation with every optional parameter left out.
   public func exportOrderLinesStream() async throws -> JsonLinesStream<Order> {
     try await self.exportOrderLinesStream(options: nil, streamOptions: nil)
+  }
+
+  /// The `exportOrderLinesStreamAsRequest` operation with every optional parameter left out.
+  public func exportOrderLinesStreamAsRequest() async throws -> BuiltRequest {
+    try await self.exportOrderLinesStreamAsRequest(options: nil, streamOptions: nil)
   }
 
   /// The `exportOrderPartsStream` operation with every optional parameter left out.
@@ -222,14 +394,29 @@ extension StoreApiProtocol {
     try await self.exportOrderPartsStream(options: nil, streamOptions: nil)
   }
 
+  /// The `exportOrderPartsStreamAsRequest` operation with every optional parameter left out.
+  public func exportOrderPartsStreamAsRequest() async throws -> BuiltRequest {
+    try await self.exportOrderPartsStreamAsRequest(options: nil, streamOptions: nil)
+  }
+
   /// The `exportOrdersStream` operation with every optional parameter left out.
   public func exportOrdersStream() async throws -> JsonLinesStream<Order> {
     try await self.exportOrdersStream(options: nil, streamOptions: nil)
   }
 
+  /// The `exportOrdersStreamAsRequest` operation with every optional parameter left out.
+  public func exportOrdersStreamAsRequest() async throws -> BuiltRequest {
+    try await self.exportOrdersStreamAsRequest(options: nil, streamOptions: nil)
+  }
+
   /// The `exportOrdersSequenceStream` operation with every optional parameter left out.
   public func exportOrdersSequenceStream() async throws -> JsonLinesStream<Order> {
     try await self.exportOrdersSequenceStream(options: nil, streamOptions: nil)
+  }
+
+  /// The `exportOrdersSequenceStreamAsRequest` operation with every optional parameter left out.
+  public func exportOrdersSequenceStreamAsRequest() async throws -> BuiltRequest {
+    try await self.exportOrdersSequenceStreamAsRequest(options: nil, streamOptions: nil)
   }
 
   /// The `followOrders` operation with every optional parameter left out.
@@ -242,9 +429,24 @@ extension StoreApiProtocol {
     try await self.followOrdersWithHTTPInfo(options: nil)
   }
 
+  /// The `followOrdersAsRequest` operation with every optional parameter left out.
+  public func followOrdersAsRequest() async throws -> BuiltRequest {
+    try await self.followOrdersAsRequest(options: nil)
+  }
+
+  /// The `followOrdersWithStreamingResponse` operation with every optional parameter left out.
+  public func followOrdersWithStreamingResponse() async throws -> ByteStream {
+    try await self.followOrdersWithStreamingResponse(options: nil)
+  }
+
   /// The `followOrdersStream` operation with every optional parameter left out.
   public func followOrdersStream() async throws -> SseStream<Order> {
     try await self.followOrdersStream(options: nil, streamOptions: nil)
+  }
+
+  /// The `followOrdersStreamAsRequest` operation with every optional parameter left out.
+  public func followOrdersStreamAsRequest() async throws -> BuiltRequest {
+    try await self.followOrdersStreamAsRequest(options: nil, streamOptions: nil)
   }
 
   /// The `getAuditTrail` operation with every optional parameter left out.
@@ -257,6 +459,16 @@ extension StoreApiProtocol {
     try await self.getAuditTrailWithHTTPInfo(options: nil)
   }
 
+  /// The `getAuditTrailAsRequest` operation with every optional parameter left out.
+  public func getAuditTrailAsRequest() async throws -> BuiltRequest {
+    try await self.getAuditTrailAsRequest(options: nil)
+  }
+
+  /// The `getAuditTrailWithStreamingResponse` operation with every optional parameter left out.
+  public func getAuditTrailWithStreamingResponse() async throws -> ByteStream {
+    try await self.getAuditTrailWithStreamingResponse(options: nil)
+  }
+
   /// The `getBySwatch` operation with every optional parameter left out.
   public func getBySwatch(pathSwatch: Swatch) async throws -> Category {
     try await self.getBySwatch(pathSwatch: pathSwatch, options: nil)
@@ -265,6 +477,16 @@ extension StoreApiProtocol {
   /// The `getBySwatchWithHTTPInfo` operation with every optional parameter left out.
   public func getBySwatchWithHTTPInfo(pathSwatch: Swatch) async throws -> ApiResult<Category> {
     try await self.getBySwatchWithHTTPInfo(pathSwatch: pathSwatch, options: nil)
+  }
+
+  /// The `getBySwatchAsRequest` operation with every optional parameter left out.
+  public func getBySwatchAsRequest(pathSwatch: Swatch) async throws -> BuiltRequest {
+    try await self.getBySwatchAsRequest(pathSwatch: pathSwatch, options: nil)
+  }
+
+  /// The `getBySwatchWithStreamingResponse` operation with every optional parameter left out.
+  public func getBySwatchWithStreamingResponse(pathSwatch: Swatch) async throws -> ByteStream {
+    try await self.getBySwatchWithStreamingResponse(pathSwatch: pathSwatch, options: nil)
   }
 
   /// The `getDefaults` operation with every optional parameter left out.
@@ -277,6 +499,16 @@ extension StoreApiProtocol {
     try await self.getDefaultsWithHTTPInfo(options: nil)
   }
 
+  /// The `getDefaultsAsRequest` operation with every optional parameter left out.
+  public func getDefaultsAsRequest() async throws -> BuiltRequest {
+    try await self.getDefaultsAsRequest(options: nil)
+  }
+
+  /// The `getDefaultsWithStreamingResponse` operation with every optional parameter left out.
+  public func getDefaultsWithStreamingResponse() async throws -> ByteStream {
+    try await self.getDefaultsWithStreamingResponse(options: nil)
+  }
+
   /// The `getDepartment` operation with every optional parameter left out.
   public func getDepartment() async throws -> Department {
     try await self.getDepartment(options: nil)
@@ -285,6 +517,16 @@ extension StoreApiProtocol {
   /// The `getDepartmentWithHTTPInfo` operation with every optional parameter left out.
   public func getDepartmentWithHTTPInfo() async throws -> ApiResult<Department> {
     try await self.getDepartmentWithHTTPInfo(options: nil)
+  }
+
+  /// The `getDepartmentAsRequest` operation with every optional parameter left out.
+  public func getDepartmentAsRequest() async throws -> BuiltRequest {
+    try await self.getDepartmentAsRequest(options: nil)
+  }
+
+  /// The `getDepartmentWithStreamingResponse` operation with every optional parameter left out.
+  public func getDepartmentWithStreamingResponse() async throws -> ByteStream {
+    try await self.getDepartmentWithStreamingResponse(options: nil)
   }
 
   /// The `getGroupedCategories` operation with every optional parameter left out.
@@ -297,6 +539,16 @@ extension StoreApiProtocol {
     try await self.getGroupedCategoriesWithHTTPInfo(options: nil)
   }
 
+  /// The `getGroupedCategoriesAsRequest` operation with every optional parameter left out.
+  public func getGroupedCategoriesAsRequest() async throws -> BuiltRequest {
+    try await self.getGroupedCategoriesAsRequest(options: nil)
+  }
+
+  /// The `getGroupedCategoriesWithStreamingResponse` operation with every optional parameter left out.
+  public func getGroupedCategoriesWithStreamingResponse() async throws -> ByteStream {
+    try await self.getGroupedCategoriesWithStreamingResponse(options: nil)
+  }
+
   /// The `getInventory` operation with every optional parameter left out.
   public func getInventory() async throws -> [String: Int] {
     try await self.getInventory(options: nil)
@@ -305,6 +557,16 @@ extension StoreApiProtocol {
   /// The `getInventoryWithHTTPInfo` operation with every optional parameter left out.
   public func getInventoryWithHTTPInfo() async throws -> ApiResult<[String: Int]> {
     try await self.getInventoryWithHTTPInfo(options: nil)
+  }
+
+  /// The `getInventoryAsRequest` operation with every optional parameter left out.
+  public func getInventoryAsRequest() async throws -> BuiltRequest {
+    try await self.getInventoryAsRequest(options: nil)
+  }
+
+  /// The `getInventoryWithStreamingResponse` operation with every optional parameter left out.
+  public func getInventoryWithStreamingResponse() async throws -> ByteStream {
+    try await self.getInventoryWithStreamingResponse(options: nil)
   }
 
   /// The `getLedgerEntry` operation with every optional parameter left out.
@@ -320,6 +582,21 @@ extension StoreApiProtocol {
       accountId: accountId, pathParam: pathParam, options: nil)
   }
 
+  /// The `getLedgerEntryAsRequest` operation with every optional parameter left out.
+  public func getLedgerEntryAsRequest(accountId: String, pathParam: String) async throws
+    -> BuiltRequest
+  {
+    try await self.getLedgerEntryAsRequest(accountId: accountId, pathParam: pathParam, options: nil)
+  }
+
+  /// The `getLedgerEntryWithStreamingResponse` operation with every optional parameter left out.
+  public func getLedgerEntryWithStreamingResponse(accountId: String, pathParam: String) async throws
+    -> ByteStream
+  {
+    try await self.getLedgerEntryWithStreamingResponse(
+      accountId: accountId, pathParam: pathParam, options: nil)
+  }
+
   /// The `getMatrix` operation with every optional parameter left out.
   public func getMatrix() async throws -> [[Int]] {
     try await self.getMatrix(options: nil)
@@ -328,6 +605,16 @@ extension StoreApiProtocol {
   /// The `getMatrixWithHTTPInfo` operation with every optional parameter left out.
   public func getMatrixWithHTTPInfo() async throws -> ApiResult<[[Int]]> {
     try await self.getMatrixWithHTTPInfo(options: nil)
+  }
+
+  /// The `getMatrixAsRequest` operation with every optional parameter left out.
+  public func getMatrixAsRequest() async throws -> BuiltRequest {
+    try await self.getMatrixAsRequest(options: nil)
+  }
+
+  /// The `getMatrixWithStreamingResponse` operation with every optional parameter left out.
+  public func getMatrixWithStreamingResponse() async throws -> ByteStream {
+    try await self.getMatrixWithStreamingResponse(options: nil)
   }
 
   /// The `getMemo` operation with every optional parameter left out.
@@ -340,6 +627,16 @@ extension StoreApiProtocol {
     try await self.getMemoWithHTTPInfo(memoId: memoId, server: nil, options: nil)
   }
 
+  /// The `getMemoAsRequest` operation with every optional parameter left out.
+  public func getMemoAsRequest(memoId: String) async throws -> BuiltRequest {
+    try await self.getMemoAsRequest(memoId: memoId, server: nil, options: nil)
+  }
+
+  /// The `getMemoWithStreamingResponse` operation with every optional parameter left out.
+  public func getMemoWithStreamingResponse(memoId: String) async throws -> ByteStream {
+    try await self.getMemoWithStreamingResponse(memoId: memoId, server: nil, options: nil)
+  }
+
   /// The `getNativeAmount` operation with every optional parameter left out.
   public func getNativeAmount() async throws -> ExactDecimal {
     try await self.getNativeAmount(options: nil)
@@ -348,6 +645,16 @@ extension StoreApiProtocol {
   /// The `getNativeAmountWithHTTPInfo` operation with every optional parameter left out.
   public func getNativeAmountWithHTTPInfo() async throws -> ApiResult<ExactDecimal> {
     try await self.getNativeAmountWithHTTPInfo(options: nil)
+  }
+
+  /// The `getNativeAmountAsRequest` operation with every optional parameter left out.
+  public func getNativeAmountAsRequest() async throws -> BuiltRequest {
+    try await self.getNativeAmountAsRequest(options: nil)
+  }
+
+  /// The `getNativeAmountWithStreamingResponse` operation with every optional parameter left out.
+  public func getNativeAmountWithStreamingResponse() async throws -> ByteStream {
+    try await self.getNativeAmountWithStreamingResponse(options: nil)
   }
 
   /// The `getNativeValues` operation with every optional parameter left out.
@@ -360,6 +667,16 @@ extension StoreApiProtocol {
     try await self.getNativeValuesWithHTTPInfo(options: nil)
   }
 
+  /// The `getNativeValuesAsRequest` operation with every optional parameter left out.
+  public func getNativeValuesAsRequest() async throws -> BuiltRequest {
+    try await self.getNativeValuesAsRequest(options: nil)
+  }
+
+  /// The `getNativeValuesWithStreamingResponse` operation with every optional parameter left out.
+  public func getNativeValuesWithStreamingResponse() async throws -> ByteStream {
+    try await self.getNativeValuesWithStreamingResponse(options: nil)
+  }
+
   /// The `getOrderById` operation with every optional parameter left out.
   public func getOrderById(orderId: Int64) async throws -> Order {
     try await self.getOrderById(orderId: orderId, options: nil)
@@ -368,6 +685,16 @@ extension StoreApiProtocol {
   /// The `getOrderByIdWithHTTPInfo` operation with every optional parameter left out.
   public func getOrderByIdWithHTTPInfo(orderId: Int64) async throws -> ApiResult<Order> {
     try await self.getOrderByIdWithHTTPInfo(orderId: orderId, options: nil)
+  }
+
+  /// The `getOrderByIdAsRequest` operation with every optional parameter left out.
+  public func getOrderByIdAsRequest(orderId: Int64) async throws -> BuiltRequest {
+    try await self.getOrderByIdAsRequest(orderId: orderId, options: nil)
+  }
+
+  /// The `getOrderByIdWithStreamingResponse` operation with every optional parameter left out.
+  public func getOrderByIdWithStreamingResponse(orderId: Int64) async throws -> ByteStream {
+    try await self.getOrderByIdWithStreamingResponse(orderId: orderId, options: nil)
   }
 
   /// The `getOrderByTrackingId` operation with every optional parameter left out.
@@ -384,6 +711,21 @@ extension StoreApiProtocol {
     try await self.getOrderByTrackingIdWithHTTPInfo(trackingId: trackingId, options: options)
   }
 
+  /// The `getOrderByTrackingIdAsRequest` operation with every optional parameter left out.
+  public func getOrderByTrackingIdAsRequest(trackingId: UUID, options: GetOrderByTrackingIdOptions)
+    async throws -> BuiltRequest
+  {
+    try await self.getOrderByTrackingIdAsRequest(trackingId: trackingId, options: options)
+  }
+
+  /// The `getOrderByTrackingIdWithStreamingResponse` operation with every optional parameter left out.
+  public func getOrderByTrackingIdWithStreamingResponse(
+    trackingId: UUID, options: GetOrderByTrackingIdOptions
+  ) async throws -> ByteStream {
+    try await self.getOrderByTrackingIdWithStreamingResponse(
+      trackingId: trackingId, options: options)
+  }
+
   /// The `getStockItem` operation with every optional parameter left out.
   public func getStockItem() async throws -> StockItem {
     try await self.getStockItem(options: nil)
@@ -392,6 +734,16 @@ extension StoreApiProtocol {
   /// The `getStockItemWithHTTPInfo` operation with every optional parameter left out.
   public func getStockItemWithHTTPInfo() async throws -> ApiResult<StockItem> {
     try await self.getStockItemWithHTTPInfo(options: nil)
+  }
+
+  /// The `getStockItemAsRequest` operation with every optional parameter left out.
+  public func getStockItemAsRequest() async throws -> BuiltRequest {
+    try await self.getStockItemAsRequest(options: nil)
+  }
+
+  /// The `getStockItemWithStreamingResponse` operation with every optional parameter left out.
+  public func getStockItemWithStreamingResponse() async throws -> ByteStream {
+    try await self.getStockItemWithStreamingResponse(options: nil)
   }
 
   /// The `getSwatch` operation with every optional parameter left out.
@@ -404,6 +756,16 @@ extension StoreApiProtocol {
     try await self.getSwatchWithHTTPInfo(options: nil)
   }
 
+  /// The `getSwatchAsRequest` operation with every optional parameter left out.
+  public func getSwatchAsRequest() async throws -> BuiltRequest {
+    try await self.getSwatchAsRequest(options: nil)
+  }
+
+  /// The `getSwatchWithStreamingResponse` operation with every optional parameter left out.
+  public func getSwatchWithStreamingResponse() async throws -> ByteStream {
+    try await self.getSwatchWithStreamingResponse(options: nil)
+  }
+
   /// The `getSwatchGroups` operation with every optional parameter left out.
   public func getSwatchGroups() async throws -> [[String: Swatch]] {
     try await self.getSwatchGroups(options: nil)
@@ -412,6 +774,16 @@ extension StoreApiProtocol {
   /// The `getSwatchGroupsWithHTTPInfo` operation with every optional parameter left out.
   public func getSwatchGroupsWithHTTPInfo() async throws -> ApiResult<[[String: Swatch]]> {
     try await self.getSwatchGroupsWithHTTPInfo(options: nil)
+  }
+
+  /// The `getSwatchGroupsAsRequest` operation with every optional parameter left out.
+  public func getSwatchGroupsAsRequest() async throws -> BuiltRequest {
+    try await self.getSwatchGroupsAsRequest(options: nil)
+  }
+
+  /// The `getSwatchGroupsWithStreamingResponse` operation with every optional parameter left out.
+  public func getSwatchGroupsWithStreamingResponse() async throws -> ByteStream {
+    try await self.getSwatchGroupsWithStreamingResponse(options: nil)
   }
 
   /// The `getTimestampGroups` operation with every optional parameter left out.
@@ -424,6 +796,16 @@ extension StoreApiProtocol {
     try await self.getTimestampGroupsWithHTTPInfo(options: nil)
   }
 
+  /// The `getTimestampGroupsAsRequest` operation with every optional parameter left out.
+  public func getTimestampGroupsAsRequest() async throws -> BuiltRequest {
+    try await self.getTimestampGroupsAsRequest(options: nil)
+  }
+
+  /// The `getTimestampGroupsWithStreamingResponse` operation with every optional parameter left out.
+  public func getTimestampGroupsWithStreamingResponse() async throws -> ByteStream {
+    try await self.getTimestampGroupsWithStreamingResponse(options: nil)
+  }
+
   /// The `getTree` operation with every optional parameter left out.
   public func getTree() async throws -> TreeNode {
     try await self.getTree(options: nil)
@@ -432,6 +814,16 @@ extension StoreApiProtocol {
   /// The `getTreeWithHTTPInfo` operation with every optional parameter left out.
   public func getTreeWithHTTPInfo() async throws -> ApiResult<TreeNode> {
     try await self.getTreeWithHTTPInfo(options: nil)
+  }
+
+  /// The `getTreeAsRequest` operation with every optional parameter left out.
+  public func getTreeAsRequest() async throws -> BuiltRequest {
+    try await self.getTreeAsRequest(options: nil)
+  }
+
+  /// The `getTreeWithStreamingResponse` operation with every optional parameter left out.
+  public func getTreeWithStreamingResponse() async throws -> ByteStream {
+    try await self.getTreeWithStreamingResponse(options: nil)
   }
 
   /// The `getWorkspace` operation with every optional parameter left out.
@@ -446,6 +838,20 @@ extension StoreApiProtocol {
     try await self.getWorkspaceWithHTTPInfo(quote: quote, options: options)
   }
 
+  /// The `getWorkspaceAsRequest` operation with every optional parameter left out.
+  public func getWorkspaceAsRequest(quote: String, options: GetWorkspaceOptions) async throws
+    -> BuiltRequest
+  {
+    try await self.getWorkspaceAsRequest(quote: quote, options: options)
+  }
+
+  /// The `getWorkspaceWithStreamingResponse` operation with every optional parameter left out.
+  public func getWorkspaceWithStreamingResponse(quote: String, options: GetWorkspaceOptions)
+    async throws -> ByteStream
+  {
+    try await self.getWorkspaceWithStreamingResponse(quote: quote, options: options)
+  }
+
   /// The `headMemo` operation with every optional parameter left out.
   public func headMemo(memoId: String) async throws {
     try await self.headMemo(memoId: memoId, options: nil)
@@ -456,6 +862,11 @@ extension StoreApiProtocol {
     try await self.headMemoWithHTTPInfo(memoId: memoId, options: nil)
   }
 
+  /// The `headMemoAsRequest` operation with every optional parameter left out.
+  public func headMemoAsRequest(memoId: String) async throws -> BuiltRequest {
+    try await self.headMemoAsRequest(memoId: memoId, options: nil)
+  }
+
   /// The `listNativeAmounts` operation with every optional parameter left out.
   public func listNativeAmounts() async throws -> [ExactDecimal] {
     try await self.listNativeAmounts(options: nil)
@@ -464,6 +875,16 @@ extension StoreApiProtocol {
   /// The `listNativeAmountsWithHTTPInfo` operation with every optional parameter left out.
   public func listNativeAmountsWithHTTPInfo() async throws -> ApiResult<[ExactDecimal]> {
     try await self.listNativeAmountsWithHTTPInfo(options: nil)
+  }
+
+  /// The `listNativeAmountsAsRequest` operation with every optional parameter left out.
+  public func listNativeAmountsAsRequest() async throws -> BuiltRequest {
+    try await self.listNativeAmountsAsRequest(options: nil)
+  }
+
+  /// The `listNativeAmountsWithStreamingResponse` operation with every optional parameter left out.
+  public func listNativeAmountsWithStreamingResponse() async throws -> ByteStream {
+    try await self.listNativeAmountsWithStreamingResponse(options: nil)
   }
 
   /// The `lookupAccount` operation with every optional parameter left out.
@@ -478,6 +899,18 @@ extension StoreApiProtocol {
     try await self.lookupAccountWithHTTPInfo(options: options)
   }
 
+  /// The `lookupAccountAsRequest` operation with every optional parameter left out.
+  public func lookupAccountAsRequest(options: LookupAccountOptions) async throws -> BuiltRequest {
+    try await self.lookupAccountAsRequest(options: options)
+  }
+
+  /// The `lookupAccountWithStreamingResponse` operation with every optional parameter left out.
+  public func lookupAccountWithStreamingResponse(options: LookupAccountOptions) async throws
+    -> ByteStream
+  {
+    try await self.lookupAccountWithStreamingResponse(options: options)
+  }
+
   /// The `optionsMemo` operation with every optional parameter left out.
   public func optionsMemo(memoId: String) async throws {
     try await self.optionsMemo(memoId: memoId, options: nil)
@@ -486,6 +919,11 @@ extension StoreApiProtocol {
   /// The `optionsMemoWithHTTPInfo` operation with every optional parameter left out.
   public func optionsMemoWithHTTPInfo(memoId: String) async throws -> ApiResult<Void> {
     try await self.optionsMemoWithHTTPInfo(memoId: memoId, options: nil)
+  }
+
+  /// The `optionsMemoAsRequest` operation with every optional parameter left out.
+  public func optionsMemoAsRequest(memoId: String) async throws -> BuiltRequest {
+    try await self.optionsMemoAsRequest(memoId: memoId, options: nil)
   }
 
   /// The `patchMemo` operation with every optional parameter left out.
@@ -498,6 +936,17 @@ extension StoreApiProtocol {
     try await self.patchMemoWithHTTPInfo(memoId: memoId, memo: memo, options: nil)
   }
 
+  /// The `patchMemoAsRequest` operation with every optional parameter left out.
+  public func patchMemoAsRequest(memoId: String, memo: Memo) async throws -> BuiltRequest {
+    try await self.patchMemoAsRequest(memoId: memoId, memo: memo, options: nil)
+  }
+
+  /// The `patchMemoWithStreamingResponse` operation with every optional parameter left out.
+  public func patchMemoWithStreamingResponse(memoId: String, memo: Memo) async throws -> ByteStream
+  {
+    try await self.patchMemoWithStreamingResponse(memoId: memoId, memo: memo, options: nil)
+  }
+
   /// The `placeOrder` operation with every optional parameter left out.
   public func placeOrder() async throws -> Order {
     try await self.placeOrder(order: nil, options: nil)
@@ -506,6 +955,16 @@ extension StoreApiProtocol {
   /// The `placeOrderWithHTTPInfo` operation with every optional parameter left out.
   public func placeOrderWithHTTPInfo() async throws -> ApiResult<Order> {
     try await self.placeOrderWithHTTPInfo(order: nil, options: nil)
+  }
+
+  /// The `placeOrderAsRequest` operation with every optional parameter left out.
+  public func placeOrderAsRequest() async throws -> BuiltRequest {
+    try await self.placeOrderAsRequest(order: nil, options: nil)
+  }
+
+  /// The `placeOrderWithStreamingResponse` operation with every optional parameter left out.
+  public func placeOrderWithStreamingResponse() async throws -> ByteStream {
+    try await self.placeOrderWithStreamingResponse(order: nil, options: nil)
   }
 
   /// The `planShelves` operation with every optional parameter left out.
@@ -519,6 +978,18 @@ extension StoreApiProtocol {
     try await self.planShelvesWithHTTPInfo(options: options)
   }
 
+  /// The `planShelvesAsRequest` operation with every optional parameter left out.
+  public func planShelvesAsRequest(options: PlanShelvesOptions) async throws -> BuiltRequest {
+    try await self.planShelvesAsRequest(options: options)
+  }
+
+  /// The `planShelvesWithStreamingResponse` operation with every optional parameter left out.
+  public func planShelvesWithStreamingResponse(options: PlanShelvesOptions) async throws
+    -> ByteStream
+  {
+    try await self.planShelvesWithStreamingResponse(options: options)
+  }
+
   /// The `reserveStock` operation with every optional parameter left out.
   public func reserveStock() async throws -> ReserveStockResponse {
     try await self.reserveStock(options: nil)
@@ -527,6 +998,16 @@ extension StoreApiProtocol {
   /// The `reserveStockWithHTTPInfo` operation with every optional parameter left out.
   public func reserveStockWithHTTPInfo() async throws -> ApiResult<ReserveStockResponse> {
     try await self.reserveStockWithHTTPInfo(options: nil)
+  }
+
+  /// The `reserveStockAsRequest` operation with every optional parameter left out.
+  public func reserveStockAsRequest() async throws -> BuiltRequest {
+    try await self.reserveStockAsRequest(options: nil)
+  }
+
+  /// The `reserveStockWithStreamingResponse` operation with every optional parameter left out.
+  public func reserveStockWithStreamingResponse() async throws -> ByteStream {
+    try await self.reserveStockWithStreamingResponse(options: nil)
   }
 
   /// The `searchStore` operation with every optional parameter left out.
@@ -539,6 +1020,16 @@ extension StoreApiProtocol {
     try await self.searchStoreWithHTTPInfo(options: nil)
   }
 
+  /// The `searchStoreAsRequest` operation with every optional parameter left out.
+  public func searchStoreAsRequest() async throws -> BuiltRequest {
+    try await self.searchStoreAsRequest(options: nil)
+  }
+
+  /// The `searchStoreWithStreamingResponse` operation with every optional parameter left out.
+  public func searchStoreWithStreamingResponse() async throws -> ByteStream {
+    try await self.searchStoreWithStreamingResponse(options: nil)
+  }
+
   /// The `submitAllowance` operation with every optional parameter left out.
   public func submitAllowance(allowance: Allowance) async throws {
     try await self.submitAllowance(allowance: allowance, options: nil)
@@ -547,6 +1038,11 @@ extension StoreApiProtocol {
   /// The `submitAllowanceWithHTTPInfo` operation with every optional parameter left out.
   public func submitAllowanceWithHTTPInfo(allowance: Allowance) async throws -> ApiResult<Void> {
     try await self.submitAllowanceWithHTTPInfo(allowance: allowance, options: nil)
+  }
+
+  /// The `submitAllowanceAsRequest` operation with every optional parameter left out.
+  public func submitAllowanceAsRequest(allowance: Allowance) async throws -> BuiltRequest {
+    try await self.submitAllowanceAsRequest(allowance: allowance, options: nil)
   }
 
   /// The `submitTicket` operation with every optional parameter left out.
@@ -561,6 +1057,18 @@ extension StoreApiProtocol {
     try await self.submitTicketWithHTTPInfo(submitTicket: submitTicket, options: nil)
   }
 
+  /// The `submitTicketAsRequest` operation with every optional parameter left out.
+  public func submitTicketAsRequest(submitTicket: SubmitTicket) async throws -> BuiltRequest {
+    try await self.submitTicketAsRequest(submitTicket: submitTicket, options: nil)
+  }
+
+  /// The `submitTicketWithStreamingResponse` operation with every optional parameter left out.
+  public func submitTicketWithStreamingResponse(submitTicket: SubmitTicket) async throws
+    -> ByteStream
+  {
+    try await self.submitTicketWithStreamingResponse(submitTicket: submitTicket, options: nil)
+  }
+
   /// The `submitTicket_0` operation with every optional parameter left out.
   public func submitTicket_0() async throws {
     try await self.submitTicket_0(options: nil)
@@ -569,6 +1077,11 @@ extension StoreApiProtocol {
   /// The `submitTicket_0WithHTTPInfo` operation with every optional parameter left out.
   public func submitTicket_0WithHTTPInfo() async throws -> ApiResult<Void> {
     try await self.submitTicket_0WithHTTPInfo(options: nil)
+  }
+
+  /// The `submitTicket_0AsRequest` operation with every optional parameter left out.
+  public func submitTicket_0AsRequest() async throws -> BuiltRequest {
+    try await self.submitTicket_0AsRequest(options: nil)
   }
 
   /// The `ticketsSettings` operation with every optional parameter left out.
@@ -583,6 +1096,16 @@ extension StoreApiProtocol {
     try await self.ticketsSettingsWithHTTPInfo(ticketCode: ticketCode, options: nil)
   }
 
+  /// The `ticketsSettingsAsRequest` operation with every optional parameter left out.
+  public func ticketsSettingsAsRequest(ticketCode: String) async throws -> BuiltRequest {
+    try await self.ticketsSettingsAsRequest(ticketCode: ticketCode, options: nil)
+  }
+
+  /// The `ticketsSettingsWithStreamingResponse` operation with every optional parameter left out.
+  public func ticketsSettingsWithStreamingResponse(ticketCode: String) async throws -> ByteStream {
+    try await self.ticketsSettingsWithStreamingResponse(ticketCode: ticketCode, options: nil)
+  }
+
   /// The `traceMemo` operation with every optional parameter left out.
   public func traceMemo(memoId: String) async throws {
     try await self.traceMemo(memoId: memoId, options: nil)
@@ -593,9 +1116,19 @@ extension StoreApiProtocol {
     try await self.traceMemoWithHTTPInfo(memoId: memoId, options: nil)
   }
 
+  /// The `traceMemoAsRequest` operation with every optional parameter left out.
+  public func traceMemoAsRequest(memoId: String) async throws -> BuiltRequest {
+    try await self.traceMemoAsRequest(memoId: memoId, options: nil)
+  }
+
   /// The `watchNoticesStream` operation with every optional parameter left out.
   public func watchNoticesStream() async throws -> SseStream<String> {
     try await self.watchNoticesStream(options: nil, streamOptions: nil)
+  }
+
+  /// The `watchNoticesStreamAsRequest` operation with every optional parameter left out.
+  public func watchNoticesStreamAsRequest() async throws -> BuiltRequest {
+    try await self.watchNoticesStreamAsRequest(options: nil, streamOptions: nil)
   }
 
   /// The `watchOrderEnvelopesStream` operation with every optional parameter left out.
@@ -603,8 +1136,18 @@ extension StoreApiProtocol {
     try await self.watchOrderEnvelopesStream(options: nil, streamOptions: nil)
   }
 
+  /// The `watchOrderEnvelopesStreamAsRequest` operation with every optional parameter left out.
+  public func watchOrderEnvelopesStreamAsRequest() async throws -> BuiltRequest {
+    try await self.watchOrderEnvelopesStreamAsRequest(options: nil, streamOptions: nil)
+  }
+
   /// The `watchOrdersStream` operation with every optional parameter left out.
   public func watchOrdersStream() async throws -> SseStream<Order> {
     try await self.watchOrdersStream(options: nil, streamOptions: nil)
+  }
+
+  /// The `watchOrdersStreamAsRequest` operation with every optional parameter left out.
+  public func watchOrdersStreamAsRequest() async throws -> BuiltRequest {
+    try await self.watchOrdersStreamAsRequest(options: nil, streamOptions: nil)
   }
 }

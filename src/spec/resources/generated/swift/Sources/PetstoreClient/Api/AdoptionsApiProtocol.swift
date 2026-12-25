@@ -9,28 +9,45 @@
 
 import Foundation
 
-/// The contract of ``AdoptionsApi``: every operation of the Adoptions API group and its
-/// `WithHTTPInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
-/// your own tests. A fake implements the full form of each operation; the forms that leave out
-/// the optional parameters are provided by the extension below.
+/// The contract of ``AdoptionsApi``: every operation of the Adoptions API group with its
+/// `WithHTTPInfo` variant, the `AsRequest` method that builds its request and the
+/// `WithStreamingResponse` method that hands over its unread response. Depend on it instead of the class
+/// to substitute a hand-written fake in your own tests. A fake implements the full form of each
+/// operation; the forms that leave out the optional parameters are provided by the extension below.
 public protocol AdoptionsApiProtocol: Sendable {
   func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws -> Adoption
   func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions?) async throws
     -> ApiResult<Adoption>
+  func createAdoptionAsRequest(adoption: Adoption, options: CreateAdoptionOptions?) async throws
+    -> BuiltRequest
+  func createAdoptionWithStreamingResponse(adoption: Adoption, options: CreateAdoptionOptions?)
+    async throws -> ByteStream
   @available(*, deprecated, message: "This operation is deprecated.")
   func findPetsByStatus(options: FindPetsByStatusOptions?) async throws -> [Pet]
   @available(*, deprecated, message: "This operation is deprecated.")
   func findPetsByStatusWithHTTPInfo(options: FindPetsByStatusOptions?) async throws -> ApiResult<
     [Pet]
   >
+  @available(*, deprecated, message: "This operation is deprecated.")
+  func findPetsByStatusAsRequest(options: FindPetsByStatusOptions?) async throws -> BuiltRequest
+  @available(*, deprecated, message: "This operation is deprecated.")
+  func findPetsByStatusWithStreamingResponse(options: FindPetsByStatusOptions?) async throws
+    -> ByteStream
   func getAdoption(adoptionId: UUID, options: GetAdoptionOptions?) async throws -> AdoptionResult
   func getAdoptionWithHTTPInfo(adoptionId: UUID, options: GetAdoptionOptions?) async throws
     -> ApiResult<AdoptionResult>
+  func getAdoptionAsRequest(adoptionId: UUID, options: GetAdoptionOptions?) async throws
+    -> BuiltRequest
+  func getAdoptionWithStreamingResponse(adoptionId: UUID, options: GetAdoptionOptions?) async throws
+    -> ByteStream
   func uploadAdoptionContract(
     adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions?) async throws
   func uploadAdoptionContractWithHTTPInfo(
     adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions?
   ) async throws -> ApiResult<Void>
+  func uploadAdoptionContractAsRequest(
+    adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions?
+  ) async throws -> BuiltRequest
 }
 
 extension AdoptionsApiProtocol {
@@ -45,6 +62,16 @@ extension AdoptionsApiProtocol {
     try await self.createAdoptionWithHTTPInfo(adoption: adoption, options: nil)
   }
 
+  /// The `createAdoptionAsRequest` operation with every optional parameter left out.
+  public func createAdoptionAsRequest(adoption: Adoption) async throws -> BuiltRequest {
+    try await self.createAdoptionAsRequest(adoption: adoption, options: nil)
+  }
+
+  /// The `createAdoptionWithStreamingResponse` operation with every optional parameter left out.
+  public func createAdoptionWithStreamingResponse(adoption: Adoption) async throws -> ByteStream {
+    try await self.createAdoptionWithStreamingResponse(adoption: adoption, options: nil)
+  }
+
   /// The `findPetsByStatus` operation with every optional parameter left out.
   @available(*, deprecated, message: "This operation is deprecated.")
   public func findPetsByStatus() async throws -> [Pet] {
@@ -57,6 +84,18 @@ extension AdoptionsApiProtocol {
     try await self.findPetsByStatusWithHTTPInfo(options: nil)
   }
 
+  /// The `findPetsByStatusAsRequest` operation with every optional parameter left out.
+  @available(*, deprecated, message: "This operation is deprecated.")
+  public func findPetsByStatusAsRequest() async throws -> BuiltRequest {
+    try await self.findPetsByStatusAsRequest(options: nil)
+  }
+
+  /// The `findPetsByStatusWithStreamingResponse` operation with every optional parameter left out.
+  @available(*, deprecated, message: "This operation is deprecated.")
+  public func findPetsByStatusWithStreamingResponse() async throws -> ByteStream {
+    try await self.findPetsByStatusWithStreamingResponse(options: nil)
+  }
+
   /// The `getAdoption` operation with every optional parameter left out.
   public func getAdoption(adoptionId: UUID) async throws -> AdoptionResult {
     try await self.getAdoption(adoptionId: adoptionId, options: nil)
@@ -65,6 +104,16 @@ extension AdoptionsApiProtocol {
   /// The `getAdoptionWithHTTPInfo` operation with every optional parameter left out.
   public func getAdoptionWithHTTPInfo(adoptionId: UUID) async throws -> ApiResult<AdoptionResult> {
     try await self.getAdoptionWithHTTPInfo(adoptionId: adoptionId, options: nil)
+  }
+
+  /// The `getAdoptionAsRequest` operation with every optional parameter left out.
+  public func getAdoptionAsRequest(adoptionId: UUID) async throws -> BuiltRequest {
+    try await self.getAdoptionAsRequest(adoptionId: adoptionId, options: nil)
+  }
+
+  /// The `getAdoptionWithStreamingResponse` operation with every optional parameter left out.
+  public func getAdoptionWithStreamingResponse(adoptionId: UUID) async throws -> ByteStream {
+    try await self.getAdoptionWithStreamingResponse(adoptionId: adoptionId, options: nil)
   }
 
   /// The `uploadAdoptionContract` operation with every optional parameter left out.
@@ -78,5 +127,12 @@ extension AdoptionsApiProtocol {
   {
     try await self.uploadAdoptionContractWithHTTPInfo(
       adoptionId: adoptionId, body: body, options: nil)
+  }
+
+  /// The `uploadAdoptionContractAsRequest` operation with every optional parameter left out.
+  public func uploadAdoptionContractAsRequest(adoptionId: UUID, body: BodySource) async throws
+    -> BuiltRequest
+  {
+    try await self.uploadAdoptionContractAsRequest(adoptionId: adoptionId, body: body, options: nil)
   }
 }
