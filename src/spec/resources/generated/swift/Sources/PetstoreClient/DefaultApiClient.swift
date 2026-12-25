@@ -742,16 +742,25 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         if let response = response { return response }
         throw failure ?? CancellationError()
       }
-      if let response = response { discard(response) }
       onRetry?(
         RetryInfo(
           attempt: attempt + 1, delay: .seconds(delay),
           statusCode: response.map(statusCode) ?? 0, error: failure))
-      try await clock.sleep(for: .seconds(delay))
-      attempt += 1
-      if let refresh = refreshHeaders {
-        current = BaseApi.mergeHeaders(current, overriding: try await refresh())
+      do {
+        try await clock.sleep(for: .seconds(delay))
+        if let refresh = refreshHeaders {
+          current = BaseApi.mergeHeaders(current, overriding: try await refresh())
+        }
+      } catch  where BaseApi.isSDKError(error) {
+        /* With no credential for the retry, the last outcome stands. */
+        if let response = response { return response }
+        throw failure ?? error
+      } catch {
+        if let response = response { discard(response) }
+        throw error
       }
+      if let response = response { discard(response) }
+      attempt += 1
     }
   }
 

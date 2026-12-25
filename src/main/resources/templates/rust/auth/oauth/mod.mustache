@@ -1,6 +1,8 @@
 {{>api_info}}
 
 {{#decided.clientWhen.hasAnyOAuth2}}
+mod oauth2_token;
+pub use oauth2_token::*;
 mod oauth2_token_manager;
 pub use oauth2_token_manager::*;
 {{/decided.clientWhen.hasAnyOAuth2}}

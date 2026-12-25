@@ -78,8 +78,8 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     [Trait("bhv", "langcsharp049")]
     public void TheFieldHoldingTheExchangedTokenCanBeReadSafelyAcrossThreads()
     {
-        FieldInfo field = typeof(OAuth2AuthorizationCodeAuthenticator).GetField(
-            "_tokenExchanged",
+        FieldInfo field = typeof(OAuth2TokenManager).GetField(
+            "_exchanged",
             BindingFlags.NonPublic | BindingFlags.Instance
         )!;
 
@@ -310,17 +310,11 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         await auth.ExchangeCodeAsync("second-code");
 
         auth.InvalidateAccessToken();
-        try
-        {
-            await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
-        }
-        catch (InvalidOperationException) { }
-
-        Assert.DoesNotContain(
-            "refresh_token=ref1",
-            client.LastBody ?? string.Empty,
-            StringComparison.Ordinal
+        await Assert.ThrowsAsync<OAuth2TokenException>(() =>
+            auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken)
         );
+
+        Assert.Equal(2, client.CallCount);
     }
 
     [Fact(DisplayName = "exchanges code with correct grant type")]
@@ -813,16 +807,17 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
             "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":3600}"
         );
         client.Enqueue("{\"access_token\":\"tok2\",\"expires_in\":0}");
-        client.Enqueue("{\"access_token\":\"tok3\",\"expires_in\":3600}");
         var auth = CreateAuthenticator();
         auth.SetApiClient(client);
 
         await auth.ExchangeCodeAsync("a");
         await auth.ExchangeCodeAsync("b");
-        await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
+        var failure = await Assert.ThrowsAsync<OAuth2TokenException>(() =>
+            auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken)
+        );
 
-        Assert.Contains("refresh_token=&", client.LastBody!, StringComparison.Ordinal);
-        Assert.DoesNotContain("ref1", client.LastBody!, StringComparison.Ordinal);
+        Assert.Equal("The access token has expired and no refresh token is held", failure.Message);
+        Assert.Equal(2, client.CallCount);
     }
 
     [Fact(DisplayName = "failed exchange keeps the previous session")]
@@ -917,5 +912,46 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         Assert.Equal(43, first.Length);
         Assert.Matches("^[A-Za-z0-9._~-]{43}$", first);
         Assert.NotEqual(first, second);
+    }
+
+    [Fact(
+        DisplayName = "a restored token lets the authorization code authenticator authenticate without a code exchange, and a revoked one needs a new exchange"
+    )]
+    [Trait("bhv", "authoauthtwoauthcode950")]
+    public async global::System.Threading.Tasks.Task ARestoredTokenNeedsNoCodeExchangeAndARevokedOneNeedsANewOne()
+    {
+        var client = new FakeApiClient();
+        client.Enqueue(
+            "{\"access_token\":\"tok2\",\"refresh_token\":\"ref2\",\"expires_in\":3600}"
+        );
+        client.Enqueue("");
+        var auth = CreateAuthenticator();
+        auth.SetApiClient(client);
+        auth.RestoreToken(new OAuth2Token { AccessToken = "", RefreshToken = "ref1" });
+        List<string?> saved = [];
+        auth.SetTokenListener(
+            (token, _) =>
+            {
+                saved.Add(token.RefreshToken?.Expose());
+                return global::System.Threading.Tasks.Task.CompletedTask;
+            }
+        );
+
+        var headers = await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
+        await auth.RevokeTokenAsync(
+            new Uri("https://auth.example.com/revoke"),
+            TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal("Bearer tok2", headers["Authorization"]);
+        Assert.Equal("ref2", Assert.Single(saved));
+        Assert.Equal(
+            "client_id=my-client-id&client_secret=my-client-secret&token=ref2&token_type_hint=refresh_token",
+            client.LastBody
+        );
+        var refused = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken)
+        );
+        Assert.Equal("Must call ExchangeCodeAsync() before making API requests", refused.Message);
     }
 }

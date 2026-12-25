@@ -18,7 +18,6 @@ import (
 	"fmt"
 	"log"
 	"strings"
-	"sync/atomic"
 	"time"
 
 	"petstore/pkg/auth"
@@ -85,9 +84,6 @@ type OAuth2DeviceAuthorizationAuthenticator struct {
 	refreshURL             string
 	scopes                 []string
 	tokenManager           *OAuth2TokenManager
-	// tokenObtained is set by PollForToken and read by requests on other
-	// goroutines, so it is atomic.
-	tokenObtained atomic.Bool
 }
 
 // NewOAuth2DeviceAuthorizationAuthenticator creates a new device authorization
@@ -139,6 +135,42 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) timeSource() clock.Clock {
 		return clock.System{}
 	}
 	return a.clock
+}
+
+// SetTokenParams sets fields to add to every token request, refreshes included,
+// such as the audience some servers require. A field the grant itself sends
+// keeps its value. The map is copied.
+func (a *OAuth2DeviceAuthorizationAuthenticator) SetTokenParams(params map[string]string) {
+	a.tokenManager.SetTokenParams(params)
+}
+
+// SetTokenListener sets the function told of every token this authenticator
+// obtains, by a grant or a refresh, so that it can be saved for a later process.
+// Nil removes it.
+func (a *OAuth2DeviceAuthorizationAuthenticator) SetTokenListener(listener TokenListener) {
+	a.tokenManager.SetTokenListener(listener)
+}
+
+// RestoreToken makes the authenticator use a token saved earlier, as if it had
+// obtained it itself. No approval is needed then.
+func (a *OAuth2DeviceAuthorizationAuthenticator) RestoreToken(token OAuth2Token) {
+	a.tokenManager.RestoreToken(token)
+}
+
+// RevokeToken revokes the held tokens at revocationURL (RFC 7009) and forgets
+// them, for a sign-out: the user
+// must approve again before the next request. It sends the refresh token,
+// which ends its access tokens too, or the access token when there is no
+// refresh token. A refusal is an *OAuth2ServerException, and the token is then kept.
+func (a *OAuth2DeviceAuthorizationAuthenticator) RevokeToken(revocationURL string) error {
+	return a.RevokeTokenContext(context.Background(), revocationURL)
+}
+
+// RevokeTokenContext is RevokeToken for a caller that may stop waiting:
+// cancelling ctx aborts the request.
+func (a *OAuth2DeviceAuthorizationAuthenticator) RevokeTokenContext(ctx context.Context, revocationURL string) error {
+	params := map[string]string{"client_id": a.clientID}
+	return a.tokenManager.RevokeToken(ctx, revocationURL, params, nil)
 }
 
 // InvalidateAccessToken drops the cached access token and keeps the refresh
@@ -281,7 +313,6 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) PollForTokenContext(ctx context
 		}
 		err = a.tokenManager.exchange(ctx, a.tokenURL, params, nil)
 		if err == nil {
-			a.tokenObtained.Store(true)
 			return nil
 		}
 		var serverErr *errors_pkg.OAuth2ServerException
@@ -308,7 +339,7 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) AuthHeadersOrError() (map[strin
 // AuthHeadersOrErrorContext is AuthHeadersOrError for a request that belongs to
 // an API call: cancelling ctx aborts the token request made for it.
 func (a *OAuth2DeviceAuthorizationAuthenticator) AuthHeadersOrErrorContext(ctx context.Context) (map[string]string, error) {
-	if !a.tokenObtained.Load() {
+	if !a.tokenManager.isExchanged() {
 		return nil, ErrDeviceTokenNotPolled
 	}
 	params := map[string]string{

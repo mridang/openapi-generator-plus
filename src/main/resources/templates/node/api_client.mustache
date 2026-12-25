@@ -85,6 +85,8 @@ export interface SendStreamingOptions extends SendRequestOptions {
  *   exactly as written.
  * - `rawBody` -- fields the specification does not declare, merged into the
  *   top level of a JSON object body after the documented properties.
+ * - `credentialOrigins` -- the origins `request` may send the credential of the
+ *   client to, besides the origin of the base URL.
  */
 export interface RequestOptions {
   readonly signal?: AbortSignal;
@@ -104,6 +106,13 @@ export interface RequestOptions {
    * the whole body. Any other kind of body is refused before anything is sent.
    */
   readonly rawBody?: Record<string, unknown>;
+  /**
+   * The origins, such as `https://files.example.com`, that `request` with an absolute URL may
+   * send the credential of the client to, besides the origin of the base URL. An origin is the
+   * scheme, the host and the port. A request to any other origin goes out without the credential.
+   * An operation of the specification ignores it.
+   */
+  readonly credentialOrigins?: readonly string[];
 }
 
 /**

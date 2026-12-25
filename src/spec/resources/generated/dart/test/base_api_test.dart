@@ -97,6 +97,22 @@ class _BaseApiAuth implements Authenticator {
   Map<String, String> cookieParams() => cookies;
 }
 
+/// Authenticates once and fails with [error] when asked again.
+class _FailingRenewalAuth extends _BaseApiAuth {
+  _FailingRenewalAuth(this.error);
+
+  final Object error;
+  int _asked = 0;
+
+  @override
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async {
+    if (_asked++ > 0) throw error;
+    return headers;
+  }
+}
+
 class _ClientRecordingAuth implements HttpAwareAuthenticator {
   ApiClient? injected;
 
@@ -286,7 +302,7 @@ class _RotatingAuth extends BaseAuthenticator
     CancellationToken? cancellationToken,
   }) async {
     if (failAfterInvalidation && invalidations > 0) {
-      throw StateError('no token');
+      throw OAuth2TokenException('no token');
     }
     return authHeaders();
   }
@@ -6773,6 +6789,19 @@ void main() {
           client.sentHeaders.map((h) => h['Authorization']),
           equals(['Bearer abc', 'Bearer abc']),
         );
+
+        /* Authentication that fails before a retry leaves the answer that led to
+       * it, unless the error is the caller's own. */
+        Future<Object?> failing(Object error) => _RecordingApi(
+          _ScriptedApiClient([_reply(503), _reply(200)]),
+          authenticator: _FailingRenewalAuth(error),
+        ).invokeApi(method: 'GET', path: '/x');
+        await expectLater(
+          failing(OAuth2TokenException('no token')),
+          throwsA(isA<ServiceUnavailableException>()),
+        );
+        final own = StateError('the disk is full');
+        await expectLater(failing(own), throwsA(same(own)));
       },
     );
 

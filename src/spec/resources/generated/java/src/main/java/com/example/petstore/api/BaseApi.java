@@ -37,6 +37,7 @@ import com.example.petstore.errors.SerializationException;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.lang.reflect.Type;
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -1968,6 +1969,8 @@ public abstract class BaseApi {
    * @param body any JSON value, sent as {@code application/json}, or {@code null} for none
    * @param timeoutMillis end-to-end timeout in milliseconds for this call, or {@code null}
    * @param maxRetries retry count for this call, or {@code null} to use the transport's
+   * @param credentialOrigins the origins that may receive the credential besides that of the base
+   *     URL
    * @return the status code, headers, raw body and, for a JSON answer with a body, the decoded JSON
    * @throws IllegalArgumentException if the method or the path is not accepted
    * @throws ApiException if the API call fails
@@ -1979,7 +1982,8 @@ public abstract class BaseApi {
       @Nullable Map<String, String> headers,
       @Nullable Object body,
       @Nullable Integer timeoutMillis,
-      @Nullable Integer maxRetries) {
+      @Nullable Integer maxRetries,
+      List<String> credentialOrigins) {
     String verb = method.toUpperCase(java.util.Locale.ROOT);
     if (!REQUEST_METHODS.contains(verb)) {
       throw new IllegalArgumentException("Unsupported HTTP method '" + method + "'");
@@ -2017,7 +2021,7 @@ public abstract class BaseApi {
             new String[] {"application/json"},
             "application/json",
             null,
-            null,
+            credentialAllowed(path, credentialOrigins) ? null : NO_AUTH,
             timeoutMillis,
             maxRetries,
             null,
@@ -2043,6 +2047,53 @@ public abstract class BaseApi {
       }
     }
     return new ApiResult<>(raw.statusCode(), data, raw.rawBody(), raw.headers());
+  }
+
+  /**
+   * Whether a request may carry the credential of the client: always under the base URL, and for an
+   * absolute URL only on the origin of the base URL or on one of {@code origins}. A URL that holds
+   * user information or a backslash before its path is refused, because two URL parsers can read a
+   * different host from it.
+   */
+  private boolean credentialAllowed(String path, List<String> origins) {
+    if (path.startsWith("/")) {
+      return true;
+    }
+    try {
+      URI target = URI.create(path);
+      if (target.getRawAuthority() == null || target.getRawAuthority().contains("@")) {
+        return false;
+      }
+      return java.util.stream.Stream.concat(
+              java.util.stream.Stream.of(config.getBaseUrl()), origins.stream())
+          .anyMatch(origin -> sameOrigin(origin, target));
+    } catch (IllegalArgumentException malformed) {
+      return false;
+    }
+  }
+
+  /**
+   * Whether an origin and a URL share scheme, host and effective port; a malformed origin shares
+   * none.
+   */
+  private static boolean sameOrigin(String origin, URI target) {
+    try {
+      URI allowed = URI.create(origin);
+      return allowed.getScheme() != null
+          && allowed.getHost() != null
+          && allowed.getScheme().equalsIgnoreCase(target.getScheme())
+          && allowed.getHost().equalsIgnoreCase(target.getHost())
+          && portOf(allowed) == portOf(target);
+    } catch (IllegalArgumentException malformed) {
+      return false;
+    }
+  }
+
+  private static int portOf(URI uri) {
+    if (uri.getPort() >= 0) {
+      return uri.getPort();
+    }
+    return "https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80;
   }
 
   /**

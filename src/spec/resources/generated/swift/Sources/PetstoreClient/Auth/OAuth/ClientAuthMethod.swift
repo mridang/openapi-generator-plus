@@ -17,3 +17,26 @@ public enum ClientAuthMethod: Sendable {
   /// Send credentials via HTTP Basic Authorization header.
   case basic
 }
+
+extension ClientAuthMethod {
+  /// The client authentication of a request to the authorization server: form
+  /// fields, or the `Authorization` header of the Basic method.
+  func credentials(
+    clientID: String, clientSecret: String
+  ) -> (params: [String: String], headers: [String: String]) {
+    guard self == .basic else {
+      return (["client_id": clientID, "client_secret": clientSecret], [:])
+    }
+    /* RFC 6749 §2.3.1: form-urlencode the client_id and client_secret
+     * separately before joining with ':' and base64-encoding. */
+    let joined = Self.formEncode(clientID) + ":" + Self.formEncode(clientSecret)
+    return ([:], ["Authorization": "Basic " + Data(joined.utf8).base64EncodedString()])
+  }
+
+  /// A space is `+` in application/x-www-form-urlencoded, not `%20`.
+  private static func formEncode(_ value: String) -> String {
+    let unreserved = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
+    return (value.addingPercentEncoding(withAllowedCharacters: unreserved) ?? value)
+      .replacingOccurrences(of: "%20", with: "+")
+  }
+}

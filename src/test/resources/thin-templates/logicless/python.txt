@@ -32,6 +32,7 @@ template python/auth/oauth/oauth2_client_credentials_authenticator.mustache
 template python/auth/oauth/oauth2_device_authorization_authenticator.mustache
 template python/auth/oauth/oauth2_implicit_authenticator.mustache
 template python/auth/oauth/oauth2_password_authenticator.mustache
+template python/auth/oauth/oauth2_token.mustache
 template python/auth/oauth/oauth2_token_manager.mustache
 template python/auth/oauth/openid_connect_authenticator.mustache
 template python/authenticator.mustache

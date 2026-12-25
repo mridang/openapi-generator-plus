@@ -1538,4 +1538,39 @@ class ClientTest {
         assertEquals(listOf("o'neil", "a&b"), tenant.enumValues)
         assertEquals("https://o'neil.example.com/api", server.getUrl())
     }
+
+    @Test
+    @Tag("options950")
+    @DisplayName("the request method sends an absolute URL on another origin than the base URL without the credential of the client, and never treats a URL that hides its host behind user information as the base URL")
+    fun theRequestMethodSendsAnAbsoluteUrlOnAnotherOriginWithoutTheCredentialOfTheClient() {
+        val sent = mutableListOf<Sent>()
+        val client = requestClient(sent)
+
+        runBlocking {
+            client.request("GET", "http://other.example/elsewhere", headers = mapOf("X-Probe" to "1"))
+            client.request("GET", "http://user@localhost/hidden")
+        }
+
+        assertEquals(2, sent.size)
+        assertEquals("1", sent[0].headers["X-Probe"])
+        assertNull(sent[0].headers["Authorization"])
+        assertNotEquals("Bearer tok", sent[1].headers["Authorization"])
+    }
+
+    @Test
+    @Tag("options951")
+    @DisplayName("the request method sends the credential of the client to an absolute URL on the origin of the base URL and to the origins the call allows, and to no other")
+    fun theRequestMethodSendsTheCredentialOfTheClientToTheOriginOfTheBaseUrlAndToTheOriginsTheCallAllows() {
+        val sent = mutableListOf<Sent>()
+        val client = requestClient(sent)
+
+        runBlocking {
+            client.request("GET", "http://localhost/v1/things")
+            for (origin in listOf("http://other.example", "https://files.example.com")) {
+                client.request("GET", "http://other.example/elsewhere", options = RequestOptions(credentialOrigins = listOf(origin)))
+            }
+        }
+
+        assertEquals(listOf("Bearer tok", "Bearer tok", null), sent.map { it.headers["Authorization"] })
+    }
 }

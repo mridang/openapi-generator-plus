@@ -288,6 +288,10 @@ module Petstore::Client
               fresh_headers.call(true)
             rescue ::Petstore::Client::Errors::OpenAPIException
               nil
+            rescue StandardError
+              # The caller's own error, such as one of a token listener, is raised unchanged.
+              response.close if stream
+              raise
             end
             if renewed
               # The refused response is closed unread before the replay.
@@ -525,12 +529,15 @@ module Petstore::Client
       # @param method [String, Symbol] one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case
       # @param path [String] a path that starts with +/+ (joined to the base URL) or an
       #   absolute +http://+ or +https://+ URL (used as it is); a +?+ in it starts the query
+      #   An absolute URL gets the credential of the client only when its scheme, host and
+      #   port are those of the base URL or of one of the +credential_origins+.
       # @param query [Hash{String => Object}, nil] query values: a string, number or boolean, or
       #   a list of those (the key repeats); a +nil+ value is left out
       # @param headers [Hash{String => String}, nil] headers that win over the default headers
       # @param body [Object, nil] any JSON value, sent as JSON unless +headers+ name another
       #   content type; nil sends no body
-      # @param options [RequestOptions, nil] the +timeout+, +max_retries+ and +cancellation_token+ of this call
+      # @param options [RequestOptions, nil] the +timeout+, +max_retries+, +cancellation_token+ and
+      #   +credential_origins+ of this call
       # @return [ApiResult] the status, headers and raw body of the response; its data is the
       #   decoded JSON when the response is JSON and not empty, else nil
       # @raise [ArgumentError] if the method or the path is not valid, before anything is sent
@@ -546,7 +553,8 @@ module Petstore::Client
         }
         result = invoke_api_for_result(
           verb.to_sym, path, request_query(query), {}, body.nil? ? nil : ::Petstore::Client::ObjectSerializer.serialize_json_value(body),
-          ['application/json'], body.nil? ? nil : 'application/json', nil, nil,
+          ['application/json'], body.nil? ? nil : 'application/json', nil,
+          credential_allowed?(path, options&.credential_origins || []) ? nil : NO_AUTH,
           raw_body: true,
           operation_id: 'request',
           spec_operation_id: 'request',
@@ -557,6 +565,18 @@ module Petstore::Client
       end
 
       private
+
+      # Whether a +request+ call may send the credential of the client to +path+ (D950):
+      # always for a path under the base URL, and for an absolute URL only when its
+      # origin is that of the base URL or one of +origins+. A URL that holds user
+      # information or a backslash before its path is refused, because two URL parsers
+      # can read a different host from it.
+      def credential_allowed?(path, origins)
+        return true if path.start_with?('/')
+        return false if path.match?(%r{\Ahttps?://[^/?#]*[@\\]})
+
+        [@config.base_url, *origins].any? { |origin| ::Petstore::Client::DefaultApiClient.same_origin?(origin, path) }
+      end
 
       # Gives a new call its generated idempotency key when the transport options
       # name a header for it and the caller sends none of that name. The key goes

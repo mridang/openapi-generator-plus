@@ -21,6 +21,8 @@ use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\Auth\OAuth\ClientAuthMethod;
 use PetstoreClient\Auth\OAuth\LegacyAuthPasswordAuthenticator;
 use PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator;
+use PetstoreClient\Auth\OAuth\OAuth2Token;
+use PetstoreClient\SecretString;
 
 test('the token request uses the password grant type', function (): void {
     $client = new MockTokenApiClient();
@@ -706,3 +708,37 @@ test('the password grant posts to the token URL and refreshes at the refresh URL
     expect($client->capturedRequests[1]['url'])->toBe('https://auth.example.com/refresh');
     expect($client->capturedRequests[1]['body'])->toContain('grant_type=refresh_token');
 })->group('auth051');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('the password authenticator sends its token parameters hands its token to the listener and revokes it with its own client authentication', function (): void {
+    $client = new MockTokenApiClient();
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $client->enqueueResponse(new ApiHttpResponse(200, '{"access_token":"tok1","expires_in":3600}', new ResponseHeaders([])));
+    $client->enqueueResponse(new ApiHttpResponse(200, '', new ResponseHeaders([])));
+    $authenticator = new OAuth2PasswordAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/token',
+        'alice',
+        's3cret',
+        ['read']
+    );
+    $authenticator->setApiClient($client);
+    $authenticator->setTokenParams(['audience' => 'a']);
+    $saved = [];
+    $authenticator->setTokenListener(function (OAuth2Token $token) use (&$saved): void {
+        $saved[] = $token->accessToken->expose();
+    });
+
+    $authenticator->getAuthHeaders();
+    $authenticator->revokeToken('https://auth.example.com/revoke');
+
+    expect($saved)->toBe(['tok1']);
+    expect($client->capturedRequests[0]['body'])->toEndWith('&audience=a');
+    $revocation = $client->capturedRequests[1];
+    expect($revocation['url'])->toBe('https://auth.example.com/revoke');
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect($revocation['body'])->toBe('client_id=my-client-id&client_secret=my-client-secret&token=tok1&token_type_hint=access_token');
+    expect($revocation['headers']['Authorization'] ?? null)->toBeNull();
+})->group('authoauthtwopassword950');

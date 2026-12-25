@@ -18,6 +18,7 @@ import (
 	"{{packageName}}/pkg/auth"
 	"{{packageName}}/pkg/internal/clock"
 	errors_pkg "{{packageName}}/pkg/errors"
+	"{{packageName}}/pkg/secret"
 )
 
 // expirySafetyMargin is the largest safety margin taken off a token's lifetime
@@ -53,7 +54,19 @@ type OAuth2TokenManager struct {
 	refreshToken string
 	tokenExpiry  time.Time
 	stopped      bool
-	/* One manager per scope set an operation asks for, sharing this one's client. */
+	// exchanged reports that a grant the user took part in (a code exchange, an
+	// approved device, a restored token) gave the session.
+	exchanged bool
+	// revoked reports that RevokeToken ended the session and none has replaced it.
+	revoked bool
+	/* The fields SetTokenParams adds to every token request. */
+	tokenParams map[string]string
+	/* Told of every token this manager obtains; nil when nobody listens. */
+	listener TokenListener
+	/* The scope set this manager caches the token of, nil for the configured scopes. */
+	scopes []string
+	/* One manager per scope set an operation asks for, sharing this one's client,
+	 * token parameters and listener. */
 	scoped map[string]*OAuth2TokenManager
 }
 
@@ -96,6 +109,111 @@ func (m *OAuth2TokenManager) SetApiClient(client auth.ApiClient) {
 	defer m.mu.Unlock()
 	m.apiClient = client
 	m.clock = clockOf(client)
+	for _, manager := range m.scoped {
+		manager.SetApiClient(client)
+	}
+}
+
+// SetTokenParams sets fields to add to every token request, refreshes included,
+// such as the audience some servers require. A field the grant itself sends
+// keeps its value. The map is copied.
+func (m *OAuth2TokenManager) SetTokenParams(params map[string]string) {
+	copied := make(map[string]string, len(params))
+	for name, value := range params {
+		copied[name] = value
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.tokenParams = copied
+	for _, manager := range m.scoped {
+		manager.SetTokenParams(copied)
+	}
+}
+
+// SetTokenListener sets the function told of every token this manager obtains.
+// Nil removes it.
+func (m *OAuth2TokenManager) SetTokenListener(listener TokenListener) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.listener = listener
+	for _, manager := range m.scoped {
+		manager.SetTokenListener(listener)
+	}
+}
+
+// RestoreToken replaces the session with a token saved earlier. A token with
+// scopes becomes the token of that scope set. The listener is not told. It waits
+// for a token request in flight, so that its answer cannot replace the token.
+func (m *OAuth2TokenManager) RestoreToken(token OAuth2Token) {
+	if len(token.Scopes) > 0 {
+		scopes := token.Scopes
+		token.Scopes = nil
+		m.ForScopes(scopes).RestoreToken(token)
+		return
+	}
+	/* The background context never ends, so the wait cannot fail. */
+	_ = m.beginRequest(context.Background())
+	defer m.endRequest()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.accessToken = token.AccessToken.Expose()
+	m.refreshToken = token.RefreshToken.Expose()
+	m.tokenExpiry = token.ExpiresAt
+	m.exchanged = true
+	m.revoked = false
+}
+
+// isExchanged reports whether the session came from a grant the user took part
+// in, or from RestoreToken.
+func (m *OAuth2TokenManager) isExchanged() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.exchanged
+}
+
+// RevokeToken revokes the tokens of this manager and of its scope sets at
+// revocationURL (RFC 7009) and forgets them. For each it sends the refresh token,
+// which ends the access tokens of the same grant with it, or the access token
+// when no refresh token is held; a manager that holds neither sends nothing.
+// params and extraHeaders carry the client authentication. When a request fails
+// its error is returned and that token is kept, so the call can be repeated.
+func (m *OAuth2TokenManager) RevokeToken(ctx context.Context, revocationURL string, params map[string]string, extraHeaders map[string]string) error {
+	if err := m.beginRequest(ctx); err != nil {
+		return err
+	}
+	defer m.endRequest()
+	m.mu.Lock()
+	token, hint := m.refreshToken, "refresh_token"
+	if token == "" {
+		token, hint = m.accessToken, "access_token"
+	}
+	stopped := m.stopped
+	m.mu.Unlock()
+	if stopped {
+		return errStopped()
+	}
+	if token != "" {
+		form := map[string]string{"token": token, "token_type_hint": hint}
+		for name, value := range params {
+			form[name] = value
+		}
+		if _, err := m.postForm(ctx, revocationURL, form, extraHeaders); err != nil {
+			return err
+		}
+	}
+	m.mu.Lock()
+	m.accessToken = ""
+	m.refreshToken = ""
+	m.tokenExpiry = time.Time{}
+	m.exchanged = false
+	m.revoked = true
+	m.mu.Unlock()
+	for _, manager := range m.scopedManagers() {
+		if err := manager.RevokeToken(ctx, revocationURL, params, extraHeaders); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // clockOf returns the clock the API client carries, or the system clock when it
@@ -204,7 +322,39 @@ func (m *OAuth2TokenManager) GetAccessTokenWithRefreshContext(ctx context.Contex
 		return token, err
 	}
 
+	token, err := m.requestToken(ctx, tokenURL, refreshURL, params, extraHeaders)
+	if err != nil {
+		return "", err
+	}
+	if err := m.notify(ctx); err != nil {
+		return "", err
+	}
+	return token, nil
+}
+
+// notify hands the session to the listener. The caller holds the request lock,
+// so the listener sees the tokens in the order they were obtained.
+func (m *OAuth2TokenManager) notify(ctx context.Context) error {
+	m.mu.Lock()
+	listener := m.listener
+	token := OAuth2Token{
+		AccessToken:  secret.New{{secretTypeName}}(m.accessToken),
+		RefreshToken: secret.New{{secretTypeName}}(m.refreshToken),
+		ExpiresAt:    m.tokenExpiry,
+		Scopes:       append([]string(nil), m.scopes...),
+	}
+	m.mu.Unlock()
+	if listener == nil {
+		return nil
+	}
+	return listener(ctx, token)
+}
+
+// requestToken runs the refresh grant when a refresh token is held, else the
+// grant of params, and keeps the answer. The caller holds the request lock.
+func (m *OAuth2TokenManager) requestToken(ctx context.Context, tokenURL, refreshURL string, params map[string]string, extraHeaders map[string]string) (string, error) {
 	if params["grant_type"] == "refresh_token" {
+		params = m.withHeldRefreshToken(params)
 		if params["refresh_token"] == "" {
 			return "", errors_pkg.NewOAuth2TokenException("The access token has expired and no refresh token is held")
 		}
@@ -236,6 +386,23 @@ func (m *OAuth2TokenManager) GetAccessTokenWithRefreshContext(ctx context.Contex
 	}
 
 	return m.fetchAndKeep(ctx, tokenURL, params, extraHeaders)
+}
+
+// withHeldRefreshToken returns the params of a refresh grant with the refresh
+// token the manager holds now. The caller read its own before it waited for the
+// request lock, and a refresh, a restore or a revocation may have ended it.
+func (m *OAuth2TokenManager) withHeldRefreshToken(params map[string]string) map[string]string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.refreshToken == "" && !m.revoked {
+		return params
+	}
+	current := make(map[string]string, len(params))
+	for name, value := range params {
+		current[name] = value
+	}
+	current["refresh_token"] = m.refreshToken
+	return current
 }
 
 // errStopped is the failure of every token request after Stop.
@@ -319,6 +486,7 @@ func (m *OAuth2TokenManager) keep(response *tokenResponse) error {
 	m.accessToken = response.accessToken
 	m.refreshToken = response.refreshToken
 	m.tokenExpiry = response.expiry
+	m.revoked = false
 	return nil
 }
 
@@ -364,7 +532,13 @@ func (m *OAuth2TokenManager) exchange(ctx context.Context, tokenURL string, para
 			return err
 		}
 	}
-	return m.keep(response)
+	if err := m.keep(response); err != nil {
+		return err
+	}
+	m.mu.Lock()
+	m.exchanged = true
+	m.mu.Unlock()
+	return m.notify(ctx)
 }
 
 // SetAccessToken manually sets an access token, bypassing the token endpoint.
@@ -417,50 +591,18 @@ func (m *OAuth2TokenManager) scopedManagers() []*OAuth2TokenManager {
 // fetchToken sends one token request and reads its answer. The session is not
 // touched.
 func (m *OAuth2TokenManager) fetchToken(ctx context.Context, tokenURL string, params map[string]string, extraHeaders map[string]string) (*tokenResponse, error) {
-	client := m.client()
-	if client == nil {
-		return nil, ErrApiClientNotInjected
+	form := make(map[string]string, len(params))
+	m.mu.Lock()
+	for name, value := range m.tokenParams {
+		form[name] = value
 	}
-
-	headers := map[string]string{
-		"Content-Type": "application/x-www-form-urlencoded",
-		"Accept":       "application/json",
+	m.mu.Unlock()
+	for name, value := range params {
+		form[name] = value
 	}
-	for k, v := range extraHeaders {
-		headers[k] = v
-	}
-
-	/* Gap 3.2: refuse 307 / 308 on the token POST. RFC 7231 §6.4.7 /
-	 * RFC 7538 require the runtime to replay method and body when
-	 * following 307 / 308 — for a token POST that would forward the
-	 * form-encoded `client_secret` (and `refresh_token` on refresh
-	 * grants) onto the redirect target. If the token endpoint were
-	 * compromised or misconfigured to return a 307 / 308 pointing at an
-	 * attacker host, the credential would be exfiltrated in plain text.
-	 * NoRedirect makes the transport surface the 3xx verbatim so the
-	 * caller fails closed with an OAuth2 server error rather than
-	 * silently leaking the credential. */
-	resp, err := client.SendRequestWithOptions(
-		"POST", tokenURL, headers, []byte(encodeTokenForm(params)),
-		&auth.RequestOptions{NoRedirect: true, Context: ctx})
+	body, err := m.postForm(ctx, tokenURL, form, extraHeaders)
 	if err != nil {
-		/* A transport failure is already a *NetworkException or
-		 * *NetworkTimeoutException; return it unchanged. */
 		return nil, err
-	}
-
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		/* Any non-2xx answer is an *OAuth2ServerException carrying its status,
-		 * including a 3xx: RFC 6749 §3.2 forbids redirects at the token
-		 * endpoint, and with NoRedirect set the transport surfaces the 3xx
-		 * verbatim instead of replaying the credential-bearing POST.
-		 *
-		 * RFC 6749 §5.2: OAuth2 error responses are JSON bodies with
-		 * `error` (required), `error_description`, `error_uri`. Parse
-		 * them into a typed *OAuth2ServerException so callers can recover
-		 * via errors.As. Fall back to the raw body when the response is
-		 * not a valid error object. */
-		return nil, parseOAuth2ServerException(resp.StatusCode, resp.Body)
 	}
 
 	/* expires_in is read as json.RawMessage so the whole parse does not
@@ -475,7 +617,7 @@ func (m *OAuth2TokenManager) fetchToken(ctx context.Context, tokenURL string, pa
 	}
 	/* A 2xx answer the SDK cannot use is an *OAuth2TokenException. The three
 	 * messages are fixed text with no parser detail, the same in every SDK. */
-	trimmedBody := strings.TrimSpace(resp.Body)
+	trimmedBody := strings.TrimSpace(body)
 	if !json.Valid([]byte(trimmedBody)) {
 		return nil, errors_pkg.NewOAuth2TokenException("Token response is not valid JSON")
 	}
@@ -535,6 +677,58 @@ func (m *OAuth2TokenManager) fetchToken(ctx context.Context, tokenURL string, pa
 	}
 
 	return response, nil
+}
+
+// postForm POSTs a form to an endpoint of the authorization server and returns
+// the body of a 2xx answer. Any other answer is an *OAuth2ServerException.
+func (m *OAuth2TokenManager) postForm(ctx context.Context, endpoint string, params map[string]string, extraHeaders map[string]string) (string, error) {
+	client := m.client()
+	if client == nil {
+		return "", ErrApiClientNotInjected
+	}
+
+	headers := map[string]string{
+		"Content-Type": "application/x-www-form-urlencoded",
+		"Accept":       "application/json",
+	}
+	for k, v := range extraHeaders {
+		headers[k] = v
+	}
+
+	/* Gap 3.2: refuse 307 / 308 on the token POST. RFC 7231 §6.4.7 /
+	 * RFC 7538 require the runtime to replay method and body when
+	 * following 307 / 308 — for a token POST that would forward the
+	 * form-encoded `client_secret` (and `refresh_token` on refresh
+	 * grants) onto the redirect target. If the token endpoint were
+	 * compromised or misconfigured to return a 307 / 308 pointing at an
+	 * attacker host, the credential would be exfiltrated in plain text.
+	 * NoRedirect makes the transport surface the 3xx verbatim so the
+	 * caller fails closed with an OAuth2 server error rather than
+	 * silently leaking the credential. */
+	resp, err := client.SendRequestWithOptions(
+		"POST", endpoint, headers, []byte(encodeTokenForm(params)),
+		&auth.RequestOptions{NoRedirect: true, Context: ctx})
+	if err != nil {
+		/* A transport failure is already a *NetworkException or
+		 * *NetworkTimeoutException; return it unchanged. */
+		return "", err
+	}
+
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		/* Any non-2xx answer is an *OAuth2ServerException carrying its status,
+		 * including a 3xx: RFC 6749 §3.2 forbids redirects at the token
+		 * endpoint, and with NoRedirect set the transport surfaces the 3xx
+		 * verbatim instead of replaying the credential-bearing POST.
+		 *
+		 * RFC 6749 §5.2: OAuth2 error responses are JSON bodies with
+		 * `error` (required), `error_description`, `error_uri`. Parse
+		 * them into a typed *OAuth2ServerException so callers can recover
+		 * via errors.As. Fall back to the raw body when the response is
+		 * not a valid error object. */
+		return "", parseOAuth2ServerException(resp.StatusCode, resp.Body)
+	}
+
+	return resp.Body, nil
 }
 
 // tokenFormKeyOrder is the fixed order of the token-request body keys shared
@@ -687,6 +881,9 @@ func (m *OAuth2TokenManager) ForScopes(scopes []string) *OAuth2TokenManager {
 	manager, ok := m.scoped[key]
 	if !ok {
 		manager = NewOAuth2TokenManager()
+		manager.scopes = unique
+		manager.SetTokenParams(m.tokenParams)
+		manager.SetTokenListener(m.listener)
 		m.scoped[key] = manager
 	}
 	if m.apiClient != nil {

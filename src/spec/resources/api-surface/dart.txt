@@ -2299,8 +2299,9 @@ NumberChoice::final int? number
 NumberChoice::int get hashCode
 OAuth2AuthorizationCodeAuthenticator::Future<Map<String, String>> authHeadersAsync({CancellationToken? cancellationToken})
 OAuth2AuthorizationCodeAuthenticator::Future<void> exchangeCode(String code, {void Function(String?)? idTokenCheck})
+OAuth2AuthorizationCodeAuthenticator::Future<void> revokeToken(String revocationUrl, {CancellationToken? cancellationToken})
 OAuth2AuthorizationCodeAuthenticator::Map<String, String> authHeaders()
-OAuth2AuthorizationCodeAuthenticator::OAuth2AuthorizationCodeAuthenticator({required String host, String? clientId, String? clientSecret, String? clientIdVariable, String? clientSecretVariable, required String authorizationUrl, required String tokenUrl, String? redirectUri, String? redirectUriVariable, List<String> scopes = const [], String? refreshUrl, Map<String, String>? environment})
+OAuth2AuthorizationCodeAuthenticator::OAuth2AuthorizationCodeAuthenticator({required String host, String? clientId, String? clientSecret, String? clientIdVariable, String? clientSecretVariable, required String authorizationUrl, required String tokenUrl, String? redirectUri, String? redirectUriVariable, List<String> scopes = const [], String? refreshUrl, Map<String, String>? environment, OAuth2TokenManager? tokenManager})
 OAuth2AuthorizationCodeAuthenticator::String buildAuthorizationUrl([String state = ''])
 OAuth2AuthorizationCodeAuthenticator::String host()
 OAuth2AuthorizationCodeAuthenticator::String toString()
@@ -2308,20 +2309,28 @@ OAuth2AuthorizationCodeAuthenticator::String? get pendingPkceVerifier
 OAuth2AuthorizationCodeAuthenticator::static String pkceChallenge(String verifier)
 OAuth2AuthorizationCodeAuthenticator::void invalidateAccessToken()
 OAuth2AuthorizationCodeAuthenticator::void invalidateRefusedToken(String refusedToken)
+OAuth2AuthorizationCodeAuthenticator::void restoreToken(OAuth2Token token)
 OAuth2AuthorizationCodeAuthenticator::void resumePkce(String? verifier)
 OAuth2AuthorizationCodeAuthenticator::void setApiClient(ApiClient client)
+OAuth2AuthorizationCodeAuthenticator::void setTokenListener(FutureOr<void> Function(OAuth2Token)? listener)
+OAuth2AuthorizationCodeAuthenticator::void setTokenParams(Map<String, String> params)
 OAuth2ClientCredentialsAuthenticator::Authenticator withScopes(List<String> scopes)
 OAuth2ClientCredentialsAuthenticator::Future<Map<String, String>> authHeadersAsync({CancellationToken? cancellationToken})
+OAuth2ClientCredentialsAuthenticator::Future<void> revokeToken(String revocationUrl, {CancellationToken? cancellationToken})
 OAuth2ClientCredentialsAuthenticator::Map<String, String> authHeaders()
 OAuth2ClientCredentialsAuthenticator::OAuth2ClientCredentialsAuthenticator({required String host, String? clientId, String? clientSecret, String? clientIdVariable, String? clientSecretVariable, required String tokenUrl, List<String> scopes = const [], ClientAuthMethod clientAuthMethod = ClientAuthMethod.body, Map<String, String>? environment})
 OAuth2ClientCredentialsAuthenticator::String host()
 OAuth2ClientCredentialsAuthenticator::String toString()
 OAuth2ClientCredentialsAuthenticator::void invalidateAccessToken()
 OAuth2ClientCredentialsAuthenticator::void invalidateRefusedToken(String refusedToken)
+OAuth2ClientCredentialsAuthenticator::void restoreToken(OAuth2Token token)
 OAuth2ClientCredentialsAuthenticator::void setApiClient(ApiClient client)
+OAuth2ClientCredentialsAuthenticator::void setTokenListener(FutureOr<void> Function(OAuth2Token)? listener)
+OAuth2ClientCredentialsAuthenticator::void setTokenParams(Map<String, String> params)
 OAuth2DeviceAuthorizationAuthenticator::Future<DeviceAuthorization> requestDeviceAuthorization()
 OAuth2DeviceAuthorizationAuthenticator::Future<Map<String, String>> authHeadersAsync({CancellationToken? cancellationToken})
 OAuth2DeviceAuthorizationAuthenticator::Future<void> pollForToken(DeviceAuthorization authorization, {CancellationToken? cancellationToken})
+OAuth2DeviceAuthorizationAuthenticator::Future<void> revokeToken(String revocationUrl, {CancellationToken? cancellationToken})
 OAuth2DeviceAuthorizationAuthenticator::Future<void> sleepBeforePoll(Duration delay)
 OAuth2DeviceAuthorizationAuthenticator::Map<String, String> authHeaders()
 OAuth2DeviceAuthorizationAuthenticator::OAuth2DeviceAuthorizationAuthenticator({required String host, String? clientId, String? clientIdVariable, required String deviceAuthorizationUrl, required String tokenUrl, List<String> scopes = const [], String? refreshUrl, Map<String, String>? environment})
@@ -2330,7 +2339,10 @@ OAuth2DeviceAuthorizationAuthenticator::String toString()
 OAuth2DeviceAuthorizationAuthenticator::int monotonicMilliseconds()
 OAuth2DeviceAuthorizationAuthenticator::void invalidateAccessToken()
 OAuth2DeviceAuthorizationAuthenticator::void invalidateRefusedToken(String refusedToken)
+OAuth2DeviceAuthorizationAuthenticator::void restoreToken(OAuth2Token token)
 OAuth2DeviceAuthorizationAuthenticator::void setApiClient(ApiClient client)
+OAuth2DeviceAuthorizationAuthenticator::void setTokenListener(FutureOr<void> Function(OAuth2Token)? listener)
+OAuth2DeviceAuthorizationAuthenticator::void setTokenParams(Map<String, String> params)
 OAuth2ImplicitAuthenticator::Map<String, String> authHeaders()
 OAuth2ImplicitAuthenticator::OAuth2ImplicitAuthenticator({required String host, String? clientId, String? clientIdVariable, required String authorizationUrl, List<String> scopes = const [], Map<String, String>? environment})
 OAuth2ImplicitAuthenticator::String buildAuthorizationUrl([String state = ''])
@@ -2340,13 +2352,17 @@ OAuth2ImplicitAuthenticator::void setAccessToken(String token)
 OAuth2ImplicitAuthenticator::void setApiClient(ApiClient client)
 OAuth2PasswordAuthenticator::Authenticator withScopes(List<String> scopes)
 OAuth2PasswordAuthenticator::Future<Map<String, String>> authHeadersAsync({CancellationToken? cancellationToken})
+OAuth2PasswordAuthenticator::Future<void> revokeToken(String revocationUrl, {CancellationToken? cancellationToken})
 OAuth2PasswordAuthenticator::Map<String, String> authHeaders()
 OAuth2PasswordAuthenticator::OAuth2PasswordAuthenticator({required String host, String? clientId, String? clientSecret, String? clientIdVariable, String? clientSecretVariable, required String tokenUrl, String? username, String? password, String? usernameVariable, String? passwordVariable, List<String> scopes = const [], String? refreshUrl, ClientAuthMethod clientAuthMethod = ClientAuthMethod.body, Map<String, String>? environment})
 OAuth2PasswordAuthenticator::String host()
 OAuth2PasswordAuthenticator::String toString()
 OAuth2PasswordAuthenticator::void invalidateAccessToken()
 OAuth2PasswordAuthenticator::void invalidateRefusedToken(String refusedToken)
+OAuth2PasswordAuthenticator::void restoreToken(OAuth2Token token)
 OAuth2PasswordAuthenticator::void setApiClient(ApiClient client)
+OAuth2PasswordAuthenticator::void setTokenListener(FutureOr<void> Function(OAuth2Token)? listener)
+OAuth2PasswordAuthenticator::void setTokenParams(Map<String, String> params)
 OAuth2ServerException::OAuth2ServerException(int statusCode, String? code, String? description, String? uri, String rawBody)
 OAuth2ServerException::String toString()
 OAuth2ServerException::final String message
@@ -2355,20 +2371,31 @@ OAuth2ServerException::final String? code
 OAuth2ServerException::final String? description
 OAuth2ServerException::final String? uri
 OAuth2ServerException::final int statusCode
+OAuth2Token::OAuth2Token({required SecretString accessToken, SecretString? refreshToken, DateTime? expiresAt, List<String> scopes = const []})
+OAuth2Token::String toString()
+OAuth2Token::final DateTime? expiresAt
+OAuth2Token::final List<String> scopes
+OAuth2Token::final SecretString accessToken
+OAuth2Token::final SecretString? refreshToken
 OAuth2TokenException::OAuth2TokenException(String message)
 OAuth2TokenException::String toString()
 OAuth2TokenException::final String message
 OAuth2TokenManager::Future<String> getAccessToken(String tokenUrl, Map<String, String> params, [Map<String, String> extraHeaders = const {}, String? refreshUrl, CancellationToken? cancellationToken])
 OAuth2TokenManager::Future<String> postForm(String url, Map<String, String> params)
 OAuth2TokenManager::Future<void> exchange(String tokenUrl, Map<String, String> params, [Map<String, String> extraHeaders = const {}, void Function(String?)? idTokenCheck, CancellationToken? cancellationToken])
+OAuth2TokenManager::Future<void> revokeToken(String revocationUrl, [Map<String, String> params = const {}, Map<String, String> extraHeaders = const {}, CancellationToken? cancellationToken])
 OAuth2TokenManager::OAuth2TokenManager forScopes(Iterable<String> scopes)
 OAuth2TokenManager::OAuth2TokenManager()
 OAuth2TokenManager::String get refreshToken
+OAuth2TokenManager::bool get isExchanged
 OAuth2TokenManager::static int lifetimeSeconds(Object? raw, {int malformed = 0})
 OAuth2TokenManager::void invalidateAccessToken()
 OAuth2TokenManager::void invalidateRefusedToken(String refusedToken)
+OAuth2TokenManager::void restoreToken(OAuth2Token token)
 OAuth2TokenManager::void setAccessToken(String token)
 OAuth2TokenManager::void setApiClient(ApiClient client)
+OAuth2TokenManager::void setTokenListener(FutureOr<void> Function(OAuth2Token)? listener)
+OAuth2TokenManager::void setTokenParams(Map<String, String> params)
 OAuth2TokenManager::void stop()
 Object? geoPointToJson((double, double, String)? value)
 Object? letterRouteToJson((String, int)? value)
@@ -2378,13 +2405,17 @@ OpenAPIException::String toString()
 OpenIdConnectAuthenticator::Future<Map<String, String>> authHeadersAsync({CancellationToken? cancellationToken})
 OpenIdConnectAuthenticator::Future<String> buildAuthorizationUrl([String state = ''])
 OpenIdConnectAuthenticator::Future<void> exchangeCode(String code)
+OpenIdConnectAuthenticator::Future<void> revokeToken(String revocationUrl, {CancellationToken? cancellationToken})
 OpenIdConnectAuthenticator::Map<String, String> authHeaders()
 OpenIdConnectAuthenticator::OpenIdConnectAuthenticator({required String host, required String openIdConnectUrl, String? clientId, String? clientSecret, String? clientIdVariable, String? clientSecretVariable, String? redirectUri, String? redirectUriVariable, List<String> scopes = const [], Map<String, String>? environment})
 OpenIdConnectAuthenticator::String host()
 OpenIdConnectAuthenticator::String toString()
 OpenIdConnectAuthenticator::void invalidateAccessToken()
 OpenIdConnectAuthenticator::void invalidateRefusedToken(String refusedToken)
+OpenIdConnectAuthenticator::void restoreToken(OAuth2Token token)
 OpenIdConnectAuthenticator::void setApiClient(ApiClient client)
+OpenIdConnectAuthenticator::void setTokenListener(FutureOr<void> Function(OAuth2Token)? listener)
+OpenIdConnectAuthenticator::void setTokenParams(Map<String, String> params)
 OptionsMemoOptions::OptionsMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
 OptionsMemoOptions::final CancellationToken? cancellationToken
 OptionsMemoOptions::final Map<String, Object?>? rawBody
@@ -3422,8 +3453,9 @@ RejectedRequest::int get hashCode
 RejectedRequestException::RejectedRequest? get errorBody
 RejectedRequestException::RejectedRequestException({required int statusCode, required String message, String? responseBody, ResponseHeaders? responseHeaders, RejectedRequest? errorBody, Object? cause, String? requestMethod, String? requestPath})
 RejectedRequestException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
-RequestOptions::RequestOptions({int? timeout, int? maxRetries, CancellationToken? cancellationToken})
+RequestOptions::RequestOptions({int? timeout, int? maxRetries, List<String> credentialOrigins = const [], CancellationToken? cancellationToken})
 RequestOptions::final CancellationToken? cancellationToken
+RequestOptions::final List<String> credentialOrigins
 RequestOptions::final int? maxRetries
 RequestOptions::final int? timeout
 RequestTimeoutException::RequestTimeoutException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
@@ -5376,6 +5408,7 @@ final class ByteStream extends Stream<List<int>>
 final class CancellationToken
 final class CancelledException implements Exception
 final class JsonLinesStream<T> extends Stream<T>
+final class OAuth2Token
 final class Page<T, C>
 final class Paginator<T, C>
 final class PatchValue<T extends Object>
@@ -5386,5 +5419,6 @@ typedef ContentDecoder = List<int> Function(List<int>)
 typedef ErrorFactory = ApiException Function({String? requestMethod, String? requestPath, String? responseBody, ResponseHeaders? responseHeaders, required int statusCode})
 typedef GeoPoint = (double, double, String)
 typedef LetterRoute = (String, int)
+typedef TokenListener = FutureOr<void> Function(OAuth2Token)
 void validateMultipartFieldName(String? name)
 void validateMultipartFilename(String? filename)

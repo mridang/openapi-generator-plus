@@ -126,12 +126,14 @@ class ClientProtocol(Protocol):
         Args:
             method: One of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case.
             path: A path that starts with ``/`` (joined to the base URL) or an absolute
-                ``http://`` or ``https://`` URL (used as it is).
+                ``http://`` or ``https://`` URL (used as it is). An absolute URL gets the
+                credential of the client only when its scheme, host and port are those of
+                the base URL or of one of ``credential_origins``.
             query: Query values, each a string, number, boolean or a list of those (the
                 key repeats); a ``None`` value is left out.
             headers: Headers that win over the default headers.
             body: Any JSON value, sent as JSON; ``None`` sends no body.
-            options: The ``timeout`` and ``max_retries`` of this call.
+            options: The ``timeout``, ``max_retries`` and ``credential_origins`` of this call.
 
         Returns:
             The status code, the headers, the raw body and ``data``, the decoded JSON
@@ -372,12 +374,14 @@ class Client:
         Args:
             method: One of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case.
             path: A path that starts with ``/`` (joined to the base URL) or an absolute
-                ``http://`` or ``https://`` URL (used as it is).
+                ``http://`` or ``https://`` URL (used as it is). An absolute URL gets the
+                credential of the client only when its scheme, host and port are those of
+                the base URL or of one of ``credential_origins``.
             query: Query values, each a string, number, boolean or a list of those (the
                 key repeats); a ``None`` value is left out.
             headers: Headers that win over the default headers.
             body: Any JSON value, sent as JSON; ``None`` sends no body.
-            options: The ``timeout`` and ``max_retries`` of this call.
+            options: The ``timeout``, ``max_retries`` and ``credential_origins`` of this call.
 
         Returns:
             The status code, the headers, the raw body and ``data``, the decoded JSON

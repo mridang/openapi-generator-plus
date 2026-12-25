@@ -271,6 +271,10 @@ field petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator.BaseAuthentic
 field petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator.BaseAuthenticator petstore/pkg/auth.BaseAuthenticator embedded
 field petstore/pkg/auth/oauth.OAuth2ImplicitAuthenticator.BaseAuthenticator petstore/pkg/auth.BaseAuthenticator embedded
 field petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator.BaseAuthenticator petstore/pkg/auth.BaseAuthenticator embedded
+field petstore/pkg/auth/oauth.OAuth2Token.AccessToken petstore/pkg/secret.SecretString
+field petstore/pkg/auth/oauth.OAuth2Token.ExpiresAt time.Time
+field petstore/pkg/auth/oauth.OAuth2Token.RefreshToken petstore/pkg/secret.SecretString
+field petstore/pkg/auth/oauth.OAuth2Token.Scopes []string
 field petstore/pkg/auth/oauth.OpenIdConnectAuthenticator.BaseAuthenticator petstore/pkg/auth.BaseAuthenticator embedded
 field petstore/pkg/auth/oauth.PartnerAuthClientCredentialsAuthenticator.OAuth2ClientCredentialsAuthenticator *petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator embedded
 field petstore/pkg/auth/oauth.PkceAuthAuthorizationCodeAuthenticator.OAuth2AuthorizationCodeAuthenticator *petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator embedded
@@ -1016,6 +1020,7 @@ func petstore/pkg.SetTraceContextPropagator(petstore/pkg.TraceContextPropagatorF
 func petstore/pkg.UnmarshalDurationProtoJSON(string) (time.Duration, error)
 func petstore/pkg.WithCallHook(petstore/pkg.CallHook) petstore/pkg.ClientOption
 func petstore/pkg.WithClock(petstore/pkg.Clock) petstore/pkg.ClientOption
+func petstore/pkg.WithCredentialOrigins(...string) petstore/pkg.RequestOption
 func petstore/pkg.WithHeaders(map[string]string) petstore/pkg.RequestOption
 func petstore/pkg.WithIdleTimeout(time.Duration) petstore/pkg.RequestOption
 func petstore/pkg.WithLastEventID(string) petstore/pkg.RequestOption
@@ -1833,7 +1838,12 @@ method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).GoString(
 method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).Host() string
 method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).InvalidateAccessToken()
 method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).InvalidateRefusedToken(string)
+method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).RestoreToken(petstore/pkg/auth/oauth.OAuth2Token)
+method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).RevokeToken(string) error
+method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).RevokeTokenContext(context.Context, string) error
 method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
+method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).SetTokenListener(petstore/pkg/auth/oauth.TokenListener)
+method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).SetTokenParams(map[string]string)
 method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).String() string
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).AuthHeaders() map[string]string
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).AuthHeadersOrError() (map[string]string, error)
@@ -1841,7 +1851,12 @@ method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).AuthHeade
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).Host() string
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).InvalidateAccessToken()
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).InvalidateRefusedToken(string)
+method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).RestoreToken(petstore/pkg/auth/oauth.OAuth2Token)
+method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).RevokeToken(string) error
+method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).RevokeTokenContext(context.Context, string) error
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
+method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).SetTokenListener(petstore/pkg/auth/oauth.TokenListener)
+method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).SetTokenParams(map[string]string)
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).WithClientAuthMethod(petstore/pkg/auth/oauth.ClientAuthMethod) *petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).WithScopes([]string) petstore/pkg/auth.HttpAwareAuthenticator
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).AuthHeaders() map[string]string
@@ -1855,7 +1870,12 @@ method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).PollFor
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).PollForTokenContext(context.Context, petstore/pkg/auth/oauth.DeviceAuthorization) error
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).RequestDeviceAuthorization() (*petstore/pkg/auth/oauth.DeviceAuthorization, error)
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).RequestDeviceAuthorizationContext(context.Context) (*petstore/pkg/auth/oauth.DeviceAuthorization, error)
+method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).RestoreToken(petstore/pkg/auth/oauth.OAuth2Token)
+method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).RevokeToken(string) error
+method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).RevokeTokenContext(context.Context, string) error
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
+method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).SetTokenListener(petstore/pkg/auth/oauth.TokenListener)
+method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).SetTokenParams(map[string]string)
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).String() string
 method (*petstore/pkg/auth/oauth.OAuth2ImplicitAuthenticator).AuthHeaders() map[string]string
 method (*petstore/pkg/auth/oauth.OAuth2ImplicitAuthenticator).AuthHeadersOrError() (map[string]string, error)
@@ -1871,7 +1891,12 @@ method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).AuthHeadersOrError
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).Host() string
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).InvalidateAccessToken()
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).InvalidateRefusedToken(string)
+method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).RestoreToken(petstore/pkg/auth/oauth.OAuth2Token)
+method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).RevokeToken(string) error
+method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).RevokeTokenContext(context.Context, string) error
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
+method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).SetTokenListener(petstore/pkg/auth/oauth.TokenListener)
+method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).SetTokenParams(map[string]string)
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).WithClientAuthMethod(petstore/pkg/auth/oauth.ClientAuthMethod) *petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).WithScopes([]string) petstore/pkg/auth.HttpAwareAuthenticator
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).Exchange(string, map[string]string) error
@@ -1885,8 +1910,12 @@ method (*petstore/pkg/auth/oauth.OAuth2TokenManager).GoString() string
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).InvalidateAccessToken()
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).InvalidateRefusedToken(string)
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).RefreshToken() string
+method (*petstore/pkg/auth/oauth.OAuth2TokenManager).RestoreToken(petstore/pkg/auth/oauth.OAuth2Token)
+method (*petstore/pkg/auth/oauth.OAuth2TokenManager).RevokeToken(context.Context, string, map[string]string, map[string]string) error
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).SetAccessToken(string)
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).SetApiClient(petstore/pkg/auth.ApiClient)
+method (*petstore/pkg/auth/oauth.OAuth2TokenManager).SetTokenListener(petstore/pkg/auth/oauth.TokenListener)
+method (*petstore/pkg/auth/oauth.OAuth2TokenManager).SetTokenParams(map[string]string)
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).Stop()
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).String() string
 method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).AuthHeaders() map[string]string
@@ -1899,7 +1928,12 @@ method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).GoString() string
 method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).Host() string
 method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).InvalidateAccessToken()
 method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).InvalidateRefusedToken(string)
+method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).RestoreToken(petstore/pkg/auth/oauth.OAuth2Token)
+method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).RevokeToken(string) error
+method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).RevokeTokenContext(context.Context, string) error
 method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
+method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).SetTokenListener(petstore/pkg/auth/oauth.TokenListener)
+method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).SetTokenParams(map[string]string)
 method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).String() string
 method (*petstore/pkg/errors.AccessRefusalException).Body() *petstore/pkg/models.AccessRefusal
 method (*petstore/pkg/errors.AccessRefusalException).Unwrap() error
@@ -4842,12 +4876,14 @@ type petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator struct
 type petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator struct
 type petstore/pkg/auth/oauth.OAuth2ImplicitAuthenticator struct
 type petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator struct
+type petstore/pkg/auth/oauth.OAuth2Token struct
 type petstore/pkg/auth/oauth.OAuth2TokenManager struct
 type petstore/pkg/auth/oauth.OpenIdConnectAuthenticator struct
 type petstore/pkg/auth/oauth.PartnerAuthClientCredentialsAuthenticator struct
 type petstore/pkg/auth/oauth.PkceAuthAuthorizationCodeAuthenticator struct
 type petstore/pkg/auth/oauth.PkceAuthImplicitAuthenticator struct
 type petstore/pkg/auth/oauth.SsoAuthAuthenticator struct
+type petstore/pkg/auth/oauth.TokenListener func(ctx context.Context, token petstore/pkg/auth/oauth.OAuth2Token) error
 type petstore/pkg/auth/oauth.UserAuthAuthorizationCodeAuthenticator struct
 type petstore/pkg/errors.AccessRefusalException struct
 type petstore/pkg/errors.ApiException struct

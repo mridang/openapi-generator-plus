@@ -18,6 +18,8 @@ from petstore_client.auth.oauth.client_auth_method import ClientAuthMethod
 from petstore_client.auth.oauth.oauth2_password_authenticator import (
     OAuth2PasswordAuthenticator,
 )
+from petstore_client.auth.oauth.oauth2_token import OAuth2Token
+from petstore_client.secret_string import SecretString
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 
 
@@ -656,3 +658,34 @@ class TestInvalidateAccessToken:
         second_body = api_client.requests[1].body
         assert "grant_type=refresh_token" in second_body
         assert "refresh_token=r1" in second_body
+
+
+class TestSavedTokens:
+    @pytest.mark.bhv("authoauthtwopassword950")
+    def test_the_password_authenticator_sends_its_token_parameters_hands_its_token_to_the_listener_and_revokes_it_with_its_own_client_authentication(
+        self,
+    ) -> None:
+        auth = _create_authenticator()
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                200, '{"access_token":"tok1","expires_in":3600}', ResponseHeaders()
+            ),
+            ApiHttpResponse(200, "", ResponseHeaders()),
+        )
+        auth.set_api_client(api_client)
+        auth.set_token_params({"audience": "a"})
+        saved: List[OAuth2Token] = []
+        auth.set_token_listener(saved.append)
+
+        auth.get_auth_headers()
+        auth.revoke_token("https://auth.example.com/revoke")
+
+        assert [token.access_token for token in saved] == [SecretString("tok1")]
+        grant, revocation = api_client.requests
+        assert grant.body.endswith("&audience=a")
+        assert revocation.url == "https://auth.example.com/revoke"
+        assert (
+            revocation.body
+            == "client_id=my_client_id&client_secret=my_client_secret&token=tok1&token_type_hint=access_token"
+        )
+        assert "Authorization" not in revocation.headers
