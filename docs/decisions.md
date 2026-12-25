@@ -1919,6 +1919,22 @@ No language is left out. What differs is what each one already has to tell absen
 
 **Consequences.** Kotlin only. Java sends with `java.net.http`, which Android does not have, so the Java page points to Kotlin. The other languages have no Android app of their own to be shrunk into; Dart runs there through Flutter, whose compiler shrinks Dart code without such rules. `KotlinAndroidSpec` runs R8 over a small app and compares its output before and after, builds DEX code for API level 26 and checks the jar with Animal Sniffer. `langkotlin062` checks that the rules are in the artifact. Nothing runs on a device or an emulator.
 
+## D982: Python can send on the event loop with httpx
+
+**Context.** The Python operations are `async def` over a blocking urllib3 pool, through `asyncio.to_thread`. The default thread pool holds `min(32, cores + 4)` threads, so more calls than that wait for each other ([#946](https://github.com/mridang/openapi-generator-plus/issues/946)). Fern runs its async client on httpx. D299 allows a transport per target with the same capabilities and the same refusals.
+
+**Options considered.** (1) Move the SDK to httpx. Every user would get four more dependencies, and `pool_manager` would lose its meaning, which is a break. (2) A second, separate transport written for httpx. The rules of a call (header order, redirect guards, decoding, error texts) are some 900 lines, and two copies drift. (3) One set of rules and two ways to do the I/O. (4) Let the user pass a larger executor. It still costs a thread per call.
+
+**Decision.** Option 3, behind `TransportOptions.async_transport`, which is off by default.
+
+- The header phase of `DefaultApiClient` is a generator that yields what it needs from a transport: send this request, drain that redirect. urllib3 performs the steps on the calling thread and `HttpxApiClient` performs them on the event loop. The tail of a call, from the raw body to the decoded response, is one method for both.
+- `HttpxApiClient` uses `httpx.AsyncHTTPTransport` and not `httpx.AsyncClient`, whose cookies, redirects, default headers and environment proxies the SDK would have to switch off. urllib3 parses the URL and builds the TLS settings for both.
+- httpx is an extra, `[httpx]`, and one internal module imports it. A missing httpx and a `pool_manager` beside the option are refused when the client is built.
+- A connection cannot move between event loops, so each loop has its own pool.
+- The authenticators stay synchronous. They run on a worker thread and send with urllib3, as before.
+
+**Consequences.** Python only. Node, Dart, C#, Kotlin, Rust and Swift already wait without a thread per call; Go and Elixir have cheap processes of their own; Java, Ruby and PHP block by design (D111). The public API gains one option. `test_httpx_api_client.py` sends the same calls through both transports and compares the bytes. When the rules of a call change, they change in `DefaultApiClient` once; a new kind of I/O needs a step that both transports perform.
+
 ## Decision numbers in use
 
 D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work), and D980 to D982, which are the platform gaps (D983 to D989 are held for that work) (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

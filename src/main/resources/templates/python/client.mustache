@@ -24,6 +24,25 @@ def _from_environment(variable: str) -> Optional[str]:
     return os.environ.get(variable) or None
 
 
+def _new_api_client(
+    transport_options: TransportOptions, pool_manager: Optional[Any], clock: Optional[Clock]
+) -> DefaultApiClient:
+    """The transport the options ask for: urllib3, or httpx when ``async_transport`` is on."""
+    if not transport_options.async_transport:
+        return DefaultApiClient(transport_options, pool_manager, clock)
+    if pool_manager is not None:
+        raise ValueError(
+            'A caller-supplied pool_manager sends with urllib3; remove it or turn async_transport off'
+        )
+    try:
+        from {{packageName}}._httpx_api_client import HttpxApiClient
+    except ImportError as error:
+        raise ImportError(
+            'async_transport needs httpx: install it with pip install "{{projectName}}[httpx]"'
+        ) from error
+    return HttpxApiClient(transport_options, clock)
+
+
 class {{clientInterfaceName}}(Protocol):
     """The contract of :class:`{{clientClassName}}`: every API group typed as its group protocol,
     plus ``close`` and the context-manager methods. Depend on it instead of the class to
@@ -155,7 +174,8 @@ class {{clientClassName}}:
                 (timeout, redirects, user agent, default headers) are applied
                 on top of it and the SDK never closes it. It cannot be
                 combined with a proxy or TLS setting in ``transport_options``;
-                a conflict raises :class:`ValueError`.
+                a conflict raises :class:`ValueError`. So does combining it with
+                ``async_transport``, which does not send with urllib3.
             call_hook: A :class:`CallHook` that runs around every operation
                 call: it can edit the request headers and observe the outcome.
             clock: The source of time the client reads and waits on (token
@@ -167,6 +187,7 @@ class {{clientClassName}}:
 
         Raises:
             ValueError: If no credential is given at all.
+            ImportError: If ``async_transport`` is on and httpx is not installed.
         """
         schemes: Dict[str, Authenticator] = {}
 {{#pySdk.schemes}}
@@ -180,7 +201,7 @@ class {{clientClassName}}:
         if transport_options is None:
             transport_options = TransportOptions.builder().build()
 
-        api_client = DefaultApiClient(transport_options, pool_manager, clock)
+        api_client = _new_api_client(transport_options, pool_manager, clock)
         self._api_client = api_client
 
         for credential in credentials:
