@@ -2061,6 +2061,48 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
       assert OAuth2TokenManager.revoke_token(later, @revocation_url, %{}) == :ok
       assert FakeApiClient.last_body(fake_client) == "token=tok1&token_type_hint=access_token"
     end
+
+    @tag bhv: "authoauthtwotokenmgr956"
+    test "a token restored while a token request is in flight is the session that is kept" do
+      manager = manager_on(%HeldApiClient{test: self()})
+      running = Task.async(fn -> OAuth2TokenManager.get_access_token(manager, @token_url, @grant) end)
+      assert_receive {:token_request, held}
+
+      restored = %OAuth2Token{access_token: {{secretTypeName}}.new("restored")}
+      restoring = Task.async(fn -> OAuth2TokenManager.restore_token(manager, restored) end)
+      assert Task.yield(restoring, 50) == nil
+      send(held, {:answer, "late"})
+
+      assert Task.await(running) == "late-tok"
+      assert Task.await(restoring) == :ok
+      assert OAuth2TokenManager.get_access_token(manager, @token_url, @grant) == "restored"
+      assert OAuth2TokenManager.refresh_token(manager) == nil
+    end
+
+    @tag bhv: "authoauthtwotokenmgr957"
+    test "a call that waited for a revocation does not refresh with the revoked token" do
+      manager = manager_on(%HeldApiClient{test: self()})
+      session = %OAuth2Token{access_token: {{secretTypeName}}.new(""), refresh_token: {{secretTypeName}}.new("revoked")}
+      OAuth2TokenManager.restore_token(manager, session)
+      revoking = Task.async(fn -> OAuth2TokenManager.revoke_token(manager, @revocation_url, %{}) end)
+      assert_receive {:token_request, held}
+
+      # The params hold the refresh token as it was before the revocation.
+      stale = %{"grant_type" => "refresh_token", "refresh_token" => "revoked"}
+
+      waiting =
+        Task.async(fn ->
+          assert_raise {{moduleName}}.Errors.OAuth2TokenException,
+                       "The access token has expired and no refresh token is held",
+                       fn -> OAuth2TokenManager.get_access_token(manager, @token_url, stale) end
+        end)
+
+      assert Task.yield(waiting, 50) == nil
+      send(held, {:answer, "revocation"})
+      assert Task.await(revoking) == :ok
+      refute_receive {:token_request, _}, 100
+      Task.await(waiting)
+    end
   end
 {{#decided.clientWhen.hasOAuth2DeviceAuthorization}}
 

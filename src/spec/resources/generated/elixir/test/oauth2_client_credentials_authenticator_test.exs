@@ -606,6 +606,22 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticatorTest do
 
       refute inspect(auth) =~ "my-client-secret"
       assert inspect(auth) =~ ~s(client_secret: "***")
+
+      saved = %PetstoreClient.Auth.OAuth.OAuth2Token{
+        access_token: PetstoreClient.SecretString.new("access-secret"),
+        refresh_token: PetstoreClient.SecretString.new("refresh-secret")
+      }
+
+      auth
+      |> PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.set_token_params(%{
+        "assertion" => "param-secret"
+      })
+      |> PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.restore_token(saved)
+
+      state = :sys.get_state(auth.token_manager)
+      assert state.access_token == "access-secret"
+      assert inspect(state) =~ "OAuth2TokenManager"
+      refute inspect(state) =~ "-secret"
     end
 
     @tag bhv: "authoauthtwoauthcode025"
@@ -723,6 +739,45 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticatorTest do
 
       assert FakeApiClient.last_headers(fake_client)["Authorization"] ==
                "Basic " <> Base.encode64("my-client-id:my-client-secret")
+    end
+
+    @tag bhv: "authintegration950"
+    test "an error of the token listener on the renewal after a 401 reaches the caller" do
+      {:ok, tokens} = Agent.start_link(fn -> 0 end)
+
+      adapter = fn request ->
+        response =
+          if request.url.path == "/token" do
+            number = Agent.get_and_update(tokens, &{&1 + 1, &1 + 1})
+            Req.Response.new(status: 200, body: ~s({"access_token":"tok#{number}"}))
+          else
+            Req.Response.new(status: 401, body: "")
+          end
+
+        {request, response}
+      end
+
+      auth =
+        PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.new(
+          "http://request.invalid",
+          "id",
+          "sec",
+          "http://request.invalid/token",
+          []
+        )
+        |> PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.set_token_listener(
+          fn token ->
+            if PetstoreClient.SecretString.expose(token.access_token) == "tok2",
+              do: raise("the disk is full")
+          end
+        )
+
+      transport = PetstoreClient.TransportOptions.new(req_options: [adapter: adapter])
+      client = PetstoreClient.Client.new(auth, transport)
+
+      assert_raise RuntimeError, "the disk is full", fn ->
+        PetstoreClient.Client.request(client, :get, "/v1/things")
+      end
     end
   end
 end
