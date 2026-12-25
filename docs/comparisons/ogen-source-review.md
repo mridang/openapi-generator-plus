@@ -167,7 +167,7 @@ This page compares the Go SDK of this project (`go-plus`) with ogen, a Go OpenAP
 | OpenAPI 3.0, 3.1 and 3.2 features (webhooks, `additionalOperations`, `query` method, mutualTLS) | `openapi/parser/version.go:45`, `parse_path_item.go:62-80`, `parse_webhook.go:36` | 3.1 and 3.2 are separate epics (`docs/how-it-works.md`) | tooling |
 | Pretty errors with source positions | `cmd/ogen/main.go:116` (`location.PrintPrettyError`) | OpenAPI Generator messages | tooling |
 | Output is goimports-formatted `oas_*_gen.go` files in one package | `gen/write.go` | multi-package module formatted by gofumpt in Docker (`docs/how-it-works.md` "Formatting") | tooling |
-| Container image | `ghcr.io/ogen-go/ogen` (README) | `ghcr.io/mridang/openapi-generator-plus` (`README.md`) | tooling |
+| Container image | `ghcr.io/ogen-go/ogen` (README) | `ghcr.io/mridang/kaminoid` (`README.md`) | tooling |
 
 ### A9. OpenAPI extensions ogen honours
 

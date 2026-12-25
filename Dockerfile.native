@@ -34,6 +34,6 @@ FROM runtime-${TARGETARCH}
 
 WORKDIR /local
 
-COPY --from=builder /app/build/native/openapi-generator-plus /usr/local/bin/openapi-generator-plus
+COPY --from=builder /app/build/native/kaminoid /usr/local/bin/kaminoid
 
-ENTRYPOINT ["/usr/local/bin/openapi-generator-plus"]
+ENTRYPOINT ["/usr/local/bin/kaminoid"]

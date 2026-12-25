@@ -363,7 +363,7 @@ tasks.register('nativeCompile') {
 				"--exact-reachability-metadata=${exactPackages.join(',')}",
 				"--exact-reachability-metadata-path=${projectJar.get().asFile.path}",
 				'-cp', temporaryDir.path + File.pathSeparator + nativeClasspath.asPath,
-				'-o', new File(folder.get().asFile, 'openapi-generator-plus').path,
+				'-o', new File(folder.get().asFile, 'kaminoid').path,
 				'io.github.mridang.codegen.Main'])
 		}
 	}
@@ -493,7 +493,7 @@ publishing {
             pom {
                 name = 'OpenAPI Custom Normalizer Library'
                 description = 'A small custom OpenAPI normalizer for the official generator.'
-                url = 'https://github.com/mridang/openapi-generator-plus'
+                url = 'https://github.com/mridang/kaminoid'
                 inceptionYear = '2025'
                 licenses {
                     license {
@@ -513,14 +513,14 @@ publishing {
                     }
                 }
                 scm {
-                    connection = 'scm:git:git@github.com:mridang/openapi-generator-plus.git'
-                    developerConnection = 'scm:git:git@github.com:mridang/openapi-generator-plus.git'
+                    connection = 'scm:git:git@github.com:mridang/kaminoid.git'
+                    developerConnection = 'scm:git:git@github.com:mridang/kaminoid.git'
                     tag = 'master'
-                    url = 'https://github.com/mridang/openapi-generator-plus'
+                    url = 'https://github.com/mridang/kaminoid'
                 }
                 issueManagement {
                     system = 'GitHub'
-                    url = 'https://github.com/mridang/openapi-generator-plus/issues'
+                    url = 'https://github.com/mridang/kaminoid/issues'
                 }
                 // polyglot:js has no jar, so a Maven consumer must be told that it is a pom.
                 withXml {

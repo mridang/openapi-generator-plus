@@ -14,7 +14,7 @@
       {
         "dockerRegistry": "ghcr.io",
         "dockerProject": "mridang",
-        "dockerImage": "openapi-generator-plus",
+        "dockerImage": "kaminoid",
         "dockerTags": [
           "{{version}}"
         ]

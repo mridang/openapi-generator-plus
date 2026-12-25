@@ -11797,7 +11797,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /** Named Docker volume that caches downloads across formatter runs. */
-    private static final String FORMATTER_CACHE_VOLUME = "openapi-generator-plus-formatter-cache";
+    private static final String FORMATTER_CACHE_VOLUME = "kaminoid-formatter-cache";
 
     /**
      * Builds the {@code docker run} invocation for the language formatter

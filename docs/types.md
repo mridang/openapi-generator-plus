@@ -72,9 +72,9 @@ A `duration` is written and read in the protobuf JSON form, seconds with an `s` 
 
 ## Integers
 
-`int32` and `int64` map to the size they name in every language that has sized integers. Python, Ruby, Dart and PHP use their one integer type. Node maps `int64` to `bigint`, read from its exact digits and written as a bare JSON number (decision D252, [#270](https://github.com/mridang/openapi-generator-plus/issues/270)), and `int32` to `number`.
+`int32` and `int64` map to the size they name in every language that has sized integers. Python, Ruby, Dart and PHP use their one integer type. Node maps `int64` to `bigint`, read from its exact digits and written as a bare JSON number (decision D252, [#270](https://github.com/mridang/kaminoid/issues/270)), and `int32` to `number`.
 
-An `integer` with no format is 64 bits in all twelve SDKs (decision D113, [#159](https://github.com/mridang/openapi-generator-plus/issues/159)), the same as `int64`, because the OpenAPI specification treats it as unbounded and a server identifier above 2^31 is common. The generator writes `format: int64` on such a schema before any language sees it, so every SDK uses the path it already has for `int64`, including the range check on decode. Use `format: int32` where a 32-bit field is wanted. In Node an unformatted integer stays a `number` (D252), so a value above 2^53 is not exact there, unlike `int64`, which is a `bigint`.
+An `integer` with no format is 64 bits in all twelve SDKs (decision D113, [#159](https://github.com/mridang/kaminoid/issues/159)), the same as `int64`, because the OpenAPI specification treats it as unbounded and a server identifier above 2^31 is common. The generator writes `format: int64` on such a schema before any language sees it, so every SDK uses the path it already has for `int64`, including the range check on decode. Use `format: int32` where a 32-bit field is wanted. In Node an unformatted integer stays a `number` (D252), so a value above 2^53 is not exact there, unlike `int64`, which is a `bigint`.
 
 ## Decimals and floats
 

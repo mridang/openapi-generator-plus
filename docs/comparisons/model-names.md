@@ -1,6 +1,6 @@
 # Model names for dotted, long and symbol-laden schema keys
 
-Issue [#282](https://github.com/mridang/openapi-generator-plus/issues/282). The question: what do the established generators call a model whose schema key has dots (`Foo.Bar.Baz`, Twilio's `api.v2010.account.address`), hyphens, underscores, `$`, accents or a hundred characters, so that the rule this project follows is a convention users already know. The decision is [D296](../decisions.md).
+Issue [#282](https://github.com/mridang/kaminoid/issues/282). The question: what do the established generators call a model whose schema key has dots (`Foo.Bar.Baz`, Twilio's `api.v2010.account.address`), hyphens, underscores, `$`, accents or a hundred characters, so that the rule this project follows is a convention users already know. The decision is [D296](../decisions.md).
 
 ## What each tool does
 

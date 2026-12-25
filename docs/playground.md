@@ -1,6 +1,6 @@
 # The generator in the browser
 
-The generator is also built as WebAssembly, so it runs in a web page with no server, no Docker and no Java. The playground is a page that does this, published with GitHub Pages at <https://mridang.github.io/openapi-generator-plus/>, and the same build is on npm as `@mridang/openapi-generator-plus-wasm` for use in other pages.
+The generator is also built as WebAssembly, so it runs in a web page with no server, no Docker and no Java. The playground is a page that does this, published with GitHub Pages at <https://mridang.github.io/kaminoid/>, and the same build is on npm as `@mridang/kaminoid-wasm` for use in other pages.
 
 ## Using the playground
 
@@ -16,7 +16,7 @@ Two option names are not passed to the language. `openapiNormalizer` takes the r
 ## Using the npm package
 
 ```js
-import { loadGenerator } from '@mridang/openapi-generator-plus-wasm';
+import { loadGenerator } from '@mridang/kaminoid-wasm';
 
 const generator = await loadGenerator();
 const files = await generator.generate(openApiText, 'python', { packageName: 'petstore' });
@@ -24,7 +24,7 @@ console.log(files['README.md']);
 generator.close();
 ```
 
-`generate` gives the text of each file by its path, and its last argument takes an `onProgress` function. In a browser the generator runs in a Web Worker. In Node.js 22 or later it runs in the calling thread. A bundler does not copy the WebAssembly module, so serve the files of the package yourself and name their address: `loadGenerator({ baseUrl: '/opigen/' })`.
+`generate` gives the text of each file by its path, and its last argument takes an `onProgress` function. In a browser the generator runs in a Web Worker. In Node.js 22 or later it runs in the calling thread. A bundler does not copy the WebAssembly module, so serve the files of the package yourself and name their address: `loadGenerator({ baseUrl: '/kaminoid/' })`.
 
 A page with a content security policy needs `'wasm-unsafe-eval'` in `script-src` and `blob:` in `connect-src`.
 

@@ -1,6 +1,8 @@
-# Opigen: Opinionated OpenAPI Codegen
+# kaminoid: Opinionated OpenAPI Codegen
 
-Opigen generates client SDKs from an OpenAPI 3 specification (3.0, 3.1 or 3.2) in twelve languages: Java, Kotlin, C#, Node.js / TypeScript, Python, Ruby, PHP, Go, Rust, Swift, Dart and Elixir. It is built on OpenAPI Generator, but it emits only the source a client needs (models, operations, authentication, errors and a transport) plus a manifest, a README and a `SKILLS.md` reference for each SDK, instead of a full project with its own scaffolding. The SDKs are meant to be dropped into an existing code base.
+kaminoid generates client SDKs from an OpenAPI 3 specification (3.0, 3.1 or 3.2) in twelve languages: Java, Kotlin, C#, Node.js / TypeScript, Python, Ruby, PHP, Go, Rust, Swift, Dart and Elixir. It is built on OpenAPI Generator, but it emits only the source a client needs (models, operations, authentication, errors and a transport) plus a manifest, a README and a `SKILLS.md` reference for each SDK, instead of a full project with its own scaffolding. The SDKs are meant to be dropped into an existing code base.
+
+Formerly openapi-generator-plus.
 
 The twelve SDKs are deliberately alike. They have the same entry class, the same way to configure a transport, the same error hierarchy, the same retry and timeout behaviour and the same wire format. They differ only where a language's own idiom demands it, so a team that uses more than one language reads the same API in each.
 
@@ -15,22 +17,22 @@ The pipeline, the normalizer rules and the standard shape of a generated SDK are
 A pre-built Docker image is published to the GitHub Container Registry and is the recommended way to run the generator.
 
 ```shell
-docker pull ghcr.io/mridang/openapi-generator-plus:latest
+docker pull ghcr.io/mridang/kaminoid:latest
 ```
 
 The generator is also a single native binary that needs no Java and no Docker, built with GraalVM for Linux (x64 and arm64), macOS (arm64 and, as a best effort with an older GraalVM, x64) and Windows (x64). Each release that has them carries one archive per platform with a `.sha256` file beside it:
 
 ```shell
 version=1.10.0
-name="openapi-generator-plus-${version}-linux-x64"
-base="https://github.com/mridang/openapi-generator-plus/releases/download/v${version}"
+name="kaminoid-${version}-linux-x64"
+base="https://github.com/mridang/kaminoid/releases/download/v${version}"
 curl -fsSLO "${base}/${name}.tar.gz" -O "${base}/${name}.tar.gz.sha256"
 sha256sum --check "${name}.tar.gz.sha256"
 tar -xzf "${name}.tar.gz"
-"./${name}/openapi-generator-plus" generate --input-spec spec.json --output client --generator-name java-plus
+"./${name}/kaminoid" generate --input-spec spec.json --output client --generator-name java-plus
 ```
 
-`gh attestation verify "${name}.tar.gz" --repo mridang/openapi-generator-plus` proves which workflow run built it. The same binary is published as a small image without a JVM, `ghcr.io/mridang/openapi-generator-plus:native` or `:<version>-native`, for linux/amd64 and linux/arm64, which takes the same arguments as the image above. Both write exactly the files the JVM writes; what differs in how they are run is in [docs/how-it-works.md](docs/how-it-works.md#the-native-command-line).
+`gh attestation verify "${name}.tar.gz" --repo mridang/kaminoid` proves which workflow run built it. The same binary is published as a small image without a JVM, `ghcr.io/mridang/kaminoid:native` or `:<version>-native`, for linux/amd64 and linux/arm64, which takes the same arguments as the image above. Both write exactly the files the JVM writes; what differs in how they are run is in [docs/how-it-works.md](docs/how-it-works.md#the-native-command-line).
 
 To try the generator without installing anything, use the [playground](docs/playground.md): it runs in the browser as WebAssembly, and the document is not uploaded. It does not format the generated code.
 
@@ -47,7 +49,7 @@ java -cp "./codegen-plus.jar:./openapi-generator-cli.jar" \
 Mount your working directory and pass the usual `generate` arguments:
 
 ```shell
-docker run --rm -v "${PWD}:/local" ghcr.io/mridang/openapi-generator-plus:latest generate \
+docker run --rm -v "${PWD}:/local" ghcr.io/mridang/kaminoid:latest generate \
   --input-spec /local/spec.json \
   --generator-name java-plus \
   --output /local/client \

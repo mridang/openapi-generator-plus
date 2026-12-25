@@ -90,8 +90,8 @@ The whole key, in PascalCase, in every language: `Foo.Bar.Baz` is `FooBarBaz` an
 
 These questions are open. Each one links to its issue, and none is decided.
 
-* [The ogen parity list (#131)](https://github.com/mridang/openapi-generator-plus/issues/131).
-* [The progenitor comparison (#134)](https://github.com/mridang/openapi-generator-plus/issues/134).
-* [The swift-openapi-generator comparison (#153)](https://github.com/mridang/openapi-generator-plus/issues/153).
+* [The ogen parity list (#131)](https://github.com/mridang/kaminoid/issues/131).
+* [The progenitor comparison (#134)](https://github.com/mridang/kaminoid/issues/134).
+* [The swift-openapi-generator comparison (#153)](https://github.com/mridang/kaminoid/issues/153).
 
 Typed response headers (D168), the Go date type (D130), OpenTelemetry spans and metrics (D141) and streaming responses and uploads (D118 to D127) were on this list and are now built.
