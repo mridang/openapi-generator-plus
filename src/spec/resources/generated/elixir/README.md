@@ -276,14 +276,14 @@ defmodule TelemetryCallHook do
   call. It needs `opentelemetry_api` and `opentelemetry_api_experimental` in
   your own `mix.exs`, and records nothing until an OpenTelemetry SDK runs.
 
-  Pass it as `{TelemetryCallHook, tracer: tracer, meter: meter}` to use a
-  tracer and a meter other than the global ones.
+  Pass it as `{TelemetryCallHook, tracer: tracer, meter: meter, propagator: propagator}`
+  to use a tracer, a meter and a propagator other than the global ones.
   """
 
   @behaviour PetstoreClient.CallHook
 
   @scope_name :petstore_client
-  @scope_version "2.4.1"
+  @scope_version PetstoreClient.version()
 
   @impl true
   def start(info, headers), do: start(info, headers, [])
@@ -314,11 +314,13 @@ defmodule TelemetryCallHook do
         attributes: attributes
       })
 
-    # The hook writes the traceparent itself, so the request names the client span.
+    propagator = Keyword.get_lazy(opts, :propagator, fn -> :opentelemetry.get_text_map_injector() end)
+
+    # The hook writes the trace headers itself, so the request names the client span.
     headers =
       :otel_propagator_text_map.inject_from(
         :otel_tracer.set_current_span(:otel_ctx.get_current(), span),
-        :opentelemetry.get_text_map_injector(),
+        propagator,
         headers,
         fn key, value, carrier -> Map.put(carrier, key, value) end
       )

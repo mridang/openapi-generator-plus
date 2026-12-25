@@ -368,7 +368,7 @@ export 'src/models/workspace_channels.dart';
 export 'src/models/wrapper.dart';
 export 'src/models/wrapper_inner.dart';
 export 'src/page.dart';
-export 'src/paginator.dart';
+export 'src/paginator.dart' hide PaginatorFactory;
 export 'src/request_options.dart';
 export 'src/retry_info.dart';
 export 'src/server_configuration.dart';

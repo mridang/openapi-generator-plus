@@ -665,9 +665,6 @@ module Petstore::Client
     sig { returns(ResponseHeaders) }
     attr_reader :headers
 
-    sig { returns(Integer) }
-    attr_reader :bytes_delivered
-
     sig do
       params(
         status_code: Integer,
@@ -696,9 +693,6 @@ module Petstore::Client
 
     sig { void }
     def close; end
-
-    sig { returns(T::Boolean) }
-    def closed?; end
 
     sig { returns(String) }
     def inspect; end

@@ -470,6 +470,17 @@ class MetadataTest {
   }
 
   @Test
+  @Tag("metadata040")
+  @DisplayName("the Makefile has the target names that every SDK shares")
+  void theMakefileHasTheTargetNamesThatEverySDKShares() throws IOException {
+    String makefile = Files.readString(Path.of("Makefile"));
+    for (String target :
+        List.of("install", "build", "test", "lint", "format", "analyze", "docs", "clean")) {
+      assertThat(makefile).containsPattern("(?m)^" + target + ":");
+    }
+  }
+
+  @Test
   @Tag("langjava037")
   @DisplayName("every dependency a generated test imports is declared in the project manifest")
   void everyDependencyAGeneratedTestImportsIsDeclaredInTheProjectManifest() throws IOException {

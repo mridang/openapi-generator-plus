@@ -3778,11 +3778,12 @@ public class PetApi extends BaseApi implements PetApiInterface {
   public Paginator<Pet, String> listPetCatalogPages(@Nullable ListPetCatalogOptions options) {
     final ListPetCatalogOptions pageOptions =
         options == null ? new ListPetCatalogOptions() : options.copy();
-    return Paginator.<Pet, String, PetCatalogPage>ofCursor(
+    return PaginatorFactory.<Pet, String, PetCatalogPage>ofCursor(
         pageOptions.cursor(),
         pageCursor -> listPetCatalogWithHttpInfo(pageOptions.copy().cursor(pageCursor)),
         page -> page.items,
         page -> page.nextCursor,
+        null,
         "/pet/catalog");
   }
 
@@ -3906,11 +3907,12 @@ public class PetApi extends BaseApi implements PetApiInterface {
   public Paginator<String, String> listPetEventsPages(@Nullable ListPetEventsOptions options) {
     final ListPetEventsOptions pageOptions =
         options == null ? new ListPetEventsOptions() : options.copy();
-    return Paginator.<String, String, PetEventPage>ofCursor(
+    return PaginatorFactory.<String, String, PetEventPage>ofCursor(
         pageOptions.since(),
         pageCursor -> listPetEventsWithHttpInfo(pageOptions.copy().since(pageCursor)),
         page -> page.events,
         page -> page.upto,
+        null,
         "/pet/events");
   }
 
@@ -4045,7 +4047,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   public Paginator<Pet, Void> listPetFeedPages(@Nullable ListPetFeedOptions options) {
     final ListPetFeedOptions pageOptions =
         options == null ? new ListPetFeedOptions() : options.copy();
-    return Paginator.<Pet, List<Pet>>ofLink(
+    return PaginatorFactory.<Pet, List<Pet>>ofLink(
         config.getBaseUrl(),
         pageUrl -> listPetFeedPage(pageOptions, pageUrl),
         page -> page,
@@ -4276,7 +4278,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   public Paginator<Pet, Void> listPetNextUrlPages(@Nullable ListPetNextUrlOptions options) {
     final ListPetNextUrlOptions pageOptions =
         options == null ? new ListPetNextUrlOptions() : options.copy();
-    return Paginator.<Pet, PetNextUrlPage>ofNextUrl(
+    return PaginatorFactory.<Pet, PetNextUrlPage>ofNextUrl(
         config.getBaseUrl(),
         pageUrl -> listPetNextUrlPage(pageOptions, pageUrl),
         page -> page.items,
@@ -4404,11 +4406,12 @@ public class PetApi extends BaseApi implements PetApiInterface {
   public Paginator<String, String> listPetNotesPages(@Nullable ListPetNotesOptions options) {
     final ListPetNotesOptions pageOptions =
         options == null ? new ListPetNotesOptions() : options.copy();
-    return Paginator.<String, String, PetNotePage>ofCursor(
+    return PaginatorFactory.<String, String, PetNotePage>ofCursor(
         pageOptions.pos(),
         pageCursor -> listPetNotesWithHttpInfo(pageOptions.copy().pos(pageCursor)),
         page -> page.rows,
         page -> page.following,
+        null,
         "/pet/notes");
   }
 
@@ -4542,7 +4545,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   public Paginator<Pet, Integer> listPetOffsetsPages(@Nullable ListPetOffsetsOptions options) {
     final ListPetOffsetsOptions pageOptions =
         options == null ? new ListPetOffsetsOptions() : options.copy();
-    return Paginator.<Pet, PetOffsetPage>ofOffset(
+    return PaginatorFactory.<Pet, PetOffsetPage>ofOffset(
         pageOptions.offset(),
         pageOffset -> listPetOffsetsWithHttpInfo(pageOptions.copy().offset(pageOffset)),
         page -> page.items,
@@ -4681,7 +4684,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
       @Nullable ListPetPageNumbersOptions options) {
     final ListPetPageNumbersOptions pageOptions =
         options == null ? new ListPetPageNumbersOptions() : options.copy();
-    return Paginator.<Pet, PetPageNumberPage>ofPage(
+    return PaginatorFactory.<Pet, PetPageNumberPage>ofPage(
         pageOptions.page(),
         pageNumber -> listPetPageNumbersWithHttpInfo(pageOptions.copy().page(pageNumber)),
         page -> page.items,
@@ -4818,7 +4821,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   public Paginator<Pet, String> listPetsAfterPages(@Nullable ListPetsAfterOptions options) {
     final ListPetsAfterOptions pageOptions =
         options == null ? new ListPetsAfterOptions() : options.copy();
-    return Paginator.<Pet, String, PetAfterPage>ofCursor(
+    return PaginatorFactory.<Pet, String, PetAfterPage>ofCursor(
         pageOptions.startingAfter(),
         pageCursor -> listPetsAfterWithHttpInfo(pageOptions.copy().startingAfter(pageCursor)),
         page -> page.data,
@@ -5565,11 +5568,12 @@ public class PetApi extends BaseApi implements PetApiInterface {
   @Override
   public Paginator<String, String> searchPetsByOwnerPages(SearchPetsByOwnerOptions options) {
     final SearchPetsByOwnerOptions pageOptions = options.copy();
-    return Paginator.<String, String, PetNotePage>ofCursor(
+    return PaginatorFactory.<String, String, PetNotePage>ofCursor(
         pageOptions.cursor(),
         pageCursor -> searchPetsByOwnerWithHttpInfo(pageOptions.copy().cursor(pageCursor)),
         page -> page.rows,
         page -> page.following,
+        null,
         "/pet/search");
   }
 

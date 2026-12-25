@@ -340,7 +340,7 @@ public final class OpenTelemetryCallHook: CallHook, @unchecked Sendable {
             return nil
         }
         let tracer = provider.get(
-            instrumentationName: "PetstoreClient", instrumentationVersion: "2.4.1")
+            instrumentationName: "PetstoreClient", instrumentationVersion: Client.version)
         let attributes: [String: AttributeValue] = [
             "http.request.method": .string(info.method),
             "url.template": .string(info.urlTemplate),
@@ -760,7 +760,7 @@ make format
 make lint
 
 # Static-analyse with strict concurrency and warnings-as-errors
-make analyse
+make analyze
 ```
 
 `swift-format` is configured via `.swift-format` and `swiftlint` via

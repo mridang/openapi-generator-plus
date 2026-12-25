@@ -151,13 +151,19 @@ void main() {
     );
 
     test(
-      'the streams expose what they delivered and whether they are closed',
+      'the text form of a stream counts what it delivered',
       tags: ['langdart106'],
       () async {
         final bytes = _bytes('abc');
-        expect((bytes.bytesDelivered, bytes.isClosed), equals((0, false)));
+        expect(
+          '$bytes',
+          equals('ByteStream(statusCode: 200, bytesDelivered: 0)'),
+        );
         await bytes.readAll();
-        expect((bytes.bytesDelivered, bytes.isClosed), equals((3, true)));
+        expect(
+          '$bytes',
+          equals('ByteStream(statusCode: 200, bytesDelivered: 3)'),
+        );
 
         final lines = JsonLinesStream<String>(
           _bytes('a\nb\n'),
@@ -166,22 +172,25 @@ void main() {
           'GET',
           '/items',
         );
-        expect((lines.linesRead, lines.isClosed), equals((0, false)));
+        expect(
+          '$lines',
+          equals('JsonLinesStream(statusCode: 200, linesRead: 0)'),
+        );
         await lines.drain<void>();
-        expect((lines.linesRead, lines.isClosed), equals((2, true)));
+        expect(
+          '$lines',
+          equals('JsonLinesStream(statusCode: 200, linesRead: 2)'),
+        );
 
         final events = await _sse<String>(
           _Script(['id: 7\ndata: a\n\ndata: end\n\n']),
           _fast,
           terminator: 'end',
         );
-        expect((events.eventsDelivered, events.isClosed), equals((0, false)));
+        expect('$events', contains('eventsDelivered: 0,'));
         await events.drain<void>();
-        expect((
-          events.eventsDelivered,
-          events.isClosed,
-          events.lastEventId,
-        ), equals((1, true, '7')));
+        expect('$events', contains('eventsDelivered: 1,'));
+        expect(events.lastEventId, equals('7'));
       },
     );
 

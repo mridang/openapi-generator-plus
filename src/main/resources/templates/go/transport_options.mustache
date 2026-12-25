@@ -157,7 +157,7 @@ const DefaultIdleTimeout = {{transportDefaults.timeoutMillis}}
 func NewTransportOptionsBuilder() *TransportOptionsBuilder {
 	defaultTimeout := {{transportDefaults.timeoutMillis}}
 	defaultIdleTimeout := DefaultIdleTimeout
-	defaultUserAgent := "{{userAgentDefault}}"
+	defaultUserAgent := "{{userAgentProduct}}/" + Version + " (go)"
 	return &TransportOptionsBuilder{
 		verifySsl:       true,
 		followRedirects: true,

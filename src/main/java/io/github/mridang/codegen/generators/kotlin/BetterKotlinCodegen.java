@@ -752,6 +752,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                             "ObjectSerializerTest.kt");
             filePlan.add(
                             "test/BaseApiTest.mustache", testFolder, "BaseApiTest.kt");
+            filePlan.add("test/PaginatorTest.mustache", testFolder, "PaginatorTest.kt");
             filePlan.add(
                             "test/ClientTest.mustache",
                             testFolder,

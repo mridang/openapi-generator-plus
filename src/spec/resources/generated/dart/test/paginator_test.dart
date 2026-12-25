@@ -1172,7 +1172,7 @@ void main() {
       tags: ['pagination033'],
       () async {
         final asked = <String?>[];
-        final pages = Paginator.ofLink<String, List<String>>(
+        final pages = PaginatorFactory.ofLink<String, List<String>>(
           baseUrl: 'http://localhost/items',
           fetch: (url) async {
             asked.add(url);
@@ -1240,7 +1240,7 @@ void main() {
       () async {
         for (final next in ['', '  ']) {
           var requests = 0;
-          final pages = Paginator.ofNextUrl<String, List<String>>(
+          final pages = PaginatorFactory.ofNextUrl<String, List<String>>(
             baseUrl: 'http://localhost/items',
             fetch: (_) async {
               requests++;
@@ -1266,7 +1266,7 @@ void main() {
       tags: ['pagination035'],
       () async {
         final urls = <String?>[];
-        final pages = Paginator.ofNextUrl<String, List<String>>(
+        final pages = PaginatorFactory.ofNextUrl<String, List<String>>(
           baseUrl: 'http://localhost/items',
           fetch: (url) async {
             urls.add(url);

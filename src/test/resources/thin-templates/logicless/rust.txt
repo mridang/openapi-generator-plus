@@ -122,6 +122,7 @@ template rust/test/api_error_test.mustache
 template rust/test/api_key_authenticator_test.mustache
 template rust/test/api_result_test.mustache
 template rust/test/base_api_test.mustache
+template rust/test/paginator_test.mustache
 template rust/test/basic_authenticator_test.mustache
 template rust/test/bearer_authenticator_test.mustache
 template rust/test/client_test.mustache

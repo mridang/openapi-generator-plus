@@ -32,6 +32,9 @@ namespace {{packageName}};
 /// </summary>
 public sealed class {{clientClassName}} : {{clientInterfaceName}}
 {
+    /// <summary>The version of this SDK, which the default User-Agent and the telemetry scope carry.</summary>
+    public const string SdkVersion = "{{{packageVersion}}}";
+
     private readonly DefaultApiClient _apiClient;
     private readonly RequestApi _requestApi;
 

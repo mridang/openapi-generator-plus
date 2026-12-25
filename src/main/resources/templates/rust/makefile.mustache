@@ -1,12 +1,18 @@
-.PHONY: all build test lint format audit docs clean{{{rustClient.examplesPhony}}}
+.PHONY: all install build test lint format analyze audit docs clean{{{rustClient.examplesPhony}}}
 
 all: build
+
+install:
+	cargo fetch
 
 format:
 	cargo fmt
 
 lint:
 	cargo fmt -- --check
+	cargo clippy --all-targets --all-features -- -D warnings
+
+analyze:
 	cargo clippy --all-targets --all-features -- -D warnings
 
 audit:

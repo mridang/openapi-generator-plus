@@ -32,6 +32,9 @@ import Foundation
 /// let client = try Client(authenticator: authenticator, transportOptions: transport)
 /// ```
 public final class Client: ClientProtocol, Sendable {
+  /// The version of this SDK, which the default `User-Agent` and the telemetry scope carry.
+  public static let version = "2.4.1"
+
   /* The transport this client built; kept so ``close()`` can release it. */
   private let ownedClient: DefaultApiClient
   /* The base API that ``request(method:path:query:headers:body:options:)`` sends through. */

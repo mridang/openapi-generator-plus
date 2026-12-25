@@ -7582,8 +7582,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Puts the default User-Agent of the client, {@code <name>/<version> (<language>)}, where the templates
-     * read it.
+     * Puts the default User-Agent of the client, {@code <name>/<version> (<language>)}, and its product
+     * name alone, where the templates read them. The runtime joins the product name with the public version
+     * constant of the SDK, so the version is written once (D409).
      *
      * @param name the name of the package as its registry knows it
      * @param version the version of the package
@@ -7593,6 +7594,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String language = generator.endsWith("-plus")
                 ? generator.substring(0, generator.length() - "-plus".length())
                 : generator;
+        additionalProperties.put("userAgentProduct", name);
         additionalProperties.put("userAgentDefault", name + "/" + version + " (" + language + ")");
     }
 

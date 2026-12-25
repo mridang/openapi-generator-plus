@@ -1,4 +1,4 @@
-.PHONY: install build test lint format typecheck audit docs clean examples examples-run
+.PHONY: install build test lint format analyze typecheck audit docs clean examples examples-run
 
 install:
 	bundle install --quiet
@@ -14,8 +14,10 @@ lint: install
 format: install
 	bundle exec rubocop -A
 
-typecheck: install
+analyze: install
 	bundle exec steep check
+
+typecheck: analyze
 
 # Fails when a locked gem has a known vulnerability.
 audit: install

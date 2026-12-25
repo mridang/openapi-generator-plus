@@ -309,14 +309,12 @@ module Petstore::Client
     CHUNK_SIZE: Integer
     attr_reader status_code: Integer
     attr_reader headers: ResponseHeaders
-    attr_reader bytes_delivered: Integer
     def initialize: (status_code: Integer, headers: ResponseHeaders | Hash[String, String], source: _StreamSource) -> void
     def read: (?Integer? length, ?String? outbuf) -> String?
     def read_partial: (?Integer) -> String?
     def each: (?Integer) ?{ (String) -> void } -> (Enumerator[String, ByteStream] | ByteStream)
     def read_all: () -> String
     def close: () -> void
-    def closed?: () -> bool
     def inspect: () -> String
     def to_s: () -> String
     private

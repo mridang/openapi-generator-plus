@@ -13,14 +13,13 @@ use crate::errors::pagination_exception::PaginationException;
 type Failure = crate::Error;
 
 /// The request of one page, not sent until it is polled.
-pub type PageFuture<B> = Pin<Box<dyn Future<Output = Result<ApiResult<B>, Failure>> + Send>>;
+pub(crate) type PageFuture<B> = Pin<Box<dyn Future<Output = Result<ApiResult<B>, Failure>> + Send>>;
 
 type PageStream<T, C, B> = Pin<Box<dyn Stream<Item = Result<Page<T, C, B>, Failure>> + Send>>;
 
 /// A cursor value: the type of the cursor request parameter. A cursor that is
 /// blank (an empty string) ends the list, like an absent one.
-#[doc(hidden)]
-pub trait CursorValue: Clone + PartialEq + Send + Sync + 'static {
+pub(crate) trait CursorValue: Clone + PartialEq + Send + Sync + 'static {
     /// Whether the value ends the list.
     fn is_blank(&self) -> bool;
 }
@@ -46,8 +45,7 @@ macro_rules! numeric_cursor {
 numeric_cursor!(i32, i64, u32, u64);
 
 /// Reads the items of a decoded page, whether the property is optional or not.
-#[doc(hidden)]
-pub trait ItemsOf<T> {
+pub(crate) trait ItemsOf<T> {
     /// The items, in order; none for a property that is absent.
     fn items_of(&self) -> Vec<T>;
 }
@@ -65,8 +63,7 @@ impl<T: Clone> ItemsOf<T> for Option<Vec<T>> {
 }
 
 /// Reads the next cursor of a decoded page, whether the property is optional or not.
-#[doc(hidden)]
-pub trait CursorOf<C> {
+pub(crate) trait CursorOf<C> {
     /// The cursor of the next page, or `None` when the property is absent.
     fn cursor_of(&self) -> Option<C>;
 }
@@ -92,8 +89,7 @@ macro_rules! plain_cursor {
 plain_cursor!(String, i32, i64, u32, u64);
 
 /// Reads the `has_more` flag of a decoded page, whether the property is optional or not.
-#[doc(hidden)]
-pub trait MoreOf {
+pub(crate) trait MoreOf {
     /// Whether a further page follows; a flag that is absent does not end the list.
     fn more_of(&self) -> bool;
 }
@@ -111,8 +107,7 @@ impl MoreOf for Option<bool> {
 }
 
 /// Reads the URL of the next page from a decoded page. An absent, `null` or empty URL ends the list.
-#[doc(hidden)]
-pub trait UrlOf {
+pub(crate) trait UrlOf {
     /// The URL of the next page, or `None` when the page does not name one.
     fn url_of(&self) -> Option<String>;
 }
@@ -214,9 +209,8 @@ where
     B: Send + 'static,
 {
     /// Creates a paginator from a function that opens a fresh stream of pages
-    /// every time it is called. The generated `_pages` methods use the two
-    /// functions below instead.
-    pub fn from_pages<F, S>(open: F) -> Self
+    /// every time it is called.
+    fn from_pages<F, S>(open: F) -> Self
     where
         F: Fn() -> S + Send + Sync + 'static,
         S: Stream<Item = Result<Page<T, C, B>, Failure>> + Send + 'static,
@@ -268,7 +262,7 @@ where
     /// and the number of items it held; an absent or empty cursor ends the list,
     /// and so does a page after which `more` is false. `request_path` is the path
     /// of the operation, for errors.
-    pub fn of_cursor<F, I, N, M>(start: Option<C>, fetch: F, items: I, next: N, more: M, request_path: String) -> Self
+    pub(crate) fn of_cursor<F, I, N, M>(start: Option<C>, fetch: F, items: I, next: N, more: M, request_path: String) -> Self
     where
         F: Fn(Option<C>) -> PageFuture<B> + Send + Sync + 'static,
         I: Fn(&B) -> Vec<T> + Send + Sync + 'static,
@@ -357,7 +351,7 @@ where
     /// scheme, host or port is refused. `fetch` sends the request for a URL
     /// (`None` for the first page) and `items` reads the items of a decoded
     /// page. `request_path` is the path of the operation, for errors.
-    pub fn of_link<F, I>(base_url: String, fetch: F, items: I, request_path: String) -> Self
+    pub(crate) fn of_link<F, I>(base_url: String, fetch: F, items: I, request_path: String) -> Self
     where
         F: Fn(Option<String>) -> PageFuture<B> + Send + Sync + 'static,
         I: Fn(&B) -> Vec<T> + Send + Sync + 'static,
@@ -377,7 +371,7 @@ where
     /// It is followed exactly as a `Link` list is: `next` reads the URL of the
     /// next page from the decoded body, and a URL that is absent, `null` or
     /// empty ends the list. A URL on another origin is refused.
-    pub fn of_next_url<F, I, N>(base_url: String, fetch: F, items: I, next: N, request_path: String) -> Self
+    pub(crate) fn of_next_url<F, I, N>(base_url: String, fetch: F, items: I, next: N, request_path: String) -> Self
     where
         F: Fn(Option<String>) -> PageFuture<B> + Send + Sync + 'static,
         I: Fn(&B) -> Vec<T> + Send + Sync + 'static,

@@ -1198,7 +1198,7 @@ test('the SDK version is one public constant that the default user agent carries
     expect(Client::VERSION)->toMatch('/^\d+\.\d+/');
     expect((string) TransportOptions::builder()->build()->userAgent)->toContain('/' . Client::VERSION . ' ');
     expect((string) (new TransportOptions())->userAgent)->toContain('/' . Client::VERSION . ' ');
-})->group('langphp093');
+})->group('options940');
 
 /** A raw server that reads the body of every request and answers it with a JSON object. */
 function requestEchoServer(): RawServer

@@ -112,6 +112,9 @@ import javax.annotation.Nullable;
  * spells it the same way. */
 public final class Client implements ClientInterface {
 
+  /** The version of this SDK, which the default User-Agent and the telemetry scope carry. */
+  public static final String VERSION = "2.4.1";
+
   private final ApiClient apiClient;
 
   /** Sends the requests of {@link #request}, through the same pipeline as the API groups. */

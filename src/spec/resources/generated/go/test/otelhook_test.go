@@ -201,6 +201,9 @@ func TestOtelHook_A4xxOr5xxResponseSetsTheErrorTypeToTheStatusCodeAndMarksTheSpa
 		if span.Status().Code != codes.Error {
 			t.Errorf("expected an error status for %d, got %v", status, span.Status().Code)
 		}
+		if got := span.Status().Description; got != "" {
+			t.Errorf("expected no status description for %d, got %q", status, got)
+		}
 	}
 }
 
@@ -327,6 +330,11 @@ func TestOtelHook_TheRequestCountIsIncrementedOncePerCallWithTheSameAttributesAs
 	}
 	_, byName := h.metrics(t)
 	count := byName["http.client.request.count"]
+	for name, instrument := range byName {
+		if instrument.Description != "" {
+			t.Errorf("expected no description on %s, got %q", name, instrument.Description)
+		}
+	}
 	sum := count.Data.(metricdata.Sum[int64])
 	if count.Unit != "{request}" || len(sum.DataPoints) != 1 || sum.DataPoints[0].Value != 1 {
 		t.Fatalf("expected one count in {request}, got %+v", count)
@@ -420,6 +428,36 @@ func TestOtelHook_AProviderHandedToTheAdapterIsUsedInsteadOfTheGlobalOne(t *test
 	}
 	if got := len(global.Ended()); got != 1 {
 		t.Errorf("expected the global provider used when none is handed over, got %d spans", got)
+	}
+}
+
+// markerPropagator writes one header of its own instead of the W3C ones.
+type markerPropagator struct{}
+
+func (markerPropagator) Inject(ctx context.Context, carrier propagation.TextMapCarrier) {
+	carrier.Set("x-marker", trace.SpanContextFromContext(ctx).SpanID().String())
+}
+
+func (markerPropagator) Extract(ctx context.Context, _ propagation.TextMapCarrier) context.Context {
+	return ctx
+}
+
+func (markerPropagator) Fields() []string { return []string{"x-marker"} }
+
+// bhv: telemetry040
+func TestOtelHook_APropagatorHandedToTheAdapterWritesTheTraceHeadersInsteadOfTheGlobalOne(t *testing.T) {
+	t.Parallel()
+	h := newOtelHarness(t, otelOkReply())
+	hook := otelhook.New(otelhook.WithTracerProvider(h.tracer), otelhook.WithPropagator(markerPropagator{}))
+	config := petstore.NewConfigurationBuilder().BaseURL("http://127.0.0.1:8080").CallHook(hook).Build()
+	if _, err := petstore.NewPetApi(h.stub, config, nil, petstore.Credentials{}).GetPetById(context.Background(), int64(1), nil); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := h.stub.sent[0]["x-marker"], h.span(t).SpanContext().SpanID().String(); got != want {
+		t.Errorf("expected the span id %q from the given propagator, got %q", want, got)
+	}
+	if got, ok := h.stub.sent[0]["traceparent"]; ok {
+		t.Errorf("expected no traceparent beside the given propagator, got %q", got)
 	}
 }
 

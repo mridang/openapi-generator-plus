@@ -385,7 +385,7 @@ class OpenTelemetryCallHook implements CallHook {
   @override
   CallObserver? start(CallInfo info, Map<String, String> headers) {
     final tracer = (tracerProvider ?? otel.globalTracerProvider)
-        .getTracer('petstore_client', version: '2.4.1');
+        .getTracer('petstore_client', version: sdkVersion);
     final parent = (currentContext ?? () => otel.Context.current)();
     final attributes = [
       otel.Attribute.fromString('http.request.method', info.method),
