@@ -112,7 +112,7 @@ Swift is the one place the platform joins repeated lines before the SDK sees the
 
 **Decision.** (1) Stopping early releases the connection, even when the consumer never reads to the end. (2) `close()` is idempotent in every language. (3) There is one `StreamException`, a subclass of the SDK's network error, for a failure after the headers (a reset, a body that ends short); an idle timeout stays the network timeout error and a decode failure stays the serialization error. (4) The call timeout covers dial, TLS, send, the wait for the headers, redirects and retry waits and stops at the headers; an idle timeout bounds the gap between two reads of the body, 60 seconds by default for every kind, `0` or none turns it off, and an SSE comment line counts as activity. (5) Nothing is retried after the first body byte has been handed to the caller. (6) An upload takes a `BodySource`, replayable (bytes, a file or path, a factory that opens a fresh stream) or single use (a stream handed over); a single-use body is never buffered and never retried, and a 307 or 308 is refused for it. (7) `client.close()` cancels the streams that are open, where it used to finish what is running; requests in flight that are not streams still finish, and the Go stream `Close()` cancels the context before it closes the body.
 
-**Consequences.** The sentence about closing a client in [Closing a client finishes what is running](#closing-a-client-finishes-what-is-running) gains an exception for open streams when this is built. `StreamException` is one new public class in each SDK. A 60 second idle default means a quiet feed needs a heartbeat or a larger setting.
+**Consequences.** The sentence about closing a client in [The client](how-it-works.md#the-client) gains an exception for open streams when this is built. `StreamException` is one new public class in each SDK. A 60 second idle default means a quiet feed needs a heartbeat or a larger setting.
 
 ## D122: Server-sent events reconnect on a GET, end on a terminator, and raise in-band errors
 
@@ -906,7 +906,7 @@ A schema whose `additionalProperties` declares a value type (a string, an `int32
 
 ## Language version floors
 
-The minimum version of each language is the oldest release that its maintainers still support, and it is written in the build manifest of the generated SDK (`pom.xml`, `build.gradle.kts`, the `.csproj`, `package.json`, `pyproject.toml`, the gemspec, `composer.json`, `go.mod`, `Cargo.toml`, `Package.swift`, `pubspec.yaml` and `mix.exs`). A generated README states the same floor as its manifest, and the language page for each SDK is the single place where the floor is explained. The generated READMEs describe how a floor moves: the Node.js, C# and Swift READMEs say that dropping a runtime is a major release, and the Ruby README says that dropping an end-of-life Ruby is a minor release. The current floors are in the table in the [README](../README.md#languages).
+The minimum version of each language is the oldest release that its maintainers still support, and it is written in the build manifest of the generated SDK (`pom.xml`, `build.gradle.kts`, the `.csproj`, `package.json`, `pyproject.toml`, the gemspec, `composer.json`, `go.mod`, `Cargo.toml`, `Package.swift`, `pubspec.yaml` and `mix.exs`). A generated README states the same floor as its manifest, and the language page for each SDK is the single place where the floor is explained. The generated READMEs describe how a floor moves: the Node.js, C# and Swift READMEs say that dropping a runtime is a major release, and the Ruby README says that dropping an end-of-life Ruby is a minor release. The current floors are in the table in the [README](../README.md#supported-languages).
 
 ## Examples are compiled
 
@@ -2303,6 +2303,36 @@ The native type in the sentence is `HttpClient` (Java, Kotlin, C#), `HttpMessage
 
 **Consequences.** Python only. Node, Dart, C#, Kotlin, Rust and Swift already wait without a thread per call; Go and Elixir have cheap processes of their own; Java, Ruby and PHP block by design (D111). The public API gains one option. `test_httpx_api_client.py` sends the same calls through both transports and compares the bytes. When the rules of a call change, they change in `DefaultApiClient` once; a new kind of I/O needs a step that both transports perform.
 
+## D1120: An error shows the words of the API, with a default when there are none
+
+**Context.** D336 gave every API error one fixed text, such as `API returned status code 404`. The words the server sent are in the full error text but not in the message, so a caller who logs only the message sees nothing of what the server said ([#942](https://github.com/mridang/kaminoid/issues/942)). Kiota and APIMatic take the message from the error body.
+
+**Options considered.** (1) Keep one fixed text for every error. (2) Take the message from the API when the error body has one, and the fixed text when it has none, for every kind of error the upstream API returns.
+
+**Decision.** Option 2. The message of an error that the upstream API sent is the message the API sent, read from the field the document marks or from the description of the error response. When there is none, the message is the default text of D336. The rule is the same for every error status and in all twelve SDKs.
+
+**Consequences.** This replaces D336 for errors that carry a message. The work is tracked in #942, which stays open until all twelve SDKs and their tests follow the rule.
+
+## D1121: Unknown response fields stay out of the models
+
+**Context.** A field the server sends that is newer than the SDK is skipped on decode unless the schema allows extra properties. Stainless keeps such fields on the model ([#944](https://github.com/mridang/kaminoid/issues/944)).
+
+**Options considered.** (1) Keep unknown keys on every model. It costs memory, touches equality (D144) and the round-trip tests (D220), and cuts against D200, which makes an unknown enum value fail the decode. (2) Read them only through the raw body of the `WithHttpInfo` variant.
+
+**Decision.** Option 2. The models hold the fields the document declares and nothing else.
+
+**Consequences.** No change to the generated SDKs. A caller who needs a field the SDK does not know reads it from the raw body.
+
+## D1122: The generated C# types stay public
+
+**Context.** Kiota has an option that makes the generated types `internal`, so a library can hold the client without showing it ([#951](https://github.com/mridang/kaminoid/issues/951)).
+
+**Options considered.** (1) Add a C# option for the access modifier of the types. (2) Keep the types public, and have a library that wants to hide the client reference the compiled package, not copy the generated source into its own project.
+
+**Decision.** Option 2. D226 keeps one shape for every SDK and declines generation switches, and the option would serve only the workaround of copying the generated source files into another project. The client is built as a package of its own, and a package that another project references does not expose its types to the users of that project.
+
+**Consequences.** No change to the generated SDKs.
+
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work), D1060 to D1089, which are held for the third review of the older issues, D970 to D972, which are the reference page, the deprecation text and the pre-release note (D973 to D979 are held for the same work), and D1030 to D1034, which are those of the second review of the older issues (D1035 to D1059 are held for it), and D980 to D982, which are the platform gaps (D983 to D989 are held for that work), and D950 to D953, which are the credential and token decisions, and D1000 to D1002, which are the review findings of #690 to #764 (D1003 to D1029 are held for that work), and D960 to D966, which are the request controls of the competitor research (D967 to D969 are held for that work), and D1100 to D1103, which are the retry, default query and union decisions of the competitor gaps (D1104 to D1119 are held for that work), and D1090, which is the new name of the project (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work), D1060 to D1089, which are held for the third review of the older issues, D970 to D972, which are the reference page, the deprecation text and the pre-release note (D973 to D979 are held for the same work), and D1030 to D1034, which are those of the second review of the older issues (D1035 to D1059 are held for it), and D980 to D982, which are the platform gaps (D983 to D989 are held for that work), and D950 to D953, which are the credential and token decisions, and D1000 to D1002, which are the review findings of #690 to #764 (D1003 to D1029 are held for that work), and D960 to D966, which are the request controls of the competitor research (D967 to D969 are held for that work), and D1100 to D1103, which are the retry, default query and union decisions of the competitor gaps (D1104 to D1119 are held for that work), and D1120 to D1122, which are the decisions on the error text, the unknown fields and the C# visibility of the competitor research, and D1090, which is the new name of the project (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

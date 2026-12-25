@@ -7,6 +7,7 @@ The Java generator (`java-plus`, class `BetterJavaCodegen`) produces a Maven pro
 | What | Version | Where it comes from |
 |---|---|---|
 | Minimum Java | 21 | `<release>21</release>` in the generated `pom.xml` |
+| JDK to build the client with | 25 | `mvn compile` fails on JDK 21, which does not know the compiler option `--sun-misc-unsafe-memory-access` in the generated `pom.xml`. The compiled client runs on Java 21. |
 | Build tool | Maven 3.9 or newer | the generated README |
 | JDK the generator's own checks run on | Temurin 25 | the spec container image |
 
@@ -203,7 +204,7 @@ TransportOptions options = TransportOptions.builder().clock(clock).jitter(false)
 
 ### Renaming types, fields and parameters
 
-The names come from the specification, so the seam is the normaliser: the `RUN_SCRIPT` rule runs your own JavaScript over the document before generation (see [how it works](../how-it-works.md#renaming-with-a-script)). A schema renamed to `Animal` is generated as `models/Animal.java`, and this language's own casing, escaping of reserved words and file naming are applied to the new name like to any other. The SDK has no configuration map of names and never reads a vendor extension for a name. The name of a property or a parameter is also its name on the wire, so renaming one in the script renames it in the requests and responses as well: there is no rename that changes only the SDK name.
+The names come from the specification, so the seam is the normaliser: the `RUN_SCRIPT` rule runs your own JavaScript over the document before generation (see [how it works](../how-it-works.md#normalising-the-specification)). A schema renamed to `Animal` is generated as `models/Animal.java`, and this language's own casing, escaping of reserved words and file naming are applied to the new name like to any other. The SDK has no configuration map of names and never reads a vendor extension for a name. The name of a property or a parameter is also its name on the wire, so renaming one in the script renames it in the requests and responses as well: there is no rename that changes only the SDK name.
 
 ### Status, headers and the raw body
 

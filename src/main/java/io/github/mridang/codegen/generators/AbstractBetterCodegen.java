@@ -30,6 +30,7 @@ import io.github.mridang.codegen.generators.operation.ErrorResponses;
 import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.files.GenerationThreads;
 import io.github.mridang.codegen.generators.files.LineLengthGuard;
+import io.github.mridang.codegen.generators.files.LinguistPatterns;
 import io.github.mridang.codegen.generators.files.PackageOptions;
 import io.github.mridang.codegen.generators.files.ProjectMetadata;
 import io.github.mridang.codegen.generators.files.RequestControls;
@@ -1005,8 +1006,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // No files by default.
     }
 
+    /**
+     * The patterns {@code .gitattributes} marks as generated: everything in the API folder and everything
+     * in the model folder. A language whose layout puts such files elsewhere too overrides this.
+     *
+     * @return the patterns, relative to the root of the SDK
+     */
+    protected List<String> generatedFilePatterns() {
+        return List.of(
+                LinguistPatterns.everythingIn(outputFolder, apiFileFolder()),
+                LinguistPatterns.everythingIn(outputFolder, modelFileFolder()));
+    }
+
     /** Registers the planned files, now that the options and the security schemes are known. */
     private void registerPlannedFiles() {
+        additionalProperties.put("generatedFilePatterns", generatedFilePatterns());
         planAuthFiles();
         if (writesCodeSamples()) {
             filePlan.add("code_samples.mustache", "", "code-samples.overlay.yaml");

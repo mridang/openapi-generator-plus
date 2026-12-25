@@ -37,7 +37,7 @@ Before the parser runs, `ReferenceOrigins` reads the document and everything it 
 
 ### Normalising the specification
 
-The normaliser is `AdvancedOpenAPINormalizer`. It first runs the stock OpenAPI Generator normalisation and then applies any of these rules whose key you passed in `--openapi-normalizer "RULE=VALUE,..."`, in this order:
+The normaliser is `AdvancedOpenAPINormalizer`. Select it with the entry `NORMALIZER_CLASS=io.github.mridang.codegen.AdvancedOpenAPINormalizer`; without that entry the rules below are ignored. It first runs the stock OpenAPI Generator normalisation and then applies any of these rules whose key you passed in `--openapi-normalizer "NORMALIZER_CLASS=io.github.mridang.codegen.AdvancedOpenAPINormalizer,RULE=VALUE,..."`, in this order:
 
 | Rule | What it does |
 |---|---|
@@ -50,7 +50,7 @@ The normaliser is `AdvancedOpenAPINormalizer`. It first runs the stock OpenAPI G
 | `EXCLUDE_METHODS` | Removes the operations whose HTTP method is in the given list. It runs after `FILTER_METHODS`, so an exclusion always wins. |
 | `FILTER_TAGS` | Keeps only the operations that carry at least one of the given tags (a `\|`-separated, case-insensitive list). Untagged operations are removed. A path left with no operation is removed. |
 | `EXCLUDE_TAGS` | Removes the operations that carry at least one of the given tags. It runs after `FILTER_TAGS`, so an exclusion always wins. |
-| `RUN_SCRIPT` | Runs your own JavaScript transformation through GraalVM. |
+| `RUN_SCRIPT` | Runs your own JavaScript transformation through GraalVM. It needs the GraalVM JavaScript engine, which the native binary holds and the container image and the jar do not. |
 | `GARBAGE_COLLECT_COMPONENTS` | Removes components nothing refers to any more. Run it last so it sees the effect of the other rules. |
 
 Two rules run before the stock normalisation, because it names a model for every schema that looks like one: a schema whose type is a string, a number or a boolean loses any `properties`, `required` and `additionalProperties`, which do not apply to it, and an `allOf` of one inline schema and members that only annotate it (a description, say) is replaced by that inline schema.
@@ -69,7 +69,7 @@ Every run also has a warning pass over the specification, after the stock normal
 
 ### The shared generator
 
-`AbstractBetterCodegen` is about six thousand lines and holds everything the twelve have in common, so changing it changes every SDK. It escapes literals and enum values, normalises doc comments, decides which model names collide with reserved words, adds per-operation server information, renders each operation's Options class, detects the security schemes in the document and exposes them to the templates, and prepares the data the templates need. Each language adds a thin `Better<Lang>Codegen` class with only what is its own: its type mappings, its reserved words, its identifier casing and its file layout.
+`AbstractBetterCodegen` is about twelve thousand lines and holds everything the twelve have in common, so changing it changes every SDK. It escapes literals and enum values, normalises doc comments, decides which model names collide with reserved words, adds per-operation server information, renders each operation's Options class, detects the security schemes in the document and exposes them to the templates, and prepares the data the templates need. Each language adds a thin `Better<Lang>Codegen` class with only what is its own: its type mappings, its reserved words, its identifier casing and its file layout.
 
 Three small helpers sit beside it. `NamingConvention` names the casing strategies a language uses. `BarrelFileEmitter` is an opt-in interface for the index file that re-exports the Options classes, implemented by Python, Node, Dart and Rust. `WithTypeSignatureSupport` is an opt-in interface for companion signature files, implemented only by Ruby (RBS files for the Steep type checker, and an RBI file for Sorbet written from each). A change that must apply to every language goes into the shared class behind an opt-in flag where it could break one of them.
 
@@ -103,7 +103,7 @@ The JVM options of the generator are in `etc/generator.jvmopts`, which the image
 
 ### The native command line
 
-The command line is also built as a GraalVM native binary. It holds the classes of the JVM image in the same order, all the generators of OpenAPI Generator included, so it takes the same commands and writes the same bytes. `./gradlew nativeCompile` builds it into `build/native` and needs `GRAALVM_HOME` to name a GraalVM for JDK 25. `-PnativeLinkage=musl` gives a static binary (Linux x64 only), `-PnativeLinkage=mostly-static` leaves only glibc dynamic, and `-PnativeImageArgs=-Ob` builds faster and runs slower. `etc/native-smoke.sh build/native/kaminoid` generates all twelve SDKs of a small document with the binary and with the JVM and compares every file. `Dockerfile.native` builds the image. `./gradlew nativeDist` needs only Docker: it builds that image, runs the smoke test on the image and on the binary inside it, and writes the archive and its checksum to `build/native-dist`. semantic-release runs it for every release, which publishes the archive for Linux x64 and the image for linux/amd64. native-image does not compile for another platform, so the release job builds no other; `release-native.yml`, started by hand for the tag of a release, builds Linux arm64, macOS and Windows.
+The command line is also built as a GraalVM native binary. It holds the classes of the JVM image in the same order, all the generators of OpenAPI Generator included, so it takes the same commands and writes the same bytes. `./gradlew nativeCompile` builds it into `build/native` and needs `GRAALVM_HOME` to name a GraalVM for JDK 25. `-PnativeLinkage=musl` gives a static binary (Linux x64 only), `-PnativeLinkage=mostly-static` leaves only glibc dynamic, and `-PnativeImageArgs=-Ob` builds faster and runs slower. `etc/native-smoke.sh build/native/kaminoid` generates all twelve SDKs of a small document with the binary and with the JVM and compares every file. `Dockerfile.native` builds the image. `./gradlew nativeDist` needs only Docker: it builds that image, runs the smoke test on the image and on the binary inside it, and writes the archive and its checksum to `build/native-dist`. semantic-release runs it for every release, which publishes the archive for Linux x64 and the image for linux/amd64. native-image does not compile for another platform, so the release job builds no other; `release-native.yml`, started by hand for the tag of a release, builds Linux arm64, macOS and Windows. No release has them yet: v1.10.0 was published without them.
 
 A native binary knows only the classes, members and resources it was told about when it was built. The list is `src/main/resources/META-INF/native-image/io.github.mridang/codegen-plus/reachability-metadata.json`, and `./gradlew refreshNativeMetadata` writes it again. One part of it is what the GraalVM tracing agent sees in a few runs. The agent only sees what a document reaches, so `ReachabilityMetadata` adds every class that a template, a script or the document copier can meet and every folder of templates, whatever the document. `nativeCompile` adds the classes that are newer than the committed file. A reflective lookup by the generator or the template engine that is still not covered stops the run with the name of the member; it never leaves something out of the SDK silently.
 
@@ -165,6 +165,10 @@ Open work is a GitHub issue in the milestone "Rebuild: harmonised SDKs", and the
 ## The standard every SDK follows
 
 Every generated SDK has the same parts in the same order. Names follow the language's own casing, and every error type ends in `Exception` in all twelve languages (#320), and the examples below use the shape of the Java SDK.
+
+### The files marked as generated
+
+Every SDK ships a `.gitattributes` that marks the API files, with their options, and the model files as `linguist-generated=true`. GitHub then folds them in the diff of a pull request and leaves them out of the language statistics. The generator works the paths out from the API and model folders of the SDK, so they follow a package or source folder you configure. In Go the API files share the `pkg` folder with the runtime files, so they are matched by name (`pkg/*_api.go`); in Ruby the matching folders under `sig` and `rbi` are marked too, and in Rust the model crates of a very large SDK. The README, the build files, the tests and the runtime files outside those folders are not marked. To write the file by hand, list it in `.openapi-generator-ignore`.
 
 ### The client
 

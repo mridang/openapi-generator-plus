@@ -1,6 +1,8 @@
 # The generator in the browser
 
-The generator is also built as WebAssembly, so it runs in a web page with no server, no Docker and no Java. The playground is a page that does this, published with GitHub Pages at <https://mridang.github.io/kaminoid/>, and the same build is the npm package `@mridang/kaminoid` for use in other pages. Each release that has it carries the package as `mridang-kaminoid-<version>.tgz`, which `npm install` takes by its address.
+The generator is also built as WebAssembly, so it runs in a web page with no server, no Docker and no Java. The playground is a page that does this, and the same build can be packed as the npm package `@mridang/kaminoid` for use in other pages. From the next release on, a release carries the package as `mridang-kaminoid-<version>.tgz`, which `npm install` takes by its address.
+
+**Neither is published yet.** The page will be at `https://mridang.github.io/kaminoid/`. Until then, build both as described in [Building it](#building-it).
 
 ## Using the playground
 
