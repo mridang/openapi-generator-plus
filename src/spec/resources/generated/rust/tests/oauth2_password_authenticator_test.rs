@@ -762,7 +762,7 @@ async fn the_token_parameters_the_listener_and_the_revocation_reach_the_token_ma
         sink.lock()
             .unwrap()
             .push(token.access_token.expose().to_string());
-        Ok(())
+        Box::pin(std::future::ready(Ok(())))
     })));
 
     auth.try_auth_headers().await.expect("the grant succeeds");

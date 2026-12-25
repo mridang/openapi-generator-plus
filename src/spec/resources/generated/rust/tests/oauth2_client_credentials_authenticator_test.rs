@@ -14,6 +14,8 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 
+mod raw_server;
+
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine as _;
 use petstore::api_client::{ApiClient, RequestBody};
@@ -24,6 +26,7 @@ use petstore::auth::oauth::{
 };
 use petstore::auth::Authenticator;
 use petstore::auth::HttpAwareAuthenticator;
+use raw_server::RawServer;
 
 struct FakeApiClient {
     responses: Mutex<Vec<ApiHttpResponse>>,
@@ -782,7 +785,7 @@ async fn the_token_parameters_the_listener_and_the_revocation_reach_the_token_ma
         sink.lock()
             .unwrap()
             .push(token.access_token.expose().to_string());
-        Ok(())
+        Box::pin(std::future::ready(Ok(())))
     })));
 
     held_by_the_client
@@ -814,4 +817,47 @@ async fn the_token_parameters_the_listener_and_the_revocation_reach_the_token_ma
         )),
         headers.get("Authorization").cloned()
     );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authintegration950 */
+async fn an_error_of_the_token_listener_on_the_renewal_after_a_401_reaches_the_caller() {
+    let tokens = std::sync::atomic::AtomicUsize::new(0);
+    let server = RawServer::serve(move |conn| {
+        conn.read_body();
+        let (status, answer) = if conn.head.starts_with("POST /token ") {
+            let number = tokens.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
+            (200, format!(r#"{{"access_token":"tok{number}"}}"#))
+        } else {
+            (401, "{}".to_string())
+        };
+        let length = format!("Content-Length: {}", answer.len());
+        let _ = conn.head(status, &["Content-Type: application/json", length.as_str()]);
+        let _ = conn.write(answer.as_bytes());
+    });
+    let auth = OAuth2ClientCredentialsAuthenticator::new(
+        &server.url(""),
+        "id",
+        "sec",
+        &server.url("/token"),
+        vec![],
+    );
+    auth.set_token_listener(Some(Arc::new(|token| {
+        Box::pin(async move {
+            tokio::task::yield_now().await;
+            match token.access_token.expose() {
+                "tok2" => Err("the disk is full".into()),
+                _ => Ok(()),
+            }
+        })
+    })));
+    let client = petstore::Client::new(Box::new(auth), None);
+
+    let error = client
+        .request("GET", "/v1/things", None, None, None, None)
+        .await
+        .expect_err("the listener fails");
+
+    assert_eq!("the disk is full", error.to_string());
+    assert_eq!(3, server.hits());
 }

@@ -1145,7 +1145,7 @@ async fn a_restored_token_needs_no_code_exchange_and_a_revoked_one_needs_a_new_e
                 .refresh_token
                 .map(|secret| secret.expose().to_string()),
         );
-        Ok(())
+        Box::pin(std::future::ready(Ok(())))
     })));
 
     let headers = auth.try_auth_headers().await.expect("the refresh succeeds");
