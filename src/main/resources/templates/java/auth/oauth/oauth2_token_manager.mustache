@@ -57,6 +57,8 @@ public class OAuth2TokenManager {
     @Nullable private Instant   tokenExpiry;
     @Nullable private String    refreshToken;
     private boolean             exchanged;
+    /** Whether revokeToken ended the session and none has replaced it. */
+    private boolean revoked;
     private boolean             stopped;
     /* Held across the token POST: a ReentrantLock parks a virtual thread, where a monitor pins it. */
     private final ReentrantLock lock = new ReentrantLock();
@@ -140,6 +142,7 @@ public class OAuth2TokenManager {
             refreshToken = refresh == null ? null : refresh.expose();
             tokenExpiry = token.expiresAt();
             exchanged = true;
+            revoked = false;
         } finally {
             lock.unlock();
         }
@@ -173,6 +176,7 @@ public class OAuth2TokenManager {
             refreshToken = null;
             tokenExpiry = null;
             exchanged = false;
+            revoked = true;
             scoped.values().forEach(
                     manager -> manager.revokeToken(revocationUrl, params, extraHeaders));
         } finally {
@@ -327,16 +331,34 @@ public class OAuth2TokenManager {
                             || clock.instant().isBefore(tokenExpiry))) {
                 return accessToken;
             }
-            requestToken(tokenUrl, params, extraHeaders, refreshUrl);
+            requestToken(tokenUrl, withHeldRefreshToken(params), extraHeaders, refreshUrl);
             String token = accessToken;
             if (token == null) {
                 throw new OAuth2TokenException("Token fetch did not return an access token");
             }
+            revoked = false;
             notifyListener();
             return token;
         } finally {
             lock.unlock();
         }
+    }
+
+    /**
+     * The params of a refresh grant with the refresh token held now. The caller read its own before
+     * it waited for the lock, and a refresh, a restore or a revocation may have ended it.
+     */
+    private Map<String, String> withHeldRefreshToken(Map<String, String> params) {
+        boolean held = refreshToken != null && !refreshToken.isEmpty();
+        if (!"refresh_token".equals(params.get("grant_type")) || (!held && !revoked)) {
+            return params;
+        }
+        if (!held) {
+            throw new OAuth2TokenException("The access token has expired and no refresh token is held");
+        }
+        Map<String, String> current = new LinkedHashMap<>(params);
+        current.put("refresh_token", refreshToken);
+        return current;
     }
 
     /** Runs the refresh grant when a refresh token is held, else the grant of {@code params}. */
@@ -435,6 +457,7 @@ public class OAuth2TokenManager {
                     idTokenCheck.accept(lastIdToken);
                 }
                 exchanged = true;
+                revoked = false;
                 succeeded = true;
             } finally {
                 if (!succeeded) {

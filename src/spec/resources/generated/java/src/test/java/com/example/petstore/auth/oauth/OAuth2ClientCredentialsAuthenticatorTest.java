@@ -727,4 +727,46 @@ class OAuth2ClientCredentialsAuthenticatorTest {
                         .getBytes(java.nio.charset.StandardCharsets.UTF_8)),
         sent.get(1));
   }
+
+  @Test
+  @Tag("authintegration950")
+  @DisplayName("an error of the token listener on the renewal after a 401 reaches the caller")
+  void errorOfTheTokenListenerOnTheRenewalAfterA401ReachesTheCaller() throws Exception {
+    java.util.concurrent.atomic.AtomicInteger tokens =
+        new java.util.concurrent.atomic.AtomicInteger();
+    com.sun.net.httpserver.HttpServer server =
+        com.sun.net.httpserver.HttpServer.create(
+            new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+    server.createContext(
+        "/",
+        exchange -> {
+          boolean token = exchange.getRequestURI().getPath().equals("/token");
+          byte[] body =
+              (token ? "{\"access_token\":\"tok" + tokens.incrementAndGet() + "\"}" : "{}")
+                  .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+          exchange.sendResponseHeaders(token ? 200 : 401, body.length);
+          exchange.getResponseBody().write(body);
+          exchange.close();
+        });
+    server.start();
+    String url = "http://127.0.0.1:" + server.getAddress().getPort();
+    OAuth2ClientCredentialsAuthenticator auth =
+        new OAuth2ClientCredentialsAuthenticator(url, "id", "sec", url + "/token", List.of());
+    IllegalStateException failure = new IllegalStateException("the disk is full");
+    auth.setTokenListener(
+        token -> {
+          if (token.accessToken().expose().equals("tok2")) {
+            throw failure;
+          }
+        });
+    try (com.example.petstore.Client client = new com.example.petstore.Client(auth)) {
+      assertEquals(
+          failure,
+          assertThrowsExactly(
+              IllegalStateException.class,
+              () -> client.request("GET", "/v1/things", null, null, null, null)));
+    } finally {
+      server.stop(0);
+    }
+  }
 }

@@ -2328,4 +2328,72 @@ class OAuth2TokenManagerTest {
         assertEquals(java.util.List.of("grant_type=client_credentials&audience=a",
                 "token=tok1&token_type_hint=access_token"), bodies);
     }
+
+    /** A client that holds each request until the test lets it go. */
+    private static ApiClient pausedClient(
+            java.util.List<String> bodies, CountDownLatch entered, CountDownLatch release, String answer) {
+        return (method, url, headers, body) -> {
+            bodies.add(String.valueOf(body));
+            entered.countDown();
+            awaitQuietly(release);
+            return new ApiHttpResponse(200, answer, ApiHttpResponse.ResponseHeaders.empty());
+        };
+    }
+
+    @Test
+    @Tag("authoauthtwotokenmgr956")
+    @DisplayName("a token restored while a token request is in flight is the session that is kept")
+    void tokenRestoredWhileATokenRequestIsInFlightIsTheSessionThatIsKept() throws InterruptedException {
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        OAuth2TokenManager manager = new OAuth2TokenManager();
+        manager.setApiClient(pausedClient(new java.util.concurrent.CopyOnWriteArrayList<>(), entered, release,
+                "{\"access_token\":\"late\",\"refresh_token\":\"late-refresh\"}"));
+        Map<String, String> grant = Map.of("grant_type", "client_credentials");
+        Thread caller = new Thread(() -> manager.getAccessToken(TOKEN_URL, grant));
+        caller.start();
+        assertTrue(entered.await(10, TimeUnit.SECONDS), "the token request is in flight");
+
+        Thread restorer = new Thread(() -> manager.restoreToken(savedToken("restored", null, null)));
+        restorer.start();
+        release.countDown();
+        caller.join();
+        restorer.join();
+
+        assertEquals("restored", manager.getAccessToken(TOKEN_URL, grant));
+        assertNull(manager.getRefreshToken());
+    }
+
+    @Test
+    @Tag("authoauthtwotokenmgr957")
+    @DisplayName("a call that waited for a revocation does not refresh with the revoked refresh token")
+    void callThatWaitedForARevocationDoesNotRefreshWithTheRevokedRefreshToken() throws InterruptedException {
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        java.util.List<String> bodies = new java.util.concurrent.CopyOnWriteArrayList<>();
+        OAuth2TokenManager manager = new OAuth2TokenManager();
+        manager.setApiClient(pausedClient(bodies, entered, release, "{\"access_token\":\"wrong\"}"));
+        manager.restoreToken(savedToken("", "revoked", null));
+        Thread revoker = new Thread(() ->
+                manager.revokeToken("https://auth.example.com/revoke", Map.of(), Map.of()));
+        revoker.start();
+        assertTrue(entered.await(10, TimeUnit.SECONDS), "the revocation is in flight");
+
+        /* The params hold the refresh token as it was before the revocation. */
+        AtomicReference<Throwable> failure = new AtomicReference<>();
+        Thread caller = new Thread(() -> {
+            try {
+                manager.getAccessToken(TOKEN_URL, Map.of("grant_type", "refresh_token", "refresh_token", "revoked"));
+            } catch (RuntimeException refused) {
+                failure.set(refused);
+            }
+        });
+        caller.start();
+        release.countDown();
+        revoker.join();
+        caller.join();
+
+        assertInstanceOf(OAuth2TokenException.class, failure.get());
+        assertEquals(java.util.List.of("token=revoked&token_type_hint=refresh_token"), bodies);
+    }
 }
