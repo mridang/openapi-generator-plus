@@ -130,6 +130,9 @@ class OAuth2TokenManager {
     _clock = client is ClockedApiClient
         ? (client as ClockedApiClient).clock
         : const SystemClock();
+    for (final manager in _scoped.values) {
+      manager.setApiClient(client);
+    }
   }
 
   /// Sets fields to add to every token request, refreshes included, such as the
