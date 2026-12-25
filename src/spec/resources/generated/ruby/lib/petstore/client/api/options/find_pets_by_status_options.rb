@@ -15,7 +15,7 @@ module Petstore::Client
       # Options for the find_pets_by_status operation.
       #
       # The optional +timeout+ (milliseconds), +headers+, +max_retries+,
-      # +raw_query+ and +raw_body+ members apply to this call alone: a
+      # +raw_query+, +raw_body+ and +should_retry+ members apply to this call alone: a
       # +timeout+ replaces the client's end-to-end timeout, +headers+ are sent
       # in addition to (and win over) the client's default headers, and
       # +max_retries+ replaces the client's retry count. When nil, the client's
@@ -29,6 +29,14 @@ module Petstore::Client
       # level of a JSON object body after the documented properties, for a
       # field the specification does not declare. A key named like a documented
       # property replaces its value.
+      #
+      # +should_retry+: Decides whether a failed attempt is sent again. It is
+      # called with the {RetryInfo} of the attempt that failed and whether the
+      # SDK would retry it by its own rule, before each retry that is still
+      # possible, and its answer decides: +false+ stops, +true+ retries. It is
+      # not called when no retry is left, when the body can be sent only once,
+      # when the timeout leaves no time for the wait, or after a timeout. What
+      # it raises ends the call.
       # @param status [String] Status values that need to be considered for filter (deprecated)
       # Example for +status+ — Available only: available
       # Example for +status+ — Sold pets: sold
@@ -38,9 +46,9 @@ module Petstore::Client
       # @param n2nd_page [Integer]
       # @param report_date [Date] Reference date for the report
       class FindPetsByStatusOptions
-        attr_reader :status, :filter, :born_after, :n2nd_page, :report_date, :timeout, :headers, :max_retries, :raw_query, :raw_body
+        attr_reader :status, :filter, :born_after, :n2nd_page, :report_date, :timeout, :headers, :max_retries, :raw_query, :raw_body, :should_retry
 
-        def initialize(status: nil, filter: nil, born_after: nil, n2nd_page: nil, report_date: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil, raw_body: nil)
+        def initialize(status: nil, filter: nil, born_after: nil, n2nd_page: nil, report_date: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil, raw_body: nil, should_retry: nil)
           @status = status
           @filter = filter
           @born_after = born_after
@@ -51,6 +59,7 @@ module Petstore::Client
           @max_retries = max_retries
           @raw_query = raw_query
           @raw_body = raw_body
+          @should_retry = should_retry
           freeze
         end
       end

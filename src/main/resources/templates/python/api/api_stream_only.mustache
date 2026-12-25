@@ -50,6 +50,9 @@
             operation_id='{{{vendorExtensions.decided.opIdLiteral}}}',
             url_template='{{{vendorExtensions.decided.opUrlTemplate}}}',
             request_options=options,
+{{#vendorExtensions.py.maxRetriesArgument}}
+            max_retries={{{.}}},
+{{/vendorExtensions.py.maxRetriesArgument}}
 {{#vendorExtensions.py.streamItemArgument}}
             item_type='{{{.}}}',
 {{/vendorExtensions.py.streamItemArgument}}

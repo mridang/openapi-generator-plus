@@ -138,10 +138,10 @@ class RubySupportValuesTest {
 
     @Test
     void theInitializeSignatureNamesEachSchemeArgument() {
-        assertEquals("?Auth::Authenticator?, ?TransportOptions?, ?key: Auth::Authenticator?, ?call_hook: _CallHook?, ?clock: untyped",
+        assertEquals("?Auth::Authenticator?, ?TransportOptions?, ?key: Auth::Authenticator?, ?call_hook: _CallHook?, ?default_query_params: Hash[String, untyped], ?clock: untyped",
                 put(Map.of("hasClientSchemes", true, "clientSchemes", List.of(Map.of("argName", "key", "schemeId", "k"))))
                         .get("rubyInitializeParams"));
-        assertEquals("Auth::Authenticator, ?TransportOptions?, ?call_hook: _CallHook?, ?clock: untyped",
+        assertEquals("Auth::Authenticator, ?TransportOptions?, ?call_hook: _CallHook?, ?default_query_params: Hash[String, untyped], ?clock: untyped",
                 put(Map.of()).get("rubyInitializeParams"));
     }
 

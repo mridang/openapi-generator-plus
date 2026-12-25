@@ -507,6 +507,10 @@ Why: a new method on the `CallObserver` protocol would fail the type check of ev
 Where: `call_hook.mustache`, `base_api.mustache`, `__init__.mustache`.
 Test: `test_base_api.mustache` (`TestRetryNotification`, hooks026 to 028).
 
+### Default query, retry decision and retry switch (D1100 to D1103)
+Rule (D1100): `BaseApi._with_default_query` appends the defaults after the query of the call and before its raw query, so before the Digest answer is computed; `_present_query` drops the `None` values for it and for `request`. The client argument is the last positional one, after `clock`, so no existing call moves. Rule (D1101): `should_retry` is a plain `Callable[[RetryInfo, bool], bool]`, called on the event loop in `BaseApi._send_with_retries` after the budget check and before the notification. A held response is let go of when it raises. Rule (D1102): `PythonOperationView.maxRetriesArgument` prints `max_retries=0`, which wins over the Options object. Rule (D1103): Python has no `match` method on a union.
+Test: `test_pet_api`, `test_client`, `test_configuration` (options1100 to 1103), `test_base_api`, `test_store_api` (retries1101 to 1107).
+
 ### Path of a decode failure (D452)
 Rule: `ObjectSerializer.deserialize` passes a `trail` list down the decode. A pydantic decode runs through `_validated`, which on a `ValidationError` leaves the path of the first reported failure in the trail (`_failure_path`), and `_deserialize_element` puts its index or key in front of it. The `loc` of pydantic is never printed as it is: it also names union variants, `actual_instance` and the `additional_properties` attribute, so it is followed through the decoded value and the declared types. A missing or refused extra property and a discriminator failure are reported at the model that should hold them, and a union with no matching variant at the union. A failure of the whole body leaves the trail empty and its text as it was.
 A decode helper that pydantic calls must raise `ValueError`: pydantic does not give a location to any other error, so its path would be lost (a duration or a discriminator of the wrong JSON type used to raise `TypeError`).

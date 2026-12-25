@@ -9,6 +9,7 @@ from http.server import HTTPServer, BaseHTTPRequestHandler
 from typing import Any, Dict
 from {{packageName}}.api_http_response import ApiHttpResponse, ResponseHeaders
 from {{packageName}}.secret_string import {{secretTypeName}}
+from {{packageName}}.api.options.create_account_options import CreateAccountOptions
 from {{packageName}}.api.options.get_by_swatch_options import GetBySwatchOptions
 from {{packageName}}.api.options.get_order_by_tracking_id_options import GetOrderByTrackingIdOptions
 from {{packageName}}.api.options.get_memo_response_headers import GetMemoResponseHeaders
@@ -199,6 +200,70 @@ def _create_mock_server(status: int, content_type: str, body: str) -> tuple[Stor
         config=config,
     )
     return api, server
+
+
+class _Unavailable:
+    """A local server that answers 503 to every request and counts them."""
+
+    def __init__(self) -> None:
+        self.hits = 0
+        owner = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                owner.hits += 1
+                self.rfile.read(int(self.headers.get('Content-Length') or 0))
+                self.send_response(503)
+                self.send_header('Retry-After', '0')
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+
+            do_POST = do_GET
+
+            def log_message(self, format: str, *args: object) -> None:
+                pass
+
+        self._server = HTTPServer(('127.0.0.1', 0), Handler)
+        self.url = f'http://127.0.0.1:{self._server.server_address[1]}'
+        threading.Thread(target=self._server.serve_forever, daemon=True).start()
+
+    def __enter__(self) -> '_Unavailable':
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self._server.shutdown()
+        self._server.server_close()
+
+
+class TestStoreApiRetries:
+    @pytest.mark.bhv("retries1106")
+    async def test_an_operation_whose_document_turns_retries_off_is_sent_once_whatever_max_retries_and_should_retry_say(
+        self,
+    ) -> None:
+        with _Unavailable() as server:
+            store = StoreApi(api_client=DefaultApiClient(), config=Configuration(base_url=server.url))
+
+            with pytest.raises(ServerException):
+                await store.create_account(
+                    Account(username='u', password={{secretTypeName}}('p')),
+                    CreateAccountOptions(max_retries=3, should_retry=lambda retry, by_default: True),
+                )
+
+        assert server.hits == 1
+
+    @pytest.mark.bhv("retries1107")
+    async def test_the_should_retry_of_the_per_call_options_decides_for_that_call_only(self) -> None:
+        with _Unavailable() as server:
+            store = StoreApi(api_client=DefaultApiClient(), config=Configuration(base_url=server.url))
+
+            with pytest.raises(ServerException):
+                await store.get_by_swatch(
+                    Swatch.BLUE, GetBySwatchOptions(should_retry=lambda retry, by_default: False)
+                )
+            assert server.hits == 1
+            with pytest.raises(ServerException):
+                await store.get_by_swatch(Swatch.BLUE)
+            assert server.hits == 4
 
 
 class TestStoreApiErrorHandling:

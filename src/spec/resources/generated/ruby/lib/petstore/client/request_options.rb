@@ -15,6 +15,13 @@ module Petstore::Client
   #
   # - +timeout+: the end-to-end timeout of this call, in milliseconds.
   # - +max_retries+: the retry count of this call.
+  # - +should_retry+: decides for this call only whether a failed attempt is sent
+  #   again. It is called with the {RetryInfo} of the attempt that failed and
+  #   whether the SDK would retry it by its own rule, before each retry that is
+  #   still possible, and its answer decides: +false+ stops, +true+ retries. It is
+  #   not called when no retry is left, when the body can be sent only once, when
+  #   the timeout leaves no time for the wait, or after a timeout. What it raises
+  #   ends the call.
   # - +cancellation_token+: a {CancellationToken}; cancelling it ends this call
   #   with {Errors::CancelledException}.
   class RequestOptions
@@ -27,18 +34,24 @@ module Petstore::Client
     # @return [CancellationToken, nil]
     attr_reader :cancellation_token
 
+    # @return [#call, nil]
+    attr_reader :should_retry
+
     # @param timeout [Numeric, nil] the end-to-end timeout in milliseconds
     # @param max_retries [Integer, nil] the retry count
     # @param cancellation_token [CancellationToken, nil] cancels the call
+    # @param should_retry [#call, nil] the retry decision, or +nil+ for the SDK's own rule
     # @raise [ArgumentError] if +timeout+ is not a positive number, +max_retries+ is not a
-    #   non-negative integer or +cancellation_token+ is not a {CancellationToken}
-    def initialize(timeout: nil, max_retries: nil, cancellation_token: nil)
+    #   non-negative integer, +should_retry+ does not respond to +call+ or
+    #   +cancellation_token+ is not a {CancellationToken}
+    def initialize(timeout: nil, max_retries: nil, cancellation_token: nil, should_retry: nil)
       @timeout = TransportOptions.validate_timeout!(timeout)
       @max_retries = max_retries.nil? ? nil : TransportOptions.validate_max_retries!(max_retries)
       valid = cancellation_token.nil? || cancellation_token.is_a?(CancellationToken)
       raise ArgumentError, "Invalid cancellation_token: must be a CancellationToken (got #{cancellation_token.inspect})" unless valid
 
       @cancellation_token = cancellation_token
+      @should_retry = TransportOptions.validate_should_retry!(should_retry)
       freeze
     end
   end
