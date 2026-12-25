@@ -117,7 +117,9 @@ public final class ReferencePage {
         final List<String> types = new ArrayList<>();
         int omitted = 0;
         final Object signature = decorators.get("signatureArgs");
-        for (final Object each : signature instanceof List<?> list ? list : List.of()) {
+        final List<Object> slots = new ArrayList<>(signature instanceof List<?> list ? list : List.of());
+        slots.sort(java.util.Comparator.comparingInt(slot -> syntax.place(((Map<?, ?>) slot).get("kind"))));
+        for (final Object each : slots) {
             final Map<?, ?> argument = (Map<?, ?>) each;
             final String kind = String.valueOf(argument.get("kind"));
             final String name = Objects.toString(argument.get("paramName"), "");
@@ -188,7 +190,7 @@ public final class ReferencePage {
                     final String fieldType = syntax.type(syntax.fieldType(parameter));
                     parameters.add(syntax.parameter("field", false, parameter.paramName, fieldType));
                     types.add(fieldType);
-                    fields.add(syntax.field(parameter, syntax.named(parameter.paramName)));
+                    fields.add(syntax.argumentField(parameter, syntax.named(parameter.paramName)));
                 } else {
                     values.add(literal);
                     fields.add(syntax.field(parameter, literal));
@@ -236,8 +238,8 @@ public final class ReferencePage {
     @Nullable
     private String formLiteral(Operation declaration, CodegenParameter wanted) {
         final Schema<?> body = bodySchema(declaration);
-        final Object property = body == null || body.getProperties() == null ? null : body.getProperties().get(wanted.baseName);
-        return property instanceof Schema<?> schema ? literal(schema, null) : null;
+        return body == null || body.getProperties() == null
+                ? null : literal(body.getProperties().get(wanted.baseName), null);
     }
 
     @Nullable

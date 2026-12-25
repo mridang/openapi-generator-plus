@@ -2300,11 +2300,24 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 .argument("*?", "")
                 .parameter("*", "%{type} $%{name}")
                 .variable("$%{name}")
+                .fieldType(parameter -> holdsFiles(parameter)
+                        ? "BodySource" : parameter.dataType.replace("\\SplFileObject", "BodySource"))
+                .fieldValue((parameter, value) -> DS_CONTAINER.matcher(value).replaceFirst("$1"))
+                .fieldArgument((parameter, name) -> holdsFiles(parameter) ? "[" + name + "]" : name)
                 .literals(text -> text.replace("\\" + modelPackage() + "\\", ""))
                 .types(text -> text.replace("\\" + modelPackage() + "\\", "")
                         .replace("\\" + invokerPackage + "\\", ""))
                 .options("new %{type}(%{fields})", "%{name}: %{value}")
                 .imports((values, types) -> referenceImports(values, types, models));
+    }
+
+    /** A container of a model, whose elements an Options object takes as a plain array. */
+    private static final Pattern DS_CONTAINER =
+            Pattern.compile("^new \\\\Ds\\\\(?:Map|Set|Vector)\\((\\[.*\\])\\)$", Pattern.DOTALL);
+
+    /** Whether a parameter is a list of files, which an Options object takes as an array. */
+    private static boolean holdsFiles(CodegenParameter parameter) {
+        return parameter.items != null && (parameter.items.isBinary || parameter.items.isFile);
     }
 
     /** The use lines of an example: the models and the Options classes it names. */

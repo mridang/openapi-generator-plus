@@ -34,6 +34,9 @@ public final class ReferenceSyntax {
     private Function<CodegenParameter, String> fieldName = parameter -> parameter.paramName;
     private Function<CodegenParameter, String> fieldType = parameter -> parameter.dataType;
     private Predicate<CodegenParameter> fieldTakesValue = parameter -> true;
+    private BiFunction<CodegenParameter, String, String> fieldValue = (parameter, value) -> value;
+    private BiFunction<CodegenParameter, String, String> fieldArgument = (parameter, name) -> name;
+    private List<String> order = List.of();
     private UnaryOperator<String> literals = UnaryOperator.identity();
     private UnaryOperator<String> types = UnaryOperator.identity();
     private java.util.function.BinaryOperator<String> passing = (type, value) -> value;
@@ -109,6 +112,46 @@ public final class ReferenceSyntax {
     public ReferenceSyntax variable(String pattern) {
         this.variable = OptionalBlock.oneLine("variable", pattern);
         return this;
+    }
+
+    /**
+     * Declares how a value is given to an Options field, such as the wrapper of a nullable one.
+     *
+     * @param form the text given, from the parameter and the value
+     * @return this syntax
+     */
+    public ReferenceSyntax fieldValue(BiFunction<CodegenParameter, String, String> form) {
+        this.fieldValue = form;
+        return this;
+    }
+
+    /**
+     * Declares how a parameter of the example's function is given to an Options field, when the two differ
+     * in type.
+     *
+     * @param form the text given, from the parameter and its name
+     * @return this syntax
+     */
+    public ReferenceSyntax fieldArgument(BiFunction<CodegenParameter, String, String> form) {
+        this.fieldArgument = form;
+        return this;
+    }
+
+    /**
+     * Declares the order of the slots in a signature, in a language that does not put the required
+     * arguments first.
+     *
+     * @param kinds the kinds of the slots, as {@link ArgumentSyntax} names them
+     * @return this syntax
+     */
+    public ReferenceSyntax order(String... kinds) {
+        this.order = List.of(kinds);
+        return this;
+    }
+
+    /** The place of a slot in the signature; every slot has the same one when the language declares no order. */
+    int place(@javax.annotation.Nullable Object kind) {
+        return order.indexOf(String.valueOf(kind));
     }
 
     /**
@@ -249,7 +292,14 @@ public final class ReferenceSyntax {
     }
 
     String field(CodegenParameter parameter, String value) {
-        return field.replace("%{name}", fieldName.apply(parameter)).replace("%{value}", value);
+        return field.replace("%{name}", fieldName.apply(parameter))
+                .replace("%{value}", fieldValue.apply(parameter, value));
+    }
+
+    /** A field given a parameter of the example's function. */
+    String argumentField(CodegenParameter parameter, String name) {
+        return field.replace("%{name}", fieldName.apply(parameter))
+                .replace("%{value}", fieldArgument.apply(parameter, name));
     }
 
     boolean fieldTakesValue(CodegenParameter parameter) {

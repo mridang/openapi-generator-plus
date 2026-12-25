@@ -1333,7 +1333,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /** The types of the class library an example imports instead of writing their package. */
-    private static final Pattern LIBRARY_TYPE = Pattern.compile("(?<![\\w.])((?:java|kotlin)\\.(?:[a-z]+\\.)+)([A-Z]\\w*)");
+    private static final Pattern LIBRARY_TYPE = Pattern.compile("(?<![\\w.])((?:java|kotlin)[a-z.]*)([A-Z]\\w*)");
 
     /** A literal with the library types it names written without their package. */
     private String callerText(String text) {

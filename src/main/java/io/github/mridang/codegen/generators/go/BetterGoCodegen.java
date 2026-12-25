@@ -1957,7 +1957,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     protected ReferenceSyntax referenceSyntax() {
         return new ReferenceSyntax()
                 .argument("*", "%{value}")
-                .argument("options?", "")
                 .argument("*?", "nil")
                 .everyArgument()
                 .parameter("*", "%{name} %{type}")

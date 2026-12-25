@@ -878,7 +878,9 @@ Update a part of a pet's profile
 ```kotlin file
 import com.example.petstore.Client
 import com.example.petstore.models.PetProfileUpdate
+import kotlin.uuid.ExperimentalUuidApi
 
+@OptIn(ExperimentalUuidApi::class)
 suspend fun call(client: Client) {
     client.pet.updatePetProfile(1L, PetProfileUpdate())
 }

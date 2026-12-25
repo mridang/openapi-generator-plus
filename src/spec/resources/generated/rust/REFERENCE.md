@@ -439,7 +439,7 @@ use petstore::Client;
 use petstore::api::options::GetPetByNoteOptions;
 
 async fn call(client: &Client) -> Result<(), petstore::Error> {
-    client.pet.get_pet_by_note(Some(&GetPetByNoteOptions::new(String::from("example"), 1))).await?;
+    client.pet.get_pet_by_note(Some(&GetPetByNoteOptions::new(Some(String::from("example")), Some(1)))).await?;
     Ok(())
 }
 ```
@@ -790,7 +790,7 @@ use petstore::Client;
 use petstore::api::options::SchedulePetReminderOptions;
 
 async fn call(client: &Client) -> Result<(), petstore::Error> {
-    client.pet.schedule_pet_reminder(1, Some(&SchedulePetReminderOptions::new(String::from("example"))), None).await?;
+    client.pet.schedule_pet_reminder(1, None, Some(&SchedulePetReminderOptions::new(String::from("example")))).await?;
     Ok(())
 }
 ```

@@ -236,4 +236,27 @@ class SchemaDefaultsTest {
         assertTrue(literal.contains("ModeEnum.Event"), literal);
         assertFalse(literal.contains("_Event"), literal);
     }
+
+    @Test
+    void theRequiredPropertiesOfARustModelAreSeparateArguments() {
+        final SchemaDefaults defaults =
+                new SchemaDefaults(new PlainHost(io.github.mridang.codegen.generators.rust.RustModelDescriptor.DESCRIPTOR));
+        assertEquals("Pet::new(1, 2).with_c(3)", defaults.formatModelDefault("Pet", List.of(
+                new SchemaDefaults.ModelDefaultField("a", true, "1"),
+                new SchemaDefaults.ModelDefaultField("b", true, "2"),
+                new SchemaDefaults.ModelDefaultField("c", false, "3"))));
+    }
+
+    @Test
+    void anExampleWritesTheTypedStringThatADefaultInsideAListLeavesOut() {
+        final PlainHost host = new PlainHost();
+        final Schema<?> list = new ArraySchema().items(new StringSchema().format("uuid"));
+        final List<Object> value = List.of("6f2c1a34-9b7d-4c55-8a10-2f6e8d3b7c01");
+        assertEquals("java.util.List.of(java.util.UUID.fromString(\"6f2c1a34-9b7d-4c55-8a10-2f6e8d3b7c01\"))",
+                SchemaDefaults.ofExamples(host, java.util.Map.of(
+                        "new java.util.ArrayList<>(java.util.List.of({0}))", "java.util.List.of({0})"))
+                        .exampleLiteral(list, value));
+        assertNull(new SchemaDefaults(new PlainHost(JavaModelDescriptor.DESCRIPTOR, "java.util.UUID"))
+                .containerDefault(new ArraySchema().items(new StringSchema().format("uuid"))._default(value)));
+    }
 }

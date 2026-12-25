@@ -21,7 +21,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Adoptions.CreateAdoption(ctx, models.Adoption{}.WithId(uuid.MustParse("6f2c1a34-9b7d-4c55-8a10-2f6e8d3b7c01")).WithPetId(1).WithAdoptedAt(models.DateTime(time.Date(2026, 1, 31, 12, 30, 45, 0, time.UTC))).WithHomeVisit(true).WithStatus(models.AdoptionStatusEnumPending))
+	_, err := client.Adoptions.CreateAdoption(ctx, models.Adoption{}.WithId(uuid.MustParse("6f2c1a34-9b7d-4c55-8a10-2f6e8d3b7c01")).WithPetId(1).WithAdoptedAt(models.DateTime(time.Date(2026, 1, 31, 12, 30, 45, 0, time.UTC))).WithHomeVisit(true).WithStatus(models.AdoptionStatusEnumPending), nil)
 	return err
 }
 ```
@@ -49,7 +49,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Adoptions.GetAdoption(ctx, uuid.MustParse("6f2c1a34-9b7d-4c55-8a10-2f6e8d3b7c01"))
+	_, err := client.Adoptions.GetAdoption(ctx, uuid.MustParse("6f2c1a34-9b7d-4c55-8a10-2f6e8d3b7c01"), nil)
 	return err
 }
 ```
@@ -88,7 +88,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Documents.SearchDocuments(ctx)
+	_, err := client.Documents.SearchDocuments(ctx, nil)
 	return err
 }
 ```
@@ -150,7 +150,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Notices.AcknowledgeNotice(ctx)
+	_, err := client.Notices.AcknowledgeNotice(ctx, nil)
 	return err
 }
 ```
@@ -191,7 +191,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.AddPet(ctx, models.Pet{}.WithName("doggie").WithPhotoUrls([]string{"example"}))
+	_, err := client.Pet.AddPet(ctx, models.Pet{}.WithName("doggie").WithPhotoUrls([]string{"example"}), nil)
 	return err
 }
 ```
@@ -272,7 +272,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client, petTreatment models.PetTreatment) error {
-	_, err := client.Pet.AddPetTreatment(ctx, 1, petTreatment)
+	_, err := client.Pet.AddPetTreatment(ctx, 1, petTreatment, nil)
 	return err
 }
 ```
@@ -291,7 +291,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	err := client.Pet.AppendPetNote(ctx, 1)
+	err := client.Pet.AppendPetNote(ctx, 1, nil)
 	return err
 }
 ```
@@ -353,7 +353,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.CreateAdoption(ctx, models.Adoption{}.WithId(uuid.MustParse("6f2c1a34-9b7d-4c55-8a10-2f6e8d3b7c01")).WithPetId(1).WithAdoptedAt(models.DateTime(time.Date(2026, 1, 31, 12, 30, 45, 0, time.UTC))).WithHomeVisit(true).WithStatus(models.AdoptionStatusEnumPending))
+	_, err := client.Pet.CreateAdoption(ctx, models.Adoption{}.WithId(uuid.MustParse("6f2c1a34-9b7d-4c55-8a10-2f6e8d3b7c01")).WithPetId(1).WithAdoptedAt(models.DateTime(time.Date(2026, 1, 31, 12, 30, 45, 0, time.UTC))).WithHomeVisit(true).WithStatus(models.AdoptionStatusEnumPending), nil)
 	return err
 }
 ```
@@ -372,7 +372,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	err := client.Pet.DeletePet(ctx, 1)
+	err := client.Pet.DeletePet(ctx, 1, nil)
 	return err
 }
 ```
@@ -659,7 +659,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.GetPetTag(ctx, 1, "example")
+	_, err := client.Pet.GetPetTag(ctx, 1, "example", nil)
 	return err
 }
 ```
@@ -697,7 +697,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.ListPetArchive(ctx)
+	_, err := client.Pet.ListPetArchive(ctx, nil)
 	return err
 }
 ```
@@ -716,7 +716,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.ListPetCatalog(ctx)
+	_, err := client.Pet.ListPetCatalog(ctx, nil)
 	return err
 }
 ```
@@ -735,7 +735,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.ListPetEvents(ctx)
+	_, err := client.Pet.ListPetEvents(ctx, nil)
 	return err
 }
 ```
@@ -754,7 +754,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.ListPetFeed(ctx)
+	_, err := client.Pet.ListPetFeed(ctx, nil)
 	return err
 }
 ```
@@ -773,7 +773,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.ListPetMatches(ctx)
+	_, err := client.Pet.ListPetMatches(ctx, nil)
 	return err
 }
 ```
@@ -792,7 +792,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.ListPetNextUrl(ctx)
+	_, err := client.Pet.ListPetNextUrl(ctx, nil)
 	return err
 }
 ```
@@ -811,7 +811,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.ListPetNotes(ctx)
+	_, err := client.Pet.ListPetNotes(ctx, nil)
 	return err
 }
 ```
@@ -830,7 +830,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.ListPetOffsets(ctx)
+	_, err := client.Pet.ListPetOffsets(ctx, nil)
 	return err
 }
 ```
@@ -849,7 +849,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.ListPetPageNumbers(ctx)
+	_, err := client.Pet.ListPetPageNumbers(ctx, nil)
 	return err
 }
 ```
@@ -868,7 +868,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.ListPetsAfter(ctx)
+	_, err := client.Pet.ListPetsAfter(ctx, nil)
 	return err
 }
 ```
@@ -927,7 +927,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Pet.ReadPetAsMachine(ctx, 1)
+	_, err := client.Pet.ReadPetAsMachine(ctx, 1, nil)
 	return err
 }
 ```
@@ -1570,7 +1570,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Store.GetAuditTrail(ctx)
+	_, err := client.Store.GetAuditTrail(ctx, nil)
 	return err
 }
 ```
@@ -1590,7 +1590,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Store.GetBySwatch(ctx, models.SwatchRed)
+	_, err := client.Store.GetBySwatch(ctx, models.SwatchRed, nil)
 	return err
 }
 ```
@@ -1685,7 +1685,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Store.GetLedgerEntry(ctx, "example", "example")
+	_, err := client.Store.GetLedgerEntry(ctx, "example", "example", nil)
 	return err
 }
 ```
@@ -1761,7 +1761,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Store.GetNativeValues(ctx)
+	_, err := client.Store.GetNativeValues(ctx, nil)
 	return err
 }
 ```
@@ -1822,7 +1822,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Store.GetStockItem(ctx)
+	_, err := client.Store.GetStockItem(ctx, nil)
 	return err
 }
 ```
@@ -2095,7 +2095,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Store.SearchStore(ctx)
+	_, err := client.Store.SearchStore(ctx, nil)
 	return err
 }
 ```
@@ -2135,7 +2135,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Store.SubmitTicket(ctx, models.SubmitTicket{}.WithSubject("Broken latch"))
+	_, err := client.Store.SubmitTicket(ctx, models.SubmitTicket{}.WithSubject("Broken latch"), nil)
 	return err
 }
 ```
@@ -2249,7 +2249,7 @@ import (
 )
 
 func call(ctx context.Context, client *petstore.Client) error {
-	_, err := client.Store.WatchOrdersStream(ctx)
+	_, err := client.Store.WatchOrdersStream(ctx, nil)
 	return err
 }
 ```

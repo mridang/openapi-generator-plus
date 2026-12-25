@@ -200,11 +200,12 @@ Add photos to the pet's gallery
 ```php file
 use PetstoreClient\Client;
 use PetstoreClient\Api\Options\AddPetPhotosOptions;
+use PetstoreClient\BodySource;
 use PetstoreClient\Models\PhotoMetadata;
 
-function call(Client $client, \Ds\Vector $files): void
+function call(Client $client, BodySource $files): void
 {
-    $client->pet->addPetPhotos(1, options: new AddPetPhotosOptions(files: $files, metadata: new PhotoMetadata()));
+    $client->pet->addPetPhotos(1, options: new AddPetPhotosOptions(files: [$files], metadata: new PhotoMetadata()));
 }
 ```
 
@@ -248,8 +249,9 @@ Attach files in a multipart/mixed request
 ```php file
 use PetstoreClient\Client;
 use PetstoreClient\Api\Options\AttachPetFilesOptions;
+use PetstoreClient\BodySource;
 
-function call(Client $client, \SplFileObject $file): void
+function call(Client $client, BodySource $file): void
 {
     $client->pet->attachPetFiles(1, options: new AttachPetFilesOptions(file: $file));
 }
@@ -264,8 +266,9 @@ Upload an image whose content type the caller chooses
 ```php file
 use PetstoreClient\Client;
 use PetstoreClient\Api\Options\AttachPetImageOptions;
+use PetstoreClient\BodySource;
 
-function call(Client $client, \SplFileObject $image): void
+function call(Client $client, BodySource $image): void
 {
     $client->pet->attachPetImage(1, options: new AttachPetImageOptions(image: $image));
 }
@@ -929,8 +932,9 @@ Upload the pet's adoption certificate
 ```php file
 use PetstoreClient\Client;
 use PetstoreClient\Api\Options\UploadPetCertificateOptions;
+use PetstoreClient\BodySource;
 
-function call(Client $client, \SplFileObject $file): void
+function call(Client $client, BodySource $file): void
 {
     $client->pet->uploadPetCertificate(1, options: new UploadPetCertificateOptions(file: $file));
 }
@@ -945,8 +949,9 @@ Attach a vet document or health record
 ```php file
 use PetstoreClient\Client;
 use PetstoreClient\Api\Options\UploadPetDocumentOptions;
+use PetstoreClient\BodySource;
 
-function call(Client $client, \SplFileObject $file): void
+function call(Client $client, BodySource $file): void
 {
     $client->pet->uploadPetDocument(1, options: new UploadPetDocumentOptions(file: $file));
 }
@@ -1639,7 +1644,7 @@ use PetstoreClient\Models\ShelfSlot;
 
 function call(Client $client): void
 {
-    $client->store->planShelves(options: new PlanShelvesOptions(slots: new \Ds\Map(['key' => new ShelfSlot()])));
+    $client->store->planShelves(options: new PlanShelvesOptions(slots: ['key' => new ShelfSlot()]));
 }
 ```
 

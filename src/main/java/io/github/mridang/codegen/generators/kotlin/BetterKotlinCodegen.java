@@ -1019,6 +1019,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         context.put("modelPackage", modelPackage());
         context.put("extraImports", new ArrayList<>(extraImports));
         context.put("usesUuid", usesUuid);
+        if (usesUuid) {
+            uuidOptions.add(options.className());
+        }
         KotlinOptionsViews.options(context, docText()::comment);
         return true;
     }
@@ -1520,7 +1523,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /** The types of the class library an example imports instead of writing their package. */
-    private static final Pattern LIBRARY_TYPE = Pattern.compile("(?<![\\w.])((?:java|kotlin)\\.(?:[a-z]+\\.)+)([A-Z]\\w*)");
+    private static final Pattern LIBRARY_TYPE = Pattern.compile("(?<![\\w.])((?:java|kotlin)[a-z.]*)([A-Z]\\w*)");
 
     /** A literal with the library types it names written without their package. */
     private String callerText(String text) {
@@ -1537,11 +1540,27 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     /** The library types the examples name so far, by their simple name. */
     private final Map<String, String> libraryTypes = new HashMap<>();
 
-    /** Whether an example names the UUID of the Kotlin library, which a caller opts in to. */
-    private static boolean usesUuid(List<String> values, List<String> types) {
-        return !ReferenceSyntax.namesIn(values, "Uuid"::equals).isEmpty()
-                || !ReferenceSyntax.namesIn(types, "Uuid"::equals).isEmpty();
+    /**
+     * Whether an example names the UUID of the Kotlin library, or calls the constructor of a class that has
+     * one, which a caller opts in to either way.
+     */
+    private boolean usesUuid(List<String> values, List<String> types) {
+        final List<String> code = new ArrayList<>(values);
+        code.addAll(types);
+        return !ReferenceSyntax.namesIn(code, name -> "Uuid".equals(name) || uuidOptions.contains(name) || holdsUuid(name))
+                .isEmpty();
     }
+
+    /** Whether a model declares a property with a UUID in its type. */
+    private boolean holdsUuid(String name) {
+        final io.github.mridang.codegen.generators.model.SharedModelGenerator.Result generated = sharedModels();
+        final io.github.mridang.codegen.generators.model.DecidedModel model =
+                generated == null ? null : generated.modelsByTypeName().get(name);
+        return model != null && model.fields().stream().anyMatch(field -> field.propertyType().contains("Uuid"));
+    }
+
+    /** The Options classes with a UUID field, by name. */
+    private final Set<String> uuidOptions = new java.util.HashSet<>();
 
     /** The import lines of an example: the models, the Options classes and the library types it names. */
     private List<String> referenceImports(List<String> values, List<String> types, Set<String> models) {

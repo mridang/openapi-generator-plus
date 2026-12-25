@@ -1507,6 +1507,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .literals(text -> text.replace("crate::", packageName + "::").replace("\"the default is a", "\"the value is a"))
                 .everyArgument()
                 .types(text -> text.replace("crate::secret_string::", "").replace("crate::", packageName + "::"))
+                .order("path", "body", "server", "options")
+                .fieldValue((parameter, value) -> parameter.isNullable ? "Some(" + value + ")" : value)
                 .streamTail("None")
                 .mediaTypeTail("None")
                 .parameter("*", "%{name}: %{type}")
