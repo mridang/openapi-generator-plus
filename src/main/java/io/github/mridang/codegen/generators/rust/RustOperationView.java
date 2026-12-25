@@ -283,6 +283,17 @@ public final class RustOperationView {
         return urlPagedValue();
     }
 
+    /**
+     * The binding of the request parameters: mutable when a URL-paged cursor rewrites them.
+     *
+     * @deprecated no template reads it: the private {@code prepared_call} function of an operation builds an
+     *     {@code OperationCall}, and {@code BaseApi::send_to} points it at the URL of a page
+     */
+    @Deprecated
+    public String paramsBinding() {
+        return urlPagedValue() ? "mut params" : "params";
+    }
+
     public boolean cursorPaged() {
         return !urlPagedValue();
     }
@@ -704,6 +715,26 @@ public final class RustOperationView {
         return OptionalBlock.of(singleConsumes() ? "None," : null);
     }
 
+    /**
+     * The absent page URL argument, printed when the operation pages by URL.
+     *
+     * @deprecated no template reads it: a page fetch passes its URL to {@code BaseApi::send_to}
+     */
+    @Deprecated
+    public List<String> urlPagedNoneLines() {
+        return OptionalBlock.of(urlPagedValue() ? "None," : null);
+    }
+
+    /**
+     * The page URL parameter, printed when the operation pages by URL.
+     *
+     * @deprecated no template reads it: a page fetch passes its URL to {@code BaseApi::send_to}
+     */
+    @Deprecated
+    public List<String> pageUrlParameterLines() {
+        return OptionalBlock.of(urlPagedValue() ? "page_url: Option<&str>," : null);
+    }
+
     private boolean streamOnly() {
         return is(decided().opStreamOnly());
     }
@@ -829,6 +860,26 @@ public final class RustOperationView {
     /** The empty error schema list, printed when the operation has no error responses to map. */
     public List<String> emptyErrorSchemaLines() {
         return OptionalBlock.of(!is(decided().opHasErrorSchemaResponses()) ? "error_schemas: &[]," : null);
+    }
+
+    /**
+     * The credential argument of a call, printed when the operation names its security schemes.
+     *
+     * @deprecated no template reads it: the credential is in the {@code auth} field of the {@code OperationCall}
+     */
+    @Deprecated
+    public List<String> credentialLines() {
+        return OptionalBlock.of(decided().callNamesSchemes() ? "credential.clone()," : null);
+    }
+
+    /**
+     * The absent credential argument, printed when the operation does not name its security schemes.
+     *
+     * @deprecated no template reads it: the credential is in the {@code auth} field of the {@code OperationCall}
+     */
+    @Deprecated
+    public List<String> absentCredentialLines() {
+        return OptionalBlock.of(!decided().callNamesSchemes() ? "None," : null);
     }
 
     /** The opening of the optional Options check, printed when the request body is not required. */

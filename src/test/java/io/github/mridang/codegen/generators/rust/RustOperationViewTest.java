@@ -368,6 +368,16 @@ class RustOperationViewTest {
         assertEquals("404", view.statusArms().get(1).get("pattern"));
     }
 
+    @Test
+    @SuppressWarnings("deprecation") // The method stays for its callers although no template reads it.
+    void theRequestParametersAreMutableOnlyForAUrlPagedCursor() {
+        assertEquals("params", view.paramsBinding());
+        paging("isToken");
+        assertEquals("params", view.paramsBinding());
+        paging("isUrlPaged");
+        assertEquals("mut params", view.paramsBinding());
+    }
+
     private void paging(String key) {
         decisions.put("pagination", Map.of(key, true));
     }
@@ -582,6 +592,16 @@ class RustOperationViewTest {
     }
 
     @Test
+    @SuppressWarnings("deprecation") // The method stays for its callers although no template reads it.
+    void theUrlPagedTextsFollowTheUrlPaging() {
+        assertEquals(List.of(), view.urlPagedNoneLines());
+        assertEquals(List.of(), view.pageUrlParameterLines());
+        decisions.put("pagination", Map.of("isUrlPaged", true));
+        assertEquals(List.of("None,"), view.urlPagedNoneLines());
+        assertEquals(List.of("page_url: Option<&str>,"), view.pageUrlParameterLines());
+    }
+
+    @Test
     void theStreamSettingsAreWrittenForAStreamOnlyOperation() {
         assertEquals(List.of(), view.streamOptionsParameterLines());
         assertEquals(List.of(), view.streamOptionsForwardLines());
@@ -672,6 +692,16 @@ class RustOperationViewTest {
         decisions.put("hasErrorSchemaResponses", true);
         assertEquals(List.of(), view.mediaRangeCheckLines());
         assertEquals(List.of(), view.emptyErrorSchemaLines());
+    }
+
+    @Test
+    @SuppressWarnings("deprecation") // The method stays for its callers although no template reads it.
+    void theCredentialLinesFollowTheSecuritySchemes() {
+        assertEquals(List.of("None,"), view.absentCredentialLines());
+        assertEquals(List.of(), view.credentialLines());
+        decisions.put("hasSecuritySchemes", true);
+        assertEquals(List.of("credential.clone(),"), view.credentialLines());
+        assertEquals(List.of(), view.absentCredentialLines());
     }
 
     @Test
