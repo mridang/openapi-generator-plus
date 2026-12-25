@@ -50,7 +50,6 @@ import javax.annotation.Nullable;
 public final class OpenTelemetryCallHook implements CallHook {
 
   private static final String SCOPE_NAME = "petstore-client";
-  private static final String SCOPE_VERSION = "2.4.1";
 
   private static final AttributeKey<String> METHOD = AttributeKey.stringKey("http.request.method");
   private static final AttributeKey<String> TEMPLATE = AttributeKey.stringKey("url.template");
@@ -170,13 +169,13 @@ public final class OpenTelemetryCallHook implements CallHook {
           openTelemetry
               .getTracerProvider()
               .tracerBuilder(SCOPE_NAME)
-              .setInstrumentationVersion(SCOPE_VERSION)
+              .setInstrumentationVersion(Client.VERSION)
               .build();
       final Meter meter =
           openTelemetry
               .getMeterProvider()
               .meterBuilder(SCOPE_NAME)
-              .setInstrumentationVersion(SCOPE_VERSION)
+              .setInstrumentationVersion(Client.VERSION)
               .build();
       this.count = meter.counterBuilder("http.client.request.count").setUnit("{request}").build();
       this.duration = meter.histogramBuilder("http.client.request.duration").setUnit("s").build();

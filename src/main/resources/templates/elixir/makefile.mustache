@@ -1,4 +1,4 @@
-.PHONY: install build test lint format credo dialyzer audit docs clean{{{elixirView.phonyExamples}}}
+.PHONY: install build test lint format analyze credo dialyzer audit docs clean{{{elixirView.phonyExamples}}}
 
 install:
 	mix deps.get
@@ -13,6 +13,8 @@ test: install
 lint: install
 	mix format --check-formatted
 	mix credo --strict
+
+analyze: dialyzer
 
 credo: install
 	mix credo --strict

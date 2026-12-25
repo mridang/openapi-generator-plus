@@ -413,8 +413,6 @@ BodySource.toString(): string
 BrowserAuthImplicitAuthenticator.constructor(host: string, clientId?: string)
 ByteStream.close(): Promise<void>
 ByteStream.constructor(statusCode: number, headers: ResponseHeaders, source: ReadableStream<Uint8Array>)
-ByteStream.get bytesDelivered: number
-ByteStream.get closed: boolean
 ByteStream.readAll(): Promise<Uint8Array>
 ByteStream.readonly headers: ResponseHeaders
 ByteStream.readonly statusCode: number
@@ -1285,9 +1283,7 @@ JournalEntry.static readonly ANY_OF_SCHEMAS: string[]
 JournalEntry.toJSON(): unknown
 JsonLinesStream.close(): Promise<void>
 JsonLinesStream.constructor<T>(source: ByteStream, decoder: (line: string) => T, maxLineBytes: number, method: string, path: string, recordSeparated?: boolean)
-JsonLinesStream.get closed: boolean
 JsonLinesStream.get headers: ResponseHeaders
-JsonLinesStream.get linesRead: number
 JsonLinesStream.get statusCode: number
 JsonLinesStream.next(): Promise<IteratorResult<T>>
 JsonLinesStream.return(): Promise<IteratorResult<T>>
@@ -1834,11 +1830,6 @@ PaginationException.constructor(message: string, options?: { requestPath?: strin
 PaginationException.readonly requestPath: string | null
 Paginator.items(): AsyncGenerator<T, void, undefined>
 Paginator.pages(): AsyncGenerator<Page<T, C>, void, undefined>
-Paginator.static ofCursor<T, C extends string | number, B>(start: C | null | undefined, fetch: (cursor: C | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, next: (page: B) => C | null | undefined, hasMore: ((page: B) => boolean | null | undefined) | undefined, requestPath: string): Paginator<T, C>
-Paginator.static ofLink<T, B>(baseUrl: string, fetch: (url: string | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, requestPath: string): Paginator<T, never>
-Paginator.static ofNextUrl<T, B>(baseUrl: string, fetch: (url: string | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, next: (page: B) => string | null | undefined, requestPath: string): Paginator<T, never>
-Paginator.static ofOffset<T, B>(start: number | null | undefined, fetch: (offset: number | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, hasMore: ((page: B) => boolean | null | undefined) | undefined, requestPath: string): Paginator<T, number>
-Paginator.static ofPage<T, B>(start: number | null | undefined, fetch: (page: number | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, hasMore: ((page: B) => boolean | null | undefined) | undefined, requestPath: string): Paginator<T, number>
 Parcel.asLetter(): Letter | null
 Parcel.asPacket(): Packet | null
 Parcel.constructor(instance: ParcelType)
@@ -3110,8 +3101,6 @@ Square.static readonly __stringDecimalFields: ReadonlySet<string>
 Square.static readonly __uuidFields: ReadonlySet<string>
 Square.with(patch: Partial<Square>): Square
 SseStream.close(): Promise<void>
-SseStream.get closed: boolean
-SseStream.get eventsDelivered: number
 SseStream.get headers: ResponseHeaders
 SseStream.get lastEventId: string
 SseStream.get statusCode: number

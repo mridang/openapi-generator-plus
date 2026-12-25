@@ -58,22 +58,18 @@ defmodule PetstoreClient.Paginator do
              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}),
           (term() -> [term()] | nil),
           (term() -> String.t() | integer() | nil),
+          (term() -> boolean() | nil) | nil,
           String.t()
         ) :: t()
-  def of_cursor(start, fetch, items, next, path) do
-    %__MODULE__{kind: :cursor, start: start, fetch: fetch, items: items, next: next, path: path}
-  end
-
-  @doc false
-  def of_id(start, fetch, items, next, has_more, path) do
-    ends = fn body -> not is_nil(has_more) and has_more.(body) == false end
-
+  # `has_more` reads the has_more flag of an id list, and is nil for a list that declares none.
+  def of_cursor(start, fetch, items, next, has_more, path) do
     %__MODULE__{
       kind: :cursor,
       start: start,
       fetch: fetch,
       items: items,
-      next: fn body -> if ends.(body), do: nil, else: next.(body) end,
+      next: next,
+      has_more: has_more,
       path: path
     }
   end
@@ -218,8 +214,8 @@ defmodule PetstoreClient.Paginator do
 
   # The position of the next request, or nil when the list ends. An offset moves past the items
   # received and a page number moves to the next page; neither can repeat, so only a cursor can.
-  defp following(%__MODULE__{kind: :cursor, next: next}, _position, body, _list) do
-    if is_nil(body), do: nil, else: next.(body)
+  defp following(%__MODULE__{kind: :cursor} = paginator, _position, body, _list) do
+    if not is_nil(body) and more?(paginator, body), do: paginator.next.(body)
   end
 
   defp following(%__MODULE__{kind: :offset} = paginator, position, body, list) do
@@ -232,8 +228,11 @@ defmodule PetstoreClient.Paginator do
 
   # A page continues when it has items and its has_more flag, if the list declares one, is not false.
   defp advances?(paginator, body, list) do
-    list != [] and (is_nil(paginator.has_more) or paginator.has_more.(body) != false)
+    list != [] and more?(paginator, body)
   end
+
+  defp more?(paginator, body),
+    do: is_nil(paginator.has_more) or paginator.has_more.(body) != false
 
   defp items_of(_paginator, nil), do: []
   defp items_of(paginator, body), do: paginator.items.(body) || []

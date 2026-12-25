@@ -4760,11 +4760,6 @@ PetstoreClient\Page::public readonly mixed $nextCursor
 PetstoreClient\Paginator::public function getIterator(): Generator [doc return Generator<int,PetstoreClient\T>]
 PetstoreClient\Paginator::public function items(): Generator [doc return Generator<int,PetstoreClient\T>]
 PetstoreClient\Paginator::public function pages(): Generator [doc return Generator<int,PetstoreClient\Page<PetstoreClient\T,PetstoreClient\C>>]
-PetstoreClient\Paginator::public static function ofCursor(mixed $start, Closure $fetch, Closure $items, Closure $next, string $requestPath): PetstoreClient\Paginator [doc $start: PetstoreClient\TCursor|null; $fetch: callable; $items: callable; $next: callable; $requestPath: string; return PetstoreClient\Paginator<PetstoreClient\TItem,PetstoreClient\TCursor>]
-PetstoreClient\Paginator::public static function ofLink(string $baseUrl, Closure $fetch, Closure $items, string $requestPath): PetstoreClient\Paginator [doc $baseUrl: string; $fetch: callable; $items: callable; $requestPath: string; return PetstoreClient\Paginator<PetstoreClient\TItem,null>]
-PetstoreClient\Paginator::public static function ofNextUrl(string $baseUrl, Closure $fetch, Closure $items, Closure $next, string $requestPath): PetstoreClient\Paginator [doc $baseUrl: string; $fetch: callable; $items: callable; $next: callable; $requestPath: string; return PetstoreClient\Paginator<PetstoreClient\TItem,null>]
-PetstoreClient\Paginator::public static function ofOffset(?int $start, Closure $fetch, Closure $items, ?Closure $hasMore, string $requestPath): PetstoreClient\Paginator [doc $start: int|null; $fetch: callable; $items: callable; $hasMore: callable|null; $requestPath: string; return PetstoreClient\Paginator<PetstoreClient\TItem,int>]
-PetstoreClient\Paginator::public static function ofPage(?int $start, Closure $fetch, Closure $items, ?Closure $hasMore, string $requestPath): PetstoreClient\Paginator [doc $start: int|null; $fetch: callable; $items: callable; $hasMore: callable|null; $requestPath: string; return PetstoreClient\Paginator<PetstoreClient\TItem,int>]
 PetstoreClient\PatchValue::case Absent
 PetstoreClient\PatchValue::public readonly string $name
 PetstoreClient\PatchValue::public static function cases(): array

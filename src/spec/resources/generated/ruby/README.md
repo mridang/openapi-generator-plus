@@ -274,7 +274,9 @@ class TelemetryCallHook
     end
   end
 
-  def initialize(tracer_provider: OpenTelemetry.tracer_provider, meter_provider: OpenTelemetry.meter_provider)
+  def initialize(tracer_provider: OpenTelemetry.tracer_provider, meter_provider: OpenTelemetry.meter_provider,
+                 propagator: nil)
+    @propagator = propagator
     @tracer = tracer_provider.tracer('petstore_client', ::Petstore::Client::VERSION)
     meter = meter_provider.meter('petstore_client', version: ::Petstore::Client::VERSION)
     @count = meter.create_counter('http.client.request.count', unit: '{request}')
@@ -288,7 +290,7 @@ class TelemetryCallHook
       'server.address' => info.server_address
     }
     span = @tracer.start_span(info.operation_id, kind: :client, attributes: attributes)
-    OpenTelemetry.propagation.inject(headers, context: OpenTelemetry::Trace.context_with_span(span))
+    (@propagator || OpenTelemetry.propagation).inject(headers, context: OpenTelemetry::Trace.context_with_span(span))
     Observer.new(span, attributes, @count, @duration)
   end
 end

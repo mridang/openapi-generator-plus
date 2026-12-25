@@ -106,6 +106,7 @@ template java/object_serializer.mustache
 template java/open_telemetry_call_hook.mustache
 template java/page.mustache
 template java/paginator.mustache
+template java/paginator_factory.mustache
 template java/patch_value.mustache
 template java/pom.mustache
 template java/readme.mustache
@@ -125,6 +126,7 @@ template java/test/ApiExceptionTest.mustache
 template java/test/ApiKeyAuthenticatorTest.mustache
 template java/test/ApiResultTest.mustache
 template java/test/BaseApiTest.mustache
+template java/test/PaginatorTest.mustache
 template java/test/BasicAuthenticatorTest.mustache
 template java/test/BearerAuthenticatorTest.mustache
 template java/test/CallHookTest.mustache

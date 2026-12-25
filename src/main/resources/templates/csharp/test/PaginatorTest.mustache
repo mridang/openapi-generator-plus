@@ -1,0 +1,951 @@
+{{>api_info}}
+
+using System.Diagnostics;
+using System.Text;
+using {{packageName}};
+using {{packageName}}.Api;
+using {{packageName}}.Api.Options;
+using {{packageName}}.Auth;
+using {{packageName}}.Errors;
+using Xunit;
+using Pet = {{packageName}}.Models.Pet;
+
+/* These tests exercise the SDK without a test-runner cancellation token on purpose. */
+#pragma warning disable xUnit1051
+
+namespace Test;
+
+/// <summary>Tests of the paged lists: the pages of the generated <c>...PagesAsync</c> methods and the factories behind them.</summary>
+public class PaginatorTest
+{
+    private sealed class RotatingAuthenticator : IAuthenticator
+    {
+        private int _counter;
+
+        public string GetHost() => "";
+        public Dictionary<string, string> GetAuthHeaders() =>
+            new() { ["Authorization"] = "Bearer t" + Interlocked.Increment(ref _counter) };
+        public Dictionary<string, string> GetQueryParams() => [];
+        public Dictionary<string, string> GetCookieParams() => [];
+    }
+
+    private static string? HeaderOf(ResponseHeaders headers, string name) => headers.GetValues(name) is [var first, ..] ? first : null;
+
+    private static string? HeaderOf(IReadOnlyDictionary<string, string> headers, string name)
+    {
+        foreach (KeyValuePair<string, string> entry in headers)
+        {
+            if (string.Equals(entry.Key, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return entry.Value;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>One request a paged-list server saw: the path, the decoded query and the headers.</summary>
+    private sealed record SeenRequest(
+        string Path,
+        IReadOnlyDictionary<string, string> Query,
+        IReadOnlyDictionary<string, string> Headers
+    )
+    {
+        public string? Param(string name) => Query.TryGetValue(name, out string? value) ? value : null;
+
+        public string? Header(string name) => HeaderOf(Headers, name);
+    }
+
+    /// <summary>What a paged-list server answers: a status, a JSON body, extra headers and a delay before it answers.</summary>
+    private sealed record Reply(
+        int Status,
+        string Body,
+        IReadOnlyDictionary<string, string>? Headers = null,
+        int DelayMilliseconds = 0
+    )
+    {
+        public static Reply Ok(string body, IReadOnlyDictionary<string, string>? headers = null) =>
+            new(200, body, headers);
+
+        public static Reply Failing(int status) =>
+            new(status, "{}", new Dictionary<string, string> { ["Retry-After"] = "0" });
+
+        public Reply After(int milliseconds) => this with { DelayMilliseconds = milliseconds };
+    }
+
+    /// <summary>
+    /// An in-process server whose answer depends on the request it gets and on how many it has
+    /// had, which the shared mock cannot do. It records every request in arrival order.
+    /// </summary>
+    private sealed class PagedServer : IDisposable
+    {
+        private readonly RawServer _server;
+        private readonly List<SeenRequest> _seen = [];
+
+        public PagedServer(Func<SeenRequest, int, Reply> handler)
+        {
+            _server = RawServer.Serve(
+                async (_, socket, _, head) =>
+                {
+                    SeenRequest request = Parse(head);
+                    int number;
+                    lock (_seen)
+                    {
+                        _seen.Add(request);
+                        number = _seen.Count;
+                    }
+                    Reply reply = handler(request, number);
+                    if (reply.DelayMilliseconds > 0)
+                    {
+                        await {{builtin.Task}}.Delay(reply.DelayMilliseconds);
+                    }
+                    byte[] bytes = Encoding.UTF8.GetBytes(reply.Body);
+                    List<string> headers = ["Content-Type: application/json", "Content-Length: " + bytes.Length];
+                    foreach (KeyValuePair<string, string> extra in reply.Headers ?? new Dictionary<string, string>())
+                    {
+                        headers.Add(extra.Key + ": " + extra.Value);
+                    }
+                    await RawServer.HeadAsync(socket, reply.Status, [.. headers]);
+                    await RawServer.WriteBytesAsync(socket, bytes);
+                }
+            );
+        }
+
+        public string Url => _server.Url("");
+
+        public IReadOnlyList<SeenRequest> Seen
+        {
+            get
+            {
+                lock (_seen)
+                {
+                    return [.. _seen];
+                }
+            }
+        }
+
+        public void Dispose() => _server.Dispose();
+
+        private static SeenRequest Parse(string head)
+        {
+            string[] lines = head.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+            string target = lines[0].Split(' ')[1];
+            int mark = target.IndexOf('?', StringComparison.Ordinal);
+            Dictionary<string, string> query = [];
+            if (mark >= 0)
+            {
+                foreach (string pair in target[(mark + 1)..].Split('&'))
+                {
+                    int eq = pair.IndexOf('=', StringComparison.Ordinal);
+                    string key = eq < 0 ? pair : pair[..eq];
+                    string value = eq < 0 ? "" : pair[(eq + 1)..];
+                    query[{{builtin.Uri}}.UnescapeDataString(key)] = {{builtin.Uri}}.UnescapeDataString(value.Replace('+', ' '));
+                }
+            }
+            Dictionary<string, string> headers = new(StringComparer.OrdinalIgnoreCase);
+            foreach (string line in lines.Skip(1))
+            {
+                int colon = line.IndexOf(':', StringComparison.Ordinal);
+                if (colon > 0)
+                {
+                    headers[line[..colon]] = line[(colon + 1)..].Trim();
+                }
+            }
+            return new SeenRequest(mark >= 0 ? target[..mark] : target, query, headers);
+        }
+    }
+
+    /// <summary>One pet as a JSON object.</summary>
+    private static string PetJson(string name) => "{\"id\":1,\"name\":\"" + name + "\",\"photoUrls\":[]}";
+
+    /// <summary>A catalog page: the pets of page <paramref name="page"/> of <paramref name="size"/>, and the cursor of the page after it.</summary>
+    private static string CatalogBody(int page, int size, int pages)
+    {
+        string items = string.Join(",", Enumerable.Range(0, size).Select(i => PetJson($"p{page}-{i}")));
+        string next = page + 1 < pages ? $",\"next_cursor\":\"c{page + 1}\"" : "";
+        return "{\"items\":[" + items + "]" + next + "}";
+    }
+
+    /// <summary>A catalog of <paramref name="pages"/> pages of <paramref name="size"/> pets; the cursor of page n is "c" followed by n.</summary>
+    private static PagedServer CatalogServer(int pages, int size)
+    {
+        return new PagedServer(
+            (request, _) =>
+            {
+                string? cursor = request.Param("cursor");
+                int page = cursor is null ? 0 : int.Parse(cursor[1..], System.Globalization.CultureInfo.InvariantCulture);
+                return Reply.Ok(CatalogBody(page, size, pages));
+            }
+        );
+    }
+
+    private static PetApi PetApiFor(
+        PagedServer server,
+        int maxRetries = 0,
+        IReadOnlyDictionary<string, string>? defaultHeaders = null,
+        IAuthenticator? authenticator = null
+    )
+    {
+        ConfigurationBuilder configuration = Configuration.Builder().BaseUrl(server.Url);
+        foreach (KeyValuePair<string, string> header in defaultHeaders ?? new Dictionary<string, string>())
+        {
+            configuration = configuration.DefaultHeader(header.Key, header.Value);
+        }
+        return new PetApi(
+            new DefaultApiClient(TransportOptions.Builder().MaxRetries(maxRetries).Build()),
+            configuration.Build(),
+            authenticator
+        );
+    }
+
+    private static async {{builtin.Task}}<List<string>> NamesAsync(IAsyncEnumerable<Pet> pets)
+    {
+        List<string> names = [];
+        await foreach (Pet pet in pets)
+        {
+            names.Add(pet.Name);
+        }
+        return names;
+    }
+
+    /// <summary>A feed page: one pet and a Link header that names the next page, or none on the last.</summary>
+    private static PagedServer FeedServer(int pages, Func<int, string> link)
+    {
+        return new PagedServer(
+            (request, _) =>
+            {
+                string? page = request.Param("page");
+                int index = page is null ? 0 : int.Parse(page, System.Globalization.CultureInfo.InvariantCulture);
+                Dictionary<string, string> headers = index + 1 < pages ? new() { ["Link"] = link(index + 1) } : [];
+                return Reply.Ok("[" + PetJson($"f{index}") + "]", headers);
+            }
+        );
+    }
+
+    private static PagedServer SameOriginFeed(int pages)
+    {
+        PagedServer? self = null;
+        self = FeedServer(pages, next => $"<{self!.Url}/pet/feed?page={next}&secret=s3>; rel=\"next\"");
+        return self;
+    }
+
+    /// <summary>The pets from index <paramref name="from"/> up to <paramref name="to"/>, as JSON items.</summary>
+    private static string PetsJson(int from, int to)
+    {
+        return string.Join(",", Enumerable.Range(from, to - from).Select(i => PetJson($"p{i}")));
+    }
+
+    /// <summary>Five pets in total, served two at a time from the offset the request names.</summary>
+    private static PagedServer OffsetServer()
+    {
+        return new PagedServer(
+            (request, _) =>
+            {
+                string? offset = request.Param("offset");
+                int from = offset is null ? 0 : int.Parse(offset, System.Globalization.CultureInfo.InvariantCulture);
+                return Reply.Ok("{\"items\":[" + PetsJson(Math.Min(from, 5), Math.Min(from + 2, 5)) + "]}");
+            }
+        );
+    }
+
+    /// <summary>Five pets in total, two to a numbered page, from page 1.</summary>
+    private static PagedServer PageNumberServer()
+    {
+        return new PagedServer(
+            (request, _) =>
+            {
+                string? page = request.Param("page");
+                int index = page is null ? 1 : int.Parse(page, System.Globalization.CultureInfo.InvariantCulture);
+                int from = (index - 1) * 2;
+                return Reply.Ok(
+                    "{\"items\":[" + PetsJson(Math.Min(from, 5), Math.Min(from + 2, 5)) + "],\"has_more\":true}");
+            }
+        );
+    }
+
+    /// <summary>Five pets in total, two to a page, each page with the id of its last pet and a has_more flag.</summary>
+    private static PagedServer AfterServer()
+    {
+        return new PagedServer(
+            (request, _) =>
+            {
+                string? after = request.Param("starting_after");
+                int from = after is null ? 0 : int.Parse(after[1..], System.Globalization.CultureInfo.InvariantCulture) + 1;
+                int to = Math.Min(from + 2, 5);
+                string more = to < 5 ? "true" : "false";
+                return Reply.Ok(
+                    "{\"data\":[" + PetsJson(from, to) + "],\"has_more\":" + more + ",\"last_id\":\"p" + (to - 1) + "\"}");
+            }
+        );
+    }
+
+    /// <summary>Three pets, one to a page, each page with the URL of the next one in the body.</summary>
+    private static PagedServer NextUrlServer(int pages)
+    {
+        PagedServer? self = null;
+        self = new PagedServer(
+            (request, _) =>
+            {
+                string? p = request.Param("p");
+                int index = p is null ? 0 : int.Parse(p, System.Globalization.CultureInfo.InvariantCulture);
+                string next = index + 1 < pages
+                    ? ",\"next_url\":\"" + self!.Url + "/pet/next?p=" + (index + 1) + "\""
+                    : "";
+                return Reply.Ok("{\"items\":[" + PetJson($"f{index}") + "]" + next + "}");
+            }
+        );
+        return self;
+    }
+
+    private static List<string?> ParamsSeen(PagedServer server, string name)
+    {
+        return [.. server.Seen.Select(request => request.Param(name))];
+    }
+
+    [Fact(DisplayName = "a paged operation reads no page until the first item or page is requested")]
+    [Trait("bhv", "pagination001")]
+    public async {{builtin.Task}} APagedOperationReadsNoPageUntilTheFirstItemOrPageIsRequested()
+    {
+        using PagedServer server = CatalogServer(2, 2);
+
+        Paginator<Pet, string?> paginator = PetApiFor(server).ListPetCatalogPagesAsync();
+
+        Assert.Empty(server.Seen);
+        _ = paginator.Items();
+        _ = paginator.Pages();
+        Assert.Empty(server.Seen);
+        await using IAsyncEnumerator<Pet> items = paginator.GetAsyncEnumerator();
+        Assert.Empty(server.Seen);
+        Assert.True(await items.MoveNextAsync());
+        Assert.Single(server.Seen);
+    }
+
+    [Fact(DisplayName = "a token cursor operation yields every item of every page in order sending each next cursor")]
+    [Trait("bhv", "pagination002")]
+    public async {{builtin.Task}} ATokenCursorOperationYieldsEveryItemOfEveryPageInOrderSendingEachNextCursor()
+    {
+        using PagedServer server = CatalogServer(3, 2);
+
+        Assert.Equal(
+            ["p0-0", "p0-1", "p1-0", "p1-1", "p2-0", "p2-1"],
+            await NamesAsync(PetApiFor(server).ListPetCatalogPagesAsync()));
+        Assert.Equal(new List<string?> { null, "c1", "c2" }, ParamsSeen(server, "cursor"));
+    }
+
+    [Fact(DisplayName = "the next request is sent only when the consumer asks for more items")]
+    [Trait("bhv", "pagination003")]
+    public async {{builtin.Task}} TheNextRequestIsSentOnlyWhenTheConsumerAsksForMoreItems()
+    {
+        using PagedServer server = CatalogServer(3, 2);
+
+        await using IAsyncEnumerator<Pet> items = PetApiFor(server).ListPetCatalogPagesAsync().GetAsyncEnumerator();
+        Assert.True(await items.MoveNextAsync());
+        Assert.True(await items.MoveNextAsync());
+        Assert.Single(server.Seen);
+        Assert.True(await items.MoveNextAsync());
+        Assert.Equal(2, server.Seen.Count);
+    }
+
+    [Fact(DisplayName = "an offset and limit operation advances the offset by the items received and ends on an empty page")]
+    [Trait("bhv", "pagination004")]
+    public async {{builtin.Task}} AnOffsetAndLimitOperationAdvancesTheOffsetByTheItemsReceivedAndEndsOnAnEmptyPage()
+    {
+        using PagedServer server = OffsetServer();
+
+        Assert.Equal(["p0", "p1", "p2", "p3", "p4"], await NamesAsync(PetApiFor(server).ListPetOffsetsPagesAsync()));
+        Assert.Equal(new List<string?> { null, "2", "4", "5" }, ParamsSeen(server, "offset"));
+    }
+
+    [Fact(DisplayName = "a page number operation starts at the supplied page and increments it")]
+    [Trait("bhv", "pagination005")]
+    public async {{builtin.Task}} APageNumberOperationStartsAtTheSuppliedPageAndIncrementsIt()
+    {
+        using PagedServer server = PageNumberServer();
+
+        Assert.Equal(["p0", "p1", "p2", "p3", "p4"], await NamesAsync(PetApiFor(server).ListPetPageNumbersPagesAsync()));
+        Assert.Equal(new List<string?> { null, "2", "3", "4" }, ParamsSeen(server, "page"));
+    }
+
+    [Fact(DisplayName = "an id cursor operation ends when has more is false")]
+    [Trait("bhv", "pagination006")]
+    public async {{builtin.Task}} AnIdCursorOperationEndsWhenHasMoreIsFalse()
+    {
+        using PagedServer server = AfterServer();
+
+        Assert.Equal(["p0", "p1", "p2", "p3", "p4"], await NamesAsync(PetApiFor(server).ListPetsAfterPagesAsync()));
+        Assert.Equal(new List<string?> { null, "p1", "p3" }, ParamsSeen(server, "starting_after"));
+        Assert.Equal(3, server.Seen.Count);
+    }
+
+    [Fact(DisplayName = "a link header operation follows rel next and ends when it is absent")]
+    [Trait("bhv", "pagination007")]
+    public async {{builtin.Task}} ALinkHeaderOperationFollowsRelNextAndEndsWhenItIsAbsent()
+    {
+        using PagedServer server = SameOriginFeed(3);
+
+        Assert.Equal(["f0", "f1", "f2"], await NamesAsync(PetApiFor(server).ListPetFeedPagesAsync()));
+        Assert.Equal(new List<string?> { null, "1", "2" }, ParamsSeen(server, "page"));
+        Assert.Equal("/pet/feed", server.Seen[2].Path);
+
+        Assert.Equal("/a,b?x=1", LinkHeader.Next("</a,b?x=1>; rel=\"next\""));
+        Assert.Equal("/two", LinkHeader.Next("</one>; rel=\"prev\", </two>; rel=\"next\""));
+        Assert.Equal("/second", LinkHeader.Next("</first>; rel=\"prev\"; title=\"a, b\", </second>; REL=NEXT"));
+        Assert.Equal("/first", LinkHeader.Next("</first>; rel=\"prev next\", </second>; rel=\"next\""));
+        Assert.Null(LinkHeader.Next("</one>; rel=\"prev\", </last>; rel=\"last\""));
+        Assert.Null(LinkHeader.Next("not a link header"));
+    }
+
+    [Fact(DisplayName = "a link relation list is split on any white space")]
+    [Trait("bhv", "langcsharp083")]
+    public void ALinkRelationListIsSplitOnAnyWhiteSpace()
+    {
+        Assert.Equal("/first", LinkHeader.Next("</first>; rel=\"prev\fnext\""));
+        Assert.Equal("/first", LinkHeader.Next("</first>; rel=\"prev\nnext\""));
+    }
+
+    [Fact(DisplayName = "a link next URL on another origin is refused and no credentials are sent to it")]
+    [Trait("bhv", "pagination008")]
+    public async {{builtin.Task}} ALinkNextURLOnAnotherOriginIsRefusedAndNoCredentialsAreSentToIt()
+    {
+        using PagedServer elsewhere = new((_, _) => Reply.Ok("[" + PetJson("stolen") + "]"));
+        using PagedServer origin = new(
+            (_, _) =>
+                Reply.Ok(
+                    "[" + PetJson("f0") + "]",
+                    new Dictionary<string, string> { ["Link"] = $"<{elsewhere.Url}/pet/feed?page=1>; rel=\"next\"" }));
+        PetApi api = PetApiFor(
+            origin, defaultHeaders: new Dictionary<string, string> { ["Authorization"] = "Bearer secret" });
+
+        await using IAsyncEnumerator<Pet> items = api.ListPetFeedPagesAsync().GetAsyncEnumerator();
+        Assert.True(await items.MoveNextAsync());
+        Assert.Equal("f0", items.Current.Name);
+        Assert.Equal("Bearer secret", origin.Seen[0].Header("Authorization"));
+        PaginationException refused = await Assert.ThrowsAsync<PaginationException>(() => items.MoveNextAsync().AsTask());
+
+        Assert.DoesNotContain("page=1", refused.Message, StringComparison.Ordinal);
+        Assert.Empty(elsewhere.Seen);
+        Assert.Single(origin.Seen);
+    }
+
+    [Fact(DisplayName = "an empty page with a next cursor continues and an absent null or empty cursor ends iteration")]
+    [Trait("bhv", "pagination009")]
+    public async {{builtin.Task}} AnEmptyPageWithANextCursorContinuesAndAnAbsentNullOrEmptyCursorEndsIteration()
+    {
+        foreach (string end in new[] { "", ",\"next_cursor\":null", ",\"next_cursor\":\"\"" })
+        {
+            using PagedServer server = new(
+                (request, _) =>
+                    Reply.Ok(
+                        request.Param("cursor") is null
+                            ? "{\"items\":[],\"next_cursor\":\"c1\"}"
+                            : "{\"items\":[" + PetJson("only") + "]" + end + "}"));
+
+            Assert.Equal(["only"], await NamesAsync(PetApiFor(server).ListPetCatalogPagesAsync()));
+            Assert.Equal(2, server.Seen.Count);
+        }
+    }
+
+    [Fact(DisplayName = "pages yield one page per response with its items status headers body and next cursor")]
+    [Trait("bhv", "pagination010")]
+    public async {{builtin.Task}} PagesYieldOnePagePerResponseWithItsItemsStatusHeadersBodyAndNextCursor()
+    {
+        using PagedServer server = new(
+            (request, _) =>
+            {
+                string? cursor = request.Param("cursor");
+                int page = cursor is null ? 0 : int.Parse(cursor[1..], System.Globalization.CultureInfo.InvariantCulture);
+                return Reply.Ok(
+                    CatalogBody(page, 2, 2),
+                    new Dictionary<string, string> { ["X-Page"] = page.ToString(System.Globalization.CultureInfo.InvariantCulture) });
+            });
+
+        List<Page<Pet, string?>> pages = [];
+        await foreach (Page<Pet, string?> page in PetApiFor(server).ListPetCatalogPagesAsync().Pages())
+        {
+            pages.Add(page);
+        }
+
+        Assert.Equal(2, pages.Count);
+        Assert.Equal(["p0-0", "p0-1"], pages[0].Items.Select(pet => pet.Name));
+        Assert.Equal(200, pages[0].Result.StatusCode);
+        Assert.Equal("0", HeaderOf(pages[0].Result.Headers, "X-Page"));
+        Assert.Equal("1", HeaderOf(pages[1].Result.Headers, "x-page"));
+        Assert.IsType<{{packageName}}.Models.PetCatalogPage>(pages[0].Result.Data);
+        Assert.Equal("c1", pages[0].NextCursor);
+        Assert.Null(pages[1].NextCursor);
+    }
+
+    [Fact(DisplayName = "the cursor passed to the paged method is the starting position and the first request sends it")]
+    [Trait("bhv", "pagination011")]
+    public async {{builtin.Task}} TheCursorPassedToThePagedMethodIsTheStartingPositionAndTheFirstRequestSendsIt()
+    {
+        using PagedServer server = CatalogServer(3, 1);
+
+        Assert.Equal(
+            ["p1-0", "p2-0"],
+            await NamesAsync(PetApiFor(server).ListPetCatalogPagesAsync(new ListPetCatalogOptions { Cursor = "c1" })));
+        Assert.Equal("c1", server.Seen[0].Param("cursor"));
+    }
+
+    [Fact(DisplayName = "resuming with the next cursor of a page continues with the following page")]
+    [Trait("bhv", "pagination012")]
+    public async {{builtin.Task}} ResumingWithTheNextCursorOfAPageContinuesWithTheFollowingPage()
+    {
+        using PagedServer server = CatalogServer(3, 1);
+        PetApi api = PetApiFor(server);
+
+        string? resume = null;
+        await foreach (Page<Pet, string?> page in api.ListPetCatalogPagesAsync().Pages())
+        {
+            resume = page.NextCursor;
+            break;
+        }
+
+        Assert.Equal("c1", resume);
+        Assert.Equal(
+            ["p1-0", "p2-0"],
+            await NamesAsync(api.ListPetCatalogPagesAsync(new ListPetCatalogOptions { Cursor = resume })));
+    }
+
+    [Fact(DisplayName = "every other parameter including the page size is repeated unchanged on each page request")]
+    [Trait("bhv", "pagination013")]
+    public async {{builtin.Task}} EveryOtherParameterIncludingThePageSizeIsRepeatedUnchangedOnEachPageRequest()
+    {
+        using PagedServer server = CatalogServer(3, 1);
+
+        _ = await NamesAsync(
+            PetApiFor(server).ListPetCatalogPagesAsync(
+                new ListPetCatalogOptions
+                {
+                    Limit = 1,
+                    Headers = new Dictionary<string, string> { ["X-Keep"] = "yes" },
+                }));
+
+        Assert.Equal(3, server.Seen.Count);
+        Assert.All(
+            server.Seen,
+            request =>
+            {
+                Assert.Equal("1", request.Param("limit"));
+                Assert.Equal("yes", request.Header("X-Keep"));
+            });
+        Assert.Equal(new List<string?> { null, "c1", "c2" }, ParamsSeen(server, "cursor"));
+    }
+
+    [Fact(DisplayName = "a repeated cursor or an offset that does not advance raises a pagination error not a loop")]
+    [Trait("bhv", "pagination014")]
+    public async {{builtin.Task}} ARepeatedCursorOrAnOffsetThatDoesNotAdvanceRaisesAPaginationErrorNotALoop()
+    {
+        using PagedServer server = new(
+            (_, number) => Reply.Ok("{\"items\":[" + PetJson($"p{number}") + "],\"next_cursor\":\"c1\"}"));
+
+        await using IAsyncEnumerator<Pet> items = PetApiFor(server).ListPetCatalogPagesAsync().GetAsyncEnumerator();
+        Assert.True(await items.MoveNextAsync());
+        Assert.Equal("p1", items.Current.Name);
+        Assert.True(await items.MoveNextAsync());
+        Assert.Equal("p2", items.Current.Name);
+        PaginationException failure = await Assert.ThrowsAsync<PaginationException>(() => items.MoveNextAsync().AsTask());
+
+        Assert.Equal("/pet/catalog", failure.RequestPath);
+        Assert.Equal(2, server.Seen.Count);
+        Assert.False(await items.MoveNextAsync());
+    }
+
+    [Fact(DisplayName = "an error on a later page is raised after the earlier items are delivered and ends iteration")]
+    [Trait("bhv", "pagination015")]
+    public async {{builtin.Task}} AnErrorOnALaterPageIsRaisedAfterTheEarlierItemsAreDeliveredAndEndsIteration()
+    {
+        using PagedServer server = new(
+            (request, _) => request.Param("cursor") is null ? Reply.Ok(CatalogBody(0, 2, 3)) : new Reply(404, "{}"));
+
+        await using IAsyncEnumerator<Pet> items = PetApiFor(server).ListPetCatalogPagesAsync().GetAsyncEnumerator();
+        Assert.True(await items.MoveNextAsync());
+        Assert.Equal("p0-0", items.Current.Name);
+        Assert.True(await items.MoveNextAsync());
+        Assert.Equal("p0-1", items.Current.Name);
+        NotFoundException failure = await Assert.ThrowsAsync<NotFoundException>(() => items.MoveNextAsync().AsTask());
+
+        Assert.Equal(404, failure.StatusCode);
+        Assert.False(await items.MoveNextAsync());
+        Assert.Equal(2, server.Seen.Count);
+    }
+
+    [Fact(DisplayName = "a 503 on the second page is retried under the retry rules and iteration continues")]
+    [Trait("bhv", "pagination016")]
+    public async {{builtin.Task}} A503OnTheSecondPageIsRetriedUnderTheRetryRulesAndIterationContinues()
+    {
+        using PagedServer server = new(
+            (_, number) => number == 2 ? Reply.Failing(503) : Reply.Ok(CatalogBody(number == 1 ? 0 : 1, 1, 2)));
+
+        Assert.Equal(["p0-0", "p1-0"], await NamesAsync(PetApiFor(server, maxRetries: 2).ListPetCatalogPagesAsync()));
+        Assert.Equal(new List<string?> { null, "c1", "c1" }, ParamsSeen(server, "cursor"));
+    }
+
+    [Fact(DisplayName = "the per call timeout headers and retry count apply to each page request")]
+    [Trait("bhv", "pagination017")]
+    public async {{builtin.Task}} ThePerCallTimeoutHeadersAndRetryCountApplyToEachPageRequest()
+    {
+        using (PagedServer server = new(
+            (_, number) => number % 2 == 1 ? Reply.Failing(503) : Reply.Ok(CatalogBody(number == 2 ? 0 : 1, 1, 2))))
+        {
+            _ = await NamesAsync(
+                PetApiFor(server).ListPetCatalogPagesAsync(
+                    new ListPetCatalogOptions
+                    {
+                        MaxRetries = 1,
+                        Headers = new Dictionary<string, string> { ["X-Trace"] = "t1" },
+                    }));
+
+            Assert.Equal(4, server.Seen.Count);
+            Assert.All(server.Seen, request => Assert.Equal("t1", request.Header("X-Trace")));
+        }
+        using PagedServer slow = new(
+            (request, _) =>
+                request.Param("cursor") is null
+                    ? Reply.Ok(CatalogBody(0, 1, 2))
+                    : Reply.Ok(CatalogBody(1, 1, 2)).After(1500));
+
+        await using IAsyncEnumerator<Pet> items = PetApiFor(slow)
+            .ListPetCatalogPagesAsync(new ListPetCatalogOptions { Timeout = 300 })
+            .GetAsyncEnumerator();
+        Assert.True(await items.MoveNextAsync());
+        Assert.Equal("p0-0", items.Current.Name);
+        _ = await Assert.ThrowsAsync<NetworkTimeoutException>(() => items.MoveNextAsync().AsTask());
+    }
+
+    [Fact(DisplayName = "stopping early sends no further request and leaves nothing to close")]
+    [Trait("bhv", "pagination018")]
+    public async {{builtin.Task}} StoppingEarlySendsNoFurtherRequestAndLeavesNothingToClose()
+    {
+        using PagedServer server = CatalogServer(3, 2);
+
+        await foreach (Pet pet in PetApiFor(server).ListPetCatalogPagesAsync())
+        {
+            Assert.Equal("p0-0", pet.Name);
+            break;
+        }
+        Assert.Single(server.Seen);
+
+        int read = 0;
+        await foreach (Pet pet in PetApiFor(server).ListPetCatalogPagesAsync())
+        {
+            Assert.NotNull(pet);
+            if (++read == 3)
+            {
+                break;
+            }
+        }
+        Assert.Equal(3, server.Seen.Count);
+        Assert.False(typeof(IAsyncDisposable).IsAssignableFrom(typeof(Paginator<Pet, string?>)));
+        Assert.False(typeof(IDisposable).IsAssignableFrom(typeof(Paginator<Pet, string?>)));
+    }
+
+    [Fact(DisplayName = "cancelling mid iteration aborts the in flight page request and is not a timeout")]
+    [Trait("bhv", "pagination019")]
+    public async {{builtin.Task}} CancellingMidIterationAbortsTheInFlightPageRequestAndIsNotATimeout()
+    {
+        using PagedServer server = new(
+            (request, _) =>
+                request.Param("cursor") is null
+                    ? Reply.Ok(CatalogBody(0, 1, 2))
+                    : Reply.Ok(CatalogBody(1, 1, 2)).After(8000));
+        using CancellationTokenSource cancel = new();
+        PetApi api = new(
+            new DefaultApiClient(TransportOptions.Builder().MaxRetries(0).Timeout(20000).Build()),
+            Configuration.Builder().BaseUrl(server.Url).Build());
+
+        Stopwatch clock = Stopwatch.StartNew();
+        {{builtin.Task}}<List<string>> reading = NamesAsync(api.ListPetCatalogPagesAsync(null, cancel.Token));
+        while (server.Seen.Count < 2 && clock.Elapsed < TimeSpan.FromSeconds(5))
+        {
+            await {{builtin.Task}}.Delay(20);
+        }
+        Assert.Equal(2, server.Seen.Count);
+        await cancel.CancelAsync();
+        Exception failure = await Assert.ThrowsAnyAsync<Exception>(() => reading);
+
+        Assert.IsAssignableFrom<OperationCanceledException>(failure);
+        Assert.IsNotType<NetworkTimeoutException>(failure);
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(7), "the cancelled iteration stops promptly");
+    }
+
+    [Fact(DisplayName = "iterating a second time starts again from the starting position")]
+    [Trait("bhv", "pagination020")]
+    public async {{builtin.Task}} IteratingASecondTimeStartsAgainFromTheStartingPosition()
+    {
+        using PagedServer server = CatalogServer(2, 2);
+        Paginator<Pet, string?> paginator = PetApiFor(server).ListPetCatalogPagesAsync();
+
+        List<string> first = await NamesAsync(paginator);
+        List<string> second = await NamesAsync(paginator);
+
+        Assert.Equal(first, second);
+        Assert.Equal(4, server.Seen.Count);
+        Assert.Equal(new List<string?> { null, "c1", null, "c1" }, ParamsSeen(server, "cursor"));
+    }
+
+    [Fact(DisplayName = "a page that does not decode fails with a serialization error after the earlier items")]
+    [Trait("bhv", "pagination021")]
+    public async {{builtin.Task}} APageThatDoesNotDecodeFailsWithASerializationErrorAfterTheEarlierItems()
+    {
+        using PagedServer server = new(
+            (_, number) =>
+                number == 1
+                    ? Reply.Ok(CatalogBody(0, 1, 2))
+                    : Reply.Ok("{\"items\":[{\"id\":\"not a number\",\"name\":\"x\",\"photoUrls\":[]}]}"));
+
+        await using IAsyncEnumerator<Pet> items = PetApiFor(server).ListPetCatalogPagesAsync().GetAsyncEnumerator();
+        Assert.True(await items.MoveNextAsync());
+        Assert.Equal("p0-0", items.Current.Name);
+        _ = await Assert.ThrowsAsync<SerializationException>(() => items.MoveNextAsync().AsTask());
+        Assert.False(await items.MoveNextAsync());
+    }
+
+    [Fact(DisplayName = "a refreshed credential is used for the next page")]
+    [Trait("bhv", "pagination022")]
+    public async {{builtin.Task}} ARefreshedCredentialIsUsedForTheNextPage()
+    {
+        using PagedServer server = CatalogServer(3, 1);
+        PetApi api = PetApiFor(server, authenticator: new RotatingAuthenticator());
+
+        _ = await NamesAsync(api.ListPetCatalogPagesAsync());
+
+        Assert.Equal("Bearer t1", server.Seen[0].Header("Authorization"));
+        Assert.Equal("Bearer t2", server.Seen[1].Header("Authorization"));
+        Assert.Equal("Bearer t3", server.Seen[2].Header("Authorization"));
+    }
+
+    [Fact(DisplayName = "an error from a link driven page request carries the path without the query")]
+    [Trait("bhv", "pagination023")]
+    public async {{builtin.Task}} AnErrorFromALinkDrivenPageRequestCarriesThePathWithoutTheQuery()
+    {
+        using PagedServer server = new(
+            (request, _) =>
+                request.Param("page") is not null
+                    ? new Reply(500, "{}")
+                    : Reply.Ok(
+                        "[" + PetJson("f0") + "]",
+                        new Dictionary<string, string> { ["Link"] = "</pet/feed?page=1&secret=s3>; rel=\"next\"" }));
+
+        await using IAsyncEnumerator<Pet> items = PetApiFor(server).ListPetFeedPagesAsync().GetAsyncEnumerator();
+        Assert.True(await items.MoveNextAsync());
+        Assert.Equal("f0", items.Current.Name);
+        ApiException failure = await Assert.ThrowsAsync<InternalServerErrorException>(() => items.MoveNextAsync().AsTask());
+
+        Assert.Equal(500, failure.StatusCode);
+        Assert.Equal("/pet/feed", failure.RequestPath);
+        Assert.DoesNotContain("s3", failure.Message, StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "an operation with two candidate cursors, two array properties, a non-GET method or several 2xx bodies gets no paged method")]
+    [Trait("bhv", "pagination024")]
+    public void AnOperationWithAmbiguousCursorsSeveralArraysOrANonGETMethodGetsNoPagedMethod()
+    {
+        HashSet<string> paged = [.. typeof(PetApi).GetMethods().Select(m => m.Name).Where(n => n.EndsWith("PagesAsync", StringComparison.Ordinal))];
+
+        Assert.Equal(
+            new HashSet<string>
+            {
+                "ListPetCatalogPagesAsync",
+                "ListPetEventsPagesAsync",
+                "ListPetFeedPagesAsync",
+                "ListPetNotesPagesAsync",
+                "ListPetOffsetsPagesAsync",
+                "ListPetPageNumbersPagesAsync",
+                "ListPetsAfterPagesAsync",
+                "ListPetNextUrlPagesAsync",
+                "SearchPetsByOwnerPagesAsync",
+            },
+            paged);
+        Assert.Contains(typeof(PetApi).GetMethods(), m => m.Name == "ListPetMatchesAsync");
+    }
+
+    [Fact(DisplayName = "a paged method has the same parameters in the same order as the base method")]
+    [Trait("bhv", "pagination025")]
+    public void APagedMethodHasTheSameParametersInTheSameOrderAsTheBaseMethod()
+    {
+        foreach (System.Reflection.MethodInfo pages in typeof(PetApi).GetMethods().Where(m => m.Name.EndsWith("PagesAsync", StringComparison.Ordinal)))
+        {
+            string baseName = pages.Name[..^"PagesAsync".Length] + "Async";
+            System.Reflection.MethodInfo buffered = Assert.Single(
+                typeof(PetApi).GetMethods(),
+                m => m.Name == baseName
+                    && m.GetParameters().Select(p => p.ParameterType).SequenceEqual(pages.GetParameters().Select(p => p.ParameterType)));
+
+            Assert.False(buffered.ReturnType.IsGenericType && buffered.ReturnType.GetGenericArguments()[0].Name.StartsWith("Paginator", StringComparison.Ordinal));
+            Assert.Equal(typeof({{builtin.Task}}<>), buffered.ReturnType.GetGenericTypeDefinition());
+        }
+    }
+
+    [Fact(DisplayName = "the generator option overrides inference and can switch an operation or the feature off")]
+    [Trait("bhv", "pagination026")]
+    public void TheGeneratorOptionOverridesInferenceAndCanSwitchAnOperationOrTheFeatureOff()
+    {
+        HashSet<string> names = [.. typeof(PetApi).GetMethods().Select(m => m.Name)];
+
+        Assert.Contains("ListPetEventsPagesAsync", names);
+        Assert.DoesNotContain("ListPetArchivePagesAsync", names);
+        Assert.Contains("ListPetArchiveAsync", names);
+    }
+
+    [Fact(DisplayName = "headers and options given to the paged method are sent on every page request")]
+    [Trait("bhv", "pagination027")]
+    public async {{builtin.Task}} HeadersAndOptionsGivenToThePagedMethodAreSentOnEveryPageRequest()
+    {
+        using PagedServer server = SameOriginFeed(3);
+
+        _ = await NamesAsync(
+            PetApiFor(server).ListPetFeedPagesAsync(
+                new ListPetFeedOptions
+                {
+                    Limit = 1,
+                    Headers = new Dictionary<string, string> { ["X-Keep"] = "yes" },
+                }));
+
+        Assert.Equal(3, server.Seen.Count);
+        Assert.All(server.Seen, request => Assert.Equal("yes", request.Header("X-Keep")));
+        Assert.Equal("1", server.Seen[0].Param("limit"));
+    }
+
+    [Fact(DisplayName = "the next pages cursor comes from the accepted response never from a retried attempt")]
+    [Trait("bhv", "pagination028")]
+    public async {{builtin.Task}} TheNextPagesCursorComesFromTheAcceptedResponseNeverFromARetriedAttempt()
+    {
+        using PagedServer server = new(
+            (request, number) =>
+                number == 1
+                    ? new Reply(503, "{\"items\":[],\"next_cursor\":\"WRONG\"}", new Dictionary<string, string> { ["Retry-After"] = "0" })
+                    : Reply.Ok(CatalogBody(request.Param("cursor") is null ? 0 : 1, 1, 2)));
+
+        Assert.Equal(["p0-0", "p1-0"], await NamesAsync(PetApiFor(server, maxRetries: 2).ListPetCatalogPagesAsync()));
+        Assert.Equal(new List<string?> { null, null, "c1" }, ParamsSeen(server, "cursor"));
+    }
+
+    [Fact(DisplayName = "a next URL in the body is followed and a next URL on another origin is refused")]
+    [Trait("bhv", "pagination029")]
+    public async {{builtin.Task}} ANextURLInTheBodyIsFollowedAndANextURLOnAnotherOriginIsRefused()
+    {
+        using PagedServer server = NextUrlServer(3);
+        Assert.Equal(["f0", "f1", "f2"], await NamesAsync(PetApiFor(server).ListPetNextUrlPagesAsync()));
+        Assert.Equal(new List<string?> { null, "1", "2" }, ParamsSeen(server, "p"));
+
+        using PagedServer elsewhere = new((_, _) => Reply.Ok("{\"items\":[" + PetJson("stolen") + "]}"));
+        using PagedServer origin = new(
+            (_, _) => Reply.Ok("{\"items\":[" + PetJson("f0") + "],\"next_url\":\"" + elsewhere.Url + "/pet/next?p=1\"}"));
+        await using IAsyncEnumerator<Pet> items = PetApiFor(origin).ListPetNextUrlPagesAsync().GetAsyncEnumerator();
+        Assert.True(await items.MoveNextAsync());
+        Assert.Equal("f0", items.Current.Name);
+        PaginationException refused = await Assert.ThrowsAsync<PaginationException>(() => items.MoveNextAsync().AsTask());
+
+        Assert.DoesNotContain("p=1", refused.Message, StringComparison.Ordinal);
+        Assert.Empty(elsewhere.Seen);
+    }
+
+    [Fact(DisplayName = "a Link header on several lines is read whole and a rel next on the second line is followed")]
+    [Trait("bhv", "pagination033")]
+    public async {{builtin.Task}} ALinkHeaderOnSeveralLinesIsReadWholeAndARelNextOnTheSecondLineIsFollowed()
+    {
+        List<string?> asked = [];
+        Dictionary<string, IEnumerable<string>> links = new()
+        {
+            ["Link"] = ["</items?page=0>; rel=\"prev\"", "</items?page=2>; rel=\"next\""],
+        };
+        Paginator<string, string?> pages = Paginator<string, string?>.OfLink<List<string>>(
+            "http://localhost/items",
+            (url, _) =>
+            {
+                asked.Add(url);
+                ResponseHeaders headers = url is null ? ResponseHeaders.From(links) : ResponseHeaders.Empty;
+                return {{builtin.Task}}.FromResult(new ApiResult<List<string>>(200, ["i" + asked.Count], "", headers));
+            },
+            body => body,
+            "/items",
+            CancellationToken.None);
+
+        Assert.Equal(["i1", "i2"], await ItemsOfAsync(pages));
+        Assert.Equal([null, "http://localhost/items?page=2"], asked);
+    }
+
+    [Theory(DisplayName = "an empty or blank next URL in the body ends the list after one request")]
+    [InlineData("")]
+    [InlineData("  ")]
+    [Trait("bhv", "pagination034")]
+    public async {{builtin.Task}} AnEmptyOrBlankNextURLInTheBodyEndsTheListAfterOneRequest(string next)
+    {
+        int requests = 0;
+        Paginator<string, string?> pages = Paginator<string, string?>.OfNextUrl<List<string>>(
+            "http://localhost/items",
+            (_, _) =>
+            {
+                requests++;
+                return {{builtin.Task}}.FromResult(new ApiResult<List<string>>(200, ["i0"], "", ResponseHeaders.Empty));
+            },
+            body => body,
+            _ => next,
+            "/items",
+            CancellationToken.None);
+
+        Assert.Equal(["i0"], await ItemsOfAsync(pages));
+        Assert.Equal(1, requests);
+    }
+
+    [Fact(DisplayName = "white space around a next link is trimmed, line breaks included")]
+    [Trait("bhv", "pagination035")]
+    public async {{builtin.Task}} WhiteSpaceAroundANextLinkIsTrimmedLineBreaksIncluded()
+    {
+        List<string?> asked = [];
+        Paginator<string, string?> pages = Paginator<string, string?>.OfNextUrl<List<string>>(
+            "http://localhost/items",
+            (url, _) =>
+            {
+                asked.Add(url);
+                return {{builtin.Task}}.FromResult(new ApiResult<List<string>>(200, ["i" + asked.Count], "", ResponseHeaders.Empty));
+            },
+            body => body,
+            _ => asked.Count == 1 ? " \r\n/items?page=2\n " : null,
+            "/items",
+            CancellationToken.None);
+
+        Assert.Equal(["i1", "i2"], await ItemsOfAsync(pages));
+        Assert.Equal([null, "http://localhost/items?page=2"], asked);
+    }
+
+    private static async {{builtin.Task}}<List<string>> ItemsOfAsync(IAsyncEnumerable<string> pages)
+    {
+        List<string> items = [];
+        await foreach (string item in pages)
+        {
+            items.Add(item);
+        }
+        return items;
+    }
+
+    [Fact(DisplayName = "a vendor extension on an operation is read as a hint and the override option wins over it")]
+    [Trait("bhv", "pagination030")]
+    public void AVendorExtensionOnAnOperationIsReadAsAHintAndTheOverrideOptionWinsOverIt()
+    {
+        Assert.Contains(typeof(PetApi).GetMethods(), m => m.Name == "ListPetNotesPagesAsync");
+    }
+
+    [Fact(DisplayName = "a repeated cursor failure is a pagination error and is not a network error or an API error")]
+    [Trait("bhv", "pagination031")]
+    public async {{builtin.Task}} ARepeatedCursorFailureIsAPaginationErrorAndIsNotANetworkErrorOrAnAPIError()
+    {
+        Assert.Equal(typeof({{rootErrorClassName}}), typeof(PaginationException).BaseType);
+        using PagedServer server = new((_, _) => Reply.Ok("{\"items\":[],\"next_cursor\":\"c1\"}"));
+
+        {{rootErrorClassName}} failure = await Assert.ThrowsAnyAsync<{{rootErrorClassName}}>(
+            () => NamesAsync(PetApiFor(server).ListPetCatalogPagesAsync(new ListPetCatalogOptions { Cursor = "c1" })));
+
+        Assert.IsType<PaginationException>(failure);
+        Assert.IsNotAssignableFrom<ApiException>(failure);
+        Assert.IsNotAssignableFrom<NetworkException>(failure);
+    }
+
+    [Fact(DisplayName = "an operation that is streamed is never also given a paged method")]
+    [Trait("bhv", "pagination032")]
+    public void AnOperationThatIsStreamedIsNeverAlsoGivenAPagedMethod()
+    {
+        Assert.DoesNotContain(typeof(StoreApi).GetMethods(), m => m.Name.EndsWith("PagesAsync", StringComparison.Ordinal));
+        Assert.Contains(typeof(StoreApi).GetMethods(), m => m.Name == "ExportOrdersStreamAsync");
+    }
+}

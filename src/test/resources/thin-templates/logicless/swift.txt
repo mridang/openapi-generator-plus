@@ -248,6 +248,7 @@ loop swiftAppleRuntimeAliases
 loop swiftClient.petGroups
 template swift/default_api_client.mustache
 template swift/test/BaseApiTests.mustache
+template swift/test/PaginatorTests.mustache
 template swift/test/ObjectSerializerTests.mustache
 loop decided.clientRoundTripModels
 loop decided.clientRoundTripSchemaChunks

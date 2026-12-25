@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Callable, Dict, Mapping, Optional
 
+from petstore_client import __version__
 from petstore_client.cancellation_token import CancellationToken
 from urllib.parse import urlparse, urlsplit
 
@@ -368,7 +369,7 @@ class TransportOptions:
     uses the HTTP client's built-in default.
     """
 
-    user_agent: Optional[str] = "petstore-client/2.4.1 (python)"
+    user_agent: Optional[str] = f"petstore-client/{__version__} (python)"
     """Custom ``User-Agent`` header value.
 
     When set, this value is sent as the ``User-Agent`` header on every
@@ -563,7 +564,7 @@ class TransportOptionsBuilder:
         self._timeout: Optional[int] = 60000
         self._follow_redirects: bool = True
         self._max_redirects: Optional[int] = None
-        self._user_agent: Optional[str] = "petstore-client/2.4.1 (python)"
+        self._user_agent: Optional[str] = f"petstore-client/{__version__} (python)"
         self._default_headers: Dict[str, str] = {}
         self._inject_request_id: bool = False
         self._max_retries: int = 2

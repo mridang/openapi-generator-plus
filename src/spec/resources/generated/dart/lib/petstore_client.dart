@@ -68,7 +68,7 @@ export 'src/auth/oauth/adoption_client_auth_client_credentials_authenticator.dar
 export 'src/auth/oauth/sso_auth_authenticator.dart';
 export 'src/auth/oauth/partner_auth_client_credentials_authenticator.dart';
 export 'src/body_source.dart' hide multipartBody;
-export 'src/byte_stream.dart';
+export 'src/byte_stream.dart' hide isByteStreamClosed;
 export 'src/call_hook.dart';
 export 'src/call_info.dart';
 export 'src/call_outcome.dart';
@@ -369,7 +369,7 @@ export 'src/models/workspace_channels.dart';
 export 'src/models/wrapper.dart';
 export 'src/models/wrapper_inner.dart';
 export 'src/page.dart';
-export 'src/paginator.dart';
+export 'src/paginator.dart' hide PaginatorFactory;
 export 'src/request_options.dart';
 export 'src/retry_info.dart';
 export 'src/server_configuration.dart';

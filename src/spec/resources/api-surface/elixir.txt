@@ -1387,9 +1387,7 @@ def PetstoreClient.BodySource.once/2 (Enumerable.t() | pid(), non_neg_integer() 
 def PetstoreClient.BodySource.open/1 (t()) :: {binary() | Enumerable.t(), non_neg_integer() | nil}
 def PetstoreClient.BodySource.replayable?/1 (term()) :: boolean()
 def PetstoreClient.BodySource.single_use?/1 (term()) :: boolean()
-def PetstoreClient.ByteStream.bytes_delivered/1 (t()) :: non_neg_integer()
 def PetstoreClient.ByteStream.close/1 (t()) :: :ok
-def PetstoreClient.ByteStream.closed?/1 (t()) :: boolean()
 def PetstoreClient.ByteStream.new/4 (integer(), PetstoreClient.ResponseHeaders.t(), Enumerable.t(), (-> :ok)) :: t()
 def PetstoreClient.ByteStream.read_all!/1 (t()) :: binary()
 def PetstoreClient.ByteStream.read_all/1 (t()) :: {:ok, binary()} | {:error, Exception.t()}
@@ -1473,9 +1471,7 @@ def PetstoreClient.Errors.UnsupportedMediaTypeException.unsupported_media_type?/
 def PetstoreClient.Errors.UpstreamFailureException.from_error_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
 def PetstoreClient.Errors.UpstreamFailureException.typed_error_body/1 (t()) :: PetstoreClient.Models.UpstreamFailure.t() | nil
 def PetstoreClient.JsonLinesStream.close/1 (t()) :: :ok
-def PetstoreClient.JsonLinesStream.closed?/1 (t()) :: boolean()
 def PetstoreClient.JsonLinesStream.from_source/4 (PetstoreClient.ByteStream.t(), (String.t() -> term()) | nil, pos_integer(), boolean()) :: t()
-def PetstoreClient.JsonLinesStream.lines_read/1 (t()) :: non_neg_integer()
 def PetstoreClient.JsonLinesStream.open/3 ((keyword() -> {:ok, map()} | {:error, Exception.t()}), keyword(), keyword()) :: {:ok, t()} | {:error, Exception.t()}
 def PetstoreClient.Models.AccessRefusal.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.AccessRefusal.json_key_map/0 () :: %{required(String.t()) => atom()}
@@ -3198,8 +3194,6 @@ def PetstoreClient.Servers.server_0/0 () :: PetstoreClient.ServerConfiguration.t
 def PetstoreClient.Servers.server_1/0 () :: PetstoreClient.ServerConfiguration.t()
 def PetstoreClient.Servers.server_2/0 () :: PetstoreClient.ServerConfiguration.t()
 def PetstoreClient.SseStream.close/1 (t()) :: :ok
-def PetstoreClient.SseStream.closed?/1 (t()) :: boolean()
-def PetstoreClient.SseStream.events_delivered/1 (t()) :: non_neg_integer()
 def PetstoreClient.SseStream.last_event_id/1 (t()) :: String.t()
 def PetstoreClient.SseStream.open/3 ((keyword() -> {:ok, map()} | {:error, Exception.t()}), keyword(), keyword()) :: {:ok, t()} | {:error, Exception.t()}
 def PetstoreClient.StreamBody.cancel_all/1 (term()) :: :ok

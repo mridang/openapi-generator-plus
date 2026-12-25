@@ -204,6 +204,7 @@ template python/examples/quickstart.mustache
 template python/makefile.mustache
 template python/test/test_api_error.mustache
 template python/test/test_base_api.mustache
+template python/test/test_paginator.mustache
 template python/test/test_basic_authenticator.mustache
 template python/test/test_default_api_client_unit.mustache
 template python/test/test_oauth2_token_manager.mustache

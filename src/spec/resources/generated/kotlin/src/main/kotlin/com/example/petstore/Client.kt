@@ -273,6 +273,9 @@ class Client : ClientInterface {
     }
 
     companion object {
+        /** The version of this SDK, which the default User-Agent and the telemetry scope carry. */
+        const val VERSION: String = "2.4.1"
+
         /** The credentials that were passed, keyed by scheme; a scheme given `null` is left out. */
         private fun mapOfNotNull(vararg entries: Pair<String, Authenticator?>): Map<String, Authenticator> {
             val held = LinkedHashMap<String, Authenticator>()

@@ -861,6 +861,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                             "test/test_base_api.mustache",
                             "test",
                             "test_base_api.py");
+            filePlan.add("test/test_paginator.mustache", "test", "test_paginator.py");
             filePlan.add(
                             "test/test_metadata.mustache",
                             "test",

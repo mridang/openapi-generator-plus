@@ -415,8 +415,8 @@ void main() {
 
   group('Makefile', () {
     test(
-      'the Makefile has the shared install build and analyze targets',
-      tags: ['langdart112'],
+      'the Makefile has the target names that every SDK shares',
+      tags: ['metadata040'],
       () {
         final makefile = io.File(
           '${Directory.current.path}/Makefile',

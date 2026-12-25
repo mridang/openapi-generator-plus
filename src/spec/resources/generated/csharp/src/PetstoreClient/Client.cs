@@ -40,6 +40,9 @@ namespace PetstoreClient;
 /// </summary>
 public sealed class Client : IClient
 {
+    /// <summary>The version of this SDK, which the default User-Agent and the telemetry scope carry.</summary>
+    public const string SdkVersion = "2.4.1";
+
     private readonly DefaultApiClient _apiClient;
     private readonly RequestApi _requestApi;
 

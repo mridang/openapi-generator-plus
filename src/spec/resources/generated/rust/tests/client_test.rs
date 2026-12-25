@@ -1831,9 +1831,16 @@ impl PetApiTrait for FakePetApi {
             "list_pet_catalog_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = petstore::DefaultApiClient::new(None);
+        transport.close();
+        PetApi::new(
+            std::sync::Arc::new(transport),
+            petstore::ConfigurationBuilder::new().build(),
+            None,
+        )
+        .list_pet_catalog_pages(options)
     }
     fn list_pet_events(
         &self,
@@ -1867,9 +1874,16 @@ impl PetApiTrait for FakePetApi {
             "list_pet_events_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = petstore::DefaultApiClient::new(None);
+        transport.close();
+        PetApi::new(
+            std::sync::Arc::new(transport),
+            petstore::ConfigurationBuilder::new().build(),
+            None,
+        )
+        .list_pet_events_pages(options)
     }
     fn list_pet_feed(
         &self,
@@ -1903,9 +1917,16 @@ impl PetApiTrait for FakePetApi {
             "list_pet_feed_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = petstore::DefaultApiClient::new(None);
+        transport.close();
+        PetApi::new(
+            std::sync::Arc::new(transport),
+            petstore::ConfigurationBuilder::new().build(),
+            None,
+        )
+        .list_pet_feed_pages(options)
     }
     fn list_pet_matches(
         &self,
@@ -1962,9 +1983,16 @@ impl PetApiTrait for FakePetApi {
             "list_pet_next_url_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = petstore::DefaultApiClient::new(None);
+        transport.close();
+        PetApi::new(
+            std::sync::Arc::new(transport),
+            petstore::ConfigurationBuilder::new().build(),
+            None,
+        )
+        .list_pet_next_url_pages(options)
     }
     fn list_pet_notes(
         &self,
@@ -1998,9 +2026,16 @@ impl PetApiTrait for FakePetApi {
             "list_pet_notes_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = petstore::DefaultApiClient::new(None);
+        transport.close();
+        PetApi::new(
+            std::sync::Arc::new(transport),
+            petstore::ConfigurationBuilder::new().build(),
+            None,
+        )
+        .list_pet_notes_pages(options)
     }
     fn list_pet_offsets(
         &self,
@@ -2034,9 +2069,16 @@ impl PetApiTrait for FakePetApi {
             "list_pet_offsets_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = petstore::DefaultApiClient::new(None);
+        transport.close();
+        PetApi::new(
+            std::sync::Arc::new(transport),
+            petstore::ConfigurationBuilder::new().build(),
+            None,
+        )
+        .list_pet_offsets_pages(options)
     }
     fn list_pet_page_numbers(
         &self,
@@ -2070,9 +2112,16 @@ impl PetApiTrait for FakePetApi {
             "list_pet_page_numbers_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = petstore::DefaultApiClient::new(None);
+        transport.close();
+        PetApi::new(
+            std::sync::Arc::new(transport),
+            petstore::ConfigurationBuilder::new().build(),
+            None,
+        )
+        .list_pet_page_numbers_pages(options)
     }
     fn list_pets_after(
         &self,
@@ -2106,9 +2155,16 @@ impl PetApiTrait for FakePetApi {
             "list_pets_after_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = petstore::DefaultApiClient::new(None);
+        transport.close();
+        PetApi::new(
+            std::sync::Arc::new(transport),
+            petstore::ConfigurationBuilder::new().build(),
+            None,
+        )
+        .list_pets_after_pages(options)
     }
     fn post_note(
         &self,
@@ -2304,9 +2360,16 @@ impl PetApiTrait for FakePetApi {
             "search_pets_by_owner_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        /* Only a generated method makes a paginator, so the fake asks a real group over a closed
+         * client for it: no request is sent, and a read of it fails. */
+        let transport = petstore::DefaultApiClient::new(None);
+        transport.close();
+        PetApi::new(
+            std::sync::Arc::new(transport),
+            petstore::ConfigurationBuilder::new().build(),
+            None,
+        )
+        .search_pets_by_owner_pages(options)
     }
     fn set_pet_avatar(
         &self,

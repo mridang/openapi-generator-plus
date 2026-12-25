@@ -99,7 +99,8 @@ class LineReader {
     while (true) {
       if (_position >= _chunk.length) {
         final source = _source;
-        if (_ended || (!_started && source is ByteStream && source.isClosed)) {
+        if (_ended ||
+            (!_started && source is ByteStream && isByteStreamClosed(source))) {
           _ended = true;
           return _finish(line, any);
         }

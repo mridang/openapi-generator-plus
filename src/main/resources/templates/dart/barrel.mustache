@@ -62,7 +62,7 @@ export 'src/auth/{{module}}.dart';
 export 'src/auth/oauth/{{module}}.dart';
 {{/perSchemeOAuthModules}}
 export 'src/body_source.dart' hide multipartBody;
-export 'src/byte_stream.dart';
+export 'src/byte_stream.dart' hide isByteStreamClosed;
 export 'src/call_hook.dart';
 export 'src/call_info.dart';
 export 'src/call_outcome.dart';
@@ -112,7 +112,7 @@ export 'src/object_serializer.dart' show Decimal, UuidValue;
 export 'src/models/{{model.classFilename}}.dart';
 {{/models}}
 export 'src/page.dart';
-export 'src/paginator.dart';
+export 'src/paginator.dart' hide PaginatorFactory;
 export 'src/request_options.dart';
 export 'src/retry_info.dart';
 export 'src/server_configuration.dart';

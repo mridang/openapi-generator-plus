@@ -5711,11 +5711,9 @@ describe('DefaultApiClient streaming', () => {
       expect(shown).not.toContain('items');
     }
     expect(String(stream)).toBe('ByteStream{statusCode=200, bytesDelivered=7}');
-    expect(stream.bytesDelivered).toBe(7);
-    expect(stream.closed).toBe(false);
     reader.releaseLock();
     await stream.close();
-    expect(stream.closed).toBe(true);
+    await expect(stream.getReader().read()).rejects.toThrow('The byte stream is closed');
   });
 
   // bhv: streaming029

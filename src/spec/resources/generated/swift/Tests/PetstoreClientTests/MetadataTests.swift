@@ -552,6 +552,17 @@ import Testing
     }
   }
 
+  // bhv: metadata040
+  @Test("the Makefile has the target names that every SDK shares")
+  func testTheMakefileHasTheTargetNamesThatEverySDKShares() throws {
+    let file = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+      .appendingPathComponent("Makefile")
+    let makefile = try String(contentsOf: file, encoding: .utf8)
+    for target in ["install", "build", "test", "lint", "format", "analyze", "docs", "clean"] {
+      #expect(makefile.contains("\n\(target):"))
+    }
+  }
+
   // MARK: - Compiled examples
 
   private func rootFile(_ name: String) throws -> String {

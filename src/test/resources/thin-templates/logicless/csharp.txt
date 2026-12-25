@@ -274,6 +274,7 @@ loop templated
 template csharp/test/ApiExceptionTest.mustache
 loop csFirstErrorSchemas
 template csharp/test/BaseApiTest.mustache
+template csharp/test/PaginatorTest.mustache
 template csharp/test/BasicAuthenticatorTest.mustache
 template csharp/test/ClientTest.mustache
 loop csSchemeBlocks

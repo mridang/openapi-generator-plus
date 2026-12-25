@@ -146,6 +146,7 @@ com.example.petstore.Client: public static com.example.petstore.Client withAuthe
 com.example.petstore.Client: public static com.example.petstore.Client withToken(java.lang.String, java.lang.String)
 com.example.petstore.Client: public static com.example.petstore.Client withToken(java.lang.String, java.lang.String, com.example.petstore.TransportOptions)
 com.example.petstore.Client: public static com.example.petstore.Client$Builder builder(java.lang.String)
+com.example.petstore.Client: public static final java.lang.String VERSION
 com.example.petstore.Client: public void close()
 com.example.petstore.ClientInterface: public abstract com.example.petstore.api.AdoptionsApiInterface getAdoptions()
 com.example.petstore.ClientInterface: public abstract com.example.petstore.api.DocumentsApiInterface getDocuments()
@@ -270,15 +271,9 @@ com.example.petstore.Page: public final boolean equals(java.lang.Object)
 com.example.petstore.Page: public final int hashCode()
 com.example.petstore.Page: public java.lang.String toString()
 com.example.petstore.Page: public java.util.List<T> items()
-com.example.petstore.Paginator: public java.lang.Iterable<com.example.petstore.Page<T, C>> pages()
-com.example.petstore.Paginator: public java.util.Iterator<T> iterator()
-com.example.petstore.Paginator: public java.util.stream.Stream<T> stream()
-com.example.petstore.Paginator: public static <T, B> com.example.petstore.Paginator<T, java.lang.Integer> ofOffset(java.lang.Integer, java.util.function.Function<java.lang.Integer, com.example.petstore.ApiResult<B>>, java.util.function.Function<B, java.util.List<T>>, java.util.function.Function<B, java.lang.Boolean>, java.lang.String)
-com.example.petstore.Paginator: public static <T, B> com.example.petstore.Paginator<T, java.lang.Integer> ofPage(java.lang.Integer, java.util.function.Function<java.lang.Integer, com.example.petstore.ApiResult<B>>, java.util.function.Function<B, java.util.List<T>>, java.util.function.Function<B, java.lang.Boolean>, java.lang.String)
-com.example.petstore.Paginator: public static <T, B> com.example.petstore.Paginator<T, java.lang.Void> ofLink(java.lang.String, java.util.function.Function<java.lang.String, com.example.petstore.ApiResult<B>>, java.util.function.Function<B, java.util.List<T>>, java.lang.String)
-com.example.petstore.Paginator: public static <T, B> com.example.petstore.Paginator<T, java.lang.Void> ofNextUrl(java.lang.String, java.util.function.Function<java.lang.String, com.example.petstore.ApiResult<B>>, java.util.function.Function<B, java.util.List<T>>, java.util.function.Function<B, java.lang.String>, java.lang.String)
-com.example.petstore.Paginator: public static <T, C, B> com.example.petstore.Paginator<T, C> ofCursor(C, java.util.function.Function<C, com.example.petstore.ApiResult<B>>, java.util.function.Function<B, java.util.List<T>>, java.util.function.Function<B, C>, java.lang.String)
-com.example.petstore.Paginator: public static <T, C, B> com.example.petstore.Paginator<T, C> ofCursor(C, java.util.function.Function<C, com.example.petstore.ApiResult<B>>, java.util.function.Function<B, java.util.List<T>>, java.util.function.Function<B, C>, java.util.function.Function<B, java.lang.Boolean>, java.lang.String)
+com.example.petstore.Paginator: public abstract java.lang.Iterable<com.example.petstore.Page<T, C>> pages()
+com.example.petstore.Paginator: public abstract java.util.Iterator<T> iterator()
+com.example.petstore.Paginator: public default java.util.stream.Stream<T> stream()
 com.example.petstore.PatchValue: public T value()
 com.example.petstore.PatchValue: public boolean equals(java.lang.Object)
 com.example.petstore.PatchValue: public boolean isAbsent()
@@ -6897,7 +6892,6 @@ public final class com.example.petstore.ObjectSerializer$StringDecimalDeserializ
 public final class com.example.petstore.ObjectSerializer$StringDecimalSerializer extends com.fasterxml.jackson.databind.JsonSerializer<java.math.BigDecimal>
 public final class com.example.petstore.OpenTelemetryCallHook implements com.example.petstore.CallHook
 public final class com.example.petstore.Page<T, C> extends java.lang.Record
-public final class com.example.petstore.Paginator<T, C> implements java.lang.Iterable<T>
 public final class com.example.petstore.PatchValue<T>
 public final class com.example.petstore.RequestOptions
 public final class com.example.petstore.RetryInfo extends java.lang.Record
@@ -7325,6 +7319,7 @@ public interface com.example.petstore.CallHook
 public interface com.example.petstore.CallObserver
 public interface com.example.petstore.ClientInterface extends java.lang.AutoCloseable
 public interface com.example.petstore.Clock
+public interface com.example.petstore.Paginator<T, C> extends java.lang.Iterable<T>
 public interface com.example.petstore.TransportOptions$ContentDecoder
 public interface com.example.petstore.api.AdoptionsApiInterface
 public interface com.example.petstore.api.DocumentsApiInterface

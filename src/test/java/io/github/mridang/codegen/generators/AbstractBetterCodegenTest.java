@@ -6578,8 +6578,13 @@ class AbstractBetterCodegenTest {
         new ch.qos.logback.core.read.ListAppender<>();
     appender.start();
     logger.addAppender(appender);
+    final String thread = Thread.currentThread().getName();
     try {
-      ProbeGenerator.generateText("node-plus", """
+      /* The logger is shared by the JVM, so another test that generates at the same time writes to it too. This
+       * run stays on the thread of the test, and only what that thread logged is read. */
+      io.github.mridang.codegen.generators.files.GenerationPool.serially(() -> {
+        try {
+          return ProbeGenerator.generateText("node-plus", """
           openapi: 3.0.3
           info: {title: Probe, version: 1.0.0}
           paths:
@@ -6596,10 +6601,15 @@ class AbstractBetterCodegenTest {
                   label: {type: string}
                 additionalProperties: {type: integer, format: int32}
           """, dir);
+        } catch (IOException e) {
+          throw new java.io.UncheckedIOException(e);
+        }
+      });
     } finally {
       logger.detachAppender(appender);
     }
     assertEquals(List.of(), appender.list.stream()
+        .filter(event -> event.getThreadName().equals(thread))
         .map(ch.qos.logback.classic.spi.ILoggingEvent::getFormattedMessage)
         .filter(message -> message.contains("declares no model"))
         .toList());

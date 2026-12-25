@@ -3111,6 +3111,7 @@ class PetApi extends BaseApi implements PetApiInterface
             fn (?string $pageCursor): ApiResult => $this->listPetCatalogWithHttpInfo($pageOptions->withPageCursor($pageCursor)),
             static fn (\PetstoreClient\Models\PetCatalogPage $page): iterable => $page->items ?? [],
             static fn (\PetstoreClient\Models\PetCatalogPage $page): ?string => $page->nextCursor,
+            null,
             '/pet/catalog'
         );
 
@@ -3234,6 +3235,7 @@ class PetApi extends BaseApi implements PetApiInterface
             fn (?string $pageCursor): ApiResult => $this->listPetEventsWithHttpInfo($pageOptions->withPageCursor($pageCursor)),
             static fn (\PetstoreClient\Models\PetEventPage $page): iterable => $page->events ?? [],
             static fn (\PetstoreClient\Models\PetEventPage $page): ?string => $page->upto,
+            null,
             '/pet/events'
         );
 
@@ -3716,6 +3718,7 @@ class PetApi extends BaseApi implements PetApiInterface
             fn (?string $pageCursor): ApiResult => $this->listPetNotesWithHttpInfo($pageOptions->withPageCursor($pageCursor)),
             static fn (\PetstoreClient\Models\PetNotePage $page): iterable => $page->rows ?? [],
             static fn (\PetstoreClient\Models\PetNotePage $page): ?string => $page->following,
+            null,
             '/pet/notes'
         );
 
@@ -4119,8 +4122,8 @@ class PetApi extends BaseApi implements PetApiInterface
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             fn (?string $pageCursor): ApiResult => $this->listPetsAfterWithHttpInfo($pageOptions->withPageCursor($pageCursor)),
             static fn (\PetstoreClient\Models\PetAfterPage $page): iterable => $page->data ?? [],
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            static fn (\PetstoreClient\Models\PetAfterPage $page): ?string => $page->hasMore === false ? null : $page->lastId,
+            static fn (\PetstoreClient\Models\PetAfterPage $page): ?string => $page->lastId,
+            static fn (\PetstoreClient\Models\PetAfterPage $page): ?bool => $page->hasMore,
             '/pet/after'
         );
 
@@ -4789,6 +4792,7 @@ class PetApi extends BaseApi implements PetApiInterface
             fn (?string $pageCursor): ApiResult => $this->searchPetsByOwnerWithHttpInfo($pageOptions->withPageCursor($pageCursor)),
             static fn (\PetstoreClient\Models\PetNotePage $page): iterable => $page->rows ?? [],
             static fn (\PetstoreClient\Models\PetNotePage $page): ?string => $page->following,
+            null,
             '/pet/search'
         );
 
