@@ -2,7 +2,11 @@
             start: {{{vendorExtensions.swiftView.optionsMember}}}{{vendorExtensions.op.pagination.requestParamName}},
             requestPath: "{{{vendorExtensions.decided.opUrlTemplate}}}",
             fetch: { page in
-                let pageOptions = page.map { {{{vendorExtensions.swiftView.pageOptionsOperand}}}.withCursor($0) } ?? options
+                /* The first page is the call as the caller described it, its `requestUrl` included. */
+                let pageOptions = page.flatMap {
+                    $0 == {{{vendorExtensions.swiftView.optionsMember}}}{{vendorExtensions.op.pagination.requestParamName}}
+                        ? nil : {{{vendorExtensions.swiftView.pageOptionsOperand}}}.withCursor($0)
+                } ?? options
                 return try await self.{{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.pageArgument}}}{{separator}}{{/vendorExtensions.swiftView.signature}})
             },
             items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} }{{#vendorExtensions.swiftView.when.hasMores}},

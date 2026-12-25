@@ -9,13 +9,17 @@
 
 import Foundation
 
-/// The contract of ``TasksApi``: every operation of the Tasks API group and its
-/// `WithHTTPInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
-/// your own tests. A fake implements the full form of each operation; the forms that leave out
-/// the optional parameters are provided by the extension below.
+/// The contract of ``TasksApi``: every operation of the Tasks API group with its
+/// `WithHTTPInfo` variant, the `AsRequest` method that builds its request and the
+/// `WithStreamingResponse` method that hands over its unread response. Depend on it instead of the class
+/// to substitute a hand-written fake in your own tests. A fake implements the full form of each
+/// operation; the forms that leave out the optional parameters are provided by the extension below.
 public protocol TasksApiProtocol: Sendable {
   func getCurrentTask(options: GetCurrentTaskOptions?) async throws -> Task
   func getCurrentTaskWithHTTPInfo(options: GetCurrentTaskOptions?) async throws -> ApiResult<Task>
+  func getCurrentTaskAsRequest(options: GetCurrentTaskOptions?) async throws -> BuiltRequest
+  func getCurrentTaskWithStreamingResponse(options: GetCurrentTaskOptions?) async throws
+    -> ByteStream
 }
 
 extension TasksApiProtocol {
@@ -28,5 +32,15 @@ extension TasksApiProtocol {
   /// The `getCurrentTaskWithHTTPInfo` operation with every optional parameter left out.
   public func getCurrentTaskWithHTTPInfo() async throws -> ApiResult<Task> {
     try await self.getCurrentTaskWithHTTPInfo(options: nil)
+  }
+
+  /// The `getCurrentTaskAsRequest` operation with every optional parameter left out.
+  public func getCurrentTaskAsRequest() async throws -> BuiltRequest {
+    try await self.getCurrentTaskAsRequest(options: nil)
+  }
+
+  /// The `getCurrentTaskWithStreamingResponse` operation with every optional parameter left out.
+  public func getCurrentTaskWithStreamingResponse() async throws -> ByteStream {
+    try await self.getCurrentTaskWithStreamingResponse(options: nil)
   }
 }

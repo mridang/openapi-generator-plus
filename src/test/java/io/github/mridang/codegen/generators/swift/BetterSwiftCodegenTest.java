@@ -84,7 +84,9 @@ class BetterSwiftCodegenTest {
                         "headers",
                         "maxRetries",
                         "rawQuery",
-                        "rawBody")) {
+                        "rawBody",
+                        "omitHeaders",
+                        "requestUrl")) {
             assertTrue(codegen.modelDescriptor().injectedArguments().contains(name), name);
         }
     }

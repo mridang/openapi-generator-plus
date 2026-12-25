@@ -106,7 +106,7 @@ final class PetApiTests {
         let block = try leadingDocBlock(before: "public func \(operation)(", in: "PetApi.swift")
         #expect(
             block.contains(
-                "///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters."
+                "///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters."
             ))
     }
 
@@ -2736,6 +2736,306 @@ final class PetApiTests {
             _ = try await mockApi.getPetById(petId: 1)
         }
         #expect(error?.statusCode == status)
+    }
+
+    // MARK: - Request controls
+
+    /// Answers each request with the next status, the last one from then on, and a pet as the body.
+    private func petServer(_ statuses: [Int] = [200]) throws -> LoopbackServer {
+        return try LoopbackServer { _, position in
+            LoopbackResponse(
+                status: statuses[min(position, statuses.count) - 1],
+                headers: ["Content-Type": "application/json", "Retry-After-Ms": "0"],
+                body: Data("{\"id\":7,\"name\":\"rex\",\"photoUrls\":[]}".utf8))
+        }
+    }
+
+    /// Counts the calls that a hook sees.
+    private final class StartCounter: CallHook, @unchecked Sendable {
+        let started = LockedValue(0)
+
+        func start(info: CallInfo, headers: inout [String: String]) throws -> (any CallObserver)? {
+            started.update { $0 += 1 }
+            return nil
+        }
+    }
+
+    /// A pet API over the SDK's own transport with a bearer credential, a default header in the
+    /// transport options and the given ones in the configuration.
+    private func controlledApi(
+        _ server: LoopbackServer, defaults: [String: String] = [:], hook: (any CallHook)? = nil
+    ) throws -> PetApi {
+        let options = try TransportOptionsBuilder().defaultHeader(name: "X-Transport", value: "t").build()
+        var config = ConfigurationBuilder().baseURL(server.origin + "/v1").callHook(hook)
+        for (name, value) in defaults { config = config.defaultHeader(name: name, value: value) }
+        return PetApi(
+            apiClient: try DefaultApiClient(transportOptions: options), config: config.build(),
+            authenticator: SchemeCredentialAuthenticator())
+    }
+
+    private func sent(_ server: LoopbackServer, _ name: String) -> [String] {
+        return server.requests.compactMap { $0.header(name) }
+    }
+
+    // bhv: options960
+    @Test("a default header named in omitHeaders is left out of that call and all its retries")
+    func testADefaultHeaderNamedInOmitHeadersIsLeftOutOfThatCallAndAllItsRetries() async throws {
+        let server = try petServer([503, 200])
+        defer { server.stop() }
+        let api = try controlledApi(server, defaults: ["X-Config": "c", "X-Kept": "k"])
+        _ = try await api.getPetById(
+            petId: 7, options: GetPetByIdOptions(omitHeaders: ["x-CONFIG", "x-transport", "X-Unknown"]))
+        #expect(server.requests.count == 2)
+        #expect(sent(server, "X-Config") == [])
+        #expect(sent(server, "X-Transport") == [])
+        #expect(sent(server, "X-Kept") == ["k", "k"])
+        _ = try await api.getPetById(petId: 7)
+        #expect(sent(server, "X-Config") == ["c"], "the next call sends it again")
+        #expect(sent(server, "X-Transport") == ["t"])
+    }
+
+    // bhv: options961
+    @Test("omitHeaders keeps a header of the call itself and the credential")
+    func testOmitHeadersKeepsAHeaderOfTheCallItselfAndTheCredential() async throws {
+        let server = try petServer()
+        defer { server.stop() }
+        let api = try controlledApi(server, defaults: ["X-Config": "c", "Authorization": "default"])
+        _ = try await api.getPetById(
+            petId: 7,
+            options: GetPetByIdOptions(
+                headers: ["X-Config": "mine"], omitHeaders: ["X-Config", "Authorization", "Accept", "User-Agent"]))
+        let request = try #require(server.requests.first)
+        #expect(request.header("X-Config") == "mine")
+        #expect(request.header("Authorization") == "Bearer scheme-token")
+        #expect(request.header("Accept") == "application/json")
+        #expect(request.header("User-Agent")?.isEmpty == false)
+    }
+
+    // bhv: options962
+    @Test("a call with a requestUrl is sent there and returns the typed model")
+    func testACallWithARequestUrlIsSentThereAndReturnsTheTypedModel() async throws {
+        let server = try petServer()
+        defer { server.stop() }
+        let api = try controlledApi(server)
+        let pet = try await api.getPetById(
+            petId: 1,
+            options: GetPetByIdOptions(
+                rawQuery: "extra=1", requestUrl: server.origin + "/saved/link?token=a%2Fb#part"))
+        #expect(pet.name == "rex")
+        #expect(server.requests[0].method == "GET")
+        #expect(server.requests[0].target == "/saved/link?token=a%2Fb&extra=1")
+        #expect(server.requests[0].header("Authorization") == "Bearer scheme-token", "the origin of the base URL")
+        _ = try await api.findPetsByStatusWithStreamingResponse(
+            options: FindPetsByStatusOptions(status: "sold", requestUrl: server.origin + "/saved")
+        ).readAll()
+        #expect(server.requests[1].target == "/saved", "the documented query is not sent")
+        _ = try await api.addPet(
+            pet: Pet(name: "tom", photoUrls: []), options: AddPetOptions(requestUrl: server.origin + "/saved"))
+        #expect(server.requests[2].method == "POST")
+        #expect(String(decoding: server.requests[2].body, as: UTF8.self).contains("\"name\":\"tom\""))
+    }
+
+    // bhv: options963
+    @Test("a call with a requestUrl on another origin goes out without the credential")
+    func testACallWithARequestUrlOnAnotherOriginGoesOutWithoutTheCredential() async throws {
+        let home = try petServer()
+        defer { home.stop() }
+        let other = try petServer()
+        defer { other.stop() }
+        _ = try await controlledApi(home).getPetById(
+            petId: 7, options: GetPetByIdOptions(requestUrl: other.origin + "/pet/7"))
+        #expect(other.requests.count == 1)
+        #expect(sent(other, "Authorization") == [])
+        #expect(sent(other, "X-Transport") == ["t"], "the default headers are sent wherever the call goes")
+
+        let withUser = home.origin.replacingOccurrences(of: "http://", with: "http://user:pass@") + "/pet/7"
+        _ = try await controlledApi(home).getPetById(petId: 7, options: GetPetByIdOptions(requestUrl: withUser))
+        #expect(home.requests.count == 1)
+        #expect(!sent(home, "Authorization").contains { $0.hasPrefix("Bearer ") })
+
+        let base = "https://api.example.com/v1"
+        for allowed in ["/pet", "https://api.example.com/x", "HTTPS://API.example.com:443/x?y=a@b"] {
+            #expect(BaseApi.credentialAllowed(path: allowed, baseURL: base, origins: []), "\(allowed)")
+        }
+        for refused in [
+            "http://api.example.com/x", "https://api.example.com:8443/x", "https://api.example.com@evil.test/x",
+            "https://evil.test\\@api.example.com/x", "https://api.example.com\\.evil.test/x", "https://evil.test?/x",
+        ] {
+            #expect(!BaseApi.credentialAllowed(path: refused, baseURL: base, origins: []), "\(refused)")
+        }
+        #expect(BaseApi.credentialAllowed(path: "https://b.test/x", baseURL: base, origins: ["https://b.test"]))
+    }
+
+    // bhv: options964
+    @Test("a requestUrl that is not an absolute http or https URL is refused before any request")
+    func testARequestUrlThatIsNotAnAbsoluteHttpOrHttpsURLIsRefusedBeforeAnyRequest() async throws {
+        let server = try petServer()
+        defer { server.stop() }
+        let api = try controlledApi(server)
+        for text in [
+            "", "/pet/7", "pet/7", "ftp://example.test/a", "https://", "//example.test/a", "http://example.test/a\nb",
+        ] {
+            let error = await #expect(throws: ConfigurationException.self) {
+                _ = try await api.getPetById(petId: 7, options: GetPetByIdOptions(requestUrl: text))
+            }
+            #expect(error == .invalidRequest("{{{requestControls.requestUrlMessage}}}"), "\(text)")
+            #expect(error?.errorDescription == "{{{requestControls.requestUrlMessage}}}")
+        }
+        #expect(server.requests.isEmpty)
+    }
+
+    // bhv: operations960
+    @Test("a file part takes its filename and media type from its BodySource")
+    func testAFilePartTakesItsFilenameAndMediaTypeFromItsBodySource() async throws {
+        let server = try petServer()
+        defer { server.stop() }
+        let api = try controlledApi(server)
+        let source = BodySource.of(Data("data".utf8))
+        let binary = "application/octet-stream"
+        let cases: [(file: BodySource, filename: String, mediaType: String)] = [
+            (source, "file", binary),
+            (source.withFilename("invoice.pdf"), "invoice.pdf", "application/pdf"),
+            (source.withFilename("scan.bin").withContentType("image/x-scan"), "scan.bin", "image/x-scan"),
+            (source.withContentType("image/x-scan").withFilename("scan.bin"), "scan.bin", "image/x-scan"),
+            (source.withContentType("image/x-scan"), "file", "image/x-scan"),
+            (source.withFilename("").withContentType(""), "file", binary),
+        ]
+        for (index, expected) in cases.enumerated() {
+            _ = try? await api.attachPetFiles(petId: 1, options: AttachPetFilesOptions(file: expected.file))
+            let body = String(decoding: server.requests[index].body, as: UTF8.self)
+            #expect(
+                body.contains(
+                    "name=\"file\"; filename=\"\(expected.filename)\"\r\nContent-Type: \(expected.mediaType)\r\n"),
+                "\(body)")
+        }
+        #expect(source.filename == nil && source.contentType == nil, "the first source is unchanged")
+        #expect(cases[2].file.filename == "scan.bin" && cases[2].file.contentType == "image/x-scan")
+
+        /* The copies of a single-use source are one source: it is read once. */
+        let once = BodySource.once(InputStream(data: Data("data".utf8)))
+        _ = try sentBytes(once.withFilename("a.bin"))
+        #expect(throws: ConfigurationException.self) { _ = try sentBytes(once) }
+    }
+
+    // bhv: operations961
+    @Test("a filename or a media type with a line break or NUL is refused before any request")
+    func testAFilenameOrAMediaTypeWithALineBreakOrNULIsRefusedBeforeAnyRequest() async throws {
+        let server = try petServer()
+        defer { server.stop() }
+        let api = try controlledApi(server)
+        let source = BodySource.of(Data("data".utf8))
+        for bad in ["a\rb", "a\nb", "a\r\nb", "a\u{0}b"] {
+            for file in [source.withFilename(bad), source.withContentType(bad)] {
+                let error = await #expect(throws: ConfigurationException.self) {
+                    _ = try await api.attachPetFiles(petId: 1, options: AttachPetFilesOptions(file: file))
+                }
+                #expect(error == .invalidArgument("value contains CR, LF, or NUL characters"))
+            }
+        }
+        #expect(server.requests.isEmpty)
+    }
+
+    // bhv: operations962
+    @Test("the AsRequest method returns the request of the call and sends nothing")
+    func testTheAsRequestMethodReturnsTheRequestOfTheCallAndSendsNothing() async throws {
+        let server = try petServer()
+        defer { server.stop() }
+        let hook = StartCounter()
+        let api = try controlledApi(server, defaults: ["X-Config": "c"], hook: hook)
+        let pet = Pet(name: "tom", photoUrls: [])
+        let built = try await api.addPetAsRequest(pet: pet)
+        #expect(server.requests.isEmpty)
+        #expect(hook.started.get() == 0)
+        #expect(built.method == "POST")
+        #expect(built.url == server.origin + "/v1/pet")
+        #expect(built.headers["Authorization"] == "Bearer scheme-token")
+        #expect(built.headers["X-Config"] == "c")
+
+        /* The transport makes the same request of it as the operation does. */
+        let client = DefaultApiClient()
+        defer { client.close() }
+        _ = try await client.sendRequest(
+            method: built.method, url: built.url, headers: built.headers, body: built.body)
+        _ = try await api.addPet(pet: pet)
+        let requests = server.requests
+        try #require(requests.count == 2)
+        #expect(requests[0].method + requests[0].target == requests[1].method + requests[1].target)
+        #expect(requests[0].body == requests[1].body && !requests[0].body.isEmpty)
+        #expect(requests[0].header("Content-Type") == requests[1].header("Content-Type"))
+
+        #expect(try await api.getPetByIdAsRequest(petId: 7).body == nil)
+        let upload = try await api.attachPetFilesAsRequest(
+            petId: 1, options: AttachPetFilesOptions(file: BodySource.of(Data("x".utf8))))
+        #expect(upload.body is BodySource)
+        await #expect(throws: ConfigurationException.invalidTimeout(0)) {
+            _ = try await api.getPetByIdAsRequest(petId: 7, options: GetPetByIdOptions(timeout: 0))
+        }
+
+        /* An event stream has the headers its first request goes out with. */
+        let store = StoreApi(apiClient: client, config: ConfigurationBuilder().baseURL(server.origin).build())
+        let events = try await store.watchNoticesStreamAsRequest(streamOptions: StreamOptions(lastEventId: "e7"))
+        #expect(events.headers["Accept"] == "text/event-stream")
+        #expect(events.headers["Cache-Control"] == "no-cache")
+        #expect(events.headers["Accept-Encoding"] == "identity")
+        #expect(events.headers["Last-Event-ID"] == "e7")
+        #expect(server.requests.count == 2)
+    }
+
+    // bhv: operations963
+    @Test("the printed form of a built request shows no query no header and no body")
+    func testThePrintedFormOfABuiltRequestShowsNoQueryNoHeaderAndNoBody() async throws {
+        let server = try petServer()
+        defer { server.stop() }
+        let built = try await controlledApi(server).addPetAsRequest(
+            pet: Pet(name: "tom", photoUrls: []), options: AddPetOptions(rawQuery: "key=secret"))
+        #expect(built.url.hasSuffix("?key=secret"))
+        let shown = "BuiltRequest(method: POST, url: \(server.origin)/v1/pet)"
+        #expect(built.description == shown)
+        #expect(built.debugDescription == shown)
+        #expect("\(built)" == shown)
+        #expect(String(reflecting: [built]) == "[\(shown)]")
+        var dumped = ""
+        dump(built, to: &dumped)
+        #expect(dumped.contains("POST"))
+        for hidden in ["secret", "Bearer", "tom", "Authorization"] {
+            #expect(!dumped.contains(hidden), "\(dumped)")
+        }
+        #expect(Set(Mirror(reflecting: built).children.compactMap { $0.label }) == ["method", "url"])
+    }
+
+    // bhv: streaming960
+    @Test("the WithStreamingResponse method returns when the headers arrive with the body unread")
+    func testTheWithStreamingResponseMethodReturnsWhenTheHeadersArriveWithTheBodyUnread() async throws {
+        let server = try RawServer { connection, _, _ in
+            connection.head(200, "Content-Type: application/json", "X-Rate: 9", "Transfer-Encoding: chunked")
+            connection.chunk("{\"id\":7,")
+            /* A call that waits for the whole body gets a broken one. */
+            guard connection.server.awaitRelease() else { return }
+            connection.chunk("\"name\":\"rex\",\"photoUrls\":[]}")
+            connection.end()
+        }
+        defer { server.stop() }
+        let api = PetApi(config: ConfigurationBuilder().baseURL(server.origin).build())
+        let stream = try await api.getPetByIdWithStreamingResponse(petId: 7)
+        defer { stream.close() }
+        /* The rest of the body is written only now, so the call did not wait for it. */
+        server.release()
+        #expect(stream.statusCode == 200)
+        #expect(stream.headers.value(forName: "X-Rate") == "9")
+        let body = try await stream.readAll()
+        #expect(String(decoding: body, as: UTF8.self) == "{\"id\":7,\"name\":\"rex\",\"photoUrls\":[]}")
+    }
+
+    // bhv: streaming961
+    @Test("the WithStreamingResponse method raises the typed error of a status outside 2xx")
+    func testTheWithStreamingResponseMethodRaisesTheTypedErrorOfAStatusOutside2xx() async throws {
+        let server = try petServer([404])
+        defer { server.stop() }
+        let error = await #expect(throws: NotFoundException.self) {
+            _ = try await controlledApi(server).getPetByIdWithStreamingResponse(petId: 7)
+        }
+        #expect(error?.statusCode == 404)
+        #expect(error?.responseBody?.contains("rex") == true)
     }
 }
 

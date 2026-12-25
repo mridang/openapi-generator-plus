@@ -110,6 +110,7 @@ loop first
 loop groups
 loop later
 template swift/api_info.mustache
+template swift/built_request.mustache
 template swift/api/operation_doc_throws.mustache
 template swift/api/deprecation.mustache
 template swift/api/api_protocol.mustache
@@ -350,12 +351,17 @@ template swift/api/api_calls.mustache
 template swift/api/api_stream_only.mustache
 template swift/api/api_protocol_overloads.mustache
 template swift/api/api_protocol_calls.mustache
+template swift/api/api_protocol_request.mustache
+template swift/api/api_protocol_request_overloads.mustache
+template swift/api/api_request.mustache
 template swift/api/operation_pages_number_paging.mustache
 template swift/api/operation_pages_offset_paging.mustache
 template swift/api/operation_prelude_has_multiple_consumes.mustache
 template swift/test/fake_group_calls.mustache
 template swift/api/api_single_successes.mustache
+template swift/api/api_streaming_response.mustache
 template swift/test/fake_group_has_pages_method.mustache
+template swift/test/fake_group_request.mustache
 template swift/auth/scheme_environment_backed.mustache
 template swift/auth/scheme_explicit_only.mustache
 template swift/models/struct_coding.mustache

@@ -93,16 +93,10 @@
             requestBody = {{#vendorExtensions.swiftView.binaryFields}}{{{optionsMember}}}{{{name}}}{{/vendorExtensions.swiftView.binaryFields}}
         }
 {{/vendorExtensions.swiftView.when.formOrBinaryRequests}}
-        let params = InvokeAPIParams(
+        return try atRequestUrl(InvokeAPIParams(
             method: "{{httpMethod}}",
-{{#vendorExtensions.swiftView.when.plainRequests}}
             path: path,
             queryParams: queryParams,
-{{/vendorExtensions.swiftView.when.plainRequests}}
-{{#vendorExtensions.swiftView.when.pageRequests}}
-            path: pageURL ?? path,
-            queryParams: pageURL == nil ? queryParams : [:],
-{{/vendorExtensions.swiftView.when.pageRequests}}
             headerParams: headerParams,
             body: requestBody,
             accepts: [{{#vendorExtensions.swiftView.producedTypes}}"{{{mediaType}}}"{{separator}}{{/vendorExtensions.swiftView.producedTypes}}],
@@ -115,12 +109,14 @@
             rawBody: true{{/vendorExtensions.swiftView.rawBodies}}{{#vendorExtensions.swiftView.optionsArguments}},
             timeout: {{{optionsMember}}}timeout,
             requestHeaders: {{{optionsMember}}}headers,
+            omitHeaders: {{{optionsMember}}}omitHeaders,
             maxRetries: {{{optionsMember}}}maxRetries,
             rawQuery: {{{rawQuery}}},
-            rawBodyFields: {{{optionsMember}}}rawBody{{/vendorExtensions.swiftView.optionsArguments}}{{#vendorExtensions.swiftView.when.hasErrorSchemaResponses}},
+            rawBodyFields: {{{optionsMember}}}rawBody,
+            requestUrl: {{{requestUrl}}}{{/vendorExtensions.swiftView.optionsArguments}}{{#vendorExtensions.swiftView.when.hasErrorSchemaResponses}},
             errorSchemas: [
 {{#vendorExtensions.swiftView.errorSchemas}}
                 "{{status}}": {{{schemaClassName}}}.fromErrorResponse{{lineSeparator}}
 {{/vendorExtensions.swiftView.errorSchemas}}
             ]{{/vendorExtensions.swiftView.when.hasErrorSchemaResponses}}
-        )
+        ))

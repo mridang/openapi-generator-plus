@@ -660,6 +660,341 @@ import Testing
     #expect(finishOnly.outcomes.count == 1)
   }
 
+  // MARK: - Request controls
+
+  private func attempts(_ server: LoopbackServer) -> [String?] {
+    return server.requests.map { $0.header("X-Attempt-Number") }
+  }
+
+  private func numbered(_ builder: TransportOptionsBuilder) -> TransportOptionsBuilder {
+    return builder.attemptHeader("X-Attempt-Number")
+  }
+
+  // bhv: retries960
+  @Test("every send carries the number of its attempt which the retry notification reports")
+  func testEverySendCarriesTheNumberOfItsAttemptWhichTheRetryNotificationReports() async throws {
+    for streamed in [false, true] {
+      let server = try scriptedStatuses([503, 503, 200])
+      defer { server.stop() }
+      let log = RetryLog()
+      let api = try observedApi(server, hook: log, settings: numbered)
+      if streamed {
+        try await api.invokeAPIForStream(call("GET")).data?.close()
+      } else {
+        _ = try await api.invokeAPI(call("GET"))
+      }
+      #expect(attempts(server) == ["1", "2", "3"])
+      #expect(log.retries.get().map(\.attempt) == [1, 2])
+    }
+
+    /* The hook sees the number, and a redirect hop carries the one of its attempt. */
+    let hook = RecordingHook()
+    let redirecting = try scriptedStatuses([307, 503, 307, 200])
+    defer { redirecting.stop() }
+    _ = try await observedApi(redirecting, hook: hook) { $0.attemptHeader("X-Attempt-Key") }
+      .invokeAPI(call("GET"))
+    #expect(hook.seenHeaders.first?["X-Attempt-Key"] == "1")
+    #expect(redirecting.requests.map { $0.header("X-Attempt-Key") } == ["1", "1", "2", "2"])
+
+    /* The replay after a 401 starts at 1 again. */
+    for streamed in [false, true] {
+      let replaying = try scriptedStatuses([503, 401, 200])
+      defer { replaying.stop() }
+      let api = try observedApi(replaying, authenticator: RotatingAuth(), settings: numbered)
+      if streamed {
+        try await api.invokeAPIForStream(call("GET")).data?.close()
+      } else {
+        _ = try await api.invokeAPI(call("GET"))
+      }
+      #expect(attempts(replaying) == ["1", "2", "1"])
+    }
+  }
+
+  // bhv: retries961
+  @Test("no attempt number is sent by default and a header of the caller is kept")
+  func testNoAttemptNumberIsSentByDefaultAndAHeaderOfTheCallerIsKept() async throws {
+    let plain = try scriptedStatuses([503, 200])
+    defer { plain.stop() }
+    _ = try await observedApi(plain).invokeAPI(call("GET"))
+    #expect(attempts(plain) == [nil, nil])
+
+    let name = "X-Attempt-Number".uppercased()
+    let perCall = try scriptedStatuses([503, 200])
+    defer { perCall.stop() }
+    _ = try await observedApi(perCall, settings: numbered).invokeAPI(
+      call("GET", headers: [name: "mine"]))
+    #expect(attempts(perCall) == ["mine", "mine"])
+
+    let byTransport = try scriptedStatuses([503, 200])
+    defer { byTransport.stop() }
+    _ = try await observedApi(byTransport) {
+      self.numbered($0).defaultHeader(name: name, value: "mine")
+    }
+    .invokeAPI(call("GET"))
+    #expect(attempts(byTransport) == ["mine", "mine"])
+
+    let configured = try scriptedStatuses([503, 200])
+    defer { configured.stop() }
+    let options = try numbered(TransportOptionsBuilder().timeout(nil).clock(ManualClock())).build()
+    let config = ConfigurationBuilder().baseURL(configured.origin).defaultHeader(
+      name: name, value: "mine"
+    ).build()
+    _ = try await BaseApi(
+      apiClient: try DefaultApiClient(transportOptions: options), config: config
+    )
+    .invokeAPI(call("GET"))
+    #expect(attempts(configured) == ["mine", "mine"])
+
+    /* A value that the hook writes is the caller's too. */
+    let hook = RecordingHook()
+    hook.edit = { $0["X-Attempt-Number"] = "hook" }
+    let edited = try scriptedStatuses([503, 200])
+    defer { edited.stop() }
+    _ = try await observedApi(edited, hook: hook, settings: numbered).invokeAPI(call("GET"))
+    #expect(attempts(edited) == ["hook", "hook"])
+  }
+
+  private func sending(
+    _ method: String, _ body: Any?, contentType: String = "application/json",
+    headers: [String: String]? = nil,
+    maxRetries: Int? = nil
+  ) -> BaseApi.InvokeAPIParams {
+    return BaseApi.InvokeAPIParams(
+      method: method, path: "/items", queryParams: [:], headerParams: [:], body: body,
+      accepts: ["application/json"], contentType: contentType, returnType: "Void",
+      auth: nil, operationId: "sendItem", urlTemplate: "/items", requestHeaders: headers,
+      maxRetries: maxRetries)
+  }
+
+  private func encodings(_ server: LoopbackServer) -> [String?] {
+    return server.requests.map { $0.header("Content-Encoding") }
+  }
+
+  /// The bytes of a gzip body, read by the `gzip` command where the platform can start one, so that
+  /// the encoder of the SDK is never checked by the SDK itself.
+  private func gunzipped(_ data: Data) throws -> Data {
+    #if os(macOS) || os(Linux)
+      let directory = FileManager.default.temporaryDirectory
+      let archive = directory.appendingPathComponent(UUID().uuidString + ".gz")
+      try data.write(to: archive)
+      defer { try? FileManager.default.removeItem(at: archive) }
+      let process = Process()
+      process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+      process.arguments = ["gzip", "-dc", archive.path]
+      let output = Pipe()
+      process.standardOutput = output
+      try process.run()
+      let text = output.fileHandleForReading.readDataToEndOfFile()
+      process.waitUntilExit()
+      #expect(process.terminationStatus == 0, "gzip accepts the body, its checksum and its length")
+      return text
+    #else
+      return try DefaultApiClient.decodeGzipBody(data)
+    #endif
+  }
+
+  // bhv: transport960
+  @Test("a serialised body is sent gzipped only with the option and only when there is one")
+  func testASerialisedBodyIsSentGzippedOnlyWithTheOptionAndOnlyWhenThereIsOne() async throws {
+    let text = String(repeating: "gzip ", count: 200)
+    let plain = Data(try ObjectSerializer.serialize(["note": text]).utf8)
+    for streamed in [false, true] {
+      let server = try scriptedStatuses([503, 200])
+      defer { server.stop() }
+      let api = try observedApi(server) { $0.compressRequests(true) }
+      if streamed {
+        try await api.invokeAPIForStream(sending("PUT", ["note": text])).data?.close()
+      } else {
+        _ = try await api.invokeAPI(sending("PUT", ["note": text]))
+      }
+      #expect(encodings(server) == ["gzip", "gzip"])
+      let body = server.requests[0].body
+      #expect(try gunzipped(body) == plain)
+      #expect(server.requests[1].body == body, "every attempt sends the same bytes")
+      #expect(body.count < plain.count / 4)
+      #expect(server.requests[0].header("Content-Length") == String(body.count))
+    }
+
+    let server = try scriptedStatuses([200])
+    defer { server.stop() }
+    _ = try await observedApi(server).invokeAPI(sending("PUT", ["note": text]))
+    _ = try await observedApi(server) { $0.compressRequests(true) }.invokeAPI(call("GET"))
+    #expect(encodings(server) == [nil, nil])
+    #expect(server.requests[0].body == plain)
+
+    /* The built request holds what the transport sends first. */
+    let built = try await observedApi(server) { $0.compressRequests(true) }
+      .buildRequest(sending("PUT", ["note": text]))
+    #expect(built.headers["Content-Encoding"] == "gzip")
+    #expect(try gunzipped(try #require(built.body as? Data)) == plain)
+
+    /* The body does not cross a 303, so its encoding does not either. */
+    let redirecting = try LoopbackServer { _, position in
+      position == 1 ? .redirect(303, to: "/other") : .ok()
+    }
+    defer { redirecting.stop() }
+    _ = try await observedApi(redirecting) { $0.compressRequests(true) }
+      .invokeAPI(sending("POST", ["note": text]))
+    #expect(redirecting.requests.map(\.method) == ["POST", "GET"])
+    #expect(encodings(redirecting) == ["gzip", nil])
+
+    /* The encoder is the SDK's own: another decoder reads every shape of input back. */
+    var seed: UInt64 = 7
+    let noise = (0..<70_000).map { _ -> UInt8 in
+      seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+      return UInt8(truncatingIfNeeded: seed >> 33)
+    }
+    let far = Data(noise[..<300]) + Data(noise[1000..<33_468]) + Data(noise[..<300])
+    for input in [
+      Data(), Data("a".utf8), Data("abcabcabcabcab".utf8), Data(repeating: 65, count: 100_000),
+      Data(noise), far,
+      Data((0..<9000).map { "{\"id\":\($0),\"name\":\"n\u{E9}\"}" }.joined().utf8),
+    ] {
+      #expect(try gunzipped(GzipEncoder.compress(input)) == input, "\(input.count) bytes")
+    }
+    #expect(GzipEncoder.compress(Data(repeating: 65, count: 100_000)).count < 1000)
+  }
+
+  // bhv: transport961
+  @Test("a 415 on a compressed body is answered by one send of the plain body")
+  func testA415OnACompressedBodyIsAnsweredByOneSendOfThePlainBody() async throws {
+    for streamed in [false, true] {
+      let log = RetryLog()
+      let server = try scriptedStatuses([415, 200])
+      defer { server.stop() }
+      let api = try observedApi(server, hook: log) { self.numbered($0).compressRequests(true) }
+      let params = sending("POST", ["name": "rex"], maxRetries: 0)
+      if streamed {
+        try await api.invokeAPIForStream(params).data?.close()
+      } else {
+        _ = try await api.invokeAPI(params)
+      }
+      #expect(encodings(server) == ["gzip", nil])
+      #expect(server.requests[1].body == Data("{\"name\":\"rex\"}".utf8))
+      #expect(attempts(server) == ["1", "1"], "it is no retry")
+      #expect(log.retries.get().isEmpty)
+    }
+
+    let refusing = try scriptedStatuses([415])
+    defer { refusing.stop() }
+    let api = try observedApi(refusing) { $0.compressRequests(true) }
+    await #expect(throws: UnsupportedMediaTypeException.self) {
+      _ = try await api.invokeAPI(sending("POST", ["name": "rex"]))
+    }
+    #expect(encodings(refusing) == ["gzip", nil])
+
+    /* The rest of the call has the plain body: a retry, and the replay after a 401. */
+    let replaying = try scriptedStatuses([415, 503, 401, 200])
+    defer { replaying.stop() }
+    _ = try await observedApi(replaying, authenticator: RotatingAuth()) {
+      $0.compressRequests(true)
+    }
+    .invokeAPI(sending("PUT", ["name": "rex"]))
+    #expect(encodings(replaying) == ["gzip", nil, nil, nil])
+  }
+
+  // bhv: transport962
+  @Test("a streamed body and a call with its own Content-Encoding are not compressed")
+  func testAStreamedBodyAndACallWithItsOwnContentEncodingAreNotCompressed() async throws {
+    let text = String(repeating: "plain ", count: 200)
+    let server = try scriptedStatuses([200])
+    defer { server.stop() }
+    let api = try observedApi(server) { $0.compressRequests(true) }
+    _ = try await api.invokeAPI(
+      sending("PUT", BodySource.of(Data(text.utf8)), contentType: "application/octet-stream"))
+    let form: OrderedParams<Any> = ["note": text, "file": BodySource.of(Data(text.utf8))]
+    _ = try await api.invokeAPI(sending("POST", form, contentType: "multipart/form-data"))
+    let name = "content-encoding"
+    _ = try await api.invokeAPI(sending("PUT", ["name": "rex"], headers: [name: "x-mine"]))
+    _ = try await observedApi(server) {
+      $0.compressRequests(true).defaultHeader(name: name, value: "x-mine")
+    }
+    .invokeAPI(sending("PUT", ["name": "rex"]))
+    #expect(encodings(server) == [nil, nil, "x-mine", "x-mine"])
+    #expect(server.requests[0].body == Data(text.utf8))
+    #expect(String(decoding: server.requests[1].body, as: UTF8.self).contains(text))
+    #expect(server.requests[2].body == Data("{\"name\":\"rex\"}".utf8))
+    #expect(server.requests[3].body == server.requests[2].body)
+
+    /* A default header that the call leaves out no longer stands in the way. */
+    var params = sending("PUT", ["name": "rex"])
+    params.omitHeaders = [name]
+    _ = try await observedApi(server) {
+      $0.compressRequests(true).defaultHeader(name: name, value: "x-mine")
+    }
+    .invokeAPI(params)
+    #expect(encodings(server).last == "gzip")
+  }
+
+  // bhv: operations960
+  @Test("an unnamed file part takes its filename and media type from its BodySource")
+  func testAnUnnamedFilePartTakesItsFilenameAndMediaTypeFromItsBodySource() async throws {
+    let source = BodySource.of(Data("data".utf8))
+    let cases: [(part: BodySource, head: String)] = [
+      (source, "Content-Disposition: form-data\r\nContent-Type: application/octet-stream\r\n"),
+      (
+        source.withFilename("a.pdf"),
+        "Content-Disposition: form-data; filename=\"a.pdf\"\r\nContent-Type: application/pdf\r\n"
+      ),
+      (
+        source.withFilename("a.pdf").withContentType("image/x-scan"),
+        "Content-Disposition: form-data; filename=\"a.pdf\"\r\nContent-Type: image/x-scan\r\n"
+      ),
+      (
+        source.withContentType("image/x-scan"),
+        "Content-Disposition: form-data\r\nContent-Type: image/x-scan\r\n"
+      ),
+    ]
+    for (part, head) in cases {
+      let server = try scriptedStatuses([200])
+      defer { server.stop() }
+      _ = try await observedApi(server).invokeAPI(
+        sending(
+          "POST", ValueSerializer.orderedParts([part], prefix: [], item: nil),
+          contentType: "multipart/mixed"))
+      let body = String(decoding: server.requests[0].body, as: UTF8.self)
+      #expect(body.contains("\r\n" + head + "\r\ndata\r\n"), "\(body)")
+    }
+
+    /* A form that is handed to the client itself has the same part headers. */
+    let server = try scriptedStatuses([200])
+    defer { server.stop() }
+    _ = try await DefaultApiClient().sendRequest(
+      method: "POST", url: server.origin, headers: [:],
+      body: ["file": source.withFilename("a.pdf")] as [String: Any])
+    #expect(
+      String(decoding: server.requests[0].body, as: UTF8.self)
+        .contains("name=\"file\"; filename=\"a.pdf\"\r\nContent-Type: application/pdf\r\n"))
+  }
+
+  // bhv: options960
+  @Test(
+    "a transport written by hand keeps its own default headers and loses those of the configuration"
+  )
+  func testATransportWrittenByHandKeepsItsOwnDefaultHeadersAndLosesThoseOfTheConfiguration()
+    async throws
+  {
+    /* The transport has the shape of the released protocol: it says nothing of the request controls. */
+    let transport = ScriptedTransport([.status(503), .status(200)])
+    let config = ConfigurationBuilder().baseURL("https://example.com")
+      .defaultHeaders(["X-Config": "c", "X-Kept": "k"]).build()
+    var params = call("GET")
+    params.omitHeaders = ["x-config"]
+    _ = try? await BaseApi(apiClient: transport, config: config).invokeAPI(params)
+    _ = try await BaseApi(apiClient: transport, config: config).invokeAPI(call("GET"))
+    #expect(transport.sent.map { $0["X-Config"] } == [nil, "c"])
+    #expect(transport.sent.map { $0["X-Kept"] } == ["k", "k"])
+
+    /* An undocumented call leaves them out too. */
+    let server = try scriptedStatuses([200])
+    defer { server.stop() }
+    _ = try await observedApi(server) { $0.defaultHeader(name: "X-Team", value: "t") }
+      .invokeRequest(
+        method: "GET", path: "/items", query: nil, headers: nil, body: nil,
+        options: RequestOptions(omitHeaders: ["x-team"]))
+    #expect(server.requests.map { $0.header("X-Team") } == [nil])
+  }
+
   // MARK: - Binary response answered with JSON
 
   // bhv: serialization124
@@ -3100,7 +3435,10 @@ import Testing
   @Test("has no per call authenticator on any options object")
   func testHasNoPerCallAuthenticatorOnAnyOptionsObject() {
     let labels = Mirror(reflecting: AddPetOptions()).children.compactMap { $0.label }
-    #expect(labels.sorted() == ["headers", "maxRetries", "rawBody", "rawQuery", "timeout"])
+    #expect(
+      labels.sorted() == [
+        "headers", "maxRetries", "omitHeaders", "rawBody", "rawQuery", "requestUrl", "timeout",
+      ])
     let deleteLabels = Mirror(reflecting: DeletePetOptions()).children.compactMap { $0.label }
     #expect(!deleteLabels.contains("auth"))
   }
@@ -5409,6 +5747,52 @@ extension TraceContextUtilTests {
     let source = try apiSource("StoreApi.swift")
     #expect(!source.contains("Pages("))
     #expect(source.contains("exportOrdersStream("))
+  }
+
+  // bhv: pagination960
+  @Test("a requestUrl on a Pages method is the first page only")
+  func testARequestUrlOnAPagesMethodIsTheFirstPageOnly() async throws {
+    let server = try catalogServer(3, 1)
+    defer { server.stop() }
+    let paginator = try pagedPetApi(server).listPetCatalogPages(
+      options: ListPetCatalogOptions(requestUrl: server.url("/saved/list?cursor=c1")))
+    /* Every read starts again from the URL. */
+    for _ in 0..<2 {
+      #expect(try await names(paginator.items()) == ["p1-0", "p2-0"])
+    }
+    #expect(paramsSeen(server, "cursor") == ["c1", "c2", "c1", "c2"])
+    #expect(server.heads.map { $0.hasPrefix("GET /saved/list?") } == [true, false, true, false])
+
+    /* A cursor of the caller is where the documented list starts; the URL still comes first. */
+    let resumed = try catalogServer(3, 1)
+    defer { resumed.stop() }
+    _ = try await names(
+      try pagedPetApi(resumed).listPetCatalogPages(
+        options: ListPetCatalogOptions(
+          cursor: "c0", requestUrl: resumed.url("/saved/list?cursor=c1"))
+      ).items())
+    #expect(paramsSeen(resumed, "cursor") == ["c1", "c2"])
+
+    let links = try nextUrlServer(3)
+    defer { links.stop() }
+    #expect(
+      try await names(
+        try pagedPetApi(links).listPetNextUrlPages(
+          options: ListPetNextUrlOptions(requestUrl: links.url("/saved/feed?p=1"))
+        ).items()) == ["f1", "f2"])
+    #expect(links.heads.map { $0.hasPrefix("GET /saved/feed?") } == [true, false])
+
+    /* The credential follows the URL of each page: a next page at home has it again. */
+    let elsewhere = try pagedServer { _, _ in
+      .ok("{\"items\":[\(self.pagedPet("f0"))],\"next_url\":\"\(links.origin)/pet/next?p=2\"}")
+    }
+    defer { elsewhere.stop() }
+    _ = try await names(
+      try pagedPetApi(links, authenticator: CountingAuth()).listPetNextUrlPages(
+        options: ListPetNextUrlOptions(requestUrl: elsewhere.url("/saved/feed"))
+      ).items())
+    #expect(elsewhere.heads.first?.contains("Bearer n") == false)
+    #expect(links.heads.last?.contains("Bearer n") == true)
   }
 }
 

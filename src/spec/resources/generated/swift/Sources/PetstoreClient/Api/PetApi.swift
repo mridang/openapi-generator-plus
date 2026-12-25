@@ -170,7 +170,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - pet: Create a new pet in the store
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -194,6 +194,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func addPetWithHTTPInfo(pet: Pet, options: AddPetOptions? = nil) async throws -> ApiResult<
     Pet
   > {
+    let params = try addPetParams(pet: pet, options: options)
+
+    return try await invokeAPIForResult(params, as: Pet.self)
+  }
+
+  /* Checks the arguments of addPet and describes its call. */
+  private func addPetParams(pet: Pet, options: AddPetOptions?) throws -> InvokeAPIParams {
 
     let path = "/pet"
 
@@ -202,27 +209,48 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = pet
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "Pet",
-      auth: schemeAuthenticator(["apiKeyHeader", "petStoreBearer"]),
-      operation: "PetApi.addPet",
-      operationId: "addPet",
-      urlTemplate: "/pet",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "Pet",
+        auth: schemeAuthenticator(["apiKeyHeader", "petStoreBearer"]),
+        operation: "PetApi.addPet",
+        operationId: "addPet",
+        urlTemplate: "/pet",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: Pet.self)
+  /// Builds the request of addPet and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func addPetAsRequest(pet: Pet, options: AddPetOptions? = nil) async throws -> BuiltRequest
+  {
+    return try await buildRequest(addPetParams(pet: pet, options: options))
+  }
+
+  /// Performs the addPet operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
+  public func addPetWithStreamingResponse(pet: Pet, options: AddPetOptions? = nil) async throws
+    -> ByteStream
+  {
+    return try await openedStream(addPetParams(pet: pet, options: options))
   }
 
   /// Add a label to a pet
@@ -231,7 +259,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - petLabel: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -250,6 +278,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func addPetLabelWithHTTPInfo(
     petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions? = nil
   ) async throws -> ApiResult<Void> {
+    let params = try addPetLabelParams(petId: petId, petLabel: petLabel, options: options)
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /* Checks the arguments of addPetLabel and describes its call. */
+  private func addPetLabelParams(petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions?)
+    throws -> InvokeAPIParams
+  {
 
     var path = "/pet/{petId}/label"
     path = path.replacingOccurrences(
@@ -265,27 +302,38 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = petLabel
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: "application/json",
-      returnType: "",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.addPetLabel",
-      operationId: "addPetLabel",
-      urlTemplate: "/pet/{petId}/label",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: "application/json",
+        returnType: "",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.addPetLabel",
+        operationId: "addPetLabel",
+        urlTemplate: "/pet/{petId}/label",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForEmptyResult(params)
+  /// Builds the request of addPetLabel and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func addPetLabelAsRequest(
+    petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(
+      addPetLabelParams(petId: petId, petLabel: petLabel, options: options))
   }
 
   /// Add a label to a pet
@@ -293,7 +341,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -308,6 +356,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - ``NotFoundException`` on HTTP 404
   public func addPetLabelFormWithHTTPInfo(petId: Int64, options: AddPetLabelFormOptions)
     async throws -> ApiResult<Void>
+  {
+    let params = try addPetLabelFormParams(petId: petId, options: options)
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /* Checks the arguments of addPetLabelForm and describes its call. */
+  private func addPetLabelFormParams(petId: Int64, options: AddPetLabelFormOptions) throws
+    -> InvokeAPIParams
   {
     guard !options.label.isEmpty else {
       throw ConfigurationException.invalidArgument(
@@ -336,27 +393,37 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     formBody["label"] = options.label
 
     let requestBody: Any? = formBody
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: "application/x-www-form-urlencoded",
-      returnType: "",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.addPetLabelForm",
-      operationId: "addPetLabel_form",
-      urlTemplate: "/pet/{petId}/label",
-      timeout: options.timeout,
-      requestHeaders: options.headers,
-      maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery,
-      rawBodyFields: options.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: "application/x-www-form-urlencoded",
+        returnType: "",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.addPetLabelForm",
+        operationId: "addPetLabel_form",
+        urlTemplate: "/pet/{petId}/label",
+        timeout: options.timeout,
+        requestHeaders: options.headers,
+        omitHeaders: options.omitHeaders,
+        maxRetries: options.maxRetries,
+        rawQuery: options.rawQuery,
+        rawBodyFields: options.rawBody,
+        requestUrl: options.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForEmptyResult(params)
+  /// Builds the request of addPetLabelForm and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func addPetLabelFormAsRequest(petId: Int64, options: AddPetLabelFormOptions) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(addPetLabelFormParams(petId: petId, options: options))
   }
 
   /// Add photos to the pet's gallery
@@ -364,7 +431,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -387,6 +454,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - ``NotFoundException`` on HTTP 404
   public func addPetPhotosWithHTTPInfo(petId: Int64, options: AddPetPhotosOptions) async throws
     -> ApiResult<[Photo]>
+  {
+    let params = try addPetPhotosParams(petId: petId, options: options)
+
+    return try await invokeAPIForResult(params, as: [Photo].self)
+  }
+
+  /* Checks the arguments of addPetPhotos and describes its call. */
+  private func addPetPhotosParams(petId: Int64, options: AddPetPhotosOptions) throws
+    -> InvokeAPIParams
   {
 
     var path = "/pet/{petId}/photos"
@@ -413,27 +489,49 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       options.metadata, contentType: "application/json", headers: [])
 
     let requestBody: Any? = formBody
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "multipart/form-data",
-      returnType: "[Photo]",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.addPetPhotos",
-      operationId: "addPetPhotos",
-      urlTemplate: "/pet/{petId}/photos",
-      timeout: options.timeout,
-      requestHeaders: options.headers,
-      maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery,
-      rawBodyFields: options.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "multipart/form-data",
+        returnType: "[Photo]",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.addPetPhotos",
+        operationId: "addPetPhotos",
+        urlTemplate: "/pet/{petId}/photos",
+        timeout: options.timeout,
+        requestHeaders: options.headers,
+        omitHeaders: options.omitHeaders,
+        maxRetries: options.maxRetries,
+        rawQuery: options.rawQuery,
+        rawBodyFields: options.rawBody,
+        requestUrl: options.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: [Photo].self)
+  /// Builds the request of addPetPhotos and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func addPetPhotosAsRequest(petId: Int64, options: AddPetPhotosOptions) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(addPetPhotosParams(petId: petId, options: options))
+  }
+
+  /// Performs the addPetPhotos operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
+  public func addPetPhotosWithStreamingResponse(petId: Int64, options: AddPetPhotosOptions)
+    async throws -> ByteStream
+  {
+    return try await openedStream(addPetPhotosParams(petId: petId, options: options))
   }
 
   /// Record a treatment for a pet
@@ -441,7 +539,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - petTreatment: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func addPetTreatment(
     petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions? = nil
   ) async throws -> PetTreatment {
@@ -462,6 +560,16 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func addPetTreatmentWithHTTPInfo(
     petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions? = nil
   ) async throws -> ApiResult<PetTreatment> {
+    let params = try addPetTreatmentParams(
+      petId: petId, petTreatment: petTreatment, options: options)
+
+    return try await invokeAPIForResult(params, as: PetTreatment.self)
+  }
+
+  /* Checks the arguments of addPetTreatment and describes its call. */
+  private func addPetTreatmentParams(
+    petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions?
+  ) throws -> InvokeAPIParams {
 
     var path = "/pet/{petId}/treatment"
     path = path.replacingOccurrences(
@@ -477,34 +585,55 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = petTreatment
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "PetTreatment",
-      auth: nil,
-      operation: "PetApi.addPetTreatment",
-      operationId: "addPetTreatment",
-      urlTemplate: "/pet/{petId}/treatment",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "PetTreatment",
+        auth: nil,
+        operation: "PetApi.addPetTreatment",
+        operationId: "addPetTreatment",
+        urlTemplate: "/pet/{petId}/treatment",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: PetTreatment.self)
+  /// Builds the request of addPetTreatment and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func addPetTreatmentAsRequest(
+    petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(
+      addPetTreatmentParams(petId: petId, petTreatment: petTreatment, options: options))
+  }
+
+  /// Performs the addPetTreatment operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func addPetTreatmentWithStreamingResponse(
+    petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions? = nil
+  ) async throws -> ByteStream {
+    return try await openedStream(
+      addPetTreatmentParams(petId: petId, petTreatment: petTreatment, options: options))
   }
 
   /// Appends a note to a pet, where every option is optional and the body is a form
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func appendPetNote(petId: Int64, options: AppendPetNoteOptions? = nil) async throws {
     let result = try await appendPetNoteWithHTTPInfo(petId: petId, options: options)
     _ = result
@@ -513,6 +642,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the appendPetNote operation and returns the full API result.
   public func appendPetNoteWithHTTPInfo(petId: Int64, options: AppendPetNoteOptions? = nil)
     async throws -> ApiResult<Void>
+  {
+    let params = try appendPetNoteParams(petId: petId, options: options)
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /* Checks the arguments of appendPetNote and describes its call. */
+  private func appendPetNoteParams(petId: Int64, options: AppendPetNoteOptions?) throws
+    -> InvokeAPIParams
   {
 
     var path = "/pet/{petId}/notes/append"
@@ -542,27 +680,37 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     }
 
     let requestBody: Any? = formBody
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: "application/x-www-form-urlencoded",
-      returnType: "",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.appendPetNote",
-      operationId: "appendPetNote",
-      urlTemplate: "/pet/{petId}/notes/append",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: "application/x-www-form-urlencoded",
+        returnType: "",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.appendPetNote",
+        operationId: "appendPetNote",
+        urlTemplate: "/pet/{petId}/notes/append",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForEmptyResult(params)
+  /// Builds the request of appendPetNote and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func appendPetNoteAsRequest(petId: Int64, options: AppendPetNoteOptions? = nil)
+    async throws -> BuiltRequest
+  {
+    return try await buildRequest(appendPetNoteParams(petId: petId, options: options))
   }
 
   /// Attach files in a multipart/mixed request
@@ -570,7 +718,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func attachPetFiles(petId: Int64, options: AttachPetFilesOptions) async throws
     -> ApiResponse
   {
@@ -589,6 +737,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the attachPetFiles operation and returns the full API result.
   public func attachPetFilesWithHTTPInfo(petId: Int64, options: AttachPetFilesOptions) async throws
     -> ApiResult<ApiResponse>
+  {
+    let params = try attachPetFilesParams(petId: petId, options: options)
+
+    return try await invokeAPIForResult(params, as: ApiResponse.self)
+  }
+
+  /* Checks the arguments of attachPetFiles and describes its call. */
+  private func attachPetFilesParams(petId: Int64, options: AttachPetFilesOptions) throws
+    -> InvokeAPIParams
   {
 
     var path = "/pet/{petId}/attachments"
@@ -618,27 +775,46 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     }
 
     let requestBody: Any? = formBody
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "multipart/mixed",
-      returnType: "ApiResponse",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.attachPetFiles",
-      operationId: "attachPetFiles",
-      urlTemplate: "/pet/{petId}/attachments",
-      timeout: options.timeout,
-      requestHeaders: options.headers,
-      maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery,
-      rawBodyFields: options.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "multipart/mixed",
+        returnType: "ApiResponse",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.attachPetFiles",
+        operationId: "attachPetFiles",
+        urlTemplate: "/pet/{petId}/attachments",
+        timeout: options.timeout,
+        requestHeaders: options.headers,
+        omitHeaders: options.omitHeaders,
+        maxRetries: options.maxRetries,
+        rawQuery: options.rawQuery,
+        rawBodyFields: options.rawBody,
+        requestUrl: options.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: ApiResponse.self)
+  /// Builds the request of attachPetFiles and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func attachPetFilesAsRequest(petId: Int64, options: AttachPetFilesOptions) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(attachPetFilesParams(petId: petId, options: options))
+  }
+
+  /// Performs the attachPetFiles operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func attachPetFilesWithStreamingResponse(petId: Int64, options: AttachPetFilesOptions)
+    async throws -> ByteStream
+  {
+    return try await openedStream(attachPetFilesParams(petId: petId, options: options))
   }
 
   /// Upload an image whose content type the caller chooses
@@ -646,7 +822,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func attachPetImage(petId: Int64, options: AttachPetImageOptions) async throws
     -> ApiResponse
   {
@@ -665,6 +841,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the attachPetImage operation and returns the full API result.
   public func attachPetImageWithHTTPInfo(petId: Int64, options: AttachPetImageOptions) async throws
     -> ApiResult<ApiResponse>
+  {
+    let params = try attachPetImageParams(petId: petId, options: options)
+
+    return try await invokeAPIForResult(params, as: ApiResponse.self)
+  }
+
+  /* Checks the arguments of attachPetImage and describes its call. */
+  private func attachPetImageParams(petId: Int64, options: AttachPetImageOptions) throws
+    -> InvokeAPIParams
   {
 
     var path = "/pet/{petId}/images"
@@ -700,27 +885,46 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     }
 
     let requestBody: Any? = formBody
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "multipart/form-data",
-      returnType: "ApiResponse",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.attachPetImage",
-      operationId: "attachPetImage",
-      urlTemplate: "/pet/{petId}/images",
-      timeout: options.timeout,
-      requestHeaders: options.headers,
-      maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery,
-      rawBodyFields: options.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "multipart/form-data",
+        returnType: "ApiResponse",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.attachPetImage",
+        operationId: "attachPetImage",
+        urlTemplate: "/pet/{petId}/images",
+        timeout: options.timeout,
+        requestHeaders: options.headers,
+        omitHeaders: options.omitHeaders,
+        maxRetries: options.maxRetries,
+        rawQuery: options.rawQuery,
+        rawBodyFields: options.rawBody,
+        requestUrl: options.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: ApiResponse.self)
+  /// Builds the request of attachPetImage and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func attachPetImageAsRequest(petId: Int64, options: AttachPetImageOptions) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(attachPetImageParams(petId: petId, options: options))
+  }
+
+  /// Performs the attachPetImage operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func attachPetImageWithStreamingResponse(petId: Int64, options: AttachPetImageOptions)
+    async throws -> ByteStream
+  {
+    return try await openedStream(attachPetImageParams(petId: petId, options: options))
   }
 
   /// Create an adoption request
@@ -728,7 +932,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - adoption: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func createAdoption(adoption: Adoption, options: CreateAdoptionOptions? = nil) async throws
     -> Adoption
   {
@@ -748,6 +952,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions? = nil)
     async throws -> ApiResult<Adoption>
   {
+    let params = try createAdoptionParams(adoption: adoption, options: options)
+
+    return try await invokeAPIForResult(params, as: Adoption.self)
+  }
+
+  /* Checks the arguments of createAdoption and describes its call. */
+  private func createAdoptionParams(adoption: Adoption, options: CreateAdoptionOptions?) throws
+    -> InvokeAPIParams
+  {
 
     let path = "/adoptions"
 
@@ -756,27 +969,46 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = adoption
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "Adoption",
-      auth: schemeAuthenticator(["adoptionAuth"], scopes: ["adoptionAuth": ["adoptions:write"]]),
-      operation: "PetApi.createAdoption",
-      operationId: "createAdoption",
-      urlTemplate: "/adoptions",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "Adoption",
+        auth: schemeAuthenticator(["adoptionAuth"], scopes: ["adoptionAuth": ["adoptions:write"]]),
+        operation: "PetApi.createAdoption",
+        operationId: "createAdoption",
+        urlTemplate: "/adoptions",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: Adoption.self)
+  /// Builds the request of createAdoption and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func createAdoptionAsRequest(adoption: Adoption, options: CreateAdoptionOptions? = nil)
+    async throws -> BuiltRequest
+  {
+    return try await buildRequest(createAdoptionParams(adoption: adoption, options: options))
+  }
+
+  /// Performs the createAdoption operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func createAdoptionWithStreamingResponse(
+    adoption: Adoption, options: CreateAdoptionOptions? = nil
+  ) async throws -> ByteStream {
+    return try await openedStream(createAdoptionParams(adoption: adoption, options: options))
   }
 
   /// Deletes a pet
@@ -784,7 +1016,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: Pet id to delete
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -800,6 +1032,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func deletePetWithHTTPInfo(petId: Int64, options: DeletePetOptions? = nil) async throws
     -> ApiResult<Void>
   {
+    let params = try deletePetParams(petId: petId, options: options)
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /* Checks the arguments of deletePet and describes its call. */
+  private func deletePetParams(petId: Int64, options: DeletePetOptions?) throws -> InvokeAPIParams {
 
     var path = "/pet/{petId}"
     path = path.replacingOccurrences(
@@ -837,28 +1076,38 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     }
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "DELETE",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: "application/json",
-      returnType: "",
-      auth: schemeAuthenticator(
-        ["adminBasic", "machineAuth"], scopes: ["machineAuth": ["pets:write"]]),
-      operation: "PetApi.deletePet",
-      operationId: "deletePet",
-      urlTemplate: "/pet/{petId}",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "DELETE",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: "application/json",
+        returnType: "",
+        auth: schemeAuthenticator(
+          ["adminBasic", "machineAuth"], scopes: ["machineAuth": ["pets:write"]]),
+        operation: "PetApi.deletePet",
+        operationId: "deletePet",
+        urlTemplate: "/pet/{petId}",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForEmptyResult(params)
+  /// Builds the request of deletePet and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func deletePetAsRequest(petId: Int64, options: DeletePetOptions? = nil) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(deletePetParams(petId: petId, options: options))
   }
 
   /// Download a vet document
@@ -867,7 +1116,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - documentId: The documentId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -894,6 +1143,16 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func downloadPetDocumentWithHTTPInfo(
     petId: Int64, documentId: Int64, options: DownloadPetDocumentOptions? = nil
   ) async throws -> ApiResult<ByteStream> {
+    let params = try downloadPetDocumentParams(
+      petId: petId, documentId: documentId, options: options)
+
+    return try await invokeAPIForStream(params)
+  }
+
+  /* Checks the arguments of downloadPetDocument and describes its call. */
+  private func downloadPetDocumentParams(
+    petId: Int64, documentId: Int64, options: DownloadPetDocumentOptions?
+  ) throws -> InvokeAPIParams {
 
     var path = "/pet/{petId}/documents/{documentId}"
     path = path.replacingOccurrences(
@@ -916,34 +1175,45 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/octet-stream"],
-      contentType: "application/json",
-      returnType: "ByteStream",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.downloadPetDocument",
-      operationId: "downloadPetDocument",
-      urlTemplate: "/pet/{petId}/documents/{documentId}",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/octet-stream"],
+        contentType: "application/json",
+        returnType: "ByteStream",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.downloadPetDocument",
+        operationId: "downloadPetDocument",
+        urlTemplate: "/pet/{petId}/documents/{documentId}",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForStream(params)
+  /// Builds the request of downloadPetDocument and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func downloadPetDocumentAsRequest(
+    petId: Int64, documentId: Int64, options: DownloadPetDocumentOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(
+      downloadPetDocumentParams(petId: petId, documentId: documentId, options: options))
   }
 
   /// List pets born on a given date
   ///
   /// - Parameters:
   ///   - bornOn: Date of birth to match
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func findPetsBornOn(bornOn: DateComponents, options: FindPetsBornOnOptions? = nil)
     async throws -> [Pet]
   {
@@ -963,6 +1233,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func findPetsBornOnWithHTTPInfo(
     bornOn: DateComponents, options: FindPetsBornOnOptions? = nil
   ) async throws -> ApiResult<[Pet]> {
+    let params = try findPetsBornOnParams(bornOn: bornOn, options: options)
+
+    return try await invokeAPIForResult(params, as: [Pet].self)
+  }
+
+  /* Checks the arguments of findPetsBornOn and describes its call. */
+  private func findPetsBornOnParams(bornOn: DateComponents, options: FindPetsBornOnOptions?) throws
+    -> InvokeAPIParams
+  {
     try ValueSerializer.requirePathParam("bornOn", bornOn, operation: "PetApi.findPetsBornOn")
 
     var path = "/pet/born-on/{bornOn}"
@@ -979,34 +1258,53 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "[Pet]",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.findPetsBornOn",
-      operationId: "findPetsBornOn",
-      urlTemplate: "/pet/born-on/{bornOn}",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "[Pet]",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.findPetsBornOn",
+        operationId: "findPetsBornOn",
+        urlTemplate: "/pet/born-on/{bornOn}",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: [Pet].self)
+  /// Builds the request of findPetsBornOn and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func findPetsBornOnAsRequest(bornOn: DateComponents, options: FindPetsBornOnOptions? = nil)
+    async throws -> BuiltRequest
+  {
+    return try await buildRequest(findPetsBornOnParams(bornOn: bornOn, options: options))
+  }
+
+  /// Performs the findPetsBornOn operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func findPetsBornOnWithStreamingResponse(
+    bornOn: DateComponents, options: FindPetsBornOnOptions? = nil
+  ) async throws -> ByteStream {
+    return try await openedStream(findPetsBornOnParams(bornOn: bornOn, options: options))
   }
 
   /// Finds Pets by status
   /// See https://example.com/docs/filtering Find out more about filtering
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -1044,6 +1342,14 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func findPetsByStatusWithHTTPInfo(options: FindPetsByStatusOptions? = nil) async throws
     -> ApiResult<[Pet]>
   {
+    let params = try findPetsByStatusParams(options: options)
+
+    return try await invokeAPIForResult(params, as: [Pet].self)
+  }
+
+  /* Checks the arguments of findPetsByStatus and describes its call. */
+  @available(*, deprecated, message: "This operation is deprecated.")
+  private func findPetsByStatusParams(options: FindPetsByStatusOptions?) throws -> InvokeAPIParams {
 
     let path = "/pet/findByStatus"
 
@@ -1081,27 +1387,51 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     }
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "[Pet]",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.findPetsByStatus",
-      operationId: "findPetsByStatus",
-      urlTemplate: "/pet/findByStatus",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "[Pet]",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.findPetsByStatus",
+        operationId: "findPetsByStatus",
+        urlTemplate: "/pet/findByStatus",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: [Pet].self)
+  /// Builds the request of findPetsByStatus and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  @available(*, deprecated, message: "This operation is deprecated.")
+  public func findPetsByStatusAsRequest(options: FindPetsByStatusOptions? = nil) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(findPetsByStatusParams(options: options))
+  }
+
+  /// Performs the findPetsByStatus operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
+  @available(*, deprecated, message: "This operation is deprecated.")
+  public func findPetsByStatusWithStreamingResponse(options: FindPetsByStatusOptions? = nil)
+    async throws -> ByteStream
+  {
+    return try await openedStream(findPetsByStatusParams(options: options))
   }
 
   /// Get external pet info
@@ -1109,7 +1439,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - server: Optional per-operation server override.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getExternalPetInfo(
     petId: Int64, server: (any GetExternalPetInfoServer)? = nil,
     options: GetExternalPetInfoOptions? = nil
@@ -1132,6 +1462,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     petId: Int64, server: (any GetExternalPetInfoServer)? = nil,
     options: GetExternalPetInfoOptions? = nil
   ) async throws -> ApiResult<Pet> {
+    let params = try getExternalPetInfoParams(petId: petId, server: server, options: options)
+
+    return try await invokeAPIForResult(params, as: Pet.self)
+  }
+
+  /* Checks the arguments of getExternalPetInfo and describes its call. */
+  private func getExternalPetInfoParams(
+    petId: Int64, server: (any GetExternalPetInfoServer)?, options: GetExternalPetInfoOptions?
+  ) throws -> InvokeAPIParams {
 
     var path = "/pet/{petId}/external"
     path = path.replacingOccurrences(
@@ -1153,27 +1492,50 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "Pet",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.getExternalPetInfo",
-      operationId: "getExternalPetInfo",
-      urlTemplate: "/pet/{petId}/external",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "Pet",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.getExternalPetInfo",
+        operationId: "getExternalPetInfo",
+        urlTemplate: "/pet/{petId}/external",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: Pet.self)
+  /// Builds the request of getExternalPetInfo and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func getExternalPetInfoAsRequest(
+    petId: Int64, server: (any GetExternalPetInfoServer)? = nil,
+    options: GetExternalPetInfoOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(
+      getExternalPetInfoParams(petId: petId, server: server, options: options))
+  }
+
+  /// Performs the getExternalPetInfo operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func getExternalPetInfoWithStreamingResponse(
+    petId: Int64, server: (any GetExternalPetInfoServer)? = nil,
+    options: GetExternalPetInfoOptions? = nil
+  ) async throws -> ByteStream {
+    return try await openedStream(
+      getExternalPetInfoParams(petId: petId, server: server, options: options))
   }
 
   /// Get multi-server pet info
@@ -1181,7 +1543,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - server: Optional per-operation server override.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getMultiServerPetInfo(
     petId: Int64, server: (any GetMultiServerPetInfoServer)? = nil,
     options: GetMultiServerPetInfoOptions? = nil
@@ -1204,6 +1566,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     petId: Int64, server: (any GetMultiServerPetInfoServer)? = nil,
     options: GetMultiServerPetInfoOptions? = nil
   ) async throws -> ApiResult<Pet> {
+    let params = try getMultiServerPetInfoParams(petId: petId, server: server, options: options)
+
+    return try await invokeAPIForResult(params, as: Pet.self)
+  }
+
+  /* Checks the arguments of getMultiServerPetInfo and describes its call. */
+  private func getMultiServerPetInfoParams(
+    petId: Int64, server: (any GetMultiServerPetInfoServer)?, options: GetMultiServerPetInfoOptions?
+  ) throws -> InvokeAPIParams {
 
     var path = "/pet/{petId}/multi"
     path = path.replacingOccurrences(
@@ -1225,27 +1596,50 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "Pet",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.getMultiServerPetInfo",
-      operationId: "getMultiServerPetInfo",
-      urlTemplate: "/pet/{petId}/multi",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "Pet",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.getMultiServerPetInfo",
+        operationId: "getMultiServerPetInfo",
+        urlTemplate: "/pet/{petId}/multi",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: Pet.self)
+  /// Builds the request of getMultiServerPetInfo and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func getMultiServerPetInfoAsRequest(
+    petId: Int64, server: (any GetMultiServerPetInfoServer)? = nil,
+    options: GetMultiServerPetInfoOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(
+      getMultiServerPetInfoParams(petId: petId, server: server, options: options))
+  }
+
+  /// Performs the getMultiServerPetInfo operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func getMultiServerPetInfoWithStreamingResponse(
+    petId: Int64, server: (any GetMultiServerPetInfoServer)? = nil,
+    options: GetMultiServerPetInfoOptions? = nil
+  ) async throws -> ByteStream {
+    return try await openedStream(
+      getMultiServerPetInfoParams(petId: petId, server: server, options: options))
   }
 
   /// Get the pet's profile photo
@@ -1253,7 +1647,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1279,6 +1673,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func getPetAvatarWithHTTPInfo(petId: Int64, options: GetPetAvatarOptions? = nil)
     async throws -> ApiResult<ByteStream>
   {
+    let params = try getPetAvatarParams(petId: petId, options: options)
+
+    return try await invokeAPIForStream(params)
+  }
+
+  /* Checks the arguments of getPetAvatar and describes its call. */
+  private func getPetAvatarParams(petId: Int64, options: GetPetAvatarOptions?) throws
+    -> InvokeAPIParams
+  {
 
     var path = "/pet/{petId}/avatar"
     path = path.replacingOccurrences(
@@ -1294,27 +1697,37 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["image/jpeg", "image/png"],
-      contentType: "application/json",
-      returnType: "ByteStream",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.getPetAvatar",
-      operationId: "getPetAvatar",
-      urlTemplate: "/pet/{petId}/avatar",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["image/jpeg", "image/png"],
+        contentType: "application/json",
+        returnType: "ByteStream",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.getPetAvatar",
+        operationId: "getPetAvatar",
+        urlTemplate: "/pet/{petId}/avatar",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForStream(params)
+  /// Builds the request of getPetAvatar and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func getPetAvatarAsRequest(petId: Int64, options: GetPetAvatarOptions? = nil) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(getPetAvatarParams(petId: petId, options: options))
   }
 
   /// Get the pet's avatar thumbnail as base64
@@ -1322,7 +1735,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1348,6 +1761,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func getPetAvatarThumbnailWithHTTPInfo(
     petId: Int64, options: GetPetAvatarThumbnailOptions? = nil
   ) async throws -> ApiResult<Data> {
+    let params = try getPetAvatarThumbnailParams(petId: petId, options: options)
+
+    return try await invokeAPIForResult(params, as: Data.self)
+  }
+
+  /* Checks the arguments of getPetAvatarThumbnail and describes its call. */
+  private func getPetAvatarThumbnailParams(petId: Int64, options: GetPetAvatarThumbnailOptions?)
+    throws -> InvokeAPIParams
+  {
 
     var path = "/pet/{petId}/avatar/thumbnail"
     path = path.replacingOccurrences(
@@ -1363,27 +1785,49 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "Data",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.getPetAvatarThumbnail",
-      operationId: "getPetAvatarThumbnail",
-      urlTemplate: "/pet/{petId}/avatar/thumbnail",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "Data",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.getPetAvatarThumbnail",
+        operationId: "getPetAvatarThumbnail",
+        urlTemplate: "/pet/{petId}/avatar/thumbnail",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: Data.self)
+  /// Builds the request of getPetAvatarThumbnail and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func getPetAvatarThumbnailAsRequest(
+    petId: Int64, options: GetPetAvatarThumbnailOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(getPetAvatarThumbnailParams(petId: petId, options: options))
+  }
+
+  /// Performs the getPetAvatarThumbnail operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
+  public func getPetAvatarThumbnailWithStreamingResponse(
+    petId: Int64, options: GetPetAvatarThumbnailOptions? = nil
+  ) async throws -> ByteStream {
+    return try await openedStream(getPetAvatarThumbnailParams(petId: petId, options: options))
   }
 
   /// Find pet by ID
@@ -1392,7 +1836,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
   ///   - server: Optional per-operation server override.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -1440,6 +1884,16 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func getPetByIdWithHTTPInfo(
     petId: Int64, server: (any GetPetByIdServer)? = nil, options: GetPetByIdOptions? = nil
   ) async throws -> ApiResult<Pet> {
+    let params = try getPetByIdParams(petId: petId, server: server, options: options)
+
+    return try await invokeAPIForResult(params, as: Pet.self)
+  }
+
+  /* Checks the arguments of getPetById and describes its call. */
+  @available(*, deprecated, message: "This operation is deprecated.")
+  private func getPetByIdParams(
+    petId: Int64, server: (any GetPetByIdServer)?, options: GetPetByIdOptions?
+  ) throws -> InvokeAPIParams {
 
     var path = "/pet/{petId}"
     path = path.replacingOccurrences(
@@ -1461,34 +1915,59 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "Pet",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.getPetById",
-      operationId: "getPetById",
-      urlTemplate: "/pet/{petId}",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "Pet",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.getPetById",
+        operationId: "getPetById",
+        urlTemplate: "/pet/{petId}",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: Pet.self)
+  /// Builds the request of getPetById and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  @available(*, deprecated, message: "This operation is deprecated.")
+  public func getPetByIdAsRequest(
+    petId: Int64, server: (any GetPetByIdServer)? = nil, options: GetPetByIdOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(getPetByIdParams(petId: petId, server: server, options: options))
+  }
+
+  /// Performs the getPetById operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
+  ///   - ``NotFoundException`` on HTTP 404
+  @available(*, deprecated, message: "This operation is deprecated.")
+  public func getPetByIdWithStreamingResponse(
+    petId: Int64, server: (any GetPetByIdServer)? = nil, options: GetPetByIdOptions? = nil
+  ) async throws -> ByteStream {
+    return try await openedStream(getPetByIdParams(petId: petId, server: server, options: options))
   }
 
   /// Look up a pet by name (simple string path param + required query)
   ///
   /// - Parameters:
   ///   - name: The name path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getPetByName(name: String, options: GetPetByNameOptions) async throws -> Pet {
     let result = try await getPetByNameWithHTTPInfo(name: name, options: options)
     guard let data = result.data else {
@@ -1505,6 +1984,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the getPetByName operation and returns the full API result.
   public func getPetByNameWithHTTPInfo(name: String, options: GetPetByNameOptions) async throws
     -> ApiResult<Pet>
+  {
+    let params = try getPetByNameParams(name: name, options: options)
+
+    return try await invokeAPIForResult(params, as: Pet.self)
+  }
+
+  /* Checks the arguments of getPetByName and describes its call. */
+  private func getPetByNameParams(name: String, options: GetPetByNameOptions) throws
+    -> InvokeAPIParams
   {
     try ValueSerializer.requirePathParam("name", name, operation: "PetApi.getPetByName")
     guard !options.category.isEmpty else {
@@ -1541,33 +2029,52 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         collectionFormat: "", style: "simple", explode: false))
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "Pet",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.getPetByName",
-      operationId: "getPetByName",
-      urlTemplate: "/pet/byName/{name}",
-      timeout: options.timeout,
-      requestHeaders: options.headers,
-      maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery,
-      rawBodyFields: options.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "Pet",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.getPetByName",
+        operationId: "getPetByName",
+        urlTemplate: "/pet/byName/{name}",
+        timeout: options.timeout,
+        requestHeaders: options.headers,
+        omitHeaders: options.omitHeaders,
+        maxRetries: options.maxRetries,
+        rawQuery: options.rawQuery,
+        rawBodyFields: options.rawBody,
+        requestUrl: options.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: Pet.self)
+  /// Builds the request of getPetByName and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func getPetByNameAsRequest(name: String, options: GetPetByNameOptions) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(getPetByNameParams(name: name, options: options))
+  }
+
+  /// Performs the getPetByName operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func getPetByNameWithStreamingResponse(name: String, options: GetPetByNameOptions)
+    async throws -> ByteStream
+  {
+    return try await openedStream(getPetByNameParams(name: name, options: options))
   }
 
   /// Look up a pet by note (required query parameters whose value may be null)
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getPetByNote(options: GetPetByNoteOptions) async throws -> Pet {
     let result = try await getPetByNoteWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1584,6 +2091,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the getPetByNote operation and returns the full API result.
   public func getPetByNoteWithHTTPInfo(options: GetPetByNoteOptions) async throws -> ApiResult<Pet>
   {
+    let params = try getPetByNoteParams(options: options)
+
+    return try await invokeAPIForResult(params, as: Pet.self)
+  }
+
+  /* Checks the arguments of getPetByNote and describes its call. */
+  private func getPetByNoteParams(options: GetPetByNoteOptions) throws -> InvokeAPIParams {
     guard options.note?.isEmpty != true else {
       throw ConfigurationException.invalidArgument(
         "Missing the required parameter 'note' when calling PetApi.getPetByNote")
@@ -1612,27 +2126,44 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "Pet",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.getPetByNote",
-      operationId: "getPetByNote",
-      urlTemplate: "/pet/byNote",
-      timeout: options.timeout,
-      requestHeaders: options.headers,
-      maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery,
-      rawBodyFields: options.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "Pet",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.getPetByNote",
+        operationId: "getPetByNote",
+        urlTemplate: "/pet/byNote",
+        timeout: options.timeout,
+        requestHeaders: options.headers,
+        omitHeaders: options.omitHeaders,
+        maxRetries: options.maxRetries,
+        rawQuery: options.rawQuery,
+        rawBodyFields: options.rawBody,
+        requestUrl: options.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: Pet.self)
+  /// Builds the request of getPetByNote and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func getPetByNoteAsRequest(options: GetPetByNoteOptions) async throws -> BuiltRequest {
+    return try await buildRequest(getPetByNoteParams(options: options))
+  }
+
+  /// Performs the getPetByNote operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func getPetByNoteWithStreamingResponse(options: GetPetByNoteOptions) async throws
+    -> ByteStream
+  {
+    return try await openedStream(getPetByNoteParams(options: options))
   }
 
   /// Get the pet's passport
@@ -1640,7 +2171,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1666,6 +2197,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func getPetPassportWithHTTPInfo(petId: Int64, options: GetPetPassportOptions? = nil)
     async throws -> ApiResult<PetPassport>
   {
+    let params = try getPetPassportParams(petId: petId, options: options)
+
+    return try await invokeAPIForResult(params, as: PetPassport.self)
+  }
+
+  /* Checks the arguments of getPetPassport and describes its call. */
+  private func getPetPassportParams(petId: Int64, options: GetPetPassportOptions?) throws
+    -> InvokeAPIParams
+  {
 
     var path = "/pet/{petId}/passport"
     path = path.replacingOccurrences(
@@ -1681,27 +2221,49 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json", "application/vnd.petstore.passport+json"],
-      contentType: "application/json",
-      returnType: "PetPassport",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.getPetPassport",
-      operationId: "getPetPassport",
-      urlTemplate: "/pet/{petId}/passport",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json", "application/vnd.petstore.passport+json"],
+        contentType: "application/json",
+        returnType: "PetPassport",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.getPetPassport",
+        operationId: "getPetPassport",
+        urlTemplate: "/pet/{petId}/passport",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: PetPassport.self)
+  /// Builds the request of getPetPassport and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func getPetPassportAsRequest(petId: Int64, options: GetPetPassportOptions? = nil)
+    async throws -> BuiltRequest
+  {
+    return try await buildRequest(getPetPassportParams(petId: petId, options: options))
+  }
+
+  /// Performs the getPetPassport operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
+  public func getPetPassportWithStreamingResponse(
+    petId: Int64, options: GetPetPassportOptions? = nil
+  ) async throws -> ByteStream {
+    return try await openedStream(getPetPassportParams(petId: petId, options: options))
   }
 
   /// Get a photo or its metadata
@@ -1710,7 +2272,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - photoId: The photoId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1736,6 +2298,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func getPetPhotoWithHTTPInfo(
     petId: Int64, photoId: Int64, options: GetPetPhotoOptions? = nil
   ) async throws -> ApiResult<ByteStream> {
+    let params = try getPetPhotoParams(petId: petId, photoId: photoId, options: options)
+
+    return try await invokeAPIForStream(params)
+  }
+
+  /* Checks the arguments of getPetPhoto and describes its call. */
+  private func getPetPhotoParams(petId: Int64, photoId: Int64, options: GetPetPhotoOptions?) throws
+    -> InvokeAPIParams
+  {
 
     var path = "/pet/{petId}/photos/{photoId}"
     path = path.replacingOccurrences(
@@ -1758,27 +2329,38 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["image/jpeg", "image/png", "application/json"],
-      contentType: "application/json",
-      returnType: "ByteStream",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.getPetPhoto",
-      operationId: "getPetPhoto",
-      urlTemplate: "/pet/{petId}/photos/{photoId}",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["image/jpeg", "image/png", "application/json"],
+        contentType: "application/json",
+        returnType: "ByteStream",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.getPetPhoto",
+        operationId: "getPetPhoto",
+        urlTemplate: "/pet/{petId}/photos/{photoId}",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForStream(params)
+  /// Builds the request of getPetPhoto and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func getPetPhotoAsRequest(petId: Int64, photoId: Int64, options: GetPetPhotoOptions? = nil)
+    async throws -> BuiltRequest
+  {
+    return try await buildRequest(
+      getPetPhotoParams(petId: petId, photoId: photoId, options: options))
   }
 
   /// Get a photo or its metadata
@@ -1787,7 +2369,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - photoId: The photoId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1814,6 +2396,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func getPetPhotoJpegWithHTTPInfo(
     petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions? = nil
   ) async throws -> ApiResult<ByteStream> {
+    let params = try getPetPhotoJpegParams(petId: petId, photoId: photoId, options: options)
+
+    return try await invokeAPIForStream(params)
+  }
+
+  /* Checks the arguments of getPetPhotoJpeg and describes its call. */
+  private func getPetPhotoJpegParams(petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions?)
+    throws -> InvokeAPIParams
+  {
 
     var path = "/pet/{petId}/photos/{photoId}"
     path = path.replacingOccurrences(
@@ -1836,27 +2427,38 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["image/jpeg"],
-      contentType: "application/json",
-      returnType: "ByteStream",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.getPetPhotoJpeg",
-      operationId: "getPetPhoto_jpeg",
-      urlTemplate: "/pet/{petId}/photos/{photoId}",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["image/jpeg"],
+        contentType: "application/json",
+        returnType: "ByteStream",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.getPetPhotoJpeg",
+        operationId: "getPetPhoto_jpeg",
+        urlTemplate: "/pet/{petId}/photos/{photoId}",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForStream(params)
+  /// Builds the request of getPetPhotoJpeg and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func getPetPhotoJpegAsRequest(
+    petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(
+      getPetPhotoJpegParams(petId: petId, photoId: photoId, options: options))
   }
 
   /// Get a photo or its metadata
@@ -1865,7 +2467,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - photoId: The photoId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1892,6 +2494,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func getPetPhotoPngWithHTTPInfo(
     petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions? = nil
   ) async throws -> ApiResult<ByteStream> {
+    let params = try getPetPhotoPngParams(petId: petId, photoId: photoId, options: options)
+
+    return try await invokeAPIForStream(params)
+  }
+
+  /* Checks the arguments of getPetPhotoPng and describes its call. */
+  private func getPetPhotoPngParams(petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions?)
+    throws -> InvokeAPIParams
+  {
 
     var path = "/pet/{petId}/photos/{photoId}"
     path = path.replacingOccurrences(
@@ -1914,27 +2525,38 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["image/png"],
-      contentType: "application/json",
-      returnType: "ByteStream",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.getPetPhotoPng",
-      operationId: "getPetPhoto_png",
-      urlTemplate: "/pet/{petId}/photos/{photoId}",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["image/png"],
+        contentType: "application/json",
+        returnType: "ByteStream",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.getPetPhotoPng",
+        operationId: "getPetPhoto_png",
+        urlTemplate: "/pet/{petId}/photos/{photoId}",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForStream(params)
+  /// Builds the request of getPetPhotoPng and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func getPetPhotoPngAsRequest(
+    petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(
+      getPetPhotoPngParams(petId: petId, photoId: photoId, options: options))
   }
 
   /// Get a <plain> \"text\" summary & it's short
@@ -1943,7 +2565,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - asOf: Summary date, sent as a matrix-style path segment
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1974,6 +2596,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func getPetSummaryWithHTTPInfo(
     petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
   ) async throws -> ApiResult<String> {
+    let params = try getPetSummaryParams(petId: petId, asOf: asOf, options: options)
+
+    return try await invokeAPIForResult(params, as: String.self)
+  }
+
+  /* Checks the arguments of getPetSummary and describes its call. */
+  private func getPetSummaryParams(
+    petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
+  ) throws -> InvokeAPIParams {
     try ValueSerializer.requirePathParam("asOf", asOf, operation: "PetApi.getPetSummary")
     guard !options.session.isEmpty else {
       throw ConfigurationException.invalidArgument(
@@ -2027,27 +2658,49 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     }
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["text/plain"],
-      contentType: "application/json",
-      returnType: "String",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.getPetSummary",
-      operationId: "getPetSummary",
-      urlTemplate: "/pet/{petId}/summary/{asOf}",
-      timeout: options.timeout,
-      requestHeaders: options.headers,
-      maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery,
-      rawBodyFields: options.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["text/plain"],
+        contentType: "application/json",
+        returnType: "String",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.getPetSummary",
+        operationId: "getPetSummary",
+        urlTemplate: "/pet/{petId}/summary/{asOf}",
+        timeout: options.timeout,
+        requestHeaders: options.headers,
+        omitHeaders: options.omitHeaders,
+        maxRetries: options.maxRetries,
+        rawQuery: options.rawQuery,
+        rawBodyFields: options.rawBody,
+        requestUrl: options.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: String.self)
+  /// Builds the request of getPetSummary and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func getPetSummaryAsRequest(
+    petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(getPetSummaryParams(petId: petId, asOf: asOf, options: options))
+  }
+
+  /// Performs the getPetSummary operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
+  public func getPetSummaryWithStreamingResponse(
+    petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
+  ) async throws -> ByteStream {
+    return try await openedStream(getPetSummaryParams(petId: petId, asOf: asOf, options: options))
   }
 
   /// Get a tag for a pet
@@ -2055,7 +2708,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - tagName: The tagName path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getPetTag(petId: Int64, tagName: String, options: GetPetTagOptions? = nil)
     async throws -> Pet
   {
@@ -2074,6 +2727,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the getPetTag operation and returns the full API result.
   public func getPetTagWithHTTPInfo(petId: Int64, tagName: String, options: GetPetTagOptions? = nil)
     async throws -> ApiResult<Pet>
+  {
+    let params = try getPetTagParams(petId: petId, tagName: tagName, options: options)
+
+    return try await invokeAPIForResult(params, as: Pet.self)
+  }
+
+  /* Checks the arguments of getPetTag and describes its call. */
+  private func getPetTagParams(petId: Int64, tagName: String, options: GetPetTagOptions?) throws
+    -> InvokeAPIParams
   {
     try ValueSerializer.requirePathParam("tagName", tagName, operation: "PetApi.getPetTag")
 
@@ -2157,27 +2819,46 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     }
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "Pet",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.getPetTag",
-      operationId: "getPetTag",
-      urlTemplate: "/pet/{petId}/tag/{tagName}",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "Pet",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.getPetTag",
+        operationId: "getPetTag",
+        urlTemplate: "/pet/{petId}/tag/{tagName}",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: Pet.self)
+  /// Builds the request of getPetTag and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func getPetTagAsRequest(petId: Int64, tagName: String, options: GetPetTagOptions? = nil)
+    async throws -> BuiltRequest
+  {
+    return try await buildRequest(getPetTagParams(petId: petId, tagName: tagName, options: options))
+  }
+
+  /// Performs the getPetTag operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func getPetTagWithStreamingResponse(
+    petId: Int64, tagName: String, options: GetPetTagOptions? = nil
+  ) async throws -> ByteStream {
+    return try await openedStream(getPetTagParams(petId: petId, tagName: tagName, options: options))
   }
 
   /// Get staging pet info
@@ -2185,7 +2866,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - server: Optional per-operation server override.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getStagingPetInfo(
     petId: Int64, server: (any GetStagingPetInfoServer)? = nil,
     options: GetStagingPetInfoOptions? = nil
@@ -2208,6 +2889,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     petId: Int64, server: (any GetStagingPetInfoServer)? = nil,
     options: GetStagingPetInfoOptions? = nil
   ) async throws -> ApiResult<Pet> {
+    let params = try getStagingPetInfoParams(petId: petId, server: server, options: options)
+
+    return try await invokeAPIForResult(params, as: Pet.self)
+  }
+
+  /* Checks the arguments of getStagingPetInfo and describes its call. */
+  private func getStagingPetInfoParams(
+    petId: Int64, server: (any GetStagingPetInfoServer)?, options: GetStagingPetInfoOptions?
+  ) throws -> InvokeAPIParams {
 
     var path = "/pet/{petId}/staging"
     path = path.replacingOccurrences(
@@ -2229,33 +2919,56 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "Pet",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.getStagingPetInfo",
-      operationId: "getStagingPetInfo",
-      urlTemplate: "/pet/{petId}/staging",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "Pet",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.getStagingPetInfo",
+        operationId: "getStagingPetInfo",
+        urlTemplate: "/pet/{petId}/staging",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: Pet.self)
+  /// Builds the request of getStagingPetInfo and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func getStagingPetInfoAsRequest(
+    petId: Int64, server: (any GetStagingPetInfoServer)? = nil,
+    options: GetStagingPetInfoOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(
+      getStagingPetInfoParams(petId: petId, server: server, options: options))
+  }
+
+  /// Performs the getStagingPetInfo operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func getStagingPetInfoWithStreamingResponse(
+    petId: Int64, server: (any GetStagingPetInfoServer)? = nil,
+    options: GetStagingPetInfoOptions? = nil
+  ) async throws -> ByteStream {
+    return try await openedStream(
+      getStagingPetInfoParams(petId: petId, server: server, options: options))
   }
 
   /// Lists archived pets; it looks paged, and the generator option says it is not
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetArchive(options: ListPetArchiveOptions? = nil) async throws -> PetArchivePage {
     let result = try await listPetArchiveWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2273,6 +2986,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func listPetArchiveWithHTTPInfo(options: ListPetArchiveOptions? = nil) async throws
     -> ApiResult<PetArchivePage>
   {
+    let params = try listPetArchiveParams(options: options)
+
+    return try await invokeAPIForResult(params, as: PetArchivePage.self)
+  }
+
+  /* Checks the arguments of listPetArchive and describes its call. */
+  private func listPetArchiveParams(options: ListPetArchiveOptions?) throws -> InvokeAPIParams {
 
     let path = "/pet/archive"
 
@@ -2287,33 +3007,52 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "PetArchivePage",
-      auth: schemeAuthenticator(["petStoreBearer"]),
-      operation: "PetApi.listPetArchive",
-      operationId: "listPetArchive",
-      urlTemplate: "/pet/archive",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "PetArchivePage",
+        auth: schemeAuthenticator(["petStoreBearer"]),
+        operation: "PetApi.listPetArchive",
+        operationId: "listPetArchive",
+        urlTemplate: "/pet/archive",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: PetArchivePage.self)
+  /// Builds the request of listPetArchive and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func listPetArchiveAsRequest(options: ListPetArchiveOptions? = nil) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(listPetArchiveParams(options: options))
+  }
+
+  /// Performs the listPetArchive operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func listPetArchiveWithStreamingResponse(options: ListPetArchiveOptions? = nil)
+    async throws -> ByteStream
+  {
+    return try await openedStream(listPetArchiveParams(options: options))
   }
 
   /// Lists the pet catalog one page at a time with a next-cursor token
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetCatalog(options: ListPetCatalogOptions? = nil) async throws -> PetCatalogPage {
     let result = try await listPetCatalogWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2331,6 +3070,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func listPetCatalogWithHTTPInfo(options: ListPetCatalogOptions? = nil) async throws
     -> ApiResult<PetCatalogPage>
   {
+    let params = try listPetCatalogParams(options: options)
+
+    return try await invokeAPIForResult(params, as: PetCatalogPage.self)
+  }
+
+  /* Checks the arguments of listPetCatalog and describes its call. */
+  private func listPetCatalogParams(options: ListPetCatalogOptions?) throws -> InvokeAPIParams {
 
     let path = "/pet/catalog"
 
@@ -2357,27 +3103,46 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "PetCatalogPage",
-      auth: schemeAuthenticator(["petStoreBearer"]),
-      operation: "PetApi.listPetCatalog",
-      operationId: "listPetCatalog",
-      urlTemplate: "/pet/catalog",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "PetCatalogPage",
+        auth: schemeAuthenticator(["petStoreBearer"]),
+        operation: "PetApi.listPetCatalog",
+        operationId: "listPetCatalog",
+        urlTemplate: "/pet/catalog",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: PetCatalogPage.self)
+  /// Builds the request of listPetCatalog and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func listPetCatalogAsRequest(options: ListPetCatalogOptions? = nil) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(listPetCatalogParams(options: options))
+  }
+
+  /// Performs the listPetCatalog operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func listPetCatalogWithStreamingResponse(options: ListPetCatalogOptions? = nil)
+    async throws -> ByteStream
+  {
+    return try await openedStream(listPetCatalogParams(options: options))
   }
 
   /// Lists the pet catalog one page at a time with a next-cursor token
@@ -2392,8 +3157,12 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       start: options?.cursor,
       requestPath: "/pet/catalog",
       fetch: { cursor in
+        /* The first page is the call as the caller described it, its `requestUrl` included. */
         let pageOptions =
-          cursor.map { (options ?? ListPetCatalogOptions()).withCursor($0) } ?? options
+          cursor.flatMap {
+            $0 == options?.cursor
+              ? nil : (options ?? ListPetCatalogOptions()).withCursor($0)
+          } ?? options
         return try await self.listPetCatalogWithHTTPInfo(options: pageOptions)
       },
       items: { $0.items },
@@ -2403,7 +3172,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists pet events; only the generator option says it is paged
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetEvents(options: ListPetEventsOptions? = nil) async throws -> PetEventPage {
     let result = try await listPetEventsWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2421,6 +3190,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func listPetEventsWithHTTPInfo(options: ListPetEventsOptions? = nil) async throws
     -> ApiResult<PetEventPage>
   {
+    let params = try listPetEventsParams(options: options)
+
+    return try await invokeAPIForResult(params, as: PetEventPage.self)
+  }
+
+  /* Checks the arguments of listPetEvents and describes its call. */
+  private func listPetEventsParams(options: ListPetEventsOptions?) throws -> InvokeAPIParams {
 
     let path = "/pet/events"
 
@@ -2435,27 +3211,46 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "PetEventPage",
-      auth: schemeAuthenticator(["petStoreBearer"]),
-      operation: "PetApi.listPetEvents",
-      operationId: "listPetEvents",
-      urlTemplate: "/pet/events",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "PetEventPage",
+        auth: schemeAuthenticator(["petStoreBearer"]),
+        operation: "PetApi.listPetEvents",
+        operationId: "listPetEvents",
+        urlTemplate: "/pet/events",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: PetEventPage.self)
+  /// Builds the request of listPetEvents and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func listPetEventsAsRequest(options: ListPetEventsOptions? = nil) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(listPetEventsParams(options: options))
+  }
+
+  /// Performs the listPetEvents operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func listPetEventsWithStreamingResponse(options: ListPetEventsOptions? = nil) async throws
+    -> ByteStream
+  {
+    return try await openedStream(listPetEventsParams(options: options))
   }
 
   /// Lists pet events; only the generator option says it is paged
@@ -2471,8 +3266,12 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       start: options?.since,
       requestPath: "/pet/events",
       fetch: { cursor in
+        /* The first page is the call as the caller described it, its `requestUrl` included. */
         let pageOptions =
-          cursor.map { (options ?? ListPetEventsOptions()).withCursor($0) } ?? options
+          cursor.flatMap {
+            $0 == options?.since
+              ? nil : (options ?? ListPetEventsOptions()).withCursor($0)
+          } ?? options
         return try await self.listPetEventsWithHTTPInfo(options: pageOptions)
       },
       items: { $0.events },
@@ -2482,7 +3281,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists the pet feed one page at a time with a Link header
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetFeed(options: ListPetFeedOptions? = nil) async throws -> [Pet] {
     let result = try await listPetFeedWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2507,6 +3306,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   func listPetFeedPage(options: ListPetFeedOptions?, pageURL: String?) async throws -> ApiResult<
     [Pet]
   > {
+    let params = try listPetFeedParams(options: options, pageURL: pageURL)
+
+    return try await invokeAPIForResult(params, as: [Pet].self)
+  }
+
+  /* Checks the arguments of listPetFeed and describes its call. */
+  private func listPetFeedParams(options: ListPetFeedOptions?, pageURL: String? = nil) throws
+    -> InvokeAPIParams
+  {
 
     let path = "/pet/feed"
 
@@ -2521,27 +3329,45 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: pageURL ?? path,
-      queryParams: pageURL == nil ? queryParams : [:],
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "[Pet]",
-      auth: schemeAuthenticator(["petStoreBearer"]),
-      operation: "PetApi.listPetFeed",
-      operationId: "listPetFeed",
-      urlTemplate: "/pet/feed",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: pageURL != nil ? nil : options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "[Pet]",
+        auth: schemeAuthenticator(["petStoreBearer"]),
+        operation: "PetApi.listPetFeed",
+        operationId: "listPetFeed",
+        urlTemplate: "/pet/feed",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: pageURL != nil ? nil : options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: pageURL ?? options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: [Pet].self)
+  /// Builds the request of listPetFeed and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func listPetFeedAsRequest(options: ListPetFeedOptions? = nil) async throws -> BuiltRequest
+  {
+    return try await buildRequest(listPetFeedParams(options: options))
+  }
+
+  /// Performs the listPetFeed operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func listPetFeedWithStreamingResponse(options: ListPetFeedOptions? = nil) async throws
+    -> ByteStream
+  {
+    return try await openedStream(listPetFeedParams(options: options))
   }
 
   /// Lists the pet feed one page at a time with a Link header
@@ -2564,7 +3390,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Finds pets and their owners; two lists make it ambiguous, so it is not paged
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetMatches(options: ListPetMatchesOptions? = nil) async throws -> PetMatchPage {
     let result = try await listPetMatchesWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2582,6 +3408,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func listPetMatchesWithHTTPInfo(options: ListPetMatchesOptions? = nil) async throws
     -> ApiResult<PetMatchPage>
   {
+    let params = try listPetMatchesParams(options: options)
+
+    return try await invokeAPIForResult(params, as: PetMatchPage.self)
+  }
+
+  /* Checks the arguments of listPetMatches and describes its call. */
+  private func listPetMatchesParams(options: ListPetMatchesOptions?) throws -> InvokeAPIParams {
 
     let path = "/pet/matches"
 
@@ -2596,33 +3429,52 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "PetMatchPage",
-      auth: schemeAuthenticator(["petStoreBearer"]),
-      operation: "PetApi.listPetMatches",
-      operationId: "listPetMatches",
-      urlTemplate: "/pet/matches",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "PetMatchPage",
+        auth: schemeAuthenticator(["petStoreBearer"]),
+        operation: "PetApi.listPetMatches",
+        operationId: "listPetMatches",
+        urlTemplate: "/pet/matches",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: PetMatchPage.self)
+  /// Builds the request of listPetMatches and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func listPetMatchesAsRequest(options: ListPetMatchesOptions? = nil) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(listPetMatchesParams(options: options))
+  }
+
+  /// Performs the listPetMatches operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func listPetMatchesWithStreamingResponse(options: ListPetMatchesOptions? = nil)
+    async throws -> ByteStream
+  {
+    return try await openedStream(listPetMatchesParams(options: options))
   }
 
   /// Lists pets with the URL of the next page in the body
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetNextUrl(options: ListPetNextUrlOptions? = nil) async throws -> PetNextUrlPage {
     let result = try await listPetNextUrlWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2647,6 +3499,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   func listPetNextUrlPage(options: ListPetNextUrlOptions?, pageURL: String?) async throws
     -> ApiResult<PetNextUrlPage>
   {
+    let params = try listPetNextUrlParams(options: options, pageURL: pageURL)
+
+    return try await invokeAPIForResult(params, as: PetNextUrlPage.self)
+  }
+
+  /* Checks the arguments of listPetNextUrl and describes its call. */
+  private func listPetNextUrlParams(options: ListPetNextUrlOptions?, pageURL: String? = nil) throws
+    -> InvokeAPIParams
+  {
 
     let path = "/pet/next"
 
@@ -2661,27 +3522,46 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: pageURL ?? path,
-      queryParams: pageURL == nil ? queryParams : [:],
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "PetNextUrlPage",
-      auth: schemeAuthenticator(["petStoreBearer"]),
-      operation: "PetApi.listPetNextUrl",
-      operationId: "listPetNextUrl",
-      urlTemplate: "/pet/next",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: pageURL != nil ? nil : options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "PetNextUrlPage",
+        auth: schemeAuthenticator(["petStoreBearer"]),
+        operation: "PetApi.listPetNextUrl",
+        operationId: "listPetNextUrl",
+        urlTemplate: "/pet/next",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: pageURL != nil ? nil : options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: pageURL ?? options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: PetNextUrlPage.self)
+  /// Builds the request of listPetNextUrl and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func listPetNextUrlAsRequest(options: ListPetNextUrlOptions? = nil) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(listPetNextUrlParams(options: options))
+  }
+
+  /// Performs the listPetNextUrl operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func listPetNextUrlWithStreamingResponse(options: ListPetNextUrlOptions? = nil)
+    async throws -> ByteStream
+  {
+    return try await openedStream(listPetNextUrlParams(options: options))
   }
 
   /// Lists pets with the URL of the next page in the body
@@ -2705,7 +3585,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetNotes(options: ListPetNotesOptions? = nil) async throws -> PetNotePage {
     let result = try await listPetNotesWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2723,6 +3603,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func listPetNotesWithHTTPInfo(options: ListPetNotesOptions? = nil) async throws
     -> ApiResult<PetNotePage>
   {
+    let params = try listPetNotesParams(options: options)
+
+    return try await invokeAPIForResult(params, as: PetNotePage.self)
+  }
+
+  /* Checks the arguments of listPetNotes and describes its call. */
+  private func listPetNotesParams(options: ListPetNotesOptions?) throws -> InvokeAPIParams {
 
     let path = "/pet/notes"
 
@@ -2737,27 +3624,46 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "PetNotePage",
-      auth: schemeAuthenticator(["petStoreBearer"]),
-      operation: "PetApi.listPetNotes",
-      operationId: "listPetNotes",
-      urlTemplate: "/pet/notes",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "PetNotePage",
+        auth: schemeAuthenticator(["petStoreBearer"]),
+        operation: "PetApi.listPetNotes",
+        operationId: "listPetNotes",
+        urlTemplate: "/pet/notes",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: PetNotePage.self)
+  /// Builds the request of listPetNotes and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func listPetNotesAsRequest(options: ListPetNotesOptions? = nil) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(listPetNotesParams(options: options))
+  }
+
+  /// Performs the listPetNotes operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func listPetNotesWithStreamingResponse(options: ListPetNotesOptions? = nil) async throws
+    -> ByteStream
+  {
+    return try await openedStream(listPetNotesParams(options: options))
   }
 
   /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
@@ -2772,8 +3678,12 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       start: options?.pos,
       requestPath: "/pet/notes",
       fetch: { cursor in
+        /* The first page is the call as the caller described it, its `requestUrl` included. */
         let pageOptions =
-          cursor.map { (options ?? ListPetNotesOptions()).withCursor($0) } ?? options
+          cursor.flatMap {
+            $0 == options?.pos
+              ? nil : (options ?? ListPetNotesOptions()).withCursor($0)
+          } ?? options
         return try await self.listPetNotesWithHTTPInfo(options: pageOptions)
       },
       items: { $0.rows },
@@ -2783,7 +3693,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists pets by offset and limit; the list ends on an empty page
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetOffsets(options: ListPetOffsetsOptions? = nil) async throws -> PetOffsetPage {
     let result = try await listPetOffsetsWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2801,6 +3711,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func listPetOffsetsWithHTTPInfo(options: ListPetOffsetsOptions? = nil) async throws
     -> ApiResult<PetOffsetPage>
   {
+    let params = try listPetOffsetsParams(options: options)
+
+    return try await invokeAPIForResult(params, as: PetOffsetPage.self)
+  }
+
+  /* Checks the arguments of listPetOffsets and describes its call. */
+  private func listPetOffsetsParams(options: ListPetOffsetsOptions?) throws -> InvokeAPIParams {
 
     let path = "/pet/offsets"
 
@@ -2821,27 +3738,46 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "PetOffsetPage",
-      auth: schemeAuthenticator(["petStoreBearer"]),
-      operation: "PetApi.listPetOffsets",
-      operationId: "listPetOffsets",
-      urlTemplate: "/pet/offsets",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "PetOffsetPage",
+        auth: schemeAuthenticator(["petStoreBearer"]),
+        operation: "PetApi.listPetOffsets",
+        operationId: "listPetOffsets",
+        urlTemplate: "/pet/offsets",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: PetOffsetPage.self)
+  /// Builds the request of listPetOffsets and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func listPetOffsetsAsRequest(options: ListPetOffsetsOptions? = nil) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(listPetOffsetsParams(options: options))
+  }
+
+  /// Performs the listPetOffsets operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func listPetOffsetsWithStreamingResponse(options: ListPetOffsetsOptions? = nil)
+    async throws -> ByteStream
+  {
+    return try await openedStream(listPetOffsetsParams(options: options))
   }
 
   /// Lists pets by offset and limit; the list ends on an empty page
@@ -2857,8 +3793,12 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       start: options?.offset,
       requestPath: "/pet/offsets",
       fetch: { offset in
+        /* The first page is the call as the caller described it, its `requestUrl` included. */
         let pageOptions =
-          offset.map { (options ?? ListPetOffsetsOptions()).withCursor($0) } ?? options
+          offset.flatMap {
+            $0 == options?.offset
+              ? nil : (options ?? ListPetOffsetsOptions()).withCursor($0)
+          } ?? options
         return try await self.listPetOffsetsWithHTTPInfo(options: pageOptions)
       },
       items: { $0.items },
@@ -2868,7 +3808,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists pets one numbered page at a time; the list ends on an empty page
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetPageNumbers(options: ListPetPageNumbersOptions? = nil) async throws
     -> PetPageNumberPage
   {
@@ -2887,6 +3827,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the listPetPageNumbers operation and returns the full API result.
   public func listPetPageNumbersWithHTTPInfo(options: ListPetPageNumbersOptions? = nil) async throws
     -> ApiResult<PetPageNumberPage>
+  {
+    let params = try listPetPageNumbersParams(options: options)
+
+    return try await invokeAPIForResult(params, as: PetPageNumberPage.self)
+  }
+
+  /* Checks the arguments of listPetPageNumbers and describes its call. */
+  private func listPetPageNumbersParams(options: ListPetPageNumbersOptions?) throws
+    -> InvokeAPIParams
   {
 
     let path = "/pet/pages"
@@ -2908,27 +3857,46 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "PetPageNumberPage",
-      auth: schemeAuthenticator(["petStoreBearer"]),
-      operation: "PetApi.listPetPageNumbers",
-      operationId: "listPetPageNumbers",
-      urlTemplate: "/pet/pages",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "PetPageNumberPage",
+        auth: schemeAuthenticator(["petStoreBearer"]),
+        operation: "PetApi.listPetPageNumbers",
+        operationId: "listPetPageNumbers",
+        urlTemplate: "/pet/pages",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: PetPageNumberPage.self)
+  /// Builds the request of listPetPageNumbers and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func listPetPageNumbersAsRequest(options: ListPetPageNumbersOptions? = nil) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(listPetPageNumbersParams(options: options))
+  }
+
+  /// Performs the listPetPageNumbers operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func listPetPageNumbersWithStreamingResponse(options: ListPetPageNumbersOptions? = nil)
+    async throws -> ByteStream
+  {
+    return try await openedStream(listPetPageNumbersParams(options: options))
   }
 
   /// Lists pets one numbered page at a time; the list ends on an empty page
@@ -2946,8 +3914,12 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       start: options?.page,
       requestPath: "/pet/pages",
       fetch: { page in
+        /* The first page is the call as the caller described it, its `requestUrl` included. */
         let pageOptions =
-          page.map { (options ?? ListPetPageNumbersOptions()).withCursor($0) } ?? options
+          page.flatMap {
+            $0 == options?.page
+              ? nil : (options ?? ListPetPageNumbersOptions()).withCursor($0)
+          } ?? options
         return try await self.listPetPageNumbersWithHTTPInfo(options: pageOptions)
       },
       items: { $0.items },
@@ -2957,7 +3929,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists pets after the id of the last one; the has_more flag says when the list ends
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listPetsAfter(options: ListPetsAfterOptions? = nil) async throws -> PetAfterPage {
     let result = try await listPetsAfterWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2975,6 +3947,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func listPetsAfterWithHTTPInfo(options: ListPetsAfterOptions? = nil) async throws
     -> ApiResult<PetAfterPage>
   {
+    let params = try listPetsAfterParams(options: options)
+
+    return try await invokeAPIForResult(params, as: PetAfterPage.self)
+  }
+
+  /* Checks the arguments of listPetsAfter and describes its call. */
+  private func listPetsAfterParams(options: ListPetsAfterOptions?) throws -> InvokeAPIParams {
 
     let path = "/pet/after"
 
@@ -2995,27 +3974,46 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "PetAfterPage",
-      auth: schemeAuthenticator(["petStoreBearer"]),
-      operation: "PetApi.listPetsAfter",
-      operationId: "listPetsAfter",
-      urlTemplate: "/pet/after",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "PetAfterPage",
+        auth: schemeAuthenticator(["petStoreBearer"]),
+        operation: "PetApi.listPetsAfter",
+        operationId: "listPetsAfter",
+        urlTemplate: "/pet/after",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: PetAfterPage.self)
+  /// Builds the request of listPetsAfter and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func listPetsAfterAsRequest(options: ListPetsAfterOptions? = nil) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(listPetsAfterParams(options: options))
+  }
+
+  /// Performs the listPetsAfter operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func listPetsAfterWithStreamingResponse(options: ListPetsAfterOptions? = nil) async throws
+    -> ByteStream
+  {
+    return try await openedStream(listPetsAfterParams(options: options))
   }
 
   /// Lists pets after the id of the last one; the has_more flag says when the list ends
@@ -3031,8 +4029,12 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       start: options?.startingAfter,
       requestPath: "/pet/after",
       fetch: { cursor in
+        /* The first page is the call as the caller described it, its `requestUrl` included. */
         let pageOptions =
-          cursor.map { (options ?? ListPetsAfterOptions()).withCursor($0) } ?? options
+          cursor.flatMap {
+            $0 == options?.startingAfter
+              ? nil : (options ?? ListPetsAfterOptions()).withCursor($0)
+          } ?? options
         return try await self.listPetsAfterWithHTTPInfo(options: pageOptions)
       },
       items: { $0.data },
@@ -3044,7 +4046,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - postNoteRequest: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func postNote(postNoteRequest: PostNoteRequest, options: PostNoteOptions? = nil)
     async throws
   {
@@ -3056,6 +4058,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func postNoteWithHTTPInfo(
     postNoteRequest: PostNoteRequest, options: PostNoteOptions? = nil
   ) async throws -> ApiResult<Void> {
+    let params = try postNoteParams(postNoteRequest: postNoteRequest, options: options)
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /* Checks the arguments of postNote and describes its call. */
+  private func postNoteParams(postNoteRequest: PostNoteRequest, options: PostNoteOptions?) throws
+    -> InvokeAPIParams
+  {
 
     let path = "/notes"
 
@@ -3064,34 +4075,45 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = postNoteRequest
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: "application/json",
-      returnType: "",
-      auth: BaseApi.noAuthSentinel,
-      operation: "PetApi.postNote",
-      operationId: "postNote",
-      urlTemplate: "/notes",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: "application/json",
+        returnType: "",
+        auth: BaseApi.noAuthSentinel,
+        operation: "PetApi.postNote",
+        operationId: "postNote",
+        urlTemplate: "/notes",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForEmptyResult(params)
+  /// Builds the request of postNote and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func postNoteAsRequest(postNoteRequest: PostNoteRequest, options: PostNoteOptions? = nil)
+    async throws -> BuiltRequest
+  {
+    return try await buildRequest(
+      postNoteParams(postNoteRequest: postNoteRequest, options: options))
   }
 
   /// Post a note in either JSON or XML
   ///
   /// - Parameters:
   ///   - postNoteRequest: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func postNoteXml(postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions? = nil)
     async throws
   {
@@ -3104,6 +4126,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func postNoteXmlWithHTTPInfo(
     postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions? = nil
   ) async throws -> ApiResult<Void> {
+    let params = try postNoteXmlParams(postNoteRequest: postNoteRequest, options: options)
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /* Checks the arguments of postNoteXml and describes its call. */
+  private func postNoteXmlParams(postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions?)
+    throws -> InvokeAPIParams
+  {
 
     let path = "/notes"
 
@@ -3112,27 +4143,38 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = postNoteRequest
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: "application/xml",
-      returnType: "",
-      auth: BaseApi.noAuthSentinel,
-      operation: "PetApi.postNoteXml",
-      operationId: "postNote_xml",
-      urlTemplate: "/notes",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: "application/xml",
+        returnType: "",
+        auth: BaseApi.noAuthSentinel,
+        operation: "PetApi.postNoteXml",
+        operationId: "postNote_xml",
+        urlTemplate: "/notes",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForEmptyResult(params)
+  /// Builds the request of postNoteXml and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func postNoteXmlAsRequest(
+    postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(
+      postNoteXmlParams(postNoteRequest: postNoteRequest, options: options))
   }
 
   /// Reads a pet as a machine client
@@ -3141,7 +4183,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3167,6 +4209,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func readPetAsMachineWithHTTPInfo(petId: Int64, options: ReadPetAsMachineOptions? = nil)
     async throws -> ApiResult<Pet>
   {
+    let params = try readPetAsMachineParams(petId: petId, options: options)
+
+    return try await invokeAPIForResult(params, as: Pet.self)
+  }
+
+  /* Checks the arguments of readPetAsMachine and describes its call. */
+  private func readPetAsMachineParams(petId: Int64, options: ReadPetAsMachineOptions?) throws
+    -> InvokeAPIParams
+  {
 
     var path = "/pet/{petId}/machine-read"
     path = path.replacingOccurrences(
@@ -3182,27 +4233,49 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "Pet",
-      auth: schemeAuthenticator(["machineAuth"], scopes: ["machineAuth": ["pets:read"]]),
-      operation: "PetApi.readPetAsMachine",
-      operationId: "readPetAsMachine",
-      urlTemplate: "/pet/{petId}/machine-read",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "Pet",
+        auth: schemeAuthenticator(["machineAuth"], scopes: ["machineAuth": ["pets:read"]]),
+        operation: "PetApi.readPetAsMachine",
+        operationId: "readPetAsMachine",
+        urlTemplate: "/pet/{petId}/machine-read",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: Pet.self)
+  /// Builds the request of readPetAsMachine and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func readPetAsMachineAsRequest(petId: Int64, options: ReadPetAsMachineOptions? = nil)
+    async throws -> BuiltRequest
+  {
+    return try await buildRequest(readPetAsMachineParams(petId: petId, options: options))
+  }
+
+  /// Performs the readPetAsMachine operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
+  public func readPetAsMachineWithStreamingResponse(
+    petId: Int64, options: ReadPetAsMachineOptions? = nil
+  ) async throws -> ByteStream {
+    return try await openedStream(readPetAsMachineParams(petId: petId, options: options))
   }
 
   /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
@@ -3210,7 +4283,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func recordPetCatalogEntry(
     petId: Int64,
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
@@ -3232,6 +4305,22 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
     options: RecordPetCatalogEntryOptions? = nil
   ) async throws -> ApiResult<Void> {
+    let params = try recordPetCatalogEntryParams(
+      petId: petId,
+      petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+      options: options)
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /* Checks the arguments of recordPetCatalogEntry and describes its call. */
+  private func recordPetCatalogEntryParams(
+    petId: Int64,
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+    options: RecordPetCatalogEntryOptions?
+  ) throws -> InvokeAPIParams {
 
     var path = "/pet/{petId}/catalog-entries"
     path = path.replacingOccurrences(
@@ -3248,34 +4337,52 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
     let requestBody: Any? =
       petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: "application/json",
-      returnType: "",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.recordPetCatalogEntry",
-      operationId: "recordPetCatalogEntry",
-      urlTemplate: "/pet/{petId}/catalog-entries",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: "application/json",
+        returnType: "",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.recordPetCatalogEntry",
+        operationId: "recordPetCatalogEntry",
+        urlTemplate: "/pet/{petId}/catalog-entries",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForEmptyResult(params)
+  /// Builds the request of recordPetCatalogEntry and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func recordPetCatalogEntryAsRequest(
+    petId: Int64,
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+    options: RecordPetCatalogEntryOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(
+      recordPetCatalogEntryParams(
+        petId: petId,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+          petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: options))
   }
 
   /// Registers a callback for a pet, with a uri query parameter and a required uri form field
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func registerPetWebhook(petId: Int64, options: RegisterPetWebhookOptions) async throws {
     let result = try await registerPetWebhookWithHTTPInfo(petId: petId, options: options)
     _ = result
@@ -3284,6 +4391,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the registerPetWebhook operation and returns the full API result.
   public func registerPetWebhookWithHTTPInfo(petId: Int64, options: RegisterPetWebhookOptions)
     async throws -> ApiResult<Void>
+  {
+    let params = try registerPetWebhookParams(petId: petId, options: options)
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /* Checks the arguments of registerPetWebhook and describes its call. */
+  private func registerPetWebhookParams(petId: Int64, options: RegisterPetWebhookOptions) throws
+    -> InvokeAPIParams
   {
     guard !options.callbackUri.isEmpty else {
       throw ConfigurationException.invalidArgument(
@@ -3329,27 +4445,37 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     formBody["Url"] = options.url
 
     let requestBody: Any? = formBody
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: "application/x-www-form-urlencoded",
-      returnType: "",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.registerPetWebhook",
-      operationId: "registerPetWebhook",
-      urlTemplate: "/pet/{petId}/webhooks",
-      timeout: options.timeout,
-      requestHeaders: options.headers,
-      maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery,
-      rawBodyFields: options.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: "application/x-www-form-urlencoded",
+        returnType: "",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.registerPetWebhook",
+        operationId: "registerPetWebhook",
+        urlTemplate: "/pet/{petId}/webhooks",
+        timeout: options.timeout,
+        requestHeaders: options.headers,
+        omitHeaders: options.omitHeaders,
+        maxRetries: options.maxRetries,
+        rawQuery: options.rawQuery,
+        rawBodyFields: options.rawBody,
+        requestUrl: options.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForEmptyResult(params)
+  /// Builds the request of registerPetWebhook and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func registerPetWebhookAsRequest(petId: Int64, options: RegisterPetWebhookOptions)
+    async throws -> BuiltRequest
+  {
+    return try await buildRequest(registerPetWebhookParams(petId: petId, options: options))
   }
 
   /// Schedule a reminder for a pet
@@ -3357,7 +4483,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - petLabel: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3376,6 +4502,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func schedulePetReminderWithHTTPInfo(
     petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel? = nil
   ) async throws -> ApiResult<Void> {
+    let params = try schedulePetReminderParams(petId: petId, options: options, petLabel: petLabel)
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /* Checks the arguments of schedulePetReminder and describes its call. */
+  private func schedulePetReminderParams(
+    petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel?
+  ) throws -> InvokeAPIParams {
     guard !options.channel.isEmpty else {
       throw ConfigurationException.invalidArgument(
         "Missing the required parameter 'channel' when calling PetApi.schedulePetReminder")
@@ -3408,33 +4543,44 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = petLabel
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: "application/json",
-      returnType: "",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.schedulePetReminder",
-      operationId: "schedulePetReminder",
-      urlTemplate: "/pet/{petId}/reminder",
-      timeout: options.timeout,
-      requestHeaders: options.headers,
-      maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery,
-      rawBodyFields: options.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: "application/json",
+        returnType: "",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.schedulePetReminder",
+        operationId: "schedulePetReminder",
+        urlTemplate: "/pet/{petId}/reminder",
+        timeout: options.timeout,
+        requestHeaders: options.headers,
+        omitHeaders: options.omitHeaders,
+        maxRetries: options.maxRetries,
+        rawQuery: options.rawQuery,
+        rawBodyFields: options.rawBody,
+        requestUrl: options.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForEmptyResult(params)
+  /// Builds the request of schedulePetReminder and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func schedulePetReminderAsRequest(
+    petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(
+      schedulePetReminderParams(petId: petId, options: options, petLabel: petLabel))
   }
 
   /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// ### `owner` — Example
   ///
@@ -3469,6 +4615,14 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the searchPetsByOwner operation and returns the full API result.
   public func searchPetsByOwnerWithHTTPInfo(options: SearchPetsByOwnerOptions) async throws
     -> ApiResult<PetNotePage>
+  {
+    let params = try searchPetsByOwnerParams(options: options)
+
+    return try await invokeAPIForResult(params, as: PetNotePage.self)
+  }
+
+  /* Checks the arguments of searchPetsByOwner and describes its call. */
+  private func searchPetsByOwnerParams(options: SearchPetsByOwnerOptions) throws -> InvokeAPIParams
   {
     guard !options.owner.isEmpty else {
       throw ConfigurationException.invalidArgument(
@@ -3513,27 +4667,46 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "PetNotePage",
-      auth: schemeAuthenticator(["petStoreBearer"]),
-      operation: "PetApi.searchPetsByOwner",
-      operationId: "searchPetsByOwner",
-      urlTemplate: "/pet/search",
-      timeout: options.timeout,
-      requestHeaders: options.headers,
-      maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery,
-      rawBodyFields: options.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "PetNotePage",
+        auth: schemeAuthenticator(["petStoreBearer"]),
+        operation: "PetApi.searchPetsByOwner",
+        operationId: "searchPetsByOwner",
+        urlTemplate: "/pet/search",
+        timeout: options.timeout,
+        requestHeaders: options.headers,
+        omitHeaders: options.omitHeaders,
+        maxRetries: options.maxRetries,
+        rawQuery: options.rawQuery,
+        rawBodyFields: options.rawBody,
+        requestUrl: options.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: PetNotePage.self)
+  /// Builds the request of searchPetsByOwner and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func searchPetsByOwnerAsRequest(options: SearchPetsByOwnerOptions) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(searchPetsByOwnerParams(options: options))
+  }
+
+  /// Performs the searchPetsByOwner operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func searchPetsByOwnerWithStreamingResponse(options: SearchPetsByOwnerOptions) async throws
+    -> ByteStream
+  {
+    return try await openedStream(searchPetsByOwnerParams(options: options))
   }
 
   /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
@@ -3549,7 +4722,12 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       start: options.cursor,
       requestPath: "/pet/search",
       fetch: { cursor in
-        let pageOptions = cursor.map { (options).withCursor($0) } ?? options
+        /* The first page is the call as the caller described it, its `requestUrl` included. */
+        let pageOptions =
+          cursor.flatMap {
+            $0 == options.cursor
+              ? nil : (options).withCursor($0)
+          } ?? options
         return try await self.searchPetsByOwnerWithHTTPInfo(options: pageOptions)
       },
       items: { $0.rows },
@@ -3562,7 +4740,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - setPetAvatarRequest: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3581,6 +4759,16 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func setPetAvatarWithHTTPInfo(
     petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions? = nil
   ) async throws -> ApiResult<Void> {
+    let params = try setPetAvatarParams(
+      petId: petId, setPetAvatarRequest: setPetAvatarRequest, options: options)
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /* Checks the arguments of setPetAvatar and describes its call. */
+  private func setPetAvatarParams(
+    petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions?
+  ) throws -> InvokeAPIParams {
 
     var path = "/pet/{petId}/avatar"
     path = path.replacingOccurrences(
@@ -3596,27 +4784,38 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = setPetAvatarRequest
-    let params = InvokeAPIParams(
-      method: "PUT",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: "application/json",
-      returnType: "",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.setPetAvatar",
-      operationId: "setPetAvatar",
-      urlTemplate: "/pet/{petId}/avatar",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "PUT",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: "application/json",
+        returnType: "",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.setPetAvatar",
+        operationId: "setPetAvatar",
+        urlTemplate: "/pet/{petId}/avatar",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForEmptyResult(params)
+  /// Builds the request of setPetAvatar and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func setPetAvatarAsRequest(
+    petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(
+      setPetAvatarParams(petId: petId, setPetAvatarRequest: setPetAvatarRequest, options: options))
   }
 
   /// Set the pet's profile photo
@@ -3625,7 +4824,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - body: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3643,6 +4842,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func setPetAvatarJpegWithHTTPInfo(
     petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions? = nil
   ) async throws -> ApiResult<Void> {
+    let params = try setPetAvatarJpegParams(petId: petId, body: body, options: options)
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /* Checks the arguments of setPetAvatarJpeg and describes its call. */
+  private func setPetAvatarJpegParams(
+    petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions?
+  ) throws -> InvokeAPIParams {
 
     var path = "/pet/{petId}/avatar"
     path = path.replacingOccurrences(
@@ -3658,28 +4866,39 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = body
-    let params = InvokeAPIParams(
-      method: "PUT",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: "image/jpeg",
-      returnType: "",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.setPetAvatarJpeg",
-      operationId: "setPetAvatar_jpeg",
-      urlTemplate: "/pet/{petId}/avatar",
-      rawBody: true,
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "PUT",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: "image/jpeg",
+        returnType: "",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.setPetAvatarJpeg",
+        operationId: "setPetAvatar_jpeg",
+        urlTemplate: "/pet/{petId}/avatar",
+        rawBody: true,
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForEmptyResult(params)
+  /// Builds the request of setPetAvatarJpeg and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func setPetAvatarJpegAsRequest(
+    petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(
+      setPetAvatarJpegParams(petId: petId, body: body, options: options))
   }
 
   /// Set the pet's profile photo
@@ -3688,7 +4907,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - body: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3706,6 +4925,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func setPetAvatarPngWithHTTPInfo(
     petId: Int64, body: BodySource, options: SetPetAvatarPngOptions? = nil
   ) async throws -> ApiResult<Void> {
+    let params = try setPetAvatarPngParams(petId: petId, body: body, options: options)
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /* Checks the arguments of setPetAvatarPng and describes its call. */
+  private func setPetAvatarPngParams(
+    petId: Int64, body: BodySource, options: SetPetAvatarPngOptions?
+  ) throws -> InvokeAPIParams {
 
     var path = "/pet/{petId}/avatar"
     path = path.replacingOccurrences(
@@ -3721,28 +4949,38 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = body
-    let params = InvokeAPIParams(
-      method: "PUT",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: "image/png",
-      returnType: "",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.setPetAvatarPng",
-      operationId: "setPetAvatar_png",
-      urlTemplate: "/pet/{petId}/avatar",
-      rawBody: true,
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "PUT",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: "image/png",
+        returnType: "",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.setPetAvatarPng",
+        operationId: "setPetAvatar_png",
+        urlTemplate: "/pet/{petId}/avatar",
+        rawBody: true,
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForEmptyResult(params)
+  /// Builds the request of setPetAvatarPng and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func setPetAvatarPngAsRequest(
+    petId: Int64, body: BodySource, options: SetPetAvatarPngOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(setPetAvatarPngParams(petId: petId, body: body, options: options))
   }
 
   /// Set the pet's avatar thumbnail as base64
@@ -3751,7 +4989,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - setPetAvatarThumbnailRequest: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3772,6 +5010,17 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     petId: Int64, setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
     options: SetPetAvatarThumbnailOptions? = nil
   ) async throws -> ApiResult<Void> {
+    let params = try setPetAvatarThumbnailParams(
+      petId: petId, setPetAvatarThumbnailRequest: setPetAvatarThumbnailRequest, options: options)
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /* Checks the arguments of setPetAvatarThumbnail and describes its call. */
+  private func setPetAvatarThumbnailParams(
+    petId: Int64, setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
+    options: SetPetAvatarThumbnailOptions?
+  ) throws -> InvokeAPIParams {
 
     var path = "/pet/{petId}/avatar/thumbnail"
     path = path.replacingOccurrences(
@@ -3787,27 +5036,40 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = setPetAvatarThumbnailRequest
-    let params = InvokeAPIParams(
-      method: "PUT",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: "application/json",
-      returnType: "",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.setPetAvatarThumbnail",
-      operationId: "setPetAvatarThumbnail",
-      urlTemplate: "/pet/{petId}/avatar/thumbnail",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "PUT",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: "application/json",
+        returnType: "",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.setPetAvatarThumbnail",
+        operationId: "setPetAvatarThumbnail",
+        urlTemplate: "/pet/{petId}/avatar/thumbnail",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForEmptyResult(params)
+  /// Builds the request of setPetAvatarThumbnail and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func setPetAvatarThumbnailAsRequest(
+    petId: Int64, setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
+    options: SetPetAvatarThumbnailOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(
+      setPetAvatarThumbnailParams(
+        petId: petId, setPetAvatarThumbnailRequest: setPetAvatarThumbnailRequest, options: options))
   }
 
   /// Update a pet's notification preferences
@@ -3815,7 +5077,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3840,6 +5102,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - ``NotFoundException`` on HTTP 404
   public func setPetPreferencesWithHTTPInfo(petId: Int64, options: SetPetPreferencesOptions)
     async throws -> ApiResult<ApiResponse>
+  {
+    let params = try setPetPreferencesParams(petId: petId, options: options)
+
+    return try await invokeAPIForResult(params, as: ApiResponse.self)
+  }
+
+  /* Checks the arguments of setPetPreferences and describes its call. */
+  private func setPetPreferencesParams(petId: Int64, options: SetPetPreferencesOptions) throws
+    -> InvokeAPIParams
   {
     guard !options.nickname.isEmpty else {
       throw ConfigurationException.invalidArgument(
@@ -3907,27 +5178,49 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     }
 
     let requestBody: Any? = formBody
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/x-www-form-urlencoded",
-      returnType: "ApiResponse",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.setPetPreferences",
-      operationId: "setPetPreferences",
-      urlTemplate: "/pet/{petId}/preferences",
-      timeout: options.timeout,
-      requestHeaders: options.headers,
-      maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery,
-      rawBodyFields: options.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/x-www-form-urlencoded",
+        returnType: "ApiResponse",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.setPetPreferences",
+        operationId: "setPetPreferences",
+        urlTemplate: "/pet/{petId}/preferences",
+        timeout: options.timeout,
+        requestHeaders: options.headers,
+        omitHeaders: options.omitHeaders,
+        maxRetries: options.maxRetries,
+        rawQuery: options.rawQuery,
+        rawBodyFields: options.rawBody,
+        requestUrl: options.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: ApiResponse.self)
+  /// Builds the request of setPetPreferences and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func setPetPreferencesAsRequest(petId: Int64, options: SetPetPreferencesOptions)
+    async throws -> BuiltRequest
+  {
+    return try await buildRequest(setPetPreferencesParams(petId: petId, options: options))
+  }
+
+  /// Performs the setPetPreferences operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
+  public func setPetPreferencesWithStreamingResponse(
+    petId: Int64, options: SetPetPreferencesOptions
+  ) async throws -> ByteStream {
+    return try await openedStream(setPetPreferencesParams(petId: petId, options: options))
   }
 
   /// Update an existing pet
@@ -3935,7 +5228,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: ID of pet to update
   ///   - pet: Pet object that needs to be updated
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -3963,6 +5256,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func updatePetWithHTTPInfo(petId: Int64, pet: Pet, options: UpdatePetOptions? = nil)
     async throws -> ApiResult<Pet>
   {
+    let params = try updatePetParams(petId: petId, pet: pet, options: options)
+
+    return try await invokeAPIForResult(params, as: Pet.self)
+  }
+
+  /* Checks the arguments of updatePet and describes its call. */
+  private func updatePetParams(petId: Int64, pet: Pet, options: UpdatePetOptions?) throws
+    -> InvokeAPIParams
+  {
 
     var path = "/pet/{petId}"
     path = path.replacingOccurrences(
@@ -3978,27 +5280,50 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = pet
-    let params = InvokeAPIParams(
-      method: "PUT",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "Pet",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.updatePet",
-      operationId: "updatePet",
-      urlTemplate: "/pet/{petId}",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "PUT",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "Pet",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.updatePet",
+        operationId: "updatePet",
+        urlTemplate: "/pet/{petId}",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: Pet.self)
+  /// Builds the request of updatePet and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func updatePetAsRequest(petId: Int64, pet: Pet, options: UpdatePetOptions? = nil)
+    async throws -> BuiltRequest
+  {
+    return try await buildRequest(updatePetParams(petId: petId, pet: pet, options: options))
+  }
+
+  /// Performs the updatePet operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
+  ///   - ``NotFoundException`` on HTTP 404
+  public func updatePetWithStreamingResponse(
+    petId: Int64, pet: Pet, options: UpdatePetOptions? = nil
+  ) async throws -> ByteStream {
+    return try await openedStream(updatePetParams(petId: petId, pet: pet, options: options))
   }
 
   /// Update a part of a pet's profile
@@ -4007,7 +5332,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: ID of the pet to update
   ///   - petProfileUpdate: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   public func updatePetProfile(
     petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions? = nil
   ) async throws {
@@ -4020,6 +5345,16 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func updatePetProfileWithHTTPInfo(
     petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions? = nil
   ) async throws -> ApiResult<Void> {
+    let params = try updatePetProfileParams(
+      petId: petId, petProfileUpdate: petProfileUpdate, options: options)
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /* Checks the arguments of updatePetProfile and describes its call. */
+  private func updatePetProfileParams(
+    petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions?
+  ) throws -> InvokeAPIParams {
 
     var path = "/pet/{petId}/profile"
     path = path.replacingOccurrences(
@@ -4035,27 +5370,38 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = petProfileUpdate
-    let params = InvokeAPIParams(
-      method: "PATCH",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: "application/json",
-      returnType: "",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.updatePetProfile",
-      operationId: "updatePetProfile",
-      urlTemplate: "/pet/{petId}/profile",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "PATCH",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: "application/json",
+        returnType: "",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.updatePetProfile",
+        operationId: "updatePetProfile",
+        urlTemplate: "/pet/{petId}/profile",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForEmptyResult(params)
+  /// Builds the request of updatePetProfile and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func updatePetProfileAsRequest(
+    petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(
+      updatePetProfileParams(petId: petId, petProfileUpdate: petProfileUpdate, options: options))
   }
 
   /// Upload the pet's adoption certificate
@@ -4063,7 +5409,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -4089,6 +5435,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func uploadPetCertificateWithHTTPInfo(petId: Int64, options: UploadPetCertificateOptions)
     async throws -> ApiResult<ApiResponse>
   {
+    let params = try uploadPetCertificateParams(petId: petId, options: options)
+
+    return try await invokeAPIForResult(params, as: ApiResponse.self)
+  }
+
+  /* Checks the arguments of uploadPetCertificate and describes its call. */
+  private func uploadPetCertificateParams(petId: Int64, options: UploadPetCertificateOptions) throws
+    -> InvokeAPIParams
+  {
 
     var path = "/pet/{petId}/certificate"
     path = path.replacingOccurrences(
@@ -4112,27 +5467,49 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     formBody["file"] = options.file
 
     let requestBody: Any? = formBody
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "multipart/form-data",
-      returnType: "ApiResponse",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.uploadPetCertificate",
-      operationId: "uploadPetCertificate",
-      urlTemplate: "/pet/{petId}/certificate",
-      timeout: options.timeout,
-      requestHeaders: options.headers,
-      maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery,
-      rawBodyFields: options.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "multipart/form-data",
+        returnType: "ApiResponse",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.uploadPetCertificate",
+        operationId: "uploadPetCertificate",
+        urlTemplate: "/pet/{petId}/certificate",
+        timeout: options.timeout,
+        requestHeaders: options.headers,
+        omitHeaders: options.omitHeaders,
+        maxRetries: options.maxRetries,
+        rawQuery: options.rawQuery,
+        rawBodyFields: options.rawBody,
+        requestUrl: options.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: ApiResponse.self)
+  /// Builds the request of uploadPetCertificate and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func uploadPetCertificateAsRequest(petId: Int64, options: UploadPetCertificateOptions)
+    async throws -> BuiltRequest
+  {
+    return try await buildRequest(uploadPetCertificateParams(petId: petId, options: options))
+  }
+
+  /// Performs the uploadPetCertificate operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
+  public func uploadPetCertificateWithStreamingResponse(
+    petId: Int64, options: UploadPetCertificateOptions
+  ) async throws -> ByteStream {
+    return try await openedStream(uploadPetCertificateParams(petId: petId, options: options))
   }
 
   /// Attach a vet document or health record
@@ -4140,7 +5517,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -4165,6 +5542,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - ``NotFoundException`` on HTTP 404
   public func uploadPetDocumentWithHTTPInfo(petId: Int64, options: UploadPetDocumentOptions)
     async throws -> ApiResult<ApiResponse>
+  {
+    let params = try uploadPetDocumentParams(petId: petId, options: options)
+
+    return try await invokeAPIForResult(params, as: ApiResponse.self)
+  }
+
+  /* Checks the arguments of uploadPetDocument and describes its call. */
+  private func uploadPetDocumentParams(petId: Int64, options: UploadPetDocumentOptions) throws
+    -> InvokeAPIParams
   {
 
     var path = "/pet/{petId}/documents"
@@ -4207,27 +5593,49 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     }
 
     let requestBody: Any? = formBody
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "multipart/form-data",
-      returnType: "ApiResponse",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.uploadPetDocument",
-      operationId: "uploadPetDocument",
-      urlTemplate: "/pet/{petId}/documents",
-      timeout: options.timeout,
-      requestHeaders: options.headers,
-      maxRetries: options.maxRetries,
-      rawQuery: options.rawQuery,
-      rawBodyFields: options.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "multipart/form-data",
+        returnType: "ApiResponse",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.uploadPetDocument",
+        operationId: "uploadPetDocument",
+        urlTemplate: "/pet/{petId}/documents",
+        timeout: options.timeout,
+        requestHeaders: options.headers,
+        omitHeaders: options.omitHeaders,
+        maxRetries: options.maxRetries,
+        rawQuery: options.rawQuery,
+        rawBodyFields: options.rawBody,
+        requestUrl: options.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: ApiResponse.self)
+  /// Builds the request of uploadPetDocument and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func uploadPetDocumentAsRequest(petId: Int64, options: UploadPetDocumentOptions)
+    async throws -> BuiltRequest
+  {
+    return try await buildRequest(uploadPetDocumentParams(petId: petId, options: options))
+  }
+
+  /// Performs the uploadPetDocument operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
+  public func uploadPetDocumentWithStreamingResponse(
+    petId: Int64, options: UploadPetDocumentOptions
+  ) async throws -> ByteStream {
+    return try await openedStream(uploadPetDocumentParams(petId: petId, options: options))
   }
 
   /// Attach a vet document or health record
@@ -4236,7 +5644,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - body: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -4263,6 +5671,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func uploadPetDocumentOctetWithHTTPInfo(
     petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions? = nil
   ) async throws -> ApiResult<ApiResponse> {
+    let params = try uploadPetDocumentOctetParams(petId: petId, body: body, options: options)
+
+    return try await invokeAPIForResult(params, as: ApiResponse.self)
+  }
+
+  /* Checks the arguments of uploadPetDocumentOctet and describes its call. */
+  private func uploadPetDocumentOctetParams(
+    petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions?
+  ) throws -> InvokeAPIParams {
 
     var path = "/pet/{petId}/documents"
     path = path.replacingOccurrences(
@@ -4278,28 +5695,52 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = body
-    let params = InvokeAPIParams(
-      method: "POST",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/octet-stream",
-      returnType: "ApiResponse",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.uploadPetDocumentOctet",
-      operationId: "uploadPetDocument_octet",
-      urlTemplate: "/pet/{petId}/documents",
-      rawBody: true,
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "POST",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/octet-stream",
+        returnType: "ApiResponse",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.uploadPetDocumentOctet",
+        operationId: "uploadPetDocument_octet",
+        urlTemplate: "/pet/{petId}/documents",
+        rawBody: true,
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: ApiResponse.self)
+  /// Builds the request of uploadPetDocumentOctet and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func uploadPetDocumentOctetAsRequest(
+    petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(
+      uploadPetDocumentOctetParams(petId: petId, body: body, options: options))
+  }
+
+  /// Performs the uploadPetDocumentOctet operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  ///
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
+  public func uploadPetDocumentOctetWithStreamingResponse(
+    petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions? = nil
+  ) async throws -> ByteStream {
+    return try await openedStream(
+      uploadPetDocumentOctetParams(petId: petId, body: body, options: options))
   }
 
   /// Upload a scan of the pet's paperwork
@@ -4308,7 +5749,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - body: The scanned paperwork
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery` and `requestUrl`) and, where the operation has them, its query, header, form and cookie parameters.
   ///   - requestContentType: Optional request Content-Type, chosen from the declared types (image/*). Defaults to the first declared type (application/octet-stream) when nil; an unrecognized value throws `ConfigurationException.invalidArgument`.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
@@ -4338,6 +5779,16 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     petId: Int64, body: BodySource, options: UploadPetScanOptions? = nil,
     requestContentType: String? = nil
   ) async throws -> ApiResult<ByteStream> {
+    let params = try uploadPetScanParams(
+      petId: petId, body: body, options: options, requestContentType: requestContentType)
+
+    return try await invokeAPIForStream(params)
+  }
+
+  /* Checks the arguments of uploadPetScan and describes its call. */
+  private func uploadPetScanParams(
+    petId: Int64, body: BodySource, options: UploadPetScanOptions?, requestContentType: String?
+  ) throws -> InvokeAPIParams {
 
     var path = "/pet/{petId}/scan"
     path = path.replacingOccurrences(
@@ -4382,27 +5833,40 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       effectiveRequestContentType = "application/octet-stream"
     }
     let requestBody: Any? = body
-    let params = InvokeAPIParams(
-      method: "PUT",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["*/*"],
-      contentType: effectiveRequestContentType,
-      returnType: "ByteStream",
-      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.uploadPetScan",
-      operationId: "uploadPetScan",
-      urlTemplate: "/pet/{petId}/scan",
-      rawBody: true,
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "PUT",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["*/*"],
+        contentType: effectiveRequestContentType,
+        returnType: "ByteStream",
+        auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+        operation: "PetApi.uploadPetScan",
+        operationId: "uploadPetScan",
+        urlTemplate: "/pet/{petId}/scan",
+        rawBody: true,
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForStream(params)
+  /// Builds the request of uploadPetScan and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func uploadPetScanAsRequest(
+    petId: Int64, body: BodySource, options: UploadPetScanOptions? = nil,
+    requestContentType: String? = nil
+  ) async throws -> BuiltRequest {
+    return try await buildRequest(
+      uploadPetScanParams(
+        petId: petId, body: body, options: options, requestContentType: requestContentType))
   }
 }
