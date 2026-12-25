@@ -9,6 +9,7 @@
 
 import base64
 import hashlib
+import io
 import json
 import re
 import threading
@@ -738,13 +739,15 @@ class TestDiscoveryCacheLifetime:
     ) -> None:
         answers = [
             HTTPResponse(
-                body=b"busy",
+                body=io.BytesIO(b"busy"),
                 status=503,
                 headers={"retry-after": "0"},
                 preload_content=False,
             ),
             HTTPResponse(
-                body=b'{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}',
+                body=io.BytesIO(
+                    b'{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}'
+                ),
                 status=200,
                 headers={"content-type": "application/json"},
                 preload_content=False,

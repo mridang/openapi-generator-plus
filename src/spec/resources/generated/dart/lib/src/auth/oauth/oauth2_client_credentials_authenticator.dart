@@ -39,10 +39,9 @@ class OAuth2ClientCredentialsAuthenticator extends BaseAuthenticator
 
   /// Creates a new client credentials authenticator.
   ///
-  /// [clientId] and [clientSecret] are read from [clientIdVariable] and
-  /// [clientSecretVariable] (default `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID` and
-  /// `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET`) when not passed; an empty variable counts
-  /// as unset. [environment] replaces the process environment.
+  /// [clientId] and [clientSecret] are always passed: this authenticator reads
+  /// no environment variable. The authenticator of a security scheme reads
+  /// its own ones and passes them here.
   OAuth2ClientCredentialsAuthenticator(
     String host,
     String clientId,

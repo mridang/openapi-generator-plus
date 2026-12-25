@@ -142,9 +142,12 @@ module Petstore::Client
     # @param params [Hash] the parameters by name
     # @return [Array<Array(Object, Object)>] the pairs; a name may appear more than once
     def self.wire_entries(params)
-      params.compact.flat_map do |name, value|
-        value.is_a?(ExplodedFields) ? value.fields.to_a : [[name, value]]
+      # @type var pairs: Array[[untyped, untyped]]
+      pairs = []
+      params.compact.each do |name, value|
+        value.is_a?(ExplodedFields) ? pairs.concat(value.fields.to_a) : pairs.push([name, value])
       end
+      pairs
     end
 
     # Wrap +value+ in an {AllowReservedValue} when the parameter declares

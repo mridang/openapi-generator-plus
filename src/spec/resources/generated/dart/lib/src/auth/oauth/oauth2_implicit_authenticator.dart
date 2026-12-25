@@ -33,9 +33,9 @@ class OAuth2ImplicitAuthenticator extends BaseAuthenticator
 
   /// Creates a new implicit flow authenticator.
   ///
-  /// [clientId] is read from [clientIdVariable] (default
-  /// `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID`) when not passed; an empty variable counts as
-  /// unset.
+  /// [clientId] is always passed: this authenticator reads no environment
+  /// variable. The authenticator of a security scheme reads its own one and
+  /// passes it here.
   OAuth2ImplicitAuthenticator(
     String host,
     String clientId,

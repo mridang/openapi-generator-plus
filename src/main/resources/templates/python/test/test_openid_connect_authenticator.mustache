@@ -1,6 +1,7 @@
 {{>api_info}}
 import base64
 import hashlib
+import io
 import json
 import re
 import threading
@@ -588,9 +589,11 @@ class TestDiscoveryCacheLifetime:
     @pytest.mark.bhv("authoidc055")
     def test_a_discovery_request_answered_with_503_is_sent_again_under_the_retry_settings_of_the_transport(self) -> None:
         answers = [
-            HTTPResponse(body=b'busy', status=503, headers={'retry-after': '0'}, preload_content=False),
+            HTTPResponse(body=io.BytesIO(b'busy'), status=503, headers={'retry-after': '0'}, preload_content=False),
             HTTPResponse(
-                body=b'{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}',
+                body=io.BytesIO(
+                    b'{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}'
+                ),
                 status=200,
                 headers={'content-type': 'application/json'},
                 preload_content=False,
