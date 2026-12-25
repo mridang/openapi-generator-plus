@@ -146,16 +146,20 @@ class NodeSupportBlocksTest {
         final CodegenOperation paged = new CodegenOperation();
         paged.nickname = "list";
         paged.vendorExtensions.put("op", Map.of("hasPagesMethod", true, "pagesMethodName", "listPages",
-                "pageFetchName", "listPage", "httpInfoName", "listWithHttpInfo", "pagination", Map.of("isUrlPaged", true)));
+                "pageFetchName", "listPage", "httpInfoName", "listWithHttpInfo", "asRequestName", "listAsRequest",
+                "hasStreamingResponse", true, "streamingResponseName", "listWithStreamingResponse", "pagination", Map.of("isUrlPaged", true)));
         final CodegenOperation stream = new CodegenOperation();
-        stream.vendorExtensions.put("op", Map.of("streamOnly", true, "streamMethodName", "watch"));
+        stream.vendorExtensions.put("op", Map.of("streamOnly", true, "streamMethodName", "watch",
+                "asRequestName", "watchAsRequest"));
         final Map<String, Object> group = new HashMap<>(Map.of("operation", List.of(paged, stream),
                 "clientPropertyName", "pets", "apiInterfaceName", "PetApiInterface"));
         final Map<String, Object> data = new HashMap<>(Map.of("apiInfo",
                 Map.of("apis", List.of(Map.of("operations", group)))));
         BLOCKS.tests(data);
-        assertEquals(List.of("list", "listWithHttpInfo", "listPages", "watch"), group.get("nodeListedMethods"));
-        assertEquals(List.of("list", "listWithHttpInfo", "listPages", "listPage", "watch"),
+        assertEquals(List.of("list", "listWithHttpInfo", "listAsRequest", "listWithStreamingResponse", "listPages",
+                "watch", "watchAsRequest"), group.get("nodeListedMethods"));
+        assertEquals(List.of("list", "listWithHttpInfo", "listAsRequest", "listWithStreamingResponse", "listPages",
+                "listPage", "watch", "watchAsRequest"),
                 group.get("nodeClassMethods"));
         assertEquals(List.of(Map.of("clientPropertyName", "pets", "classname", "",
                 "apiInterfaceName", "PetApiInterface", "classFilename", "",

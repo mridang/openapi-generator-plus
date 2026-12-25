@@ -1378,10 +1378,10 @@ func newPolicyClient(opts *TransportOptions, transport http.RoundTripper) *http.
 				/* A caller default header or a custom authenticator may carry a
 				 * credential under any name, so every header the string forms
 				 * already treat as a secret (S15) goes too. The idempotency
-				 * header holds no credential, and the same key belongs on every
-				 * hop of the call. */
+				 * header and the attempt number hold no credential, and belong on
+				 * every hop of the call. */
 				for name := range req.Header {
-					if isSecretHeaderName(name) && !strings.EqualFold(name, opts.IdempotencyHeader()) {
+					if isSecretHeaderName(name) && !strings.EqualFold(name, opts.IdempotencyHeader()) && !strings.EqualFold(name, opts.AttemptHeader()) {
 						req.Header.Del(name)
 					}
 				}

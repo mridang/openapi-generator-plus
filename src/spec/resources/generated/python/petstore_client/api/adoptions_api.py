@@ -15,12 +15,14 @@ from petstore_client.models.adoption import Adoption
 from petstore_client.models.adoption_result import AdoptionResult
 from petstore_client.models.pet import Pet
 from petstore_client.body_source import BodySource
+from petstore_client.byte_stream import ByteStream
 import uuid
 
 from ..api_client import ApiClient
 from ..api_result import ApiResult
 from ..configuration import Configuration
-from .base_api import BaseApi
+from ..built_request import BuiltRequest
+from .base_api import BaseApi, _ApiCall
 from ..value_serializer import ValueSerializer
 from ..auth.authenticator import Authenticator
 from ..errors import ApiException
@@ -32,7 +34,7 @@ from .options.upload_adoption_contract_options import UploadAdoptionContractOpti
 
 class AdoptionsApiProtocol(Protocol):
     """The contract of :class:`AdoptionsApi`: every operation of the Adoptions API group and its
-    ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
+    variants. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
 
@@ -52,6 +54,22 @@ class AdoptionsApiProtocol(Protocol):
         """The ``create_adoption`` operation with its status code, headers and body."""
         ...
 
+    async def create_adoption_as_request(
+        self,
+        adoption: Adoption,
+        options: Optional[CreateAdoptionOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``create_adoption`` operation, not sent."""
+        ...
+
+    async def create_adoption_with_streaming_response(
+        self,
+        adoption: Adoption,
+        options: Optional[CreateAdoptionOptions] = None,
+    ) -> ByteStream:
+        """The ``create_adoption`` operation with its unread response body."""
+        ...
+
     async def find_pets_by_status(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
@@ -64,6 +82,20 @@ class AdoptionsApiProtocol(Protocol):
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> "ApiResult[List[Pet]]":
         """The ``find_pets_by_status`` operation with its status code, headers and body. This operation is deprecated."""
+        ...
+
+    async def find_pets_by_status_as_request(
+        self,
+        options: Optional[FindPetsByStatusOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``find_pets_by_status`` operation, not sent. This operation is deprecated."""
+        ...
+
+    async def find_pets_by_status_with_streaming_response(
+        self,
+        options: Optional[FindPetsByStatusOptions] = None,
+    ) -> ByteStream:
+        """The ``find_pets_by_status`` operation with its unread response body. This operation is deprecated."""
         ...
 
     async def get_adoption(
@@ -82,6 +114,22 @@ class AdoptionsApiProtocol(Protocol):
         """The ``get_adoption`` operation with its status code, headers and body."""
         ...
 
+    async def get_adoption_as_request(
+        self,
+        adoption_id: uuid.UUID,
+        options: Optional[GetAdoptionOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_adoption`` operation, not sent."""
+        ...
+
+    async def get_adoption_with_streaming_response(
+        self,
+        adoption_id: uuid.UUID,
+        options: Optional[GetAdoptionOptions] = None,
+    ) -> ByteStream:
+        """The ``get_adoption`` operation with its unread response body."""
+        ...
+
     async def upload_adoption_contract(
         self,
         adoption_id: uuid.UUID,
@@ -98,6 +146,15 @@ class AdoptionsApiProtocol(Protocol):
         options: Optional[UploadAdoptionContractOptions] = None,
     ) -> "ApiResult[None]":
         """The ``upload_adoption_contract`` operation with its status code, headers and body."""
+        ...
+
+    async def upload_adoption_contract_as_request(
+        self,
+        adoption_id: uuid.UUID,
+        body: BodySource,
+        options: Optional[UploadAdoptionContractOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``upload_adoption_contract`` operation, not sent."""
         ...
 
 
@@ -157,6 +214,18 @@ class AdoptionsApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._create_adoption_call(
+            adoption=adoption,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _create_adoption_call(
+        self,
+        adoption: Adoption,
+        options: Optional[CreateAdoptionOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``create_adoption`` and describe its call."""
         if adoption is None:
             raise ValueError(
                 "Missing the required parameter 'adoption' when calling AdoptionsApi.create_adoption"
@@ -166,7 +235,7 @@ class AdoptionsApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = adoption
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -175,7 +244,7 @@ class AdoptionsApi(BaseApi):
             ["application/json"],
             "application/json",
             "Adoption",
-            self._scheme_authenticator(
+            auth=self._scheme_authenticator(
                 "adoptionAuth",
                 scopes={
                     "adoptionAuth": ("adoptions:write",),
@@ -186,6 +255,44 @@ class AdoptionsApi(BaseApi):
             url_template="/adoptions",
             request_options=options,
         )
+
+    async def create_adoption_as_request(
+        self,
+        adoption: Adoption,
+        options: Optional[CreateAdoptionOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``create_adoption`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._create_adoption_call(
+            adoption=adoption,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def create_adoption_with_streaming_response(
+        self,
+        adoption: Adoption,
+        options: Optional[CreateAdoptionOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``create_adoption`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._create_adoption_call(
+            adoption=adoption,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def find_pets_by_status(
         self,
@@ -233,6 +340,16 @@ class AdoptionsApi(BaseApi):
         .. deprecated::
             This operation is deprecated.
         """
+        call = self._find_pets_by_status_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _find_pets_by_status_call(
+        self,
+        options: Optional[FindPetsByStatusOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``find_pets_by_status`` and describe its call."""
         path = "/pet/findByStatus"
         query_params: Dict[str, Any] = {}
         if options is not None and options.status is not None:
@@ -307,7 +424,7 @@ class AdoptionsApi(BaseApi):
                 )
             )
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -316,12 +433,52 @@ class AdoptionsApi(BaseApi):
             ["application/json"],
             "application/json",
             "List[Pet]",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="find_pets_by_status",
             operation_id="findPetsByStatus",
             url_template="/pet/findByStatus",
             request_options=options,
         )
+
+    async def find_pets_by_status_as_request(
+        self,
+        options: Optional[FindPetsByStatusOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``find_pets_by_status`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+
+        .. deprecated::
+            This operation is deprecated.
+        """
+        call = self._find_pets_by_status_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def find_pets_by_status_with_streaming_response(
+        self,
+        options: Optional[FindPetsByStatusOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``find_pets_by_status`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+
+        .. deprecated::
+            This operation is deprecated.
+        """
+        call = self._find_pets_by_status_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_adoption(
         self,
@@ -367,6 +524,18 @@ class AdoptionsApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._get_adoption_call(
+            adoption_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_adoption_call(
+        self,
+        adoption_id: uuid.UUID,
+        options: Optional[GetAdoptionOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_adoption`` and describe its call."""
         if adoption_id is None or adoption_id == "":
             raise ValueError(
                 "Missing the required parameter 'adoptionId' when calling AdoptionsApi.get_adoption"
@@ -420,7 +589,7 @@ class AdoptionsApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -429,7 +598,7 @@ class AdoptionsApi(BaseApi):
             ["application/json"],
             "application/json",
             "AdoptionResult",
-            self._scheme_authenticator(
+            auth=self._scheme_authenticator(
                 "adoptionClientAuth",
                 scopes={
                     "adoptionClientAuth": ("adoptions:read",),
@@ -440,6 +609,44 @@ class AdoptionsApi(BaseApi):
             url_template="/adoptions/{adoptionId}",
             request_options=options,
         )
+
+    async def get_adoption_as_request(
+        self,
+        adoption_id: uuid.UUID,
+        options: Optional[GetAdoptionOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_adoption`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_adoption_call(
+            adoption_id,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_adoption_with_streaming_response(
+        self,
+        adoption_id: uuid.UUID,
+        options: Optional[GetAdoptionOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_adoption`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_adoption_call(
+            adoption_id,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def upload_adoption_contract(
         self,
@@ -476,6 +683,20 @@ class AdoptionsApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
+        call = self._upload_adoption_contract_call(
+            adoption_id,
+            body=body,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _upload_adoption_contract_call(
+        self,
+        adoption_id: uuid.UUID,
+        body: BodySource,
+        options: Optional[UploadAdoptionContractOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``upload_adoption_contract`` and describe its call."""
         if adoption_id is None or adoption_id == "":
             raise ValueError(
                 "Missing the required parameter 'adoptionId' when calling AdoptionsApi.upload_adoption_contract"
@@ -498,7 +719,7 @@ class AdoptionsApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = body
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "PUT",
             path,
             query_params,
@@ -507,10 +728,31 @@ class AdoptionsApi(BaseApi):
             [],
             "application/octet-stream",
             None,
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             raw_body=True,
             operation_name="upload_adoption_contract",
             operation_id="uploadAdoptionContract",
             url_template="/adoptions/{adoptionId}/contract",
             request_options=options,
         )
+
+    async def upload_adoption_contract_as_request(
+        self,
+        adoption_id: uuid.UUID,
+        body: BodySource,
+        options: Optional[UploadAdoptionContractOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``upload_adoption_contract`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._upload_adoption_contract_call(
+            adoption_id,
+            body=body,
+            options=options,
+        )
+        return await self._build_request(call)

@@ -5,9 +5,11 @@ import json
 
 import pytest
 import threading
-from http.server import HTTPServer, BaseHTTPRequestHandler
-from typing import Any, Callable, Dict, List, Optional, cast
+from http.server import HTTPServer, BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any, Callable, Dict, Iterator, List, Optional, cast
+from pprint import pformat
 from urllib.parse import unquote
+from petstore_client.api.base_api import _ApiCall
 from petstore_client.api.pet_api import (
     PetApiProtocol,
     GetExternalPetInfoServer,
@@ -54,8 +56,11 @@ from petstore_client.auth.api_key_location import ApiKeyLocation
 from petstore_client.api_client import ApiClient
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.body_source import BodySource
+from petstore_client.call_hook import CallInfo, CallObserver
 from petstore_client.configuration import Configuration
 from petstore_client.default_api_client import DefaultApiClient
+from petstore_client.api.store_api import StoreApi
+from petstore_client.stream_options import StreamOptions
 from petstore_client.transport_options import TransportOptions
 from petstore_client.errors import ApiException
 from petstore_client.errors.internal_server_error_exception import (
@@ -85,6 +90,7 @@ class _RecordingApiClient:
         self.headers: Dict[str, str] = {}
         self.body: Any = None
         self.url = ""
+        self.omitted: Any = None
         self.reply = "{}"
 
     def send_request(
@@ -96,11 +102,13 @@ class _RecordingApiClient:
         no_redirect: bool = False,
         *,
         no_default_headers: bool = False,
+        omit_default_headers: Any = (),
     ) -> ApiHttpResponse:
         self.calls += 1
         self.headers = headers
         self.body = body
         self.url = url
+        self.omitted = omit_default_headers
         return ApiHttpResponse(
             status_code=200,
             body=self.reply,
@@ -725,27 +733,29 @@ class TestPetApi:
             )
         with pytest.raises(ValueError) as array:
             await api._invoke_api_for_result(
-                "POST",
-                "/x",
-                {},
-                {},
-                [1, 2],
-                ["application/json"],
-                "application/json",
-                None,
-                request_options=AddPetOptions(raw_body={"a": 1}),
+                _ApiCall(
+                    "POST",
+                    "/x",
+                    {},
+                    {},
+                    [1, 2],
+                    ["application/json"],
+                    "application/json",
+                    request_options=AddPetOptions(raw_body={"a": 1}),
+                )
             )
         with pytest.raises(ValueError) as scalar:
             await api._invoke_api_for_result(
-                "POST",
-                "/x",
-                {},
-                {},
-                "text",
-                ["application/json"],
-                "application/json",
-                None,
-                request_options=AddPetOptions(raw_body={"a": 1}),
+                _ApiCall(
+                    "POST",
+                    "/x",
+                    {},
+                    {},
+                    "text",
+                    ["application/json"],
+                    "application/json",
+                    request_options=AddPetOptions(raw_body={"a": 1}),
+                )
             )
 
         assert [str(error.value) for error in (multipart, form, array, scalar)] == [
@@ -808,6 +818,7 @@ class TestPetApi:
                 no_redirect: bool = False,
                 *,
                 no_default_headers: bool = False,
+                omit_default_headers: Any = (),
             ) -> ApiHttpResponse:
                 self.captured_url = url
                 return ApiHttpResponse(
@@ -1716,6 +1727,7 @@ class TestPetApiErrorHandling:
                 no_redirect: bool = False,
                 *,
                 no_default_headers: bool = False,
+                omit_default_headers: Any = (),
             ) -> ApiHttpResponse:
                 self.captured_url = url
                 return ApiHttpResponse(
@@ -2471,3 +2483,403 @@ class TestProtocolDocumentation:
         assert "This operation is deprecated." not in str(
             PetApiProtocol.add_pet.__doc__
         )
+
+
+class _SeenPetRequest:
+    """One request that a :class:`_PetRecorder` saw."""
+
+    def __init__(self, line: str, headers: Dict[str, str], body: str) -> None:
+        self.line = line
+        self.headers = headers
+        self.body = body
+
+
+class _PetRecorder:
+    """A local server that answers every request with a pet, after the statuses it is given, and keeps the requests."""
+
+    def __init__(self, statuses: List[int]) -> None:
+        self.seen: List[_SeenPetRequest] = []
+        owner = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                body = self.rfile.read(
+                    int(self.headers.get("Content-Length") or 0)
+                ).decode("utf-8")
+                headers = {name.lower(): value for name, value in self.headers.items()}
+                owner.seen.append(
+                    _SeenPetRequest(f"{self.command} {self.path}", headers, body)
+                )
+                reply = b'{"id":7,"name":"rex","photoUrls":[]}'
+                self.send_response(statuses.pop(0) if statuses else 200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(reply)))
+                self.send_header("Retry-After-Ms", "0")
+                self.end_headers()
+                self.wfile.write(reply)
+
+            do_POST = do_GET
+
+            def log_message(self, format: str, *args: object) -> None:
+                pass
+
+        self._server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self._server.server_address[1]}"
+        threading.Thread(target=self._server.serve_forever, daemon=True).start()
+
+    def values(self, name: str) -> List[str]:
+        """The value of one header in every request that carried it."""
+        return [
+            request.headers[name.lower()]
+            for request in self.seen
+            if name.lower() in request.headers
+        ]
+
+    def close(self) -> None:
+        self._server.shutdown()
+        self._server.server_close()
+
+
+@pytest.fixture
+def recorded_pets() -> Iterator[Callable[..., _PetRecorder]]:
+    servers: List[_PetRecorder] = []
+
+    def start(*statuses: int) -> _PetRecorder:
+        servers.append(_PetRecorder(list(statuses)))
+        return servers[-1]
+
+    yield start
+    for server in servers:
+        server.close()
+
+
+class _CountingHook:
+    """A call hook that counts the calls it sees."""
+
+    def __init__(self) -> None:
+        self.started = 0
+
+    def start(self, info: CallInfo, headers: Dict[str, str]) -> Optional[CallObserver]:
+        self.started += 1
+        return None
+
+
+def _controlled_api(
+    server: _PetRecorder,
+    defaults: Optional[Dict[str, str]] = None,
+    hook: Optional[_CountingHook] = None,
+) -> PetApi:
+    """A pet API with a bearer credential, a default header in the transport and the given ones in the configuration."""
+    transport = TransportOptions.builder().default_header("X-Transport", "t").build()
+    return PetApi(
+        api_client=DefaultApiClient(transport),
+        config=Configuration(
+            base_url=server.url + "/v1", default_headers=defaults or {}, call_hook=hook
+        ),
+        authenticator=BearerAuthenticator(server.url, "t0"),
+    )
+
+
+class TestPetApiRequestControls:
+    """The per-call controls of a request, the built request and the unread response, over a real local server."""
+
+    @pytest.mark.bhv("options960")
+    async def test_a_default_header_named_in_omit_headers_is_left_out_of_that_call_and_its_retries_and_the_next_call_sends_it_again(
+        self, recorded_pets: Any
+    ) -> None:
+        server = recorded_pets(503)
+        api = _controlled_api(server, {"X-Config": "c", "X-Kept": "k"})
+
+        await api.get_pet_by_id(
+            7,
+            options=GetPetByIdOptions(
+                omit_headers=["x-CONFIG", "x-transport", "X-Unknown"]
+            ),
+        )
+        assert len(server.seen) == 2
+        assert server.values("X-Config") == []
+        assert server.values("X-Transport") == []
+        assert server.values("X-Kept") == ["k", "k"]
+
+        await api.get_pet_by_id(7)
+        assert server.values("X-Config") == ["c"]
+        assert server.values("X-Transport") == ["t"]
+
+        stream = await api.get_pet_by_id_with_streaming_response(
+            7, options=GetPetByIdOptions(omit_headers=["x-transport"])
+        )
+        stream.close()
+        assert server.values("X-Transport") == ["t"]
+
+        with pytest.raises(
+            ValueError, match="Invalid omit headers: must be a list of header names"
+        ):
+            GetPetByIdOptions(omit_headers="X-Config")
+
+    @pytest.mark.bhv("options960")
+    async def test_a_supplied_transport_is_told_the_names_in_omit_headers(self) -> None:
+        client = _RecordingApiClient()
+        client.reply = '{"id":1,"name":"x","photoUrls":[]}'
+        api = PetApi(
+            api_client=client, config=Configuration(base_url="http://localhost")
+        )
+        await api.get_pet_by_id(7, options=GetPetByIdOptions(omit_headers=["X-Team"]))
+        assert list(client.omitted) == ["X-Team"]
+
+    @pytest.mark.bhv("options961")
+    async def test_omit_headers_keeps_a_header_of_the_call_itself_and_the_credential(
+        self, recorded_pets: Any
+    ) -> None:
+        server = recorded_pets()
+        api = _controlled_api(server, {"X-Config": "c", "Authorization": "default"})
+
+        await api.get_pet_by_id(
+            7,
+            options=GetPetByIdOptions(
+                headers={"X-Config": "mine"},
+                omit_headers=["X-Config", "Authorization", "Accept", "User-Agent"],
+            ),
+        )
+
+        sent = server.seen[0].headers
+        assert sent["x-config"] == "mine"
+        assert sent["authorization"] == "Bearer t0"
+        assert sent["accept"] and sent["user-agent"]
+
+    @pytest.mark.bhv("options962")
+    async def test_a_call_with_a_request_url_is_sent_there_and_returns_the_typed_model(
+        self, recorded_pets: Any
+    ) -> None:
+        server = recorded_pets()
+        api = _controlled_api(server)
+
+        pet = await api.get_pet_by_id(
+            1,
+            options=GetPetByIdOptions(
+                request_url=server.url + "/saved/link?token=a%2Fb#top",
+                raw_query="extra=1",
+            ),
+        )
+        assert pet.name == "rex"
+        assert server.seen[0].line == "GET /saved/link?token=a%2Fb&extra=1"
+        assert server.seen[0].headers["authorization"] == "Bearer t0", (
+            "the origin is that of the base URL"
+        )
+
+        await api.add_pet(
+            Pet(name="tom", photoUrls=set()),
+            AddPetOptions(request_url=server.url + "/saved"),
+        )
+        assert server.seen[1].line == "POST /saved"
+        assert '"name":"tom"' in server.seen[1].body
+
+    @pytest.mark.bhv("options963")
+    async def test_a_call_with_a_request_url_on_another_origin_goes_out_without_the_credential(
+        self, recorded_pets: Any
+    ) -> None:
+        home = recorded_pets()
+        other = recorded_pets()
+        await _controlled_api(home).get_pet_by_id(
+            7, options=GetPetByIdOptions(request_url=other.url + "/pet/7")
+        )
+        assert len(other.seen) == 1
+        assert other.values("Authorization") == []
+        assert other.values("X-Transport") == ["t"], (
+            "the default headers go wherever the call goes"
+        )
+
+        with_user = home.url.replace("http://", "http://user:pass@") + "/pet/7"
+        await _controlled_api(home).get_pet_by_id(
+            7, options=GetPetByIdOptions(request_url=with_user)
+        )
+        assert len(home.seen) == 1
+        assert not any(
+            value.startswith("Bearer ") for value in home.values("Authorization")
+        )
+
+        backslash = await _controlled_api(home).get_pet_by_id_as_request(
+            7,
+            options=GetPetByIdOptions(request_url=home.url + "\\@other.example/pet/7"),
+        )
+        assert "Authorization" not in backslash.headers
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "/pet/7",
+            "pet/7",
+            "ftp://example.test/a",
+            "https://",
+            "//example.test/a",
+            "http://a:b/",
+            "http://a/\r\nb",
+        ],
+    )
+    @pytest.mark.bhv("options964")
+    async def test_a_request_url_that_is_not_an_absolute_http_url_is_refused_before_any_request(
+        self, recorded_pets: Any, text: str
+    ) -> None:
+        server = recorded_pets()
+        api = _controlled_api(server)
+        with pytest.raises(ValueError) as refused:
+            await api.get_pet_by_id(7, options=GetPetByIdOptions(request_url=text))
+        assert str(refused.value) == "requestUrl must be an absolute http or https URL"
+        assert server.seen == []
+
+    @pytest.mark.bhv("operations960")
+    async def test_a_file_part_takes_its_filename_and_media_type_from_its_body_source(
+        self, recorded_pets: Any
+    ) -> None:
+        source = BodySource.of(b"data")
+        cases = {
+            "neither": (source, "file", "application/octet-stream"),
+            "a filename": (
+                source.with_filename("invoice.pdf"),
+                "invoice.pdf",
+                "application/pdf",
+            ),
+            "both": (
+                source.with_filename("scan.bin").with_content_type("image/x-scan"),
+                "scan.bin",
+                "image/x-scan",
+            ),
+            "a media type": (
+                source.with_content_type("image/x-scan"),
+                "file",
+                "image/x-scan",
+            ),
+            "empty values": (
+                source.with_filename("").with_content_type(""),
+                "file",
+                "application/octet-stream",
+            ),
+        }
+        for name, (file, filename, media_type) in cases.items():
+            server = recorded_pets()
+            await _controlled_api(server).attach_pet_files_with_http_info(
+                1, AttachPetFilesOptions(file=file)
+            )
+            assert f'; filename="{filename}"' in server.seen[0].body, name
+            assert f"Content-Type: {media_type}\r\n" in server.seen[0].body, name
+        assert (source.filename, source.content_type) == (None, None), (
+            "the first source is unchanged"
+        )
+        named = source.with_filename("invoice.pdf")
+        assert (named.filename, named.content_type, named.length) == (
+            "invoice.pdf",
+            None,
+            4,
+        )
+
+    @pytest.mark.parametrize("bad", ["a\rb", "a\nb", "a\x00b"])
+    @pytest.mark.bhv("operations961")
+    async def test_a_filename_or_a_media_type_with_a_line_break_or_nul_is_refused_before_any_request(
+        self, recorded_pets: Any, bad: str
+    ) -> None:
+        server = recorded_pets()
+        api = _controlled_api(server)
+        source = BodySource.of(b"data")
+        for file in (source.with_filename(bad), source.with_content_type(bad)):
+            with pytest.raises(
+                ValueError, match="must not contain CR, LF, or NUL characters"
+            ):
+                await api.attach_pet_files(1, AttachPetFilesOptions(file=file))
+        assert server.seen == []
+
+    @pytest.mark.bhv("operations962")
+    async def test_the_as_request_method_returns_the_request_of_the_call_and_sends_nothing(
+        self, recorded_pets: Any
+    ) -> None:
+        server = recorded_pets()
+        hook = _CountingHook()
+        api = _controlled_api(server, {"X-Config": "c"}, hook)
+        pet = Pet(name="tom", photoUrls=set())
+
+        built = await api.add_pet_as_request(pet)
+        assert server.seen == []
+        assert hook.started == 0
+        assert (built.method, built.url) == ("POST", server.url + "/v1/pet")
+        assert (built.headers["Authorization"], built.headers["X-Config"]) == (
+            "Bearer t0",
+            "c",
+        )
+        assert isinstance(built.body, bytes)
+
+        # The transport makes the same request of it as the operation does.
+        with DefaultApiClient() as client:
+            client.send_request(built.method, built.url, built.headers, built.body)
+            files = await api.attach_pet_files_as_request(
+                1, AttachPetFilesOptions(file=BodySource.of(b"data"))
+            )
+            assert isinstance(files.body, BodySource)
+            client.send_request(files.method, files.url, files.headers, files.body)
+        await api.add_pet(pet)
+        by_transport, upload, by_operation = server.seen
+        assert by_transport.line == by_operation.line
+        assert by_transport.body == by_operation.body != ""
+        assert (
+            by_transport.headers["content-type"] == by_operation.headers["content-type"]
+        )
+        boundary = files.headers["Content-Type"].partition("boundary=")[2]
+        assert boundary and upload.body.endswith(f"data\r\n--{boundary}--\r\n")
+
+        assert (await api.get_pet_by_id_as_request(7)).body is None
+        # An event stream has the headers its first request goes out with.
+        events = await StoreApi().watch_notices_stream_as_request(
+            stream_options=StreamOptions(last_event_id="e7")
+        )
+        assert (events.headers["Accept"], events.headers["Last-Event-ID"]) == (
+            "text/event-stream",
+            "e7",
+        )
+        assert events.headers["Cache-Control"] == "no-cache"
+        with pytest.raises(ValueError):
+            await api.add_pet_as_request(cast(Pet, None))
+
+    @pytest.mark.bhv("operations963")
+    async def test_the_printed_form_of_a_built_request_shows_no_query_no_header_and_no_body(
+        self, recorded_pets: Any
+    ) -> None:
+        server = recorded_pets()
+        built = await _controlled_api(server).add_pet_as_request(
+            Pet(name="tom", photoUrls=set()), AddPetOptions(raw_query="key=secret")
+        )
+        assert built.url.endswith("?key=secret")
+        for text in (repr(built), str(built), f"{built}", pformat(built)):
+            assert text == f"BuiltRequest(method=POST, url={server.url}/v1/pet)"
+
+    @pytest.mark.bhv("streaming960")
+    async def test_the_with_streaming_response_method_returns_when_the_headers_arrive_with_the_body_unread(
+        self, raw_server: Any
+    ) -> None:
+        def script(connection: Any) -> None:
+            connection.head(
+                200,
+                "Content-Type: application/json",
+                "X-Rate: 9",
+                "Transfer-Encoding: chunked",
+            )
+            connection.chunk('{"id":7,')
+            # The rest of the body is written only once the call has returned.
+            if connection.hold():
+                connection.chunk('"name":"rex","photoUrls":[]}')
+                connection.end()
+
+        server = raw_server(script)
+        api = PetApi(config=Configuration(base_url=server.base_url))
+        async with await api.get_pet_by_id_with_streaming_response(7) as stream:
+            server.release.set()
+            assert stream.status_code == 200
+            assert stream.headers.get("X-Rate") == "9"
+            assert await stream.read_all() == b'{"id":7,"name":"rex","photoUrls":[]}'
+
+    @pytest.mark.bhv("streaming961")
+    async def test_the_with_streaming_response_method_raises_the_typed_error_of_a_status_outside_2xx(
+        self, recorded_pets: Any
+    ) -> None:
+        server = recorded_pets(404)
+        with pytest.raises(NotFoundException) as missing:
+            await _controlled_api(server).get_pet_by_id_with_streaming_response(7)
+        assert missing.value.status_code == 404
+        assert len(server.seen) == 1

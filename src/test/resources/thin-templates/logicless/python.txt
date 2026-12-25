@@ -149,6 +149,7 @@ loop vendorExtensions.op.errorSchemaResponses
 loop vendorExtensions.py.bodies
 loop vendorExtensions.py.consumes
 loop vendorExtensions.py.examples
+loop vendorExtensions.py.streamOptionsParameters
 loop vendorExtensions.py.mediaRangePrefixes
 loop vendorExtensions.py.notes
 loop vendorExtensions.py.produces
@@ -302,6 +303,11 @@ template python/models/model_exclusive_unions.mustache
 template python/models/model_declared_properties.mustache
 template python/models/model_open_properties.mustache
 template python/models/model_validated_unions.mustache
+template python/api/api_request.mustache
+template python/api/api_request_protocol.mustache
+template python/api/api_streaming_response.mustache
+template python/api/operation_forward.mustache
+template python/built_request.mustache
 loop vendorExtensions.py.orderedTable
 loop vendorExtensions.py.extensionLines
 loop vendorExtensions.decided.queryStrings

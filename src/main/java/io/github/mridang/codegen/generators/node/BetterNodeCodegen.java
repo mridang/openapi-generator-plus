@@ -220,6 +220,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             filePlan.add("json_lines_stream.mustache", "src", "json-lines-stream.ts");
             filePlan.add("sse_stream.mustache", "src", "sse-stream.ts");
             filePlan.add("api_result.mustache", "src", "api-result.ts");
+            filePlan.add("built_request.mustache", "src", "built-request.ts");
             filePlan.add("configuration.mustache", "src", "configuration.ts");
             filePlan.add("transport_options.mustache", "src", "transport-options.ts");
             filePlan.add("server_configuration.mustache", "src", "server-configuration.ts");
@@ -1220,6 +1221,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final List<String> cursor = new ArrayList<>();
         final List<String> offset = new ArrayList<>();
         final List<String> pageNumber = new ArrayList<>();
+        final List<String> page = new ArrayList<>();
         for (final Object entry : declared instanceof List ? (List<?>) declared : List.of()) {
             final Map<?, ?> field = (Map<?, ?>) entry;
             final String name = String.valueOf(field.get("name"));
@@ -1227,9 +1229,10 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             args.add(name);
             final boolean options = Boolean.TRUE.equals(field.get("isOptions"));
             final String spread = "{ ...options, " + cursorOption + ": ";
-            cursor.add(options ? spread + "cursor }" : name);
-            offset.add(options ? spread + "offset }" : name);
-            pageNumber.add(options ? spread + "pageNumber }" : name);
+            cursor.add(options ? spread + "cursor }" : pageArgument(name, "cursor", cursorOption));
+            offset.add(options ? spread + "offset }" : pageArgument(name, "offset", cursorOption));
+            pageNumber.add(options ? spread + "pageNumber }" : pageArgument(name, "pageNumber", cursorOption));
+            page.add("requestOptions".equals(name) ? "BaseApi.followPage(requestOptions, pageUrl)" : name);
         }
         text.put("signature", String.join(", ", signature));
         text.put("signatureLead", signature.stream().map(part -> part + ", ").collect(Collectors.joining()));
@@ -1238,7 +1241,18 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         text.put("argsCursor", String.join(", ", cursor));
         text.put("argsOffset", String.join(", ", offset));
         text.put("argsPageNumber", String.join(", ", pageNumber));
+        text.put("argsPage", String.join(", ", page));
         text.put("result", op.returnType == null || op.returnType.isEmpty() ? "void" : op.returnType);
+    }
+
+    /**
+     * One argument of a page request: the per-call options lose their {@code requestUrl} after the first
+     * page, which is the one that asks for the value the caller gave; any other argument is repeated.
+     */
+    private static String pageArgument(String name, String value, String cursorOption) {
+        return "requestOptions".equals(name)
+                ? "BaseApi.pageOptions(requestOptions, " + value + " === (options?." + cursorOption + " ?? undefined))"
+                : name;
     }
 
     /** The arguments of the request call that follow from the body and the declared error responses. */

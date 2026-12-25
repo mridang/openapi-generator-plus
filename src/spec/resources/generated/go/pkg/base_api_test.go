@@ -1321,6 +1321,17 @@ func TestBaseApiUnit_EverySendCarriesTheNumberOfItsAttemptWhichTheRetryNotificat
 	if numbers := server.values(name); !slices.Equal(numbers, []string{"1", "2", "1"}) {
 		t.Errorf("expected the replay after a 401 to start at 1 again, got %q", numbers)
 	}
+
+	/* The number belongs on every hop, whatever the header is called. */
+	other := serveAttempts(t)
+	server = serveAttempts(t, attemptReply{status: 307, headers: map[string]string{"Location": other.URL + "/things"}})
+	secretly := func(b *TransportOptionsBuilder) { b.AttemptHeader("X-Attempt-Key") }
+	if _, err := (attemptCall{method: "GET", configure: secretly}).send(t, server); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if numbers := other.values("X-Attempt-Key"); !slices.Equal(numbers, []string{"1"}) {
+		t.Errorf("expected the number on the other origin, got %q", numbers)
+	}
 }
 
 // bhv: retries961
@@ -1496,6 +1507,29 @@ func TestBaseApiUnit_AStreamedBodyAndACallWithItsOwnContentEncodingAreNotCompres
 		}
 		if got := server.values("Content-Encoding"); !slices.Equal(got, []string{"x-mine"}) || string(server.bodies[0]) != `{"name":"rex"}` {
 			t.Errorf("%s: expected the caller's encoding and an untouched body, got %q and %q", source, got, server.bodies[0])
+		}
+	}
+}
+
+// An unnamed part has no field name to fall back on, so it has a filename only when its source has one.
+// bhv: operations960
+func TestBaseApiUnit_AnUnnamedFilePartTakesItsFilenameAndMediaTypeFromItsBodySource(t *testing.T) {
+	t.Parallel()
+	source := BodyFromBytes([]byte("data"))
+	for want, part := range map[string]*BodySource{
+		"Content-Disposition: form-data\r\nContent-Type: application/octet-stream\r\n":            source,
+		"Content-Disposition: form-data; filename=\"a.pdf\"\r\nContent-Type: application/pdf\r\n": source.WithFilename("a.pdf"),
+		"Content-Disposition: form-data; filename=\"a.pdf\"\r\nContent-Type: image/x-scan\r\n":    source.WithFilename("a.pdf").WithContentType("image/x-scan"),
+		"Content-Disposition: form-data\r\nContent-Type: image/x-scan\r\n":                        source.WithContentType("image/x-scan"),
+	} {
+		server := serveAttempts(t)
+		client := NewDefaultApiClient(nil)
+		t.Cleanup(func() { _ = client.Close() })
+		if _, err := client.SendRequest("POST", server.URL, map[string]string{}, orderedParts{part}); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if body := string(server.bodies[0]); !strings.Contains(body, want) {
+			t.Errorf("expected %q in %q", want, body)
 		}
 	}
 }
