@@ -59,6 +59,7 @@ module Petstore::Client
       return check_memo(value, prefix) if value.instance_of?(::Petstore::Client::Models::Memo)
       return check_order(value, prefix) if value.instance_of?(::Petstore::Client::Models::Order)
       return check_pet(value, prefix) if value.instance_of?(::Petstore::Client::Models::Pet)
+      return check_pet_profile_update(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetProfileUpdate)
       return check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields)
       return check_pet_with_owner(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetWithOwner)
       return check_quota(value, prefix) if value.instance_of?(::Petstore::Client::Models::Quota)
@@ -209,6 +210,19 @@ module Petstore::Client
       nil
     end
 
+    # Checks the properties of a {Models::PetProfileUpdate} in declaration order.
+    # @param value [Models::PetProfileUpdate] the model
+    # @param prefix [String] the path of the model, ending in a dot when not empty
+    # @return [void]
+    def self.check_pet_profile_update(value, prefix)
+      field = value.nickname
+      unless field.nil?
+        path = "#{prefix}nickname"
+        fail_at(path, 'must be at most 40 characters long') if above?(field.length, 40)
+      end
+      nil
+    end
+
     # Checks the properties of a {Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields} in declaration order.
     # @param value [Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields] the model
     # @param prefix [String] the path of the model, ending in a dot when not empty
@@ -327,6 +341,7 @@ module Petstore::Client
                          :check_memo,
                          :check_order,
                          :check_pet,
+                         :check_pet_profile_update,
                          :check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
                          :check_pet_with_owner,
                          :check_quota

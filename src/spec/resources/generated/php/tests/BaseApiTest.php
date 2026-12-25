@@ -93,6 +93,7 @@ test('a typed operation call fails when the server answers with a client error s
         ->toThrow(NotFoundException::class);
 })->group('misc025');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a response status raises the exception class declared for that status', function (int $status, string $expectedClass): void {
     try {
         makeBaseApiTestableApi()->call(
@@ -1266,8 +1267,8 @@ test('skips deserialization for non json content type', function (): void {
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a text plain body for a model return is rejected naming the content type', function (string $returnType, string $contentType): void {
-    $client = new class($contentType) implements ApiClient {
-        public function __construct(private readonly string $contentType)
+    $client = new readonly class ($contentType) implements ApiClient {
+        public function __construct(private string $contentType)
         {
         }
 
@@ -1556,6 +1557,7 @@ test('a multipart part whose encoding declares a content type sends it after its
     expect(substr_count($sent, 'text/markdown'))->toBe(1);
 })->group('serializationwire503');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a multipart part whose encoding lists several content types is sent with the one the caller picks', function (): void {
     $sent = '';
     $mock = new MockHttpClient(
@@ -1658,7 +1660,6 @@ test('a chosen content type outside the declared list is refused and nothing is 
     expect($sent)->toBe('');
 })->group('serializationwire506');
 
-/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a supplied part header with no fixed value is sent on its part after the fixed headers', function (): void {
     $sent = '';
     $mock = new MockHttpClient(
@@ -3563,7 +3564,6 @@ test('with several schemes the client uses the first it holds and sends none whe
     expect($none->capturedHeaders)->not->toHaveKey('X-API-Key');
 })->group('auth047');
 
-/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a request with no body sends no Content-Type header whatever the default headers case', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost', ['content-type' => 'application/json']);
@@ -4167,6 +4167,7 @@ test('a timeout still raises the network timeout error when an unused cancellati
     expect($token->isCancelled())->toBeFalse();
 })->group('transport085');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('the finish hook gets the cancellation and the call raises it again, never as the timeout error', function (): void {
     $server = cancellationSilentServer();
     $hook = new RecordingCallHook();
@@ -4609,6 +4610,7 @@ test('a non 2xx streaming call raises the typed error with the status and body n
     'internal error' => [500, InternalServerErrorException::class],
 ]);
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a stream call sends the same user agent, request id, trace context and authentication as a buffered call', function (): void {
     /** @var list<array<string, list<string>>> $seen */
     $seen = [];

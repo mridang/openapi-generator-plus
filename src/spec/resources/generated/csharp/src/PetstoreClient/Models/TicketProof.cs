@@ -91,7 +91,7 @@ public class TicketProof(object value)
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class TicketProofConverter : JsonConverter<TicketProof>
+    internal sealed class TicketProofConverter : JsonConverter<TicketProof>
     {
         public override TicketProof? Read(
             ref Utf8JsonReader reader,
@@ -115,7 +115,7 @@ public class TicketProof(object value)
                     raw,
                     options
                 ),
-                null => throw new JsonException("Missing discriminator property 'method' in TicketProof"),
+                null => throw new JsonException("Missing discriminator property 'method'"),
                 _ => throw new JsonException(
                     $"Unknown discriminator value for TicketProof: '{found}'"
                 ),
@@ -135,7 +135,11 @@ public class TicketProof(object value)
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the TicketProof union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

@@ -34,12 +34,12 @@ class RustFieldViewTest {
         props.put("value", schema);
         final Map<String, Schema<?>> components = new LinkedHashMap<>();
         components.put("Holder", required ? object(props, "value") : object(props));
-        property.vendorExtensions.put("decided", SharedModelGenerator
+        final DecidedModel holder = SharedModelGenerator
                 .generate(components, RustModelDescriptor.DESCRIPTOR)
                 .models()
-                .get(ModelId.of("Holder"))
-                .fields()
-                .get(0));
+                .get(ModelId.of("Holder"));
+        holder.spellPresence(new BetterRustCodegen().fieldSyntax());
+        property.vendorExtensions.put("decided", holder.fields().get(0));
         return new RustFieldView(property, new DocText(RustModelDescriptor.DESCRIPTOR));
     }
 
@@ -364,41 +364,43 @@ class RustFieldViewTest {
 
     @Test
     void aPlainFieldIsAParameterOfTheConstructor() {
-        assertEquals(YES, view(string(null), true).plainParameterBlock());
+        assertEquals(List.of("value: String, "), view(string(null), true).plainParameters());
     }
 
     @Test
     void aDiscriminatorFieldIsNotAPlainParameter() {
-        assertEquals(NO, discriminatorView().plainParameterBlock());
+        assertEquals(List.of(), discriminatorView().plainParameters());
     }
 
     @Test
     void aRequiredPlainFieldIsSetByTheStructDefault() {
-        assertEquals(YES, view(string(null), true).requiredPlainBlock());
+        assertEquals(List.of("value"), view(string(null), true).requiredPlainNames());
     }
 
     @Test
     void anOptionalFieldIsNotSetByTheStructDefault() {
-        assertEquals(NO, view(string(null), false).requiredPlainBlock());
+        assertEquals(List.of(), view(string(null), false).requiredPlainNames());
     }
 
     @Test
     void anOptionalFieldWithADefaultIsSeededWithIt() {
-        assertEquals(YES, view(withDefault(string(null), "x"), false).seededFieldBlock());
+        final RustFieldView view = view(withDefault(string(null), "x"), false);
+        final DecidedModel.Field field = view.decided().get(0);
+        assertEquals(List.of("value: " + field.fieldOptionalDefault() + ","), view.seededFieldLines());
     }
 
     @Test
     void anOptionalFieldWithoutADefaultIsNotSeeded() {
-        assertEquals(NO, view(string(null), false).seededFieldBlock());
+        assertEquals(List.of(), view(string(null), false).seededFieldLines());
     }
 
     @Test
     void anOptionalFieldWithoutADefaultStartsEmptyInTheBlock() {
-        assertEquals(YES, view(string(null), false).emptyFieldBlock());
+        assertEquals(List.of("value: None,"), view(string(null), false).emptyFieldLines());
     }
 
     @Test
     void aRequiredFieldDoesNotStartEmpty() {
-        assertEquals(NO, view(string(null), true).emptyFieldBlock());
+        assertEquals(List.of(), view(string(null), true).emptyFieldLines());
     }
 }

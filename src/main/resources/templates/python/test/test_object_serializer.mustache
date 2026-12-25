@@ -23,6 +23,8 @@ from {{modelPackage}}.metadata import Metadata
 from {{modelPackage}}.native_values import NativeValues
 from {{modelPackage}}.order import Order, OrderStatusEnum
 from {{modelPackage}}.pet import Pet
+from {{modelPackage}}.pet_keeper_update import PetKeeperUpdate
+from {{modelPackage}}.pet_profile_update import PetProfileUpdate
 from {{modelPackage}}.tag import Tag
 
 
@@ -435,6 +437,8 @@ class TestDecodeFailurePath:
         [
             pytest.param('{"id":"x"}', 'Category', 'id', id='a property'),
             pytest.param('{"name":"a","photoUrls":[],"category":{"id":"x"}}', 'Pet', 'category.id', id='a property of a nested model'),
+            pytest.param('{"keeper":{"phone":5}}', 'PetProfileUpdate', 'keeper.phone', id='a property of a nested model that holds three states'),
+            pytest.param('{"checkedAt":"tomorrow"}', 'PetProfileUpdate', 'checkedAt', id='a bad date-time that holds three states'),
             pytest.param('{"value":"a","child":{"value":"b","child":{"value":3}}}', 'TreeNode', 'child.child.value', id='a nested model twice down'),
             pytest.param('[{"id":1},{"id":"x"}]', 'List[Tag]', '[1].id', id='a list of models'),
             pytest.param('{"name":"a","photoUrls":[],"tags":[{},{},{"id":"x"}]}', 'Pet', 'tags[2].id', id='a list property'),
@@ -4206,6 +4210,73 @@ class TestModelRequiredCopyAndEquality:
 
         assert isinstance(category, Category)
         assert category.id == 1
+
+
+class TestNullProperties:
+    @pytest.mark.bhv("langpython242")
+    def test_a_null_property_of_a_model_is_left_out_of_a_query_parameter(self) -> None:
+        from {{packageName}}.value_serializer import ValueSerializer
+
+        update = PetProfileUpdate(nickname=None, weight=4.5)
+        assert ValueSerializer.serialize_styled('filter', update, 'query', 'object', style='form', explode=True) == {
+            'weight': '4.5'
+        }
+
+
+class TestThreeStates:
+    @pytest.mark.bhv("threestate001")
+    def test_a_patch_body_property_that_is_left_out_is_not_written_and_takes_no_schema_default(self) -> None:
+        assert ObjectSerializer().serialize(PetProfileUpdate()) == '{}'
+
+    @pytest.mark.bhv("threestate002")
+    def test_a_patch_body_property_set_to_null_is_written_as_null(self) -> None:
+        update = PetProfileUpdate(nickname=None, motto=None)
+        assert json.loads(ObjectSerializer().serialize(update)) == {'nickname': None, 'motto': None}
+
+    @pytest.mark.bhv("threestate003")
+    def test_a_patch_body_property_set_to_a_value_is_written_as_that_value(self) -> None:
+        update = PetProfileUpdate(
+            nickname='Rex',
+            birthday=datetime.date(2024, 2, 29),
+            aliases=['Rexy'],
+            accessCode={{secretTypeName}}('1234'),
+            keeper=PetKeeperUpdate(phone=None),
+        )
+        assert json.loads(ObjectSerializer().serialize(update)) == json.loads(
+            '{"nickname":"Rex","birthday":"2024-02-29","aliases":["Rexy"],"accessCode":"1234","keeper":{"phone":null}}'
+        )
+
+    @pytest.mark.bhv("threestate007")
+    def test_a_patch_body_reads_a_union_a_free_form_object_and_a_subtype_and_writes_each_back(self) -> None:
+        for text in (
+            '{"treat":5,"notes":{"a":1},"kennel":{"kind":"kennel","address":null,"doors":2}}',
+            '{"treat":"bone","notes":null,"kennel":{"kind":"kennel","doors":null}}',
+        ):
+            update = ObjectSerializer().deserialize(text, 'PetProfileUpdate')
+            assert json.loads(ObjectSerializer().serialize(update)) == json.loads(text)
+
+    @pytest.mark.bhv("threestate004")
+    def test_a_patch_body_reads_an_absent_key_a_null_and_a_value_as_three_states_and_writes_each_back(self) -> None:
+        text = '{"nickname":null,"weight":4.5,"temperament":"calm","keeper":{"phone":null}}'
+        update = ObjectSerializer().deserialize(text, 'PetProfileUpdate')
+        assert update.nickname is None and 'nickname' in update.model_fields_set
+        assert update.weight == 4.5
+        assert update.motto is None and 'motto' not in update.model_fields_set
+        assert 'phone' in update.keeper.model_fields_set
+        assert json.loads(ObjectSerializer().serialize(update)) == json.loads(text)
+
+    @pytest.mark.bhv("threestate005")
+    def test_a_patch_body_with_a_null_property_is_not_equal_to_one_with_that_property_absent(self) -> None:
+        cleared = PetProfileUpdate(nickname=None)
+        assert cleared != PetProfileUpdate()
+        assert cleared == PetProfileUpdate(nickname=None)
+
+    @pytest.mark.bhv("threestate006")
+    def test_a_copy_of_a_patch_body_can_clear_one_property_and_keeps_the_absent_ones_absent(self) -> None:
+        update = PetProfileUpdate(nickname='Rex')
+        cleared = update.model_copy(update={'nickname': None})
+        assert ObjectSerializer().serialize(cleared) == '{"nickname":null}'
+        assert ObjectSerializer().serialize(update) == '{"nickname":"Rex"}'
 
 
 class TestNullWrittenAsNull:

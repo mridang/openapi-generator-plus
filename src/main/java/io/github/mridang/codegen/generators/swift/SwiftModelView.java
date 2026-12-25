@@ -94,9 +94,10 @@ public final class SwiftModelView {
         return enumerations().isEmpty() ? model.classname + " " + text : text;
     }
 
-    /** One item when the schema is deprecated. */
-    public List<Boolean> deprecations() {
-        return when(required().notedDeprecated());
+    /** The attribute that marks a deprecated schema, none for any other. */
+    public List<String> deprecations() {
+        return OptionalBlock.of(required().notedDeprecated()
+                ? "@available(*, deprecated, message: \"This schema is deprecated.\")" : null);
     }
 
     /** The external documentation of the schema, when it has any. */
@@ -174,9 +175,12 @@ public final class SwiftModelView {
                 "examples", OptionalBlock.of(
                         OptionalBlock.isSet(var.example) ? comment.apply(var.example) : null),
                 "pluralExamples", examples,
-                "readOnlyNotes", when(field.notedReadOnly()),
-                "writeOnlyNotes", when(field.notedWriteOnly()),
-                "deprecations", when(field.deprecated()),
+                "readOnlyNotes", OptionalBlock.of(field.notedReadOnly()
+                        ? "- Note: This property is read-only; it is still sent and received." : null),
+                "writeOnlyNotes", OptionalBlock.of(field.notedWriteOnly()
+                        ? "- Note: This property is write-only; it is still sent and received." : null),
+                "deprecations", OptionalBlock.of(field.deprecated()
+                        ? "@available(*, deprecated, message: \"This property is deprecated.\")" : null),
                 "declaration", declaration(field.boxed()),
                 "name", field.name(),
                 "typeText", field.typeText());
@@ -352,10 +356,26 @@ public final class SwiftModelView {
             variants.add(Map.of(
                     "name", variant.name(),
                     "typeText", variant.typeText(),
-                    "tuples", when(variant.tuple()),
-                    "singles", when(!variant.tuple())));
+                    "decodeBinding", decodeBinding(variant.typeText(), variant.tuple())));
         }
         return variants;
+    }
+
+    /** The binding that holds a variant when the JSON decodes as it; a tuple is decoded through its box. */
+    static String decodeBinding(String type, boolean tuple) {
+        return "let v = try? ObjectSerializer.decodeFromData(rawData, as: " + type
+                + (tuple ? "TupleBox.self).value" : ".self)");
+    }
+
+    /** The types of the variants that are tuples, which are encoded through their box. */
+    public List<String> tupleVariantTypes() {
+        final List<String> types = new ArrayList<>();
+        for (final var variant : required().variants()) {
+            if (variant.tuple()) {
+                types.add(variant.typeText());
+            }
+        }
+        return types;
     }
 
 

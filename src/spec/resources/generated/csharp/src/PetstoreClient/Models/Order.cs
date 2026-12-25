@@ -29,7 +29,7 @@ public record Order
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class StatusEnumConverter : JsonConverter<StatusEnum>
+    internal sealed class StatusEnumConverter : JsonConverter<StatusEnum>
     {
         public override StatusEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -55,7 +55,7 @@ public record Order
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {

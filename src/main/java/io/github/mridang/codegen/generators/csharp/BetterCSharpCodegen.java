@@ -310,6 +310,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add("body_source.mustache", invokerFolder, "BodySource.cs");
             filePlan.add("byte_stream.mustache", invokerFolder, "ByteStream.cs");
             filePlan.add("secret_string.mustache", invokerFolder, "SecretString.cs");
+            filePlan.add(FileCondition.THREE_STATE, "patch_value.mustache", invokerFolder, "PatchValue.cs");
             filePlan.add("event_stream.mustache", invokerFolder, "EventStream.cs");
             filePlan.add("server_sent_event.mustache", invokerFolder, "ServerSentEvent.cs");
             filePlan.add("stream_options.mustache", invokerFolder, "StreamOptions.cs");
@@ -326,6 +327,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add("server_configuration.mustache", invokerFolder, "ServerConfiguration.cs");
             filePlan.add("servers.mustache", invokerFolder, "Servers.cs");
             filePlan.add("object_serializer.mustache", invokerFolder, "ObjectSerializer.cs");
+            filePlan.add("model_json_context.mustache", invokerFolder, "ModelJsonContext.cs");
+            filePlan.add("model_shapes.mustache", invokerFolder, "ModelShapes.cs");
             filePlan.add("value_serializer.mustache", invokerFolder, "ValueSerializer.cs");
             filePlan.add("header_selector.mustache", invokerFolder, "HeaderSelector.cs");
             filePlan.add("constraint_validator.mustache", invokerFolder, "ConstraintValidator.cs");
@@ -339,7 +342,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add(
                 "open_telemetry_call_hook.mustache", invokerFolder, "OpenTelemetryCallHook.cs");
             filePlan.add("authenticator.mustache", Path.of(invokerFolder, "Auth").toString(), "IAuthenticator.cs");
-            filePlan.add("illink_descriptors.mustache", invokerFolder, "ILLink.Descriptors.xml");
             filePlan.add("csproj.mustache", invokerFolder, pkg + ".csproj");
             filePlan.add("editorconfig.mustache", "", ".editorconfig");
             filePlan.add("gitignore.mustache", "", ".gitignore");
@@ -1162,12 +1164,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         public List<Map<String, Object>> dispatches() {
             final List<Map<String, Object>> out = new ArrayList<>();
             for (final DecidedModel.Dispatch dispatch : decided().dispatches()) {
-                final String property = dispatch.property();
-                final String other = dispatch.defaultType() == null
-                        ? "null => throw new JsonException(\"Missing discriminator property '" + property + "'\"),"
-                        : "_ => global::" + rootNamespace + ".DecodePath.Read<" + dispatch.defaultType()
-                                + ">(raw, options),";
-                out.add(Map.of("property", property, "entries", dispatch.mapping(), "fallback", other,
+                out.add(Map.of("property", dispatch.property(), "entries", dispatch.mapping(),
+                        "fallbackTypes", OptionalBlock.of(dispatch.defaultType()),
                         "refusals", OptionalBlock.when(dispatch.defaultType() == null)));
             }
             return out;
@@ -1414,11 +1412,26 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
         public List<String> annotationLines() {
-            return decided().annotationLines();
+            if (!decided().threeState()) {
+                return decided().annotationLines();
+            }
+            /* The converter of a value is applied inside the three states of a PATCH body property (D460), by a
+             * converter that names both types, because the source generator reads no attribute of ours (D470). */
+            final String state = typeText();
+            final String held = state.substring(state.indexOf('<') + 1, state.length() - 1);
+            return decided().annotationLines().stream()
+                    .map(line -> line.replace("[JsonConverter(typeof(", "[JsonConverter(typeof("
+                            + ModelDescriptor.THREE_STATE_TYPE + "Converter<" + held + ", ").replace("))]", ">))]"))
+                    .toList();
         }
 
         public boolean jsonRequireds() {
             return decided().defaultText() == null && decided().required();
+        }
+
+        /** True when absent, null and a value of the property are three states (D460). */
+        private boolean threeStates() {
+            return decided().threeState();
         }
 
         /** The attribute that keeps a null on the wire. */
@@ -1484,6 +1497,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The attribute that keeps a null on the wire, as one line, or none. */
         public List<String> neverIgnoreLines() {
+            if (threeStates()) {
+                return List.of("[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]");
+            }
             return OptionalBlock.of(neverIgnores() ? "[JsonIgnore(Condition = JsonIgnoreCondition.Never)]" : null);
         }
 
@@ -1531,7 +1547,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The C# expression that describes the property's value: a mask when it is redacted. */
         public String describeValue() {
             final String name = name();
-            return decided().redacted()
+            return decided().redacted() && !decided().threeState()
                     ? "this." + name + " is null ? \"null\" : \"***\""
                     : "global::" + rootNamespace + ".ObjectSerializer.Describe(this." + name + ")";
         }

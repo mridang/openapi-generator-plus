@@ -106,6 +106,7 @@ template dart/models/model.mustache
 template dart/object_serializer.mustache
 template dart/page.mustache
 template dart/paginator.mustache
+template dart/patch_value.mustache
 template dart/per_call_options_fence.mustache
 template dart/pubspec.mustache
 template dart/readme.mustache
@@ -317,6 +318,7 @@ loop headerParams
 loop headers
 loop imports
 loop lines
+loop looseCopies
 loop vendorExtensions.importGroups
 loop keyed
 loop looseWrites
@@ -365,8 +367,13 @@ loop streamMethods
 loop strictWrites
 loop textList
 loop textValue
+loop threeStateModels
+loop threeStateReads
+loop threeStateSections
+loop threeStateWrites
 loop triedDecoders
 loop typeChecks
+loop typedCopies
 loop typedExtras
 loop undescribed
 loop unkeyed

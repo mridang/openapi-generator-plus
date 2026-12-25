@@ -65,7 +65,9 @@ class TestOneOfPetFood:
         json_str = '{"weightKg":2.5}'
         with pytest.raises(SerializationException) as exc_info:
             ObjectSerializer().deserialize(json_str, "PetFood")
-        assert str(exc_info.value).endswith("Missing discriminator property 'foodType' in PetFood")
+        assert str(exc_info.value).endswith(
+            "Missing discriminator property 'foodType' in PetFood"
+        )
 
     @pytest.mark.bhv("unions024")
     def test_an_empty_discriminator_value_is_refused(self) -> None:
@@ -83,7 +85,9 @@ class TestOneOfPetFood:
         json_str = '{"foodType":"raw","calories":300}'
         with pytest.raises(SerializationException) as exc_info:
             ObjectSerializer().deserialize(json_str, "PetFood")
-        assert str(exc_info.value).endswith("Unknown discriminator value 'raw' for PetFood")
+        assert str(exc_info.value).endswith(
+            "Unknown discriminator value 'raw' for PetFood"
+        )
 
     @pytest.mark.bhv("unions026")
     def test_unknown_discriminator_error_names_the_offending_value(self) -> None:
@@ -317,7 +321,9 @@ class TestAllOfVehicle:
     def test_an_all_of_base_payload_without_its_discriminator_fails(self) -> None:
         with pytest.raises(SerializationException) as exc_info:
             ObjectSerializer().deserialize('{"plate":"AB-12"}', "Vehicle")
-        assert "Missing discriminator property 'vehicleType' in Vehicle" in str(exc_info.value)
+        assert "Missing discriminator property 'vehicleType' in Vehicle" in str(
+            exc_info.value
+        )
 
     @pytest.mark.bhv("serializationobject301")
     def test_an_all_of_subtype_writes_its_discriminator_value_when_serialized(

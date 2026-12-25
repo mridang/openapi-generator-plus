@@ -20,7 +20,7 @@ public abstract record Vessel : global::System.Text.Json.Serialization.IJsonOnDe
     /// the value names (classic allOf inheritance). A missing or unknown value
     /// fails with a <see cref="global::System.Text.Json.JsonException"/> that names it.
     /// </summary>
-    private sealed class VesselConverter : JsonConverter<Vessel>
+    internal sealed class VesselConverter : JsonConverter<Vessel>
     {
         public override Vessel? Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -69,7 +69,7 @@ public abstract record Vessel : global::System.Text.Json.Serialization.IJsonOnDe
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value,
                 value.GetType(),

@@ -730,6 +730,8 @@ class ClientTest {
     assertTrue(petListed.contains("setPetPreferencesWithHttpInfo"));
     assertTrue(petListed.contains("updatePet"));
     assertTrue(petListed.contains("updatePetWithHttpInfo"));
+    assertTrue(petListed.contains("updatePetProfile"));
+    assertTrue(petListed.contains("updatePetProfileWithHttpInfo"));
     assertTrue(petListed.contains("uploadPetCertificate"));
     assertTrue(petListed.contains("uploadPetCertificateWithHttpInfo"));
     assertTrue(petListed.contains("uploadPetDocument"));

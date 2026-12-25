@@ -19,7 +19,7 @@ namespace PetstoreClient.Models;
 [JsonConverter(typeof(PetFoodConverter))]
 public abstract record PetFood
 {
-    private sealed class PetFoodConverter : JsonConverter<PetFood>
+    internal sealed class PetFoodConverter : JsonConverter<PetFood>
     {
         public override PetFood? Read(
             ref Utf8JsonReader reader,
@@ -60,7 +60,12 @@ public abstract record PetFood
             JsonSerializerOptions options
         )
         {
-            JsonSerializer.Serialize(writer, value, value.GetType(), options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value,
+                value.GetType(),
+                options
+            );
         }
     }
 }

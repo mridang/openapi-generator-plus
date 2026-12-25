@@ -69,7 +69,7 @@ internal sealed class AvailabilityConverter : JsonConverter<Availability>
         JsonSerializerOptions options
     )
     {
-        global::System.Text.Json.JsonSerializer.Serialize(
+        global::PetstoreClient.ObjectSerializer.WriteJson(
             writer,
             value switch
             {

@@ -20,7 +20,7 @@ public abstract record Shape : global::System.Text.Json.Serialization.IJsonOnDes
     /// the value names (classic allOf inheritance). A missing or unknown value
     /// fails with a <see cref="global::System.Text.Json.JsonException"/> that names it.
     /// </summary>
-    private sealed class ShapeConverter : JsonConverter<Shape>
+    internal sealed class ShapeConverter : JsonConverter<Shape>
     {
         public override Shape? Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -69,7 +69,7 @@ public abstract record Shape : global::System.Text.Json.Serialization.IJsonOnDes
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value,
                 value.GetType(),

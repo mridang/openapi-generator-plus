@@ -52,7 +52,7 @@ public record SubmitTicket : global::System.Text.Json.Serialization.IJsonOnDeser
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class ReplyChannelsEnumConverter : JsonConverter<ReplyChannelsEnum>
+    internal sealed class ReplyChannelsEnumConverter : JsonConverter<ReplyChannelsEnum>
     {
         public override ReplyChannelsEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -77,7 +77,7 @@ public record SubmitTicket : global::System.Text.Json.Serialization.IJsonOnDeser
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {

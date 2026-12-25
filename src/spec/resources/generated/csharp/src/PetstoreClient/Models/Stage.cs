@@ -56,7 +56,7 @@ internal sealed class StageConverter : JsonConverter<Stage>
 
     public override void Write(Utf8JsonWriter writer, Stage value, JsonSerializerOptions options)
     {
-        global::System.Text.Json.JsonSerializer.Serialize(
+        global::PetstoreClient.ObjectSerializer.WriteJson(
             writer,
             value switch
             {

@@ -3444,6 +3444,56 @@ module Petstore::Client
         )
       end
 
+      # Update a part of a pet's profile
+      # A property that is left out keeps its value, and a property that is null is cleared.
+      # @param pet_id [Integer] ID of the pet to update
+      # @param pet_profile_update [PetProfileUpdate]
+      # @param options [UpdatePetProfileOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [nil]
+      # @raise [ApiException] if fails to make API call
+      def update_pet_profile(pet_id, pet_profile_update, options = nil)
+        update_pet_profile_with_http_info(pet_id, pet_profile_update, options).data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiException] if fails to make API call
+      def update_pet_profile_with_http_info(pet_id, pet_profile_update, options = nil)
+        if pet_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'petId' when calling PetApi.update_pet_profile"
+        end
+
+        if pet_profile_update.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'pet_profile_update' when calling PetApi.update_pet_profile"
+        end
+
+        path = '/pet/{petId}/profile'
+        path = path.gsub('{petId}', ::Petstore::Client::ValueSerializer.serialize_styled('petId', pet_id, :path, 'integer', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        # A oneOf union body resolves to a bare Ruby value (e.g. a
+        # `format: byte` variant is a plain base64-bearing String), so the
+        # union's own wire-form rules are re-applied here before
+        # serialization. #encode_oneof_body is a no-op for non-union bodies
+        # (primitives, plain models) and for discriminated / model-ref unions,
+        # whose resolved value already serializes correctly.
+        request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(pet_profile_update, 'PetProfileUpdate')
+        invoke_api_for_result(
+          :PATCH, path, query_params, header_params, request_body,
+          [],
+          'application/json',
+          nil,
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          operation_id: 'PetApi.update_pet_profile',
+          spec_operation_id: 'updatePetProfile',
+          url_template: '/pet/{petId}/profile',
+          request_options: options
+        )
+      end
+
       # Upload the pet's adoption certificate
       # Attaches a single adoption certificate document. No metadata fields are required alongside the file.
       # @param pet_id [Integer]

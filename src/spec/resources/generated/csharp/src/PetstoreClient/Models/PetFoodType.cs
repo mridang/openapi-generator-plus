@@ -51,7 +51,7 @@ internal sealed class PetFoodTypeConverter : JsonConverter<PetFoodType>
         JsonSerializerOptions options
     )
     {
-        global::System.Text.Json.JsonSerializer.Serialize(
+        global::PetstoreClient.ObjectSerializer.WriteJson(
             writer,
             value switch
             {

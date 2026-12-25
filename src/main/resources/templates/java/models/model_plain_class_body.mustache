@@ -41,7 +41,7 @@
    * unmodifiable one, so the instance never shares a list with its caller. */
   private {{classname}}(Builder builder) {
 {{#vendorExtensions.javaModel.parentDiscriminators}}
-    super({{#vendorExtensions.javaModel.superArguments}}{{lead}}{{{value}}}{{/vendorExtensions.javaModel.superArguments}});
+    super({{#vendorExtensions.javaModel.superArguments}}{{lead}}{{#plains}}{{{value}}}{{/plains}}{{#threeStates}}builder.{{name}}IsSet ? {{invokerPackage}}.{{threeStateType}}.of({{{value}}}) : {{invokerPackage}}.{{threeStateType}}.absent(){{/threeStates}}{{/vendorExtensions.javaModel.superArguments}});
 {{/vendorExtensions.javaModel.parentDiscriminators}}
     builder.requireNullableProperties();
 {{#vendorExtensions.javaModel.properties}}
@@ -54,6 +54,11 @@
     this.{{name}} =
         {{{coded.copyNullableProperty}}};
 {{/nullableValues}}
+{{#threeStates}}
+    this.{{name}} = builder.{{name}}IsSet
+        ? {{invokerPackage}}.{{threeStateType}}.of({{{coded.copyNullableProperty}}})
+        : {{invokerPackage}}.{{threeStateType}}.absent();
+{{/threeStates}}
 {{/own}}
 {{/vendorExtensions.javaModel.properties}}
 {{#vendorExtensions.javaModel.extras}}
@@ -79,7 +84,7 @@
   public Builder toBuilder() {
     Builder builder = new Builder();
 {{#vendorExtensions.javaModel.properties}}
-    builder.{{name}} = this.{{name}};
+    builder.{{name}} = this.{{name}}{{heldValue}};
 {{#fieldLines.markSetOnCopy}}
     {{{.}}}
 {{/fieldLines.markSetOnCopy}}

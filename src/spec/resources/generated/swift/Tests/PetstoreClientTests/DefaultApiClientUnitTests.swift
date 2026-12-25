@@ -1711,11 +1711,11 @@ import Testing
     #expect(
       await server.waitForClientGone(),
       "the server saw the connection dropped and was not made to finish the body")
-        do {
+    do {
       _ = try await iterator.next()
-            Issue.record("a read after close must throw")
-        } catch let error as ConfigurationException {
-            #expect(String(describing: error).contains("The byte stream is closed"))
+      Issue.record("a read after close must throw")
+    } catch let error as ConfigurationException {
+      #expect(String(describing: error).contains("The byte stream is closed"))
     }
   }
 

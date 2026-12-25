@@ -52,7 +52,7 @@ public record EpisodeEntry
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class TypeEnumConverter : JsonConverter<TypeEnum>
+    internal sealed class TypeEnumConverter : JsonConverter<TypeEnum>
     {
         public override TypeEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -76,7 +76,7 @@ public record EpisodeEntry
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {

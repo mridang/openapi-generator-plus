@@ -223,6 +223,7 @@ loop splitLines
 loop textItemLines
 loop textScalarLines
 loop texts
+loop threeStateSections
 loop variants
 loop vendorExtensions.decided.namedExamples
 loop vendorExtensions.decided.opErrorSchemaResponses

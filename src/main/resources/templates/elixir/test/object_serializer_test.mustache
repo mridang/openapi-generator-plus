@@ -4181,6 +4181,79 @@ defmodule {{moduleName}}.ObjectSerializerTest do
 {{/ex.roundTripModels}}
   )
 
+  describe "three states of a PATCH body" do
+    @tag bhv: "threestate001"
+    test "a PATCH body property that is left out is not written and takes no schema default" do
+      assert {{moduleName}}.ObjectSerializer.serialize(%{{moduleName}}.Models.PetProfileUpdate{}) == "{}"
+    end
+
+    @tag bhv: "threestate002"
+    test "a PATCH body property set to null is written as null" do
+      update = %{{moduleName}}.Models.PetProfileUpdate{nickname: nil, motto: nil}
+      assert Jason.decode!({{moduleName}}.ObjectSerializer.serialize(update)) == %{"nickname" => nil, "motto" => nil}
+    end
+
+    @tag bhv: "threestate003"
+    test "a PATCH body property set to a value is written as that value" do
+      update = %{{moduleName}}.Models.PetProfileUpdate{
+        nickname: "Rex",
+        birthday: ~D[2024-02-29],
+        aliases: ["Rexy"],
+        access_code: {{moduleName}}.SecretString.new("1234"),
+        keeper: %{{moduleName}}.Models.PetKeeperUpdate{phone: nil}
+      }
+
+      expected = ~s({"nickname":"Rex","birthday":"2024-02-29","aliases":["Rexy"],"accessCode":"1234","keeper":{"phone":null}})
+      assert Jason.decode!({{moduleName}}.ObjectSerializer.serialize(update)) == Jason.decode!(expected)
+    end
+
+    @tag bhv: "langelixir129"
+    test "an absent or null property of a PATCH body is left out of a query parameter" do
+      update = %{{moduleName}}.Models.PetProfileUpdate{nickname: nil, weight: 4.5}
+
+      assert {{moduleName}}.ValueSerializer.serialize_deep_object("filter", update) == [
+               {"filter[weight]", "4.5"}
+             ]
+    end
+
+    @tag bhv: "threestate007"
+    test "a PATCH body reads a union, a free-form object and a subtype and writes each back" do
+      for json <- [
+            ~s({"treat":5,"notes":{"a":1},"kennel":{"kind":"kennel","address":null,"doors":2}}),
+            ~s({"treat":"bone","notes":null,"kennel":{"kind":"kennel","doors":null}})
+          ] do
+        update = {{moduleName}}.ObjectSerializer.deserialize(json, "PetProfileUpdate")
+        assert Jason.decode!({{moduleName}}.ObjectSerializer.serialize(update)) == Jason.decode!(json)
+      end
+    end
+
+    @tag bhv: "threestate004"
+    test "a PATCH body reads an absent key, a null and a value as three states and writes each back" do
+      json = ~s({"nickname":null,"weight":4.5,"temperament":"calm","keeper":{"phone":null}})
+      update = {{moduleName}}.ObjectSerializer.deserialize(json, "PetProfileUpdate")
+      assert update.nickname == nil
+      assert update.weight == 4.5
+      assert {{moduleName}}.{{threeStateType}}.absent?(update.motto)
+      assert update.keeper.phone == nil
+      assert Jason.decode!({{moduleName}}.ObjectSerializer.serialize(update)) == Jason.decode!(json)
+    end
+
+    @tag bhv: "threestate005"
+    test "a PATCH body with a null property is not equal to one with that property absent" do
+      cleared = %{{moduleName}}.Models.PetProfileUpdate{nickname: nil}
+      refute {{moduleName}}.ObjectSerializer.equal?(cleared, %{{moduleName}}.Models.PetProfileUpdate{})
+      assert {{moduleName}}.ObjectSerializer.equal?(cleared, %{{moduleName}}.Models.PetProfileUpdate{nickname: nil})
+    end
+
+    @tag bhv: "threestate006"
+    test "a copy of a PATCH body can clear one property and keeps the absent ones absent" do
+      update = %{{moduleName}}.Models.PetProfileUpdate{nickname: "Rex"}
+      cleared = %{update | nickname: nil}
+      assert {{moduleName}}.ObjectSerializer.serialize(cleared) == ~s({"nickname":null})
+      assert {{moduleName}}.ObjectSerializer.serialize(update) == ~s({"nickname":"Rex"})
+    end
+  end
+
   describe "round trip of every model" do
     @tag bhv: "serialization851"
     test "a nullable property with a default that is null is written as null and reads back as null" do
@@ -4497,6 +4570,8 @@ defmodule {{moduleName}}.ObjectSerializerTest do
       for {name, json, type, path} <- [
             {"a property", ~s({"id":"x"}), "Category", "id"},
             {"a property of a nested model", ~s({"name":"a","photoUrls":[],"category":{"id":"x"}}), "Pet", "category.id"},
+            {"a property of a nested model that holds three states", ~s({"keeper":{"phone":5}}), "PetProfileUpdate", "keeper.phone"},
+            {"a bad date-time that holds three states", ~s({"checkedAt":"tomorrow"}), "PetProfileUpdate", "checkedAt"},
             {"a nested model twice down", ~s({"value":"a","child":{"value":"b","child":{"value":3}}}), "TreeNode", "child.child.value"},
             {"a list of models", ~s([{"id":1},{"id":"x"}]), "[Tag]", "[1].id"},
             {"a list property", ~s({"name":"a","photoUrls":[],"tags":[{},{},{"id":"x"}]}), "Pet", "tags[2].id"},

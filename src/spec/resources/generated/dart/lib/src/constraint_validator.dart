@@ -13,6 +13,7 @@ import 'models/allowance_tier.dart';
 import 'models/memo.dart';
 import 'models/order.dart';
 import 'models/pet.dart';
+import 'models/pet_profile_update.dart';
 import 'models/pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.dart';
 import 'models/pet_with_owner.dart';
 import 'models/quota.dart';
@@ -62,6 +63,10 @@ void _validateValue(Object? value, String prefix) {
   }
   if (value.runtimeType == Pet) {
     _checkPet(value as Pet, prefix);
+    return;
+  }
+  if (value.runtimeType == PetProfileUpdate) {
+    _checkPetProfileUpdate(value as PetProfileUpdate, prefix);
     return;
   }
   if (value.runtimeType ==
@@ -239,6 +244,16 @@ void _checkPet(Pet value, String prefix) {
     }
     if (_mismatch(_petNicknamePattern, field)) {
       _fail(path, 'must match the pattern ^(?!admin)[a-z\']+\$');
+    }
+  }
+}
+
+/// Checks the properties of a [PetProfileUpdate] in declaration order.
+void _checkPetProfileUpdate(PetProfileUpdate value, String prefix) {
+  if (value.nickname.value case final field?) {
+    final path = _at(prefix, 'nickname');
+    if (_longer(field.runes.length, 40)) {
+      _fail(path, 'must be at most 40 characters long');
     }
   }
 }

@@ -1129,6 +1129,8 @@ void main() {
         expect(petInterface, contains(' setPetPreferencesWithHttpInfo('));
         expect(petInterface, contains(' updatePet('));
         expect(petInterface, contains(' updatePetWithHttpInfo('));
+        expect(petInterface, contains(' updatePetProfile('));
+        expect(petInterface, contains(' updatePetProfileWithHttpInfo('));
         expect(petInterface, contains(' uploadPetCertificate('));
         expect(petInterface, contains(' uploadPetCertificateWithHttpInfo('));
         expect(petInterface, contains(' uploadPetDocument('));

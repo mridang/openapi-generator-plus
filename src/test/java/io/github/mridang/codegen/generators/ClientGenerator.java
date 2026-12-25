@@ -54,6 +54,9 @@ public final class ClientGenerator {
         "{\"listPetEvents\":{\"style\":\"token\",\"requestParam\":\"since\","
             + "\"responseProperty\":\"upto\",\"itemsProperty\":\"events\"},"
             + "\"listPetArchive\":\"none\"}");
+    // D460: the petstore has one PATCH body with a schema, and its optional nullable properties are
+    // the ones that hold three states.
+    golden.putIfAbsent("threeStateOptional", "true");
     generateClient(generatorName, golden, outputDir, specUrl.getPath());
   }
 

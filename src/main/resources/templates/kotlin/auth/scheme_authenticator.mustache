@@ -20,7 +20,7 @@ class {{className}} : {{baseClass}} {
      * @param {{name}} {{{doc}}}
 {{/ktParameters}}
 {{#ktThrowing}}
-     * @throws IllegalArgumentException if a credential is neither passed nor set in its variable
+     * {{{.}}}
 {{/ktThrowing}}
      */
     constructor({{#ktParameters}}{{separator}}{{name}}: {{{declaredType}}}{{/ktParameters}}) : super({{#ktSuperArguments}}{{separator}}{{{text}}}{{/ktSuperArguments}})

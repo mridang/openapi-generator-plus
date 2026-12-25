@@ -244,7 +244,8 @@ final class NodeModelBlocks {
                 continue;
             }
             tupleTypes.add(field.typeText());
-            if (field.writesNull()) {
+            // A null of a PATCH body property is one the caller set, and an absent one is undefined (D460).
+            if (field.writesNull() || field.threeState()) {
                 writesNull.add(property.name);
             }
             if (field.renamed()) {
@@ -322,6 +323,8 @@ final class NodeModelBlocks {
             decimals.add(true);
         }
         view.put("decimalEqualityArgument", decimalEqualityArgument(decimals.size()));
+        view.put("threeStateBlocks", OptionalBlock.when(property.vendorExtensions.get("decided")
+                instanceof DecidedModel.Field decidedField && decidedField.threeState()));
         property.vendorExtensions.put(KEY, view);
     }
 

@@ -50,7 +50,7 @@ internal sealed class SwatchConverter : JsonConverter<Swatch>
 
     public override void Write(Utf8JsonWriter writer, Swatch value, JsonSerializerOptions options)
     {
-        global::System.Text.Json.JsonSerializer.Serialize(
+        global::PetstoreClient.ObjectSerializer.WriteJson(
             writer,
             value switch
             {

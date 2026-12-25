@@ -1733,13 +1733,13 @@ class StoreApi(BaseApi):
     async def get_ledger_entry_with_http_info(
         self,
         account_id: StrictStr,
-        path: StrictStr,
+        path_param: StrictStr,
         options: Optional[GetLedgerEntryOptions] = None,
     ) -> "ApiResult[ApiResponse]":
         """Read a ledger entry, whose path parameter is named like a local of the generated method (with HTTP info)
         The query parameter has the wire name of a path parameter, and the path parameter is named path.
         :param account_id:  (required)
-        :param path:  (required)
+        :param path_param:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -1749,7 +1749,7 @@ class StoreApi(BaseApi):
                 "Missing the required parameter 'accountId' when calling StoreApi.get_ledger_entry"
             )
 
-        if path is None or path == "":
+        if path_param is None or path_param == "":
             raise ValueError(
                 "Missing the required parameter 'path' when calling StoreApi.get_ledger_entry"
             )
@@ -1767,7 +1767,7 @@ class StoreApi(BaseApi):
             "{" + "path" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "path", path, "path", "string", None, "simple", False
+                    "path", path_param, "path", "string", None, "simple", False
                 )
             ),
         )

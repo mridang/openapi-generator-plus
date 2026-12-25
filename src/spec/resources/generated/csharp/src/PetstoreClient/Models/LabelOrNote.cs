@@ -91,7 +91,7 @@ public class LabelOrNote(object value)
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class LabelOrNoteConverter : JsonConverter<LabelOrNote>
+    internal sealed class LabelOrNoteConverter : JsonConverter<LabelOrNote>
     {
         public override LabelOrNote? Read(
             ref Utf8JsonReader reader,
@@ -105,12 +105,16 @@ public class LabelOrNote(object value)
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
             try
             {
-                return new LabelOrNote(JsonSerializer.Deserialize<string>(raw, options)!);
+                return new LabelOrNote(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<string>(raw, options)!
+                );
             }
             catch (JsonException) { }
             try
             {
-                return new LabelOrNote(JsonSerializer.Deserialize<Note>(raw, options)!);
+                return new LabelOrNote(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<Note>(raw, options)!
+                );
             }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
@@ -135,7 +139,11 @@ public class LabelOrNote(object value)
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the LabelOrNote union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

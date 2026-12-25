@@ -91,7 +91,7 @@ public class LabelFilter(object value)
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class LabelFilterConverter : JsonConverter<LabelFilter>
+    internal sealed class LabelFilterConverter : JsonConverter<LabelFilter>
     {
         public override LabelFilter? Read(
             ref Utf8JsonReader reader,
@@ -105,12 +105,16 @@ public class LabelFilter(object value)
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
             try
             {
-                return new LabelFilter(JsonSerializer.Deserialize<LabelMatch>(raw, options)!);
+                return new LabelFilter(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<LabelMatch>(raw, options)!
+                );
             }
             catch (JsonException) { }
             try
             {
-                return new LabelFilter(JsonSerializer.Deserialize<LabelNot>(raw, options)!);
+                return new LabelFilter(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<LabelNot>(raw, options)!
+                );
             }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
@@ -135,7 +139,11 @@ public class LabelFilter(object value)
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the LabelFilter union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

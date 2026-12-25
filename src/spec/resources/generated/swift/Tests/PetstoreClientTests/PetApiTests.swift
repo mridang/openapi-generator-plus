@@ -4292,6 +4292,30 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func updatePetProfile(
+    petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions?
+  ) async throws {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "updatePetProfile(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func updatePetProfileWithHTTPInfo(
+    petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions?
+  ) async throws -> ApiResult<Void> {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "updatePetProfileWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
   public func uploadPetCertificate(petId: Int64, options: UploadPetCertificateOptions) async throws
     -> ApiResponse
   {

@@ -574,6 +574,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             filePlan.add("body_source.mustache", invokerFolder, "BodySource.kt");
             filePlan.add("byte_stream.mustache", invokerFolder, "ByteStream.kt");
             filePlan.add("secret_string.mustache", invokerFolder, "SecretString.kt");
+            filePlan.add(FileCondition.THREE_STATE, "patch_value.mustache", invokerFolder, "PatchValue.kt");
             filePlan.add("event_stream.mustache", invokerFolder, "EventStream.kt");
             filePlan.add("server_sent_event.mustache", invokerFolder, "ServerSentEvent.kt");
             filePlan.add("stream_options.mustache", invokerFolder, "StreamOptions.kt");
@@ -1228,8 +1229,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
      * Prepares what the API templates print for the operation: see {@link KotlinApiViews}.
      *
      * @param op the operation, after its decorators were populated
+     * @param classname the API class the operation is declared in
      */
-    void viewCall(CodegenOperation op) {
+    void viewCall(CodegenOperation op, String classname) {
         final Object found = op.vendorExtensions.get("decided");
         if (!(found instanceof DecidedOperationView call)) {
             return;
@@ -1240,7 +1242,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         op.vendorExtensions.put("kotlinOrdered", orderedTable(op));
         op.vendorExtensions.put("kotlinStreamInvoker", call.callStreamsSse() ? "invokeApiForSse" : "invokeApiForJsonLines");
         op.vendorExtensions.put("kotlinStreamItem", view.get("streamItem"));
-        KotlinApiViews.share(op, apiViews().operation(op, call,
+        KotlinApiViews.share(op, apiViews().operation(op, classname, call,
                 String.valueOf(additionalProperties.getOrDefault("sseTerminator", ""))));
     }
 
@@ -1356,7 +1358,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 printStreamReturn(op, decidedOperation(op).stream());
                 spellOptionReads(op);
                 spellRequest(op, result.getOperations().getClassname());
-                viewCall(op);
+                viewCall(op, result.getOperations().getClassname());
                 addPagedItemImport(op, imports);
                 anyBodySource |= op.bodyParam != null && "BodySource".equals(op.bodyParam.dataType);
                 anyBodySource |= usesMultipartFile(op);

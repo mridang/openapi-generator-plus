@@ -1054,6 +1054,8 @@ class TestMocking:
         assert "set_pet_preferences_with_http_info" in pet_listed
         assert "update_pet" in pet_listed
         assert "update_pet_with_http_info" in pet_listed
+        assert "update_pet_profile" in pet_listed
+        assert "update_pet_profile_with_http_info" in pet_listed
         assert "upload_pet_certificate" in pet_listed
         assert "upload_pet_certificate_with_http_info" in pet_listed
         assert "upload_pet_document" in pet_listed

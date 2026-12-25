@@ -1,6 +1,6 @@
-{{#ktEquality.standard}}
-    if ({{receiver}}{{decided.name}} != other.{{decided.name}}) return false
-{{/ktEquality.standard}}
+{{#ktEqualityLines}}
+    {{{.}}}
+{{/ktEqualityLines}}
 {{#ktEquality.valueBased}}
     if ({{receiver}}{{decided.name}} == null) {
       if (other.{{decided.name}} != null) return false
@@ -8,9 +8,6 @@
       return false
     }
 {{/ktEquality.valueBased}}
-{{#ktEquality.contentPresent}}
-    if (!{{receiver}}{{decided.name}}.contentEquals(other.{{decided.name}})) return false
-{{/ktEquality.contentPresent}}
 {{#ktEquality.contentNullable}}
     if ({{receiver}}{{decided.name}} != null) {
       if (other.{{decided.name}} == null) return false
@@ -32,9 +29,6 @@
       return false
     }
 {{/ktEquality.listContentNullable}}
-{{#ktEquality.numericPresent}}
-    if ({{receiver}}{{decided.name}}.compareTo(other.{{decided.name}}) != 0) return false
-{{/ktEquality.numericPresent}}
 {{#ktEquality.numericNullable}}
     if ({{receiver}}{{decided.name}} != null) {
       if (other.{{decided.name}} == null) return false
@@ -56,9 +50,6 @@
       return false
     }
 {{/ktEquality.mapContentNullable}}
-{{#ktEquality.deepPresent}}
-    if (!({{{decided.equality.deepEquals}}})) return false
-{{/ktEquality.deepPresent}}
 {{#ktEquality.deepNullable}}
     if ({{receiver}}{{decided.name}} == null) {
       if (other.{{decided.name}} != null) return false

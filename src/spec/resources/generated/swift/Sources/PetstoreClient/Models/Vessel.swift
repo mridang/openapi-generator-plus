@@ -61,7 +61,7 @@ public struct Vessel: Codable, @unchecked Sendable {
     let data = try container.decode(AnyCodable.self)
 
     struct DiscriminatorHelper: Decodable {
-            let value: String?
+      let value: String?
 
       enum CodingKeys: String, CodingKey {
         case value = "vesselType"
@@ -71,15 +71,15 @@ public struct Vessel: Codable, @unchecked Sendable {
     let disc = try ObjectSerializer.decodeDiscriminator(
       rawData, as: DiscriminatorHelper.self, at: decoder.codingPath)
 
-        if disc.value == nil {
-            throw DecodingError.dataCorrupted(
-                DecodingError.Context(
-                    codingPath: decoder.codingPath,
-                    debugDescription: "Missing discriminator property 'vesselType' in Vessel"
-                )
-            )
-        }
-        switch disc.value ?? "" {
+    if disc.value == nil {
+      throw DecodingError.dataCorrupted(
+        DecodingError.Context(
+          codingPath: decoder.codingPath,
+          debugDescription: "Missing discriminator property 'vesselType' in Vessel"
+        )
+      )
+    }
+    switch disc.value ?? "" {
     case "boat":
       let v = try ObjectSerializer.decodeVariant(rawData, as: Boat.self, at: decoder.codingPath)
       self._value = v
@@ -92,7 +92,7 @@ public struct Vessel: Codable, @unchecked Sendable {
       throw DecodingError.dataCorrupted(
         DecodingError.Context(
           codingPath: decoder.codingPath,
-                    debugDescription: "Unknown discriminator value '\(disc.value ?? "")' for Vessel"
+          debugDescription: "Unknown discriminator value '\(disc.value ?? "")' for Vessel"
         )
       )
     }

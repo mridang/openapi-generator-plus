@@ -44,6 +44,11 @@ class KotlinFileViewsTest {
         assertEquals(List.of(true), context.get("ktDeprecations"));
         assertEquals(List.of(), context.get("ktMetadataUrls"));
         assertEquals(List.of(), context.get("ktThrowing"));
+        context.put("hasEnvVars", true);
+        KotlinFileViews.authenticator(context);
+        assertEquals(
+                List.of("@throws IllegalArgumentException if a credential is neither passed nor set in its variable"),
+                context.get("ktThrowing"));
     }
 
     @Test
@@ -60,10 +65,15 @@ class KotlinFileViewsTest {
     void onlyASchemaUnderAFamilyTakesTheStatusCode() {
         final Map<String, Object> context = new HashMap<>();
         KotlinFileViews.errorSchema(context);
-        assertEquals(List.of(), context.get("ktFamilies"));
+        for (final String key : List.of("ktStatusDocs", "ktStatusParameters", "ktStatusArguments")) {
+            assertEquals(List.of(), context.get(key), key);
+        }
         context.put("parentIsFamily", true);
         KotlinFileViews.errorSchema(context);
-        assertEquals(List.of(true), context.get("ktFamilies"));
+        assertEquals(
+                List.of("@param statusCode the HTTP status code of the response"), context.get("ktStatusDocs"));
+        assertEquals(List.of("statusCode: Int,"), context.get("ktStatusParameters"));
+        assertEquals(List.of("statusCode,"), context.get("ktStatusArguments"));
     }
 
     @Test

@@ -36,7 +36,7 @@ module {{moduleName}}::Models
       attr_reader anyof_matched_instances: Array[untyped]
       def initialize: (Array[untyped]) -> void
       def method_missing: (Symbol, *untyped) ?{ (*untyped) -> untyped } -> untyped
-      def respond_to_missing?: (Symbol, ?bool) -> bool
+      private def respond_to_missing?: (Symbol, ?bool) -> bool
       def ==: (untyped) -> bool
       def eql?: (untyped) -> bool
       def hash: () -> Integer
@@ -78,6 +78,9 @@ module {{moduleName}}::Models
     OPENAPI_TYPES: Hash[Symbol, String]
     OPENAPI_FORMATS: Hash[Symbol, String]
     REQUIRED_NULLABLE: Hash[Symbol, bool]
+{{#vendorExtensions.rubyM.threeStateBlocks}}
+    THREE_STATE: Hash[Symbol, bool]
+{{/vendorExtensions.rubyM.threeStateBlocks}}
     PASSWORD_ATTRIBUTES: Hash[Symbol, bool]
 {{#vendorExtensions.rubyM.baseBlocks}}
     OPENAPI_DISCRIMINATOR_NAME: String

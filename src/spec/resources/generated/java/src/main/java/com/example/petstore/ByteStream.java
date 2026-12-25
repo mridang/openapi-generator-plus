@@ -76,7 +76,7 @@ public final class ByteStream extends InputStream {
 
   @Override
   public int read() throws IOException {
-        throwIfClosed();
+    throwIfClosed();
     int value = source.read();
     if (value >= 0) {
       delivered.incrementAndGet();
@@ -86,7 +86,7 @@ public final class ByteStream extends InputStream {
 
   @Override
   public int read(byte[] buffer, int offset, int length) throws IOException {
-        throwIfClosed();
+    throwIfClosed();
     int count = source.read(buffer, offset, length);
     if (count > 0) {
       delivered.addAndGet(count);
@@ -94,11 +94,11 @@ public final class ByteStream extends InputStream {
     return count;
   }
 
-    private void throwIfClosed() throws IOException {
-        if (closed.get()) {
-            throw new IOException("The byte stream is closed");
-        }
+  private void throwIfClosed() throws IOException {
+    if (closed.get()) {
+      throw new IOException("The byte stream is closed");
     }
+  }
 
   /**
    * Reads every remaining byte and closes the stream, so the call leaves nothing open.

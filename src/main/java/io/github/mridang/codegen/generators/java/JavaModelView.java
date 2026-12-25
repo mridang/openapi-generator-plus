@@ -349,12 +349,21 @@ public final class JavaModelView {
         row.put("lead", first ? "" : ", ");
         row.put("andLead", first ? "" : " && ");
         row.put("wireLiteral", field.wireLiteral());
+        final boolean threeState = field.threeState();
         row.put("bareType", field.bareType());
+        row.put("fieldType", threeState ? field.typeText() : field.bareType());
+        row.put("plains", when(!threeState));
         row.put("fieldText", field.fieldText());
         row.put("fieldLines", field.fieldLines());
-        row.put("coded", field.coded());
+        // The builder holds the bare value of a three-state property, so its codecs read the name itself (D460).
+        row.put("coded", field.codedByName());
+        row.put("threeStates", when(threeState));
+        row.put("heldValue", threeState ? ".value()" : "");
         row.put("equality", field.equality());
-        row.put("annotationLines", field.annotationLines());
+        row.put("annotationLines", threeState
+                ? field.annotationLines().stream().map(line -> line.replace("using = ", "contentUsing = ")).toList()
+                : field.annotationLines());
+        row.put("fieldNullables", threeState ? List.of() : text(field.annotations().get("nullable")));
         final Map<String, String> annotations = field.annotations();
         row.put("wireNameAnnotation", annotations.get("wireName"));
         row.put("nullables", text(annotations.get("nullable")));
@@ -376,13 +385,14 @@ public final class JavaModelView {
         row.put("deprecations", when(field.notedDeprecated()));
         final boolean present = field.required() && !field.nullable();
         row.put("requiredValues", when(present));
-        row.put("nullableValues", when(!present));
+        row.put("nullableValues", when(!present && !threeState));
         final boolean bytes = field.equality().content();
         row.put("arrayText", when(bytes));
-        row.put("structuralText", when(!bytes && field.container()));
-        row.put("secretOverloads", when(field.shape() != null && field.shape().secret()));
-        row.put("redactedText", when(!bytes && !field.container() && field.redacted()));
-        row.put("directText", when(!bytes && !field.container() && !field.redacted()));
+        row.put("structuralText", when(!bytes && field.container() && !threeState));
+        // A null must name one setter, and clearing a property of a PATCH body is a null (D460).
+        row.put("secretOverloads", when(field.shape() != null && field.shape().secret() && !threeState));
+        row.put("redactedText", when(!bytes && !field.container() && field.redacted() && !threeState));
+        row.put("directText", when(threeState || (!bytes && !field.container() && !field.redacted())));
         row.put("textLead", first ? "" : ", ");
         return row;
     }
@@ -441,7 +451,12 @@ public final class JavaModelView {
     public List<Map<String, Object>> superArguments() {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final DecidedModel.Field field : decided().inheritedFields()) {
-            out.add(Map.of("value", String.valueOf(field.fieldText().get("superArgument")),
+            final Object bare = field.threeState()
+                    ? field.codedByName().get("copyNullableProperty") : field.fieldText().get("superArgument");
+            out.add(Map.of("value", String.valueOf(bare),
+                    "name", field.name(),
+                    "plains", when(!field.threeState()),
+                    "threeStates", when(field.threeState()),
                     "lead", out.isEmpty() ? "" : ", "));
         }
         return out;

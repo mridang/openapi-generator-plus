@@ -104,13 +104,13 @@ func (o DossierSeconds) MarshalJSON() ([]byte, error) {
 // so a payload satisfying several variants keeps all of their fields.
 func (o *DossierSeconds) UnmarshalJSON(data []byte) error {
 	var matched []any
-	var decimalValue float64
-	if err := unmarshalValue(data, &decimalValue); err == nil {
-		matched = append(matched, decimalValue)
+	var float64Value float64
+	if err := unmarshalValue(data, &float64Value); err == nil {
+		matched = append(matched, float64Value)
 	}
-	var decimal2 float64
-	if err := unmarshalValue(data, &decimal2); err == nil {
-		matched = append(matched, decimal2)
+	var float642 float64
+	if err := unmarshalValue(data, &float642); err == nil {
+		matched = append(matched, float642)
 	}
 	if len(matched) == 0 {
 		return fmt.Errorf("data does not match any anyOf schemas for DossierSeconds")

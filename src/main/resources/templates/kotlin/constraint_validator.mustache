@@ -308,14 +308,11 @@ private object ConstraintValidatorPart{{part}} {
     ) {
 {{#properties}}
 {{#checks}}
-        ConstraintValidator.{{check.checkFunction}}(model.{{property.name}}, {{{check.checkArgument}}}, prefix, "{{{property.vendorExtensions.wireLiteral}}}", "{{{messageLiteral}}}")
+        ConstraintValidator.{{check.checkFunction}}(model.{{property.access}}, {{{check.checkArgument}}}, prefix, "{{{property.vendorExtensions.wireLiteral}}}", "{{{messageLiteral}}}")
 {{/checks}}
-{{#nestedModels}}
-        ConstraintValidator.validateModel(model.{{property.name}}, prefix + "{{{property.vendorExtensions.wireLiteral}}}.")
-{{/nestedModels}}
-{{#nestedItems}}
-        ConstraintValidator.validateItems(model.{{property.name}}, prefix, "{{{property.vendorExtensions.wireLiteral}}}")
-{{/nestedItems}}
+{{#nestedLines}}
+        {{{.}}}
+{{/nestedLines}}
 {{/properties}}
     }
 {{/partModels}}

@@ -47,7 +47,7 @@ internal sealed class Phase2Converter : JsonConverter<Phase2>
 
     public override void Write(Utf8JsonWriter writer, Phase2 value, JsonSerializerOptions options)
     {
-        global::System.Text.Json.JsonSerializer.Serialize(
+        global::PetstoreClient.ObjectSerializer.WriteJson(
             writer,
             value switch
             {

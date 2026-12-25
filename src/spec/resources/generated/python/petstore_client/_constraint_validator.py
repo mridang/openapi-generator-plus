@@ -24,6 +24,7 @@ from petstore_client.models.allowance_tier import AllowanceTier
 from petstore_client.models.memo import Memo
 from petstore_client.models.order import Order
 from petstore_client.models.pet import Pet
+from petstore_client.models.pet_profile_update import PetProfileUpdate
 from petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields import (
     PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
 )
@@ -272,6 +273,15 @@ def _check_pet(value: Any, prefix: str) -> None:
             _refuse(path, "must match the pattern ^(?!admin)[a-z']+$")
 
 
+def _check_pet_profile_update(value: Any, prefix: str) -> None:
+    """Check a value of the PetProfileUpdate model."""
+    field_value = getattr(value, "nickname", None)
+    if field_value is not None:
+        path = _join(prefix, "nickname")
+        if isinstance(field_value, str) and len(field_value) > 40:
+            _refuse(path, "must be at most 40 characters long")
+
+
 def _check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields(
     value: Any, prefix: str
 ) -> None:
@@ -325,6 +335,7 @@ _CHECKS: Dict[type, Callable[[Any, str], None]] = {
     Memo: _check_memo,
     Order: _check_order,
     Pet: _check_pet,
+    PetProfileUpdate: _check_pet_profile_update,
     PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: _check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
     PetWithOwner: _check_pet_with_owner,
     Quota: _check_quota,

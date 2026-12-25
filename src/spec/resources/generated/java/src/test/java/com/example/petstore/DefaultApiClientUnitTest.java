@@ -1672,7 +1672,9 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("langjava085")
-  @DisplayName("a cleared user agent leaves the User-Agent header of the SDK out of the request it hands to the JDK client")
+  @DisplayName(
+      "a cleared user agent leaves the User-Agent header of the SDK out of the request it hands to"
+          + " the JDK client")
   void userAgentThatIsExplicitlyClearedIsOmittedFromTheRequestEntirely() throws Exception {
     RecordingHttpClient recorder = new RecordingHttpClient();
     DefaultApiClient client =
@@ -1969,7 +1971,9 @@ class DefaultApiClientUnitTest {
     IllegalArgumentException ex =
         assertThrows(IllegalArgumentException.class, () -> new DefaultApiClient(transport));
     assertEquals(
-        "failed to parse CA certificate from \"" + bogus.getAbsolutePath() + "\": no PEM blocks found",
+        "failed to parse CA certificate from \""
+            + bogus.getAbsolutePath()
+            + "\": no PEM blocks found",
         ex.getMessage());
   }
 

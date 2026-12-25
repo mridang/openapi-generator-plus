@@ -91,7 +91,7 @@ public class AliasOfUnion(object value)
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class AliasOfUnionConverter : JsonConverter<AliasOfUnion>
+    internal sealed class AliasOfUnionConverter : JsonConverter<AliasOfUnion>
     {
         public override AliasOfUnion? Read(
             ref Utf8JsonReader reader,
@@ -105,12 +105,16 @@ public class AliasOfUnion(object value)
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
             try
             {
-                return new AliasOfUnion(JsonSerializer.Deserialize<string>(raw, options)!);
+                return new AliasOfUnion(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<string>(raw, options)!
+                );
             }
             catch (JsonException) { }
             try
             {
-                return new AliasOfUnion(JsonSerializer.Deserialize<Note>(raw, options)!);
+                return new AliasOfUnion(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<Note>(raw, options)!
+                );
             }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
@@ -135,7 +139,11 @@ public class AliasOfUnion(object value)
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the AliasOfUnion union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

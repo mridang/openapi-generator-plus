@@ -30,6 +30,7 @@ class DecidedViewsTest {
         assertEquals("p:Response", doc.docHeading());
         assertEquals("p:Small", doc.docSummary());
         assertEquals("p:A small one", doc.docDescription());
+        assertEquals(List.of("p:A small one"), doc.docDescriptions());
         assertEquals("p:x-audience", doc.docName());
         assertEquals("b:{}", doc.docValue());
     }
@@ -38,7 +39,9 @@ class DecidedViewsTest {
     void anAbsentTextIsSpelledAsEmpty() {
         entry.put("value", "{}");
         DecidedViews.docs(entry, text -> "p:" + text, text -> "b:" + text);
-        assertEquals("p:", ((DecidedViews.Doc) Objects.requireNonNull(entry.get("decidedDoc"))).docSummary());
+        DecidedViews.Doc doc = (DecidedViews.Doc) Objects.requireNonNull(entry.get("decidedDoc"));
+        assertEquals("p:", doc.docSummary());
+        assertEquals(List.of(), doc.docDescriptions());
     }
 
     @Test

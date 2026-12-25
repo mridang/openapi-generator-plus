@@ -1134,7 +1134,7 @@ class BetterCSharpCodegenTest {
         .contains("    Red,\n\n    Green,\n}")
         .contains("\"red\" => Colour.Red,")
         .contains(" = 1,\n\n")
-        .contains("private sealed class");
+        .contains("internal sealed class LidEnumConverter");
   }
 
   @Test

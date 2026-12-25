@@ -1,0 +1,108 @@
+    /// Creates a new {{modelName}} instance.
+    public init({{#requiredThenOptional}}{{name}}: {{{typeText}}}{{{initDefault}}}{{separator}}{{/requiredThenOptional}}{{{additionalParameter}}}) {
+{{#requiredThenOptional}}
+        self.{{name}} = {{name}}
+{{/requiredThenOptional}}
+{{#additionals}}
+        self.additionalProperties = additionalProperties
+{{/additionals}}
+    }
+
+    /// Returns a copy of this instance with the given properties replaced. A
+    /// property left out keeps its value; to clear an optional property pass
+    /// `.some(nil)`, since a bare `nil` also means "keep".
+{{#when.hasThreeState}}
+    /// A `{{threeStateType}}` property is cleared with `.null` and taken out of the
+    /// body with `.absent`.
+{{/when.hasThreeState}}
+    public func copy({{#requiredThenOptional}}{{name}}: {{{fieldText.copyType}}}{{separator}}{{/requiredThenOptional}}{{#additionals}}{{lead}}additionalProperties: [String: {{{type}}}]? = nil{{/additionals}}) -> {{modelName}} {
+        return {{modelName}}({{#requiredThenOptional}}{{name}}: {{name}} ?? self.{{name}}{{separator}}{{/requiredThenOptional}}{{#additionals}}{{lead}}additionalProperties: additionalProperties ?? self.additionalProperties{{/additionals}})
+    }
+
+    /// Decodes this instance from the given decoder.
+    ///
+    /// Required fields use `decode(_:forKey:)`; optional fields use
+    /// `decodeIfPresent(_:forKey:)`. When an optional field is ABSENT from the
+    /// payload but the schema declares a `default`, that default is applied —
+    /// matching the cross-language "apply schema default on deserialise"
+    /// expectation. An explicit JSON `null` is a provided value and is
+    /// preserved as `nil` rather than replaced by the default.
+{{#unknownKeyLines}}
+    /// {{{.}}}
+{{/unknownKeyLines}}
+    public init(from decoder: Decoder) throws {
+{{#decodeContainerLines}}
+        {{{.}}}
+{{/decodeContainerLines}}
+{{#storedFields}}
+{{>models/decode_field}}
+{{/storedFields}}
+{{#additionals}}
+
+        /* Decode additional properties */
+        let knownKeys = {{{declaredKeySet}}}
+        let dynamicContainer = try decoder.container(keyedBy: DynamicCodingKey.self)
+        var additionalProperties = [String: {{{type}}}]()
+        for key in dynamicContainer.allKeys {
+            if !knownKeys.contains(key.stringValue) {
+                let value = try dynamicContainer.{{{decodeCall}}}
+                additionalProperties[key.stringValue] = value
+            }
+        }
+        self.additionalProperties = additionalProperties
+{{/additionals}}
+{{#storedFields}}
+{{#formatCheckLines}}
+        {{{.}}}
+{{/formatCheckLines}}
+{{/storedFields}}
+{{#when.closedModels}}
+        /* Gap AX.1 — OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false.
+           Re-open the payload with a dynamic-keyed container so we can detect
+           any JSON key not present in CodingKeys and fail loudly. */
+        struct AnyKey: CodingKey {
+            var stringValue: String
+            init?(stringValue: String) { self.stringValue = stringValue }
+            var intValue: Int? { return nil }
+            init?(intValue: Int) { return nil }
+        }
+        let allowed: Set<String> = [{{#storedFields}}"{{{wireLiteral}}}"{{separator}}{{/storedFields}}]
+        let extras = try decoder.container(keyedBy: AnyKey.self)
+        for key in extras.allKeys where !allowed.contains(key.stringValue) {
+            /* Throw a CATCHABLE DecodingError rather than crashing the process
+               with preconditionFailure/fatalError. Untrusted server data must
+               never be able to abort the host application, and a thrown error
+               also lets oneOf/anyOf `try?` fallthrough work correctly. */
+            throw DecodingError.dataCorrupted(
+                DecodingError.Context(
+                    codingPath: extras.codingPath,
+                    debugDescription:
+                        "Unknown property '\(key.stringValue)' on {{modelName}} (unevaluatedProperties:false)"))
+        }
+{{/when.closedModels}}
+    }
+
+    /// Encodes this instance, omitting nil optional fields from the JSON output.
+    ///
+    /// Uses `encodeIfPresent` for every optional property so that unset values
+    /// are dropped from the wire payload rather than emitted as `null` — matching
+    /// the cross-language "discard nulls on serialise" expectation. A nullable
+    /// property with a schema default writes its nil as `null` (D222).
+    public func encode(to encoder: Encoder) throws {
+{{#encodeContainerLines}}
+        {{{.}}}
+{{/encodeContainerLines}}
+{{#storedFields}}
+{{>models/encode_field}}
+{{/storedFields}}
+{{#additionals}}
+
+        /* Encode additional properties */
+        var dynamicContainer = encoder.container(keyedBy: DynamicCodingKey.self)
+        let declaredKeys = {{{declaredKeySet}}}
+        for (key, value) in additionalProperties where !declaredKeys.contains(key) {
+            let codingKey = DynamicCodingKey(stringValue: key)
+            try dynamicContainer.encode(value, forKey: codingKey)
+        }
+{{/additionals}}
+    }

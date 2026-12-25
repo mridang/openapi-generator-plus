@@ -193,6 +193,9 @@ public final class RustModelDescriptor {
                 .redactsSecrets(true)
                 .stringEscape(StringEscape.CONTROL_CHARACTERS)
                 .controlCharacterForm("\\u{%04X}")
+                // The outer Option is the presence of the key and the inner one is the value or null (D460), as serde
+                // users write a field of a merge patch.
+                .threeStateFieldCell(new FieldCell("Option<Option<{0}>>", "", IfIndirect.WRAP), "{0}")
                 .literal(Literal.Kind.STRING, "\"{0}\"")
                 .literal(Literal.Kind.BOOL, "{0}")
                 .literal(Literal.Kind.INT32, "{0}")

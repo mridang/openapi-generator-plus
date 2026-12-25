@@ -82,6 +82,7 @@ The generated project also configures ktlint, detekt, Kover and Dokka, and tests
 | `envVarPrefix` | the API title in upper snake case without a trailing `SDK`, else `API` | prefix of the credential environment variables, see Authentication |
 | `generateTests` | `false` | emit the full test suite, including the petstore-coupled tests (the golden only; a client never needs it) |
 | `generateUnitTests` | `false` | emit only the spec-independent unit tests |
+| `threeStateOptional` | `false` | keep an absent key, a null and a value apart in the optional nullable properties of a JSON PATCH body ([D460](../decisions.md)) |
 
 ## Idioms
 
@@ -123,6 +124,7 @@ The generated project also configures ktlint, detekt, Kover and Dokka, and tests
 - With `generateExamples` on, the project ships `src/examples/kotlin/<package>/examples/Quickstart.kt`, a `main` that builds a client from `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN`, calls the example operation inside `runBlocking` and closes the client with `use`. `build.gradle.kts` adds `src/examples/kotlin` as a `jvmTest` source root and to the detekt sources, so `make examples` (`gradle compileTestKotlinJvm`) builds it, ktlint and detekt check it, and it never ships in the jar; `make examples-run` runs it with the `runQuickstart` task.
 - `OAuth2TokenManager.stop()` ends the manager: a later token request throws `OAuth2TokenException` with the message "The token manager has been stopped." and sends nothing. Stopping twice does nothing.
 - **Operations named after a keyword.** An operation whose method name would be a Kotlin keyword takes the suffix `Value` (`for` becomes `forValue`), because ktlint refuses a function name that starts with an underscore. Only the method is renamed; its classes keep the operation's name (`ForOptions`), as in every SDK.
+- **Three states in a PATCH body (D460).** With `threeStateOptional` on, an optional nullable property of a JSON `PATCH` body is a `PatchValue<T>`: `PatchValue.absent()` (the default), `PatchValue.ofNull()` or `PatchValue.of(value)`. An absent one is not written, a null one is written as `null`, and no optional property of such a body takes its schema default.
 
 Ordered multipart bodies (OpenAPI 3.2, D287). A multipart request body whose schema is an array, or that declares `itemSchema`, takes one ordered `List` argument typed by the item schema, with no wrapper type. Part `i` is sent with the Content-Type and headers of `prefixEncoding[i]`, and every later part with `itemEncoding`. A part has no `name` in its Content-Disposition. An encoding one level inside a part is supported: the part is sent as a multipart body of its own, a named body as its JSON form with each property under its declared encoding and a positional body as an ordered list, and a binary property of a named nested body is sent as base64 text in that JSON form.
 
@@ -219,7 +221,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - A header sent on several lines is joined with `, `, except `Set-Cookie`: `get` returns its first line and `all` returns every line.
 - The SDK writes no logs; install the Ktor `Logging` plugin on your own `HttpClient`.
 - No `LICENSE` file is generated.
-- An optional and nullable property has no third state: an absent value and an explicit `null` are the same, by decision D112. A three-state type for PATCH-style APIs is declined for now.
+- An optional and nullable property has no third state: an absent value and an explicit `null` are the same, by decision D112. The `threeStateOptional` option adds one for PATCH bodies (D460).
 - Operations are asynchronous only, as `suspend` functions, by decision D111. There is no blocking variant of an operation, because each SDK follows the style of its own language. Call it from your language's async machinery.
 - An `integer` with no format is 64 bits, the same as `int64`, by decision D113 ([#159](https://github.com/mridang/openapi-generator-plus/issues/159)). A value above 2^31, such as a large identifier, decodes exactly.
 - A security requirement that names several schemes together (for example a bearer token and an API key) sends the credentials of all of them, by decision D116. The client must hold every credential of the requirement; an alternative the client holds only in part is used only when no other alternative is complete. A requirement that names one scheme works as before.

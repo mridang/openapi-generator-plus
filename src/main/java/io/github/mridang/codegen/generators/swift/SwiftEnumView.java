@@ -64,6 +64,6 @@ public final class SwiftEnumView {
                 "name", name,
                 "literal", Objects.toString(literal, ""),
                 "docs", OptionalBlock.of(doc == null || doc.isEmpty() ? null : line.apply(doc)),
-                "rawValues", OptionalBlock.when(!booleanValued));
+                "rawValueText", booleanValued ? "" : " = " + Objects.toString(literal, ""));
     }
 }

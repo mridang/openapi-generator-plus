@@ -125,9 +125,9 @@ public final class RustSchemeView {
         return "";
     }
 
-    /** One item when the helpers that only the common tests call need the dead-code allowance, else none. */
-    public List<Boolean> deadCodeAllowances() {
-        return OptionalBlock.when(unusedHelpers());
+    /** The dead-code allowance of the helpers that only the common tests call, none where those tests are. */
+    public List<String> deadCodeAllowances() {
+        return OptionalBlock.of(unusedHelpers() ? "#[allow(dead_code)]" : null);
     }
 
 

@@ -1,0 +1,43 @@
+/// The `{{schemeName}}` security scheme.
+///
+/// Each credential is the argument you pass, else the environment variable named
+/// below, read once when the authenticator is built (an empty variable counts as
+/// unset). A credential found in neither place throws
+/// ``ConfigurationException/invalidArgument(_:)`` there, before any request.
+///
+{{#envVars}}
+/// - `{{field}}`: `{{envName}}`
+{{/envVars}}
+{{#schemeDeprecations}}
+///
+/// Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
+{{/schemeDeprecations}}
+public final class {{className}}: {{baseClass}}, @unchecked Sendable {
+{{#metadataUrls}}
+    /// The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
+    public static let metadataUrl = {{{.}}}
+
+{{/metadataUrls}}
+    /// Creates the authenticator from explicit credentials and the process environment.
+    {{{overrideKeyword}}}public convenience init({{#parameters}}{{name}}: {{{typeText}}}{{{defaultText}}}{{separator}}{{/parameters}}) throws {
+        try self.init({{#parameters}}{{name}}: {{name}}{{separator}}{{/parameters}}, environment: ProcessInfo.processInfo.environment)
+    }
+
+    /// The same over a given environment, so the lookup can be exercised without touching
+    /// the process's own.
+    init({{#parameters}}{{name}}: {{{typeText}}}{{separator}}{{/parameters}}, environment: [String: String]) throws {
+{{#envVars}}
+        let {{field}} = try BaseAuthenticator.credential({{field}}, name: "{{field}}", variable: "{{envName}}", environment: environment)
+{{/envVars}}
+        {{{superInit}}}
+    }
+{{#bearers}}
+
+    /// Creates the authenticator with a token provider. The provider runs before every
+    /// request and is used even when the environment variable holds a token: the
+    /// environment only fills a credential that was not passed.
+    override public init(host: String, tokenProvider: @escaping @Sendable () async throws -> String) {
+        super.init(host: host, tokenProvider: tokenProvider)
+    }
+{{/bearers}}
+}

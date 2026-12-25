@@ -410,6 +410,27 @@ function checkPet(value: Record<string, unknown>, prefix: string): void {
 }
 
 /**
+ * Check a value of the PetProfileUpdate model.
+ *
+ * @param value the value
+ * @param prefix the path of the value in the body, empty at the root
+ */
+function checkPetProfileUpdate(
+  value: Record<string, unknown>,
+  prefix: string,
+): void {
+  {
+    const property = value["nickname"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "nickname");
+      if (ConstraintValidator.codePoints(property) > 40) {
+        ConstraintValidator.refuse(path, "must be at most 40 characters long");
+      }
+    }
+  }
+}
+
+/**
  * Check a value of the PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields model.
  *
  * @param value the value
@@ -508,6 +529,7 @@ const MODEL_CHECKS: Readonly<Record<string, ModelCheck>> = {
   Memo: checkMemo,
   Order: checkOrder,
   Pet: checkPet,
+  PetProfileUpdate: checkPetProfileUpdate,
   PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
     checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
   PetWithOwner: checkPetWithOwner,

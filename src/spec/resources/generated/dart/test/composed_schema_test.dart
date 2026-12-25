@@ -651,7 +651,9 @@ void main() {
             isA<SerializationException>().having(
               (e) => e.toString(),
               'message',
-              contains("Missing discriminator property 'vehicleType' in Vehicle"),
+              contains(
+                "Missing discriminator property 'vehicleType' in Vehicle",
+              ),
             ),
           ),
         );

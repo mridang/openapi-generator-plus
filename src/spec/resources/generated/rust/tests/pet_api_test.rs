@@ -4436,6 +4436,35 @@ impl PetApiTrait for FakePetApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn update_pet_profile(
+        &self,
+        pet_id: i64,
+        pet_profile_update: PetProfileUpdate,
+        options: Option<&UpdatePetProfileOptions>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "update_pet_profile({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn update_pet_profile_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_profile_update: PetProfileUpdate,
+        options: Option<&UpdatePetProfileOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "update_pet_profile_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn upload_pet_certificate(
         &self,
         pet_id: i64,

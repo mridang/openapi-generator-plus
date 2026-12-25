@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.stream.Stream;
@@ -33,6 +34,9 @@ public final class PresenceSyntax {
 
     /** The form key of an optional value that is not nullable and has a default, looked up before the others. */
     public static final String DEFAULTED_OPTIONAL = "optionalDefaulted";
+
+    /** The form key of an optional nullable property of a JSON PATCH body (D460), looked up before the others. */
+    public static final String THREE_STATE = "threeState";
 
     private final Map<String, Map<String, String>> forms = new HashMap<>();
     private final Map<String, String> whenOptionsRequired = new HashMap<>();
@@ -96,9 +100,30 @@ public final class PresenceSyntax {
      */
     public Map<String, String> write(boolean required, boolean nullable, boolean defaulted, boolean optionsOptional,
             Function<String, Object> values) {
+        return written((form, patterns) -> pattern(form, patterns, required, nullable, defaulted),
+                optionsOptional, values);
+    }
+
+    /**
+     * Every declared form for an optional nullable property that holds three states (D460). Such a property has
+     * no default, and a form a language does not declare under {@link #THREE_STATE} is that of an optional
+     * nullable value.
+     *
+     * @param values the value of a placeholder, null when it has none
+     * @return the text of each form, by form name
+     */
+    public Map<String, String> writeThreeState(Function<String, Object> values) {
+        return written((form, patterns) -> {
+            final String own = patterns.get(THREE_STATE);
+            return own != null ? own : pattern(form, patterns, false, true, false);
+        }, false, values);
+    }
+
+    private Map<String, String> written(BiFunction<String, Map<String, String>, String> choice,
+            boolean optionsOptional, Function<String, Object> values) {
         final Map<String, String> written = new HashMap<>();
-        forms.forEach((form, patterns) -> written.put(form,
-                fill(pattern(form, patterns, required, nullable, defaulted), optionsOptional, values)));
+        forms.forEach((form, patterns) ->
+                written.put(form, fill(choice.apply(form, patterns), optionsOptional, values)));
         return written;
     }
 

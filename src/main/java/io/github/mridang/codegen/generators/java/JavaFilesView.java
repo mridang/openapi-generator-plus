@@ -444,7 +444,7 @@ public final class JavaFilesView {
     private static Map<String, Object> constrainedProperty(Map<?, ?> entry) {
         final CodegenProperty property = (CodegenProperty) java.util.Objects.requireNonNull(entry.get("prop"));
         final Map<String, Object> row = new HashMap<>();
-        row.put("name", entry.get("name"));
+        row.put("name", entry.get("access"));
         row.put("wireLiteral", property.vendorExtensions.get("wireLiteral"));
         final List<Map<String, Object>> checks = new ArrayList<>();
         for (final Object item : (List<?>) java.util.Objects.requireNonNull(entry.get("checks"))) {

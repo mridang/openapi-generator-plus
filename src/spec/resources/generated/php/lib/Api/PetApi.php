@@ -75,6 +75,7 @@ use PetstoreClient\Api\Options\SetPetAvatarPngOptions;
 use PetstoreClient\Api\Options\SetPetAvatarThumbnailOptions;
 use PetstoreClient\Api\Options\SetPetPreferencesOptions;
 use PetstoreClient\Api\Options\UpdatePetOptions;
+use PetstoreClient\Api\Options\UpdatePetProfileOptions;
 use PetstoreClient\Api\Options\UploadPetCertificateOptions;
 use PetstoreClient\Api\Options\UploadPetDocumentOptions;
 use PetstoreClient\Api\Options\UploadPetDocumentOctetOptions;
@@ -5355,6 +5356,84 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'updatePet',
             urlTemplate: '/pet/{petId}',
+            cancellationToken: $options?->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Update a part of a pet's profile
+     * A property that is left out keeps its value, and a property that is null is cleared.
+     * @param int $petId ID of the pet to update
+     * @param UpdatePetProfileOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function updatePetProfile(int $petId, \PetstoreClient\Models\PetProfileUpdate $petProfileUpdate, ?UpdatePetProfileOptions $options = null): void
+    {
+        $this->updatePetProfileWithHttpInfo($petId, $petProfileUpdate, $options);
+    }
+
+    /**
+     * @param int $petId ID of the pet to update
+     * @param UpdatePetProfileOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function updatePetProfileWithHttpInfo(int $petId, \PetstoreClient\Models\PetProfileUpdate $petProfileUpdate, ?UpdatePetProfileOptions $options = null): ApiResult
+    {
+        $path = '/pet/{petId}/profile';
+        /** @var string $pathValue */
+        $pathValue = ValueSerializer::serializeStyled(
+            'petId',
+            $petId,
+            'path',
+            'integer',
+            null,
+            'simple',
+            false,
+        );
+        $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        $headerParams = [];
+        $requestBody = $petProfileUpdate;
+
+        /** @var ApiResult<null> $result */
+        $result = $this->invokeApiForResult(
+            'PATCH',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            [],
+            'application/json',
+            null,
+            /* The security requirement is passed below as scheme ids; null lets
+             * BaseApi pick the credential of the scheme the operation requires. */
+            null,
+            $allowReservedKeys,
+            timeout: $options?->timeout,
+            headers: $options?->headers,
+            maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
+            extraBody: $options?->rawBody,
+            securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
+            operationId: 'updatePetProfile',
+            urlTemplate: '/pet/{petId}/profile',
             cancellationToken: $options?->cancellationToken,
         );
         return $result;

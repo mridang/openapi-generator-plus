@@ -49,6 +49,8 @@ export class PhotoMetadataLocation {
    * Nullable fields whose null is written as null: the required ones, and
    * the optional ones with a schema default (D222). ObjectSerializer.serialize
    * drops a null value everywhere else. Empty when the model has no such field.
+   * An optional field of a PATCH body is here too: left undefined it is not
+   * written, and set to null it is written as null (D460).
    */
   static readonly __requiredNullableFields: ReadonlySet<string> = new Set([]);
 

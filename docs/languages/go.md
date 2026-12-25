@@ -66,6 +66,7 @@ HTTP is the standard library. Other requirements in the manifest are for the gen
 | `documentationUrl` | none | Documentation URL, written to the README. |
 | `issueTrackerUrl` | none | Issue tracker URL, written to the README. |
 | `envVarPrefix` | the API title in upper snake case without a trailing `SDK`, else `API` | Prefix of the credential environment variables, see Idiom notes. The same option and default in every language. |
+| `threeStateOptional` | `false` | keep an absent key, a null and a value apart in the optional nullable properties of a JSON PATCH body ([D460](../decisions.md)) |
 
 ## Idiom notes
 
@@ -101,6 +102,7 @@ HTTP is the standard library. Other requirements in the manifest are for the gen
 - A property named like a method every model declares (`String`, `Equal`, `MarshalJSON`, `UnmarshalJSON`, `ActualInstance`, `MatchedInstances`, `GetAdditionalProperties`, `WithAdditionalProperties`) is the field `String_`, with a trailing underscore: Go refuses a field and a method of the same name, and the trailing underscore keeps the field exported. The wire name stays `String`.
 - Every model has `Equal(other *<Model>) bool`, a structural comparison of every field, nested models, slices, maps and additional properties included (D144). It never panics, a nil receiver equals only a nil argument, and there is no hash method, because a model with a slice or map field cannot be a Go map key.
 - With `generateExamples` on, the module ships `examples/quickstart/main.go`, a `package main` that builds a client from `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN`, calls the example operation and closes the client; `make examples` vets and builds everything under `examples/` and `make examples-run` runs the quickstart. `go vet ./...` and `staticcheck ./...` cover it, and `make docs` skips it.
+- **Three states in a PATCH body (D460).** With `threeStateOptional` on, an optional nullable property of a JSON `PATCH` body is a `models.Nullable[T]`: its zero value is absent, `models.NewNull[T]()` is null and `models.NewNullable(value)` is a value. An absent one is not written, a null one is written as `null`, and no optional property of such a body takes its schema default.
 
 ### Clock
 
@@ -238,7 +240,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - SOCKS proxies are not supported.
 - Callbacks and webhooks, XML bodies, Link Objects and mutual TLS are out of scope in every language.
 - Operations are blocking only, as a plain function call that blocks until the call finishes or the context ends, by decision D111. There is no asynchronous variant of an operation, because each SDK follows the style of its own language. Run the call on your own thread or task when you need concurrency.
-- An optional and nullable property has no third state unless it has a schema default: an absent value and an explicit `null` are the same, by decision D112. The one exception is the Go `models.Nullable[T]` of an optional nullable property with a default, which tells unset, null and a value apart (D289). A three-state type for PATCH-style APIs beyond that is declined for now.
+- An optional and nullable property has no third state unless it has a schema default: an absent value and an explicit `null` are the same, by decision D112. The one exception is the Go `models.Nullable[T]` of an optional nullable property with a default, which tells unset, null and a value apart (D289). With `threeStateOptional` on, a PATCH body keeps the three apart in every SDK (D460). A three-state type for PATCH-style APIs beyond that is declined for now.
 - An `integer` with no format is 64 bits, the same as `int64`, by decision D113 ([#159](https://github.com/mridang/openapi-generator-plus/issues/159)). A value above 2^31, such as a large identifier, decodes exactly.
 - A schema named like one of the SDK's own types, such as `ClientException`, `ConflictException` or the root error, is generated as the model `<Name>Model` (`ClientErrorModel`). The same holds for a schema named like the Options or Server class of an operation (`SubmitTicketOptions` beside the operation `submitTicket`, D275). The same name is used in all twelve SDKs (D253, #301). The wire name is unchanged.
 

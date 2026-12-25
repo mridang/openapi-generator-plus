@@ -363,6 +363,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `set_pet_avatar_thumbnail` | `PUT /pet/{petId}/avatar/thumbnail` | none |
 | `set_pet_preferences` | `POST /pet/{petId}/preferences` | none |
 | `update_pet` | `PUT /pet/{petId}` | none |
+| `update_pet_profile` | `PATCH /pet/{petId}/profile` | none |
 | `upload_pet_certificate` | `POST /pet/{petId}/certificate` | none |
 | `upload_pet_document` | `POST /pet/{petId}/documents` | none |
 | `upload_pet_document_octet` | `POST /pet/{petId}/documents` | none |
@@ -609,6 +610,18 @@ the deserialize and serialize paths. Invalid values raise
 `SerializationException`. Use `SecureRandom.uuid` to generate new
 identifiers.
 
+**Sorbet.** The gem ships RBI definitions in `rbi/`, made from the same
+types as the RBS signatures in `sig/`, and it does not depend on
+`sorbet-runtime`. Tapioca imports them:
+
+```bash
+bundle exec tapioca gem petstore_client
+```
+
+Sorbet has no type for an object that only has to respond to some
+methods, so a call hook and a content decoder are `T.untyped` there.
+Steep checks both through the RBS interfaces.
+
 ## Caveats
 
 ### Decimal precision
@@ -632,6 +645,8 @@ loss.
 ### Optional and nullable
 
 A property that is optional and a property that is nullable are both `nil`, so a missing key and an explicit `null` read the same once decoded, and neither is written back. A property that is required and nullable must be present when decoding and is always written, as `null` when it has no value. A required nullable query parameter is kept the same way: when its value is `nil` the key is still sent, with an empty value (`?key=`).
+
+A JSON `PATCH` body keeps an absent key, a null and a value apart, so a partial update can leave a property as it is or clear it. A property that is optional and nullable is left out of such a body until it is set, and a null one is written as `null`. No schema default is sent for the caller. Such a property is an attribute: one that is not passed is absent, `nil` clears it and a value sets it, and `attributes.key?` tells an absent one from `nil`.
 
 ### Unknown enum values and discriminators
 

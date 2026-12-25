@@ -1786,7 +1786,11 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 .form("access", "*", "")
                 // Without leaves an optional field unset, so a defaulted one takes its zero value, which is unset.
                 .form("without", PresenceSyntax.DEFAULTED_OPTIONAL_NULLABLE, "o.%{name} = Nullable[%{value}]{}")
-                .form("without", "*", "o.%{name} = nil");
+                .form("without", "*", "o.%{name} = nil")
+                // The three states of a PATCH body property are those of the same type, with no default (D460).
+                .form("with", PresenceSyntax.THREE_STATE, "o.%{name} = NewNullable(value)")
+                .form("access", PresenceSyntax.THREE_STATE, ".Ptr()")
+                .form("without", PresenceSyntax.THREE_STATE, "o.%{name} = Nullable[%{value}]{}");
     }
 
 

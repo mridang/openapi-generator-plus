@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.dart;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelSentence;
 import io.github.mridang.codegen.generators.model.Shape;
 import java.util.ArrayList;
@@ -211,6 +212,9 @@ public final class DartModelView {
         return out;
     }
 
+    /** The default of a three-state parameter: a property the caller does not name is absent (D460). */
+    private static final String ABSENT = "const " + ModelDescriptor.THREE_STATE_TYPE + ".absent()";
+
     /** The comparison of one declared field in the equality operator. */
     static String equalityTerm(DecidedModel.Field field) {
         // The parameter of operator == is named other, so a field of that name is read through this.
@@ -248,9 +252,10 @@ public final class DartModelView {
         row.put("typeText", text(field.typeText()));
         row.put("bareType", text(field.bareType()));
         row.put("receiver", field.inherited() ? "super" : "this");
-        row.put("constantDefaults", has(constant) ? List.of(text(constant)) : List.of());
+        final boolean threeState = field.threeState();
+        row.put("constantDefaults", threeState ? List.of(ABSENT) : has(constant) ? List.of(text(constant)) : List.of());
         row.put("requiredParameters", OptionalBlock.when(!has(constant) && required));
-        row.put("optionalParameters", OptionalBlock.when(!has(constant) && !required));
+        row.put("optionalParameters", OptionalBlock.when(!has(constant) && !required && !threeState));
         final Shape shape = field.shape();
         row.put("fillsDefault", required && has(constant) && shape != null && shape.writtenAsIs()
                 ? List.of(text(defaultText)) : List.of());
@@ -258,9 +263,14 @@ public final class DartModelView {
         row.put("valueChecks", OptionalBlock.when(required && !nullable));
         row.put("requiredReads", OptionalBlock.when(required && !nullable));
         row.put("defaultedReads", !required && has(defaultText) ? List.of(text(defaultText)) : List.of());
-        row.put("optionalReads", OptionalBlock.when((required && nullable) || (!required && !has(defaultText))));
-        row.put("strictWrites", OptionalBlock.when(field.strict()));
-        row.put("looseWrites", OptionalBlock.when(!field.strict()));
+        row.put("optionalReads", OptionalBlock.when(
+                (required && nullable) || (!required && !has(defaultText) && !threeState)));
+        row.put("threeStateReads", OptionalBlock.when(threeState));
+        row.put("threeStateWrites", OptionalBlock.when(threeState));
+        row.put("typedCopies", OptionalBlock.when(field.strict() || threeState));
+        row.put("looseCopies", OptionalBlock.when(!field.strict() && !threeState));
+        row.put("strictWrites", OptionalBlock.when(field.strict() && !threeState));
+        row.put("looseWrites", OptionalBlock.when(!field.strict() && !threeState));
         row.put("nullWrites", OptionalBlock.when(!field.strict() && field.writesNull()));
         return row;
     }
@@ -375,6 +385,7 @@ public final class DartModelView {
         out.put("untypedExtras", OptionalBlock.when(extra && !view.typedAdditionalProperties()));
         out.put("extraValue", additional == null ? "wireValue(entry.value)" : text(additional.coded().get("entryValue")));
         out.put("closings", OptionalBlock.when(!view.extended() && view.closed()));
+        out.put("threeStateModels", OptionalBlock.when(view.hasThreeState()));
         out.put("copies", OptionalBlock.when(!view.extended() && (hasFields || extra)));
         out.put("dispatchers", view.extended() ? List.of(dispatcher()) : List.of());
         out.put("decoders", OptionalBlock.when(!view.extended()));

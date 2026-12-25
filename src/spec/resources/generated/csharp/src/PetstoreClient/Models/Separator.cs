@@ -60,7 +60,7 @@ internal sealed class SeparatorConverter : JsonConverter<Separator>
         JsonSerializerOptions options
     )
     {
-        global::System.Text.Json.JsonSerializer.Serialize(
+        global::PetstoreClient.ObjectSerializer.WriteJson(
             writer,
             value switch
             {

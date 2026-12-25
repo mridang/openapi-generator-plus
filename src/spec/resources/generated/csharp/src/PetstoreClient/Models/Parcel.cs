@@ -16,7 +16,7 @@ namespace PetstoreClient.Models;
 [JsonConverter(typeof(ParcelConverter))]
 public abstract record Parcel
 {
-    private sealed class ParcelConverter : JsonConverter<Parcel>
+    internal sealed class ParcelConverter : JsonConverter<Parcel>
     {
         public override Parcel? Read(
             ref Utf8JsonReader reader,
@@ -74,7 +74,12 @@ public abstract record Parcel
             JsonSerializerOptions options
         )
         {
-            JsonSerializer.Serialize(writer, value, value.GetType(), options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value,
+                value.GetType(),
+                options
+            );
         }
     }
 }

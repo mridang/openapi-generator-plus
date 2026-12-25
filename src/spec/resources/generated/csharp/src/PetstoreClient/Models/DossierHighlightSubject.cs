@@ -94,7 +94,7 @@ public class DossierHighlightSubject(object value)
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class DossierHighlightSubjectConverter : JsonConverter<DossierHighlightSubject>
+    internal sealed class DossierHighlightSubjectConverter : JsonConverter<DossierHighlightSubject>
     {
         public override DossierHighlightSubject? Read(
             ref Utf8JsonReader reader,
@@ -109,14 +109,14 @@ public class DossierHighlightSubject(object value)
             try
             {
                 return new DossierHighlightSubject(
-                    JsonSerializer.Deserialize<DossierLetter>(raw, options)!
+                    global::PetstoreClient.ObjectSerializer.ReadJson<DossierLetter>(raw, options)!
                 );
             }
             catch (JsonException) { }
             try
             {
                 return new DossierHighlightSubject(
-                    JsonSerializer.Deserialize<DossierParcel>(raw, options)!
+                    global::PetstoreClient.ObjectSerializer.ReadJson<DossierParcel>(raw, options)!
                 );
             }
             catch (JsonException) { }
@@ -142,7 +142,11 @@ public class DossierHighlightSubject(object value)
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the DossierHighlightSubject union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

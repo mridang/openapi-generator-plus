@@ -56,7 +56,7 @@ internal sealed class CoverageConverter : JsonConverter<Coverage>
 
     public override void Write(Utf8JsonWriter writer, Coverage value, JsonSerializerOptions options)
     {
-        global::System.Text.Json.JsonSerializer.Serialize(
+        global::PetstoreClient.ObjectSerializer.WriteJson(
             writer,
             value switch
             {

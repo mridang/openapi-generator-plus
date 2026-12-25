@@ -51,7 +51,7 @@ internal sealed class DossierModeConverter : JsonConverter<DossierMode>
         JsonSerializerOptions options
     )
     {
-        global::System.Text.Json.JsonSerializer.Serialize(
+        global::PetstoreClient.ObjectSerializer.WriteJson(
             writer,
             value switch
             {

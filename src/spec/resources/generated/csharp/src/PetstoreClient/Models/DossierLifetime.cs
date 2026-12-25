@@ -29,7 +29,7 @@ public record DossierLifetime
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class ChannelsEnumConverter : JsonConverter<ChannelsEnum>
+    internal sealed class ChannelsEnumConverter : JsonConverter<ChannelsEnum>
     {
         public override ChannelsEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -55,7 +55,7 @@ public record DossierLifetime
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {

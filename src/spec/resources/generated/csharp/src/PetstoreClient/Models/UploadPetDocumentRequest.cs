@@ -54,7 +54,7 @@ public record UploadPetDocumentRequest : global::System.Text.Json.Serialization.
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class DocumentTypeEnumConverter : JsonConverter<DocumentTypeEnum>
+    internal sealed class DocumentTypeEnumConverter : JsonConverter<DocumentTypeEnum>
     {
         public override DocumentTypeEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -80,7 +80,7 @@ public record UploadPetDocumentRequest : global::System.Text.Json.Serialization.
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {

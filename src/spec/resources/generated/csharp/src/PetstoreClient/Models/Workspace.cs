@@ -27,7 +27,7 @@ public record Workspace
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class OutcomeEnumConverter : JsonConverter<OutcomeEnum>
+    internal sealed class OutcomeEnumConverter : JsonConverter<OutcomeEnum>
     {
         public override OutcomeEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -52,7 +52,7 @@ public record Workspace
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {

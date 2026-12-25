@@ -131,7 +131,7 @@ public record DossierEnvelope
             .FirstOrDefault();
     }
 
-    private sealed class DossierEnvelopeConverter : JsonConverter<DossierEnvelope>
+    internal sealed class DossierEnvelopeConverter : JsonConverter<DossierEnvelope>
     {
         public override DossierEnvelope? Read(
             ref Utf8JsonReader reader,
@@ -145,12 +145,18 @@ public record DossierEnvelope
             /* Declaration order: the bare anyOf set is alphabetical. */
             try
             {
-                AddDistinct(matched, JsonSerializer.Deserialize<DossierLetter>(raw, options)!);
+                AddDistinct(
+                    matched,
+                    global::PetstoreClient.ObjectSerializer.ReadJson<DossierLetter>(raw, options)!
+                );
             }
             catch (JsonException) { }
             try
             {
-                AddDistinct(matched, JsonSerializer.Deserialize<DossierParcel>(raw, options)!);
+                AddDistinct(
+                    matched,
+                    global::PetstoreClient.ObjectSerializer.ReadJson<DossierParcel>(raw, options)!
+                );
             }
             catch (JsonException) { }
             if (matched.Count > 0)
@@ -200,7 +206,11 @@ public record DossierEnvelope
              * losslessly. Each key is emitted exactly once (no duplicate). */
             if (value.MatchedInstances.Count == 1)
             {
-                JsonSerializer.Serialize(writer, value.MatchedInstances[0], options);
+                global::PetstoreClient.ObjectSerializer.WriteJson(
+                    writer,
+                    value.MatchedInstances[0],
+                    options
+                );
                 return;
             }
             List<string> order = new List<string>();
@@ -210,13 +220,17 @@ public record DossierEnvelope
             foreach (object instance in value.MatchedInstances)
             {
                 using JsonDocument part = JsonDocument.Parse(
-                    JsonSerializer.Serialize(instance, options)
+                    global::PetstoreClient.ObjectSerializer.ToJson(instance, options)
                 );
                 if (part.RootElement.ValueKind != JsonValueKind.Object)
                 {
                     /* A value that is not an object cannot be merged with another variant: it is
                      * the whole value, so the first retained variant is written. */
-                    JsonSerializer.Serialize(writer, value.MatchedInstances[0], options);
+                    global::PetstoreClient.ObjectSerializer.WriteJson(
+                        writer,
+                        value.MatchedInstances[0],
+                        options
+                    );
                     return;
                 }
                 foreach (JsonProperty property in part.RootElement.EnumerateObject())

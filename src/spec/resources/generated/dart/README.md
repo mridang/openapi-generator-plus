@@ -548,6 +548,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `setPetAvatarThumbnail` | `PUT /pet/{petId}/avatar/thumbnail` | none |
 | `setPetPreferences` | `POST /pet/{petId}/preferences` | none |
 | `updatePet` | `PUT /pet/{petId}` | none |
+| `updatePetProfile` | `PATCH /pet/{petId}/profile` | none |
 | `uploadPetCertificate` | `POST /pet/{petId}/certificate` | none |
 | `uploadPetDocument` | `POST /pet/{petId}/documents` | none |
 | `uploadPetDocumentOctet` | `POST /pet/{petId}/documents` | none |
@@ -834,6 +835,8 @@ the API description instead.
 ### Optional and nullable
 
 A property that is optional and a property that is nullable are both a nullable type (`T?`), so a missing key and an explicit `null` read the same once decoded, and neither is written back. A property that is required and nullable must be present when decoding and is always written, as `null` when it has no value. A required nullable query parameter is kept the same way: when its value is `null` the key is still sent, with an empty value (`?key=`).
+
+A JSON `PATCH` body keeps an absent key, a null and a value apart, so a partial update can leave a property as it is or clear it. A property that is optional and nullable is left out of such a body until it is set, and a null one is written as `null`. No schema default is sent for the caller. Such a property is a `PatchValue<T>`: `PatchValue.absent()` is its default, `PatchValue.ofNull()` clears it and `PatchValue.of(value)` sets it.
 
 ### Unknown enum values and discriminators
 

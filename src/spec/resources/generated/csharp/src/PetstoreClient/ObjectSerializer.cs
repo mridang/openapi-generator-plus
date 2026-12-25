@@ -13,13 +13,8 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using PetstoreClient.Errors;
-
-[assembly: System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage(
-    "Trimming",
-    "IL2026",
-    Justification = "The serializer is pinned to the reflection resolver, and the models are kept by ILLink.Descriptors.xml."
-)]
 
 namespace PetstoreClient;
 
@@ -53,6 +48,12 @@ internal partial class ObjectSerializer
     internal const int MaxJsonDepth = 1000;
 
     private readonly JsonSerializerOptions _options;
+
+    /// <summary>The metadata of the generated types with the default settings and no converter of the SDK.</summary>
+    private static readonly JsonSerializerOptions s_plainOptions = new()
+    {
+        TypeInfoResolver = CreateResolver(),
+    };
 
     /// <summary>Whether this thread is inside <see cref="Serialize"/>, which is synchronous.</summary>
     [ThreadStatic]
@@ -98,7 +99,7 @@ internal partial class ObjectSerializer
         s_writing = true;
         try
         {
-            return JsonSerializer.Serialize(value, _options);
+            return ToJson(value, _options);
         }
         catch (JsonException e)
         {
@@ -150,7 +151,7 @@ internal partial class ObjectSerializer
         T? result;
         try
         {
-            result = JsonSerializer.Deserialize<T>(json, _options);
+            result = ReadJson<T>(json, _options);
         }
         catch (JsonException e)
         {
@@ -390,7 +391,7 @@ internal partial class ObjectSerializer
     /// </summary>
     private static string StringifyEnum(Enum value)
     {
-        string json = JsonSerializer.Serialize(value, value.GetType());
+        string json = JsonSerializer.Serialize(value, s_plainOptions.GetTypeInfo(value.GetType()));
         return json.Length >= 2 && json[0] == '"' && json[^1] == '"' ? json[1..^1] : json;
     }
 
@@ -533,23 +534,7 @@ internal partial class ObjectSerializer
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
             WriteIndented = false,
             Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-            /* Pin the reflection-based metadata resolver. When a consuming app
-             * is published with PublishTrimmed (Release Blazor WebAssembly,
-             * single-file, ...), the trimmer disables reflection serialization
-             * by default, which would make every Serialize/Deserialize throw
-             * "reflection-based serialization has been disabled". The model
-             * members themselves are preserved by the embedded
-             * ILLink.Descriptors.xml keep-list, so reflection is safe here. */
-            TypeInfoResolver =
-                new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver
-                {
-                    Modifiers =
-                    {
-                        TypedAdditionalProperties,
-                        DropExtensionDataCollisions,
-                        MapPropertiesInKeyOrder,
-                    },
-                },
+            TypeInfoResolver = CreateResolver(),
         };
         /* No global JsonStringEnumConverter: every generated enum carries its
          * own [JsonConverter(typeof(XxxConverter))] that maps to the exact
@@ -577,81 +562,152 @@ internal partial class ObjectSerializer
         options.Converters.Add(new LiteralStringConverter());
         options.Converters.Add(new FiniteDoubleConverter());
         options.Converters.Add(new FiniteSingleConverter());
-        options.Converters.Add(new HashSetJsonConverterFactory());
+        options.Converters.Add(new HashSetJsonConverter<decimal>());
+        options.Converters.Add(
+            new HashSetJsonConverter<global::PetstoreClient.Models.AllowanceBadge>()
+        );
+        options.Converters.Add(
+            new HashSetJsonConverter<global::PetstoreClient.Models.CrewRoster>()
+        );
+        options.Converters.Add(new HashSetJsonConverter<global::PetstoreClient.Models.Label>());
+        options.Converters.Add(
+            new HashSetJsonConverter<global::PetstoreClient.Models.Measurement>()
+        );
+        options.Converters.Add(new HashSetJsonConverter<string>());
+        options.Converters.Add(new PatchValueConverter<byte[]>());
+        options.Converters.Add(new PatchValueConverter<decimal?>());
+        options.Converters.Add(new PatchValueConverter<double?>());
+        options.Converters.Add(
+            new PatchValueConverter<global::PetstoreClient.Models.PetKeeperUpdate>()
+        );
+        options.Converters.Add(
+            new PatchValueConverter<global::PetstoreClient.Models.PetProfileUpdate.TemperamentEnum?>()
+        );
+        options.Converters.Add(
+            new PatchValueConverter<global::PetstoreClient.Models.PetTreatUpdate>()
+        );
+        options.Converters.Add(new PatchValueConverter<global::PetstoreClient.SecretString>());
+        options.Converters.Add(
+            new PatchValueConverter<global::System.Collections.Generic.List<string>>()
+        );
+        options.Converters.Add(new PatchValueConverter<global::System.DateOnly?>());
+        options.Converters.Add(new PatchValueConverter<global::System.DateTimeOffset?>());
+        options.Converters.Add(new PatchValueConverter<global::System.Guid?>());
+        options.Converters.Add(new PatchValueConverter<global::System.TimeSpan?>());
+        options.Converters.Add(new PatchValueConverter<int?>());
+        options.Converters.Add(new PatchValueConverter<object>());
+        options.Converters.Add(new PatchValueConverter<string>());
+        if (ReflectionEnabled)
+        {
+            options.Converters.Add(new HashSetJsonConverterFactory());
+        }
         options.Converters.Add(new GeoPointTupleConverter());
         options.Converters.Add(new LetterRouteTupleConverter());
         return options;
     }
 
     /// <summary>
+    /// Whether the application lets System.Text.Json use reflection. It is off in an application published
+    /// trimmed or with Native AOT, where the publish step replaces this property by <c>false</c> and removes
+    /// the code it guards.
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition(
+        "System.Text.Json.JsonSerializer.IsReflectionEnabledByDefault"
+    )]
+    [System.Diagnostics.CodeAnalysis.FeatureGuard(
+        typeof(System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute)
+    )]
+    [System.Diagnostics.CodeAnalysis.FeatureGuard(
+        typeof(System.Diagnostics.CodeAnalysis.RequiresDynamicCodeAttribute)
+    )]
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage(
+        "Trimming",
+        "IL4000",
+        Justification = "The publish step sets the switch to false whenever it trims or compiles ahead of time."
+    )]
+    private static bool ReflectionEnabled => JsonSerializer.IsReflectionEnabledByDefault;
+
+    /// <summary>
+    /// The metadata of every type the SDK reads or writes, generated at compile time. A type of the caller
+    /// that no operation names, such as a class put in a free-form value, is read by reflection where the
+    /// application allows it.
+    /// </summary>
+    private static IJsonTypeInfoResolver CreateResolver()
+    {
+        IJsonTypeInfoResolver resolver = ModelJsonContext.Default;
+        if (ReflectionEnabled)
+        {
+            resolver = JsonTypeInfoResolver.Combine(resolver, new DefaultJsonTypeInfoResolver());
+        }
+        return resolver
+            .WithAddedModifier(ModelShapes.Apply)
+            .WithAddedModifier(DropExtensionDataCollisions)
+            .WithAddedModifier(MapPropertiesInKeyOrder);
+    }
+
+    private static JsonTypeInfo<T> TypeInfo<T>(JsonSerializerOptions options)
+    {
+        return (JsonTypeInfo<T>)options.GetTypeInfo(typeof(T));
+    }
+
+    /// <summary>Reads a JSON text with the metadata of the options, never by reflection of its own.</summary>
+    internal static T? ReadJson<T>(string json, JsonSerializerOptions options)
+    {
+        return JsonSerializer.Deserialize(json, TypeInfo<T>(options));
+    }
+
+    /// <summary>Reads the next JSON value with the metadata of the options.</summary>
+    internal static T? ReadJson<T>(ref Utf8JsonReader reader, JsonSerializerOptions options)
+    {
+        return JsonSerializer.Deserialize(ref reader, TypeInfo<T>(options));
+    }
+
+    /// <summary>Writes a value as its declared type, or as its own type when that is <c>object</c>.</summary>
+    internal static void WriteJson<T>(Utf8JsonWriter writer, T value, JsonSerializerOptions options)
+    {
+        JsonSerializer.Serialize(writer, value, TypeInfo<T>(options));
+    }
+
+    /// <summary>Writes a value as the given type.</summary>
+    internal static void WriteJson(
+        Utf8JsonWriter writer,
+        object value,
+        System.Type type,
+        JsonSerializerOptions options
+    )
+    {
+        JsonSerializer.Serialize(writer, value, options.GetTypeInfo(type));
+    }
+
+    /// <summary>The JSON text of a value written as its declared type.</summary>
+    internal static string ToJson<T>(T value, JsonSerializerOptions options)
+    {
+        return JsonSerializer.Serialize(value, TypeInfo<T>(options));
+    }
+
+    /// <summary>
     /// A model with a typed additionalProperties keeps its typed dictionary in a public
     /// property ignored by System.Text.Json, because the library only fills an
-    /// extension-data dictionary of <see cref="JsonElement"/>. This modifier converts
+    /// extension-data dictionary of <see cref="JsonElement"/>. This converts
     /// that raw dictionary into the typed one after a payload is decoded, with the
     /// converters of the options in use, and hands the writer the typed values in their
     /// wire form. A wrong JSON type, or a null where the value schema is not nullable,
     /// fails the decode with a <see cref="JsonException"/>.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage(
-        "Trimming",
-        "IL2075",
-        Justification = "The model members are preserved by the embedded ILLink.Descriptors.xml keep-list."
-    )]
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage(
-        "Trimming",
-        "IL2026",
-        Justification = "The serializer is pinned to the reflection resolver, and the models are kept."
-    )]
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage(
-        "AOT",
-        "IL3050",
-        Justification = "The serializer is pinned to the reflection resolver."
-    )]
-    private static void TypedAdditionalProperties(
-        System.Text.Json.Serialization.Metadata.JsonTypeInfo typeInfo
+    /// <param name="typeInfo">The metadata of the model.</param>
+    /// <param name="nullable">Whether the value schema accepts null.</param>
+    /// <param name="typedValues">Reads the typed dictionary of a model.</param>
+    /// <param name="rawValues">Reads the raw dictionary of a model.</param>
+    /// <param name="setRawValues">Replaces the raw dictionary of a model.</param>
+    internal static void TypedAdditionalProperties<TValue>(
+        JsonTypeInfo typeInfo,
+        bool nullable,
+        Func<object, Dictionary<string, TValue>> typedValues,
+        Func<object, Dictionary<string, JsonElement>?> rawValues,
+        Action<object, Dictionary<string, JsonElement>> setRawValues
     )
     {
-        if (typeInfo.Kind != System.Text.Json.Serialization.Metadata.JsonTypeInfoKind.Object)
-        {
-            return;
-        }
-        System.Reflection.PropertyInfo? bucket = typeInfo.Type.GetProperty(
-            "AdditionalProperties",
-            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance
-        );
-        if (
-            bucket is null
-            || !System.Attribute.IsDefined(bucket, typeof(JsonIgnoreAttribute))
-            || !bucket.PropertyType.IsGenericType
-            || bucket.PropertyType.GetGenericArguments() is not [_, Type valueType]
-        )
-        {
-            return;
-        }
-        System.Text.Json.Serialization.Metadata.JsonPropertyInfo? extension = null;
-        foreach (
-            System.Text.Json.Serialization.Metadata.JsonPropertyInfo property in typeInfo.Properties
-        )
-        {
-            if (property.IsExtensionData)
-            {
-                extension = property;
-            }
-        }
-        if (extension?.Get is not Func<object, object?> rawGetter)
-        {
-            return;
-        }
-        bool nullable =
-            new System.Reflection.NullabilityInfoContext()
-                .Create(bucket)
-                .GenericTypeArguments[1]
-                .ReadState == System.Reflection.NullabilityState.Nullable;
         JsonSerializerOptions options = typeInfo.Options;
-        if (extension.Set is not Action<object, object?> rawSetter)
-        {
-            return;
-        }
         /* Writing: the raw dictionary is replaced by a fresh one holding the typed values in
          * their wire form, so a shared instance is never mutated while another thread
          * writes it. */
@@ -660,25 +716,24 @@ internal partial class ObjectSerializer
         {
             existingSerializing?.Invoke(owner);
             Dictionary<string, JsonElement> wire = new(StringComparer.Ordinal);
-            foreach (DictionaryEntry entry in (IDictionary)bucket.GetValue(owner)!)
+            foreach (KeyValuePair<string, TValue> entry in typedValues(owner))
             {
-                wire[(string)entry.Key] = JsonSerializer.SerializeToElement(
-                    InKeyOrder(entry.Value),
-                    valueType,
-                    options
+                wire[entry.Key] = JsonSerializer.SerializeToElement(
+                    (TValue)InKeyOrder(entry.Value)!,
+                    TypeInfo<TValue>(options)
                 );
             }
-            rawSetter(owner, wire);
+            setRawValues(owner, wire);
         };
         Action<object>? existing = typeInfo.OnDeserialized;
         typeInfo.OnDeserialized = owner =>
         {
             existing?.Invoke(owner);
-            if (rawGetter(owner) is not Dictionary<string, JsonElement> raw)
+            if (rawValues(owner) is not { } raw)
             {
                 return;
             }
-            IDictionary typed = (IDictionary)bucket.GetValue(owner)!;
+            Dictionary<string, TValue> typed = typedValues(owner);
             foreach (KeyValuePair<string, JsonElement> entry in raw)
             {
                 if (entry.Value.ValueKind == JsonValueKind.Null && !nullable)
@@ -690,7 +745,7 @@ internal partial class ObjectSerializer
                 }
                 try
                 {
-                    typed[entry.Key] = entry.Value.Deserialize(valueType, options);
+                    typed[entry.Key] = entry.Value.Deserialize(TypeInfo<TValue>(options))!;
                 }
                 catch (JsonException e)
                 {
@@ -710,19 +765,15 @@ internal partial class ObjectSerializer
     /// never produces a collision, so the getter returns the caller's
     /// dictionary unchanged whenever no key collides.
     /// </summary>
-    private static void DropExtensionDataCollisions(
-        System.Text.Json.Serialization.Metadata.JsonTypeInfo typeInfo
-    )
+    private static void DropExtensionDataCollisions(JsonTypeInfo typeInfo)
     {
-        if (typeInfo.Kind != System.Text.Json.Serialization.Metadata.JsonTypeInfoKind.Object)
+        if (typeInfo.Kind != JsonTypeInfoKind.Object)
         {
             return;
         }
-        System.Text.Json.Serialization.Metadata.JsonPropertyInfo? extensionData = null;
+        JsonPropertyInfo? extensionData = null;
         HashSet<string> declared = new(StringComparer.Ordinal);
-        foreach (
-            System.Text.Json.Serialization.Metadata.JsonPropertyInfo property in typeInfo.Properties
-        )
+        foreach (JsonPropertyInfo property in typeInfo.Properties)
         {
             if (property.IsExtensionData)
             {
@@ -755,17 +806,13 @@ internal partial class ObjectSerializer
     /// The library also reads the extension-data dictionary through its getter while it decodes
     /// a model, and adds to the instance it gets, so that one is copied only while writing.
     /// </remarks>
-    private static void MapPropertiesInKeyOrder(
-        System.Text.Json.Serialization.Metadata.JsonTypeInfo typeInfo
-    )
+    private static void MapPropertiesInKeyOrder(JsonTypeInfo typeInfo)
     {
-        if (typeInfo.Kind != System.Text.Json.Serialization.Metadata.JsonTypeInfoKind.Object)
+        if (typeInfo.Kind != JsonTypeInfoKind.Object)
         {
             return;
         }
-        foreach (
-            System.Text.Json.Serialization.Metadata.JsonPropertyInfo property in typeInfo.Properties
-        )
+        foreach (JsonPropertyInfo property in typeInfo.Properties)
         {
             if (
                 property.Get is Func<object, object?> getter
@@ -783,20 +830,10 @@ internal partial class ObjectSerializer
     /// <summary>
     /// Returns a plain map (any non-JSON-tree <see cref="IDictionary"/>, at any depth, in
     /// another map or in a list) with its keys in ascending code point order. A
-    /// <see cref="Dictionary{TKey,TValue}"/> stays one of the same type, so its values are
-    /// written as declared. Models and other values are returned unchanged and keep their
+    /// <see cref="Dictionary{TKey,TValue}"/> of the document stays one of the same type, so its values
+    /// are written as declared. Models and other values are returned unchanged and keep their
     /// declared property order.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage(
-        "Trimming",
-        "IL2072",
-        Justification = "The type is the type of a live collection, whose constructor is therefore kept."
-    )]
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage(
-        "Trimming",
-        "IL2067",
-        Justification = "The type is the type of a live collection, whose constructor is therefore kept."
-    )]
     private static object? InKeyOrder(object? value, int depth = 0)
     {
         /* A self-referencing collection would recurse forever: stop sorting past a sane depth and let
@@ -817,7 +854,7 @@ internal partial class ObjectSerializer
                 object? item = InKeyOrder(list[index], depth + 1);
                 if (!ReferenceEquals(item, list[index]) && item is IDictionary or IList)
                 {
-                    copy ??= (IList)Activator.CreateInstance(listType, list)!;
+                    copy ??= ModelShapes.CopyList(listType, list);
                     copy[index] = item;
                 }
             }
@@ -843,7 +880,10 @@ internal partial class ObjectSerializer
         {
             return sorted;
         }
-        IDictionary ordered = (IDictionary)Activator.CreateInstance(type)!;
+        if (ModelShapes.NewDictionary(type) is not { } ordered)
+        {
+            return sorted;
+        }
         foreach (KeyValuePair<string, object?> entry in sorted)
         {
             ordered.Add(entry.Key, entry.Value);
@@ -1337,7 +1377,7 @@ internal static partial class DecodePath
     {
         try
         {
-            return JsonSerializer.Deserialize<T>(ref reader, options);
+            return ObjectSerializer.ReadJson<T>(ref reader, options);
         }
         catch (JsonException e)
         {
@@ -1350,7 +1390,7 @@ internal static partial class DecodePath
     {
         try
         {
-            return JsonSerializer.Deserialize<T>(json, options);
+            return ObjectSerializer.ReadJson<T>(json, options);
         }
         catch (JsonException e)
         {
@@ -2052,6 +2092,10 @@ internal sealed class FiniteSingleConverter : JsonConverter<float>
 /// text. A set has no enumeration order, so the wire form must not depend on the
 /// insertion order. Reading and the set's equality are unchanged.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Makes a converter for a set of any type.")]
+[System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
+    "Makes a converter for a set of any type."
+)]
 internal sealed class HashSetJsonConverterFactory : JsonConverterFactory
 {
     public override bool CanConvert(Type typeToConvert)
@@ -2108,12 +2152,12 @@ internal sealed class HashSetJsonConverter<T> : JsonConverter<HashSet<T>>
             List<(string Text, T Item)> keyed = new(items.Count);
             foreach (T item in items)
             {
-                keyed.Add((JsonSerializer.Serialize(item, options), item));
+                keyed.Add((ObjectSerializer.ToJson(item, options), item));
             }
             keyed.Sort((a, b) => CodePointComparer.Instance.Compare(a.Text, b.Text));
             items = keyed.ConvertAll(entry => entry.Item);
         }
-        JsonSerializer.Serialize(writer, items, options);
+        ObjectSerializer.WriteJson(writer, items, options);
     }
 
     private static bool IsNumeric(Type type)
@@ -2217,9 +2261,9 @@ internal sealed class GeoPointTupleConverter : JsonConverter<(double, double, st
     {
         var (item1, item2, item3) = value;
         writer.WriteStartArray();
-        JsonSerializer.Serialize(writer, item1, options);
-        JsonSerializer.Serialize(writer, item2, options);
-        JsonSerializer.Serialize(writer, item3, options);
+        ObjectSerializer.WriteJson(writer, item1, options);
+        ObjectSerializer.WriteJson(writer, item2, options);
+        ObjectSerializer.WriteJson(writer, item3, options);
         writer.WriteEndArray();
     }
 
@@ -2228,7 +2272,7 @@ internal sealed class GeoPointTupleConverter : JsonConverter<(double, double, st
     {
         try
         {
-            return array[index].Deserialize<T>(options)!;
+            return array[index].Deserialize((JsonTypeInfo<T>)options.GetTypeInfo(typeof(T)))!;
         }
         catch (JsonException e)
         {
@@ -2277,8 +2321,8 @@ internal sealed class LetterRouteTupleConverter : JsonConverter<(string, int)>
     {
         var (item1, item2) = value;
         writer.WriteStartArray();
-        JsonSerializer.Serialize(writer, item1, options);
-        JsonSerializer.Serialize(writer, item2, options);
+        ObjectSerializer.WriteJson(writer, item1, options);
+        ObjectSerializer.WriteJson(writer, item2, options);
         writer.WriteEndArray();
     }
 
@@ -2287,7 +2331,7 @@ internal sealed class LetterRouteTupleConverter : JsonConverter<(string, int)>
     {
         try
         {
-            return array[index].Deserialize<T>(options)!;
+            return array[index].Deserialize((JsonTypeInfo<T>)options.GetTypeInfo(typeof(T)))!;
         }
         catch (JsonException e)
         {
@@ -2313,6 +2357,27 @@ internal sealed class LiteralStringConverter : JsonConverter<string>
     )
     {
         return reader.GetString();
+    }
+
+    /* A map key is read and written as the library does it. Without reflection the library has no
+     * converter of its own to fall back to for the keys of a type that has a custom one. */
+    public override string ReadAsPropertyName(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
+    {
+        return reader.GetString()!;
+    }
+
+    public override void WriteAsPropertyName(
+        Utf8JsonWriter writer,
+        string value,
+        JsonSerializerOptions options
+    )
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.WritePropertyName(value);
     }
 
     public override void Write(Utf8JsonWriter writer, string value, JsonSerializerOptions options)

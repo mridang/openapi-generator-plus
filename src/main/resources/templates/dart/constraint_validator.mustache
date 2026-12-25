@@ -54,10 +54,10 @@ void _check{{classname}}({{classname}} value, String prefix) {
 {{#vendorExtensions.constraintProps}}
 {{#dartStrict}}
   {
-    final field = value.{{name}};
+    final field = value.{{access}};
 {{/dartStrict}}
 {{#dartLoose}}
-  if (value.{{name}} case final field?) {
+  if (value.{{access}} case final field?) {
 {{/dartLoose}}
     final path = _at(prefix, '{{{vendorExtensions.wireLiteral}}}');
 {{#checks}}

@@ -78,6 +78,33 @@ class LogiclessTemplatesTest {
   }
 
   @Test
+  void theFlagListsOfAClassAreItsAccessorsAndKeys() {
+    assertEquals(
+        Set.of("paged", "named", "local"),
+        LogiclessTemplates.flagLists(
+            """
+            public List<Boolean> paged() { return OptionalBlock.when(x); }
+            row.put("named", OptionalBlock.when(y));
+            Map.of("local",
+                when(z), "text", OptionalBlock.of(t));
+            """));
+  }
+
+  @Test
+  void aFlagListAroundOneLineOrInsideAnotherFlagIsReported(@TempDir Path dir) throws IOException {
+    final Path generator = Files.createDirectory(dir.resolve("generator"));
+    final Path templates = Files.createDirectory(dir.resolve("x"));
+    Files.writeString(generator.resolve("View.java"), "List<Boolean> paged() {} List<Boolean> named() {}");
+    Files.writeString(templates.resolve("a.mustache"), "{{#v.paged}}\nline\n  {{/v.paged}}\n");
+    Files.writeString(templates.resolve("b.mustache"), "{{#paged}}\n{{#named}}\na\nb\n{{/named}}\n{{/paged}}\n");
+    Files.writeString(
+        templates.resolve("c.mustache"), "{{#paged}}\n\n{{/paged}}{{#named}}{{>a}}{{/named}}{{#rows}}x{{/rows}}");
+    assertEquals(
+        List.of("x/a.mustache: {{#v.paged}}", "x/b.mustache: {{#named}}"),
+        LogiclessTemplates.misusedFlagLists(generator, templates));
+  }
+
+  @Test
   void changedDelimitersFail() {
     assertEquals(
         List.of("x/a.mustache: the delimiters are changed, so the template cannot be checked"),

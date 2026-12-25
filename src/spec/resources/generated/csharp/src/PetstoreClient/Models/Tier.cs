@@ -59,7 +59,7 @@ internal sealed class TierConverter : JsonConverter<Tier>
 
     public override void Write(Utf8JsonWriter writer, Tier value, JsonSerializerOptions options)
     {
-        global::System.Text.Json.JsonSerializer.Serialize(
+        global::PetstoreClient.ObjectSerializer.WriteJson(
             writer,
             value switch
             {

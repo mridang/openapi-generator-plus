@@ -176,6 +176,10 @@ public final class CSharpModelDescriptor {
             .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
             .fieldCell(Presence.OPTIONAL, new FieldCell("{0}?", "", IfIndirect.SKIP))
             .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
+            // The type argument is nullable, so the held value reads as null when there is none, and the default of the
+            // struct is the absent state (D460).
+            .threeStateFieldCell(new FieldCell(ModelDescriptor.THREE_STATE_TYPE + "<{0}?>", "", IfIndirect.SKIP),
+                    "{0}.Value")
             .literal(Literal.Kind.STRING, "\"{0}\"")
             .literal(Literal.Kind.BOOL, "{0}")
             .literal(Literal.Kind.INT32, "{0}")

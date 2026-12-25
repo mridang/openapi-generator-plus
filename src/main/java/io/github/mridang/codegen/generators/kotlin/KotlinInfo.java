@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.kotlin;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -47,8 +48,7 @@ public final class KotlinInfo {
                 final Map<String, Object> row = new LinkedHashMap<>();
                 row.put("property", property);
                 row.put("checks", checks);
-                row.put("nestedModels", OptionalBlock.when(OptionalBlock.isSet(property.get("hasNestedModel"))));
-                row.put("nestedItems", OptionalBlock.when(OptionalBlock.isSet(property.get("hasNestedItemsModel"))));
+                row.put("nestedLines", nestedLines(property));
                 props.add(row);
             }
             final Map<String, Object> row = new LinkedHashMap<>();
@@ -57,6 +57,28 @@ public final class KotlinInfo {
             out.add(row);
         }
         return out;
+    }
+
+    /** The statements that check the model, and the list of models, a property holds. */
+    private static List<String> nestedLines(Map<?, ?> property) {
+        final String wire = property.get("vendorExtensions") instanceof Map<?, ?> extensions
+                ? String.valueOf(extensions.get("wireLiteral")) : "";
+        final String held = "model." + property.get("access");
+        final List<String> lines = new ArrayList<>();
+        if (OptionalBlock.isSet(property.get("hasNestedModel"))) {
+            lines.add("ConstraintValidator.validateModel(" + held + ", prefix + \"" + wire + ".\")");
+        }
+        if (OptionalBlock.isSet(property.get("hasNestedItemsModel"))) {
+            lines.add("ConstraintValidator.validateItems(" + held + ", prefix, \"" + wire + "\")");
+        }
+        return lines;
+    }
+
+    /** The branch that merges the value a three-state property holds, none without such properties (D460). */
+    public List<String> threeStateBranches() {
+        return OptionalBlock.of(OptionalBlock.isSet(properties.get("threeStateOptional"))
+                ? "is " + ModelDescriptor.THREE_STATE_TYPE + "<*> -> mergeAdditionalProperties(encoded, value.value)"
+                : null);
     }
 
     /**

@@ -19,6 +19,10 @@ import "bytes"
 // unset Nullable when it is written. NewNull holds null and NewNullable holds a
 // value, so a caller never sets null with a nil pointer. The value is held by
 // pointer, so a model that refers to itself stays finite.
+//
+// An optional nullable property of a PATCH body is a Nullable too. It has no
+// default: unset, its key is not written, so the server leaves the property as
+// it is, and null is written as null, so the server clears it.
 type Nullable[T any] struct {
 	value *T
 	null  bool

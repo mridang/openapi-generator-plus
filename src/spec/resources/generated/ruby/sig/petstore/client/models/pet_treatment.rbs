@@ -6,7 +6,7 @@ module Petstore::Client::Models
       attr_reader anyof_matched_instances: Array[untyped]
       def initialize: (Array[untyped]) -> void
       def method_missing: (Symbol, *untyped) ?{ (*untyped) -> untyped } -> untyped
-      def respond_to_missing?: (Symbol, ?bool) -> bool
+      private def respond_to_missing?: (Symbol, ?bool) -> bool
       def ==: (untyped) -> bool
       def eql?: (untyped) -> bool
       def hash: () -> Integer

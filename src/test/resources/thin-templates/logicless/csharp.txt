@@ -81,6 +81,7 @@ template csharp/nested_enums.mustache
 loop vendorExtensions.cs.nestedEnums
 loop integers
 loop texts
+loop threeStateSections
 loop members
 loop docTexts
 loop separators
@@ -171,6 +172,7 @@ template csharp/makefile.mustache
 template csharp/open_telemetry_call_hook.mustache
 template csharp/page.mustache
 template csharp/paginator.mustache
+template csharp/patch_value.mustache
 template csharp/request_options.mustache
 template csharp/root_exception.mustache
 template csharp/server_configuration.mustache
@@ -220,8 +222,19 @@ loop idempotency.safeMethods
 loop csDigests
 template csharp/editorconfig.mustache
 loop csTests
-template csharp/illink_descriptors.mustache
-loop csModels
+template csharp/model_json_context.mustache
+loop csJsonTypes
+loop propertyNames
+template csharp/model_shapes.mustache
+loop csJsonLists
+loop csJsonMaps
+loop csJsonShapes
+loop builds
+loop declared
+loop declaredExtensions
+loop extensions
+loop properties
+loop typed
 template csharp/docfx.mustache
 template csharp/docfx_index.mustache
 template csharp/csproj.mustache
@@ -232,6 +245,8 @@ loop csRepositories
 loop csGitHubRepositories
 template csharp/object_serializer.mustache
 loop csTupleTypes
+loop csJsonSets
+loop csJsonPatchValues
 loop items
 loop singles
 loop multiples
@@ -358,6 +373,7 @@ loop itemReads
 loop vendorExtensions.cs.dispatches
 loop entries
 loop vendorExtensions.cs.trials
+loop fallbackTypes
 loop refusals
 loop vendorExtensions.decided.queryStrings
 loop forms

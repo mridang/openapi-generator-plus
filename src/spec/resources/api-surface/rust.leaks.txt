@@ -23,6 +23,10 @@ field petstore::models::NativeValues::ledger: Option<rust_decimal::Decimal> | fo
 field petstore::models::NativeValues::since: Option<chrono::NaiveDate> | format: date, time, date-time and duration map to chrono types
 field petstore::models::NativeValues::wait: Option<chrono::TimeDelta> | format: date, time, date-time and duration map to chrono types
 field petstore::models::Order::tracking_id: Option<uuid::Uuid> | format: uuid maps to uuid::Uuid
+field petstore::models::PetProfileUpdate::birthday: Option<Option<chrono::NaiveDate>> | format: date, time, date-time and duration map to chrono types
+field petstore::models::PetProfileUpdate::insured_for: Option<Option<rust_decimal::Decimal>> | format: decimal maps to rust_decimal::Decimal
+field petstore::models::PetProfileUpdate::tracker_id: Option<Option<uuid::Uuid>> | format: uuid maps to uuid::Uuid
+field petstore::models::PetProfileUpdate::walk_time: Option<Option<chrono::TimeDelta>> | format: date, time, date-time and duration map to chrono types
 fn petstore::ApiStreamResponse::new(u16, petstore::ResponseHeaders, impl futures_core::Stream<Item = Result<bytes::Bytes, Box<dyn Error + Send + Sync>>> + Send + 'static) -> Self | streaming bodies use the futures Stream and bytes Bytes types, the ecosystem's standard ones
 fn petstore::BodySource::from_bytes(impl Into<bytes::Bytes>) -> Self | streaming bodies use the futures Stream and bytes Bytes types, the ecosystem's standard ones
 fn petstore::BodySource::from_factory<F, S>(F) -> Self where F: Fn() -> S + Send + Sync + 'static, S: futures_core::Stream<Item = Result<bytes::Bytes>> + Send + 'static | streaming bodies use the futures Stream and bytes Bytes types, the ecosystem's standard ones
@@ -62,6 +66,10 @@ fn petstore::models::NativeValues::with_ledger(self, rust_decimal::Decimal) -> S
 fn petstore::models::NativeValues::with_since(self, chrono::NaiveDate) -> Self | format: date, time, date-time and duration map to chrono types
 fn petstore::models::NativeValues::with_wait(self, chrono::TimeDelta) -> Self | format: date, time, date-time and duration map to chrono types
 fn petstore::models::Order::with_tracking_id(self, uuid::Uuid) -> Self | format: uuid maps to uuid::Uuid
+fn petstore::models::PetProfileUpdate::with_birthday(self, Option<chrono::NaiveDate>) -> Self | format: date, time, date-time and duration map to chrono types
+fn petstore::models::PetProfileUpdate::with_insured_for(self, Option<rust_decimal::Decimal>) -> Self | format: decimal maps to rust_decimal::Decimal
+fn petstore::models::PetProfileUpdate::with_tracker_id(self, Option<uuid::Uuid>) -> Self | format: uuid maps to uuid::Uuid
+fn petstore::models::PetProfileUpdate::with_walk_time(self, Option<chrono::TimeDelta>) -> Self | format: date, time, date-time and duration map to chrono types
 fn petstore::models::PriceBounds::new(rust_decimal::Decimal) -> Self | format: decimal maps to rust_decimal::Decimal
 fn petstore::models::PriceBounds::with_amount(self, rust_decimal::Decimal) -> Self | format: decimal maps to rust_decimal::Decimal
 fn petstore::models::deserialize<'de, D: serde::Deserializer<'de>>(D) -> Result<Vec<u8>, <D as serde::Deserializer>::Error> | a #[serde(with)] helper module, public so generated models can name it; names serde's Serializer and Deserializer

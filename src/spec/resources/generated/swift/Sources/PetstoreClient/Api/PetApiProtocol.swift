@@ -226,6 +226,12 @@ public protocol PetApiProtocol: Sendable {
   func updatePet(petId: Int64, pet: Pet, options: UpdatePetOptions?) async throws -> Pet
   func updatePetWithHTTPInfo(petId: Int64, pet: Pet, options: UpdatePetOptions?) async throws
     -> ApiResult<Pet>
+  func updatePetProfile(
+    petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions?)
+    async throws
+  func updatePetProfileWithHTTPInfo(
+    petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions?
+  ) async throws -> ApiResult<Void>
   func uploadPetCertificate(petId: Int64, options: UploadPetCertificateOptions) async throws
     -> ApiResponse
   func uploadPetCertificateWithHTTPInfo(petId: Int64, options: UploadPetCertificateOptions)
@@ -875,6 +881,19 @@ extension PetApiProtocol {
   /// The `updatePetWithHTTPInfo` operation with every optional parameter left out.
   public func updatePetWithHTTPInfo(petId: Int64, pet: Pet) async throws -> ApiResult<Pet> {
     try await self.updatePetWithHTTPInfo(petId: petId, pet: pet, options: nil)
+  }
+
+  /// The `updatePetProfile` operation with every optional parameter left out.
+  public func updatePetProfile(petId: Int64, petProfileUpdate: PetProfileUpdate) async throws {
+    try await self.updatePetProfile(petId: petId, petProfileUpdate: petProfileUpdate, options: nil)
+  }
+
+  /// The `updatePetProfileWithHTTPInfo` operation with every optional parameter left out.
+  public func updatePetProfileWithHTTPInfo(petId: Int64, petProfileUpdate: PetProfileUpdate)
+    async throws -> ApiResult<Void>
+  {
+    try await self.updatePetProfileWithHTTPInfo(
+      petId: petId, petProfileUpdate: petProfileUpdate, options: nil)
   }
 
   /// The `uploadPetCertificate` operation with every optional parameter left out.

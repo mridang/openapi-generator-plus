@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.php;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.model.ModelSentence;
 import io.github.mridang.codegen.generators.model.Shape;
@@ -27,10 +28,12 @@ final class PhpModelView {
 
     private final DecidedModel view;
     private final DocText text;
+    private final String invokerPackage;
 
-    private PhpModelView(final DecidedModel view, final DocText text) {
+    private PhpModelView(final DecidedModel view, final DocText text, final String invokerPackage) {
         this.view = view;
         this.text = text;
+        this.invokerPackage = invokerPackage;
     }
 
     /**
@@ -38,11 +41,12 @@ final class PhpModelView {
      *
      * @param model the model, with its decided view attached; one without a view gets nothing
      * @param text the doc comment text rules of the language
+     * @param invokerPackage the namespace of the client's own classes
      */
-    static void attach(final CodegenModel model, final DocText text) {
+    static void attach(final CodegenModel model, final DocText text, final String invokerPackage) {
         final Object decided = model.vendorExtensions.get("decided");
         if (decided instanceof DecidedModel decidedModel) {
-            model.vendorExtensions.put("phpModel", new PhpModelView(decidedModel, text).of(model));
+            model.vendorExtensions.put("phpModel", new PhpModelView(decidedModel, text, invokerPackage).of(model));
         }
     }
 
@@ -310,6 +314,8 @@ final class PhpModelView {
         out.put("dateTables", table(view.hasDates(), DecidedModel.Field::dateOrDates));
         out.put("dateTimeItemTables", table(view.hasDateTimeItems(), DecidedModel.Field::dateTimeItems));
         out.put("writtenNullTables", table(view.hasWritesNull(), DecidedModel.Field::writesNullTyped));
+        out.put("threeStateTables", table(view.hasThreeState(), DecidedModel.Field::threeState));
+        out.put("threeStateFields", view.fields().stream().filter(DecidedModel.Field::threeState).toList());
         out.put("additionalTypes", OptionalBlock.of(view.typedAdditionalProperties() ? additionalType() : null));
         out.put("properties", properties(model.vars));
         out.put("closures", OptionalBlock.of(view.closed()
@@ -484,21 +490,46 @@ final class PhpModelView {
         return value == null ? "" : value.toString();
     }
 
-    private static void addParameters(final List<DecidedModel.Field> fields, final boolean optional,
+    /** The case that stands for a property left out of a PATCH body, with the class it belongs to (D460). */
+    private String absent() {
+        return "\\" + invokerPackage + "\\" + ModelDescriptor.THREE_STATE_TYPE + "::Absent";
+    }
+
+    /** The declared type of a constructor parameter: a three-state one takes the absent case too (D460). */
+    private String parameterType(final DecidedModel.Field field) {
+        final String declared = Objects.toString(field.parameterType(), "");
+        final String bare = declared.startsWith("?") ? declared.substring(1) : declared;
+        // Every object is an "object" and anything is "mixed", so PHP refuses a class name beside either.
+        if (!field.threeState() || "mixed".equals(bare) || "object".equals(bare)) {
+            return declared;
+        }
+        return bare + "|\\" + invokerPackage + "\\" + ModelDescriptor.THREE_STATE_TYPE + "|null";
+    }
+
+    /** The documented type of a constructor parameter that holds a collection. */
+    private String paramDoc(final DecidedModel.Field field) {
+        final String declared = Objects.toString(field.paramDoc(), "");
+        return field.threeState()
+                ? declared + "|\\" + invokerPackage + "\\" + ModelDescriptor.THREE_STATE_TYPE : declared;
+    }
+
+    private void addParameters(final List<DecidedModel.Field> fields, final boolean optional,
             final List<Map<String, Object>> docs, final List<Map<String, Object>> parameters) {
         for (final DecidedModel.Field field : fields) {
             if (field.collection()) {
-                docs.add(Map.of("paramDoc", Objects.toString(field.paramDoc(), ""), "argName", field.argName()));
+                docs.add(Map.of("paramDoc", paramDoc(field), "argName", field.argName()));
             }
             final String declared = field.defaultText();
             final String value;
-            if (field.assignedInBody()) {
+            if (field.threeState()) {
+                value = absent();
+            } else if (field.assignedInBody()) {
                 value = optional || declared != null ? "null" : null;
             } else {
                 value = declared == null && optional ? "null" : declared;
             }
             parameters.add(Map.of(
-                    "parameterType", Objects.toString(field.parameterType(), ""),
+                    "parameterType", parameterType(field),
                     "argName", field.argName(),
                     "defaults", OptionalBlock.of(value)));
         }
@@ -509,13 +540,15 @@ final class PhpModelView {
         for (final DecidedModel.Field field : view.fields()) {
             final boolean deferred = field.assignedInBody() && field.defaultText() != null;
             out.add(Map.of(
+                    "threeStates", OptionalBlock.of(field.threeState()
+                            ? Map.of("argName", field.argName(), "name", field.name()) : null),
                     "deferred", OptionalBlock.of(deferred
                             ? Map.of("valueTypeText", Objects.toString(field.valueTypeText(), ""),
                                     "argName", field.argName(),
                                     "name", field.name(),
                                     "defaultText", Objects.toString(field.defaultText(), ""))
                             : null),
-                    "direct", OptionalBlock.of(deferred
+                    "direct", OptionalBlock.of(deferred || field.threeState()
                             ? null
                             : Map.of("argName", field.argName(), "name", field.name()))));
         }
@@ -528,9 +561,11 @@ final class PhpModelView {
             out.add(Map.of(
                     "name", field.name(),
                     "pascalName", Objects.toString(field.pascalName(), ""),
-                    "propertyType", Objects.toString(field.propertyType(), ""),
+                    "propertyType", field.threeState()
+                            ? parameterType(field) : Objects.toString(field.propertyType(), ""),
                     "argName", field.argName(),
-                    "varDocs", OptionalBlock.of(field.collection() ? field.varDoc() : null)));
+                    "varDocs", OptionalBlock.of(!field.collection() ? null
+                            : field.threeState() ? paramDoc(field) : field.varDoc())));
         }
         return out;
     }
@@ -546,7 +581,8 @@ final class PhpModelView {
             out.add(Map.of(
                     "name", field.name(),
                     "argName", field.argName(),
-                    "shapeType", Objects.toString(field.collection() ? field.paramDoc() : field.parameterType(), "")));
+                    "absents", OptionalBlock.when(field.threeState()),
+                    "presents", OptionalBlock.when(!field.threeState())));
         }
         return out;
     }
@@ -559,7 +595,7 @@ final class PhpModelView {
         final List<String> entries = new ArrayList<>();
         for (final DecidedModel.Field field : view.fields()) {
             entries.add(field.argName() + ": "
-                    + Objects.toString(field.collection() ? field.paramDoc() : field.parameterType(), ""));
+                    + (field.collection() ? paramDoc(field) : parameterType(field)));
         }
         if (view.openProperties()) {
             entries.add("additionalProperties: " + Objects.toString(view.additionalPropertiesMapType(), ""));

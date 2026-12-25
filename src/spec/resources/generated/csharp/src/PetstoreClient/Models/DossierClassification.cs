@@ -27,7 +27,7 @@ public record DossierClassification
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class TemplateEnumConverter : JsonConverter<TemplateEnum>
+    internal sealed class TemplateEnumConverter : JsonConverter<TemplateEnum>
     {
         public override TemplateEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -52,7 +52,7 @@ public record DossierClassification
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {

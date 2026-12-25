@@ -6428,6 +6428,87 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
+    /// Update a part of a pet's profile
+    /// </summary>
+    /// <remarks>A property that is left out keeps its value, and a property that is null is cleared.</remarks>
+    /// <param name="petId">ID of the pet to update</param>
+    /// <param name="petProfileUpdate"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task UpdatePetProfileAsync(
+        long petId,
+        PetProfileUpdate petProfileUpdate,
+        UpdatePetProfileOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task =
+            UpdatePetProfileWithHttpInfoAsync(petId, petProfileUpdate, options, cancellationToken);
+        _ = await task.ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Update a part of a pet's profile (with HTTP info)
+    /// </summary>
+    /// <remarks>A property that is left out keeps its value, and a property that is null is cleared.</remarks>
+    /// <param name="petId">ID of the pet to update</param>
+    /// <param name="petProfileUpdate"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<object?>
+    > UpdatePetProfileWithHttpInfoAsync(
+        long petId,
+        PetProfileUpdate petProfileUpdate,
+        UpdatePetProfileOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/pet/{petId}/profile";
+        path = path.Replace(
+            "{" + nameof(petId) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(petId),
+                    petId,
+                    "path",
+                    "integer",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<object?>(
+                "PATCH",
+                path,
+                queryParams,
+                headerParams,
+                petProfileUpdate,
+                [],
+                "application/json",
+                null,
+                ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.UpdatePetProfile",
+                operationId: "updatePetProfile",
+                urlTemplate: "/pet/{petId}/profile",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                extraBody: options?.RawBody,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Upload the pet's adoption certificate
     /// </summary>
     /// <remarks>Attaches a single adoption certificate document. No metadata fields are required alongside the file.</remarks>

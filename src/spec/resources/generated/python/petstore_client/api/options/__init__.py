@@ -91,6 +91,9 @@ from .set_pet_preferences_options import (
     SetPetPreferencesOptions as SetPetPreferencesOptions,
 )
 from .update_pet_options import UpdatePetOptions as UpdatePetOptions
+from .update_pet_profile_options import (
+    UpdatePetProfileOptions as UpdatePetProfileOptions,
+)
 from .upload_pet_certificate_options import (
     UploadPetCertificateOptions as UploadPetCertificateOptions,
 )

@@ -192,7 +192,6 @@ test('percent escapes in a proxy URLs user information are decoded before the cr
     expect($pass)->toBe('p+ss+x');
 })->group('transport076');
 
-/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a cross origin redirect never removes the proxy credential applied to every request', function (): void {
     $proxy = RawServer::serve(<<<'PHP'
         if ($hit === 1) {

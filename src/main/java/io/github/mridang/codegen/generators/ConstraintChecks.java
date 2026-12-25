@@ -162,6 +162,8 @@ public final class ConstraintChecks {
                 prop.vendorExtensions.get("decided") instanceof DecidedModel.Field decided ? decided : null;
         view.put("admitsNull", field != null && field.admitsNull());
         view.put("strict", field != null && field.strict());
+        // A three-state property is checked by the value it holds, and an absent or null one is skipped (D460).
+        view.put("access", field != null && field.threeState() ? field.valueAccess() : prop.name);
         final Shape shape = field != null ? field.shape() : null;
         view.put("decimalNumber", shape != null && shape.declaredDecimalNumber());
     }

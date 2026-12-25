@@ -4088,6 +4088,7 @@ test('a retry after given as an HTTP date is counted on the injected clock', fun
     expect($client->pauses)->toBe([30.0]);
 })->group('clock007');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('the retry budget ends a call with its last response once the injected clock passes the timeout', function (): void {
     $clock = new FakeClock(1000.0);
     $sent = 0;
@@ -4107,6 +4108,7 @@ test('the retry budget ends a call with its last response once the injected cloc
     expect($client->pauses)->toBe([]);
 })->group('clock005');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a call whose credential fetch moves the injected clock past its timeout fails before it is sent', function (): void {
     $clock = new FakeClock(1000.0);
     $sent = 0;

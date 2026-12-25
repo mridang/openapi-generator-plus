@@ -22,7 +22,7 @@
     /// Serializes <see cref="{{typeName}}"/> to and from its OpenAPI wire integer
     /// values; unknown values throw a <see cref="System.Text.Json.JsonException"/>.
     /// </summary>
-    private sealed class {{typeName}}Converter : JsonConverter<{{typeName}}>
+    internal sealed class {{typeName}}Converter : JsonConverter<{{typeName}}>
     {
         public override {{typeName}} Read(ref System.Text.Json.Utf8JsonReader reader, {{builtin.Type}} typeToConvert, System.Text.Json.JsonSerializerOptions options)
         {

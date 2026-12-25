@@ -92,6 +92,7 @@ template elixir/models_module.mustache
 template elixir/object_serializer.mustache
 template elixir/page.mustache
 template elixir/paginator.mustache
+template elixir/patch_value.mustache
 template elixir/readme.mustache
 template elixir/request_options.mustache
 template elixir/response_headers.mustache
@@ -147,12 +148,9 @@ loop secretImports
 loop checks
 loop constructorParams
 loop cookieParams
-loop elixirDefaultDescriptions
-loop elixirDescriptions
 loop elixirEnums
 loop elixirGroups
 loop elixirHeaders.rows
-loop elixirPlain
 loop elixirStructs
 loop elixirTagDescriptions
 loop elixirTagDocs
@@ -199,7 +197,6 @@ loop ex.summaries
 loop ex.termsOfService
 loop exAncestorClassNamesSeparated
 loop exArguments
-loop exBasics
 loop exBreaks
 loop exCallSettingsOnlyNotes
 loop exClassVariants
@@ -210,7 +207,6 @@ loop exDefaults
 loop exDeprecations
 loop exDescriptionDocs
 loop exDescriptions
-loop exDeviceTests
 loop exDocs
 loop exEnforcedFields
 loop exEnvironments
@@ -241,7 +237,6 @@ loop exStatusesSeparated
 loop exStructFields
 loop exSuperArguments
 loop exTypedAdditionalProperties
-loop exUndefaulted
 loop exUrls
 loop exValueTypes
 loop exVariableMaps
@@ -257,6 +252,8 @@ loop pathParams
 loop queryParams
 loop serverTypeDefs
 loop serverVariables
+loop threeStateSections
+loop twoStateSections
 loop variants
 loop vendorExtensions.ex
 loop vendorExtensions.ex.binaryBodies
@@ -305,6 +302,8 @@ template elixir/test/main_module_test.mustache
 template elixir/test/page_test.mustache
 template elixir/test/paginator_test.mustache
 template elixir/test/response_headers_test.mustache
+template elixir/api/api_server_url_template.mustache
+template elixir/models/model_open_properties.mustache
 loop vendorExtensions.ex.orderedBodies
 loop exValueNotes
 loop vendorExtensions.decided.queryStrings
@@ -331,3 +330,11 @@ loop vendorExtensions.ex.optionalFormFieldLines
 loop vendorExtensions.ex.plainResultClauses
 loop vendorExtensions.ex.plainContentTypeChecks
 loop elixirView.roundTripDependencyLines
+loop decidedDoc.docDescriptions
+loop ex.basicSchemeEntries
+loop ex.deviceSchemeEntries
+loop elixirPlainUrls
+loop exAdditionalTypes
+loop exAdditionalEntries
+loop exSecretAliases
+loop elixirView.absentFieldClauses

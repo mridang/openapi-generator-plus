@@ -58,7 +58,7 @@ public record Subscription
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class IntervalEnumConverter : JsonConverter<IntervalEnum>
+    internal sealed class IntervalEnumConverter : JsonConverter<IntervalEnum>
     {
         public override IntervalEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -83,7 +83,7 @@ public record Subscription
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {

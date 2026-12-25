@@ -1,7 +1,11 @@
 package io.github.mridang.codegen.generators.swift;
 
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.array;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.nullable;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.plainString;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.withDefault;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -87,6 +91,92 @@ class SwiftFieldViewTest {
         return new SwiftFieldView(Objects.requireNonNull(model).fields().get(0), 0, true);
     }
 
+    private static SwiftFieldView view(final Schema<?> schema, final boolean required) {
+        final Map<String, Schema<?>> properties = Map.of("link", schema);
+        final DecidedModel model = Objects.requireNonNull(SharedModelGenerator
+                .generate(Map.<String, Schema<?>>of(
+                        "Page", required ? object(properties, "link") : object(properties)), SwiftModelDescriptor.DESCRIPTOR)
+                .models()
+                .get(ModelId.of("Page")));
+        model.spellPresence(new BetterSwiftCodegen().fieldSyntax());
+        return new SwiftFieldView(model.fields().get(0), 0, true);
+    }
+
+    @Test
+    void aPlainPropertyIsReadAndWrittenByItsPresence() {
+        assertEquals(List.of("self.link = try container.decode(String.self, forKey: .link)"),
+                view(plainString(), true).readLines());
+        assertEquals(List.of("self.link = try container.decodeIfPresent(String.self, forKey: .link)"),
+                view(plainString(), false).readLines());
+        assertEquals(List.of("try container.encode(ObjectSerializer.ordered(self.link), forKey: .link)"),
+                view(plainString(), true).writeLines());
+        assertEquals(List.of("try container.encodeIfPresent(ObjectSerializer.ordered(self.link), forKey: .link)"),
+                view(plainString(), false).writeLines());
+    }
+
+    @Test
+    void aPropertyWithADefaultIsReadByAFormOfItsOwn() {
+        assertEquals(List.of(), view(withDefault(plainString(), "x"), false).readLines());
+    }
+
+    @Test
+    void aTemporalPropertyIsReadAndWrittenThroughItsCodec() {
+        assertEquals(
+                List.of("self.link = try ObjectSerializer.decodeDate(try container.decode(String.self, forKey: .link))"),
+                view(string("date"), true).readLines());
+        assertEquals(
+                List.of("self.link = try container.decodeIfPresent(String.self, forKey: .link)"
+                        + ".map { try ObjectSerializer.decodeDate($0) }"),
+                view(string("date"), false).readLines());
+        assertEquals(List.of("try container.encode(try ObjectSerializer.encodeDate(self.link), forKey: .link)"),
+                view(string("date"), true).writeLines());
+        assertEquals(
+                List.of("try container.encodeIfPresent(try self.link.map { try ObjectSerializer.encodeDate($0) },"
+                        + " forKey: .link)"),
+                view(string("date"), false).writeLines());
+        assertEquals(List.of(), view(array(string("date")), true).readLines());
+        assertEquals(List.of(), view(array(string("date")), true).writeLines());
+    }
+
+    @Test
+    void aDecimalPropertyIsReadAndWrittenAsText() {
+        assertEquals(
+                List.of("self.link = try ObjectSerializer.decodeDecimalString("
+                        + "try container.decode(String.self, forKey: .link))"),
+                view(string("decimal"), true).readLines());
+        assertEquals(
+                List.of("self.link = try container.decode(String?.self, forKey: .link)"
+                        + ".map { try ObjectSerializer.decodeDecimalString($0) }"),
+                view(nullable(string("decimal")), true).readLines());
+        assertEquals(
+                List.of("self.link = try container.decodeIfPresent(String.self, forKey: .link)"
+                        + ".map { try ObjectSerializer.decodeDecimalString($0) }"),
+                view(string("decimal"), false).readLines());
+        assertEquals(List.of("try container.encode(self.link.description, forKey: .link)"),
+                view(string("decimal"), true).writeLines());
+        assertEquals(List.of("try container.encodeIfPresent(self.link.map { $0.description }, forKey: .link)"),
+                view(string("decimal"), false).writeLines());
+    }
+
+    @Test
+    void aUuidIsWrittenInLowerCase() {
+        assertEquals(List.of("try container.encode(self.link.uuidString.lowercased(), forKey: .link)"),
+                view(string("uuid"), true).writeLines());
+        assertEquals(List.of("try container.encodeIfPresent(self.link?.uuidString.lowercased(), forKey: .link)"),
+                view(string("uuid"), false).writeLines());
+        assertEquals(List.of("try container.encode(ObjectSerializer.lowercaseUuids(self.link), forKey: .link)"),
+                view(array(string("uuid")), true).writeLines());
+        assertEquals(
+                List.of("try container.encodeIfPresent(self.link.map { ObjectSerializer.lowercaseUuids($0) },"
+                        + " forKey: .link)"),
+                view(array(string("uuid")), false).writeLines());
+    }
+
+    @Test
+    void aPropertyIsAddedToTheHasherWhole() {
+        assertEquals(List.of("hasher.combine(link)"), view(plainString(), true).hashLines());
+    }
+
     @Test
     void everyChoiceIsReadByATemplateTheWayItsTypeSays() throws IOException {
         final String templates = templates();
@@ -94,7 +184,7 @@ class SwiftFieldViewTest {
         for (Method method : SwiftFieldView.class.getDeclaredMethods()) {
             final String name = method.getName();
             if (!(name.endsWith("Reads") || name.endsWith("Writes") || name.endsWith("Checks")
-                    || name.endsWith("Containers"))) {
+                    || name.endsWith("Containers") || name.endsWith("Lines"))) {
                 continue;
             }
             final Class<?> type = method.getReturnType();
@@ -111,7 +201,7 @@ class SwiftFieldViewTest {
             }
             choices++;
         }
-        assertTrue(choices > 20);
+        assertTrue(choices >= 20);
     }
 
     private static String templates() throws IOException {

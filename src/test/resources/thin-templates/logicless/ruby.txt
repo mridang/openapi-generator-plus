@@ -110,6 +110,7 @@ template ruby/object_serializer.mustache
 template ruby/page.mustache
 template ruby/paginator.mustache
 template ruby/rakefile.mustache
+template ruby/rbi.mustache
 template ruby/readme.mustache
 template ruby/request_options.mustache
 template ruby/response_headers.mustache
@@ -170,6 +171,14 @@ template ruby/vendor_rbs.mustache
 template ruby/version.mustache
 template ruby/yardopts.mustache
 loop idempotency.safeMethods
+loop rbiDeclarations
+loop rbiGaps
+loop rbiComments
+loop rbiDepth
+loop rbiSignatures
+loop rbiLines
+loop rbiWrapped
+loop rbiParameters
 loop rubyHeaderNames
 loop rubyHeaderDescriptions
 loop rubyHeaderVersions
@@ -336,6 +345,7 @@ loop vendorExtensions.rubyM.mappingRows
 loop vendorExtensions.rubyM.mappedBlocks
 loop vendorExtensions.rubyM.defaultedBuilds
 loop vendorExtensions.rubyM.strictBuilds
+loop vendorExtensions.rubyM.threeStateBlocks
 loop vendorExtensions.rubyM.trialBuilds
 loop vendorExtensions.rubyM.baseBlocks
 loop vendorExtensions.rubyM.baseDefaults
@@ -440,6 +450,8 @@ loop securitySchemeEnvVars
 loop operations
 loop urls
 loop streams
+loop threeStateNames
+loop threeStateSections
 loop calls
 loop fileMediaTypes
 loop sensitiveHeaderNames

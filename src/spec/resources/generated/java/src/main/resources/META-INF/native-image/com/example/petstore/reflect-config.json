@@ -2229,6 +2229,47 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.PetHousingUpdate",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.PetKeeperUpdate",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.PetKeeperUpdate$Builder",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.PetKennelUpdate",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.PetKennelUpdate$Builder",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.PetLabel",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -2341,6 +2382,29 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.PetProfileUpdate",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.PetProfileUpdate$Builder",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.PetProfileUpdate$TemperamentEnum",
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -2367,6 +2431,22 @@
   },
   {
     "name": "com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields$Builder",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.PetTreatUpdate",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.PetTreatUpdate$PetTreatUpdateDeserializer",
     "allDeclaredConstructors": true,
     "allDeclaredMethods": true,
     "allPublicConstructors": true,
@@ -4012,6 +4092,11 @@
     "allDeclaredMethods": true,
     "allPublicFields": true,
     "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.PatchValue$Serializer",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true
   },
   {
     "name": "org.brotli.dec.BrotliInputStream",

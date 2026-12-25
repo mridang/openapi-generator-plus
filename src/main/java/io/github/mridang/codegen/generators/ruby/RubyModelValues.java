@@ -335,6 +335,9 @@ final class RubyModelValues {
         view.put("attributes", attributes);
         view.put("formats", formats);
         view.put("nullables", nullables);
+        final List<String> threeStates = decided.fields().stream().filter(DecidedModel.Field::threeState)
+                .map(field -> text(field.name())).toList();
+        view.put("threeStateBlocks", threeStates.isEmpty() ? List.of() : List.of(Map.of("threeStateNames", threeStates)));
         view.put("passwords", passwords);
         view.put("closedBlocks", when(decided.closed()));
         final String additional = decided.additionalPropertiesType();

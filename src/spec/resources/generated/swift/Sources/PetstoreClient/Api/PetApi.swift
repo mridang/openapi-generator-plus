@@ -4001,6 +4001,63 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return try await invokeAPIForResult(params, as: Pet.self)
   }
 
+  /// Update a part of a pet's profile
+  /// A property that is left out keeps its value, and a property that is null is cleared.
+  ///
+  /// - Parameters:
+  ///   - petId: ID of the pet to update
+  ///   - petProfileUpdate: The request body.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  public func updatePetProfile(
+    petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions? = nil
+  ) async throws {
+    let result = try await updatePetProfileWithHTTPInfo(
+      petId: petId, petProfileUpdate: petProfileUpdate, options: options)
+    _ = result
+  }
+
+  /// Performs the updatePetProfile operation and returns the full API result.
+  public func updatePetProfileWithHTTPInfo(
+    petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions? = nil
+  ) async throws -> ApiResult<Void> {
+
+    var path = "/pet/{petId}/profile"
+    path = path.replacingOccurrences(
+      of: "{" + "petId" + "}",
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
+          style: "simple", explode: false)))
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = petProfileUpdate
+    let params = InvokeAPIParams(
+      method: "PATCH",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "application/json",
+      returnType: "",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "PetApi.updatePetProfile",
+      operationId: "updatePetProfile",
+      urlTemplate: "/pet/{petId}/profile",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
   /// Upload the pet's adoption certificate
   /// Attaches a single adoption certificate document. No metadata fields are required alongside the file.
   ///

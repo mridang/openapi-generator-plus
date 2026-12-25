@@ -482,7 +482,8 @@ public class BaseApi: @unchecked Sendable {
       return try mergeRawFields(into: Data("{}".utf8), extra)
     }
     let media = contentType.lowercased()
-    let notJson = rawBody || body is BodySource || media.hasPrefix("multipart/")
+    let notJson =
+      rawBody || body is BodySource || media.hasPrefix("multipart/")
       || media.hasPrefix("image/") || media == "application/octet-stream"
       || media == "text/plain" || media == "application/x-www-form-urlencoded"
     guard !notJson, let data = try serializeBody(body, contentType: contentType) else {
@@ -1986,12 +1987,6 @@ struct OrderedParams<Value>: ExpressibleByDictionaryLiteral, Sequence {
     set {
       if let value = newValue {
         if storage[key] == nil {
-
-  /// The cookie names of the parts in the order of the security requirement,
-  /// which a dictionary does not keep.
-  func cookieOrder() -> [String] {
-    return parts.flatMap { $0.cookieParams().keys.sorted() }
-  }
           orderedKeys.append(key)
         }
         storage[key] = value
@@ -2058,6 +2053,12 @@ class AllOfAuthenticator: Authenticator, @unchecked Sendable {
       merged.merge(part.cookieParams()) { _, new in new }
     }
     return merged
+  }
+
+  /// The cookie names of the parts in the order of the security requirement,
+  /// which a dictionary does not keep.
+  func cookieOrder() -> [String] {
+    return parts.flatMap { $0.cookieParams().keys.sorted() }
   }
 }
 

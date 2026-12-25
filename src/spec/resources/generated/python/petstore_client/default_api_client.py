@@ -1035,8 +1035,12 @@ class DefaultApiClient:
                     ctx.load_verify_locations(cafile=transport_options.ca_cert_path)
                 except ssl.SSLError as e:
                     # D79: a file with no PEM block says so, in the words of every SDK.
-                    with open(transport_options.ca_cert_path, 'rb') as handle:
-                        cause = str(e) if b'-----BEGIN ' in handle.read() else 'no PEM blocks found'
+                    with open(transport_options.ca_cert_path, "rb") as handle:
+                        cause = (
+                            str(e)
+                            if b"-----BEGIN " in handle.read()
+                            else "no PEM blocks found"
+                        )
                     raise ValueError(
                         f'failed to parse CA certificate from "{transport_options.ca_cert_path}": {cause}'
                     ) from e

@@ -89,7 +89,7 @@ public class ParcelSeal(object value) : IEquatable<ParcelSeal>, global::Petstore
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class ParcelSealConverter : JsonConverter<ParcelSeal>
+    internal sealed class ParcelSealConverter : JsonConverter<ParcelSeal>
     {
         public override ParcelSeal? Read(
             ref Utf8JsonReader reader,
@@ -113,7 +113,7 @@ public class ParcelSeal(object value) : IEquatable<ParcelSeal>, global::Petstore
                     options
                 ),
                 "keyed" => global::PetstoreClient.DecodePath.Read<ParcelSealKeyed>(raw, options),
-                null => throw new JsonException("Missing discriminator property 'kind' in ParcelSeal"),
+                null => throw new JsonException("Missing discriminator property 'kind'"),
                 _ => throw new JsonException(
                     $"Unknown discriminator value for ParcelSeal: '{found}'"
                 ),
@@ -133,7 +133,11 @@ public class ParcelSeal(object value) : IEquatable<ParcelSeal>, global::Petstore
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the ParcelSeal union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

@@ -119,6 +119,7 @@ class petstore_client.api.options.take_lock_options.TakeLockOptions
 class petstore_client.api.options.tickets_settings_options.TicketsSettingsOptions
 class petstore_client.api.options.trace_memo_options.TraceMemoOptions
 class petstore_client.api.options.update_pet_options.UpdatePetOptions
+class petstore_client.api.options.update_pet_profile_options.UpdatePetProfileOptions
 class petstore_client.api.options.upload_adoption_contract_options.UploadAdoptionContractOptions
 class petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions
 class petstore_client.api.options.upload_pet_document_octet_options.UploadPetDocumentOctetOptions
@@ -323,6 +324,9 @@ class petstore_client.models.pet_criteria.PetCriteria(petstore_client._types.Api
 class petstore_client.models.pet_event_page.PetEventPage(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.pet_food.PetFood(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.pet_food_type.PetFoodType(str, enum.Enum)
+class petstore_client.models.pet_housing_update.PetHousingUpdate(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.pet_keeper_update.PetKeeperUpdate(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.pet_kennel_update.PetKennelUpdate(petstore_client.models.pet_housing_update.PetHousingUpdate)
 class petstore_client.models.pet_label.PetLabel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.pet_match_page.PetMatchPage(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.pet_next_url_page.PetNextUrlPage(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -330,8 +334,10 @@ class petstore_client.models.pet_note_page.PetNotePage(petstore_client._types.Ap
 class petstore_client.models.pet_offset_page.PetOffsetPage(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.pet_page_number_page.PetPageNumberPage(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.pet_passport.PetPassport(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.pet_profile_update.PetProfileUpdate(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.pet_store_catalog_entry_batch_of_revision_history_entries.PetStoreCatalogEntryBatchOfRevisionHistoryEntries(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.pet_treat_update.PetTreatUpdate(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.pet_treatment.PetTreatment(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.pet_with_owner.PetWithOwner(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.phase2.Phase2(str, enum.Enum)
@@ -622,6 +628,9 @@ export petstore_client.PetCriteria = petstore_client.models.pet_criteria.PetCrit
 export petstore_client.PetEventPage = petstore_client.models.pet_event_page.PetEventPage
 export petstore_client.PetFood = petstore_client.models.pet_food.PetFood
 export petstore_client.PetFoodType = petstore_client.models.pet_food_type.PetFoodType
+export petstore_client.PetHousingUpdate = petstore_client.models.pet_housing_update.PetHousingUpdate
+export petstore_client.PetKeeperUpdate = petstore_client.models.pet_keeper_update.PetKeeperUpdate
+export petstore_client.PetKennelUpdate = petstore_client.models.pet_kennel_update.PetKennelUpdate
 export petstore_client.PetLabel = petstore_client.models.pet_label.PetLabel
 export petstore_client.PetMatchPage = petstore_client.models.pet_match_page.PetMatchPage
 export petstore_client.PetNextUrlPage = petstore_client.models.pet_next_url_page.PetNextUrlPage
@@ -629,8 +638,10 @@ export petstore_client.PetNotePage = petstore_client.models.pet_note_page.PetNot
 export petstore_client.PetOffsetPage = petstore_client.models.pet_offset_page.PetOffsetPage
 export petstore_client.PetPageNumberPage = petstore_client.models.pet_page_number_page.PetPageNumberPage
 export petstore_client.PetPassport = petstore_client.models.pet_passport.PetPassport
+export petstore_client.PetProfileUpdate = petstore_client.models.pet_profile_update.PetProfileUpdate
 export petstore_client.PetStoreCatalogEntryBatchOfRevisionHistoryEntries = petstore_client.models.pet_store_catalog_entry_batch_of_revision_history_entries.PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 export petstore_client.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields = petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+export petstore_client.PetTreatUpdate = petstore_client.models.pet_treat_update.PetTreatUpdate
 export petstore_client.PetTreatment = petstore_client.models.pet_treatment.PetTreatment
 export petstore_client.PetWithOwner = petstore_client.models.pet_with_owner.PetWithOwner
 export petstore_client.Phase2 = petstore_client.models.phase2.Phase2
@@ -883,6 +894,7 @@ export petstore_client.api.options.TakeLockOptions = petstore_client.api.options
 export petstore_client.api.options.TicketsSettingsOptions = petstore_client.api.options.tickets_settings_options.TicketsSettingsOptions
 export petstore_client.api.options.TraceMemoOptions = petstore_client.api.options.trace_memo_options.TraceMemoOptions
 export petstore_client.api.options.UpdatePetOptions = petstore_client.api.options.update_pet_options.UpdatePetOptions
+export petstore_client.api.options.UpdatePetProfileOptions = petstore_client.api.options.update_pet_profile_options.UpdatePetProfileOptions
 export petstore_client.api.options.UploadAdoptionContractOptions = petstore_client.api.options.upload_adoption_contract_options.UploadAdoptionContractOptions
 export petstore_client.api.options.UploadPetCertificateOptions = petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions
 export petstore_client.api.options.UploadPetDocumentOctetOptions = petstore_client.api.options.upload_pet_document_octet_options.UploadPetDocumentOctetOptions
@@ -1077,6 +1089,9 @@ export petstore_client.models.PetCriteria = petstore_client.models.pet_criteria.
 export petstore_client.models.PetEventPage = petstore_client.models.pet_event_page.PetEventPage
 export petstore_client.models.PetFood = petstore_client.models.pet_food.PetFood
 export petstore_client.models.PetFoodType = petstore_client.models.pet_food_type.PetFoodType
+export petstore_client.models.PetHousingUpdate = petstore_client.models.pet_housing_update.PetHousingUpdate
+export petstore_client.models.PetKeeperUpdate = petstore_client.models.pet_keeper_update.PetKeeperUpdate
+export petstore_client.models.PetKennelUpdate = petstore_client.models.pet_kennel_update.PetKennelUpdate
 export petstore_client.models.PetLabel = petstore_client.models.pet_label.PetLabel
 export petstore_client.models.PetMatchPage = petstore_client.models.pet_match_page.PetMatchPage
 export petstore_client.models.PetNextUrlPage = petstore_client.models.pet_next_url_page.PetNextUrlPage
@@ -1084,8 +1099,10 @@ export petstore_client.models.PetNotePage = petstore_client.models.pet_note_page
 export petstore_client.models.PetOffsetPage = petstore_client.models.pet_offset_page.PetOffsetPage
 export petstore_client.models.PetPageNumberPage = petstore_client.models.pet_page_number_page.PetPageNumberPage
 export petstore_client.models.PetPassport = petstore_client.models.pet_passport.PetPassport
+export petstore_client.models.PetProfileUpdate = petstore_client.models.pet_profile_update.PetProfileUpdate
 export petstore_client.models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries = petstore_client.models.pet_store_catalog_entry_batch_of_revision_history_entries.PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 export petstore_client.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields = petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+export petstore_client.models.PetTreatUpdate = petstore_client.models.pet_treat_update.PetTreatUpdate
 export petstore_client.models.PetTreatment = petstore_client.models.pet_treatment.PetTreatment
 export petstore_client.models.PetWithOwner = petstore_client.models.pet_with_owner.PetWithOwner
 export petstore_client.models.Phase2 = petstore_client.models.phase2.Phase2
@@ -2563,6 +2580,17 @@ petstore_client.api.options.update_pet_options.UpdatePetOptions.max_retries: int
 petstore_client.api.options.update_pet_options.UpdatePetOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.update_pet_options.UpdatePetOptions.raw_query: str | None
 petstore_client.api.options.update_pet_options.UpdatePetOptions.timeout: int | None
+petstore_client.api.options.update_pet_profile_options.UpdatePetProfileOptions.__delattr__(self, name)
+petstore_client.api.options.update_pet_profile_options.UpdatePetProfileOptions.__eq__(self, other)
+petstore_client.api.options.update_pet_profile_options.UpdatePetProfileOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None, raw_body: collections.abc.Mapping[str, Any] | None = None) -> None
+petstore_client.api.options.update_pet_profile_options.UpdatePetProfileOptions.__post_init__(self) -> None
+petstore_client.api.options.update_pet_profile_options.UpdatePetProfileOptions.__repr__(self)
+petstore_client.api.options.update_pet_profile_options.UpdatePetProfileOptions.__setattr__(self, name, value)
+petstore_client.api.options.update_pet_profile_options.UpdatePetProfileOptions.headers: collections.abc.Mapping[str, str] | None
+petstore_client.api.options.update_pet_profile_options.UpdatePetProfileOptions.max_retries: int | None
+petstore_client.api.options.update_pet_profile_options.UpdatePetProfileOptions.raw_body: collections.abc.Mapping[str, Any] | None
+petstore_client.api.options.update_pet_profile_options.UpdatePetProfileOptions.raw_query: str | None
+petstore_client.api.options.update_pet_profile_options.UpdatePetProfileOptions.timeout: int | None
 petstore_client.api.options.upload_adoption_contract_options.UploadAdoptionContractOptions.__delattr__(self, name)
 petstore_client.api.options.upload_adoption_contract_options.UploadAdoptionContractOptions.__eq__(self, other)
 petstore_client.api.options.upload_adoption_contract_options.UploadAdoptionContractOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None, raw_body: collections.abc.Mapping[str, Any] | None = None) -> None
@@ -2769,6 +2797,8 @@ petstore_client.api.pet_api.PetApi.set_pet_avatar_with_http_info(self, pet_id: i
 petstore_client.api.pet_api.PetApi.set_pet_preferences(self, pet_id: int, options: petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions) -> petstore_client.models.api_response.ApiResponse
 petstore_client.api.pet_api.PetApi.set_pet_preferences_with_http_info(self, pet_id: int, options: petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions) -> petstore_client.api_result.ApiResult[petstore_client.models.api_response.ApiResponse]
 petstore_client.api.pet_api.PetApi.update_pet(self, pet_id: int, pet: petstore_client.models.pet.Pet, options: petstore_client.api.options.update_pet_options.UpdatePetOptions | None = None) -> petstore_client.models.pet.Pet
+petstore_client.api.pet_api.PetApi.update_pet_profile(self, pet_id: int, pet_profile_update: petstore_client.models.pet_profile_update.PetProfileUpdate, options: petstore_client.api.options.update_pet_profile_options.UpdatePetProfileOptions | None = None) -> None
+petstore_client.api.pet_api.PetApi.update_pet_profile_with_http_info(self, pet_id: int, pet_profile_update: petstore_client.models.pet_profile_update.PetProfileUpdate, options: petstore_client.api.options.update_pet_profile_options.UpdatePetProfileOptions | None = None) -> petstore_client.api_result.ApiResult[None]
 petstore_client.api.pet_api.PetApi.update_pet_with_http_info(self, pet_id: int, pet: petstore_client.models.pet.Pet, options: petstore_client.api.options.update_pet_options.UpdatePetOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.pet.Pet]
 petstore_client.api.pet_api.PetApi.upload_pet_certificate(self, pet_id: int, options: petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions) -> petstore_client.models.api_response.ApiResponse
 petstore_client.api.pet_api.PetApi.upload_pet_certificate_with_http_info(self, pet_id: int, options: petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions) -> petstore_client.api_result.ApiResult[petstore_client.models.api_response.ApiResponse]
@@ -2887,6 +2917,8 @@ petstore_client.api.pet_api.PetApiProtocol.set_pet_avatar_with_http_info(self, p
 petstore_client.api.pet_api.PetApiProtocol.set_pet_preferences(self, pet_id: int, options: petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions) -> petstore_client.models.api_response.ApiResponse
 petstore_client.api.pet_api.PetApiProtocol.set_pet_preferences_with_http_info(self, pet_id: int, options: petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions) -> petstore_client.api_result.ApiResult[petstore_client.models.api_response.ApiResponse]
 petstore_client.api.pet_api.PetApiProtocol.update_pet(self, pet_id: int, pet: petstore_client.models.pet.Pet, options: petstore_client.api.options.update_pet_options.UpdatePetOptions | None = None) -> petstore_client.models.pet.Pet
+petstore_client.api.pet_api.PetApiProtocol.update_pet_profile(self, pet_id: int, pet_profile_update: petstore_client.models.pet_profile_update.PetProfileUpdate, options: petstore_client.api.options.update_pet_profile_options.UpdatePetProfileOptions | None = None) -> None
+petstore_client.api.pet_api.PetApiProtocol.update_pet_profile_with_http_info(self, pet_id: int, pet_profile_update: petstore_client.models.pet_profile_update.PetProfileUpdate, options: petstore_client.api.options.update_pet_profile_options.UpdatePetProfileOptions | None = None) -> petstore_client.api_result.ApiResult[None]
 petstore_client.api.pet_api.PetApiProtocol.update_pet_with_http_info(self, pet_id: int, pet: petstore_client.models.pet.Pet, options: petstore_client.api.options.update_pet_options.UpdatePetOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.pet.Pet]
 petstore_client.api.pet_api.PetApiProtocol.upload_pet_certificate(self, pet_id: int, options: petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions) -> petstore_client.models.api_response.ApiResponse
 petstore_client.api.pet_api.PetApiProtocol.upload_pet_certificate_with_http_info(self, pet_id: int, options: petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions) -> petstore_client.api_result.ApiResult[petstore_client.models.api_response.ApiResponse]
@@ -4287,6 +4319,25 @@ petstore_client.models.pet_food_type.PetFoodType.__format__(self, format_spec)
 petstore_client.models.pet_food_type.PetFoodType.__new__(cls, value)
 petstore_client.models.pet_food_type.PetFoodType.__repr__(self)
 petstore_client.models.pet_food_type.PetFoodType.__str__(self) -> str
+petstore_client.models.pet_housing_update.PetHousingUpdate.__eq__(self, other: object) -> bool
+petstore_client.models.pet_housing_update.PetHousingUpdate.__init__(self, /, **data: Any) -> None
+petstore_client.models.pet_housing_update.PetHousingUpdate.address: str | None
+petstore_client.models.pet_housing_update.PetHousingUpdate.classmethod get_discriminator_value(cls, obj: dict[str, Any]) -> str
+petstore_client.models.pet_housing_update.PetHousingUpdate.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.pet_housing_update.PetHousingUpdate.kind: str
+petstore_client.models.pet_housing_update.PetHousingUpdate.model_config: dict
+petstore_client.models.pet_keeper_update.PetKeeperUpdate.__eq__(self, other: object) -> bool
+petstore_client.models.pet_keeper_update.PetKeeperUpdate.__init__(self, /, **data: Any) -> None
+petstore_client.models.pet_keeper_update.PetKeeperUpdate.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.pet_keeper_update.PetKeeperUpdate.model_config: dict
+petstore_client.models.pet_keeper_update.PetKeeperUpdate.phone: str | None
+petstore_client.models.pet_kennel_update.PetKennelUpdate.__eq__(self, other: object) -> bool
+petstore_client.models.pet_kennel_update.PetKennelUpdate.__init__(self, /, **data: Any) -> None
+petstore_client.models.pet_kennel_update.PetKennelUpdate.address: str | None
+petstore_client.models.pet_kennel_update.PetKennelUpdate.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.pet_kennel_update.PetKennelUpdate.doors: int | None
+petstore_client.models.pet_kennel_update.PetKennelUpdate.kind: str
+petstore_client.models.pet_kennel_update.PetKennelUpdate.model_config: dict
 petstore_client.models.pet_label.PetLabel.__init__(self, /, **data: Any) -> None
 petstore_client.models.pet_label.PetLabel.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet_label.PetLabel.label: str
@@ -4325,6 +4376,27 @@ petstore_client.models.pet_passport.PetPassport.model_config: dict
 petstore_client.models.pet_passport.PetPassport.pet: petstore_client.models.pet.Pet | None
 petstore_client.models.pet_passport.PetPassport.scans: list[bytes] | None
 petstore_client.models.pet_passport.PetPassport.thumbnail: bytes | None
+petstore_client.models.pet_profile_update.PetProfileUpdate.__eq__(self, other: object) -> bool
+petstore_client.models.pet_profile_update.PetProfileUpdate.__init__(self, /, **data: Any) -> None
+petstore_client.models.pet_profile_update.PetProfileUpdate.access_code: petstore_client.secret_string.SecretString | None (alias 'accessCode')
+petstore_client.models.pet_profile_update.PetProfileUpdate.aliases: list[str] | None
+petstore_client.models.pet_profile_update.PetProfileUpdate.birthday: datetime.date | None
+petstore_client.models.pet_profile_update.PetProfileUpdate.checked_at: pydantic.types.AwareDatetime | None (alias 'checkedAt')
+petstore_client.models.pet_profile_update.PetProfileUpdate.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.pet_profile_update.PetProfileUpdate.insured_for: decimal.Decimal | None (alias 'insuredFor')
+petstore_client.models.pet_profile_update.PetProfileUpdate.keeper: petstore_client.models.pet_keeper_update.PetKeeperUpdate | None
+petstore_client.models.pet_profile_update.PetProfileUpdate.kennel: petstore_client.models.pet_kennel_update.PetKennelUpdate | None
+petstore_client.models.pet_profile_update.PetProfileUpdate.listed: bool | None
+petstore_client.models.pet_profile_update.PetProfileUpdate.model_config: dict
+petstore_client.models.pet_profile_update.PetProfileUpdate.motto: str | None
+petstore_client.models.pet_profile_update.PetProfileUpdate.nickname: str | None
+petstore_client.models.pet_profile_update.PetProfileUpdate.notes: object | None
+petstore_client.models.pet_profile_update.PetProfileUpdate.paw_print: bytes | None (alias 'pawPrint')
+petstore_client.models.pet_profile_update.PetProfileUpdate.temperament: petstore_client.models.pet_profile_update.PetProfileUpdateTemperamentEnum | None
+petstore_client.models.pet_profile_update.PetProfileUpdate.tracker_id: uuid.UUID | None (alias 'trackerId')
+petstore_client.models.pet_profile_update.PetProfileUpdate.treat: petstore_client.models.pet_treat_update.PetTreatUpdate | None
+petstore_client.models.pet_profile_update.PetProfileUpdate.walk_time: datetime.timedelta | None (alias 'walkTime')
+petstore_client.models.pet_profile_update.PetProfileUpdate.weight: float | None
 petstore_client.models.pet_store_catalog_entry_batch_of_revision_history_entries.PetStoreCatalogEntryBatchOfRevisionHistoryEntries.__init__(self, /, **data: Any) -> None
 petstore_client.models.pet_store_catalog_entry_batch_of_revision_history_entries.PetStoreCatalogEntryBatchOfRevisionHistoryEntries.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet_store_catalog_entry_batch_of_revision_history_entries.PetStoreCatalogEntryBatchOfRevisionHistoryEntries.entries: list[petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields] | None
@@ -4334,6 +4406,14 @@ petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_t
 petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.label: str | None
 petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.model_config: dict
 petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.note: str | None
+petstore_client.models.pet_treat_update.PetTreatUpdate.__init__(self, *args: Any, **kwargs: Any) -> None
+petstore_client.models.pet_treat_update.PetTreatUpdate.__init__(self, /, **data: Any) -> None
+petstore_client.models.pet_treat_update.PetTreatUpdate.actual_instance: str | int | None
+petstore_client.models.pet_treat_update.PetTreatUpdate.classmethod actual_instance_must_validate_oneof(cls, v: Any) -> Any
+petstore_client.models.pet_treat_update.PetTreatUpdate.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
+petstore_client.models.pet_treat_update.PetTreatUpdate.classvar one_of_schemas: tuple[str, ...]
+petstore_client.models.pet_treat_update.PetTreatUpdate.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.pet_treat_update.PetTreatUpdate.model_config: dict
 petstore_client.models.pet_treatment.PetTreatment.__eq__(self, other: object) -> bool
 petstore_client.models.pet_treatment.PetTreatment.__init__(self, *args: Any, **kwargs: Any) -> None
 petstore_client.models.pet_treatment.PetTreatment.__init__(self, /, **data: Any) -> None

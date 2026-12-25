@@ -94,7 +94,7 @@ public class ReserveStockResponse(object value)
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class ReserveStockResponseConverter : JsonConverter<ReserveStockResponse>
+    internal sealed class ReserveStockResponseConverter : JsonConverter<ReserveStockResponse>
     {
         public override ReserveStockResponse? Read(
             ref Utf8JsonReader reader,
@@ -109,14 +109,17 @@ public class ReserveStockResponse(object value)
             try
             {
                 return new ReserveStockResponse(
-                    JsonSerializer.Deserialize<Reservation>(raw, options)!
+                    global::PetstoreClient.ObjectSerializer.ReadJson<Reservation>(raw, options)!
                 );
             }
             catch (JsonException) { }
             try
             {
                 return new ReserveStockResponse(
-                    JsonSerializer.Deserialize<ReservationReceipt>(raw, options)!
+                    global::PetstoreClient.ObjectSerializer.ReadJson<ReservationReceipt>(
+                        raw,
+                        options
+                    )!
                 );
             }
             catch (JsonException) { }
@@ -142,7 +145,11 @@ public class ReserveStockResponse(object value)
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the ReserveStockResponse union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

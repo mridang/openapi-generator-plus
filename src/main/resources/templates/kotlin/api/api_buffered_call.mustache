@@ -1,0 +1,133 @@
+
+    /**
+     * {{{summary}}}
+{{#vendorExtensions.kt.notes}}
+     * {{{.}}}
+{{/vendorExtensions.kt.notes}}
+{{#vendorExtensions.kt.scopeDocs}}
+     * {{{.}}}
+{{/vendorExtensions.kt.scopeDocs}}
+{{#vendorExtensions.decided.opResponseSummaryDocs}}
+     * {{{.}}}
+{{/vendorExtensions.decided.opResponseSummaryDocs}}
+{{>api/operation_doc_examples}}
+{{#vendorExtensions.kt.pathParams}}
+     * @param {{parameter.paramName}} {{{doc}}}{{{requiredDocWithDefault}}}
+{{#ktExamples}}
+     * {{{.}}}
+{{/ktExamples}}
+{{/vendorExtensions.kt.pathParams}}
+{{#vendorExtensions.kt.body}}
+     * @param {{parameter.paramName}} {{{doc}}}{{{requiredDoc}}}
+{{#ktExamples}}
+     * {{{.}}}
+{{/ktExamples}}
+{{/vendorExtensions.kt.body}}
+{{#vendorExtensions.kt.optionsDocLine}}
+     * @param options {{{.}}}
+{{/vendorExtensions.kt.optionsDocLine}}
+{{#vendorExtensions.kt.serverDocs}}
+     * {{{.}}}
+{{/vendorExtensions.kt.serverDocs}}
+{{#vendorExtensions.kt.selectsDocs}}
+     * {{{.}}}
+{{/vendorExtensions.kt.selectsDocs}}
+{{#vendorExtensions.kt.returnDocs}}
+     * {{{.}}}
+{{/vendorExtensions.kt.returnDocs}}
+     * @throws ApiException if fails to make API call
+{{>api/operation_doc_throws}}
+{{#vendorExtensions.kt.deprecatedDocs}}
+     * {{{.}}}
+{{/vendorExtensions.kt.deprecatedDocs}}
+{{#vendorExtensions.kt.externalDocs}}
+     * @see <a href="{{{url}}}">{{{line}}}</a>
+{{/vendorExtensions.kt.externalDocs}}
+     */
+{{! request-content-type selector: an operation that declares MORE THAN ONE
+    request content-type currently collapses to effectiveConsumes[0], leaving
+    the other declared types unreachable. When that is the case we append an
+    OPTIONAL trailing `requestContentType: String? = null` parameter so callers
+    can pick one of the declared content-types; left unset it defaults to the
+    first declared type (the historical effectiveConsumes), keeping every
+    existing call site compiling and sending the first type unchanged. The
+    once-only emit idiom — last element that is not also the first — fires
+    exactly when consumes has more than one entry, with no codegen flag. }}
+{{#vendorExtensions.kt.deprecatedAnnotations}}
+    {{{.}}}
+{{/vendorExtensions.kt.deprecatedAnnotations}}
+    override suspend fun {{operationId}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}): {{{vendorExtensions.decided.callReturnOrUnit}}} {
+        {{{vendorExtensions.kt.returnPrefix}}}{{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}
+            {{argument.paramName}},{{/vendorExtensions.kt.signature}}{{#vendorExtensions.kt.selectsArguments}}
+            {{{.}}}{{/vendorExtensions.kt.selectsArguments}}
+        {{{vendorExtensions.kt.callEnd}}}
+{{#vendorExtensions.kt.returns}}
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for {{operationId}} but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+{{/vendorExtensions.kt.returns}}
+    }
+
+    /** Same as [{{operationId}}] but returns the full [ApiResult] (status code, headers and body). */
+{{#vendorExtensions.kt.deprecatedAnnotations}}
+    {{{.}}}
+{{/vendorExtensions.kt.deprecatedAnnotations}}
+{{#vendorExtensions.kt.urlPaged}}
+    override suspend fun {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}): ApiResult<{{{vendorExtensions.decided.callReturnOrUnit}}}> =
+        {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.kt.signature}}{{argument.paramName}}, {{/vendorExtensions.kt.signature}}null{{{vendorExtensions.kt.contentTypeCallArgument}}})
+
+    /* One page of the list: the first when pageUrl is null, else the URL the Link header named. */
+    private suspend fun {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.kt.signature}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}, {{/vendorExtensions.kt.signature}}pageUrl: String?{{{vendorExtensions.kt.contentTypeParameter}}}): ApiResult<{{{vendorExtensions.decided.callReturnOrUnit}}}> {
+{{/vendorExtensions.kt.urlPaged}}
+{{#vendorExtensions.kt.cursorPaged}}
+{{>api/api_cursor_paged_head}}
+{{/vendorExtensions.kt.cursorPaged}}
+{{>api/operation_prelude}}
+{{#vendorExtensions.kt.urlPaged}}
+        if (pageUrl != null) {
+            path = pageUrl
+            queryParams.clear()
+        }
+{{/vendorExtensions.kt.urlPaged}}
+        return {{{vendorExtensions.kt.invoker}}}{{#vendorExtensions.kt.typeArguments}}<
+            {{{.}}},
+        >{{/vendorExtensions.kt.typeArguments}}(
+                "{{httpMethod}}",
+                path,
+                queryParams,
+                headerParams,
+                {{{vendorExtensions.kotlinBodyArgument}}},
+                arrayOf({{#vendorExtensions.kt.produces}}{{separator}}"{{{mediaType}}}"{{/vendorExtensions.kt.produces}}),
+                {{{vendorExtensions.kt.contentTypeArgument}}},
+                {{{vendorExtensions.kt.authArgument}}},
+{{#vendorExtensions.kt.nameArguments}}
+                {{{.}}}
+{{/vendorExtensions.kt.nameArguments}}
+                callTimeout = callTimeout,
+                callHeaders = callHeaders,
+                callMaxRetries = callMaxRetries,
+                callRawQuery = {{{vendorExtensions.kt.rawQueryArgument}}},
+                callRawBody = callRawBody,
+                operationId = "{{{vendorExtensions.decided.opIdLiteral}}}",
+                urlTemplate = "{{{vendorExtensions.decided.opUrlTemplate}}}"{{#vendorExtensions.kt.multipleSuccesses}},
+                decodeSuccess = { status, text ->
+                    when {
+{{#vendorExtensions.kt.successes}}
+                        {{{condition}}} ->
+                            {{{vendorExtensions.op.successUnionType}}}(objectSerializer.deserialize<{{{type}}}>(text))
+{{/vendorExtensions.kt.successes}}
+                        else -> objectSerializer.deserialize<{{{vendorExtensions.op.successUnionType}}}>(text)
+                    }
+                }{{/vendorExtensions.kt.multipleSuccesses}}{{#vendorExtensions.kt.typedErrors}},
+                errorSchemas = mapOf(
+{{#vendorExtensions.kt.errorSchemas}}
+                    "{{{status}}}" to {{{invokerPackage}}}.errors.ErrorFactory { method, requestPath, status, headers, body ->
+                        {{{invokerPackage}}}.errors.{{{schemaClassName}}}.fromErrorResponse(method, requestPath, status, headers, body)
+                    }{{separator}}
+{{/vendorExtensions.kt.errorSchemas}}
+                ){{/vendorExtensions.kt.typedErrors}})
+    }

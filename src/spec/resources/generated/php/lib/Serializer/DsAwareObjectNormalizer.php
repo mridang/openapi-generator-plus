@@ -300,6 +300,17 @@ final class DsAwareObjectNormalizer extends AbstractObjectNormalizer
         array $context,
         ?string $format = null,
     ): mixed {
+        /* The constructor of a PATCH body also takes the absent case, which no payload holds
+         * (D460), so the value is read as the type its property declares. */
+        if ($parameter->getType() instanceof \ReflectionUnionType && $class->hasProperty($parameter->getName())) {
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            $parameter = new class ([$class->getName(), '__construct'], $parameter->getPosition()) extends \ReflectionParameter {
+                public function getType(): ?\ReflectionType
+                {
+                    return $this->getDeclaringClass()?->getProperty($this->getName())->getType();
+                }
+            };
+        }
         $byteShape = \PetstoreClient\ObjectSerializer::byteProperties($class->getName())[$parameter->getName()] ?? null;
         if ($byteShape !== null) {
             $parameterData = $this->decodeBytes($parameterData, $byteShape, $class->getName(), $parameter->getName());

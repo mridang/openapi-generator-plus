@@ -6355,8 +6355,8 @@ class DefaultApiClientUnitTest {
                         server.clientGone.await(10, java.util.concurrent.TimeUnit.SECONDS),
                         "the server saw the connection dropped and was not made to finish the body",
                     )
-                val refused = assertThrows(IllegalStateException::class.java) { runBlocking { stream.read(ByteArray(1)) } }
-                assertEquals("The byte stream is closed", refused.message)
+                    val refused = assertThrows(IllegalStateException::class.java) { runBlocking { stream.read(ByteArray(1)) } }
+                    assertEquals("The byte stream is closed", refused.message)
                 }
             }
     }

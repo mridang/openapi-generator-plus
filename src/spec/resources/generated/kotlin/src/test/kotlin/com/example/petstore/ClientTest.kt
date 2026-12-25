@@ -849,6 +849,8 @@ class ClientTest {
         assertTrue("setPetPreferencesWithHttpInfo" in petListed)
         assertTrue("updatePet" in petListed)
         assertTrue("updatePetWithHttpInfo" in petListed)
+        assertTrue("updatePetProfile" in petListed)
+        assertTrue("updatePetProfileWithHttpInfo" in petListed)
         assertTrue("uploadPetCertificate" in petListed)
         assertTrue("uploadPetCertificateWithHttpInfo" in petListed)
         assertTrue("uploadPetDocument" in petListed)

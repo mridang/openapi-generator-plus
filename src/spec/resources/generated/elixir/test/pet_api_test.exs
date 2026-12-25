@@ -3709,6 +3709,30 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
+    def update_pet_profile(_api, pet_id, _pet_profile_update, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :update_pet_profile, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def update_pet_profile!(_api, pet_id, _pet_profile_update, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :update_pet_profile!, [pet_id]})
+      raise failure()
+    end
+
+    @impl true
+    def update_pet_profile_with_http_info(
+          _api,
+          pet_id,
+          _pet_profile_update,
+          _options \\ nil,
+          _opts \\ []
+        ) do
+      send(self(), {:called, :update_pet_profile_with_http_info, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
     def upload_pet_certificate(_api, pet_id, _options, _opts \\ []) do
       send(self(), {:called, :upload_pet_certificate, [pet_id]})
       {:error, failure()}

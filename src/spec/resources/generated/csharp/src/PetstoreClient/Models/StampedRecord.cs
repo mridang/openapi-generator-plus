@@ -50,7 +50,7 @@ public record StampedRecord
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class ObjectEnumConverter : JsonConverter<ObjectEnum>
+    internal sealed class ObjectEnumConverter : JsonConverter<ObjectEnum>
     {
         public override ObjectEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -74,7 +74,7 @@ public record StampedRecord
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {

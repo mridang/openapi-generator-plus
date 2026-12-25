@@ -300,6 +300,7 @@ loop parsedListBlocks
 loop textListBlocks
 loop parsedScalarBlocks
 loop textScalarBlocks
+loop threeStateSections
 loop parserBlocks
 loop integerBlocks
 loop int64Blocks
@@ -509,6 +510,7 @@ loop vendorExtensions.nodeView.requiredChecks
 loop vendorExtensions.nodeView.schemaDocs
 loop vendorExtensions.nodeView.textBlocks
 loop vendorExtensions.nodeView.textItemBlocks
+loop vendorExtensions.nodeView.threeStateBlocks
 loop vendorExtensions.nodeView.timeBlocks
 loop vendorExtensions.nodeView.tupleBlocks
 loop vendorExtensions.nodeView.tupleDocs
