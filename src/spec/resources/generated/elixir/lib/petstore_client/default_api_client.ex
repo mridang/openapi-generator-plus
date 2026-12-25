@@ -200,6 +200,10 @@ defmodule PetstoreClient.DefaultApiClient do
       are not added to this call. Used for the identity provider's token
       endpoint and OpenID Connect discovery, so an `Authorization` or API-key
       default header meant for the API never reaches another host.
+    * `:omit_default_headers` -- the names, in any case, of the transport's
+      `default_headers` that are not added to this call. It comes from the
+      `omit_headers` option of a call; a header passed in `headers` is sent
+      whatever its name.
     * `:deadline` -- a `monotonic_ms/0` instant of the client clock by which the
       whole call, redirects included, must be over. Without it the call has
       `TransportOptions.timeout` from now. Used by the retry loop in
@@ -318,7 +322,7 @@ defmodule PetstoreClient.DefaultApiClient do
   with the body not read yet.
 
   Takes the same `opts` as `send_request/6` (`:no_redirect`,
-  `:no_default_headers`, `:deadline`, `:timeout` and `:cancellation_token`) and `:idle_timeout`, the
+  `:no_default_headers`, `:omit_default_headers`, `:deadline`, `:timeout` and `:cancellation_token`) and `:idle_timeout`, the
   longest the body may stay silent in milliseconds (`nil` for none), which
   replaces `TransportOptions.idle_timeout` for this call. Redirects, the header
   rules and the deadline are those of the buffered call, up to the headers: the
@@ -486,7 +490,11 @@ defmodule PetstoreClient.DefaultApiClient do
     default_headers =
       if Keyword.get(request_opts, :no_default_headers, false),
         do: %{},
-        else: opts.default_headers
+        else:
+          without_headers(
+            opts.default_headers,
+            Keyword.get(request_opts, :omit_default_headers, [])
+          )
 
     merged = merge_headers(default_headers, headers)
     check_header_characters!(merged)
@@ -1652,7 +1660,10 @@ defmodule PetstoreClient.DefaultApiClient do
 
               stripped_headers =
                 if cross_origin do
-                  strip_sensitive_headers(headers, client.transport_options.idempotency_header)
+                  strip_sensitive_headers(headers, [
+                    client.transport_options.idempotency_header,
+                    client.transport_options.attempt_header
+                  ])
                 else
                   headers
                 end
@@ -1831,26 +1842,32 @@ defmodule PetstoreClient.DefaultApiClient do
   # The static list plus the redaction rule (S15): a header whose name contains
   # key, token or secret carries a credential, wherever it came from (a
   # default header, a custom authenticator), so it does not follow a
-  # cross-origin hop either. The idempotency key belongs to the call and follows
-  # it, so the words of its name do not make it a credential.
-  defp strip_sensitive_headers(headers, idempotency_header) when is_map(headers) do
-    kept = String.downcase(idempotency_header || "")
+  # cross-origin hop either. The idempotency key and the attempt number belong to
+  # the call and follow it, so the words of their names do not make them a credential.
+  defp strip_sensitive_headers(headers, call_headers) when is_map(headers) do
+    kept = for name <- call_headers, is_binary(name), do: String.downcase(name)
 
     Enum.reject(headers, fn {k, _v} ->
       lowered = String.downcase(to_string(k))
 
       lowered in @sensitive_redirect_headers or
-        (lowered != kept and String.contains?(lowered, ["key", "secret", "token"]))
+        (lowered not in kept and String.contains?(lowered, ["key", "secret", "token"]))
     end)
     |> Map.new()
   end
 
   defp strip_body_headers(headers) when is_map(headers) do
     Enum.reject(headers, fn {k, _v} ->
-      String.downcase(to_string(k)) in ["content-type", "content-length"]
+      String.downcase(to_string(k)) in ["content-type", "content-length", "content-encoding"]
     end)
     |> Map.new()
   end
+
+  @doc false
+  # The body and the headers as they are sent: a multipart body becomes a `BodySource` and its
+  # boundary goes into `Content-Type`.
+  @spec encode_body(term(), map()) :: {term(), map()}
+  def encode_body(body, headers), do: prepare_body(body, headers)
 
   defp prepare_body(nil, headers) do
     {nil, Map.reject(headers, fn {k, _v} -> String.downcase(to_string(k)) == "content-type" end)}
@@ -1938,9 +1955,19 @@ defmodule PetstoreClient.DefaultApiClient do
 
   # The declared Content-Type replaces the one the part would get (a text part
   # that had none gains it); the declared headers follow it in order.
+  # The media type of a `BodySource` replaces both.
   defp apply_part_encoding({disposition, content_type, content}, {declared, headers, _nested}) do
-    {disposition, declared || content_type, headers, content}
+    {disposition, source_content_type(content) || declared || content_type, headers, content}
   end
+
+  defp source_content_type(%PetstoreClient.BodySource{content_type: content_type}),
+    do: set_text(content_type)
+
+  defp source_content_type(_content), do: nil
+
+  # An empty filename or media type of a `BodySource` counts as not set.
+  defp set_text(""), do: nil
+  defp set_text(text), do: text
 
   # One part of a body. A part whose nested encoding applies (OpenAPI 3.2, one level, #69) is a multipart body of its
   # own; any other part is its head and its content, with the declared Content-Type and headers.
@@ -2054,10 +2081,19 @@ defmodule PetstoreClient.DefaultApiClient do
     text
   end
 
-  # An unnamed part of an ordered body (D287) has no name in its Content-Disposition,
-  # and a file part has no filename. Its content type follows the value as for a named part.
-  defp unnamed_part(%PetstoreClient.BodySource{} = source),
-    do: {"Content-Disposition: form-data", "application/octet-stream", source}
+  # An unnamed part of an ordered body (D287) has no name in its Content-Disposition, and a file part
+  # has a filename only when its source carries one, because there is no field name to stand in for
+  # it. Its content type follows the value as for a named part.
+  defp unnamed_part(%PetstoreClient.BodySource{} = source) do
+    case set_text(source.filename) do
+      nil ->
+        {"Content-Disposition: form-data", "application/octet-stream", source}
+
+      filename ->
+        {"Content-Disposition: form-data" <> filename_directive(filename),
+         guess_mime_type(filename), source}
+    end
+  end
 
   defp unnamed_part(value) when is_binary(value),
     do: {"Content-Disposition: form-data", nil, value}
@@ -2092,6 +2128,9 @@ defmodule PetstoreClient.DefaultApiClient do
     multipart_file_part(name, filename, content, content_type)
   end
 
+  defp multipart_part(name, {:raw, %PetstoreClient.BodySource{} = source}),
+    do: multipart_part(name, source)
+
   # A raw-bytes part carries binary content with no explicit filename. The
   # cross-language contract (go/node/java) reuses the field name as the
   # filename and derives the Content-Type from that name's extension,
@@ -2107,9 +2146,10 @@ defmodule PetstoreClient.DefaultApiClient do
   # A date, date-time, time, duration, decimal or secret is a primitive: a plain text part in
   # the canonical stringify form, like a boolean, number or enum, with no part
   # Content-Type. Only an object/model/map is an application/json part.
-  # A BodySource given as a part is a file part named by its field, as a raw one is.
+  # A BodySource given as a part is a file part under its own filename, else named by its field as a
+  # raw one is.
   defp multipart_part(name, %PetstoreClient.BodySource{} = source) do
-    multipart_file_part(name, to_string(name), source, nil)
+    multipart_file_part(name, set_text(source.filename) || to_string(name), source, nil)
   end
 
   defp multipart_part(name, %struct{} = value)
@@ -2169,22 +2209,24 @@ defmodule PetstoreClient.DefaultApiClient do
   """
   @spec build_content_disposition(String.t(), String.t()) :: String.t()
   def build_content_disposition(name, filename) when is_binary(filename) do
+    directive = filename_directive(filename)
+
+    # The field name is checked for CR, LF and NUL too, and its quotes and backslashes are escaped.
+    "Content-Disposition: form-data; name=\"#{sanitize_multipart_field_name(name)}\"" <> directive
+  end
+
+  defp filename_directive(filename) do
     if String.contains?(filename, ["\r", "\n", <<0>>]) do
       raise ArgumentError, "multipart file name must not contain CR, LF or NUL characters"
     end
 
-    # Validate the field name to reject CR/LF/NUL header
-    # injection in addition to escaping embedded quotes / backslashes.
-    escaped_name = sanitize_multipart_field_name(name)
-
     if ascii?(filename) do
-      "Content-Disposition: form-data; name=\"#{escaped_name}\"; filename=\"#{escape_quoted(filename)}\""
+      "; filename=\"#{escape_quoted(filename)}\""
     else
       ascii_fallback = filename |> to_ascii_fallback() |> escape_quoted()
       encoded = URI.encode(filename, &URI.char_unreserved?/1)
 
-      "Content-Disposition: form-data; name=\"#{escaped_name}\"; " <>
-        "filename=\"#{ascii_fallback}\"; filename*=UTF-8''#{encoded}"
+      "; filename=\"#{ascii_fallback}\"; filename*=UTF-8''#{encoded}"
     end
   end
 
@@ -2300,6 +2342,19 @@ defmodule PetstoreClient.DefaultApiClient do
   defp has_header?(headers, name) do
     wanted = String.downcase(name, :ascii)
     Enum.any?(Map.keys(headers), &(String.downcase(to_string(&1), :ascii) == wanted))
+  end
+
+  @doc false
+  # `headers` without those that `names` lists, in any case.
+  @spec without_headers(map(), [String.t()]) :: map()
+  def without_headers(headers, []), do: headers
+
+  def without_headers(headers, names) do
+    omitted = Enum.map(names, &String.downcase(&1, :ascii))
+
+    Map.reject(headers, fn {name, _value} ->
+      String.downcase(to_string(name), :ascii) in omitted
+    end)
   end
 
   # Later layer wins and keeps its own spelling: a header the caller passes

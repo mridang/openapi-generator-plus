@@ -233,7 +233,7 @@ defmodule {{moduleName}}.Api.PetApiTest do
   end
 
   # A deprecated operation carries @deprecated on every public variant (data,
-  # bang and with_http_info), and each of them has a typespec.
+  # bang, with_http_info, as_request and with_streaming_response), and each of them has a typespec.
   @tag bhv: "operations033"
   test "deprecation markers sit on every variant of a deprecated operation" do
     deprecated =
@@ -247,8 +247,10 @@ defmodule {{moduleName}}.Api.PetApiTest do
     for operation <- [:find_pets_by_status, :get_pet_by_id] do
       bang = String.to_atom("#{operation}!")
       with_http_info = String.to_atom("#{operation}_with_http_info")
+      as_request = String.to_atom("#{operation}_as_request")
+      with_streaming_response = String.to_atom("#{operation}_with_streaming_response")
 
-      for variant <- [operation, bang, with_http_info] do
+      for variant <- [operation, bang, with_http_info, as_request, with_streaming_response] do
         assert variant in deprecated, "#{variant} is not marked @deprecated"
         assert Enum.any?(spec_text, &String.contains?(&1, ":#{variant},")), "#{variant} has no @spec"
       end
@@ -266,7 +268,7 @@ defmodule {{moduleName}}.Api.PetApiTest do
 
   @tag bhv: "operations082"
   test "no operation options object offers a per call authenticator" do
-    settings = "Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`)"
+    settings = "Optional per-call settings (`timeout`, `headers`, `omit_headers`, `max_retries`, `raw_query`, `raw_body`, `request_url`)"
     options_plain = "* `options` - " <> settings <> ", the optional parameters (query, header, form, cookie)."
     options_settings_only = "* `options` - " <> settings <> "."
 
@@ -322,14 +324,14 @@ defmodule {{moduleName}}.Api.PetApiTest do
     server = %{{moduleName}}.ServerConfiguration{url_template: "http://other.example.com"}
 
     assert_raise ArgumentError,
-                 ~r/unknown keys \[:server\] in .*, the allowed keys are: \[:timeout, :headers, :max_retries, :raw_query, :raw_body, :cancellation_token\]/,
+                 ~r/unknown keys \[:server\] in .*, the allowed keys are: \[:timeout, :headers, :omit_headers, :max_retries, :raw_query, :raw_body, :request_url, :cancellation_token\]/,
                  fn -> {{moduleName}}.Api.PetApi.update_pet(api, 1, pet, nil, server: server) end
   end
 
   @tag bhv: "langelixir082"
   test "a misspelt content type option is rejected rather than ignored", %{api: api} do
     assert_raise ArgumentError,
-                 ~r/unknown keys \[:contnet_type\] in .*, the allowed keys are: \[:timeout, :headers, :max_retries, :raw_query, :raw_body, :cancellation_token\]/,
+                 ~r/unknown keys \[:contnet_type\] in .*, the allowed keys are: \[:timeout, :headers, :omit_headers, :max_retries, :raw_query, :raw_body, :request_url, :cancellation_token\]/,
                  fn ->
                    {{moduleName}}.Api.PetApi.set_pet_avatar_jpeg(api, 5, {{moduleName}}.BodySource.of(<<1, 2, 3>>), nil, contnet_type: "image/png")
                  end
@@ -2573,4 +2575,400 @@ defmodule {{moduleName}}.Api.PetApiTest do
     end
   end
 
+  # A local HTTP server that sends each request it gets to the test process and answers with a pet,
+  # after the statuses it is given. `answer`, when given, writes the response itself.
+  defmodule PetRecorder do
+    @moduledoc false
+    defstruct [:url, :ref]
+
+    def start(statuses \\ [], answer \\ nil) do
+      {:ok, listen} = :gen_tcp.listen(0, [:binary, packet: :http_bin, active: false, reuseaddr: true, ip: {127, 0, 0, 1}])
+      {:ok, port} = :inet.port(listen)
+      server = %__MODULE__{url: "http://127.0.0.1:#{port}", ref: make_ref()}
+      owner = self()
+      {:ok, pid} = Task.start_link(fn -> accept(listen, server.ref, owner, statuses, answer) end)
+      :ok = :gen_tcp.controlling_process(listen, pid)
+      server
+    end
+
+    # The requests seen so far, each a map with its line, its lower-cased headers and its body.
+    def requests(%__MODULE__{ref: ref} = server, acc \\ []) do
+      receive do
+        {^ref, request} -> requests(server, acc ++ [request])
+      after
+        0 -> acc
+      end
+    end
+
+    defp accept(listen, ref, owner, statuses, answer) do
+      {:ok, socket} = :gen_tcp.accept(listen)
+      {:ok, {:http_request, method, {:abs_path, target}, _version}} = :gen_tcp.recv(socket, 0, 5_000)
+      headers = read_headers(socket, %{})
+      :ok = :inet.setopts(socket, packet: :raw)
+      length = headers |> Map.get("content-length", "0") |> String.to_integer()
+      body = if length > 0, do: socket |> :gen_tcp.recv(length, 5_000) |> elem(1), else: ""
+      send(owner, {ref, %{line: "#{method} #{target}", headers: headers, body: body}})
+      {status, rest} = List.pop_at(statuses, 0, 200)
+      if answer, do: answer.(socket), else: write(socket, status)
+      :gen_tcp.close(socket)
+      accept(listen, ref, owner, rest, answer)
+    end
+
+    defp read_headers(socket, headers) do
+      case :gen_tcp.recv(socket, 0, 5_000) do
+        {:ok, {:http_header, _, name, _, value}} ->
+          read_headers(socket, Map.put(headers, name |> to_string() |> String.downcase(), value))
+
+        {:ok, :http_eoh} ->
+          headers
+      end
+    end
+
+    defp write(socket, status) do
+      body = ~s({"id":7,"name":"rex","photoUrls":[]})
+      head = ["Content-Type: application/json", "Retry-After-Ms: 0", "Content-Length: #{byte_size(body)}", "Connection: close"]
+      :gen_tcp.send(socket, "HTTP/1.1 #{status} Test\r\n" <> Enum.join(head, "\r\n") <> "\r\n\r\n" <> body)
+    end
+  end
+
+  # A transport written by hand against the first form of the behaviour: it has `send_request/5` only,
+  # and adds a default header of its own.
+  defmodule HandWrittenApiClient do
+    @moduledoc false
+    @behaviour {{moduleName}}.ApiClient
+
+    defstruct [:pid]
+
+    @impl true
+    def send_request(%__MODULE__{pid: pid}, method, url, headers, body) do
+      send(pid, {:hand_written, method, url, Map.put_new(headers, "X-Own", "own"), body})
+      %{{moduleName}}.ApiHttpResponse{status_code: 200, headers: %{"content-type" => "application/json"}, body: ~s({"id":7,"name":"rex","photoUrls":[]})}
+    end
+  end
+
+  # A transport written by hand with `send_request/6`, which accepts only the options it was written for.
+  defmodule HandWrittenOptionsApiClient do
+    @moduledoc false
+    @behaviour {{moduleName}}.ApiClient
+
+    defstruct [:pid]
+
+    @impl true
+    def send_request(client, method, url, headers, body), do: send_request(client, method, url, headers, body, [])
+
+    @impl true
+    def send_request(%__MODULE__{pid: pid}, method, url, headers, body, opts) do
+      send(pid, {:options, opts})
+      HandWrittenApiClient.send_request(%HandWrittenApiClient{pid: pid}, method, url, headers, body)
+    end
+  end
+
+  # Counts the calls a hook sees.
+  defmodule StartCounter do
+    @moduledoc false
+    @behaviour {{moduleName}}.CallHook
+
+    @impl true
+    def start(_info, _headers) do
+      send(self(), :hook_started)
+      nil
+    end
+
+    @impl true
+    def finish(_state, _outcome), do: :ok
+  end
+
+  # A pet API with a bearer credential, a default header in the transport and the given ones in the
+  # configuration.
+  defp controlled_api(server, defaults \\ %{}, hook \\ nil) do
+    base_url = server.url <> "/v1"
+    transport = {{moduleName}}.TransportOptions.new(default_headers: %{"X-Transport" => "t"})
+    config = {{moduleName}}.Configuration.new(base_url: base_url, default_headers: defaults, call_hook: hook)
+    {{moduleName}}.Api.PetApi.new({{moduleName}}.DefaultApiClient.new(transport), config, {{moduleName}}.Auth.BearerAuthenticator.new(base_url, "t0"))
+  end
+
+  defp header_values(requests, name) do
+    for %{headers: %{^name => value}} <- requests, do: value
+  end
+
+  @tag bhv: "options960"
+  test "a default header named in omit headers is left out of that call and all its retries and sent again by the next" do
+    defaults = %{"X-Config" => "c", "X-Kept" => "k"}
+    omitted = ["x-CONFIG", "x-transport", "X-Unknown"]
+
+    for {options, opts} <- [
+          {nil, [omit_headers: omitted]},
+          {%{{moduleName}}.Api.Options.GetPetByIdOptions{omit_headers: omitted}, []}
+        ] do
+      server = PetRecorder.start([503])
+      api = controlled_api(server, defaults)
+
+      assert {:ok, _pet} = {{moduleName}}.Api.PetApi.get_pet_by_id(api, 7, options, opts)
+      left_out = PetRecorder.requests(server)
+      assert length(left_out) == 2
+      assert header_values(left_out, "x-config") == []
+      assert header_values(left_out, "x-transport") == []
+      assert header_values(left_out, "x-kept") == ["k", "k"]
+
+      assert {:ok, _pet} = {{moduleName}}.Api.PetApi.get_pet_by_id(api, 7)
+      next = PetRecorder.requests(server)
+      assert header_values(next, "x-config") == ["c"]
+      assert header_values(next, "x-transport") == ["t"]
+    end
+
+    # An unread response is asked for with the same headers.
+    server = PetRecorder.start()
+
+    assert {:ok, stream} =
+             {{moduleName}}.Api.PetApi.get_pet_by_id_with_streaming_response(controlled_api(server, defaults), 7, nil, omit_headers: omitted)
+
+    {{moduleName}}.ByteStream.close(stream)
+    streamed = PetRecorder.requests(server)
+    assert header_values(streamed, "x-config") ++ header_values(streamed, "x-transport") == []
+
+    # A transport written by hand keeps working: one that takes options is told the names when there are
+    # any, and one that takes none is called as before and keeps a default header of its own.
+    config = {{moduleName}}.Configuration.new(base_url: "http://localhost", default_headers: defaults)
+    old = {{moduleName}}.Api.PetApi.new(%HandWrittenApiClient{pid: self()}, config)
+    assert {:ok, %{name: "rex"}} = {{moduleName}}.Api.PetApi.get_pet_by_id(old, 7, nil, omit_headers: omitted ++ ["X-Own"])
+    assert_received {:hand_written, :get, "http://localhost/pet/7", %{"X-Own" => "own", "X-Kept" => "k"} = headers, nil}
+    refute Map.has_key?(headers, "X-Config")
+
+    told = {{moduleName}}.Api.PetApi.new(%HandWrittenOptionsApiClient{pid: self()}, config)
+    assert {:ok, _pet} = {{moduleName}}.Api.PetApi.get_pet_by_id(told, 7, nil, omit_headers: omitted, timeout: 5_000)
+    assert_received {:options, opts}
+    assert opts[:omit_default_headers] == omitted
+    assert {:ok, _pet} = {{moduleName}}.Api.PetApi.get_pet_by_id(told, 7, nil, timeout: 5_000)
+    assert_received {:options, opts}
+    refute Keyword.has_key?(opts, :omit_default_headers)
+
+    assert_raise ArgumentError, ~r/Invalid omitHeaders: must be a list of header names/, fn ->
+      {{moduleName}}.Api.PetApi.get_pet_by_id(controlled_api(server), 7, nil, omit_headers: "X-Config")
+    end
+  end
+
+  @tag bhv: "options961"
+  test "a header named in omit headers is still sent when the call sets it itself or when it is the credential" do
+    server = PetRecorder.start()
+    api = controlled_api(server, %{"X-Config" => "c", "Authorization" => "default"})
+
+    assert {:ok, _pet} =
+             {{moduleName}}.Api.PetApi.get_pet_by_id(api, 7, nil,
+               headers: %{"X-Config" => "mine"},
+               omit_headers: ["X-Config", "Authorization", "Accept", "User-Agent"]
+             )
+
+    assert [%{headers: sent}] = PetRecorder.requests(server)
+    assert sent["x-config"] == "mine"
+    assert sent["authorization"] == "Bearer t0"
+    assert sent["accept"] =~ "json"
+    assert is_binary(sent["user-agent"])
+  end
+
+  @tag bhv: "options962"
+  test "a call with a request url is sent there with the raw query and returns the typed model of the operation" do
+    server = PetRecorder.start()
+    api = controlled_api(server)
+
+    assert {:ok, %{{moduleName}}.Models.Pet{name: "rex"}} =
+             {{moduleName}}.Api.PetApi.get_pet_by_id(api, 1, nil, request_url: server.url <> "/saved/link?token=a%2Fb#part", raw_query: "extra=1")
+
+    assert [%{line: "GET /saved/link?token=a%2Fb&extra=1", headers: headers}] = PetRecorder.requests(server)
+    assert headers["authorization"] == "Bearer t0"
+
+    options = %{{moduleName}}.Api.Options.AddPetOptions{request_url: server.url <> "/saved"}
+    assert {:ok, _pet} = {{moduleName}}.Api.PetApi.add_pet(api, %{{moduleName}}.Models.Pet{name: "tom", photo_urls: []}, options)
+    assert [%{line: "POST /saved", body: body}] = PetRecorder.requests(server)
+    assert body =~ ~s("name":"tom")
+
+    # The documented query is not sent, because the URL already holds one.
+    status = %{{moduleName}}.Api.Options.FindPetsByStatusOptions{status: "sold"}
+    assert {:ok, request} = {{moduleName}}.Api.PetApi.find_pets_by_status_as_request(api, status, request_url: server.url <> "/delta?d=1")
+    assert request.url == server.url <> "/delta?d=1"
+  end
+
+  @tag bhv: "options963"
+  test "a call with a request url on another origin or with user information goes out without the credential" do
+    home = PetRecorder.start()
+    other = PetRecorder.start()
+
+    assert {:ok, _pet} = {{moduleName}}.Api.PetApi.get_pet_by_id(controlled_api(home), 7, nil, request_url: other.url <> "/pet/7")
+    assert [%{headers: headers}] = PetRecorder.requests(other)
+    refute Map.has_key?(headers, "authorization")
+    assert PetRecorder.requests(home) == []
+
+    with_user = String.replace(home.url, "http://", "http://user:pass@") <> "/pet/7"
+    assert {:ok, _pet} = {{moduleName}}.Api.PetApi.get_pet_by_id(controlled_api(home), 7, nil, request_url: with_user)
+    assert [%{headers: headers}] = PetRecorder.requests(home)
+    refute Map.get(headers, "authorization", "") =~ "Bearer"
+
+    # The HTTP library makes a header of its own from the user information, so the built request shows
+    # what the SDK sends.
+    built = {{moduleName}}.Api.PetApi.get_pet_by_id_as_request!(controlled_api(home), 7, nil, request_url: with_user)
+    refute Map.has_key?(built.headers, "Authorization")
+  end
+
+  @tag bhv: "options964"
+  test "a request url that is not an absolute http or https url is refused before any request" do
+    server = PetRecorder.start()
+    api = controlled_api(server)
+
+    for text <- ["", "/pet/7", "pet/7", "ftp://example.test/a", "https://", "//example.test/a", 5] do
+      assert_raise ArgumentError, "{{{requestControls.requestUrlMessage}}}", fn ->
+        {{moduleName}}.Api.PetApi.get_pet_by_id(api, 7, nil, request_url: text)
+      end
+    end
+
+    assert PetRecorder.requests(server) == []
+  end
+
+  @tag bhv: "operations960"
+  test "a multipart file part is sent under the filename and the media type that its body source carries" do
+    alias {{moduleName}}.BodySource
+    source = BodySource.of("data")
+
+    for {file, filename, media_type} <- [
+          {source, "file", "application/octet-stream"},
+          {BodySource.with_filename(source, "invoice.pdf"), "invoice.pdf", "application/pdf"},
+          {source |> BodySource.with_filename("scan.bin") |> BodySource.with_content_type("image/x-scan"), "scan.bin", "image/x-scan"},
+          {source |> BodySource.with_content_type("image/x-scan") |> BodySource.with_filename("scan.bin"), "scan.bin", "image/x-scan"},
+          {BodySource.with_content_type(source, "image/x-scan"), "file", "image/x-scan"},
+          {source |> BodySource.with_filename("") |> BodySource.with_content_type(""), "file", "application/octet-stream"}
+        ] do
+      server = PetRecorder.start()
+      options = %{{moduleName}}.Api.Options.AttachPetFilesOptions{file: file}
+      _ = {{moduleName}}.Api.PetApi.attach_pet_files(controlled_api(server), 1, options)
+
+      assert [%{body: body}] = PetRecorder.requests(server)
+      assert body =~ ~s(; filename="#{filename}"\r\nContent-Type: #{media_type}\r\n)
+    end
+
+    assert source.filename == nil
+    assert source.content_type == nil
+  end
+
+  @tag bhv: "operations961"
+  test "a filename or a media type of a body source that holds a CR LF or NUL is refused before any request" do
+    server = PetRecorder.start()
+    api = controlled_api(server)
+    source = {{moduleName}}.BodySource.of("data")
+
+    for bad <- ["a\rb", "a\nb", "a\0b"],
+        file <- [{{moduleName}}.BodySource.with_filename(source, bad), {{moduleName}}.BodySource.with_content_type(source, bad)] do
+      options = %{{moduleName}}.Api.Options.AttachPetFilesOptions{file: file}
+
+      for result <- [{{moduleName}}.Api.PetApi.attach_pet_files(api, 1, options), {{moduleName}}.Api.PetApi.attach_pet_files_as_request(api, 1, options)] do
+        assert {:error, %ArgumentError{message: message}} = result
+        assert message =~ "must not contain CR, LF or NUL characters"
+      end
+    end
+
+    assert PetRecorder.requests(server) == []
+  end
+
+  @tag bhv: "operations962"
+  test "the as request function returns the request of the call and sends nothing" do
+    server = PetRecorder.start()
+    api = controlled_api(server, %{"X-Config" => "c"}, StartCounter)
+    pet = %{{moduleName}}.Models.Pet{name: "tom", photo_urls: []}
+
+    assert {:ok, %{{moduleName}}.BuiltRequest{} = built} = {{moduleName}}.Api.PetApi.add_pet_as_request(api, pet)
+    assert PetRecorder.requests(server) == []
+    refute_received :hook_started
+    assert built.method == :post
+    assert built.url == server.url <> "/v1/pet"
+    assert %{"Authorization" => "Bearer t0", "X-Config" => "c"} = built.headers
+    assert {{moduleName}}.Api.PetApi.add_pet_as_request!(api, pet) == built
+
+    # The transport makes the same request of it as the operation does.
+    client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(max_retries: 0))
+    %{status_code: 200} = {{moduleName}}.DefaultApiClient.send_request(client, built.method, built.url, built.headers, built.body)
+    assert {:ok, _pet} = {{moduleName}}.Api.PetApi.add_pet(api, pet)
+    assert [own, sent] = PetRecorder.requests(server)
+    assert {own.line, own.body, own.headers["content-type"]} == {sent.line, sent.body, sent.headers["content-type"]}
+    assert sent.body =~ ~s("name":"tom")
+
+    # A multipart body is a source that any sender can read, with its boundary in the headers.
+    options = %{{moduleName}}.Api.Options.AttachPetFilesOptions{file: {{moduleName}}.BodySource.of("data")}
+    upload = {{moduleName}}.Api.PetApi.attach_pet_files_as_request!(api, 1, options)
+    assert ["multipart/" <> _subtype, boundary] = String.split(upload.headers["Content-Type"], "; boundary=")
+    {chunks, _length} = {{moduleName}}.BodySource.open(upload.body)
+    assert chunks |> Enum.join() |> String.starts_with?("--" <> boundary)
+
+    assert {{moduleName}}.Api.PetApi.get_pet_by_id_as_request!(api, 7).body == nil
+
+    assert_raise ArgumentError, ~r/Invalid timeout/, fn ->
+      {{moduleName}}.Api.PetApi.get_pet_by_id_as_request(api, 7, nil, timeout: 0)
+    end
+
+    cancelled = {{moduleName}}.CancellationToken.new()
+    {{moduleName}}.CancellationToken.cancel(cancelled)
+
+    assert {:error, %{{moduleName}}.Errors.CancelledException{}} =
+             {{moduleName}}.Api.PetApi.get_pet_by_id_as_request(api, 7, nil, cancellation_token: cancelled)
+
+    # An event stream has the headers its first request goes out with.
+    server = PetRecorder.start()
+    config = {{moduleName}}.Configuration.new(base_url: server.url)
+    store = {{moduleName}}.Api.StoreApi.new({{moduleName}}.DefaultApiClient.new(), config)
+
+    built = {{moduleName}}.Api.StoreApi.watch_notices_stream_as_request!(store, nil, last_event_id: "e7", max_reconnects: 0)
+    assert %{"Accept" => "text/event-stream", "Cache-Control" => "no-cache", "Last-Event-ID" => "e7"} = built.headers
+
+    _ = {{moduleName}}.Api.StoreApi.watch_notices_stream(store, nil, last_event_id: "e7", max_reconnects: 0)
+    assert [%{headers: sent}] = PetRecorder.requests(server)
+    for {name, value} <- built.headers, do: assert(sent[String.downcase(name)] == value)
+
+    assert_raise ArgumentError, ~r/Invalid maxReconnects/, fn ->
+      {{moduleName}}.Api.StoreApi.watch_notices_stream_as_request(store, nil, max_reconnects: -2)
+    end
+  end
+
+  @tag bhv: "operations963"
+  test "the printed form of a built request shows the method and the url without its query and never a header or the body" do
+    server = PetRecorder.start()
+    pet = %{{moduleName}}.Models.Pet{name: "tom", photo_urls: []}
+    built = {{moduleName}}.Api.PetApi.add_pet_as_request!(controlled_api(server), pet, nil, raw_query: "key=secret")
+
+    assert String.ends_with?(built.url, "/pet?key=secret")
+    shown = "BuiltRequest[method: POST, url: #{server.url}/v1/pet]"
+    assert inspect(built) == shown
+    assert inspect([built], pretty: true, limit: :infinity) == "[#{shown}]"
+    assert to_string(built) == shown
+  end
+
+  @tag bhv: "streaming960"
+  test "the with streaming response function returns when the headers arrive with the body unread" do
+    server =
+      PetRecorder.start([], fn socket ->
+        head = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nX-Rate: 9\r\nConnection: close\r\n\r\n"
+        :ok = :gen_tcp.send(socket, head <> ~s({"id":7,))
+        Process.register(self(), :unread_body_server)
+
+        receive do
+          :release -> :gen_tcp.send(socket, ~s("name":"rex","photoUrls":[]}))
+        end
+      end)
+
+    assert {:ok, %{{moduleName}}.ByteStream{} = stream} = {{moduleName}}.Api.PetApi.get_pet_by_id_with_streaming_response(controlled_api(server), 7)
+    # The rest of the body is written only now, so the call did not wait for it.
+    send(:unread_body_server, :release)
+
+    assert stream.status_code == 200
+    assert {{moduleName}}.ResponseHeaders.get(stream.headers, "x-rate") == "9"
+    assert {{moduleName}}.ByteStream.read_all!(stream) == ~s({"id":7,"name":"rex","photoUrls":[]})
+    assert [%{headers: %{"accept" => accept}}] = PetRecorder.requests(server)
+    assert accept =~ "json"
+  end
+
+  @tag bhv: "streaming961"
+  test "the with streaming response function gives the typed error of a status outside 2xx" do
+    api = controlled_api(PetRecorder.start([404, 404]))
+
+    assert {:error, %{{moduleName}}.Errors.NotFoundException{status_code: 404}} = {{moduleName}}.Api.PetApi.get_pet_by_id_with_streaming_response(api, 7)
+
+    assert_raise {{moduleName}}.Errors.NotFoundException, fn ->
+      {{moduleName}}.Api.PetApi.get_pet_by_id_with_streaming_response!(api, 7)
+    end
+  end
 end

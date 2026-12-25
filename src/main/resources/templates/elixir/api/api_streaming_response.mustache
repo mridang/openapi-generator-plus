@@ -1,0 +1,28 @@
+
+  @doc """
+  Performs `{{operationId}}` and returns once the response headers arrive, with the body unread and
+  undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+  """
+{{#vendorExtensions.ex.deprecatedAttributeLines}}
+  {{{.}}}
+{{/vendorExtensions.ex.deprecatedAttributeLines}}
+  @spec {{vendorExtensions.op.streamingResponseName}}(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) :: {:ok, {{moduleName}}.ByteStream.t()} | {:error, Exception.t()}
+  @impl true
+  def {{vendorExtensions.op.streamingResponseName}}(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
+    {{moduleName}}.Api.BaseApi.invoke_streaming(api, {{vendorExtensions.ex.callParamsName}}(api{{{vendorExtensions.elixirText.argNames}}}, opts))
+  end
+
+  @doc """
+  Bang version of `{{vendorExtensions.op.streamingResponseName}}`. Raises on error.
+  """
+{{#vendorExtensions.ex.deprecatedAttributeLines}}
+  {{{.}}}
+{{/vendorExtensions.ex.deprecatedAttributeLines}}
+  @spec {{vendorExtensions.ex.streamingResponseBangName}}(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) :: {{moduleName}}.ByteStream.t()
+  @impl true
+  def {{vendorExtensions.ex.streamingResponseBangName}}(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
+    case {{vendorExtensions.op.streamingResponseName}}(api{{{vendorExtensions.elixirText.argNames}}}, opts) do
+      {:ok, stream} -> stream
+      {:error, error} -> raise error
+    end
+  end

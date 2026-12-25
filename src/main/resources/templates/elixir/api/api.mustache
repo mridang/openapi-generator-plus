@@ -49,8 +49,8 @@ end
 defmodule {{moduleName}}.Api.{{apiInterfaceName}} do
   @moduledoc """
   The contract of `{{moduleName}}.Api.{{classname}}`: every operation of the {{baseName}} API group
-  with its bang and `_with_http_info` forms, at the full arity (the lower arities come from the
-  default arguments of the real module). Depend on it instead of the module to substitute a
+  with its bang, `_with_http_info`, `_as_request` and `_with_streaming_response` forms, at the full
+  arity (the lower arities come from the default arguments of the real module). Depend on it instead of the module to substitute a
   hand-written fake module in your own tests.
   """
 {{#operation}}
@@ -65,6 +65,10 @@ defmodule {{moduleName}}.Api.{{apiInterfaceName}} do
   @callback {{vendorExtensions.ex.streamBangName}}({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
           {{{returnType}}}
 {{/vendorExtensions.ex.when.opStreamOnly}}
+{{>api/api_callbacks_request}}
+{{#vendorExtensions.ex.when.opHasStreamingResponse}}
+{{>api/api_callbacks_streaming_response}}
+{{/vendorExtensions.ex.when.opHasStreamingResponse}}
 {{/operation}}
 end
 
@@ -129,19 +133,20 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{#vendorExtensions.ex.when.bufferedCall}}
 {{>api/api_buffered_call}}
 {{/vendorExtensions.ex.when.bufferedCall}}
-{{#vendorExtensions.ex.streamOpenHeads}}
 
-  {{{.}}}
-{{/vendorExtensions.ex.streamOpenHeads}}
+  # Checks the arguments of `{{operationId}}` and describes its call.
+  defp {{vendorExtensions.ex.callParamsName}}(%__MODULE__{} = api{{{vendorExtensions.elixirText.argNames}}}, opts) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
+    # `:timeout`, `:headers`, `:omit_headers`, `:max_retries`, `:raw_query`, `:raw_body`,
+    # `:request_url`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
     _ = Keyword.validate!(opts, [{{{vendorExtensions.ex.validateKeys}}}])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
-    # `max_retries`, `raw_query` and `raw_body`, overridden by the same keys of `opts`.
+    # `omit_headers`, `max_retries`, `raw_query`, `raw_body` and `request_url`,
+    # overridden by the same keys of `opts`.
     call = {{moduleName}}.Api.BaseApi.call_settings({{{vendorExtensions.ex.callOptions}}}, opts)
 {{#vendorExtensions.ex.when.binaryStreams}}
 
@@ -305,25 +310,23 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{#vendorExtensions.ex.when.opHasMultipleConsumes}}
 {{>api/api_op_has_multiple_consumes}}
 {{/vendorExtensions.ex.when.opHasMultipleConsumes}}
-{{#vendorExtensions.ex.when.pagingUrlPaged}}
-    {path, query_params} = if page_url, do: {page_url, []}, else: {path, query_params}
-    # A page URL from a Link header or the body is used as given: the raw query is not appended again.
-    call = if page_url, do: Keyword.delete(call, :raw_query), else: call
-
-{{/vendorExtensions.ex.when.pagingUrlPaged}}
-    {{moduleName}}.Api.BaseApi.invoke_api_for_result(
-      api, :{{httpMethod}}, path, query_params, header_params, request_body,
-      [{{#vendorExtensions.ex.produces}}"{{{mediaType}}}"{{sep}}{{/vendorExtensions.ex.produces}}],
-      {{{vendorExtensions.ex.contentTypeVariable}}}{{#vendorExtensions.ex.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.ex.fixedContentTypes}},
-      {{{vendorExtensions.ex.responseSpec}}},
-      auth,
-      Keyword.put(call, :operation, {"{{{vendorExtensions.decided.opIdLiteral}}}", "{{{vendorExtensions.decided.opUrlTemplate}}}"}),
-      {{#vendorExtensions.ex.emptyErrorMaps}}{{{.}}}{{/vendorExtensions.ex.emptyErrorMaps}}{{#vendorExtensions.ex.errorModules}}%{
+    {{moduleName}}.Api.BaseApi.at_request_url(api, %{
+      method: :{{httpMethod}},
+      path: path,
+      query_params: query_params,
+      header_params: header_params,
+      body: request_body,
+      accepts: [{{#vendorExtensions.ex.produces}}"{{{mediaType}}}"{{sep}}{{/vendorExtensions.ex.produces}}],
+      content_type: {{{vendorExtensions.ex.contentTypeVariable}}}{{#vendorExtensions.ex.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.ex.fixedContentTypes}},
+      return_type: {{{vendorExtensions.ex.responseSpec}}},
+      auth: auth,
+      call: Keyword.put(call, :operation, {"{{{vendorExtensions.decided.opIdLiteral}}}", "{{{vendorExtensions.decided.opUrlTemplate}}}"}),
+      errors: {{#vendorExtensions.ex.emptyErrorMaps}}{{{.}}}{{/vendorExtensions.ex.emptyErrorMaps}}{{#vendorExtensions.ex.errorModules}}%{
 {{#exRows}}
         "{{{status}}}" => {{moduleName}}.Errors.{{{schemaClassName}}}{{sep}}
 {{/exRows}}
       }{{/vendorExtensions.ex.errorModules}}
-    )
+    })
   end
 {{#vendorExtensions.ex.when.opHasPagesMethod}}
 {{>api/api_op_has_pages_method}}
@@ -332,6 +335,10 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{#vendorExtensions.ex.when.opStreamOnly}}
 {{>api/api_op_stream_only}}
 {{/vendorExtensions.ex.when.opStreamOnly}}
+{{>api/api_request}}
+{{#vendorExtensions.ex.when.opHasStreamingResponse}}
+{{>api/api_streaming_response}}
+{{/vendorExtensions.ex.when.opHasStreamingResponse}}
 
 {{/operation}}
 end

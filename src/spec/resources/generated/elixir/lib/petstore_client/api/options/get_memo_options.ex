@@ -13,15 +13,17 @@ defmodule PetstoreClient.Api.Options.GetMemoOptions do
   Options for the `get_memo` operation.
 
   This operation has no query, header, form or cookie parameter, so the options carry
-  only the per-call settings `timeout`, `headers`, `max_retries`, `raw_query` and `raw_body`.
+  only the per-call settings `timeout`, `headers`, `omit_headers`, `max_retries`, `raw_query`, `raw_body` and `request_url`.
   """
 
   @type t :: %__MODULE__{
           timeout: pos_integer() | nil,
           headers: %{optional(String.t()) => String.t()} | nil,
+          omit_headers: [String.t()] | nil,
           max_retries: non_neg_integer() | nil,
           raw_query: String.t() | nil,
-          raw_body: %{optional(String.t()) => term()} | nil
+          raw_body: %{optional(String.t()) => term()} | nil,
+          request_url: String.t() | nil
         }
 
   defstruct [
@@ -32,6 +34,10 @@ defmodule PetstoreClient.Api.Options.GetMemoOptions do
     # same keys and wins over these.
     timeout: nil,
     headers: nil,
+    # Names of default headers, in any case, that this call leaves out: it is sent
+    # as if neither the configuration nor the transport options held them. A header
+    # the call sets itself, and the credential, are still sent.
+    omit_headers: nil,
     max_retries: nil,
     # Query text appended after the encoded query parameters exactly as written,
     # for a parameter the specification does not declare. It may hold only URL
@@ -41,6 +47,11 @@ defmodule PetstoreClient.Api.Options.GetMemoOptions do
     # JSON value: merged into the top level of a JSON object body after the
     # documented properties (a key named like one of them replaces its value), or
     # sent as the whole JSON body of an operation that has none.
-    raw_body: nil
+    raw_body: nil,
+    # An absolute http or https URL that the server returned, such as a saved link or
+    # a delta link. It takes the place of the base URL, the path and the documented
+    # query. The credential is sent only when the URL has the origin (scheme, host and
+    # port) of the base URL. On a `_pages` function it is the first page.
+    request_url: nil
   ]
 end

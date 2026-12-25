@@ -727,6 +727,33 @@ defmodule PetstoreClient.TransportOptionsTest do
                  fn -> PetstoreClient.TransportOptions.new(idempotency_header: 5) end
   end
 
+  @tag bhv: "retries962"
+  test "an attempt header is off by default and a name that is not a valid header name is refused" do
+    off = PetstoreClient.TransportOptions.new()
+    assert off.attempt_header == nil
+    assert off.compress_requests == false
+
+    on =
+      PetstoreClient.TransportOptions.new(
+        attempt_header: "X-Attempt-Number",
+        compress_requests: true
+      )
+
+    assert on.attempt_header == "X-Attempt-Number"
+    assert inspect(on) =~ ~s(attempt_header: "X-Attempt-Number")
+    assert inspect(on) =~ "compress_requests: true"
+
+    for name <- ["", "Attempt Number", "Attempt:", "Attempt\r\nX-Evil", "Attempt\n", "Essai é"] do
+      assert_raise ArgumentError,
+                   "Invalid attemptHeader: must be a valid HTTP header name (got '#{name}')",
+                   fn -> PetstoreClient.TransportOptions.new(attempt_header: name) end
+    end
+
+    assert_raise ArgumentError,
+                 "Invalid compressRequests: must be a boolean (got nil)",
+                 fn -> PetstoreClient.TransportOptions.new(compress_requests: nil) end
+  end
+
   @tag bhv: "misc134"
   test "a zero timeout is refused when the configuration is built with an argument error" do
     assert_raise ArgumentError,

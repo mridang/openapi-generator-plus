@@ -354,7 +354,7 @@ defmodule PetstoreClient.Client do
     * `body` - Any JSON value, sent as JSON with the content type
       `application/json` unless `headers` names its own; `nil` sends no body.
     * `options` - A `#{inspect(PetstoreClient.RequestOptions)}`, or a keyword list with
-      its keys (`:timeout`, `:max_retries`, `:cancellation_token`). May be `nil`.
+      its keys (`:timeout`, `:max_retries`, `:omit_headers`, `:cancellation_token`). May be `nil`.
 
   ## Returns
 

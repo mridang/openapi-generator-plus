@@ -28,6 +28,11 @@ defmodule {{moduleName}}.ApiClient do
       transport's default headers to the call. Used for token endpoints and
       OpenID Connect discovery, which live on another host than the API.
       Defaults to `false`.
+
+    * `:omit_default_headers` - a list of names, in any case, of the transport's
+      default headers that the implementation must not add to this one request.
+      It comes from the `omit_headers` option of a call; the headers passed with
+      the request are sent whatever their name.
   """
 
   @doc """
