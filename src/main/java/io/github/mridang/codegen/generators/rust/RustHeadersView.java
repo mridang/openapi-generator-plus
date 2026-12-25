@@ -76,7 +76,8 @@ public final class RustHeadersView {
 
         /** The doc line of the header's description, printed when the header has one. */
         public List<String> descriptionLines() {
-            return OptionalBlock.of(header.hasDescription() ? "/// " + descriptionDoc() : null);
+            return List.of("/// " + (header.hasDescription() ? descriptionDoc()
+                    : "The `" + header.headerNameDoc() + "` response header."));
         }
 
         /** The field that reads a Set-Cookie header line by line, printed for a Set-Cookie header. */
@@ -95,10 +96,6 @@ public final class RustHeadersView {
         /** The field that reads a plain text header, printed for a header of text. */
         public List<String> plainTextLines() {
             return OptionalBlock.of(header.isPlainText() ? varName() + ": headers.get(\"" + wireLiteral() + "\")," : null);
-        }
-
-        public List<Boolean> undescribed() {
-            return OptionalBlock.when(!header.hasDescription());
         }
 
         public String descriptionDoc() {

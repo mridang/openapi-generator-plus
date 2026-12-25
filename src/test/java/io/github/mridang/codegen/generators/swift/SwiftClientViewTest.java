@@ -27,9 +27,12 @@ class SwiftClientViewTest {
     @Test
     void onlyTheFirstErrorSchemaIsExercised() {
         data.put("hasErrorSchemas", true);
-        data.put("errorSchemas", List.of(Map.of("className", "A", "parentIsFamily", true), Map.of("className", "B")));
+        data.put("errorSchemas", List.of(
+                Map.of("className", "A", "parentIsFamily", true, "sampleStatus", 422), Map.of("className", "B")));
         assertEquals(1, view.firstErrorSchemas().size());
-        assertEquals(List.of(true), view.firstErrorSchemas().get(0).get("familyParents"));
+        assertEquals("statusCode: 422, ", view.firstErrorSchemas().get(0).get("statusCodeArgument"));
+        data.put("errorSchemas", List.of(Map.of("className", "B")));
+        assertEquals("", view.firstErrorSchemas().get(0).get("statusCodeArgument"));
     }
 
     @Test
@@ -73,6 +76,11 @@ class SwiftClientViewTest {
         final List<Map<String, Object>> models =
                 java.util.Objects.requireNonNull((List<Map<String, Object>>) view.constraints().get(0).get("models"));
         assertEquals(List.of(), models.get(0).get("checkTables"));
+        final List<Map<String, Object>> validations =
+                java.util.Objects.requireNonNull((List<Map<String, Object>>) models.get(0).get("validations"));
+        assertEquals(
+                List.of("try self.items.validateConstraints(path: ConstraintValidator.join(path, \"\"))"),
+                validations.get(0).get("nestedLines"));
     }
 
     @Test
@@ -84,6 +92,10 @@ class SwiftClientViewTest {
         data.put("exampleOperation", operation);
         data.put("exampleOperationGroup", Map.of("clientPropertyName", "health"));
         assertEquals("health", view.exampleCalls().get(0).get("property"));
+        assertEquals(
+                List.of(Map.of("resultCalls", List.of(), "discard", "",
+                        "voidCallLines", List.of("try await client.health.ping()"))),
+                view.exampleCalls().get(0).get("calls"));
         assertEquals(List.of(), view.closeOnlyCallLines());
     }
 

@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DecidedModel.Field;
 import io.github.mridang.codegen.generators.model.DecidedModel.Member;
 import io.github.mridang.codegen.generators.model.DecidedModel.Variant;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelSentence;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,10 +33,13 @@ public final class ElixirModelBlocks {
     @Nullable
     private final DecidedModel decided;
 
+    private final String moduleName;
+
     private final UnaryOperator<String> singleLine;
 
-    ElixirModelBlocks(CodegenModel model, UnaryOperator<String> singleLine) {
+    ElixirModelBlocks(CodegenModel model, String moduleName, UnaryOperator<String> singleLine) {
         this.model = model;
+        this.moduleName = moduleName;
         final Object view = model.vendorExtensions.get("decided");
         this.decided = view instanceof DecidedModel decidedModel ? decidedModel : null;
         this.singleLine = singleLine;
@@ -71,8 +75,10 @@ public final class ElixirModelBlocks {
         return decided == null || (plain() && !decided.positional() && !decided.hasFields());
     }
 
-    public List<Boolean> exDeprecations() {
-        return OptionalBlock.when(decided != null && decided.notedDeprecated());
+    /** The attribute that marks the module of a deprecated schema, none for any other. */
+    public List<String> exDeprecations() {
+        return OptionalBlock.of(decided != null && decided.notedDeprecated()
+                ? "@moduledoc deprecated: \"This schema is deprecated.\"" : null);
     }
 
     /** What the moduledoc of a model says: its description, or the sentence of its kind. */
@@ -291,8 +297,20 @@ public final class ElixirModelBlocks {
         return view().arity();
     }
 
-    public String additionalTypespec() {
-        return view().additionalTypespec();
+    /** The entry of the additional properties in the type of the struct, none for a closed schema. */
+    public List<String> exAdditionalTypes() {
+        return OptionalBlock.of(view().openProperties()
+                ? "additional_properties: %{String.t() => " + view().additionalTypespec() + "}" : null);
+    }
+
+    /** The entry of the additional properties in the struct, none for a closed schema. */
+    public List<String> exAdditionalEntries() {
+        return OptionalBlock.of(view().openProperties() ? "additional_properties: %{}" : null);
+    }
+
+    /** The alias of the type that masks a secret, none for a schema without a secret field. */
+    public List<String> exSecretAliases() {
+        return OptionalBlock.of(view().hasSecrets() ? "alias " + moduleName + ".SecretString" : null);
     }
 
     public List<Field> exSecretFields() {
@@ -350,18 +368,18 @@ public final class ElixirModelBlocks {
             row.put("runtimeType", String.valueOf(field.runtimeType()));
             row.put("comma", last ? "" : ",");
             row.put("structComma", !last || view().openProperties() ? "," : "");
-            row.put("exDeprecations", OptionalBlock.when(field.deprecated()));
-            row.put("exReadOnlys", OptionalBlock.when(field.readOnly()));
-            row.put("exWriteOnlys", OptionalBlock.when(field.writeOnly()));
+            row.put("exDeprecations", OptionalBlock.of(field.deprecated()
+                    ? "**Deprecated field** `" + field.name() + "` — this property is deprecated." : null));
+            row.put("exReadOnlys", OptionalBlock.of(field.readOnly() ? "**Read-only field** `" + field.name()
+                    + "` — set by the server; it is sent and received like any other field." : null));
+            row.put("exWriteOnlys", OptionalBlock.of(field.writeOnly() ? "**Write-only field** `" + field.name()
+                    + "` — never returned by the server; it is sent and received like any other field." : null));
             // Elixir takes no bare name after a name with a value, so a struct with a three-state field gives every
             // field its value (D460).
             final String declared = field.defaultText();
             final String defaultText = !OptionalBlock.isSet(declared) && !field.threeState()
                     && fields.stream().anyMatch(Field::threeState) ? "nil" : declared;
-            row.put("exThreeStates", OptionalBlock.when(field.threeState()));
-            row.put("exDefaults", OptionalBlock.isSet(defaultText) ? OptionalBlock.of(defaultText)
-                    : Collections.emptyList());
-            row.put("exUndefaulted", OptionalBlock.when(!OptionalBlock.isSet(defaultText) && !field.threeState()));
+            row.put("structEntry", structEntry(field, defaultText));
             final DecidedModel inline = field.inlineEnum();
             if (inline == null) {
                 row.put("exInlineTypes", Collections.emptyList());
@@ -377,6 +395,14 @@ public final class ElixirModelBlocks {
             rows.add(row);
         }
         return rows;
+    }
+
+    /** The entry of a field in the struct: the name with the value it starts with, or the bare name. */
+    private String structEntry(Field field, @Nullable String defaultText) {
+        if (field.threeState()) {
+            return field.name() + ": " + moduleName + "." + ModelDescriptor.THREE_STATE_TYPE + ".absent()";
+        }
+        return OptionalBlock.isSet(defaultText) ? field.name() + ": " + defaultText : ":" + field.name();
     }
 
     /** The modules nested in the model for the fields that hold one value of an inline enum. */

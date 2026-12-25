@@ -716,4 +716,20 @@ class BetterRubyCodegenTest {
         "a \"b\" c\\'s */ d ]]> $e #{f} \\\\g",
         new BetterRubyCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
   }
+
+    @Test
+    void aSignatureFileHasACompanionUnderRbiAndTheStubOfAnotherGemHasNone() {
+        final BetterRubyCodegen codegen = new BetterRubyCodegen();
+        assertEquals(
+                Map.of("rbi/opigen/client/version.rbi",
+                        "# typed: true\n\nmodule Opigen::Client\n  VERSION = T.let(T.unsafe(nil), String)\nend\n"),
+                codegen.signatureCompanions(
+                        "opigen/client/version.rbs", "module Opigen::Client\n  VERSION: String\nend\n"));
+        assertEquals(Map.of(), codegen.signatureCompanions("faraday.rbs", "module Faraday\nend\n"));
+    }
+
+    @Test
+    void aModelNamedLikeTheSorbetModuleTakesTheModelSuffix() {
+        assertTrue(new BetterRubyCodegen().sdkOwnTypeNames().contains("T"));
+    }
 }

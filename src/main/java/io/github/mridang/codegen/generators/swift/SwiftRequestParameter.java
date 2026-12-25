@@ -141,9 +141,16 @@ public final class SwiftRequestParameter {
 
 
 
-    /** One item when a path value declared with content is serialized as a document. */
-    public List<Boolean> contentValues() {
-        return when(content());
+    /** The expression of a path value declared with content, which is serialized as a document. */
+    public List<String> contentPathValues() {
+        return OptionalBlock.of(content()
+                ? "ValueSerializer.encodeStyledPathValue(try ObjectSerializer.serialize(" + name() + "))" : null);
+    }
+
+    /** The statement that sets a header declared with content, which is serialized as a document. */
+    public List<String> contentHeaderLines() {
+        return OptionalBlock.of(content()
+                ? "headerParams[\"" + wire() + "\"] = try ObjectSerializer.serialize(" + value() + ")" : null);
     }
 
     /** One item when the value is serialized with its style. */

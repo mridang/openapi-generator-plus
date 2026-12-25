@@ -152,7 +152,8 @@ public final class RustApiView {
             variables.get(i).put("closing", OptionalBlock.when(i + 1 == variables.size()));
         }
         variant.put("serverVariables", variables);
-        variant.put("fixed", OptionalBlock.when(variables.isEmpty()));
+        variant.put("fixed", OptionalBlock.of(variables.isEmpty()
+                ? "\"" + RustTexts.text(variant.get("urlLiteral")) + "\".to_string()" : null));
         final boolean described = OptionalBlock.isSet(variant.get("hasDescription"));
         variant.put(
                 "docLine",

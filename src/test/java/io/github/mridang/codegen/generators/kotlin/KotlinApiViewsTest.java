@@ -28,7 +28,7 @@ class KotlinApiViewsTest {
         op.operationId = "find";
         arrange.accept(op);
         op.vendorExtensions.put("op", decorators);
-        return views.operation(op, new DecidedOperationView(op, decorators::get), end);
+        return views.operation(op, "ThingApi", new DecidedOperationView(op, decorators::get), end);
     }
 
     private Map<String, Object> view(Map<String, Object> decorators) {
@@ -42,8 +42,16 @@ class KotlinApiViewsTest {
 
     @Test
     void aFlagFillsTheSelectsBlock() {
-        assertEquals(List.of(true), view(Map.of("hasMultipleConsumes", true)).get("selects"));
-        assertEquals(List.of(), view(Map.of()).get("selects"));
+        final Map<String, Object> selecting = view(Map.of("hasMultipleConsumes", true));
+        assertEquals(List.of(true), selecting.get("selects"));
+        assertEquals(List.of("requestContentType,"), selecting.get("selectsArguments"));
+        assertEquals(
+                List.of("@param requestContentType one of the declared request content-types; when null the first declared"
+                        + " type is used (defaults to the first declared content-type)"),
+                selecting.get("selectsDocs"));
+        for (final String key : List.of("selects", "selectsArguments", "selectsDocs")) {
+            assertEquals(List.of(), view(Map.of()).get(key), key);
+        }
     }
 
     @Test
@@ -81,11 +89,11 @@ class KotlinApiViewsTest {
     @Test
     void aBinaryStreamIsInvokedAsAStreamAndTakesNoNamedBlock() {
         final Map<String, Object> set = view(Map.of("streamsBinary", true));
-        assertEquals(List.of(), set.get("named"));
+        assertEquals(List.of(), set.get("nameArguments"));
         assertEquals("invokeApiForStream", set.get("invoker"));
         assertEquals(List.of(), set.get("typeArguments"));
-        final Map<String, Object> unset = view(Map.of());
-        assertEquals(List.of(true), unset.get("named"));
+        final Map<String, Object> unset = view(Map.of("callName", "ThingApi.find"));
+        assertEquals(List.of("\"ThingApi.find\","), unset.get("nameArguments"));
         assertEquals("invokeApiForResult<Unit>", unset.get("invoker"));
         assertEquals(List.of(), unset.get("typeArguments"));
     }
@@ -112,8 +120,7 @@ class KotlinApiViewsTest {
                 List.of("isPage", "page"),
                 List.of("isLink", "link"),
                 List.of("isBody", "nextUrl"),
-                List.of("isUrlPaged", "urlPaged"),
-                List.of("itemsFromBody", "itemsFromBody"))) {
+                List.of("isUrlPaged", "urlPaged"))) {
             final String fact = row.get(0);
             final String block = row.get(1);
             assertEquals(List.of(true), view(Map.of("pagination", Map.of(fact, true))).get(block));
@@ -124,13 +131,33 @@ class KotlinApiViewsTest {
     @Test
     void theOppositePaginationBlocksFillWhenTheFactIsMissing() {
         assertEquals(List.of(true), view(Map.of()).get("cursorPaged"));
-        assertEquals(List.of(true), view(Map.of()).get("itemsFromProperty"));
+    }
+
+    @Test
+    void theItemsOfAPageAreThePageOrOneOfItsProperties() {
+        assertEquals("page", view(Map.of("pagination", Map.of("itemsFromBody", true))).get("pageItems"));
+        assertEquals("page.things", view(Map.of("pagination", Map.of("itemsPropertyName", "things"))).get("pageItems"));
+    }
+
+    @Test
+    void theOptionsOfAPageRequestEndWithThePositionOfThePage() {
+        for (final List<String> row : List.of(
+                List.of("isToken", "pageCursor"), List.of("isId", "pageCursor"),
+                List.of("isOffset", "pageOffset"), List.of("isPage", "pageNumber"))) {
+            final Map<String, Object> view = view(Map.of(
+                    "pagination", Map.of(row.get(0), true, "requestParamName", "after"),
+                    "signatureArgs", List.of(Map.of("paramName", "id"), Map.of("paramName", "options", "isOptions", true))));
+            assertEquals("", items(view, "signature").get(0).get("pagePosition"));
+            assertEquals("after = " + row.get(1) + ")", items(view, "signature").get(1).get("pagePosition"));
+        }
     }
 
     @Test
     void aReturningOperationGetsTheTypedResult() {
         final Map<String, Object> typed = view(Map.of(), op -> op.returnType = "Thing", "");
         assertEquals(List.of(true), typed.get("returns"));
+        assertEquals(List.of("@return Thing"), typed.get("returnDocs"));
+        assertEquals(List.of(), view(Map.of()).get("returnDocs"));
         assertEquals("invokeApiForResult", typed.get("invoker"));
         assertEquals(List.of("Thing"), typed.get("typeArguments"));
         final Map<String, Object> unit = view(Map.of());
@@ -144,7 +171,8 @@ class KotlinApiViewsTest {
         assertEquals(List.of("terminator = null,"), open.get("terminatorArgument"));
         assertEquals(List.of("terminator = \"[DONE]\","), view(Map.of("streamsSse", true), op -> { }, "[DONE]").get("terminatorArgument"));
         assertEquals(List.of(), view(Map.of()).get("terminatorArgument"));
-        assertEquals(List.of(true), view(Map.of("streamRecordSeparated", true)).get("recordSeparated"));
+        assertEquals(
+                List.of("recordSeparated = true,"), view(Map.of("streamRecordSeparated", true)).get("recordSeparated"));
         assertEquals(List.of(), view(Map.of()).get("recordSeparated"));
     }
 
@@ -185,9 +213,9 @@ class KotlinApiViewsTest {
                 Map.of("paramName", "options", "isOptions", true), Map.of("paramName", "server", "isServer", true))));
         final List<Map<String, Object>> signature = items(view, "signature");
         assertEquals("", signature.get(0).get("separator"));
-        assertEquals(List.of(true), signature.get(0).get("options"));
+        assertEquals("", signature.get(0).get("typeOwner"));
         assertEquals(", ", signature.get(1).get("separator"));
-        assertEquals(List.of(true), signature.get(1).get("server"));
+        assertEquals("ThingApi.", signature.get(1).get("typeOwner"));
         assertEquals(List.of(), view.get("signatureNoServer"));
     }
 
@@ -224,20 +252,27 @@ class KotlinApiViewsTest {
     @Test
     void cookiesFormServersAndNotesAreOptional() {
         final Map<String, Object> none = view(Map.of());
-        for (final String key : List.of("cookies", "form", "servers", "notes", "scopes", "deprecated")) {
+        for (final String key : List.of("cookieHeader", "form", "serverOverrides", "serverDocs", "notes", "scopeDocs",
+                "deprecatedDocs", "deprecatedAnnotations")) {
             assertEquals(List.of(), none.get(key), key);
         }
-        final Map<String, Object> all = view(Map.of("hasScopeSummary", true), op -> {
+        final Map<String, Object> all = view(Map.of("hasScopeSummary", true, "scopesNote", "Needs a:read"), op -> {
             op.cookieParams.add(new CodegenParameter());
             op.formParams.add(new CodegenParameter());
             op.servers.add(new CodegenServer());
             op.notes = "careful";
             op.isDeprecated = true;
         }, "");
-        for (final String key : List.of("cookies", "form", "servers", "scopes", "deprecated")) {
+        for (final String key : List.of("cookieHeader", "form", "serverOverrides")) {
             assertEquals(List.of(true), all.get(key), key);
         }
         assertEquals(List.of("c:careful"), all.get("notes"));
+        assertEquals(List.of("Needs a:read"), all.get("scopeDocs"));
+        assertEquals(List.of("@deprecated This operation is deprecated."), all.get("deprecatedDocs"));
+        assertEquals(List.of("@Deprecated(\"This operation is deprecated.\")"), all.get("deprecatedAnnotations"));
+        assertEquals(
+                List.of("@param server the server to send the request to; when null the default server is used"),
+                all.get("serverDocs"));
     }
 
     @Test
@@ -245,10 +280,9 @@ class KotlinApiViewsTest {
         final Map<String, Object> view = view(Map.of(
                 "operationExamples", List.of(Map.of("hasDescription", true), Map.of()),
                 "exposedExtensions", List.of(Map.of())));
-        assertEquals(List.of(true), view.get("examplesLead"));
-        assertEquals(List.of(true), view.get("extensionsLead"));
-        assertEquals(List.of(true), items(view, "examples").get(0).get("descriptions"));
-        assertEquals(List.of(), items(view, "examples").get(1).get("descriptions"));
+        assertEquals(List.of("*"), view.get("examplesLead"));
+        assertEquals(List.of("*"), view.get("extensionsLead"));
+        assertEquals(2, items(view, "examples").size());
         assertEquals(List.of(), view(Map.of()).get("examplesLead"));
         assertEquals(List.of(), view(Map.of()).get("extensionsLead"));
     }
@@ -354,7 +388,7 @@ class KotlinApiViewsTest {
                 "enumTypeName", "Region", "enumValues", List.of(Map.of("name", "EU"), Map.of("name", "US")));
         final Map<String, Object> group = views.group(Map.of(), new HashMap<>(Map.of("serverTypeDefs",
                 List.of(Map.of("variants", List.of(
-                        Map.of("url", "a", "hasVariables", true, "hasDescription", true,
+                        Map.of("url", "a", "hasVariables", true, "hasDescription", true, "descriptionDoc", "Live",
                                 "serverVariables", List.of(variable, Map.of("name", "port"))),
                         Map.of("url", "b")))))), "pkg");
         final Map<String, Object> type = items(group, "serverTypeDefs").get(0);
@@ -365,7 +399,7 @@ class KotlinApiViewsTest {
         final Map<String, Object> first = items(type, "variants").get(0);
         assertEquals(List.of(true), first.get("classes"));
         assertEquals(List.of(), first.get("objects"));
-        assertEquals(List.of(true), first.get("descriptions"));
+        assertEquals(List.of("Live"), first.get("descriptions"));
         assertEquals("s:a", first.get("urlLiteral"));
         assertEquals("s:port", items(first, "variables").get(1).get("nameLiteral"));
         assertEquals(List.of(true), items(type, "variants").get(1).get("objects"));

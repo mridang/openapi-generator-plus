@@ -155,14 +155,40 @@ final class KotlinRequestViews {
         if (kind.equals("emptyForNull") || kind.equals("styledAllowEmpty")) {
             row.put("guards", List.of());
         }
-        for (final String name : List.of("queryString", "deepObject", "content", "emptyForNull", "styledAllowEmpty", "styled")) {
-            row.put(name, OptionalBlock.when(name.equals(kind)));
-        }
+        row.put("emptyForNull", OptionalBlock.when(kind.equals("emptyForNull")));
+        row.put("styledAllowEmpty", OptionalBlock.when(kind.equals("styledAllowEmpty")));
         final boolean joined = OptionalBlock.isSet(decided.paramCollectionFormat());
         row.put("collectionArgument", collectionArgument(joined, String.valueOf(param.collectionFormat)));
         row.put("reserved", String.valueOf(decided.allowReserved()));
         row.put("queryStrings", decided.queryStrings());
+        row.put("queryLines", OptionalBlock.of(queryLine(kind, row)));
         return row;
+    }
+
+    /**
+     * The statement that writes a query parameter whose write is one line.
+     *
+     * @param kind how the parameter is written, as {@link #queryKind} names it
+     * @param row the values of the parameter
+     * @return the statement, or null for a kind the template lays out itself
+     */
+    @Nullable
+    static String queryLine(String kind, Map<String, Object> row) {
+        return switch (kind) {
+            case "deepObject" -> "queryParams.putAll(ValueSerializer.serializeDeepObject(\"" + row.get("wire") + "\", "
+                    + row.get("read") + "))";
+            case "content" -> "queryParams[\"" + row.get("wire") + "\"] = objectSerializer.serialize(" + row.get("read") + ")";
+            case "styled" -> styledWrite("queryParams", row, row.get("read"), row.get("collectionArgument"));
+            default -> null;
+        };
+    }
+
+    private static String styledWrite(
+            String target, Map<String, Object> row, @Nullable Object value, @Nullable Object collection) {
+        final String wire = "\"" + row.get("wire") + "\"";
+        return "ValueSerializer.putQuery(" + target + ", " + wire + ", ValueSerializer.serializeStyled(" + wire + ", "
+                + value + ", \"query\", \"" + row.get("schemaTag") + "\", " + collection + ", \"" + row.get("style")
+                + "\", " + row.get("explode") + "), " + row.get("reserved") + ")";
     }
 
     /**
@@ -255,10 +281,21 @@ final class KotlinRequestViews {
                 String.valueOf(param.isExplode));
     }
 
+    /**
+     * The opening of the block that writes a cookie: a block of its own scope, or the test that the value is set.
+     *
+     * @param required whether the parameter is required
+     * @param probe the expression that is null when the value is absent
+     * @return the opening, with its brace
+     */
+    static String cookieOpening(boolean required, String probe) {
+        return required ? "run {" : "if (" + probe + " != null) {";
+    }
+
     private static Map<String, Object> cookie(DecidedParameter decided, CodegenParameter param) {
         final Map<String, Object> row = header(decided, param);
         row.put("valueExpression", serializedWrite("cookie", decided, param));
-        row.put("always", OptionalBlock.when(param.required));
+        row.put("opening", cookieOpening(param.required, String.valueOf(param.vendorExtensions.get("optionProbe"))));
         row.put("pairs", OptionalBlock.when(decided.cookieStyle()));
         row.put("validated", OptionalBlock.when(!decided.cookieStyle()));
         return row;
@@ -274,16 +311,27 @@ final class KotlinRequestViews {
         row.put("reserved", String.valueOf(reserved));
         final boolean styled = OptionalBlock.isSet(decided.formStyled());
         final boolean encoded = !styled && OptionalBlock.isSet(decided.partEncoded());
-        row.put("styled", OptionalBlock.when(styled));
         row.put("encoded", OptionalBlock.when(encoded));
-        row.put("plain", OptionalBlock.when(!styled && !encoded));
         final String access = param.required || !nullableOptions ? "options." : "options!!.";
         row.put("valueExpression", formValueExpression(reserved, access + param.paramName));
+        row.put("formLines", OptionalBlock.of(encoded ? null : formLine(styled, row)));
         row.put("typeExpression", typeExpression(param, decided, access));
         row.put("headersExpression", headersExpression(param, decided, access));
         final Object nested = decided.partNested();
         row.put("nestedArguments", nested == null ? List.of() : List.of(BetterKotlinCodegen.nestedExpression(nested)));
         return row;
+    }
+
+    /**
+     * The statement that writes a form field whose write is one line.
+     *
+     * @param styled whether the field is serialized by its style
+     * @param row the values of the field
+     * @return the statement
+     */
+    static String formLine(boolean styled, Map<String, Object> row) {
+        return styled ? styledWrite("formBody", row, row.get("value"), "null")
+                : "formBody[\"" + row.get("wire") + "\"] = " + row.get("valueExpression");
     }
 
     /** The Content-Type of a part: the caller's pick among the types its encoding lists (D297), or the declared one. */

@@ -2116,8 +2116,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
       assert FakeApiClient.call_count(fake_client) == 0
       assert pauses.() == []
     end
-{{#ex.schemeEntries}}
-{{#exDeviceTests}}
+{{#ex.deviceSchemeEntries}}
 
     @tag bhv: "authoauthtwodevice706"
     test "the generated device scheme wrapper passes the spec URLs and scopes in declared order" do
@@ -2127,8 +2126,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
       assert auth.token_url == {{{deviceTokenUrlLiteral}}}
       assert auth.scopes == {{{deviceScopes}}}
     end
-{{/exDeviceTests}}
-{{/ex.schemeEntries}}
+{{/ex.deviceSchemeEntries}}
   end
 {{/decided.clientWhen.hasOAuth2DeviceAuthorization}}
 end

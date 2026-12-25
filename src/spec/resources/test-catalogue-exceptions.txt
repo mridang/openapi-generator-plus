@@ -334,5 +334,16 @@ swift | serializationobject854 | System.Text.Json source generation is specific 
 elixir | serializationobject852 | System.Text.Json source generation is specific to C#: Elixir reads structs on the BEAM, which has no publish step that removes reflection
 elixir | serializationobject853 | System.Text.Json source generation is specific to C#: Elixir reads structs on the BEAM, which has no publish step that removes reflection
 elixir | serializationobject854 | System.Text.Json source generation is specific to C#: Elixir reads structs on the BEAM, which has no publish step that removes reflection
+java | mocking010 | Java types are part of the class files, and every checker reads those, so the package ships no type definitions in files of their own
+kotlin | mocking010 | Kotlin types are part of the class files and their metadata, so the package ships no type definitions in files of their own
+csharp | mocking010 | C# types are part of the assembly metadata, so the package ships no type definitions in files of their own
+php | mocking010 | PHP types and PHPDoc are in the source, and PHPStan and Psalm both read them there, so the package ships no type definitions in files of their own
+python | mocking010 | Python annotations are in the source and py.typed marks them, and every checker reads them there, so the package ships no stub files
+node | mocking010 | The TypeScript compiler writes the .d.ts files from the source at build time and there is no second type checker with a format of its own
+dart | mocking010 | Dart types are part of the source, and the analyzer is the only checker, so the package ships no type definitions in files of their own
+go | mocking010 | Go types are part of the source, and the compiler is the only checker, so the module ships no type definitions in files of their own
+rust | mocking010 | Rust types are part of the source, and the compiler is the only checker, so the crate ships no type definitions in files of their own
+swift | mocking010 | Swift types are part of the source, and the compiler is the only checker, so the package ships no type definitions in files of their own
+elixir | mocking010 | Elixir typespecs are in the modules, and Dialyzer reads them there, so the package ships no type definitions in files of their own
 java | misc043 | The JDK HttpClient adds its own User-Agent (Java-http-client/<version>) to every request that carries none and has no switch to drop it, so an explicitly cleared user agent cannot be omitted from the wire; the SDK sends no header of its own (langjava085)
 kotlin | misc043 | Ktor adds its own User-Agent (Ktor client) to every request that carries none, in the engine, with no switch to drop it, so an explicitly cleared user agent cannot be omitted from the wire; the SDK sends no header of its own (langkotlin061)

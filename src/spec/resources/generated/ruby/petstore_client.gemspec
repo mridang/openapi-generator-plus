@@ -44,6 +44,6 @@ Gem::Specification.new do |s|
   s.add_dependency 'json', '~> 2.6'
   s.add_dependency 'tod', '~> 3.1'
 
-  s.files = Dir['lib/**/*', 'sig/**/*', 'README.md', 'Gemfile', 'petstore_client.gemspec']
+  s.files = Dir['lib/**/*', 'sig/**/*', 'rbi/**/*', 'README.md', 'Gemfile', 'petstore_client.gemspec']
   s.require_paths = ['lib']
 end

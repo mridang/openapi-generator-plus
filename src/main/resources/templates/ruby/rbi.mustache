@@ -1,0 +1,25 @@
+# typed: true
+
+{{#rbiDeclarations}}
+{{#rbiGaps}}
+
+{{/rbiGaps}}
+{{#rbiComments}}
+{{#rbiDepth}}  {{/rbiDepth}}{{{.}}}
+{{/rbiComments}}
+{{#rbiSignatures}}
+{{#rbiLines}}
+{{#rbiDepth}}  {{/rbiDepth}}sig { {{{.}}} }
+{{/rbiLines}}
+{{#rbiWrapped}}
+{{#rbiDepth}}  {{/rbiDepth}}sig do
+{{#rbiDepth}}  {{/rbiDepth}}  {{{generic}}}params(
+{{#rbiParameters}}
+{{#rbiDepth}}  {{/rbiDepth}}    {{{text}}}{{separator}}
+{{/rbiParameters}}
+{{#rbiDepth}}  {{/rbiDepth}}  ){{{result}}}
+{{#rbiDepth}}  {{/rbiDepth}}end
+{{/rbiWrapped}}
+{{/rbiSignatures}}
+{{#rbiDepth}}  {{/rbiDepth}}{{{declaration}}}
+{{/rbiDeclarations}}

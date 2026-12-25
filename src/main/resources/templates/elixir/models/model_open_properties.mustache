@@ -1,0 +1,17 @@
+  @doc "Whether this model accepts additional properties."
+  def additional_properties, do: true
+{{#exTypedAdditionalProperties}}
+
+  @doc "The type of additional property values."
+  def additional_properties_type, do: "{{{additionalValueType}}}"
+{{#exInt32s}}
+
+  @doc false
+  def additional_properties_int32?, do: true
+{{/exInt32s}}
+{{#exNullables}}
+
+  @doc "Whether a null additional property value is kept."
+  def additional_properties_nullable, do: true
+{{/exNullables}}
+{{/exTypedAdditionalProperties}}

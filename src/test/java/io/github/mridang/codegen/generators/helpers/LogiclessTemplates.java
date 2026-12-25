@@ -8,7 +8,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -24,6 +27,9 @@ public final class LogiclessTemplates {
 
   private static final Pattern COMMENT = Pattern.compile("\\{\\{!.*?}}", Pattern.DOTALL);
   private static final Pattern TAG = Pattern.compile("\\{\\{\\s*([#^>=])\\s*([^}\\s]*)");
+
+  private static final Pattern FLAG_ACCESSOR = Pattern.compile("List<Boolean>\\s+(\\w+)\\(\\)");
+  private static final Pattern FLAG_KEY = Pattern.compile("\"(\\w+)\",\\s*(?:OptionalBlock\\.)?when\\(");
 
   private LogiclessTemplates() {}
 
@@ -71,6 +77,56 @@ public final class LogiclessTemplates {
         || name.startsWith("vendorExtensions.decided.")
         || "when".equals(parent)
         || "opt".equals(parent);
+  }
+
+  /**
+   * The names a generator class hands over as a one-item list of a yes or no: the accessors that return a
+   * {@code List<Boolean>} and the keys that hold the result of {@code OptionalBlock.when}.
+   *
+   * @param source the text of the class
+   * @return the names, sorted
+   */
+  public static Set<String> flagLists(String source) {
+    final Set<String> names = new TreeSet<>();
+    for (final Pattern pattern : List.of(FLAG_ACCESSOR, FLAG_KEY)) {
+      final Matcher m = pattern.matcher(source);
+      while (m.find()) {
+        names.add(m.group(1));
+      }
+    }
+    return names;
+  }
+
+  /**
+   * The flags that one language hands over as a list and that a template opens around one line, or inside
+   * another flag (D490).
+   *
+   * @param generator the directory of the generator classes of the language
+   * @param templates the directory of its templates
+   * @return one message per section that breaks the rule
+   * @throws IOException when a class or a template cannot be read
+   */
+  public static List<String> misusedFlagLists(Path generator, Path templates) throws IOException {
+    final Set<String> flags = new TreeSet<>();
+    for (final String source : texts(generator, ".java").values()) {
+      flags.addAll(flagLists(source));
+    }
+    final List<String> problems = new ArrayList<>();
+    texts(templates, ".mustache")
+        .forEach((path, text) -> ThinTemplateScanner.misusedFlagLists(text, flags)
+            .forEach(name -> problems.add(templates.getFileName() + "/" + path + ": {{#" + name + "}}")));
+    return problems;
+  }
+
+  private static Map<String, String> texts(Path directory, String suffix) throws IOException {
+    final Map<String, String> texts = new TreeMap<>();
+    try (Stream<Path> found = Files.walk(directory)) {
+      for (final Path file : found.filter(p -> p.toString().endsWith(suffix)).toList()) {
+        texts.put(directory.relativize(file).toString().replace('\\', '/'),
+            Files.readString(file, StandardCharsets.UTF_8));
+      }
+    }
+    return texts;
   }
 
   /**
