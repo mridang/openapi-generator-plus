@@ -59,16 +59,14 @@ The page needs WebAssembly garbage collection and `light-dark()` colours, which 
 ## Building it
 
 ```shell
-npm ci --prefix web
-GRAALVM_HOME=/path/to/graalvm-25.0.4 ./gradlew wasmSite wasmReference
-cd web && npx playwright install chromium && npm test
+./gradlew wasmTest
 ```
 
-`wasmSite` writes the page to `build/wasm/site` and `wasmPackage` the npm package to `build/wasm/package`. The compiler is Web Image, an experimental part of Oracle GraalVM; the Community Edition was not tried. It needs `wasm-as` of Binaryen, which `npm ci` installs, takes about five minutes and up to 6 GB of memory. The entry point is `InMemoryGenerator`, which takes the text of a document and returns the files without the disk, a process or a second thread, and which any Java program can call too. The bridge to JavaScript and the few classes the compiler needs replaced are in `src/wasm`.
+`wasmTest` builds everything and compares what it generates with the normal output, in Chromium. `wasmSite` writes only the page, to `build/wasm/site`, and `wasmPackage` only the npm package, to `build/wasm/package`. They use the Oracle GraalVM that `GRAALVM_HOME` names, and on Linux x64 Gradle downloads one when none is named. `CHROMIUM_PATH` names a Chromium to use instead of the one Playwright installs. The compiler is Web Image, an experimental part of Oracle GraalVM; the Community Edition was not tried. It needs `wasm-as` of Binaryen, which Gradle installs with npm, takes about five minutes and up to 6 GB of memory. The entry point is `InMemoryGenerator`, which takes the text of a document and returns the files without the disk, a process or a second thread, and which any Java program can call too. The bridge to JavaScript and the few classes the compiler needs replaced are in `src/wasm`.
 
 The other routes were tried and do not work. TeaVM 0.17.1 stops because its class library lacks more than a hundred classes and members the generator uses, among them `ReentrantLock`, `StringJoiner`, `File.toPath` and `MethodHandles.lookup`. CheerpJ 5.0 runs Java 25 only as a preview, and that fails inside a string concatenation of the generator; its free licence also forbids serving the runtime from anywhere but its own CDN, which rules out an npm package and offline use.
 
-The workflow `publish-wasm.yml` publishes both for a release, and on demand with its `dry-run` input turned off.
+The release job builds neither, because it has no permission to publish to GitHub Pages or npm. The workflow `publish-wasm.yml` publishes both when it is started by hand with its `dry-run` input turned off.
 
 ## Licences
 

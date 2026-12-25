@@ -3,13 +3,16 @@
 //
 //   ./gradlew wasmSite      writes the web page to build/wasm/site
 //   ./gradlew wasmPackage   writes the npm package to build/wasm/package
+//   ./gradlew wasmTest      builds both and compares what they generate with the normal output, in Chromium
 //
-// Both need Oracle GraalVM 25, named by GRAALVM_HOME, and wasm-as of Binaryen 119 or later, which npm ci in web
-// installs. The output of GraalVM is published as it is: its licence allows only the unmodified output to be passed on.
+// They need Node, and Oracle GraalVM 25: the one GRAALVM_HOME names, or else, on Linux x64, one that Gradle downloads.
+// wasm-as of Binaryen 119 or later comes from npm ci in web. The output of GraalVM is published as it is: its licence allows only the unmodified output to be passed on.
 
 import java.security.MessageDigest
 
 def graalvmVersion = '25.0.4'
+// Of the archive for Linux x64, from the .sha256 file beside it on download.oracle.com.
+def graalvmSha256 = '76007c309f821aaf435bce63162ea0395587fc77350801c81643fe7feea37276'
 def wasmDir = layout.buildDirectory.dir('wasm')
 
 sourceSets {
@@ -26,7 +29,36 @@ configurations {
 	}
 }
 
+// Oracle publishes GraalVM as an archive and in no Maven repository. Only this module is looked up there.
+repositories {
+	exclusiveContent {
+		forRepository {
+			ivy {
+				name = 'graalvm'
+				url = 'https://download.oracle.com/graalvm'
+				patternLayout {
+					artifact "${graalvmVersion.tokenize('.').first()}/archive/[module]-[revision]_[classifier].[ext]"
+				}
+				metadataSources {
+					artifact()
+				}
+			}
+		}
+		filter {
+			includeModule 'com.oracle.graalvm', 'graalvm-jdk'
+		}
+	}
+}
+
+configurations {
+	wasmGraalvm {
+		canBeConsumed = false
+		transitive = false
+	}
+}
+
 dependencies {
+	wasmGraalvm "com.oracle.graalvm:graalvm-jdk:${graalvmVersion}:linux-x64_bin@tar.gz"
 	wasmCompileOnly(group: 'org.graalvm.nativeimage', name: 'svm', version: graalvmVersion) { transitive = false }
 	wasmCompileOnly(group: 'org.graalvm.sdk', name: 'nativeimage', version: graalvmVersion) { transitive = false }
 	wasmCompileOnly(group: 'org.graalvm.sdk', name: 'webimage-preview', version: graalvmVersion) { transitive = false }
@@ -55,11 +87,51 @@ def imageClasspath = files(sourceSets.wasm.output, sourceSets.main.output.classe
 	sourceSets.main.runtimeClasspath.filter { file -> file.name.endsWith('.jar') && !(file.name ==~ /(js|js-language|js-community|truffle-.*|regex|icu4j|jniutils|nativebridge|nativeimage|word|collections|xz|slf4j-simple)-[0-9].*/)
 }, configurations.wasmLogging)
 
+// Only the Oracle distribution has the svm-wasm tool. A JDK that is named and lacks it is passed over.
+def hasWasmTool = { String home -> home && file("${home}/lib/svm/tools/svm-wasm").directory }
+def ownGraalvm = [System.getenv('GRAALVM_HOME'), System.getenv('JAVA_HOME')].find { hasWasmTool(it) }
+def unpackedGraalvm = wasmDir.map { it.dir('graalvm') }
+
+// tar and not a Copy task, which would write the symbolic links of the archive as files.
+def unpackGraalvm = tasks.register('wasmGraalvm', Exec) {
+	description = 'Downloads and unpacks the Oracle GraalVM that compiles to WebAssembly.'
+	def archive = configurations.wasmGraalvm
+	inputs.files(archive)
+	outputs.dir(unpackedGraalvm)
+	executable 'tar'
+	argumentProviders.add({
+		['-xzf', archive.singleFile.path, '--strip-components=1', '-C', unpackedGraalvm.get().asFile.path]
+	} as CommandLineArgumentProvider)
+	doFirst {
+		if (System.getProperty('os.name') != 'Linux' || System.getProperty('os.arch') != 'amd64') {
+			throw new GradleException("GRAALVM_HOME must name an Oracle GraalVM ${graalvmVersion}, which has the"
+				+ ' svm-wasm tool; Gradle downloads one on Linux x64 only')
+		}
+		def digest = MessageDigest.getInstance('SHA-256')
+		archive.singleFile.eachByte(1 << 16) { buffer, length -> digest.update(buffer, 0, length) }
+		def actual = digest.digest().encodeHex().toString()
+		if (actual != graalvmSha256) {
+			throw new GradleException("The GraalVM archive has the SHA-256 ${actual}, not ${graalvmSha256}")
+		}
+	}
+}
+
+def installTools = tasks.register('wasmTools', Exec) {
+	description = 'Installs Binaryen and Playwright, which web/package.json names.'
+	inputs.files('web/package.json', 'web/package-lock.json')
+	outputs.dir('web/node_modules')
+	commandLine 'npm', 'ci', '--prefix', 'web'
+}
+
 tasks.register('wasmCompile', Exec) {
 	group = 'wasm'
 	description = 'Compiles the generator to WebAssembly.'
 	def output = wasmDir.map { it.dir('image') }
-	def graalvm = System.getenv('GRAALVM_HOME') ?: System.getenv('JAVA_HOME') ?: ''
+	def graalvm = ownGraalvm ?: unpackedGraalvm.get().asFile.path
+	dependsOn installTools
+	if (ownGraalvm == null) {
+		dependsOn unpackGraalvm
+	}
 	inputs.files(imageClasspath).withNormalizer(ClasspathNormalizer)
 	inputs.property('graalvm', graalvm)
 	outputs.dir(output)
@@ -79,12 +151,6 @@ tasks.register('wasmCompile', Exec) {
 	argumentProviders.add({
 		['-cp', imageClasspath.asPath, 'io.github.mridang.codegen.wasm.BrowserGenerator', 'generator']
 	} as CommandLineArgumentProvider)
-	doFirst {
-		if (!file("${graalvm}/lib/svm/tools/svm-wasm").directory) {
-			throw new GradleException("GRAALVM_HOME must name an Oracle GraalVM ${graalvmVersion}, which has the"
-				+ " svm-wasm tool; '${graalvm}' has none")
-		}
-	}
 	doLast {
 		// About 1 GB of text that only the assembler reads.
 		delete output.get().file('generator.js.wat')
@@ -153,4 +219,28 @@ tasks.register('wasmReference', JavaExec) {
 	systemProperty 'user.timezone', 'UTC'
 	systemProperty 'org.slf4j.simpleLogger.defaultLogLevel', 'error'
 	javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
+
+// --with-deps installs the system libraries of Chromium and needs root, so it runs on a CI runner only. CHROMIUM_PATH
+// names a Chromium that is installed already.
+def installChromium = tasks.register('wasmChromium', Exec) {
+	description = 'Installs the Chromium that the browser test runs in.'
+	dependsOn installTools
+	onlyIf('CHROMIUM_PATH is not set') { !System.getenv('CHROMIUM_PATH') }
+	workingDir 'web'
+	commandLine(['npx', 'playwright', 'install', *(System.getenv('CI') ? ['--with-deps'] : []), 'chromium'])
+}
+
+def checkPackage = tasks.register('wasmPackageCheck', Exec) {
+	description = 'Checks that npm accepts the package.'
+	dependsOn 'wasmPackage'
+	commandLine 'npm', 'pack', '--dry-run', './build/wasm/package'
+}
+
+tasks.register('wasmTest', Exec) {
+	group = 'verification'
+	description = 'Builds the web page and the npm package and tests them in Chromium.'
+	dependsOn installChromium, checkPackage, 'wasmSite', 'wasmReference'
+	workingDir 'web'
+	commandLine 'npm', 'test'
 }
