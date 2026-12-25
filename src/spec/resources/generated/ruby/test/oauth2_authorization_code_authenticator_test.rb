@@ -550,4 +550,24 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
 
     _(source).must_include "require 'digest/sha2'"
   end
+
+  # bhv: authoauthtwoauthcode950
+  it 'a restored token lets the authorization code authenticator authenticate without a code exchange, and a revoked one needs a new exchange' do
+    client = FakeAuthCodeClient.new([
+                                      { status: 200, body: { 'access_token' => 'tok2', 'refresh_token' => 'ref2', 'expires_in' => 3600 } },
+                                      { status: 200, body: {} }
+                                    ])
+    auth.api_client = client
+    auth.restore_token(Petstore::Client::Auth::OAuth::OAuth2Token.new(access_token: Petstore::Client::SecretString.new(''), refresh_token: Petstore::Client::SecretString.new('ref1')))
+    saved = []
+    auth.token_listener = ->(token) { saved << token.refresh_token.expose }
+
+    _(auth.auth_headers).must_equal({ 'Authorization' => 'Bearer tok2' })
+    _(saved).must_equal ['ref2']
+    auth.revoke_token('https://auth.example.com/revoke')
+
+    _(client.last_body).must_equal 'client_id=my_client_id&client_secret=my_client_secret&token=ref2&token_type_hint=refresh_token'
+    err = assert_raises(RuntimeError) { auth.auth_headers }
+    _(err.message).must_equal 'Must call exchange_code() before making API requests'
+  end
 end

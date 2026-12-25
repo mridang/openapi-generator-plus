@@ -424,4 +424,25 @@ describe Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator do
     _(assert_raises(cancelled) { worker.join(10) }.message).must_equal 'stop'
     _(blocking.interrupted).must_equal true
   end
+
+  # bhv: authoauthtwoclientcred950
+  it 'the client credentials authenticator sends its token parameters, hands its token to the listener and revokes it with its own client authentication' do
+    auth = Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator.new(
+      'https://api.example.com', 'my_client_id', 'my_client_secret', 'https://auth.example.com/token', %w[read],
+      client_auth_method: Petstore::Client::Auth::OAuth::ClientAuthMethod::BASIC
+    )
+    auth.api_client = client
+    auth.token_params = { 'audience' => 'a' }
+    saved = []
+    auth.token_listener = ->(token) { saved << token.access_token.expose }
+
+    auth.auth_headers
+    _(client.last_body).must_match(/&audience=a\z/)
+    auth.revoke_token('https://auth.example.com/revoke')
+
+    _(saved).must_equal ['cc_tok_abc']
+    _(client.last_url).must_equal 'https://auth.example.com/revoke'
+    _(client.last_body).must_equal 'token=cc_tok_abc&token_type_hint=access_token'
+    _(client.last_headers['Authorization']).must_equal "Basic #{Base64.strict_encode64('my_client_id:my_client_secret')}"
+  end
 end

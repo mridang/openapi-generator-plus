@@ -71,6 +71,49 @@ module Petstore::Client
           @clock = ::Petstore::Client::SystemClock.new
         end
 
+        # Set fields to add to every token request, refreshes included, such as the
+        # +audience+ some servers require. A field the grant itself sends keeps its
+        # value. The Hash is copied.
+        #
+        # @param params [Hash{String => String}] the names and values to add
+        # @return [void]
+        def token_params=(params)
+          @token_manager.token_params = params
+        end
+
+        # Set the callable told of every token this authenticator obtains, by a grant
+        # or a refresh, so that it can be saved for a later process; nil removes it. An
+        # error it raises fails the call that obtained the token; the token itself is
+        # kept and the next call uses it. It must not call the authenticator.
+        #
+        # @param listener [#call, nil] called with an {OAuth2Token}
+        # @return [void]
+        def token_listener=(listener)
+          @token_manager.token_listener = listener
+        end
+
+        # Use a token saved earlier, as if this authenticator had obtained it itself.
+        # No approval is needed then.
+        #
+        # @param token [OAuth2Token] the saved token
+        # @return [void]
+        def restore_token(token)
+          @token_manager.restore_token(token)
+        end
+
+        # Revoke the held tokens at +revocation_url+ (RFC 7009) and forget them,
+        # for a sign-out: the user must approve again before the next request.
+        # It sends the refresh token, which ends its access tokens too, or the access
+        # token when there is no refresh token. When the server refuses, the token is
+        # kept.
+        #
+        # @param revocation_url [String] the revocation endpoint URL
+        # @return [void]
+        # @raise [::Petstore::Client::Errors::OAuth2ServerException] if the endpoint answers with a non-2xx status
+        def revoke_token(revocation_url)
+          @token_manager.revoke_token(revocation_url, { 'client_id' => @client_id })
+        end
+
         # Drop the cached access token so the next request obtains a new one
         # (a refresh grant first). The refresh token is kept. The API classes
         # call this when a request answers 401 before replaying it once.
@@ -172,7 +215,6 @@ module Petstore::Client
             @clock.sleep(interval)
             begin
               @token_manager.exchange(@token_url, params)
-              @token_manager.mark_exchanged
               return
             rescue ::Petstore::Client::Errors::OAuth2ServerException => e
               case e.code
