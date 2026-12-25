@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.rust;
 
+import io.github.mridang.codegen.generators.model.ModelProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
@@ -47,6 +48,16 @@ public final class RustFieldView {
     /** The decisions of the property, as the one context its block is written in. */
     public List<DecidedModel.Field> decided() {
         return List.of(field());
+    }
+
+    /** The note on a read-only property. */
+    public List<String> readOnlyNotes() {
+        return ModelProse.readOnly(field().notedReadOnly());
+    }
+
+    /** The note on a write-only property. */
+    public List<String> writeOnlyNotes() {
+        return ModelProse.writeOnly(field().notedWriteOnly());
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */

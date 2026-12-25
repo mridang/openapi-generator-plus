@@ -2149,6 +2149,22 @@ public class PetApiTest
         Assert.Equal("FAKE_BINARY_DATA", System.Text.Encoding.UTF8.GetString(await result.ReadAllAsync()));
     }
 
+    [Theory(DisplayName = "a binary result keeps the bytes of a JSON body and only a JSON string is decoded as base64")]
+    [Trait("bhv", "serialization860")]
+    [InlineData("\"dGVzdA==\"", "test")]
+    [InlineData("[1,2,3]", "[1,2,3]")]
+    [InlineData("5", "5")]
+    [InlineData("true", "true")]
+    [InlineData("null", "null")]
+    public async {{builtin.Task}} ABinaryResultKeepsTheBytesOfAJSONBodyAndOnlyAJSONStringIsDecodedAsBase64(string body, string expected)
+    {
+        await using ByteStream streamed = await NewPetApiForMock(200, "application/json", body).GetPetAvatarAsync(1L);
+        Assert.Equal(body, System.Text.Encoding.UTF8.GetString(await streamed.ReadAllAsync()));
+
+        byte[] bytes = await NewPetApiForMock(200, "application/json", body).GetPetAvatarThumbnailAsync(1L);
+        Assert.Equal(expected, System.Text.Encoding.UTF8.GetString(bytes));
+    }
+
     [Fact(DisplayName = "uploading a multipart mock sends the parts and returns the result")]
     [Trait("bhv", "operations089")]
     public async {{builtin.Task}} UploadingAMultipartMockSendsThePartsAndReturnsTheResult()
@@ -2320,6 +2336,33 @@ public class PetApiTest
         Assert.Matches(
             "Content-Disposition: form-data; name=\"file\"; [^\r\n]*\r\nContent-Type: application/octet-stream\r\n\r\n",
             handler.Body);
+    }
+
+    [Fact(DisplayName = "a nested multipart part keeps the property order and ends with its delimiter and a blank line")]
+    [Trait("bhv", "langcsharp862")]
+    public async {{builtin.Task}} ANestedMultipartPartKeepsThePropertyOrderAndEndsWithItsDelimiterAndABlankLine()
+    {
+        using var handler = new MultipartCapturingHandler();
+        using var client = new DefaultApiClient(TransportOptions.Builder().HttpMessageHandler(handler).Build());
+        var part = new ValueSerializer.EncodedPart(
+            new Dictionary<string, object> { { "zeta", "1" }, { "alpha", "2" } },
+            "multipart/mixed",
+            [],
+            new ValueSerializer.NestedEncoding(new Dictionary<string, ValueSerializer.PartEncoding>(), [], null));
+
+        _ = await client.SendRequestAsync(
+            "POST",
+            new {{builtin.Uri}}("http://localhost/items"),
+            new Dictionary<string, string> { { "Content-Type", "multipart/form-data" } },
+            new Dictionary<string, object> { { "outer", part } });
+
+        string inner = System.Text.RegularExpressions.Regex
+            .Match(handler.Body, "multipart/mixed; boundary=\"?([0-9a-f-]{36})").Groups[1].Value;
+        Assert.Contains(
+            $"\r\n\r\n--{inner}\r\nContent-Disposition: form-data; name=\"zeta\"\r\n\r\n1\r\n"
+                + $"--{inner}\r\nContent-Disposition: form-data; name=\"alpha\"\r\n\r\n2\r\n--{inner}--\r\n\r\n--",
+            handler.Body,
+            StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "a multipart part whose encoding lists several content types is sent with the one the caller picks")]

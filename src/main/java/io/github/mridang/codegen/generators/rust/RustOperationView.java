@@ -1,10 +1,12 @@
 package io.github.mridang.codegen.generators.rust;
 
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
+import io.github.mridang.codegen.generators.operation.SuccessResponses;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -136,16 +138,19 @@ public final class RustOperationView {
             if (is(parameter.description)) {
                 docs.add(Map.of(
                         "paramName", parameter.paramName,
-                        "descriptionDoc", docText.comment(parameter.description)));
+                        "descriptionDoc", docText.comment(parameter.description) + OperationProse.parameterNote(parameter)));
             }
         }
         return docs;
     }
 
-    /** The named examples of all parameters, in parameter order. */
+    /** The named examples of the path parameters and of the body, in parameter order. */
     public List<Map<String, Object>> parameterExamples() {
         final List<Map<String, Object>> examples = new ArrayList<>();
         for (final CodegenParameter parameter : op.allParams) {
+            if (!parameter.isPathParam && !parameter.isBodyParam) {
+                continue;
+            }
             final Object decidedParameter = parameter.vendorExtensions.get("decided");
             final Object named = ((io.github.mridang.codegen.generators.operation.DecidedParameter)
                             Objects.requireNonNull(decidedParameter))
@@ -310,6 +315,11 @@ public final class RustOperationView {
 
     public boolean serverOverride() {
         return is(op.servers);
+    }
+
+    /** The description of the server argument, when the operation has servers of its own. */
+    public List<String> serverDocs() {
+        return OptionalBlock.of(serverOverride() ? OperationProse.server("`None`") : null);
     }
 
 
@@ -547,6 +557,9 @@ public final class RustOperationView {
         final List<Map<String, Object>> arms = new ArrayList<>();
         for (final Object response : RustTexts.items(decorators().get("successResponses"))) {
             final Map<String, Object> row = RustTexts.copy(response);
+            final boolean bytes = row.get("member") instanceof SuccessResponses.Member member && member.isBytes();
+            row.put("deserializer",
+                    bytes ? "deserialize_bytes" : "deserialize::<" + RustTexts.text(row.get("returnType")) + ">");
             row.put("pattern", is(row.get("isRange")) ? "200..=299" : RustTexts.text(row.get("statusCode")));
             arms.add(row);
         }

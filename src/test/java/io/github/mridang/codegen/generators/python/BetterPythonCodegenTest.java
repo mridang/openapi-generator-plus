@@ -162,7 +162,7 @@ class BetterPythonCodegenTest {
         assertEquals(
                 List.of(Map.of("name", "Ada Lovelace"), Map.of("name", "\\\"Q\\\" Smith")),
                 codegen.additionalProperties().get("authorsList"));
-        assertEquals(null, codegen.additionalProperties().get("homepageUrl"));
+        assertEquals("https://example.com/repo", codegen.additionalProperties().get("homepageUrl"));
     }
 
     @Test

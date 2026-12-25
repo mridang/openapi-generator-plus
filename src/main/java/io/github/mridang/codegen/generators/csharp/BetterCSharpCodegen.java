@@ -1,5 +1,8 @@
 package io.github.mridang.codegen.generators.csharp;
 
+import io.github.mridang.codegen.generators.model.DocExamples;
+import io.github.mridang.codegen.generators.model.ModelProse;
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -103,16 +106,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 "Version of the generated NuGet package (default: 1.0.0).").defaultValue("1.0.0"));
         cliOptions.add(CliOption.newString(CodegenConstants.SOURCE_FOLDER,
                 CodegenConstants.SOURCE_FOLDER_DESC));
-        cliOptions.add(CliOption.newString("repositoryUrl",
-                "Source repository URL, written to the package manifest (RepositoryUrl)."));
-        cliOptions.add(CliOption.newString("homepageUrl",
-                "Project home page, written to the package manifest (PackageProjectUrl)."));
-        cliOptions.add(CliOption.newString("authors",
-                "Package authors, written to the package manifest (Authors)."));
-        cliOptions.add(CliOption.newString("documentationUrl",
-                "Documentation URL, linked from the README."));
-        cliOptions.add(CliOption.newString("issueTrackerUrl",
-                "Issue tracker URL, linked from the README."));
         cliOptions.add(CliOption.newString("targetFramework",
                 "Target framework moniker of the library project (default: net10.0).")
                 .defaultValue(DEFAULT_TARGET_FRAMEWORK));
@@ -816,7 +809,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (declared instanceof List) {
             for (final Object example : (List<?>) declared) {
                 final Map<?, ?> row = (Map<?, ?>) example;
-                examples.add(CSharpXmlText.of(row.get("summary"), row.get("value")));
+                examples.add(CSharpXmlText.of(DocExamples.label(row), row.get("value")));
             }
         }
         param.put("csExamples", examples);
@@ -1475,12 +1468,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The remark of a read-only property, as one line, or none. */
         public List<String> readOnlyLines() {
-            return OptionalBlock.of(decided().readOnly() ? "/// <remarks>This property is read-only.</remarks>" : null);
+            return OptionalBlock.of(decided().notedReadOnly() ? "/// <remarks>" + ModelProse.READ_ONLY + "</remarks>" : null);
         }
 
         /** The remark of a write-only property, as one line, or none. */
         public List<String> writeOnlyLines() {
-            return OptionalBlock.of(decided().writeOnly() ? "/// <remarks>This property is write-only.</remarks>" : null);
+            return OptionalBlock.of(decided().notedWriteOnly() ? "/// <remarks>" + ModelProse.WRITE_ONLY + "</remarks>" : null);
         }
 
         /** The attribute of an obsolete property, as one line, or none. */
@@ -1751,9 +1744,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     + (view.callStreamsJsonLines() ? "JSON Lines items" : "");
         }
 
-        /** The suffix of the summary of a method that returns the HTTP result, not a stream. */
-        public String httpInfoSummarySuffix() {
-            return call().callStreamOnly() ? "" : " (with HTTP info)";
+        /** The summary of the method that returns the HTTP result, or the summary of the operation for a stream. */
+        public List<CSharpXmlText> plainSummaryTexts() {
+            return List.of(CSharpXmlText.of(call().callStreamOnly() ? op.summary
+                    : OperationProse.withHttpInfo(op.summary, op.operationId)));
         }
 
         /** The sentence that describes the return value of a method, as its documentation names it. */
@@ -1951,13 +1945,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The parameter line of an Options parameter that carries the parameters, as one line, or none. */
         public List<String> fieldOptionsDocLines() {
             return OptionalBlock.of(hasOptions() && hasFields()
-                    ? "/// <param name=\"options\">Options for query, header, form, and cookie parameters.</param>" : null);
+                    ? "/// <param name=\"options\">" + OperationProse.options(true) + "</param>" : null);
         }
 
         /** The parameter line of an Options parameter that carries only per-call settings, or none. */
         public List<String> settingsOptionsDocLines() {
             return OptionalBlock.of(hasOptions() && !hasFields()
-                    ? "/// <param name=\"options\">Options carrying the per-call timeout, headers and retry budget.</param>"
+                    ? "/// <param name=\"options\">" + OperationProse.options(false) + "</param>"
                     : null);
         }
 
@@ -2248,7 +2242,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The parameter line of the server override, as one line, when the operation has servers of its own. */
         public List<String> serverSelectorDocLines() {
             return OptionalBlock.of(serverSelectors()
-                    ? "/// <param name=\"server\">Optional per-operation server override.</param>" : null);
+                    ? "/// <param name=\"server\">" + OperationProse.server("<c>null</c>") + "</param>" : null);
         }
 
         /** The empty comment line before the examples, as one line, when there is any. */
@@ -2398,8 +2392,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The parameter line of the Options object of a list, as one line, when the method takes one. */
         public List<String> optionsArgumentLines() {
             return OptionalBlock.of(call().callSignature().stream().anyMatch(DecidedOperationView.Argument::argOptions)
-                    ? "/// <param name=\"options\">Options for query, header, form, and cookie parameters; they are"
-                            + " sent on every page.</param>"
+                    ? "/// <param name=\"options\">" + call().opPageOptionsDoc() + "</param>"
                     : null);
         }
 
@@ -2482,7 +2475,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The text a deprecated parameter adds to its documentation, or none. */
         public String deprecatedSuffix() {
-            return p.isDeprecated ? " (deprecated)" : "";
+            return OperationProse.parameterNote(p);
         }
 
         /** The check that reports a null Options object through this field, as one line, or none. */
@@ -2552,7 +2545,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             if (declared instanceof List) {
                 for (final Object entry : (List<?>) declared) {
                     final Map<?, ?> row = (Map<?, ?>) entry;
-                    out.add(CSharpXmlText.of(row.get("summary"), row.get("value")));
+                    out.add(CSharpXmlText.of(DocExamples.label(row), row.get("value")));
                 }
             }
             return out;

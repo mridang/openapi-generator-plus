@@ -443,13 +443,13 @@ class JavaOperationViewTest {
     @Test
     @DisplayName("the declared options are described by the parameters they carry")
     void theDeclaredOptionsAreDescribedByTheirParameters() {
-        assertEquals("options for query, header, form, and cookie parameters", view.declaredOptionsDoc());
+        assertEquals("The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.", view.declaredOptionsDoc());
     }
 
     @Test
     @DisplayName("the settings options are described by the per-call settings they carry")
     void theSettingsOptionsAreDescribedBySettings() {
-        assertEquals("options carrying the per-call timeout, retry count, headers and raw query",
+        assertEquals("The per-call timeout, retry count, headers and raw query.",
                 view.settingsOptionsDoc());
     }
 

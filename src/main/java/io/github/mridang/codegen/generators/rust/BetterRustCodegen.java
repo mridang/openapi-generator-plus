@@ -102,16 +102,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         cliOptions.add(CliOption.newString("modelsPerCrate",
                 "Splits an SDK with more models than this into crates of at most this many (default: split above"
                         + " 3000 models, into crates of about 2600)."));
-        cliOptions.add(CliOption.newString(OPTION_REPOSITORY_URL,
-                "Source repository URL, written to the manifest and README."));
-        cliOptions.add(CliOption.newString(OPTION_HOMEPAGE_URL,
-                "Project homepage URL, written to the manifest and README."));
-        cliOptions.add(CliOption.newString(OPTION_AUTHORS,
-                "Comma-separated author names, written to the manifest."));
-        cliOptions.add(CliOption.newString(OPTION_DOCUMENTATION_URL,
-                "Documentation URL, written to the manifest and README (optional)."));
-        cliOptions.add(CliOption.newString(OPTION_ISSUE_TRACKER_URL,
-                "Issue tracker URL, written to the manifest and README (optional)."));
     }
 
     /** One entry per per-scheme authenticator, for the generated environment-variable tests. */

@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenParameter;
@@ -90,6 +91,19 @@ public final class DocExamples {
             result.add(mustacheEntry);
         }
         return result;
+    }
+
+    /**
+     * What names an example where it is written on one line: its summary, and its description in brackets when it
+     * has one that says more (D1066).
+     *
+     * @param example a row of {@link #named}
+     * @return the text in front of the value
+     */
+    public static String label(Map<?, ?> example) {
+        final String summary = Objects.toString(example.get("summary"), "");
+        final String description = Objects.toString(example.get("description"), "");
+        return description.isEmpty() || description.equals(summary) ? summary : summary + " (" + description + ")";
     }
 
     /**

@@ -1499,10 +1499,10 @@ defmodule {{moduleName}}.Api.BaseApi do
               {{moduleName}}.HeaderSelector.json_mime?(resp_content_type)
 
           cond do
-            is_json and return_type == "binary()" and json_document?(response.body) ->
+            is_json and return_type == "binary()" and not json_string?(response.body) ->
               # A binary operation that also declares application/json (content
-              # negotiation) answered with a JSON document: the caller gets its raw
-              # bytes, never a decode error. A JSON string literal (format: byte)
+              # negotiation) answered with any other JSON document: the caller gets
+              # its raw bytes, never a decode error. A JSON string literal (format: byte)
               # still goes through the base64 path below.
               response.body
 
@@ -1612,13 +1612,7 @@ defmodule {{moduleName}}.Api.BaseApi do
       (String.ends_with?(code, "XX") and String.first(code) == String.first(Integer.to_string(status)))
   end
 
-  defp json_document?(body) do
-    case String.trim_leading(body) do
-      "{" <> _ -> true
-      "[" <> _ -> true
-      _ -> false
-    end
-  end
+  defp json_string?(body), do: String.starts_with?(String.trim_leading(body), "\"")
 
   @doc """
   Build a collection parameter string.

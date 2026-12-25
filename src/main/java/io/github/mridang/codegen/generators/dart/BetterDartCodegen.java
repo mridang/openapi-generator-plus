@@ -116,16 +116,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 CodegenConstants.PACKAGE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
                 "Version of the generated Dart package (default: 1.0.0).").defaultValue("1.0.0"));
-        cliOptions.add(CliOption.newString("repositoryUrl",
-                "Source repository URL, written to the pubspec repository field and the README."));
-        cliOptions.add(CliOption.newString("homepageUrl",
-                "Project homepage URL, written to the pubspec homepage field and the README."));
-        cliOptions.add(CliOption.newString("documentationUrl",
-                "Documentation URL, written to the pubspec documentation field and the README."));
-        cliOptions.add(CliOption.newString("issueTrackerUrl",
-                "Issue tracker URL, written to the pubspec issue_tracker field and the README."));
-        cliOptions.add(CliOption.newString("authors",
-                "Authors, written to the README (a pubspec has no authors field)."));
     }
 
     @Override

@@ -1420,6 +1420,14 @@ test('downloading a binary mock returns the bytes', function (): void {
     expect($result->readAll())->toBe($binaryData);
 })->group('operations034');
 
+test('a binary result keeps the bytes of a JSON body and only a JSON string is decoded as base64', function (): void {
+    foreach (['"dGVzdA=="', '[1,2,3]', '5', 'true', 'null'] as $body) {
+        expect(newPetApiForMock(200, 'application/json', $body)->getPetAvatar(1)->readAll())->toBe($body);
+        expect(newPetApiForMock(200, 'application/json', $body)->getPetAvatarThumbnail(1))
+            ->toBe(str_starts_with($body, '"') ? 'test' : $body);
+    }
+})->group('serialization860');
+
 test('a multipart file part is streamed from a single-use source', function (): void {
     $size = 3 * 1024 * 1024;
     $cycle = implode('', array_map('chr', range(0, 250)));

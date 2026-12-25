@@ -1494,6 +1494,43 @@ test('a multipart part whose encoding declares a content type sends it after its
     expect(substr_count($sent, 'text/markdown'))->toBe(1);
 })->group('serializationwire503');
 
+test('a nested multipart part keeps the property order and ends with its delimiter and a blank line', function (): void {
+    $sent = '';
+    $mock = new MockHttpClient(
+        function (string $method, string $url, array $options) use (&$sent): MockResponse {
+            $body = $options['body'] ?? '';
+            if ($body instanceof \Closure) {
+                while (is_string($chunk = $body(16384)) && $chunk !== '') {
+                    $sent .= $chunk;
+                }
+            } elseif (is_iterable($body)) {
+                foreach ($body as $chunk) {
+                    $sent .= is_string($chunk) ? $chunk : '';
+                }
+            } elseif (is_string($body)) {
+                $sent = $body;
+            }
+            return new MockResponse('{}', ['http_code' => 200, 'response_headers' => ['Content-Type: application/json']]);
+        }
+    );
+    $part = new \{{invokerPackage}}\EncodedPart(
+        ['zeta' => '1', 'alpha' => '2'],
+        'multipart/mixed',
+        [],
+        ['named' => [], 'prefix' => [], 'item' => null]
+    );
+
+    (new StubbedDefaultApiClient($mock))
+        ->sendRequest('POST', 'http://localhost/items', ['Content-Type' => 'multipart/form-data'], ['outer' => $part]);
+
+    expect(preg_match('~multipart/mixed; boundary="?([0-9a-f-]{36})~', $sent, $found))->toBe(1);
+    $inner = $found[1] ?? '';
+    expect($sent)->toContain(
+        "\r\n\r\n--{$inner}\r\nContent-Disposition: form-data; name=\"zeta\"\r\n\r\n1\r\n"
+        . "--{$inner}\r\nContent-Disposition: form-data; name=\"alpha\"\r\n\r\n2\r\n--{$inner}--\r\n\r\n--"
+    );
+})->group('langphp862');
+
 test('a multipart part whose encoding lists several content types is sent with the one the caller picks', function (): void {
     $sent = '';
     $mock = new MockHttpClient(

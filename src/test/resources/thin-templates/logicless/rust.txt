@@ -456,3 +456,6 @@ loop vendorExtensions.rust.emptyFieldLines
 loop vendorExtensions.rust.plainParameters
 loop vendorExtensions.rust.requiredPlainNames
 loop vendorExtensions.rust.seededFieldLines
+loop vendorExtensions.rust.serverDocs
+loop vendorExtensions.rust.readOnlyNotes
+loop vendorExtensions.rust.writeOnlyNotes

@@ -63,7 +63,7 @@ public final class DecidedStream {
 
     /**
      * Decides whether and how an operation streams. A JSON Lines, JSON text sequence, sequential multipart or event stream response that is declared beside
-     * a JSON or binary one gets no stream method.
+     * a JSON or binary one gets no stream method, and neither does a binary response beside a status that answers with JSON.
      *
      * @param op the operation
      * @param body the decided request body of the operation
@@ -73,6 +73,7 @@ public final class DecidedStream {
         Kind kind = Kind.NONE;
         boolean hasJsonSuccess = false;
         boolean hasBinarySuccess = false;
+        boolean jsonOnlySuccess = false;
         boolean recordSeparated = false;
         CodegenProperty itemSchema = null;
         if (op.responses != null) {
@@ -80,6 +81,8 @@ public final class DecidedStream {
                 if (r == null || r.code == null || !r.code.startsWith("2") || r.getContent() == null) {
                     continue;
                 }
+                boolean json = false;
+                boolean binary = false;
                 for (Map.Entry<String, CodegenMediaType> e : r.getContent().entrySet()) {
                     String mt = baseMediaType(e.getKey());
                     CodegenProperty schema = e.getValue() == null ? null : e.getValue().getSchema();
@@ -98,14 +101,21 @@ public final class DecidedStream {
                         }
                     } else if ("application/octet-stream".equals(mt) || (schema != null && schema.isBinary)) {
                         hasBinarySuccess = true;
+                        binary = true;
                         if (kind == Kind.NONE) {
                             kind = Kind.BINARY;
                         }
                     } else if (mt.contains("json")) {
                         hasJsonSuccess = true;
+                        json = true;
                     }
                 }
+                jsonOnlySuccess |= json && !binary;
             }
+        }
+        if (kind == Kind.BINARY && jsonOnlySuccess) {
+            // The success bodies are one union (MultipleSuccessResponsesRule), whose binary member is read as bytes.
+            kind = Kind.NONE;
         }
         if ((kind == Kind.SSE || kind == Kind.JSON_LINES) && (hasJsonSuccess || hasBinarySuccess)) {
             LOGGER.warn("Operation {} mixes a streaming 2xx media type with another one; no stream"

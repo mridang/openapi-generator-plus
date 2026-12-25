@@ -83,16 +83,14 @@ pub struct {{classname}} {
 {{#vendorExtensions.rust.examples}}
     /// Example: `{{{.}}}`
 {{/vendorExtensions.rust.examples}}
-{{#vendorExtensions.rust.when.readOnly}}
+{{#vendorExtensions.rust.readOnlyNotes}}
     ///
-    /// Read-only: set by the server. It is still sent and received like any
-    /// other field.
-{{/vendorExtensions.rust.when.readOnly}}
-{{#vendorExtensions.rust.when.writeOnly}}
+    /// {{{.}}}
+{{/vendorExtensions.rust.readOnlyNotes}}
+{{#vendorExtensions.rust.writeOnlyNotes}}
     ///
-    /// Write-only: the server does not return it. It is still sent and
-    /// received like any other field.
-{{/vendorExtensions.rust.when.writeOnly}}
+    /// {{{.}}}
+{{/vendorExtensions.rust.writeOnlyNotes}}
 {{#vendorExtensions.rust.namedExamples}}
     /// ## {{{decidedDoc.docSummary}}}
     /// {{{descriptionDoc}}}

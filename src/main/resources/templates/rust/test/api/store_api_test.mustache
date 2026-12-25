@@ -1166,6 +1166,26 @@ async fn operations_declaring_different_body_types_per_success_status_decode_eac
 }
 
 #[tokio::test]
+/* bhv: serialization861 */
+async fn a_binary_success_body_beside_a_json_one_is_the_bytes_member_of_the_union() {
+    let file = new_store_api_for_mock(200, "application/octet-stream", "shelf")
+        .export_shelves(None)
+        .await
+        .expect("a 200 must decode");
+    assert!(matches!(&file, ExportShelvesResponse::VecU8(bytes) if bytes.as_slice() == b"shelf"), "{file:?}");
+
+    let accepted = new_store_api_for_mock(
+        202,
+        "application/json",
+        r#"{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}"#,
+    )
+    .export_shelves(None)
+    .await
+    .expect("a 202 must decode");
+    assert!(matches!(accepted, ExportShelvesResponse::ReservationReceipt(_)), "{accepted:?}");
+}
+
+#[tokio::test]
 /* bhv: misc080 */
 async fn a_response_body_is_decoded_with_the_schema_of_its_own_status_code_so_other_bodies_are_refused() {
     let err = new_store_api_for_mock(

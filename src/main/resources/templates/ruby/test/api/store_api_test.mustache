@@ -544,6 +544,25 @@ describe {{moduleName}}::Api::StoreApi do
         thread.join(2)
       end
     end
+
+    # bhv: serialization861
+    it 'a binary success body beside a JSON one is the bytes member of the union' do
+      api, server, thread = new_store_api_for_mock(200, 'application/octet-stream', 'shelf')
+      begin
+        _(api.export_shelves).must_equal('shelf')
+      ensure
+        server.close
+        thread.join(2)
+      end
+
+      api, server, thread = new_store_api_for_mock(202, 'application/json', '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}')
+      begin
+        _(api.export_shelves).must_be_kind_of({{moduleName}}::Models::ReservationReceipt)
+      ensure
+        server.close
+        thread.join(2)
+      end
+    end
   end
 
   describe 'error handling' do

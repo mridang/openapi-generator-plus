@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.php;
 
+import io.github.mridang.codegen.generators.files.PackageOptions;
 import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
@@ -26,7 +27,6 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -72,9 +72,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
     /** The underscore at the start and at the end of a name. */
     private static final Pattern OUTER_UNDERSCORE = Pattern.compile("^_|_$");
-
-    /** What separates the authors in the option. */
-    private static final Pattern AUTHOR_SEPARATOR = Pattern.compile("[,;]");
 
     /** What separates the parts of a package name. */
     private static final Pattern PATH_SEPARATOR = Pattern.compile("[\\\\/.]");
@@ -701,7 +698,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
      * The package metadata lines of {@code composer.json} that the generator options produce
      * ({@code authors}, {@code homepageUrl}, {@code repositoryUrl}, {@code documentationUrl},
      * {@code issueTrackerUrl}), each one a complete JSON member; empty when
-     * none is set. {@code authors} is a comma or semicolon separated list of {@code Name} or
+     * none is set. {@code authors} is a comma separated list of {@code Name} or
      * {@code Name <email>}; without the option, the contact of the document is the author.
      */
     static List<String> composerExtras(Map<String, Object> options) {
@@ -711,7 +708,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             extras.add("\"homepage\": " + toDoubleQuotedLiteral(homepage));
         }
         final List<String> authorLines = new ArrayList<>();
-        for (final String trimmed : authorList(options.get("authors"))) {
+        for (final String trimmed : PackageOptions.authors(options.get(PackageOptions.AUTHORS))) {
             final int open = trimmed.indexOf('<');
             final int close = trimmed.indexOf('>', open + 1);
             if (open > 0 && close > open) {
@@ -742,28 +739,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             extras.add("\"support\": {" + String.join(", ", support) + "}");
         }
         return extras;
-    }
-
-    /**
-     * The authors option as a list: a comma or semicolon separated string, or an iterable of
-     * strings, each trimmed and none blank.
-     */
-    static List<String> authorList(@Nullable Object option) {
-        final List<String> raw = new ArrayList<>();
-        if (option instanceof Iterable<?>) {
-            for (final Object author : (Iterable<?>) option) {
-                raw.add(String.valueOf(author));
-            }
-        } else if (option != null) {
-            raw.addAll(Arrays.asList(AUTHOR_SEPARATOR.split(option.toString())));
-        }
-        final List<String> authors = new ArrayList<>();
-        for (final String author : raw) {
-            if (!author.trim().isEmpty()) {
-                authors.add(author.trim());
-            }
-        }
-        return authors;
     }
 
     private static void addMember(List<String> members, String key, @Nullable String value) {
@@ -804,7 +779,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         additionalProperties.remove("basicScheme");
         additionalProperties.remove("apiKeyScheme");
         additionalProperties.put(
-                "authorsText", String.join(", ", authorList(additionalProperties.get("authors"))));
+                "authorsText", Objects.toString(additionalProperties.get(PackageOptions.AUTHORS), ""));
 
         apiPackage = invokerPackage + "\\" + API_DIR_NAME;
         modelPackage = invokerPackage + "\\" + MODEL_DIR_NAME;
@@ -1486,8 +1461,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             if (example instanceof Map) {
                 final Map<?, ?> entry = (Map<?, ?>) example;
                 final Object value = entry.get("value");
-                final Object summary = entry.get("summary");
-                lines.add((value + " " + summary).replace("*/", "*_/"));
+                lines.add((value + " " + io.github.mridang.codegen.generators.model.DocExamples.label(entry)).replace("*/", "*_/"));
             }
         }
         return lines;

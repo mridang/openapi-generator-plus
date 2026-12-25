@@ -455,6 +455,28 @@ describe('StoreApi response shapes', () => {
     }
   });
 
+  // bhv: serialization861
+  test('a binary success body beside a JSON one is the bytes member of the union', async () => {
+    const { api: fileApi, close: closeFile } = await createMockServer(200, 'application/octet-stream', 'shelf');
+    try {
+      const result = await fileApi.exportShelves();
+      expect(result.actualInstance).toEqual(new TextEncoder().encode('shelf'));
+    } finally {
+      closeFile();
+    }
+    const { api: acceptedApi, close: closeAccepted } = await createMockServer(
+      202,
+      'application/json',
+      '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}',
+    );
+    try {
+      const result = await acceptedApi.exportShelves();
+      expect(result.asReservationReceipt()?.receiptCode).toBe('R-1');
+    } finally {
+      closeAccepted();
+    }
+  });
+
   // bhv: misc080
   test('a response body is decoded with the schema of its own status code so other bodies are refused', async () => {
     const { api: mockApi, close } = await createMockServer(

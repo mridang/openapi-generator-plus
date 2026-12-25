@@ -688,10 +688,10 @@ module {{moduleName}}
       # @deprecated This property is deprecated.
       {{/deprecations}}
       {{#readOnlyBlocks}}
-      # @return [Object] Read-only property.
+      # @return [Object] {{{.}}}
       {{/readOnlyBlocks}}
       {{#writeOnlyBlocks}}
-      # @return [Object] Write-only property.
+      # @return [Object] {{{.}}}
       {{/writeOnlyBlocks}}
       {{#emptyDefaults}}
       {{name}}_default = {{{.}}} #: {{{storedSignatureType}}}

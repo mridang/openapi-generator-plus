@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.elixir;
 
+import io.github.mridang.codegen.generators.model.ModelProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DecidedModel.Field;
@@ -370,10 +371,10 @@ public final class ElixirModelBlocks {
             row.put("structComma", !last || view().openProperties() ? "," : "");
             row.put("exDeprecations", OptionalBlock.of(field.deprecated()
                     ? "**Deprecated field** `" + field.name() + "` — this property is deprecated." : null));
-            row.put("exReadOnlys", OptionalBlock.of(field.readOnly() ? "**Read-only field** `" + field.name()
-                    + "` — set by the server; it is sent and received like any other field." : null));
-            row.put("exWriteOnlys", OptionalBlock.of(field.writeOnly() ? "**Write-only field** `" + field.name()
-                    + "` — never returned by the server; it is sent and received like any other field." : null));
+            row.put("exReadOnlys", OptionalBlock.of(
+                    field.notedReadOnly() ? "`" + field.name() + "` — " + ModelProse.READ_ONLY : null));
+            row.put("exWriteOnlys", OptionalBlock.of(
+                    field.notedWriteOnly() ? "`" + field.name() + "` — " + ModelProse.WRITE_ONLY : null));
             // Elixir takes no bare name after a name with a value, so a struct with a three-state field gives every
             // field its value (D460).
             final String declared = field.defaultText();

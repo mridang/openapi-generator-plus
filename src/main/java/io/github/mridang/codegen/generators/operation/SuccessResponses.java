@@ -104,6 +104,11 @@ public final class SuccessResponses {
             return new Member(text, null, Collections.emptySet());
         }
 
+        /** True when the member is a {@code format: byte} value, whose base64 text a language with one string type must be told to decode. */
+        public boolean isBytes() {
+            return node instanceof TypeNode.Scalar scalar && scalar.kind() == TypeNode.ScalarKind.BYTES;
+        }
+
         /** True when the member is a model itself, not a container of one, a scalar or a free-form value. */
         public boolean isModel() {
             return node == null || node instanceof TypeNode.Ref;

@@ -66,6 +66,7 @@ class ElixirModelBlocksTest {
         final DecidedModel decided = Objects.requireNonNull(
                 SharedModelGenerator.generate(components, ElixirModelDescriptor.DESCRIPTOR)
                         .models().get(ModelId.of(name)));
+        decided.fields().forEach(field -> field.note(field.deprecated(), field.readOnly(), field.writeOnly()));
         model.vendorExtensions.put("decided", decided);
         return new ElixirModelBlocks(model, "Acme", text -> "<" + text + ">");
     }
@@ -201,15 +202,15 @@ class ElixirModelBlocksTest {
         marked.setReadOnly(true);
         assertThat(owner(marked, false).exStructFields().get(0))
                 .containsEntry("exDeprecations", List.of("**Deprecated field** `field` — this property is deprecated."))
-                .containsEntry("exReadOnlys", List.of("**Read-only field** `field` — set by the server; it is sent and"
-                        + " received like any other field."))
+                .containsEntry("exReadOnlys", List.of("`field` — Read-only: set by the server, and still sent and"
+                        + " received like any other property."))
                 .containsEntry("exWriteOnlys", List.of());
         final StringSchema written = new StringSchema();
         written.setWriteOnly(true);
         assertThat(owner(written, false).exStructFields().get(0))
                 .containsEntry("exDeprecations", List.of()).containsEntry("exReadOnlys", List.of())
-                .containsEntry("exWriteOnlys", List.of("**Write-only field** `field` — never returned by the server; it"
-                        + " is sent and received like any other field."));
+                .containsEntry("exWriteOnlys", List.of("`field` — Write-only: never returned by the server, and still"
+                        + " sent and received like any other property."));
     }
 
     @Test

@@ -150,6 +150,18 @@ public final class DefaultApiClient implements ApiClient {
 
     @Override
     @Nullable
+    public Integer timeoutMillis() {
+        return transportOptions.getTimeout();
+    }
+
+    @Override
+    @Nullable
+    public Integer maxRetries() {
+        return transportOptions.getMaxRetries();
+    }
+
+    @Override
+    @Nullable
     public String idempotencyHeader() {
         String name = transportOptions.getIdempotencyHeader();
         return name == null || hasHeader(transportOptions.getDefaultHeaders(), name) ? null : name;

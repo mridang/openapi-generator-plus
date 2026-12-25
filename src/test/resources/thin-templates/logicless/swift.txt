@@ -412,3 +412,4 @@ loop textLines
 loop tupleVariantTypes
 loop voidCallLines
 loop writeLines
+loop swiftExamples
