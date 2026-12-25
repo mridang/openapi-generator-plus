@@ -1377,6 +1377,42 @@ public class BaseApiTest {
         }
 
         @Test
+        @Tag("challenge020")
+        @DisplayName("a header that the call hook changed stays when the call is sent with new credentials")
+        void headerThatTheCallHookChangedStaysWhenTheCallIsSentWithNewCredentials() throws Exception {
+            try (var server = new ChallengingServer(received -> accepting(received, "new", 401, STEP_UP))) {
+                var hook = new RecordingHook();
+                hook.edit = headers -> headers.put("Authorization", "Bearer hooked");
+                var api =
+                        new TestableApi(
+                                new DefaultApiClient(instantRetries().build()),
+                                new Configuration(server.url, Map.of(), hook),
+                                answering(server.url, "new"));
+                assertThrowsExactly(UnauthorizedException.class, () -> get(api));
+                assertEquals(1, runs.get());
+                assertEquals(List.of("Bearer hooked", "Bearer hooked"), server.sent("/items/7"));
+            }
+        }
+
+        @Test
+        @Tag("challenge021")
+        @DisplayName("new credentials that cannot be read leave the error of the API")
+        void newCredentialsThatCannotBeReadLeaveTheErrorOfTheApi() throws Exception {
+            try (var server = new ChallengingServer(received ->
+                    received.path().equals("/token")
+                            ? new ChallengingServer.Answer(400, "{\"error\":\"invalid_client\"}")
+                            : accepting(received, "new", 401, STEP_UP))) {
+                var authenticator = new BearerAuthenticator(server.url, "old");
+                authenticator.setChallengeCallback((challenge, call, authServer) ->
+                        new {{invokerPackage}}.auth.oauth.OAuth2ClientCredentialsAuthenticator(
+                                server.url, "id", "secret", server.url + "/token", List.of()));
+                assertThrowsExactly(UnauthorizedException.class, () -> get(api(server, authenticator)));
+                assertEquals(List.of("Bearer old"), server.sent("/items/7"));
+                assertEquals(1, server.forms("/token").size());
+            }
+        }
+
+        @Test
         @Tag("challenge019")
         @DisplayName("the string form of a challenge names its scheme and error and nothing else")
         void stringFormOfAChallengeNamesItsSchemeAndErrorAndNothingElse() {

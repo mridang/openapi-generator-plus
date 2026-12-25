@@ -370,6 +370,8 @@ challenge016 | The step-up recipe of the README signs the user in again for insu
 challenge017 | The CIBA recipe of the README posts the backchannel request, polls at the interval of the server and five seconds slower after slow_down, and sends the call with the new token
 challenge018 | The CIBA recipe of the README leaves the error of the API after expired_token and raises the OAuth 2 server error for access_denied
 challenge019 | The string form of a challenge names its scheme and error and nothing else
+challenge020 | A header that the call hook changed stays when the call is sent once more with the credentials of the challenge callback
+challenge021 | When the credentials of the challenge callback cannot be read, because their own token request is refused, the error of the API is reported and the call is not sent again
 clock001 | A call hook is told the duration of the call measured on the injected clock | multi
 clock002 | A call timeout ends a call once the injected clock passes it
 clock003 | A call that finishes before the injected clock passes its timeout is not cancelled | multi
