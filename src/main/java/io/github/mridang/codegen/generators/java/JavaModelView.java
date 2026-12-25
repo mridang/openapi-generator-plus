@@ -328,6 +328,12 @@ public final class JavaModelView {
         return out;
     }
 
+    /** The {@code match} method of a union, as a list that is empty for a model that has none. */
+    public List<Map<String, Object>> matches() {
+        final List<Map<String, Object>> cases = matchCases();
+        return cases.isEmpty() ? List.of() : List.of(Map.of("matchCases", cases));
+    }
+
     /** The test that a value is the variant: not null when any value, else an instance of its type. */
     static String holdsTest(boolean anyType, @Nullable String typeText, String subject) {
         return anyType ? subject + " != null" : subject + " instanceof " + Objects.toString(typeText, "");
