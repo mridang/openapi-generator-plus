@@ -275,7 +275,7 @@ void main() {
         );
         final client = Client(
           authenticator: BearerAuthenticator(
-            host: 'http://localhost:1',
+            host: 'http://api.invalid',
             token: 'test-token',
           ),
           transportOptions: TransportOptionsBuilder()
@@ -296,7 +296,7 @@ void main() {
       () {
         final client = Client(
           authenticator: BearerAuthenticator(
-            host: 'http://localhost:1',
+            host: 'http://api.invalid',
             token: 'test-token',
           ),
         );
@@ -330,7 +330,7 @@ void main() {
       () {
         final client = Client(
           authenticator: BearerAuthenticator(
-            host: 'http://localhost:1',
+            host: 'http://api.invalid',
             token: 'test-token',
           ),
         );
@@ -347,7 +347,7 @@ void main() {
       () {
         final client = Client(
           authenticator: BearerAuthenticator(
-            host: 'http://localhost:1',
+            host: 'http://api.invalid',
             token: 'test-token',
           ),
         );

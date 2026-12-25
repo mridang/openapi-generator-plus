@@ -1388,7 +1388,7 @@ describe('{{clientClassName}} request', () => {
 
   // bhv: options813
   test('the request method sends an absolute URL as it is and a path with a query keeps it and appends the query it was given with an ampersand', async () => {
-    const client = clientWith(undefined, 'http://127.0.0.1:1');
+    const client = clientWith(undefined, 'http://api.invalid');
 
     await client.request('GET', `${host}/absolute/path?x=1`);
     const other = clientWith();

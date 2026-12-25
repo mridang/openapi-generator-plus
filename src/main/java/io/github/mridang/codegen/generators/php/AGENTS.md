@@ -475,7 +475,7 @@ Where: `auth/oauth/oauth2_token_manager.mustache`, `auth/oauth/openid_connect_au
 
 ### Ambient proxy variables are ignored (D74)
 Rule: with no `TransportOptions::proxy` the Symfony client gets `no_proxy = '*'`, so `http_proxy`, `https_proxy`, `all_proxy` and `no_proxy` in the environment are never used (implemented in the template in batch 7; it was only described before).
-Where: `default_api_client.mustache`. Test: `DefaultApiClientTest` (dead proxy in `$_SERVER`).
+Where: `default_api_client.mustache`. Test: `DefaultApiClientTest` (unresolvable proxy in `$_SERVER`).
 
 ### A text body for a typed return is a `SerializationException`
 Rule: a non-JSON text 2xx body (text/plain, XML) for any return type other than `string` or no return type throws `SerializationException` naming the Content-Type; `string` and untyped operations still get the body unchanged. Binary (non-text) bodies keep the base64 path.

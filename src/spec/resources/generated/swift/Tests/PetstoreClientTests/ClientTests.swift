@@ -1334,7 +1334,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   /// A loopback server that answers every request with one JSON item and keeps
   /// the requests it received, so a test reads the headers a call sent.
   private func itemServer() throws -> LoopbackServer {
-    return try LoopbackServer { _, _ in .ok("{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}") }
+    return try LoopbackServer.mount { _, _ in .ok("{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}") }
   }
 
   /* The client sends through a session the caller supplied. */
@@ -1768,7 +1768,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   // bhv: options806
   @Test("request sends the method and the path and the headers and returns the response")
   func testRequestSendsTheMethodAndThePathAndTheHeadersAndReturnsTheResponse() async throws {
-    let server = try LoopbackServer { _, _ in .ok("{\"id\":7,\"tags\":[\"a\"]}") }
+    let server = try LoopbackServer.mount { _, _ in .ok("{\"id\":7,\"tags\":[\"a\"]}") }
     defer { server.stop() }
     let client = try Client(host: server.origin, accessToken: "t")
     defer { client.close() }
@@ -1791,7 +1791,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   // bhv: options807
   @Test("request sends a body as JSON and repeats list query keys and leaves out null values")
   func testRequestSendsABodyAsJSONAndRepeatsListQueryKeysAndLeavesOutNullValues() async throws {
-    let server = try LoopbackServer { _, _ in .ok() }
+    let server = try LoopbackServer.mount { _, _ in .ok() }
     defer { server.stop() }
     let client = try Client(host: server.origin, accessToken: "t")
     defer { client.close() }
@@ -1819,7 +1819,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   func testRequestAppliesTheAuthenticatorAndTheDefaultHeadersAndTheRetriesOfTheClient()
     async throws
   {
-    let server = try LoopbackServer { _, position in
+    let server = try LoopbackServer.mount { _, position in
       if position == 1 {
         return LoopbackResponse(status: 503, headers: ["Retry-After-Ms": "1"])
       }
@@ -1850,7 +1850,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   // bhv: options809
   @Test("request raises the typed error of the status for a non 2xx answer")
   func testRequestRaisesTheTypedErrorOfTheStatusForANon2xxAnswer() async throws {
-    let server = try LoopbackServer { _, _ in
+    let server = try LoopbackServer.mount { _, _ in
       LoopbackResponse(status: 404, body: Data("no".utf8))
     }
     defer { server.stop() }
@@ -1869,7 +1869,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   // bhv: options810
   @Test("request refuses an unknown method and a bad path before any request")
   func testRequestRefusesAnUnknownMethodAndABadPathBeforeAnyRequest() async throws {
-    let server = try LoopbackServer { _, _ in .ok() }
+    let server = try LoopbackServer.mount { _, _ in .ok() }
     defer { server.stop() }
     let client = try Client(host: server.origin, accessToken: "t")
     defer { client.close() }
@@ -1888,7 +1888,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   // bhv: options972
   @Test("the request method sends the default query parameters and lets its own query win")
   func testTheRequestMethodSendsTheDefaultQueryParametersAndLetsItsOwnQueryWin() async throws {
-    let server = try LoopbackServer { _, _ in .ok() }
+    let server = try LoopbackServer.mount { _, _ in .ok() }
     defer { server.stop() }
     let defaults: [String: AnyCodable] = ["tenant": AnyCodable("one"), "version": AnyCodable(2)]
     let clients = [
@@ -1911,7 +1911,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   // bhv: options811
   @Test("request reports the call to the call hook with the operation id request and the path")
   func testRequestReportsTheCallToTheCallHookWithTheOperationIdRequestAndThePath() async throws {
-    let server = try LoopbackServer { _, _ in .ok() }
+    let server = try LoopbackServer.mount { _, _ in .ok() }
     defer { server.stop() }
     let hook = InfoHook()
     let client = try Client(
@@ -1933,7 +1933,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   func testRequestRaisesTheCancellationErrorWhenCancelledAndTheTimeoutErrorWhenTooSlow()
     async throws
   {
-    let server = try LoopbackServer { _, _ in LoopbackResponse(status: 200, delay: 5) }
+    let server = try LoopbackServer.mount { _, _ in LoopbackResponse(status: 200, delay: 5) }
     defer { server.stop() }
     let client = try Client(host: server.origin, accessToken: "t")
     defer { client.close() }

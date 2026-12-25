@@ -303,8 +303,6 @@ unless System.get_env("CHASM_HTTP_URL") && System.get_env("PROXY_URL") do
 
   {:ok, squid} = Testcontainers.start_container(squid_config)
 
-  Process.sleep(3000)
-
   squid_host = System.get_env("TESTCONTAINERS_HOST_OVERRIDE") || Testcontainers.get_host()
   squid_port = Testcontainers.Container.mapped_port(squid, 3128)
   System.put_env("PROXY_URL", "http://#{squid_host}:#{squid_port}")
@@ -312,6 +310,29 @@ unless System.get_env("CHASM_HTTP_URL") && System.get_env("PROXY_URL") do
   # Proxy-Authorization credentials.
   squid_auth_port = Testcontainers.Container.mapped_port(squid, 3129)
   System.put_env("PROXY_AUTH_URL", "http://#{squid_host}:#{squid_auth_port}")
+
+  # The ports are open before Squid serves, so readiness is an answer from the proxy itself: 400
+  # for a request that names no target.
+  deadline = System.monotonic_time(:millisecond) + 60_000
+
+  for port <- [squid_port, squid_auth_port] do
+    url = "http://#{squid_host}:#{port}/"
+
+    fn -> Req.get(url, retry: false) end
+    |> Stream.repeatedly()
+    |> Enum.find(fn
+      {:ok, %{status: 400}} ->
+        true
+
+      answer ->
+        if System.monotonic_time(:millisecond) > deadline do
+          raise "Squid did not answer #{url} with status 400 within 60 seconds: #{inspect(answer)}"
+        end
+
+        Process.sleep(200)
+        false
+    end)
+  end
 
   # Ryuk (the testcontainers reaper) is disabled above, so nothing tears the
   # chasm/squid containers or the shared network down when the suite ends.

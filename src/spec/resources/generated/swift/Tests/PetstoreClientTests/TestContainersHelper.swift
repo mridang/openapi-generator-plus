@@ -39,14 +39,6 @@ struct XMLSafeArgument: Sendable, CustomStringConvertible, CustomTestStringConve
   var testDescription: String { label }
 }
 
-#if canImport(Glibc)
-  import Glibc
-#elseif canImport(Musl)
-  import Musl
-#elseif canImport(Darwin)
-  import Darwin
-#endif
-
 /* A model named like a type of the Objective-C runtime (Category, Protocol, Method, Selector, Ivar)
  * is ambiguous in a file that imports Foundation on the Apple platforms. The alias, declared in
  * this module, wins over both imports and names the SDK's own type. */
@@ -80,12 +72,13 @@ nonisolated(unsafe) var caCertPath: String = ""
   /// First caller runs `_setUpContainers()`; later callers wait, then see globals already set.
   private actor ContainerSetupGuard {
     static let shared = ContainerSetupGuard()
-    private var ready = false
+    /* An actor takes other calls while one waits, so the task itself is kept and shared. */
+    private var setUp: _Concurrency.Task<Void, Error>?
 
     func ensureReady() async throws {
-      if ready { return }
-      try await _setUpContainers()
-      ready = true
+      let started = setUp ?? _Concurrency.Task { try await _setUpContainers() }
+      setUp = started
+      try await started.value
     }
   }
 
@@ -145,7 +138,6 @@ nonisolated(unsafe) var caCertPath: String = ""
       chasmHttpsUrl = environment["CHASM_HTTPS_URL"] ?? ""
       chasmInternalHttpUrl = environment["CHASM_INTERNAL_HTTP_URL"] ?? ""
       chasmInternalHttpsUrl = environment["CHASM_INTERNAL_HTTPS_URL"] ?? ""
-      setenv("CA_CERT_PATH", caCertPath, 1)
       return
     }
 
@@ -173,10 +165,15 @@ nonisolated(unsafe) var caCertPath: String = ""
     .withTmpfsMount("/var/log/squid", size: "rw,mode=1777")
       .withTmpfsMount("/var/spool/squid", size: "rw,mode=1777")
       .withNetwork(network)
+      /* Squid answers a plain GET / with a 400 on both ports as soon as it serves. */
+    .waitingFor(
+      CompositeWaitStrategy([
+        HttpWaitStrategy(port: 3128).forStatusCode(400),
+        HttpWaitStrategy(port: 3129).forStatusCode(400),
+      ]))
 
     try await squid.start()
     squidContainer = squid
-    try await _Concurrency.Task.sleep(for: .seconds(3))
 
     let squidHost = try await squid.containerHostIp()
     let squidPort = try await squid.exposedPort(3128)
@@ -223,10 +220,6 @@ nonisolated(unsafe) var caCertPath: String = ""
     chasmHttpsUrl = "https://\(chasmHost):\(chasmHttpsPort)"
     chasmInternalHttpUrl = "http://chasm:4010"
     chasmInternalHttpsUrl = "https://chasm:8443"
-
-    setenv("API_BASE_URL", chasmUrl, 1)
-    setenv("CA_CERT_PATH", caCertPath, 1)
-    setenv("PROXY_URL", proxyUrl, 1)
   }
 
   func tearDownContainers() async throws {
