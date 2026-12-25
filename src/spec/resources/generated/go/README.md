@@ -605,6 +605,8 @@ The SDK writes no log lines. To log requests, pass your own `http.RoundTripper` 
 
 `Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
 
+### Default query parameters
+
 The client option `WithDefaultQueryParams(map)` (or `NewConfigurationBuilder().DefaultQueryParams(map)`) sets query parameters once for every request, for example a tenant or an API version. A value is a string, a number, a boolean or a list of them, and a parameter the call sends itself under the same name wins. Like a default header it goes to every URL the client calls, and never to the token endpoint.
 
 ### Versioning
