@@ -13,6 +13,7 @@ collection elixirView.appsTestsDirectories
 collection elixirView.testsDirectories
 collection exRows
 collection fileOptIns
+collection generatedFilePatterns
 collection later
 collection operations
 collection apiInfo

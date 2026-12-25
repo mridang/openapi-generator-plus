@@ -92,6 +92,7 @@ template node/errors/unsupported-media-type-error.mustache
 template node/eslint_config.mustache
 template node/event_stream.mustache
 template node/examples/quickstart.mustache
+template node/gitattributes.mustache
 template node/gitignore.mustache
 template node/header_selector.mustache
 template node/index.mustache
@@ -305,6 +306,7 @@ loop parsedListBlocks
 loop textListBlocks
 loop parsedScalarBlocks
 loop textScalarBlocks
+loop generatedFilePatterns
 loop threeStateSections
 loop parserBlocks
 loop integerBlocks

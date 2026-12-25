@@ -472,6 +472,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 filePlan.add("makefile.mustache", "", "Makefile");
                 filePlan.add("editorconfig.mustache", "", ".editorconfig");
                 filePlan.add("gitignore.mustache", "", ".gitignore");
+                filePlan.add("gitattributes.mustache", "", ".gitattributes");
                 filePlan.add(
                         "dev_dependencies.mustache",
                         ".openapi-generator",
@@ -1312,6 +1313,14 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             renamed = Regexes.replaceAll(renamed, "(?<![\\w:])" + prelude + "(?![\\w<])", "Model" + prelude);
         }
         return renamed;
+    }
+
+    /** A very large SDK is split into crates, which take the models with them ({@link RustWorkspaceLayout}). */
+    @Override
+    protected List<String> generatedFilePatterns() {
+        final List<String> patterns = new ArrayList<>(super.generatedFilePatterns());
+        patterns.add(RustWorkspaceLayout.MODEL_CRATE_SOURCES);
+        return patterns;
     }
 
     @Override

@@ -82,6 +82,7 @@ template elixir/errors/unsupported_media_type_error.mustache
 template elixir/event_stream.mustache
 template elixir/examples/quickstart.mustache
 template elixir/formatter_exs.mustache
+template elixir/gitattributes.mustache
 template elixir/gitignore.mustache
 template elixir/header_selector.mustache
 template elixir/json_lines_stream.mustache
@@ -254,6 +255,7 @@ loop pathParams
 loop queryParams
 loop serverTypeDefs
 loop serverVariables
+loop generatedFilePatterns
 loop threeStateSections
 loop twoStateSections
 loop variants

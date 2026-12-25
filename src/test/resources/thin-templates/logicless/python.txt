@@ -74,6 +74,7 @@ template python/errors/unauthorized_exception.mustache
 template python/errors/unprocessable_entity_exception.mustache
 template python/errors/unsupported_media_type_exception.mustache
 template python/event_stream.mustache
+template python/gitattributes.mustache
 template python/gitignore.mustache
 template python/header_selector.mustache
 template python/json_lines_stream.mustache
@@ -144,6 +145,7 @@ loop pyWithoutVariables
 loop queryParams
 loop requiredParams
 loop serverVariables
+loop generatedFilePatterns
 loop threeStateSections
 loop variants
 loop vendorExtensions.decided.callSignatureNoServer

@@ -797,6 +797,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             filePlan.add("makefile.mustache", "", "Makefile");
             filePlan.add("editorconfig.mustache", "", ".editorconfig");
             filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add("gitattributes.mustache", "", ".gitattributes");
             filePlan.add(
                 "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES");
         
