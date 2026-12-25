@@ -23,6 +23,10 @@ jobs:
           # The specs pull about 12 GB of language images, so the runner's
           # unused toolchains are removed first to make room for them.
           docker-cache-free-disk: 'true'
+          cache-paths: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          cache-key-files: '**/*.gradle*, gradle.properties, gradle/wrapper/gradle-wrapper.properties'
 
       - name: Checkout code
         uses: actions/checkout@v7
