@@ -838,7 +838,7 @@ class TestDecodeFailurePath:
             pytest.param(
                 '{"size":1}',
                 "PetFood",
-                "Missing discriminator field 'foodType' in PetFood payload",
+                "Missing discriminator property 'foodType' in PetFood",
                 id="a missing discriminator of the body itself",
             ),
         ],

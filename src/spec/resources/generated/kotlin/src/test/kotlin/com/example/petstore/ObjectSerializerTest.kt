@@ -737,10 +737,10 @@ class ObjectSerializerTest {
                 val message = failureOf<com.example.petstore.models.Pet>(body)
                 assertFalse(message.contains(" (at "), message)
             }
-            assertEquals("Failed to deserialize JSON: Unknown PetFood discriminator value: 'fish'", failureOf<com.example.petstore.models.PetFood>("{\"foodType\":\"fish\"}"))
+            assertEquals("Failed to deserialize JSON: Unknown discriminator value 'fish' for PetFood", failureOf<com.example.petstore.models.PetFood>("{\"foodType\":\"fish\"}"))
             // The same failure one level down has the same text with the path after it.
             assertEquals(
-                "Failed to deserialize JSON: Unknown PetFood discriminator value: 'fish' (at [0])",
+                "Failed to deserialize JSON: Unknown discriminator value 'fish' for PetFood (at [0])",
                 failureOf<List<com.example.petstore.models.PetFood>>("[{\"foodType\":\"fish\"}]"),
             )
             assertEquals("Failed to deserialize JSON: invalid int at $: \"3\"", failureOf<Int>("\"3\""))

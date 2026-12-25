@@ -2424,7 +2424,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     # property MUST raise rather than wrap the raw map in a union container.
     # python/php wrap (silent contract violation); the other 10 (elixir among
     # them) throw. Canonical = throw. GREEN in elixir — PetFood.build raises
-    # SerializationException ("Missing discriminator property 'foodType' for PetFood") when
+    # SerializationException ("Missing discriminator property 'foodType' in PetFood") when
     # the discriminator value is absent, before any subtype can be resolved.
     @tag bhv: "serializationobject085"
     test "a model decoded from JSON without its discriminator property raises a serialization error" do
@@ -6275,7 +6275,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
             {"5", "[Tag]", "Expected a list for array type, got 5"},
             {~s({"photoUrls":[]}), "Pet",
              "Missing required field 'name' for PetstoreClient.Models.Pet"},
-            {~s({"size":1}), "PetFood", "Missing discriminator property 'foodType' for PetFood"}
+            {~s({"size":1}), "PetFood", "Missing discriminator property 'foodType' in PetFood"}
           ] do
         assert decode_failure_text(json, type) == text
         assert response_failure(json, type).message == text

@@ -516,7 +516,7 @@ class TestDecodeFailurePath:
             pytest.param('[1]', 'uuid.UUID', '[1] is not a UUID', id='a list where a uuid is expected'),
             pytest.param('[1, 2', 'Tag', "Expecting ',' delimiter: line 1 column 6 (char 5)", id='text that is not JSON'),
             pytest.param('{"photoUrls":[]}', 'Pet', 'Field required', id='a missing property of the body itself'),
-            pytest.param('{"size":1}', 'PetFood', "Missing discriminator field 'foodType' in PetFood payload", id='a missing discriminator of the body itself'),
+            pytest.param('{"size":1}', 'PetFood', "Missing discriminator property 'foodType' in PetFood", id='a missing discriminator of the body itself'),
         ],
     )
     @pytest.mark.bhv("errors208")

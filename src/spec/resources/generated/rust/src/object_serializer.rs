@@ -4245,7 +4245,7 @@ mod tests {
             decode_failure::<Pet>(r#"{"photoUrls":[]}"#)
         );
         assert_eq!(
-            "Failed to deserialize JSON: missing discriminator field `foodType` for PetFood",
+            "Failed to deserialize JSON: Missing discriminator property 'foodType' in PetFood",
             decode_failure::<PetFood>("{}")
                 .split(" at line ")
                 .next()
