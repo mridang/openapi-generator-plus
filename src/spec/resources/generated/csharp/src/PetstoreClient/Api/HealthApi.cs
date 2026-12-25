@@ -132,6 +132,7 @@ public class HealthApi : BaseApi, IHealthApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -244,6 +245,7 @@ public class HealthApi : BaseApi, IHealthApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )

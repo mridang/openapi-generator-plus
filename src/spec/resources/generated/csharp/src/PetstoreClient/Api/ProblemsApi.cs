@@ -160,6 +160,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>
@@ -272,6 +273,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>
@@ -384,6 +386,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>
@@ -496,6 +499,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>
@@ -610,6 +614,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>
@@ -724,6 +729,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>

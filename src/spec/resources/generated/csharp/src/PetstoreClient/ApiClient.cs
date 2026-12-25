@@ -242,6 +242,54 @@ public interface IApiClient : IDisposable
         );
 
     /// <summary>
+    /// Send an HTTP request with a retry decision of the caller for this one call:
+    /// <paramref name="shouldRetry"/> is asked before each retry that is still possible. The default
+    /// implementation ignores it and delegates to the overload without it; a transport that owns the
+    /// retry loop should implement this method.
+    /// </summary>
+    /// <param name="method">HTTP method</param>
+    /// <param name="url">Fully qualified URL</param>
+    /// <param name="headers">HTTP headers</param>
+    /// <param name="body">Request body (may be null)</param>
+    /// <param name="noRedirect">When <c>true</c>, do not follow 3xx responses.</param>
+    /// <param name="refreshHeaders">Rebuilds the request headers for a retry, or null to reuse them.</param>
+    /// <param name="timeout">End-to-end timeout in milliseconds for this call, or null for the transport's.</param>
+    /// <param name="maxRetries">Maximum number of retries for this call, or null for the transport's.</param>
+    /// <param name="onRetry">Told of each retry before its wait, or null. It must not throw.</param>
+    /// <param name="shouldRetry">
+    /// Decides whether a failed attempt is sent again, or null for the rule of the transport. It is
+    /// given what <paramref name="onRetry"/> would be told and whether the transport would retry by
+    /// its own rule, and its answer replaces that rule.
+    /// </param>
+    /// <param name="cancellationToken">Token that cancels the request.</param>
+    /// <returns>ApiHttpResponse containing status code, body, and headers</returns>
+    global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
+        string method,
+        Uri url,
+        Dictionary<string, string> headers,
+        object? body,
+        bool noRedirect,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
+        int? timeout,
+        int? maxRetries,
+        Action<RetryInfo>? onRetry,
+        Func<RetryInfo, bool, bool>? shouldRetry,
+        CancellationToken cancellationToken
+    ) =>
+        SendRequestAsync(
+            method,
+            url,
+            headers,
+            body,
+            noRedirect,
+            refreshHeaders,
+            timeout,
+            maxRetries,
+            onRetry,
+            cancellationToken
+        );
+
+    /// <summary>
     /// Send an HTTP request and return as soon as the response headers are
     /// accepted, with the body not read yet.
     ///
@@ -329,6 +377,54 @@ public interface IApiClient : IDisposable
             timeout,
             maxRetries,
             idleTimeout,
+            cancellationToken
+        );
+
+    /// <summary>
+    /// Send a streaming request with a retry decision of the caller for this one call, asked as in
+    /// the buffered request. The default implementation ignores it and delegates to the overload
+    /// without it.
+    /// </summary>
+    /// <param name="method">HTTP method</param>
+    /// <param name="url">Fully qualified URL</param>
+    /// <param name="headers">HTTP headers</param>
+    /// <param name="body">Request body (may be null)</param>
+    /// <param name="refreshHeaders">Rebuilds the request headers for a retry, or null to reuse them.</param>
+    /// <param name="timeout">Timeout in milliseconds up to the response headers, or null for the transport's.</param>
+    /// <param name="maxRetries">Maximum number of retries for this call, or null for the transport's.</param>
+    /// <param name="idleTimeout">The longest silence in the body in milliseconds, 0 to disable it, or null for the transport's.</param>
+    /// <param name="onRetry">Told of each retry before its wait, or null. It must not throw.</param>
+    /// <param name="shouldRetry">
+    /// Decides whether a failed attempt is sent again, or null for the rule of the transport. It is
+    /// given what <paramref name="onRetry"/> would be told and whether the transport would retry by
+    /// its own rule, and its answer replaces that rule.
+    /// </param>
+    /// <param name="cancellationToken">Token that cancels the request and the open body.</param>
+    /// <returns>The status, the lower-cased headers and the open body.</returns>
+    /// <exception cref="NotSupportedException">This transport cannot stream.</exception>
+    global::System.Threading.Tasks.Task<ApiStreamResponse> SendStreamingAsync(
+        string method,
+        Uri url,
+        Dictionary<string, string> headers,
+        object? body,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
+        int? timeout,
+        int? maxRetries,
+        int? idleTimeout,
+        Action<RetryInfo>? onRetry,
+        Func<RetryInfo, bool, bool>? shouldRetry,
+        CancellationToken cancellationToken
+    ) =>
+        SendStreamingAsync(
+            method,
+            url,
+            headers,
+            body,
+            refreshHeaders,
+            timeout,
+            maxRetries,
+            idleTimeout,
+            onRetry,
             cancellationToken
         );
 

@@ -68,6 +68,36 @@ public class ReserveStockResponse(object value)
         return ActualInstance is ReservationReceipt variant ? variant : null;
     }
 
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onReservation">Called with the held <c>Reservation</c>.</param>
+    /// <param name="onReservationReceipt">Called with the held <c>ReservationReceipt</c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(
+        Func<Reservation, TResult> onReservation,
+        Func<ReservationReceipt, TResult> onReservationReceipt
+    )
+    {
+        ArgumentNullException.ThrowIfNull(onReservation);
+        ArgumentNullException.ThrowIfNull(onReservationReceipt);
+        if (AsReservation() is { } heldReservation)
+        {
+            return onReservation(heldReservation);
+        }
+        if (AsReservationReceipt() is { } heldReservationReceipt)
+        {
+            return onReservationReceipt(heldReservationReceipt);
+        }
+        throw new InvalidOperationException(
+            "The ReserveStockResponse union holds no declared variant"
+        );
+    }
+
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
         false || ActualInstance is Reservation || ActualInstance is ReservationReceipt;
 

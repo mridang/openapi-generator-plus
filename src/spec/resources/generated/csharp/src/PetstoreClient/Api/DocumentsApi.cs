@@ -134,6 +134,7 @@ public class DocumentsApi : BaseApi, IDocumentsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )

@@ -803,6 +803,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             timeout,
             maxRetries,
             null,
+            null,
             cancellationToken
         );
     }
@@ -832,6 +833,38 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             timeout,
             maxRetries,
             onRetry,
+            null,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
+        string method,
+        Uri url,
+        Dictionary<string, string> headers,
+        object? body,
+        bool noRedirect,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
+        int? timeout,
+        int? maxRetries,
+        Action<RetryInfo>? onRetry,
+        Func<RetryInfo, bool, bool>? shouldRetry,
+        CancellationToken cancellationToken
+    )
+    {
+        return SendEnteredAsync(
+            method,
+            url,
+            headers,
+            body,
+            noRedirect,
+            false,
+            refreshHeaders,
+            timeout,
+            maxRetries,
+            onRetry,
+            shouldRetry,
             cancellationToken
         );
     }
@@ -847,6 +880,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         int? timeout,
         int? maxRetries,
         Action<RetryInfo>? onRetry,
+        Func<RetryInfo, bool, bool>? shouldRetry,
         CancellationToken cancellationToken
     )
     {
@@ -871,6 +905,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                     timeout,
                     maxRetries,
                     onRetry,
+                    shouldRetry,
                     cancellationToken
                 )
                 .ConfigureAwait(false);
@@ -921,6 +956,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         int? timeout,
         int? maxRetries,
         Action<RetryInfo>? onRetry,
+        Func<RetryInfo, bool, bool>? shouldRetry,
         CancellationToken cancellationToken
     )
     {
@@ -933,6 +969,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             timeout,
             maxRetries,
             onRetry,
+            shouldRetry,
             (attemptHeaders, timeoutSource, state, timeoutToken) =>
                 SendAttemptAsync(
                     method,
@@ -956,7 +993,9 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
     /// The one retry loop of a buffered and of a streaming call: the attempts, the
     /// backoff and the single timeout budget are the same, and only what one attempt
     /// returns differs. <paramref name="discard"/> releases a retryable response
-    /// that is not returned because another attempt follows.
+    /// that is not returned because another attempt follows. <paramref name="shouldRetry"/> is
+    /// asked before each retry that is still possible, before <paramref name="onRetry"/> is told of
+    /// it, and its answer replaces the rule of the SDK (D1101).
     /// </summary>
     private async global::System.Threading.Tasks.Task<T> SendWithRetriesAsync<T>(
         string method,
@@ -967,6 +1006,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         int? timeout,
         int? maxRetries,
         Action<RetryInfo>? onRetry,
+        Func<RetryInfo, bool, bool>? shouldRetry,
         Func<
             Dictionary<string, string>,
             CancellationTokenSource?,
@@ -1022,10 +1062,11 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             {
                 T result = await send(attemptHeaders, timeoutSource, state, timeoutToken)
                     .ConfigureAwait(false);
+                bool byDefault = ShouldRetry(statusOf(result), headersOf(result));
                 if (
                     !canRetry
                     || attempt >= effectiveMaxRetries
-                    || !ShouldRetry(statusOf(result), headersOf(result))
+                    || !(byDefault || (shouldRetry is not null && statusOf(result) >= 400))
                 )
                 {
                     return result;
@@ -1040,15 +1081,29 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 {
                     return result;
                 }
-                discard(result);
                 retry = new RetryInfo(attempt + 1, delay, statusOf(result), null);
+                bool wanted;
+                try
+                {
+                    wanted = shouldRetry is null || shouldRetry(retry, byDefault);
+                }
+                catch
+                {
+                    discard(result);
+                    throw;
+                }
+                if (!wanted)
+                {
+                    return result;
+                }
+                discard(result);
             }
             catch (Errors.NetworkException ex)
                 when (canRetry
                     && attempt < effectiveMaxRetries
                     && !state.ResponseReceived
                     && ex is not Errors.NetworkTimeoutException
-                    && IsIdempotent(method)
+                    && (shouldRetry is not null || IsIdempotent(method))
                     && !IsTlsFailure(ex)
                 )
             {
@@ -1063,6 +1118,10 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                     throw;
                 }
                 retry = new RetryInfo(attempt + 1, delay, 0, ex);
+                if (shouldRetry is not null && !shouldRetry(retry, IsIdempotent(method)))
+                {
+                    throw;
+                }
             }
 
             onRetry?.Invoke(retry);
@@ -1876,6 +1935,35 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <inheritdoc/>
+    public global::System.Threading.Tasks.Task<ApiStreamResponse> SendStreamingAsync(
+        string method,
+        Uri url,
+        Dictionary<string, string> headers,
+        object? body,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
+        int? timeout,
+        int? maxRetries,
+        int? idleTimeout,
+        Action<RetryInfo>? onRetry,
+        CancellationToken cancellationToken
+    )
+    {
+        return SendStreamingAsync(
+            method,
+            url,
+            headers,
+            body,
+            refreshHeaders,
+            timeout,
+            maxRetries,
+            idleTimeout,
+            onRetry,
+            null,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
     public async global::System.Threading.Tasks.Task<ApiStreamResponse> SendStreamingAsync(
         string method,
         Uri url,
@@ -1886,6 +1974,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         int? maxRetries,
         int? idleTimeout,
         Action<RetryInfo>? onRetry,
+        Func<RetryInfo, bool, bool>? shouldRetry,
         CancellationToken cancellationToken
     )
     {
@@ -1916,6 +2005,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                     timeout,
                     maxRetries,
                     onRetry,
+                    shouldRetry,
                     (attemptHeaders, timeoutSource, state, timeoutToken) =>
                         OpenStreamAttemptAsync(
                             method,

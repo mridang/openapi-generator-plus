@@ -66,6 +66,34 @@ public class Tally(object value) : IEquatable<Tally>, global::PetstoreClient.IOn
         return ActualInstance is Medication variant ? variant : null;
     }
 
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onDictionaryStringInt">Called with the held <c><![CDATA[Dictionary<string, int>]]></c>.</param>
+    /// <param name="onMedication">Called with the held <c>Medication</c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(
+        Func<Dictionary<string, int>, TResult> onDictionaryStringInt,
+        Func<Medication, TResult> onMedication
+    )
+    {
+        ArgumentNullException.ThrowIfNull(onDictionaryStringInt);
+        ArgumentNullException.ThrowIfNull(onMedication);
+        if (AsDictionaryStringInt() is { } heldDictionaryStringInt)
+        {
+            return onDictionaryStringInt(heldDictionaryStringInt);
+        }
+        if (AsMedication() is { } heldMedication)
+        {
+            return onMedication(heldMedication);
+        }
+        throw new InvalidOperationException("The Tally union holds no declared variant");
+    }
+
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
         false || ActualInstance is Dictionary<string, int> || ActualInstance is Medication;
 

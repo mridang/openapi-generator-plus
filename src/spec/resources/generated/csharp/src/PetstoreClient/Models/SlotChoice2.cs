@@ -131,6 +131,34 @@ public record SlotChoice2
             .FirstOrDefault();
     }
 
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onSlotChoice">Called with the held <c>SlotChoice</c>.</param>
+    /// <param name="onObject">Called with the held <c><![CDATA[Dictionary<string, object>]]></c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(
+        Func<SlotChoice, TResult> onSlotChoice,
+        Func<Dictionary<string, object>, TResult> onObject
+    )
+    {
+        ArgumentNullException.ThrowIfNull(onSlotChoice);
+        ArgumentNullException.ThrowIfNull(onObject);
+        if (AsSlotChoice() is { } heldSlotChoice)
+        {
+            return onSlotChoice(heldSlotChoice);
+        }
+        if (AsObject() is { } heldObject)
+        {
+            return onObject(heldObject);
+        }
+        throw new InvalidOperationException("The SlotChoice2 union holds no declared variant");
+    }
+
     internal sealed class SlotChoice2Converter : JsonConverter<SlotChoice2>
     {
         public override SlotChoice2? Read(

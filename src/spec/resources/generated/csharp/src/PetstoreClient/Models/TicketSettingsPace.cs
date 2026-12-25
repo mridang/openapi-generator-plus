@@ -65,6 +65,36 @@ public class TicketSettingsPace(object value)
         return ActualInstance is TicketTempo variant ? variant : null;
     }
 
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onTicketMood">Called with the held <c>TicketMood</c>.</param>
+    /// <param name="onTicketTempo">Called with the held <c>TicketTempo</c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(
+        Func<TicketMood, TResult> onTicketMood,
+        Func<TicketTempo, TResult> onTicketTempo
+    )
+    {
+        ArgumentNullException.ThrowIfNull(onTicketMood);
+        ArgumentNullException.ThrowIfNull(onTicketTempo);
+        if (AsTicketMood() is { } heldTicketMood)
+        {
+            return onTicketMood(heldTicketMood);
+        }
+        if (AsTicketTempo() is { } heldTicketTempo)
+        {
+            return onTicketTempo(heldTicketTempo);
+        }
+        throw new InvalidOperationException(
+            "The TicketSettingsPace union holds no declared variant"
+        );
+    }
+
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
         false || ActualInstance is TicketMood || ActualInstance is TicketTempo;
 

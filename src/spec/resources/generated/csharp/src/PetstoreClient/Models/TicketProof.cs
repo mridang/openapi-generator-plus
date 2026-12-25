@@ -65,6 +65,34 @@ public class TicketProof(object value)
         return ActualInstance is TicketKeyProof variant ? variant : null;
     }
 
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onObject">Called with the held <c><![CDATA[Dictionary<string, object>]]></c>.</param>
+    /// <param name="onTicketKeyProof">Called with the held <c>TicketKeyProof</c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(
+        Func<Dictionary<string, object>, TResult> onObject,
+        Func<TicketKeyProof, TResult> onTicketKeyProof
+    )
+    {
+        ArgumentNullException.ThrowIfNull(onObject);
+        ArgumentNullException.ThrowIfNull(onTicketKeyProof);
+        if (AsObject() is { } heldObject)
+        {
+            return onObject(heldObject);
+        }
+        if (AsTicketKeyProof() is { } heldTicketKeyProof)
+        {
+            return onTicketKeyProof(heldTicketKeyProof);
+        }
+        throw new InvalidOperationException("The TicketProof union holds no declared variant");
+    }
+
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
         false || ActualInstance is Dictionary<string, object> || ActualInstance is TicketKeyProof;
 

@@ -217,6 +217,28 @@ public class ConfigurationTest
         Assert.Contains("X-Custom=value", text, StringComparison.Ordinal);
     }
 
+    [Fact(
+        DisplayName = "the text form of a configuration masks a default query parameter whose name is sensitive"
+    )]
+    [Trait("bhv", "options1103")]
+    public void TheTextFormOfAConfigurationMasksADefaultQueryParameterWhoseNameIsSensitive()
+    {
+        string text = Configuration
+            .Builder()
+            .DefaultQueryParams(
+                new Dictionary<string, object?>
+                {
+                    ["tenant"] = "shown-value",
+                    ["api_key"] = "hidden-value",
+                }
+            )
+            .Build()
+            .ToString();
+
+        Assert.Contains("shown-value", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("hidden-value", text, StringComparison.Ordinal);
+    }
+
     [Fact(DisplayName = "the builder carries every field it was given onto the built object")]
     [Trait("bhv", "config010")]
     public void BuilderSetsAllFields()
