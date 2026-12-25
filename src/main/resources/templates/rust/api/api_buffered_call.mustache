@@ -157,29 +157,12 @@
          * otherwise sends the default. The default request content-type,
          * {{{vendorExtensions.op.effectiveConsumesComment}}}, is the default
          * {{{vendorExtensions.rust.defaultContentTypeClause}}}
-        self.{{vendorExtensions.op.helperName}}_invoke(
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotLines.forward}}
-            {{{.}}}
-{{/decidedSlot.slotLines.forward}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotLines.forwardServer}}
-            {{{.}}}
-{{/decidedSlot.slotLines.forwardServer}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotLines.forwardOptions}}
-            {{{.}}}
-{{/decidedSlot.slotLines.forwardOptions}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-
-            {{{vendorExtensions.rust.contentTypeArgument}}}
-{{#vendorExtensions.rust.urlPagedNoneLines}}
-            {{{.}}}
-{{/vendorExtensions.rust.urlPagedNoneLines}}
-        )
-        .await
-        .map_err(crate::Error::from)
+        let call =
+{{>api/api_prepared_call}}
+        Ok(self.{{vendorExtensions.op.helperName}}_invoke(call).await?)
     }
 
+{{>api/api_request}}
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/api_streaming_response}}
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}

@@ -1,0 +1,15 @@
+    /// Builds the request of {{operationId}} and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+{{#vendorExtensions.rust.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.deprecationLines}}
+    pub async fn {{vendorExtensions.op.asRequestName}}(
+        &self,
+{{>api/api_declared_arguments}}
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call =
+{{>api/api_prepared_call}}
+        Ok(self.base.build_request(call, {{{vendorExtensions.rust.streamOptionsArgument}}}).await?)
+    }
+

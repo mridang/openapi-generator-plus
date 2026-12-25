@@ -11,6 +11,7 @@ template rust/api_client.mustache
 template rust/api_info.mustache
 template rust/api_response.mustache
 template rust/api_result.mustache
+template rust/built_request.mustache
 template rust/api_stream_response.mustache
 template rust/auth/api_key_authenticator.mustache
 template rust/auth/api_key_location.mustache
@@ -321,6 +322,14 @@ template rust/api/api_allow_empty.mustache
 template rust/api/api_path_value.mustache
 template rust/api/api_multiple_consumes.mustache
 template rust/api/api_buffered_call.mustache
+template rust/api/api_declared_arguments.mustache
+template rust/api/api_forwarded_arguments.mustache
+template rust/api/api_prepared_call.mustache
+template rust/api/api_request.mustache
+template rust/api/api_streaming_response.mustache
+template rust/api/api_interface_companions.mustache
+template rust/api/api_group_companions.mustache
+template rust/test/fake_group_companions.mustache
 template rust/api/response_headers_is_parsed_scalar.mustache
 template rust/api/response_headers_is_parsed_list.mustache
 template rust/constraint_validator_has_constraint_models.mustache
@@ -394,7 +403,6 @@ loop rustClient.rustlsDevDependencyLines
 loop rustOptions.bodySourceImportLines
 loop rustOptions.modelImportLines
 loop setCookieLines
-loop vendorExtensions.rust.absentCredentialLines
 loop vendorExtensions.rust.absentObjectPairsLines
 loop vendorExtensions.rust.additionalPropertiesDebugLines
 loop vendorExtensions.rust.additionalPropertiesInitLines
@@ -406,7 +414,6 @@ loop vendorExtensions.rust.contentTypeCloneLines
 loop vendorExtensions.rust.contentTypeDerefArgumentLines
 loop vendorExtensions.rust.contentTypeOwnedLines
 loop vendorExtensions.rust.contentTypeParameterLines
-loop vendorExtensions.rust.credentialLines
 loop vendorExtensions.rust.declaredBodyTypes
 loop vendorExtensions.rust.deprecationLines
 loop vendorExtensions.rust.discriminatorErrorBlock
@@ -429,7 +436,6 @@ loop vendorExtensions.rust.operationExamplesSeparatorLines
 loop vendorExtensions.rust.optionItemsLines
 loop vendorExtensions.rust.optionalCloseLines
 loop vendorExtensions.rust.optionalOpenLines
-loop vendorExtensions.rust.pageUrlParameterLines
 loop vendorExtensions.rust.pagingBodyDocLines
 loop vendorExtensions.rust.pagingIdClosureLines
 loop vendorExtensions.rust.pagingOffsetClosureLines
@@ -445,8 +451,9 @@ loop vendorExtensions.rust.schemaDeprecationLines
 loop vendorExtensions.rust.scopeNoteLines
 loop vendorExtensions.rust.singleContentTypeNoneLines
 loop vendorExtensions.rust.streamOnlyMethodName
+loop vendorExtensions.rust.streamOptionsForwardLines
+loop vendorExtensions.rust.streamOptionsParameterLines
 loop vendorExtensions.rust.summaryLines
-loop vendorExtensions.rust.urlPagedNoneLines
 loop vendorExtensions.rust.valueItemsLines
 loop base64CoreNames
 loop rustVersionValues

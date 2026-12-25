@@ -368,15 +368,6 @@ class RustOperationViewTest {
         assertEquals("404", view.statusArms().get(1).get("pattern"));
     }
 
-    @Test
-    void theRequestParametersAreMutableOnlyForAUrlPagedCursor() {
-        assertEquals("params", view.paramsBinding());
-        paging("isToken");
-        assertEquals("params", view.paramsBinding());
-        paging("isUrlPaged");
-        assertEquals("mut params", view.paramsBinding());
-    }
-
     private void paging(String key) {
         decisions.put("pagination", Map.of(key, true));
     }
@@ -591,17 +582,19 @@ class RustOperationViewTest {
     }
 
     @Test
-    void theUrlPagedTextsFollowTheUrlPaging() {
-        assertEquals(List.of(), view.urlPagedNoneLines());
-        assertEquals(List.of(), view.pageUrlParameterLines());
-        decisions.put("pagination", Map.of("isUrlPaged", true));
-        assertEquals(List.of("None,"), view.urlPagedNoneLines());
-        assertEquals(List.of("page_url: Option<&str>,"), view.pageUrlParameterLines());
+    void theStreamSettingsAreWrittenForAStreamOnlyOperation() {
+        assertEquals(List.of(), view.streamOptionsParameterLines());
+        assertEquals(List.of(), view.streamOptionsForwardLines());
+        assertEquals("None", view.streamOptionsArgument());
+        decisions.put("streamOnly", true);
+        assertEquals(List.of("stream_options: Option<&StreamOptions>,"), view.streamOptionsParameterLines());
+        assertEquals(List.of("stream_options,"), view.streamOptionsForwardLines());
+        assertEquals("stream_options", view.streamOptionsArgument());
     }
 
     @Test
     void theEmptyResultCallIsWrittenForAnOperationWithoutAValue() {
-        assertEquals(List.of("self.base.invoke_api_for_empty_result(params).await"), view.emptyResultCallLines());
+        assertEquals(List.of("self.base.invoke_api_for_empty_result(call.params()).await"), view.emptyResultCallLines());
         op.returnType = "Pet";
         assertEquals(List.of(), view.emptyResultCallLines());
     }
@@ -610,7 +603,7 @@ class RustOperationViewTest {
     void thePlainResultCallIsWrittenForAnOperationWithAValue() {
         assertEquals(List.of(), view.plainResultCallLines());
         op.returnType = "Pet";
-        assertEquals(List.of("self.base.invoke_api_for_result::<Pet>(params).await"), view.plainResultCallLines());
+        assertEquals(List.of("self.base.invoke_api_for_result::<Pet>(call.params()).await"), view.plainResultCallLines());
     }
 
     @Test
@@ -679,15 +672,6 @@ class RustOperationViewTest {
         decisions.put("hasErrorSchemaResponses", true);
         assertEquals(List.of(), view.mediaRangeCheckLines());
         assertEquals(List.of(), view.emptyErrorSchemaLines());
-    }
-
-    @Test
-    void theCredentialLinesFollowTheSecuritySchemes() {
-        assertEquals(List.of("None,"), view.absentCredentialLines());
-        assertEquals(List.of(), view.credentialLines());
-        decisions.put("hasSecuritySchemes", true);
-        assertEquals(List.of("credential.clone(),"), view.credentialLines());
-        assertEquals(List.of(), view.absentCredentialLines());
     }
 
     @Test

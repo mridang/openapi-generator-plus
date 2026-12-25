@@ -1,0 +1,16 @@
+{{#vendorExtensions.rust.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.deprecationLines}}
+    fn {{vendorExtensions.op.asRequestName}}(
+        &self,
+{{>api/api_declared_arguments}}
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{#vendorExtensions.rust.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.deprecationLines}}
+    fn {{vendorExtensions.op.streamingResponseName}}(
+        &self,
+{{>api/api_declared_arguments}}
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}
