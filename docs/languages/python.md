@@ -160,7 +160,7 @@ To see every send of a call rather than the call as a whole (for example each re
 
 ### Serving another region or tenant
 
-A client is cheap, and its host, credentials, retry settings and connections belong to it. To call another region or another tenant, build another client; there is no per-call server URL or per-call HTTP client, and the per-call options stay `timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody` (D208, D405).
+A client is cheap, and its host, credentials, retry settings and connections belong to it. To call another region or another tenant, build another client; there is no per-call server URL or per-call HTTP client, and the per-call options stay `timeout`, `headers`, `maxRetries`, `shouldRetry`, `rawQuery` and `rawBody` (D208, D405).
 
 ```python
 with Client.with_token("https://eu.api.example.com", "eu-token") as eu, \
