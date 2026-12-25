@@ -180,6 +180,7 @@ authoauthtwoauthcode026 | The refresh grant carries the client credentials
 authoauthtwoauthcode027 | Asking for headers before the code is exchanged raises an error
 authoauthtwoauthcode030 | Auth headers before the code exchange fail naming the exchange call to make first
 authoauthtwoauthcode032 | The authorization code exchange body uses a fixed parameter order
+authoauthtwoauthcode950 | A restored token lets the authorization code authenticator authenticate without a code exchange, and a revoked one needs a new exchange
 authoauthtwoclientcred001 | Basic auth keeps the unreserved tilde literal and percent-encodes * ! ' ( ) | multi
 authoauthtwoclientcred002 | Basic auth url encodes client id and secret | multi
 authoauthtwoclientcred003 | A fetched token is reused across calls
@@ -193,6 +194,7 @@ authoauthtwoclientcred012 | Sends request to token url
 authoauthtwoclientcred013 | The token request sends the configured scopes
 authoauthtwoclientcred015 | Token fetch error is surfaced not swallowed
 authoauthtwoclientcred016 | The client credentials token request body uses a fixed parameter order
+authoauthtwoclientcred950 | The client credentials authenticator sends its token parameters, hands its token to the listener and revokes it with its own client authentication
 authoauthtwodevice700 | requestDeviceAuthorization posts client_id and the scopes, space separated in declared order, form encoded to the device authorization URL and returns the device code, user code, verification URI, complete verification URI, expires_in and interval, with interval 5 when the server omits it
 authoauthtwodevice701 | A device authorization response that is not JSON, not a JSON object, or lacks device_code, user_code or verification_uri fails with the OAuth2 token error and the exact message, and a non-2xx answer with the OAuth2 server error | multi
 authoauthtwodevice702 | pollForToken posts grant_type urn:ietf:params:oauth:grant-type:device_code, client_id and device_code in that order to the token URL and keeps polling while the server answers authorization_pending
@@ -200,6 +202,7 @@ authoauthtwodevice703 | A slow_down answer adds five seconds to the polling inte
 authoauthtwodevice704 | access_denied, expired_token or any other token error ends polling with the OAuth2 server error, and polling past expires_in ends with the OAuth2 token error Device authorization expired before the user approved it | multi
 authoauthtwodevice705 | Before a token is obtained the authenticator refuses to authenticate with Must call pollForToken() before making API requests; after it, the bearer header carries the polled access token
 authoauthtwodevice706 | The generated per-scheme wrapper of a deviceAuthorization flow passes the spec device authorization URL, token URL and scopes in declared order
+authoauthtwodevice950 | A restored token lets the device authorization authenticator authenticate without a poll, and a revoked one needs a new approval
 authoauthtwoimplicit002 | Builds authorization url with client id
 authoauthtwoimplicit003 | Builds authorization url with response type token
 authoauthtwoimplicit004 | Builds authorization url with scopes
@@ -222,6 +225,7 @@ authoauthtwopassword019 | Uses refresh token on subsequent calls
 authoauthtwopassword020 | Without a refreshUrl the refresh grant also goes to tokenUrl
 authoauthtwopassword021 | The password grant token request body uses a fixed parameter order
 authoauthtwopassword022 | The generated password scheme wrapper sends the first grant to the declared token URL and the refresh grant to the declared refresh URL
+authoauthtwopassword950 | The password authenticator sends its token parameters, hands its token to the listener and revokes it with its own client authentication
 authoauthtwotokenmgr001 | A 2xx token response that is not JSON raises the OAuth2 token error
 authoauthtwotokenmgr002 | A bearer or absent token_type is accepted
 authoauthtwotokenmgr003 | A refresh response without expires_in clears the stale expiry
@@ -273,6 +277,12 @@ authoauthtwotokenmgr049 | Only the refused access token is dropped, and a newer 
 authoauthtwotokenmgr800 | An injected clock decides when a cached token expires: a token with expires_in 60 is fetched once, reused after the clock moves 29 s, and fetched again after 2 s more
 authoauthtwotokenmgr801 | Many virtual threads that ask one token manager for a token at the same time share one token request
 authoauthtwotokenmgr802 | A caller that waits for a token request in flight parks its thread instead of blocking on a monitor
+authoauthtwotokenmgr950 | The token parameters a caller sets are sent with every token request, refreshes included, after the fields of the grant, and never replace one of them
+authoauthtwotokenmgr951 | The token listener is given every token that a grant or a refresh obtains, with its refresh token and expiry, and is not told of a cached token
+authoauthtwotokenmgr952 | A restored token is used without a token request until it expires, and its refresh token then obtains the next one
+authoauthtwotokenmgr953 | An error of the token listener fails the call and keeps the token, and the original grant is not run again
+authoauthtwotokenmgr954 | Revoking posts the refresh token, or the access token when no refresh token is held, with the client authentication and forgets the session, and a refused revocation keeps it
+authoauthtwotokenmgr955 | A scope set shares the token parameters and the listener of its manager, and its token is saved, restored and revoked with its scopes
 authoidc001 | A max-age beyond one year is clamped to one year
 authoidc002 | Builds authorization url from discovery
 authoidc003 | Caches the discovery document for the Cache-Control max-age
@@ -315,6 +325,7 @@ authoidc051 | A clear text discovery URL on a host that is not loopback is refus
 authoidc052 | A clear text endpoint is accepted for localhost, an address of 127.0.0.0/8 and ::1, and refused for any other host
 authoidc053 | A max-age with more digits than an integer holds is read as the one-year ceiling
 authoidc054 | Discovery follows a redirect and carries none of the transport default headers
+authoidc950 | A token restored before the first discovery lets the OpenID Connect authenticator authenticate without a code exchange, and a revoked one needs a new exchange
 authscheme001 | ${name} reads its own credential variables from the environment
 authscheme002 | Explicit arguments need no environment
 authscheme003 | A scheme authenticator fails at construction naming the variable when its environment variable is empty
@@ -2664,6 +2675,8 @@ options810 | The request method refuses an unknown HTTP method and a path that n
 options811 | The request method reports the call to the call hook with the operation id request and the path as the URL template.
 options812 | The request method ends a call that was cancelled before or during the request with the cancellation error of the language, and a per-call timeout shorter than the answer raises the network timeout error.
 options813 | The request method sends an absolute URL as it is, and a path with a query keeps it and appends the query it was given with an ampersand.
+options950 | The request method sends an absolute URL on another origin than the base URL without the credential of the client, and never treats a URL that hides its host behind user information as the base URL.
+options951 | The request method sends the credential of the client to an absolute URL on the origin of the base URL and to the origins the call allows, and to no other.
 pagination001 | A paged operation reads no page until the first item or page is requested
 pagination002 | A token-cursor operation yields every item of every page in order and sends the next page's cursor
 pagination003 | The next request is sent only when the consumer asks for more items
