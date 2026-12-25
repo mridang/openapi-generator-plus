@@ -68,10 +68,6 @@ public class OAuth2DeviceAuthorizationAuthenticator
     private readonly string[] _scopes;
     private readonly OAuth2TokenManager _tokenManager = new();
 
-    /* Written by PollForTokenAsync and read by request threads, so volatile gives
-     * the reader a happens-before. */
-    private volatile bool _tokenExchanged;
-
     /// <summary>
     /// Create a new device authorization authenticator.
     /// </summary>
@@ -210,7 +206,6 @@ public class OAuth2DeviceAuthorizationAuthenticator
                 _ = await _tokenManager
                     .ExchangeAsync(_tokenUrl, parameters, cancellationToken: cancellationToken)
                     .ConfigureAwait(false);
-                _tokenExchanged = true;
                 return;
             }
             catch (OAuth2ServerException e) when (e.Code is "authorization_pending" or "slow_down")
@@ -221,6 +216,59 @@ public class OAuth2DeviceAuthorizationAuthenticator
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Sets fields to add to every token request, refreshes included, such as the
+    /// <c>audience</c> some servers require. A field the grant itself sends keeps its
+    /// value. The map is copied.
+    /// </summary>
+    /// <param name="parameters">The names and values of the fields.</param>
+    public void SetTokenParams(IReadOnlyDictionary<string, string> parameters)
+    {
+        _tokenManager.SetTokenParams(parameters);
+    }
+
+    /// <summary>
+    /// Sets the function told of every token this authenticator obtains, by a grant or a
+    /// refresh, so that it can be saved for a later process. An exception it throws fails
+    /// the call that obtained the token; the token itself is kept and the next call uses
+    /// it. It must not call the authenticator.
+    /// </summary>
+    /// <param name="listener">The function, or null to remove it.</param>
+    public void SetTokenListener(
+        Func<OAuth2Token, CancellationToken, global::System.Threading.Tasks.Task>? listener
+    )
+    {
+        _tokenManager.SetTokenListener(listener);
+    }
+
+    /// <summary>
+    /// Makes the authenticator use a token saved earlier, as if it had obtained it itself.
+    /// No approval is needed then.
+    /// </summary>
+    /// <param name="token">The saved token.</param>
+    public void RestoreToken(OAuth2Token token)
+    {
+        _tokenManager.RestoreToken(token);
+    }
+
+    /// <summary>
+    /// Revokes the held tokens at <paramref name="revocationUrl"/> (RFC 7009) and forgets
+    /// them, for a sign-out: the user must approve again before the next request. It sends
+    /// the refresh token, which ends its access tokens too, or the access token when there
+    /// is no refresh token. When the server refuses, the token is kept.
+    /// </summary>
+    /// <param name="revocationUrl">The revocation endpoint URL of the authorization server.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <exception cref="PetstoreClient.Errors.OAuth2ServerException">The server refused.</exception>
+    public global::System.Threading.Tasks.Task RevokeTokenAsync(
+        Uri revocationUrl,
+        CancellationToken cancellationToken = default
+    )
+    {
+        Dictionary<string, string> parameters = new() { ["client_id"] = _clientId };
+        return _tokenManager.RevokeTokenAsync(revocationUrl, parameters, null, cancellationToken);
     }
 
     /// <summary>
@@ -270,7 +318,7 @@ public class OAuth2DeviceAuthorizationAuthenticator
         Dictionary<string, string>
     > GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
-        if (!_tokenExchanged)
+        if (!_tokenManager.IsExchanged)
         {
             throw new InvalidOperationException(
                 "Must call PollForTokenAsync() before making API requests"

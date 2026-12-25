@@ -2187,7 +2187,8 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
         return text;
     }
 
-    private static bool SameOrigin(Uri a, Uri b)
+    /// <summary>Whether two URLs share the scheme, the host and the port.</summary>
+    internal static bool SameOrigin(Uri a, Uri b)
     {
         if (!string.Equals(a.Scheme, b.Scheme, StringComparison.OrdinalIgnoreCase))
         {

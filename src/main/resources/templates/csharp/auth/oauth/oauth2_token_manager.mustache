@@ -46,7 +46,8 @@ public sealed class OAuth2TokenManager
     private readonly object _stateLock = new();
     private {{builtin.Task}}<string>? _inflightRefresh;
 
-    /* Whether the request in flight is an exchange, whose failure belongs to its caller alone. */
+    /* Whether the request in flight is an exchange or a revocation, whose failure
+     * belongs to its caller alone. */
     private bool _inflightIsExchange;
     private IApiClient? _apiClient;
     private System.TimeProvider _timeProvider = System.TimeProvider.System;
@@ -59,6 +60,19 @@ public sealed class OAuth2TokenManager
      * empty string when its value was not a JSON string. */
     private volatile string? _lastIdToken;
     private volatile bool _stopped;
+
+    /* Whether ExchangeAsync or RestoreToken gave the session. Written by a callback
+     * thread and read by request threads, so volatile gives a happens-before. */
+    private volatile bool _exchanged;
+
+    /* The fields SetTokenParams adds to every token request. */
+    private volatile Dictionary<string, string> _tokenParams = [];
+
+    /* Told of every token this manager obtains; null when nobody listens. */
+    private volatile Func<OAuth2Token, CancellationToken, {{builtin.Task}}>? _listener;
+
+    /* The scope set this manager caches the token of, empty for the configured scopes. */
+    private string[] _scopes = [];
 
     /// <summary>An access token and the instant after which it must be refreshed (null: never).</summary>
     private sealed record TokenSnapshot(string AccessToken, DateTimeOffset? RefreshAt)
@@ -94,7 +108,8 @@ public sealed class OAuth2TokenManager
         }
     }
 
-    /* One manager per scope set an operation asks for, sharing this one's client. */
+    /* One manager per scope set an operation asks for, sharing this one's client,
+     * token parameters and listener. */
     private readonly Dictionary<string, OAuth2TokenManager> _scoped = new(StringComparer.Ordinal);
 
     /// <summary>
@@ -106,12 +121,18 @@ public sealed class OAuth2TokenManager
     /// <returns>The manager of that set.</returns>
     public OAuth2TokenManager ForScopes(IEnumerable<string> scopes)
     {
-        string key = string.Join(" ", new SortedSet<string>(scopes, StringComparer.Ordinal));
+        string[] unique = [.. new SortedSet<string>(scopes, StringComparer.Ordinal)];
+        string key = string.Join(" ", unique);
         lock (_stateLock)
         {
             if (!_scoped.TryGetValue(key, out OAuth2TokenManager? manager))
             {
-                manager = new OAuth2TokenManager();
+                manager = new OAuth2TokenManager
+                {
+                    _scopes = unique,
+                    _tokenParams = _tokenParams,
+                    _listener = _listener,
+                };
                 _scoped[key] = manager;
             }
             if (_apiClient is not null)
@@ -124,6 +145,183 @@ public sealed class OAuth2TokenManager
             }
             return manager;
         }
+    }
+
+    /// <summary>
+    /// Sets fields to add to every token request, refreshes included, such as the
+    /// <c>audience</c> some servers require. A field the grant itself sends keeps its
+    /// value. The map is copied.
+    /// </summary>
+    /// <param name="parameters">The names and values of the fields.</param>
+    public void SetTokenParams(IReadOnlyDictionary<string, string> parameters)
+    {
+        ArgumentNullException.ThrowIfNull(parameters);
+        lock (_stateLock)
+        {
+            _tokenParams = new(parameters, StringComparer.Ordinal);
+            foreach (OAuth2TokenManager manager in _scoped.Values)
+            {
+                manager.SetTokenParams(parameters);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sets the function told of every token this manager obtains, by a grant or a
+    /// refresh. An exception it throws fails the call that obtained the token; the token
+    /// itself is kept and the next call uses it. It must not call the token manager.
+    /// </summary>
+    /// <param name="listener">The function, or null to remove it.</param>
+    public void SetTokenListener(Func<OAuth2Token, CancellationToken, {{builtin.Task}}>? listener)
+    {
+        lock (_stateLock)
+        {
+            _listener = listener;
+            foreach (OAuth2TokenManager manager in _scoped.Values)
+            {
+                manager.SetTokenListener(listener);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Replaces the session with a token saved earlier. A token with scopes becomes the
+    /// token of that scope set. The listener is not told.
+    /// </summary>
+    /// <param name="token">The saved token.</param>
+    public void RestoreToken(OAuth2Token token)
+    {
+        ArgumentNullException.ThrowIfNull(token);
+        if (token.Scopes.Count > 0)
+        {
+            ForScopes(token.Scopes).RestoreToken(token with { Scopes = [] });
+            return;
+        }
+
+        string accessToken = token.AccessToken.{{secretAccessor}}();
+        lock (_stateLock)
+        {
+            RefreshToken = token.RefreshToken?.{{secretAccessor}}();
+            _snapshot = accessToken.Length == 0 ? null : new TokenSnapshot(accessToken, token.ExpiresAt);
+            _exchanged = true;
+        }
+    }
+
+    /// <summary>
+    /// Whether the session came from a grant the user took part in (a code exchange, an
+    /// approved device) or from <see cref="RestoreToken"/>.
+    /// </summary>
+    internal bool IsExchanged => _exchanged;
+
+    /// <summary>
+    /// Revokes the tokens of this manager and of its scope sets at
+    /// <paramref name="revocationUrl"/> (RFC 7009) and forgets them. For each it sends
+    /// the refresh token, which ends the access tokens of the same grant with it, or the
+    /// access token when no refresh token is held; a manager that holds neither sends
+    /// nothing. When a request fails that token is kept, so the call can be repeated.
+    /// </summary>
+    /// <param name="revocationUrl">The revocation endpoint URL.</param>
+    /// <param name="parameters">The form fields of the client authentication.</param>
+    /// <param name="extraHeaders">The headers of the client authentication.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <exception cref="OAuth2ServerException">The server refused.</exception>
+    public {{builtin.Task}} RevokeTokenAsync(
+        {{builtin.Uri}} revocationUrl,
+        Dictionary<string, string>? parameters = null,
+        Dictionary<string, string>? extraHeaders = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (_stopped)
+        {
+            return StoppedTask();
+        }
+
+        {{builtin.Task}}<string> task;
+        lock (_stateLock)
+        {
+            task = RevokeAfterAsync(_inflightRefresh, revocationUrl, parameters, extraHeaders, cancellationToken);
+            _inflightRefresh = task;
+            _inflightIsExchange = true;
+        }
+
+        return AwaitAndClearAsync(task);
+    }
+
+    /* Revokes once the request in flight has settled. The empty result tells a call
+     * that joined this task that there is no token in it. */
+    private async {{builtin.Task}}<string> RevokeAfterAsync(
+        {{builtin.Task}}<string>? previous,
+        {{builtin.Uri}} revocationUrl,
+        Dictionary<string, string>? parameters,
+        Dictionary<string, string>? extraHeaders,
+        CancellationToken cancellationToken
+    )
+    {
+        await SettleAsync(previous).ConfigureAwait(false);
+        string refreshToken = RefreshToken ?? "";
+        string token = refreshToken.Length > 0 ? refreshToken : _snapshot?.AccessToken ?? "";
+        if (token.Length > 0)
+        {
+            Dictionary<string, string> form = new(parameters ?? [], StringComparer.Ordinal);
+            _ = form.TryAdd("token", token);
+            _ = form.TryAdd("token_type_hint", refreshToken.Length > 0 ? "refresh_token" : "access_token");
+            _ = await PostFormAsync(revocationUrl, form, extraHeaders, cancellationToken).ConfigureAwait(false);
+        }
+
+        OAuth2TokenManager[] scoped;
+        lock (_stateLock)
+        {
+            _snapshot = null;
+            RefreshToken = null;
+            _exchanged = false;
+            scoped = [.. _scoped.Values];
+        }
+        foreach (OAuth2TokenManager manager in scoped)
+        {
+            await manager.RevokeTokenAsync(revocationUrl, parameters, extraHeaders, cancellationToken).ConfigureAwait(false);
+        }
+        return "";
+    }
+
+    /* Waits for the request in flight to end, so two requests never interleave their
+     * state writes. Its failure belongs to its own caller, who observes it. */
+    private static async {{builtin.Task}} SettleAsync({{builtin.Task}}<string>? previous)
+    {
+        if (previous is null)
+        {
+            return;
+        }
+        try
+        {
+            _ = await previous.ConfigureAwait(false);
+        }
+        catch (Exception ex)
+            when (ex is not OutOfMemoryException and not StackOverflowException)
+        {
+            /* Observed by the caller that started the request. */
+        }
+    }
+
+    /* Hands the session to the listener. It runs inside the task that serialises the
+     * token requests, so the listener sees the tokens in the order they were obtained. */
+    private async {{builtin.Task}} NotifyListenerAsync(CancellationToken cancellationToken)
+    {
+        Func<OAuth2Token, CancellationToken, {{builtin.Task}}>? listener = _listener;
+        if (listener is null)
+        {
+            return;
+        }
+        TokenSnapshot? current = _snapshot;
+        string? refreshToken = RefreshToken;
+        OAuth2Token token = new()
+        {
+            AccessToken = new {{secretTypeName}}(current?.AccessToken ?? ""),
+            RefreshToken = refreshToken is null ? null : new {{secretTypeName}}(refreshToken),
+            ExpiresAt = current?.RefreshAt,
+            Scopes = [.. _scopes],
+        };
+        await listener(token, cancellationToken).ConfigureAwait(false);
     }
 
     private static {{builtin.Task}}<string> StoppedTask() =>
@@ -214,7 +412,7 @@ public sealed class OAuth2TokenManager
                 if (_inflightRefresh is null)
                 {
                     _inflightIsExchange = false;
-                    _inflightRefresh = RefreshOrFetchAsync(
+                    _inflightRefresh = RequestTokenAsync(
                         tokenUrl,
                         refreshUrl,
                         parameters,
@@ -232,7 +430,12 @@ public sealed class OAuth2TokenManager
 
             try
             {
-                return await task.WaitAsync(cancellationToken).ConfigureAwait(false);
+                string token = await task.WaitAsync(cancellationToken).ConfigureAwait(false);
+                if (token.Length > 0)
+                {
+                    return token;
+                }
+                ClearInflight(task);
             }
             catch (Exception ex) when (AnotherCallFailed(ex, joinedExchange, cancellationToken))
             {
@@ -241,17 +444,22 @@ public sealed class OAuth2TokenManager
         }
     }
 
-    /* A joined request ends without this call having failed in two ways: the call
-     * that started it was cancelled, or it was an exchange, which restored the
-     * session it found. The joined call then asks again. */
-    private static bool AnotherCallFailed(
+    /* A joined request ends without this call having failed in three ways: the call
+     * that started it was cancelled, it was an exchange or a revocation, which kept
+     * the session it found, or it kept its new token and the token listener failed.
+     * The joined call then asks again. */
+    private bool AnotherCallFailed(
         Exception failure,
         bool joinedExchange,
         CancellationToken cancellationToken
     )
     {
         return !cancellationToken.IsCancellationRequested
-            && (joinedExchange || failure is OperationCanceledException);
+            && (
+                joinedExchange
+                || failure is OperationCanceledException
+                || _snapshot?.IsFresh(_timeProvider) == true
+            );
     }
 
     /// <summary>
@@ -308,30 +516,17 @@ public sealed class OAuth2TokenManager
         CancellationToken cancellationToken
     )
     {
-        if (previous is not null)
-        {
-            try
-            {
-                _ = await previous.ConfigureAwait(false);
-            }
-            catch (Exception ex)
-                when (ex is not OutOfMemoryException and not StackOverflowException)
-            {
-                /* The earlier in-flight request belongs to its own caller,
-                 * who observes its failure; the exchange only waits for it to
-                 * settle so the two never interleave their state writes. */
-            }
-        }
+        await SettleAsync(previous).ConfigureAwait(false);
 
         TokenSnapshot? previousSnapshot = _snapshot;
         string? previousRefreshToken = RefreshToken;
         _snapshot = null;
         RefreshToken = null;
+        string token;
         try
         {
-            string token = await FetchTokenAsync(tokenUrl, parameters, extraHeaders, cancellationToken).ConfigureAwait(false);
+            token = await FetchTokenAsync(tokenUrl, parameters, extraHeaders, cancellationToken).ConfigureAwait(false);
             idTokenCheck?.Invoke(_lastIdToken);
-            return token;
         }
         catch
         {
@@ -339,6 +534,9 @@ public sealed class OAuth2TokenManager
             RefreshToken = previousRefreshToken;
             throw;
         }
+        _exchanged = true;
+        await NotifyListenerAsync(cancellationToken).ConfigureAwait(false);
+        return token;
     }
 
     private async {{builtin.Task}}<string> AwaitAndClearAsync({{builtin.Task}}<string> task)
@@ -362,6 +560,20 @@ public sealed class OAuth2TokenManager
                 _inflightRefresh = null;
             }
         }
+    }
+
+    private async {{builtin.Task}}<string> RequestTokenAsync(
+        {{builtin.Uri}} tokenUrl,
+        {{builtin.Uri}} refreshUrl,
+        Dictionary<string, string> parameters,
+        Dictionary<string, string>? extraHeaders,
+        CancellationToken cancellationToken
+    )
+    {
+        string token = await RefreshOrFetchAsync(tokenUrl, refreshUrl, parameters, extraHeaders, cancellationToken)
+            .ConfigureAwait(false);
+        await NotifyListenerAsync(cancellationToken).ConfigureAwait(false);
+        return token;
     }
 
     private async {{builtin.Task}}<string> RefreshOrFetchAsync(
@@ -576,7 +788,12 @@ public sealed class OAuth2TokenManager
         CancellationToken cancellationToken
     )
     {
-        string responseBody = await PostFormAsync(tokenUrl, parameters, extraHeaders, cancellationToken).ConfigureAwait(false);
+        Dictionary<string, string> form = new(_tokenParams, StringComparer.Ordinal);
+        foreach (KeyValuePair<string, string> parameter in parameters)
+        {
+            form[parameter.Key] = parameter.Value;
+        }
+        string responseBody = await PostFormAsync(tokenUrl, form, extraHeaders, cancellationToken).ConfigureAwait(false);
         using JsonDocument doc = ParseTokenResponse(responseBody);
         JsonElement root = doc.RootElement;
         if (root.ValueKind != JsonValueKind.Object)

@@ -2406,4 +2406,70 @@ public sealed class ClientTest : IDisposable
         Assert.Equal("GET /abs?x=1&y=2 HTTP/1.1", RequestLine(server.Heads[0]));
         Assert.Equal("GET /rel?a=1&b=c HTTP/1.1", RequestLine(server.Heads[1]));
     }
+
+    [Fact(
+        DisplayName = "the request method sends an absolute URL on another origin than the base URL without the credential of the client, and never treats a URL that hides its host behind user information as the base URL"
+    )]
+    [Trait("bhv", "options950")]
+    public async global::System.Threading.Tasks.Task TheRequestMethodSendsAnAbsoluteUrlOnAnotherOriginWithoutTheCredentialOfTheClient()
+    {
+        using RawServer server = ReplyingServer([]);
+        using RawServer other = ReplyingServer([]);
+        using var client = ClientOf(server);
+
+        await client.RequestAsync(
+            "GET",
+            other.Url("/elsewhere"),
+            headers: new Dictionary<string, string> { ["X-Probe"] = "1" }
+        );
+        await client.RequestAsync(
+            "GET",
+            server.Url("/hidden").Replace("://", "://user@", StringComparison.Ordinal)
+        );
+
+        string head = Assert.Single(other.Heads);
+        Assert.Contains("X-Probe: 1", head, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Authorization:", head, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(
+            "Bearer test-token",
+            Assert.Single(server.Heads),
+            StringComparison.Ordinal
+        );
+    }
+
+    [Fact(
+        DisplayName = "the request method sends the credential of the client to an absolute URL on the origin of the base URL and to the origins the call allows, and to no other"
+    )]
+    [Trait("bhv", "options951")]
+    public async global::System.Threading.Tasks.Task TheRequestMethodSendsTheCredentialOfTheClientToTheOriginOfTheBaseUrlAndToTheOriginsTheCallAllows()
+    {
+        using RawServer server = ReplyingServer([]);
+        using RawServer other = ReplyingServer([]);
+        using var client = ClientOf(server);
+
+        await client.RequestAsync("GET", server.Url("/v1/things"));
+        await client.RequestAsync(
+            "GET",
+            other.Url("/elsewhere"),
+            options: new RequestOptions { CredentialOrigins = [other.Url("")] }
+        );
+        await client.RequestAsync(
+            "GET",
+            other.Url("/elsewhere"),
+            options: new RequestOptions { CredentialOrigins = ["https://files.example.com"] }
+        );
+
+        Assert.Contains(
+            "Authorization: Bearer test-token",
+            Assert.Single(server.Heads),
+            StringComparison.Ordinal
+        );
+        Assert.Equal(2, other.Heads.Count);
+        Assert.Contains(
+            "Authorization: Bearer test-token",
+            other.Heads[0],
+            StringComparison.Ordinal
+        );
+        Assert.DoesNotContain("Authorization:", other.Heads[1], StringComparison.Ordinal);
+    }
 }

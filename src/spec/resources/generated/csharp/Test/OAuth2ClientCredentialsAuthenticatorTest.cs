@@ -496,4 +496,49 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         Assert.Contains("client_secret=my-secret-value", client.LastBody, StringComparison.Ordinal);
         Assert.DoesNotContain("my-secret-value", auth.ToString(), StringComparison.Ordinal);
     }
+
+    [Fact(
+        DisplayName = "the client credentials authenticator sends its token parameters, hands its token to the listener and revokes it with its own client authentication"
+    )]
+    [Trait("bhv", "authoauthtwoclientcred950")]
+    public async global::System.Threading.Tasks.Task SendsItsTokenParametersHandsItsTokenToTheListenerAndRevokesIt()
+    {
+        var client = new FakeApiClient();
+        client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
+        client.Enqueue("");
+        var auth = new OAuth2ClientCredentialsAuthenticator(
+            "https://api.example.com",
+            "my-client-id",
+            "my-client-secret",
+            new Uri("https://auth.example.com/token"),
+            Scopes,
+            ClientAuthMethod.Basic
+        );
+        auth.SetApiClient(client);
+        auth.SetTokenParams(new Dictionary<string, string> { ["audience"] = "a" });
+        List<string> saved = [];
+        auth.SetTokenListener(
+            (token, _) =>
+            {
+                saved.Add(token.AccessToken.Expose());
+                return global::System.Threading.Tasks.Task.CompletedTask;
+            }
+        );
+
+        await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
+        string grant = client.LastBody!;
+        await auth.RevokeTokenAsync(
+            new Uri("https://auth.example.com/revoke"),
+            TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal("tok1", Assert.Single(saved));
+        Assert.EndsWith("&audience=a", grant, StringComparison.Ordinal);
+        Assert.Equal("https://auth.example.com/revoke", client.LastUrl!.AbsoluteUri);
+        Assert.Equal("token=tok1&token_type_hint=access_token", client.LastBody);
+        Assert.Equal(
+            "Basic " + Convert.ToBase64String("my-client-id:my-client-secret"u8.ToArray()),
+            client.LastHeaders["Authorization"]
+        );
+    }
 }
