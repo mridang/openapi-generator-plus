@@ -81,7 +81,10 @@ from ..errors import (
     OpenAPIException,
 )
 from ..errors.serialization_exception import SerializationException
+from ..auth._challenge_responder import ChallengeResponder, challenge_to_answer
+from ..auth.auth_server_client import AuthServerClient
 from ..auth.authenticator import Authenticator
+from ..auth.base_authenticator import BaseAuthenticator
 from ..auth.http_aware_authenticator import HttpAwareAuthenticator
 from ..auth.digest_authenticator import ChallengeAuthenticator
 
@@ -472,9 +475,28 @@ class _Payload:
 
 
 @dataclass
+class _Challenged:
+    """The authenticator of a call whose challenge callback is set, and the state it was sent in."""
+
+    configured: Authenticator
+    """The authenticator of the call, which may be the composite of several."""
+
+    owner: Authenticator
+    """The authenticator the callback is set on."""
+
+    responder: ChallengeResponder
+    given: Optional[Authenticator]
+    """The credentials of the callback that the call was sent with, if any."""
+
+    runs: int
+    """The number of finished runs of the callback before the credentials were read."""
+
+
+@dataclass
 class _PreparedCall:
     """One call whose arguments are checked and whose URL and credential are resolved."""
 
+    call: _ApiCall
     method: str
     url: str
     body: Any
@@ -483,7 +505,15 @@ class _PreparedCall:
     call_raw_body: Optional[Mapping[str, Any]]
     is_multipart: bool
     compress: bool
+    credentials: Optional[Authenticator]
+    """The credentials whose headers the next send carries."""
+
     renewable_auth: Optional[Authenticator]
+    """The credentials to renew after a 401, or ``None`` when there are none to renew."""
+
+    challenged: Optional[_Challenged]
+    """What answers a challenge of the API with new credentials, or ``None`` when no callback is set."""
+
     timeout: Optional[int]
     max_retries: Optional[int]
     should_retry: Optional[Callable[[RetryInfo, bool], bool]]
@@ -804,7 +834,11 @@ class BaseApi:
         ):
             auth.set_api_client(self._api_client)
 
+        # The credentials a challenge callback gave are sent in place of their authenticator, and
+        # everything below looks at those.
+        answerable = _challenged_of(effective_auth)
         if effective_auth is not None:
+            effective_auth = self._current_credentials(effective_auth)
             query_params.update(effective_auth.get_query_params())
 
         # A URL of the server may carry a query of its own.
@@ -840,9 +874,7 @@ class BaseApi:
         call_header_names = {name.lower() for name in call_headers or {}}
         # A 401 to the caller's own Authorization says nothing about the authenticator's
         # credential, so nothing is renewed and nothing is sent again.
-        renewable_auth = (
-            None if "authorization" in call_header_names else effective_auth
-        )
+        own_authorization = "authorization" in call_header_names
 
         # Made once for the call, so the call hook sees it and every attempt sends the same key (D450).
         idempotency_headers = (
@@ -880,7 +912,8 @@ class BaseApi:
                 _merge_headers(headers, call.header_params)
             if call_headers:
                 _merge_headers(headers, call_headers)
-            if effective_auth is not None:
+            credentials = prepared.credentials
+            if effective_auth is not None and credentials is not None:
                 # Offload auth-header acquisition to a worker thread. For OAuth this
                 # call acquires a threading.Lock and may perform a blocking HTTP
                 # token exchange; running it inline on the event-loop thread would
@@ -892,12 +925,14 @@ class BaseApi:
                 auth_headers = {
                     name: value
                     for name, value in (
-                        await asyncio.to_thread(effective_auth.get_auth_headers)
+                        await asyncio.to_thread(credentials.get_auth_headers)
                     ).items()
                     if name.lower() not in call_header_names
                 }
                 auth_names = {name.lower() for name in auth_headers}
                 _merge_headers(headers, auth_headers)
+                # New credentials of a challenge callback replace the headers only. The cookies and
+                # the query of the call stay as they were resolved.
                 cookies = effective_auth.get_cookie_params()
                 if cookies:
                     # RFC 6265 — don't URL-encode cookie name/value; most cookie
@@ -925,8 +960,10 @@ class BaseApi:
                     else:
                         headers["Cookie"] = cookie_str
                 # A challenge authenticator answers the challenge it remembers (D192).
-                if isinstance(renewable_auth, ChallengeAuthenticator):
-                    answer = renewable_auth.authorization(
+                if not own_authorization and isinstance(
+                    credentials, ChallengeAuthenticator
+                ):
+                    answer = credentials.authorization(
                         call.method.upper(), _request_target(url)
                     )
                     if answer is not None:
@@ -961,6 +998,7 @@ class BaseApi:
         if max_retries is None and options is not None:
             max_retries = options.max_retries
         prepared = _PreparedCall(
+            call=call,
             method=call.method,
             url=url,
             body=body,
@@ -969,7 +1007,9 @@ class BaseApi:
             call_raw_body=call_raw_body,
             is_multipart=is_multipart,
             compress=compress,
-            renewable_auth=renewable_auth,
+            credentials=effective_auth,
+            renewable_auth=None if own_authorization else effective_auth,
+            challenged=None if own_authorization else answerable,
             timeout=options.timeout if options is not None else None,
             max_retries=max_retries,
             should_retry=options.should_retry if options is not None else None,
@@ -978,6 +1018,44 @@ class BaseApi:
             build_headers=build_headers,
         )
         return prepared
+
+    def _call_info(self, prepared: _PreparedCall) -> CallInfo:
+        """What a call hook and a challenge callback are told of a call."""
+        call = prepared.call
+        split_url = urlsplit(prepared.url)
+        return CallInfo(
+            operation_id=call.operation_id or call.operation_name,
+            method=call.method.upper(),
+            url_template=call.url_template,
+            # No query string, fragment or credentials.
+            url=urlunsplit(
+                (
+                    split_url.scheme,
+                    split_url.netloc.rpartition("@")[2],
+                    split_url.path,
+                    "",
+                    "",
+                )
+            ),
+            server_address=(split_url.hostname or "").lower(),
+            clock=clock_of(self._api_client),
+        )
+
+    def _current_credentials(self, configured: Authenticator) -> Authenticator:
+        """The credentials to send now: those a challenge callback gave in place of their authenticator."""
+        if isinstance(configured, _AllOfAuthenticator):
+            return _all_of(
+                [self._current_credentials(part) for part in configured._parts]
+            )
+        responder = (
+            configured._challenge_responder
+            if isinstance(configured, BaseAuthenticator)
+            else None
+        )
+        given = responder.given if responder is not None else None
+        if isinstance(given, HttpAwareAuthenticator):
+            given.set_api_client(self._api_client)
+        return configured if given is None else given
 
     async def _fill_payload(
         self, prepared: _PreparedCall, headers: Dict[str, str]
@@ -1202,18 +1280,7 @@ class BaseApi:
             )
         prepared = self._prepare(call)
         # The path of the request without its query, named on every error.
-        split_url = urlsplit(prepared.url)
-        request_path = split_url.path
-        # The URL the call hook sees: no query string, fragment or credentials.
-        hook_url = urlunsplit(
-            (
-                split_url.scheme,
-                split_url.netloc.rpartition("@")[2],
-                split_url.path,
-                "",
-                "",
-            )
-        )
+        request_path = urlsplit(prepared.url).path
 
         headers = await prepared.build_headers()
 
@@ -1224,17 +1291,7 @@ class BaseApi:
         hook = self._config.call_hook
         if hook is not None:
             before = dict(headers)
-            observer = hook.start(
-                CallInfo(
-                    operation_id=call.operation_id or call.operation_name,
-                    method=call.method.upper(),
-                    url_template=call.url_template,
-                    url=hook_url,
-                    server_address=(split_url.hostname or "").lower(),
-                    clock=clock,
-                ),
-                headers,
-            )
+            observer = hook.start(self._call_info(prepared), headers)
             started = clock.monotonic()
             prepared.hook_set.update(
                 {
@@ -1534,7 +1591,8 @@ class BaseApi:
         ``max_retries`` and ``timeout`` when the Options object sets them. A ``401`` on a call
         authenticated by an OAuth2 or OpenID Connect authenticator drops the
         cached access token (the refresh token is kept) and replays the request
-        once with fresh headers; a second ``401`` is returned as it is. A body
+        once with fresh headers; a second ``401`` is returned as it is. A challenge
+        callback is asked first (D1123), and a call is replayed once at most. A body
         that cannot be sent twice (a stream or a multipart upload) is never
         retried or replayed. The retries and the replay share the one
         end-to-end ``TransportOptions.timeout``.
@@ -1605,6 +1663,38 @@ class BaseApi:
         response = await self._send_with_retries(
             prepared, headers, max_retries, attempts, deadline, send_recorded, observer
         )
+        if prepared.challenged is not None:
+            asked_at = clock.monotonic()
+            try:
+                answered = await self._answered_by_callback(
+                    prepared, prepared.challenged, response
+                )
+            except BaseException:
+                self._discard(response)
+                raise
+            # A person may have had to answer, so the wait is no part of the time of the call.
+            if deadline is not None:
+                deadline += clock.monotonic() - asked_at
+            if answered:
+                try:
+                    fresh_headers = await prepared.build_headers()
+                except OpenAPIException:
+                    # Credentials that cannot be read leave the refused response as the answer.
+                    prepared.credentials = auth
+                except BaseException:
+                    self._discard(response)
+                    raise
+                else:
+                    self._discard(response)
+                    return await self._send_with_retries(
+                        prepared,
+                        fresh_headers,
+                        max_retries,
+                        attempts,
+                        deadline,
+                        send,
+                        observer,
+                    )
         invalidate = getattr(auth, "invalidate_access_token", None)
         if (
             response.status_code == 401
@@ -1652,6 +1742,40 @@ class BaseApi:
                     observer,
                 )
         return response
+
+    async def _answered_by_callback(
+        self,
+        prepared: _PreparedCall,
+        challenged: _Challenged,
+        response: Union[ApiHttpResponse, ApiStreamResponse],
+    ) -> bool:
+        """Give the challenge of a refused call to the callback of its authenticator, and put the
+        new credentials on the call.
+
+        Returns:
+            Whether there are new credentials to send the call with once more. ``False`` leaves the
+            response as the answer of a client without a callback.
+        """
+        if response.status_code not in (401, 403):
+            return False
+        # A server may send several lines, so every line is read, joined as one value.
+        challenge = challenge_to_answer(
+            ", ".join(response.headers.get_all("www-authenticate"))
+        )
+        given = False
+        if challenge is not None and _is_replayable(prepared.payload.plain):
+            given = await challenged.responder.answer(
+                challenge,
+                self._call_info(prepared),
+                AuthServerClient(self._api_client),
+                challenged.owner,
+                challenged.runs,
+            )
+        if given:
+            prepared.credentials = self._current_credentials(challenged.configured)
+        elif response.status_code == 401 and challenged.given is not None:
+            challenged.responder.forget(challenged.given)
+        return given
 
     @staticmethod
     def _discard(response: Union[ApiHttpResponse, ApiStreamResponse]) -> None:
@@ -2050,6 +2174,24 @@ class BaseApi:
             request_path,
             error_schemas,
         )
+
+
+def _challenged_of(configured: Optional[Authenticator]) -> Optional[_Challenged]:
+    """The first credential of a call that has a challenge callback, or ``None`` when none has."""
+    if configured is None:
+        return None
+    for part in (
+        configured._parts
+        if isinstance(configured, _AllOfAuthenticator)
+        else [configured]
+    ):
+        responder = (
+            part._challenge_responder if isinstance(part, BaseAuthenticator) else None
+        )
+        if responder is not None and responder.is_active:
+            runs = responder.runs
+            return _Challenged(configured, part, responder, responder.given, runs)
+    return None
 
 
 class _AllOfAuthenticator(Authenticator):

@@ -19,6 +19,13 @@ template python/api_response.mustache
 template python/api_result.mustache
 template python/api_stream_response.mustache
 template python/auth/_credentials.mustache
+template python/auth/auth_server_client.mustache
+template python/auth/authentication_challenge.mustache
+template python/auth/challenge_callback.mustache
+template python/auth/challenge_responder.mustache
+template python/recipes/backchannel_sign_in.mustache
+template python/recipes/step_up.mustache
+loop challenges.cases
 template python/auth/api_key_authenticator.mustache
 template python/auth/api_key_location.mustache
 template python/auth/base_authenticator.mustache

@@ -11,10 +11,11 @@ from typing import Dict, Optional, Sequence
 from urllib.parse import quote, urlencode
 
 from ...api_client import ApiClient
+from ..base_authenticator import BaseAuthenticator
 from ..http_aware_authenticator import HttpAwareAuthenticator
 
 
-class OAuth2ImplicitAuthenticator(HttpAwareAuthenticator):
+class OAuth2ImplicitAuthenticator(BaseAuthenticator, HttpAwareAuthenticator):
     """Authenticator for the OAuth2 Implicit flow.
 
     Implements :class:`HttpAwareAuthenticator` so that any token refresh

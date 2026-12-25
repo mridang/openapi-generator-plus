@@ -14,6 +14,13 @@ from petstore_client.auth.base_authenticator import (
 from petstore_client.auth.http_aware_authenticator import (
     HttpAwareAuthenticator as HttpAwareAuthenticator,
 )
+from petstore_client.auth.auth_server_client import AuthServerClient as AuthServerClient
+from petstore_client.auth.authentication_challenge import (
+    AuthenticationChallenge as AuthenticationChallenge,
+)
+from petstore_client.auth.challenge_callback import (
+    ChallengeCallback as ChallengeCallback,
+)
 from petstore_client.auth.basic_authenticator import (
     BasicAuthenticator as BasicAuthenticator,
 )
@@ -32,6 +39,9 @@ __all__ = [
     "Authenticator",
     "BaseAuthenticator",
     "HttpAwareAuthenticator",
+    "AuthServerClient",
+    "AuthenticationChallenge",
+    "ChallengeCallback",
     "BasicAuthenticator",
     "DigestAuthenticator",
     "BearerAuthenticator",
