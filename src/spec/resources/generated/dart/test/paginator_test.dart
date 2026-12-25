@@ -14,6 +14,7 @@ import 'dart:io' as io;
 import 'package:test/test.dart';
 import 'package:petstore_client/petstore_client.dart';
 import 'package:petstore_client/src/link_header.dart';
+import 'package:petstore_client/src/paginator.dart' show PaginatorFactory;
 
 /// One request a paged-list server saw: the path, the decoded query and the
 /// headers (lower-cased names).

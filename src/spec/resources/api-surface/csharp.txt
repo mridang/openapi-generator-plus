@@ -1617,6 +1617,7 @@ PetstoreClient.Client: public PetstoreClient.Api.ProblemsApi Problems { get; }
 PetstoreClient.Client: public PetstoreClient.Api.StoreApi Store { get; }
 PetstoreClient.Client: public PetstoreClient.Api.TasksApi Tasks { get; }
 PetstoreClient.Client: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<object?>> RequestAsync(string method, string path, System.Collections.Generic.IReadOnlyDictionary<string, object?>? query = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? headers = null, object? body = null, PetstoreClient.RequestOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Client: public const string SdkVersion = "2.4.1"
 PetstoreClient.Client: public static PetstoreClient.Client FromEnvironment(string? host = null, string? token = null, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>? tokenProvider = null, PetstoreClient.TransportOptions? transportOptions = null, PetstoreClient.ICallHook? callHook = null)
 PetstoreClient.Client: public static PetstoreClient.Client WithAuthenticator(PetstoreClient.Auth.IAuthenticator authenticator, PetstoreClient.TransportOptions? transportOptions = null, PetstoreClient.ICallHook? callHook = null)
 PetstoreClient.Client: public static PetstoreClient.Client WithToken(string host, string accessToken, PetstoreClient.TransportOptions? transportOptions = null, PetstoreClient.ICallHook? callHook = null)
@@ -5059,6 +5060,7 @@ PetstoreClient.Models.WrapperInner: public string? Extra { get; init; }
 PetstoreClient.Models.WrapperInner: public virtual bool Equals(PetstoreClient.Models.WrapperInner? other)
 PetstoreClient.OpenTelemetryCallHook: public .ctor()
 PetstoreClient.OpenTelemetryCallHook: public .ctor(System.Diagnostics.Metrics.IMeterFactory? meterFactory)
+PetstoreClient.OpenTelemetryCallHook: public .ctor(System.Diagnostics.Metrics.IMeterFactory? meterFactory, System.Diagnostics.DistributedContextPropagator? propagator)
 PetstoreClient.OpenTelemetryCallHook: public PetstoreClient.ICallObserver? Start(PetstoreClient.CallInfo info, System.Collections.Generic.IDictionary<string, string> headers)
 PetstoreClient.OpenTelemetryCallHook: public void Dispose()
 PetstoreClient.Page<T, TCursor>: public .ctor(System.Collections.Generic.IEnumerable<T?> items, TCursor? nextCursor, PetstoreClient.IApiResult result)

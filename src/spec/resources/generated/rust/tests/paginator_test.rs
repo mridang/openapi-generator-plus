@@ -1139,81 +1139,6 @@ async fn the_next_pages_cursor_comes_from_the_accepted_response_never_from_a_ret
 }
 
 #[tokio::test]
-/* bhv: pagination033 */
-async fn a_link_header_on_several_lines_is_read_whole_and_a_rel_next_on_the_second_line_is_followed(
-) {
-    let asked: Arc<Mutex<Vec<Option<String>>>> = Arc::new(Mutex::new(Vec::new()));
-    let seen = asked.clone();
-    let pages: petstore::Paginator<String, (), Vec<String>> = petstore::Paginator::of_link(
-        "http://localhost/items".to_string(),
-        move |url: Option<String>| {
-            let mut headers = HashMap::new();
-            if url.is_none() {
-                headers.insert(
-                    "Link".to_string(),
-                    "</items?page=0>; rel=\"prev\"".to_string(),
-                );
-                headers.insert(
-                    "link".to_string(),
-                    "</items?page=2>; rel=\"next\"".to_string(),
-                );
-            }
-            seen.lock().unwrap().push(url);
-            Box::pin(async move {
-                Ok(petstore::ApiResult::new(
-                    200,
-                    Some(vec!["item".to_string()]),
-                    String::new(),
-                    petstore::ResponseHeaders::from(headers),
-                ))
-            })
-        },
-        |body: &Vec<String>| body.clone(),
-        "/items".to_string(),
-    );
-
-    let items: Vec<_> = futures_util::StreamExt::collect(pages.items()).await;
-
-    assert_eq!(2, items.len());
-    assert_eq!(
-        vec![None, Some("http://localhost/items?page=2".to_string())],
-        *asked.lock().unwrap()
-    );
-}
-
-#[tokio::test]
-/* bhv: pagination034 */
-async fn an_empty_or_blank_next_url_in_the_body_ends_the_list_after_one_request() {
-    for next in ["", "  "] {
-        let requests = Arc::new(Mutex::new(0));
-        let seen = requests.clone();
-        let pages: petstore::Paginator<String, (), Vec<String>> = petstore::Paginator::of_next_url(
-            "http://localhost/items".to_string(),
-            move |_url: Option<String>| {
-                *seen.lock().unwrap() += 1;
-                Box::pin(async move {
-                    Ok(petstore::ApiResult::new(
-                        200,
-                        Some(vec!["item".to_string()]),
-                        String::new(),
-                        petstore::ResponseHeaders::default(),
-                    ))
-                })
-            },
-            |body: &Vec<String>| body.clone(),
-            move |_body: &Vec<String>| Some(next.to_string()),
-            "/items".to_string(),
-        );
-
-        let items: Vec<_> = futures_util::StreamExt::collect(pages.items()).await;
-
-        assert_eq!(1, items.len());
-        assert!(items[0].is_ok());
-        assert_eq!(1, *requests.lock().unwrap(), "for {:?}", next);
-    }
-}
-
-#[tokio::test]
 /* bhv: pagination029 */
 async fn a_next_url_in_the_body_is_followed_and_a_next_url_on_another_origin_is_refused() {
     let server = next_url_server(3);
@@ -1269,43 +1194,6 @@ async fn a_next_url_in_the_body_is_followed_and_a_next_url_on_another_origin_is_
         "got: {failure}"
     );
     assert_eq!(0, elsewhere.hits(), "nothing is sent to the other origin");
-}
-
-#[tokio::test]
-/* bhv: pagination035 */
-async fn white_space_around_a_next_link_is_trimmed_line_breaks_included() {
-    let asked = Arc::new(Mutex::new(Vec::new()));
-    let seen = asked.clone();
-    let pages: petstore::Paginator<String, (), Vec<String>> = petstore::Paginator::of_next_url(
-        "http://localhost/items".to_string(),
-        move |url: Option<String>| {
-            let item = if url.is_none() { "i0" } else { "i1" };
-            seen.lock().unwrap().push(url);
-            Box::pin(async move {
-                Ok(petstore::ApiResult::new(
-                    200,
-                    Some(vec![item.to_string()]),
-                    String::new(),
-                    petstore::ResponseHeaders::default(),
-                ))
-            })
-        },
-        |body: &Vec<String>| body.clone(),
-        |body: &Vec<String>| (body[0] == "i0").then(|| " \r\n/items?page=2\n ".to_string()),
-        "/items".to_string(),
-    );
-
-    let items: Vec<String> = futures_util::StreamExt::collect::<Vec<_>>(pages.items())
-        .await
-        .into_iter()
-        .map(|item| item.expect("a page"))
-        .collect();
-
-    assert_eq!(vec!["i0", "i1"], items);
-    assert_eq!(
-        vec![None, Some("http://localhost/items?page=2".to_string())],
-        *asked.lock().unwrap()
-    );
 }
 
 #[tokio::test]

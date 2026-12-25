@@ -198,7 +198,8 @@ class PaginatorTest {
   private static PetApi petApi(
       PagedServer server, TransportOptions transport, Map<String, String> defaultHeaders) {
     return new PetApi(
-        new DefaultApiClient(transport), new Configuration(server.url(), defaultHeaders));
+        new DefaultApiClient(transport),
+        Configuration.builder().baseUrl(server.url()).defaultHeaders(defaultHeaders).build());
   }
 
   private static List<String> names(Iterable<com.example.petstore.models.Pet> pets) {
@@ -735,7 +736,7 @@ class PaginatorTest {
       PetApi api =
           new PetApi(
               new DefaultApiClient(TransportOptions.builder().maxRetries(0).build()),
-              new Configuration(server.url(), Map.of()),
+              Configuration.builder().baseUrl(server.url()).build(),
               rotating);
       names(api.listPetCatalogPages());
       assertEquals("Bearer token-1", server.seen.get(0).headers().get("authorization"));

@@ -460,7 +460,7 @@ class MetadataTest {
     @DisplayName("the Makefile has the target names that every SDK shares")
     void theMakefileHasTheTargetNamesThatEverySDKShares() throws IOException {
         String makefile = Files.readString(Path.of("Makefile"));
-        for (String target : List.of("install", "build", "test", "lint", "format", "analyze", "docs", "clean")) {
+        for (String target : java.util.List.of("install", "build", "test", "lint", "format", "analyze", "docs", "clean")) {
             assertThat(makefile).containsPattern("(?m)^" + target + ":");
         }
     }

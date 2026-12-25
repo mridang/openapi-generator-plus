@@ -990,6 +990,7 @@ PetstoreClient.Client: let tasks: TasksApi
 PetstoreClient.Client: static func fromEnvironment(host: String? = nil, token: String? = nil, tokenProvider: (() async throws -> String)? = nil, transportOptions: TransportOptions? = nil, callHook: (any CallHook)? = nil) throws -> Client
 PetstoreClient.Client: static func withAuthenticator(_: any Authenticator, transportOptions: TransportOptions? = nil, callHook: (any CallHook)? = nil) throws -> Client
 PetstoreClient.Client: static func withToken(host: String, accessToken: String, transportOptions: TransportOptions? = nil, callHook: (any CallHook)? = nil) throws -> Client
+PetstoreClient.Client: static let version: String
 PetstoreClient.ClientAuthMethod: case basic
 PetstoreClient.ClientAuthMethod: case body
 PetstoreClient.ClientAuthMethod: conforms to Swift.Equatable

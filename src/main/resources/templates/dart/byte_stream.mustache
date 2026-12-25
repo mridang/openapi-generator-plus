@@ -128,3 +128,7 @@ final class ByteStream extends Stream<List<int>> {
   String toString() =>
       'ByteStream(statusCode: $statusCode, bytesDelivered: $_delivered)';
 }
+
+/// Whether [stream] was closed. The line reader asks it before it subscribes. The
+/// barrel does not export it: a stream exposes no closed flag.
+bool isByteStreamClosed(ByteStream stream) => stream._closed;

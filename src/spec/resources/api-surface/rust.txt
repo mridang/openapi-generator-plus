@@ -1676,10 +1676,8 @@ fn petstore::BodySource::is_replayable(&self) -> bool
 fn petstore::BodySource::length(&self) -> Option<u64>
 fn petstore::BodySource::once<S>(S) -> Self where S: futures_core::Stream<Item = Result<bytes::Bytes>> + Send + 'static
 fn petstore::BodySource::with_length(self, u64) -> Self
-fn petstore::ByteStream::bytes_delivered(&self) -> u64
 fn petstore::ByteStream::close(&mut self)
 fn petstore::ByteStream::headers(&self) -> &petstore::ResponseHeaders
-fn petstore::ByteStream::is_closed(&self) -> bool
 fn petstore::ByteStream::new(u16, petstore::ResponseHeaders, petstore::BodyStream) -> Self
 fn petstore::ByteStream::status_code(&self) -> u16
 fn petstore::CallHook::start(&self, &petstore::CallInfo, &mut HashMap<String, String>) -> Option<Box<dyn petstore::CallObserver>>
@@ -1747,7 +1745,6 @@ fn petstore::DefaultApiClient::new(Option<petstore::TransportOptions>) -> Self
 fn petstore::DefaultApiClient::with_client(reqwest::Client, Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::JsonLinesStream<T>::close(&mut self)
 fn petstore::JsonLinesStream<T>::headers(&self) -> &petstore::ResponseHeaders
-fn petstore::JsonLinesStream<T>::lines_read(&self) -> u64
 fn petstore::JsonLinesStream<T>::status_code(&self) -> u16
 fn petstore::JsonValue::as_bool(&self) -> Option<bool>
 fn petstore::JsonValue::as_f64(&self) -> Option<f64>
@@ -1761,16 +1758,13 @@ fn petstore::JsonValue::new(serde_json::Value) -> Self
 fn petstore::JsonValue::null() -> Self
 fn petstore::JsonValue::to_json_string(&self) -> Result<String, serde_json::Error>
 fn petstore::OpenTelemetryCallHook::new() -> Self
+fn petstore::OpenTelemetryCallHook::with_propagator<P>(self, P) -> Self where P: opentelemetry::TextMapPropagator + Send + Sync + 'static
 fn petstore::OpenTelemetryCallHook::with_providers<T, M>(&T, &M) -> Self where T: opentelemetry::TracerProvider, <T as opentelemetry::TracerProvider>::Tracer: Send + Sync + 'static, <<T as opentelemetry::TracerProvider>::Tracer as opentelemetry::Tracer>::Span: Send + Sync + 'static, M: opentelemetry::MeterProvider
 fn petstore::Page<T, C, B>::into_items(self) -> Vec<T>
 fn petstore::Page<T, C, B>::items(&self) -> &[T]
 fn petstore::Page<T, C, B>::next_cursor(&self) -> Option<&C>
 fn petstore::Page<T, C, B>::result(&self) -> &petstore::ApiResult<B>
-fn petstore::Paginator<T, (), B>::of_link<F, I>(String, F, I, String) -> Self where F: Fn(Option<String>) -> petstore::paginator::PageFuture<B> + Send + Sync + 'static, I: Fn(&B) -> Vec<T> + Send + Sync + 'static
-fn petstore::Paginator<T, (), B>::of_next_url<F, I, N>(String, F, I, N, String) -> Self where F: Fn(Option<String>) -> petstore::paginator::PageFuture<B> + Send + Sync + 'static, I: Fn(&B) -> Vec<T> + Send + Sync + 'static, N: Fn(&B) -> Option<String> + Send + Sync + 'static
-fn petstore::Paginator<T, C, B>::from_pages<F, S>(F) -> Self where F: Fn() -> S + Send + Sync + 'static, S: futures_core::Stream<Item = Result<petstore::Page<T, C, B>, petstore::errors::Error>> + Send + 'static
 fn petstore::Paginator<T, C, B>::items(&self) -> impl futures_core::Stream<Item = Result<T, petstore::errors::Error>> + Send + Unpin + 'static
-fn petstore::Paginator<T, C, B>::of_cursor<F, I, N, M>(Option<C>, F, I, N, M, String) -> Self where F: Fn(Option<C>) -> petstore::paginator::PageFuture<B> + Send + Sync + 'static, I: Fn(&B) -> Vec<T> + Send + Sync + 'static, N: Fn(&B, Option<&C>, usize) -> Option<C> + Send + Sync + 'static, M: Fn(&B) -> bool + Send + Sync + 'static
 fn petstore::Paginator<T, C, B>::pages(&self) -> impl futures_core::Stream<Item = Result<petstore::Page<T, C, B>, petstore::errors::Error>> + Send + Unpin + 'static
 fn petstore::RequestOptions::cancellation_token(self, tokio_util::CancellationToken) -> Self
 fn petstore::RequestOptions::max_retries(self, u32) -> Self
@@ -3822,11 +3816,6 @@ fn petstore::models::vec::deserialize<'de, D: serde::Deserializer<'de>>(D) -> Re
 fn petstore::models::vec::serialize<S: serde::Serializer>(&Vec<Vec<u8>>, S) -> Result<<S as serde::Serializer>::Ok, <S as serde::Serializer>::Error>
 fn petstore::models::vec_option::deserialize<'de, D: serde::Deserializer<'de>>(D) -> Result<Option<Vec<Vec<u8>>>, <D as serde::Deserializer>::Error>
 fn petstore::models::vec_option::serialize<S: serde::Serializer>(&Option<Vec<Vec<u8>>>, S) -> Result<<S as serde::Serializer>::Ok, <S as serde::Serializer>::Error>
-fn petstore::paginator::CursorOf::cursor_of(&self) -> Option<C>
-fn petstore::paginator::CursorValue::is_blank(&self) -> bool
-fn petstore::paginator::ItemsOf::items_of(&self) -> Vec<T>
-fn petstore::paginator::MoreOf::more_of(&self) -> bool
-fn petstore::paginator::UrlOf::url_of(&self) -> Option<String>
 fn petstore::proto_duration::deserialize<'de, D: serde::Deserializer<'de>>(D) -> Result<chrono::TimeDelta, <D as serde::Deserializer>::Error>
 fn petstore::proto_duration::format(&chrono::TimeDelta) -> String
 fn petstore::proto_duration::option::deserialize<'de, D: serde::Deserializer<'de>>(D) -> Result<Option<chrono::TimeDelta>, <D as serde::Deserializer>::Error>
@@ -7880,11 +7869,6 @@ trait petstore::api::TasksApiTrait
 trait petstore::auth::HttpAwareAuthenticator: petstore::Authenticator
 trait petstore::errors::ApiErrorInfo
 trait petstore::errors::OpenAPIException: Error + Send + Sync
-trait petstore::paginator::CursorOf<C>
-trait petstore::paginator::CursorValue: Clone + PartialEq + Send + Sync + 'static
-trait petstore::paginator::ItemsOf<T>
-trait petstore::paginator::MoreOf
-trait petstore::paginator::UrlOf
 type petstore::BodyStream = Pin<Box<dyn futures_core::Stream<Item = Result<bytes::Bytes, Box<dyn Error + Send + Sync>>> + Send>>
 type petstore::ClientTrait::Adoptions: petstore::api::AdoptionsApiTrait
 type petstore::ClientTrait::Documents: petstore::api::DocumentsApiTrait
@@ -7901,7 +7885,6 @@ type petstore::body_source::BodyChunks = Pin<Box<dyn futures_core::Stream<Item =
 type petstore::errors::ErrorFactory = fn(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
 type petstore::models::GeoPoint = (f64, f64, String)
 type petstore::models::LetterRoute = (String, i32)
-type petstore::paginator::PageFuture<B> = Pin<Box<dyn Future<Output = Result<petstore::ApiResult<B>, petstore::errors::Error>> + Send>>
 use petstore::CancellationToken = tokio_util::sync::CancellationToken
 variant petstore::api::GetMultiServerPetInfoServerChannel::AB
 variant petstore::api::GetMultiServerPetInfoServerChannel::ITS
