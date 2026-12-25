@@ -51,9 +51,9 @@ func newStoreApiForIntegration(t *testing.T) *petstore.StoreApi {
 	return petstore.NewStoreApi(client, config, nil, petstore.Credentials{})
 }
 
-func newStoreApiForMock(t *testing.T, server *httptest.Server) *petstore.StoreApi {
+func newStoreApiForMock(t *testing.T, baseURL string) *petstore.StoreApi {
 	t.Helper()
-	config := petstore.NewConfigurationBuilder().BaseURL(server.URL).Build()
+	config := petstore.NewConfigurationBuilder().BaseURL(baseURL).Build()
 	client := petstore.NewDefaultApiClient(noRetryTransport(t))
 	return petstore.NewStoreApi(client, config, nil, petstore.Credentials{})
 }
@@ -64,15 +64,14 @@ func newStoreApiForMock(t *testing.T, server *httptest.Server) *petstore.StoreAp
 func TestStoreApi_CreateAccountSendsTheWriteOnlyPasswordAndDecodesTheReadOnlyId(t *testing.T) {
 	t.Parallel()
 	var gotBody, gotMethod, gotPath, gotAuth string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		raw, _ := io.ReadAll(r.Body)
 		gotBody, gotMethod, gotPath, gotAuth = string(raw), r.Method, r.URL.Path, r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":7,"username":"u"}`))
 	}))
-	defer server.Close()
-	api := newStoreApiForMock(t, server)
+	api := newStoreApiForMock(t, server.URL)
 
 	password := secret.NewSecretString("p")
 	result, err := api.CreateAccount(context.Background(), models.Account{Username: "u", Password: &password})
@@ -130,14 +129,13 @@ func TestStoreApi_GetOrderByIdPicksTheStatusSpecificErrorClassForEachTypedStatus
 func TestStoreApi_TestGetOrderByTrackingIdPutsTheLowercaseUuidInThePath(t *testing.T) {
 	t.Parallel()
 	var gotPath string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotPath = r.URL.Path
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`{"id":1}`))
 	}))
-	defer server.Close()
-	api := newStoreApiForMock(t, server)
+	api := newStoreApiForMock(t, server.URL)
 
 	id := uuid.MustParse("E621E1F8-C36C-495A-93FC-0C247A3E6E5F")
 	trackingOptions := &options.GetOrderByTrackingIdOptions{
@@ -272,14 +270,13 @@ func TestStoreApi_GetInventoryWithHttpInfoReturnsTheFullResultWithItsStatusCode(
 // bhv: operations106
 func TestStoreApi_GettingAnOrderThatIsNotFoundRaisesTheNotFoundError(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(404)
 		_, _ = w.Write([]byte(`{"message":"Order not found"}`))
 	}))
-	defer server.Close()
 
-	api := newStoreApiForMock(t, server)
+	api := newStoreApiForMock(t, server.URL)
 
 	_, err := api.GetOrderById(context.Background(), int64(99999))
 	if err == nil {
@@ -297,14 +294,13 @@ func TestStoreApi_GettingAnOrderThatIsNotFoundRaisesTheNotFoundError(t *testing.
 // bhv: operations118
 func TestStoreApi_PlacingAnOrderThatFailsWithAServerErrorRaisesTheServerError(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(500)
 		_, _ = w.Write([]byte(`{"message":"Internal server error"}`))
 	}))
-	defer server.Close()
 
-	api := newStoreApiForMock(t, server)
+	api := newStoreApiForMock(t, server.URL)
 
 	order := models.NewOrder()
 	_, err := api.PlaceOrder(context.Background(), order)
@@ -327,14 +323,13 @@ func TestStoreApi_PlacingAnOrderThatFailsWithAServerErrorRaisesTheServerError(t 
 // bhv: operations101
 func TestStoreApi_GetGroupedCategoriesDeserializesNestedLeavesToTypedModels(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte(`[{"a":{"id":1,"name":"Dogs"}},{"b":{"id":2,"name":"Cats"}}]`))
 	}))
-	defer server.Close()
 
-	api := newStoreApiForMock(t, server)
+	api := newStoreApiForMock(t, server.URL)
 
 	result, err := api.GetGroupedCategories(context.Background())
 	if err != nil {
@@ -369,14 +364,13 @@ func TestStoreApi_GetGroupedCategoriesDeserializesNestedLeavesToTypedModels(t *t
 // bhv: operations100
 func TestStoreApi_DeletingAnOrderThatIsNotFoundRaisesTheNotFoundError(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(404)
 		_, _ = w.Write([]byte(`{"message":"Order not found"}`))
 	}))
-	defer server.Close()
 
-	api := newStoreApiForMock(t, server)
+	api := newStoreApiForMock(t, server.URL)
 
 	err := api.DeleteOrder(context.Background(), int64(99999))
 	if err == nil {
@@ -390,8 +384,9 @@ func TestStoreApi_DeletingAnOrderThatIsNotFoundRaisesTheNotFoundError(t *testing
 
 // jsonStoreServer answers every request with the given JSON body and hands the
 // request to seen, so a test can assert what the operation put on the wire.
-func jsonStoreServer(body string, seen func(*http.Request)) *httptest.Server {
-	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+func jsonStoreServer(t *testing.T, body string, seen func(*http.Request)) *mountedServer {
+	t.Helper()
+	return mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen(r)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(200)
@@ -406,14 +401,13 @@ func jsonStoreServer(body string, seen func(*http.Request)) *httptest.Server {
 func TestStoreApi_GetBySwatchSendsTheEnumWireValueInThePathQueryAndHeader(t *testing.T) {
 	t.Parallel()
 	var path, query, header string
-	server := jsonStoreServer(`{"id":1,"name":"echo"}`, func(r *http.Request) {
+	server := jsonStoreServer(t, `{"id":1,"name":"echo"}`, func(r *http.Request) {
 		path = r.URL.Path
 		query = r.URL.RawQuery
 		header = r.Header.Get("Preferred-Swatch")
 	})
-	defer server.Close()
 
-	api := newStoreApiForMock(t, server)
+	api := newStoreApiForMock(t, server.URL)
 	querySwatch := models.SwatchGreen
 	preferred := models.SwatchBlue
 	result, err := api.GetBySwatch(context.Background(), models.SwatchRed, &options.GetBySwatchOptions{
@@ -442,13 +436,12 @@ func TestStoreApi_GetBySwatchSendsTheEnumWireValueInThePathQueryAndHeader(t *tes
 func TestStoreApi_GetBySwatchOmitsTheOptionalQueryParameterAndHeaderWhenTheyAreNotSet(t *testing.T) {
 	t.Parallel()
 	var query, header string
-	server := jsonStoreServer(`{"id":1}`, func(r *http.Request) {
+	server := jsonStoreServer(t, `{"id":1}`, func(r *http.Request) {
 		query = r.URL.RawQuery
 		header = r.Header.Get("Preferred-Swatch")
 	})
-	defer server.Close()
 
-	api := newStoreApiForMock(t, server)
+	api := newStoreApiForMock(t, server.URL)
 	if _, err := api.GetBySwatch(context.Background(), models.SwatchRed, nil); err != nil {
 		t.Fatalf("GetBySwatch failed: %v", err)
 	}
@@ -468,9 +461,8 @@ func TestStoreApi_NestedContainerOperationsDecodeTypedLeaves(t *testing.T) {
 
 	t.Run("matrix", func(t *testing.T) {
 		t.Parallel()
-		server := jsonStoreServer(`[[1,2],[3,4]]`, func(*http.Request) {})
-		defer server.Close()
-		result, err := newStoreApiForMock(t, server).GetMatrix(context.Background())
+		server := jsonStoreServer(t, `[[1,2],[3,4]]`, func(*http.Request) {})
+		result, err := newStoreApiForMock(t, server.URL).GetMatrix(context.Background())
 		if err != nil {
 			t.Fatalf("GetMatrix failed: %v", err)
 		}
@@ -482,9 +474,8 @@ func TestStoreApi_NestedContainerOperationsDecodeTypedLeaves(t *testing.T) {
 
 	t.Run("swatch", func(t *testing.T) {
 		t.Parallel()
-		server := jsonStoreServer(`"green"`, func(*http.Request) {})
-		defer server.Close()
-		result, err := newStoreApiForMock(t, server).GetSwatch(context.Background())
+		server := jsonStoreServer(t, `"green"`, func(*http.Request) {})
+		result, err := newStoreApiForMock(t, server.URL).GetSwatch(context.Background())
 		if err != nil {
 			t.Fatalf("GetSwatch failed: %v", err)
 		}
@@ -495,9 +486,8 @@ func TestStoreApi_NestedContainerOperationsDecodeTypedLeaves(t *testing.T) {
 
 	t.Run("swatch groups", func(t *testing.T) {
 		t.Parallel()
-		server := jsonStoreServer(`[{"warm":"red"},{"cool":"blue"}]`, func(*http.Request) {})
-		defer server.Close()
-		result, err := newStoreApiForMock(t, server).GetSwatchGroups(context.Background())
+		server := jsonStoreServer(t, `[{"warm":"red"},{"cool":"blue"}]`, func(*http.Request) {})
+		result, err := newStoreApiForMock(t, server.URL).GetSwatchGroups(context.Background())
 		if err != nil {
 			t.Fatalf("GetSwatchGroups failed: %v", err)
 		}
@@ -509,9 +499,8 @@ func TestStoreApi_NestedContainerOperationsDecodeTypedLeaves(t *testing.T) {
 
 	t.Run("timestamp groups", func(t *testing.T) {
 		t.Parallel()
-		server := jsonStoreServer(`[{"created":"2024-01-02T03:04:05.000Z"}]`, func(*http.Request) {})
-		defer server.Close()
-		result, err := newStoreApiForMock(t, server).GetTimestampGroups(context.Background())
+		server := jsonStoreServer(t, `[{"created":"2024-01-02T03:04:05.000Z"}]`, func(*http.Request) {})
+		result, err := newStoreApiForMock(t, server.URL).GetTimestampGroups(context.Background())
 		if err != nil {
 			t.Fatalf("GetTimestampGroups failed: %v", err)
 		}
@@ -526,9 +515,8 @@ func TestStoreApi_NestedContainerOperationsDecodeTypedLeaves(t *testing.T) {
 
 	t.Run("tree", func(t *testing.T) {
 		t.Parallel()
-		server := jsonStoreServer(`{"value":"root","child":{"value":"leaf"}}`, func(*http.Request) {})
-		defer server.Close()
-		result, err := newStoreApiForMock(t, server).GetTree(context.Background())
+		server := jsonStoreServer(t, `{"value":"root","child":{"value":"leaf"}}`, func(*http.Request) {})
+		result, err := newStoreApiForMock(t, server.URL).GetTree(context.Background())
 		if err != nil {
 			t.Fatalf("GetTree failed: %v", err)
 		}
@@ -542,9 +530,8 @@ func TestStoreApi_NestedContainerOperationsDecodeTypedLeaves(t *testing.T) {
 // bhv: operations109
 func TestStoreApi_GetMatrixDecodesAnArrayOfIntegerArrays(t *testing.T) {
 	t.Parallel()
-	server := jsonStoreServer(`[[1,2],[3,4]]`, func(*http.Request) {})
-	defer server.Close()
-	result, err := newStoreApiForMock(t, server).GetMatrix(context.Background())
+	server := jsonStoreServer(t, `[[1,2],[3,4]]`, func(*http.Request) {})
+	result, err := newStoreApiForMock(t, server.URL).GetMatrix(context.Background())
 	if err != nil {
 		t.Fatalf("GetMatrix failed: %v", err)
 	}
@@ -557,9 +544,8 @@ func TestStoreApi_GetMatrixDecodesAnArrayOfIntegerArrays(t *testing.T) {
 // bhv: operations113
 func TestStoreApi_GetSwatchDecodesABareEnum(t *testing.T) {
 	t.Parallel()
-	server := jsonStoreServer(`"green"`, func(*http.Request) {})
-	defer server.Close()
-	result, err := newStoreApiForMock(t, server).GetSwatch(context.Background())
+	server := jsonStoreServer(t, `"green"`, func(*http.Request) {})
+	result, err := newStoreApiForMock(t, server.URL).GetSwatch(context.Background())
 	if err != nil {
 		t.Fatalf("GetSwatch failed: %v", err)
 	}
@@ -572,9 +558,8 @@ func TestStoreApi_GetSwatchDecodesABareEnum(t *testing.T) {
 // bhv: operations114
 func TestStoreApi_GetSwatchGroupsDecodesEnumLeavesIntoSwatch(t *testing.T) {
 	t.Parallel()
-	server := jsonStoreServer(`[{"warm":"red"},{"cool":"blue"}]`, func(*http.Request) {})
-	defer server.Close()
-	result, err := newStoreApiForMock(t, server).GetSwatchGroups(context.Background())
+	server := jsonStoreServer(t, `[{"warm":"red"},{"cool":"blue"}]`, func(*http.Request) {})
+	result, err := newStoreApiForMock(t, server.URL).GetSwatchGroups(context.Background())
 	if err != nil {
 		t.Fatalf("GetSwatchGroups failed: %v", err)
 	}
@@ -587,9 +572,8 @@ func TestStoreApi_GetSwatchGroupsDecodesEnumLeavesIntoSwatch(t *testing.T) {
 // bhv: operations115
 func TestStoreApi_GetTimestampGroupsDecodesDateTimeLeavesIntoDate(t *testing.T) {
 	t.Parallel()
-	server := jsonStoreServer(`[{"created":"2024-01-02T03:04:05.000Z"}]`, func(*http.Request) {})
-	defer server.Close()
-	result, err := newStoreApiForMock(t, server).GetTimestampGroups(context.Background())
+	server := jsonStoreServer(t, `[{"created":"2024-01-02T03:04:05.000Z"}]`, func(*http.Request) {})
+	result, err := newStoreApiForMock(t, server.URL).GetTimestampGroups(context.Background())
 	if err != nil {
 		t.Fatalf("GetTimestampGroups failed: %v", err)
 	}
@@ -605,9 +589,8 @@ func TestStoreApi_GetTimestampGroupsDecodesDateTimeLeavesIntoDate(t *testing.T) 
 // bhv: operations116
 func TestStoreApi_GetTreeDecodesTheSelfRecursiveModel(t *testing.T) {
 	t.Parallel()
-	server := jsonStoreServer(`{"value":"root","child":{"value":"leaf"}}`, func(*http.Request) {})
-	defer server.Close()
-	result, err := newStoreApiForMock(t, server).GetTree(context.Background())
+	server := jsonStoreServer(t, `{"value":"root","child":{"value":"leaf"}}`, func(*http.Request) {})
+	result, err := newStoreApiForMock(t, server.URL).GetTree(context.Background())
 	if err != nil {
 		t.Fatalf("GetTree failed: %v", err)
 	}
@@ -621,10 +604,9 @@ func TestStoreApi_GetTreeDecodesTheSelfRecursiveModel(t *testing.T) {
 // bhv: operations108
 func TestStoreApi_GetDepartmentDecodesTheMutuallyRecursiveModels(t *testing.T) {
 	t.Parallel()
-	server := jsonStoreServer(`{"name":"eng","lead":{"name":"ada","department":{"name":"inner"}}}`, func(*http.Request) {})
-	defer server.Close()
+	server := jsonStoreServer(t, `{"name":"eng","lead":{"name":"ada","department":{"name":"inner"}}}`, func(*http.Request) {})
 
-	result, err := newStoreApiForMock(t, server).GetDepartment(context.Background())
+	result, err := newStoreApiForMock(t, server.URL).GetDepartment(context.Background())
 	if err != nil {
 		t.Fatalf("GetDepartment failed: %v", err)
 	}
@@ -642,10 +624,9 @@ func TestStoreApi_GetDepartmentDecodesTheMutuallyRecursiveModels(t *testing.T) {
 // bhv: operations123
 func TestStoreApi_TestGetDefaultsAppliesTheSchemaDefaultsToMissingFields(t *testing.T) {
 	t.Parallel()
-	server := jsonStoreServer(`{"retries":5,"mode":"high","label":null,"swatch":"blue","ceiling":9000000001}`, func(*http.Request) {})
-	defer server.Close()
+	server := jsonStoreServer(t, `{"retries":5,"mode":"high","label":null,"swatch":"blue","ceiling":9000000001}`, func(*http.Request) {})
 
-	result, err := newStoreApiForMock(t, server).GetDefaults(context.Background())
+	result, err := newStoreApiForMock(t, server.URL).GetDefaults(context.Background())
 	if err != nil {
 		t.Fatalf("GetDefaults failed: %v", err)
 	}
@@ -675,10 +656,9 @@ func TestStoreApi_TestGetDefaultsAppliesTheSchemaDefaultsToMissingFields(t *test
 func TestStoreApi_AnOperationWithoutParametersOrSecurityTakesPerCallHeaders(t *testing.T) {
 	t.Parallel()
 	var sent string
-	server := jsonStoreServer(`{}`, func(r *http.Request) { sent = r.Header.Get("X-Call") })
-	defer server.Close()
+	server := jsonStoreServer(t, `{}`, func(r *http.Request) { sent = r.Header.Get("X-Call") })
 
-	_, err := newStoreApiForMock(t, server).GetDefaults(context.Background(), petstore.WithHeaders(map[string]string{"X-Call": "1"}))
+	_, err := newStoreApiForMock(t, server.URL).GetDefaults(context.Background(), petstore.WithHeaders(map[string]string{"X-Call": "1"}))
 	if err != nil {
 		t.Fatalf("GetDefaults failed: %v", err)
 	}
@@ -693,12 +673,11 @@ func TestStoreApi_AnOperationWithoutParametersOrSecurityTakesPerCallHeaders(t *t
 func TestStoreApi_AContentTypedParameterIsJSONEncodedOnceThenEncodedByItsLocationOnlyAsNeeded(t *testing.T) {
 	t.Parallel()
 	var rawQuery string
-	server := jsonStoreServer(`[]`, func(r *http.Request) {
+	server := jsonStoreServer(t, `[]`, func(r *http.Request) {
 		rawQuery = r.URL.RawQuery
 	})
-	defer server.Close()
 
-	api := newStoreApiForMock(t, server)
+	api := newStoreApiForMock(t, server.URL)
 	lat := 1.5
 	_, _ = api.SearchStore(context.Background(), &options.SearchStoreOptions{
 		Q: &models.PhotoMetadata{Location: &models.PhotoMetadataLocation{Lat: &lat}},
@@ -722,12 +701,11 @@ func TestStoreApi_AContentTypedParameterIsJSONEncodedOnceThenEncodedByItsLocatio
 func TestStoreApi_AValueThatCannotBeSerializedRaisesTheSerializationErrorBeforeAnyOutputIsProduced(t *testing.T) {
 	t.Parallel()
 	requests := 0
-	server := jsonStoreServer(`[]`, func(_ *http.Request) {
+	server := jsonStoreServer(t, `[]`, func(_ *http.Request) {
 		requests++
 	})
-	defer server.Close()
 
-	api := newStoreApiForMock(t, server)
+	api := newStoreApiForMock(t, server.URL)
 	lat := 1.5
 	lng := math.NaN()
 	_, err := api.SearchStore(context.Background(), &options.SearchStoreOptions{
@@ -748,13 +726,12 @@ func TestStoreApi_AValueThatCannotBeSerializedRaisesTheSerializationErrorBeforeA
 func TestStoreApi_GetStockItemDecodesTheIntEnumAndTheNestedArrays(t *testing.T) {
 	t.Parallel()
 	var query string
-	server := jsonStoreServer(`{"priority":1}`, func(r *http.Request) {
+	server := jsonStoreServer(t, `{"priority":1}`, func(r *http.Request) {
 		query = r.URL.RawQuery
 	})
-	defer server.Close()
 
 	asOf := models.DateTime(time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC))
-	if _, err := newStoreApiForMock(t, server).GetStockItem(context.Background(), &options.GetStockItemOptions{AsOf: &asOf}); err != nil {
+	if _, err := newStoreApiForMock(t, server.URL).GetStockItem(context.Background(), &options.GetStockItemOptions{AsOf: &asOf}); err != nil {
 		t.Fatalf("GetStockItem failed: %v", err)
 	}
 	if want := "asOf=2024-01-02T03%3A04%3A05.000%2B00%3A00"; query != want {
@@ -768,12 +745,11 @@ func TestStoreApi_GetStockItemDecodesTheIntEnumAndTheNestedArrays(t *testing.T) 
 func TestStoreApi_ContentJsonQueryParamIsTheObjectSerializerOutput(t *testing.T) {
 	t.Parallel()
 	var query string
-	server := jsonStoreServer(`[]`, func(r *http.Request) {
+	server := jsonStoreServer(t, `[]`, func(r *http.Request) {
 		query = r.URL.RawQuery
 	})
-	defer server.Close()
 
-	api := newStoreApiForMock(t, server)
+	api := newStoreApiForMock(t, server.URL)
 	caption := "a/b<\u00e9"
 	if _, err := api.SearchStore(context.Background(), &options.SearchStoreOptions{Q: &models.PhotoMetadata{Caption: &caption}}); err != nil {
 		t.Fatalf("SearchStore failed: %v", err)
@@ -789,12 +765,11 @@ func TestStoreApi_ContentJsonQueryParamIsTheObjectSerializerOutput(t *testing.T)
 func TestStoreApi_AContentQueryParameterThatCannotBeSerializedRaisesASerializationErrorSendingNothing(t *testing.T) {
 	t.Parallel()
 	requests := 0
-	server := jsonStoreServer(`[]`, func(_ *http.Request) {
+	server := jsonStoreServer(t, `[]`, func(_ *http.Request) {
 		requests++
 	})
-	defer server.Close()
 
-	api := newStoreApiForMock(t, server)
+	api := newStoreApiForMock(t, server.URL)
 	lat := math.NaN()
 	_, err := api.SearchStore(context.Background(), &options.SearchStoreOptions{
 		Q: &models.PhotoMetadata{Location: &models.PhotoMetadataLocation{Lat: &lat}},
@@ -825,7 +800,7 @@ func TestStoreApi_ReserveStockDecodesA201BodyAsTheNewReceipt(t *testing.T) {
 			w.WriteHeader(tc.status)
 			_, _ = w.Write([]byte(both))
 		}))
-		result, err := newStoreApiForMock(t, server).ReserveStock(context.Background())
+		result, err := newStoreApiForMock(t, server.URL).ReserveStock(context.Background())
 		server.Close()
 		if err != nil {
 			t.Fatalf("ReserveStock with status %d failed: %v", tc.status, err)
@@ -839,10 +814,9 @@ func TestStoreApi_ReserveStockDecodesA201BodyAsTheNewReceipt(t *testing.T) {
 // bhv: operations129
 func TestStoreApi_A200ResponseFromReserveStockDecodesAsTheExistingReservation(t *testing.T) {
 	t.Parallel()
-	server := jsonStoreServer(`{"reservationId":31,"quantity":4}`, func(*http.Request) {})
-	defer server.Close()
+	server := jsonStoreServer(t, `{"reservationId":31,"quantity":4}`, func(*http.Request) {})
 
-	result, err := newStoreApiForMock(t, server).ReserveStock(context.Background())
+	result, err := newStoreApiForMock(t, server.URL).ReserveStock(context.Background())
 	if err != nil {
 		t.Fatalf("ReserveStock failed: %v", err)
 	}
@@ -873,7 +847,7 @@ func TestStoreApi_AResponseBodyIsCheckedOnlyAgainstTheSchemaOfItsOwnStatusCode(t
 			w.WriteHeader(tc.status)
 			_, _ = w.Write([]byte(tc.body))
 		}))
-		_, err := newStoreApiForMock(t, server).ReserveStock(context.Background())
+		_, err := newStoreApiForMock(t, server.URL).ReserveStock(context.Background())
 		server.Close()
 
 		var serErr *pkgerrors.SerializationException
@@ -888,10 +862,9 @@ func TestStoreApi_AResponseBodyIsCheckedOnlyAgainstTheSchemaOfItsOwnStatusCode(t
 // bhv: unions036
 func TestStoreApi_TheResponseStatusSelectsWhichDeclaredVariantDecodesAResponseAndAMisfitIsRefused(t *testing.T) {
 	t.Parallel()
-	server := jsonStoreServer(`{"receiptCode":"rcpt-77","expiresAt":"2030-01-01T00:00:00.000+00:00"}`, func(*http.Request) {})
-	defer server.Close()
+	server := jsonStoreServer(t, `{"receiptCode":"rcpt-77","expiresAt":"2030-01-01T00:00:00.000+00:00"}`, func(*http.Request) {})
 
-	_, err := newStoreApiForMock(t, server).ReserveStock(context.Background())
+	_, err := newStoreApiForMock(t, server.URL).ReserveStock(context.Background())
 	var serErr *pkgerrors.SerializationException
 	if !errors.As(err, &serErr) {
 		t.Fatalf("expected *SerializationException for a 200 body that does not fit, got %T: %v", err, err)
@@ -902,13 +875,12 @@ func TestStoreApi_TheResponseStatusSelectsWhichDeclaredVariantDecodesAResponseAn
 func TestStoreApi_ATimeQueryParameterKeepsItsFractionalSecondsWhenNonZero(t *testing.T) {
 	t.Parallel()
 	var query string
-	server := jsonStoreServer(`[]`, func(r *http.Request) {
+	server := jsonStoreServer(t, `[]`, func(r *http.Request) {
 		query = r.URL.RawQuery
 	})
-	defer server.Close()
 
 	at := "10:30:00.123"
-	if _, err := newStoreApiForMock(t, server).SearchStore(context.Background(), &options.SearchStoreOptions{At: &at}); err != nil {
+	if _, err := newStoreApiForMock(t, server.URL).SearchStore(context.Background(), &options.SearchStoreOptions{At: &at}); err != nil {
 		t.Fatalf("SearchStore failed: %v", err)
 	}
 	if want := "at=10%3A30%3A00.123"; query != want {
@@ -920,14 +892,13 @@ func TestStoreApi_ATimeQueryParameterKeepsItsFractionalSecondsWhenNonZero(t *tes
 // bhv: misc114
 func TestStoreApi_ASuccessResponseIsDecodedByTheDecoderForTheStatusCodeActuallyReceived(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(201)
 		_, _ = w.Write([]byte(`{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00.000+00:00"}`))
 	}))
-	defer server.Close()
 
-	result, err := newStoreApiForMock(t, server).ReserveStock(context.Background())
+	result, err := newStoreApiForMock(t, server.URL).ReserveStock(context.Background())
 	if err != nil {
 		t.Fatalf("ReserveStock failed: %v", err)
 	}
@@ -941,13 +912,12 @@ func TestStoreApi_ASuccessResponseIsDecodedByTheDecoderForTheStatusCodeActuallyR
 func TestStoreApi_ADateTimeInsideAJSONQueryParameterKeepsItsWireDateTimeForm(t *testing.T) {
 	t.Parallel()
 	var query string
-	server := jsonStoreServer(`[]`, func(r *http.Request) {
+	server := jsonStoreServer(t, `[]`, func(r *http.Request) {
 		query = r.URL.RawQuery
 	})
-	defer server.Close()
 
 	takenAt := models.DateTime(time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC))
-	if _, err := newStoreApiForMock(t, server).SearchStore(context.Background(), &options.SearchStoreOptions{Q: &models.PhotoMetadata{TakenAt: &takenAt}}); err != nil {
+	if _, err := newStoreApiForMock(t, server.URL).SearchStore(context.Background(), &options.SearchStoreOptions{Q: &models.PhotoMetadata{TakenAt: &takenAt}}); err != nil {
 		t.Fatalf("SearchStore failed: %v", err)
 	}
 	decoded, err := url.QueryUnescape(query)
@@ -964,11 +934,10 @@ func TestStoreApi_ADateTimeInsideAJSONQueryParameterKeepsItsWireDateTimeForm(t *
 func TestStoreApi_AnUnserializableQueryContentValueRaisesASerializationErrorBeforeAnyRequest(t *testing.T) {
 	t.Parallel()
 	requests := 0
-	server := jsonStoreServer(`[]`, func(r *http.Request) { requests++ })
-	defer server.Close()
+	server := jsonStoreServer(t, `[]`, func(r *http.Request) { requests++ })
 
 	lat := math.Inf(1)
-	_, err := newStoreApiForMock(t, server).SearchStore(context.Background(), &options.SearchStoreOptions{
+	_, err := newStoreApiForMock(t, server.URL).SearchStore(context.Background(), &options.SearchStoreOptions{
 		Q: &models.PhotoMetadata{Location: &models.PhotoMetadataLocation{Lat: &lat}},
 	})
 	var serErr *pkgerrors.SerializationException
@@ -1180,11 +1149,10 @@ func TestStoreApi_APATCHHEADOPTIONSOrTRACEOperationIsSentWithItsOwnHTTPMethod(t 
 func refusedStreamOption(t *testing.T, option petstore.RequestOption, want string) {
 	t.Helper()
 	var requests atomic.Int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		requests.Add(1)
 		w.WriteHeader(http.StatusNoContent)
 	}))
-	defer server.Close()
 	config := petstore.NewConfigurationBuilder().BaseURL(server.URL).Build()
 	api := petstore.NewStoreApi(petstore.NewDefaultApiClient(nil), config, nil, petstore.Credentials{})
 	_, events := api.WatchNoticesStream(context.Background(), option)
@@ -1251,12 +1219,11 @@ func TestStoreApi_AStreamingMediaTypeGetsAStreamMethodAndAJSONLinesOnlyOperation
 func newUnavailableStoreApi(t *testing.T) (*petstore.StoreApi, *atomic.Int32) {
 	t.Helper()
 	hits := &atomic.Int32{}
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		hits.Add(1)
 		w.Header().Set("Retry-After", "0")
 		w.WriteHeader(http.StatusServiceUnavailable)
 	}))
-	t.Cleanup(server.Close)
 	config := petstore.NewConfigurationBuilder().BaseURL(server.URL).Build()
 	return petstore.NewStoreApi(petstore.NewDefaultApiClient(nil), config, nil, petstore.Credentials{}), hits
 }
