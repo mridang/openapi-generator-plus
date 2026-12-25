@@ -12,6 +12,7 @@ package com.example.petstore.api;
 
 import com.example.petstore.ApiResult;
 import com.example.petstore.BodySource;
+import com.example.petstore.BuiltRequest;
 import com.example.petstore.ByteStream;
 import com.example.petstore.Paginator;
 import com.example.petstore.api.options.AddPetLabelFormOptions;
@@ -107,8 +108,7 @@ public interface PetApiInterface {
    * Add a new pet to the store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param pet Create a new pet in the store (required)
    * @return {@code Pet}
@@ -123,8 +123,7 @@ public interface PetApiInterface {
    * Add a new pet to the store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param pet Create a new pet in the store (required)
    * @return the API result wrapping {@code Pet}
@@ -139,7 +138,8 @@ public interface PetApiInterface {
    * Add a new pet to the store
    *
    * @param pet Create a new pet in the store (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -150,7 +150,8 @@ public interface PetApiInterface {
    * Add a new pet to the store, with its status code, headers and body.
    *
    * @param pet Create a new pet in the store (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -158,11 +159,65 @@ public interface PetApiInterface {
   ApiResult<Pet> addPetWithHttpInfo(Pet pet, @Nullable AddPetOptions options);
 
   /**
+   * Add a new pet to the store
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param pet Create a new pet in the store (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest addPetAsRequest(Pet pet, @Nullable AddPetOptions options);
+
+  /**
+   * Add a new pet to the store
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param pet Create a new pet in the store (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest addPetAsRequest(Pet pet) {
+    return addPetAsRequest(pet, null);
+  }
+
+  /**
+   * Add a new pet to the store
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param pet Create a new pet in the store (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream addPetWithStreamingResponse(Pet pet, @Nullable AddPetOptions options);
+
+  /**
+   * Add a new pet to the store
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param pet Create a new pet in the store (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream addPetWithStreamingResponse(Pet pet) {
+    return addPetWithStreamingResponse(pet, null);
+  }
+
+  /**
    * Add a label to a pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param petLabel (required)
@@ -177,8 +232,7 @@ public interface PetApiInterface {
    * Add a label to a pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param petLabel (required)
@@ -196,7 +250,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param petLabel (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
@@ -208,7 +263,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param petLabel (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -217,12 +273,43 @@ public interface PetApiInterface {
       Long petId, PetLabel petLabel, @Nullable AddPetLabelOptions options);
 
   /**
+   * Add a label to a pet
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param petLabel (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest addPetLabelAsRequest(
+      Long petId, PetLabel petLabel, @Nullable AddPetLabelOptions options);
+
+  /**
+   * Add a label to a pet
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @param petLabel (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest addPetLabelAsRequest(Long petId, PetLabel petLabel) {
+    return addPetLabelAsRequest(petId, petLabel, null);
+  }
+
+  /**
    * Add a label to a pet Adds one label to the pet. The same body is accepted as JSON or as an
    * application/x-www-form-urlencoded form.
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
@@ -234,7 +321,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -242,12 +329,27 @@ public interface PetApiInterface {
   ApiResult<Void> addPetLabelFormWithHttpInfo(Long petId, AddPetLabelFormOptions options);
 
   /**
+   * Add a label to a pet
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest addPetLabelFormAsRequest(Long petId, AddPetLabelFormOptions options);
+
+  /**
    * Add photos to the pet's gallery Uploads one or more photos with structured metadata. The
    * metadata part is serialised as JSON within the multipart body.
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code List<Photo>}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -261,7 +363,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code List<Photo>}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -269,11 +371,39 @@ public interface PetApiInterface {
   ApiResult<List<Photo>> addPetPhotosWithHttpInfo(Long petId, AddPetPhotosOptions options);
 
   /**
+   * Add photos to the pet's gallery
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest addPetPhotosAsRequest(Long petId, AddPetPhotosOptions options);
+
+  /**
+   * Add photos to the pet's gallery
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param petId (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream addPetPhotosWithStreamingResponse(Long petId, AddPetPhotosOptions options);
+
+  /**
    * Record a treatment for a pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param petTreatment (required)
@@ -288,8 +418,7 @@ public interface PetApiInterface {
    * Record a treatment for a pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param petTreatment (required)
@@ -306,7 +435,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param petTreatment (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code PetTreatment}
    * @throws ApiException if fails to make API call
    */
@@ -318,7 +448,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param petTreatment (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code PetTreatment}
    * @throws ApiException if fails to make API call
    */
@@ -326,11 +457,71 @@ public interface PetApiInterface {
       Long petId, PetTreatment petTreatment, @Nullable AddPetTreatmentOptions options);
 
   /**
+   * Record a treatment for a pet
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param petTreatment (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest addPetTreatmentAsRequest(
+      Long petId, PetTreatment petTreatment, @Nullable AddPetTreatmentOptions options);
+
+  /**
+   * Record a treatment for a pet
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @param petTreatment (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest addPetTreatmentAsRequest(Long petId, PetTreatment petTreatment) {
+    return addPetTreatmentAsRequest(petId, petTreatment, null);
+  }
+
+  /**
+   * Record a treatment for a pet
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param petId (required)
+   * @param petTreatment (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream addPetTreatmentWithStreamingResponse(
+      Long petId, PetTreatment petTreatment, @Nullable AddPetTreatmentOptions options);
+
+  /**
+   * Record a treatment for a pet
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @param petTreatment (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream addPetTreatmentWithStreamingResponse(Long petId, PetTreatment petTreatment) {
+    return addPetTreatmentWithStreamingResponse(petId, petTreatment, null);
+  }
+
+  /**
    * Appends a note to a pet, where every option is optional and the body is a form
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @throws ApiException if fails to make API call
@@ -343,8 +534,7 @@ public interface PetApiInterface {
    * Appends a note to a pet, where every option is optional and the body is a form
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @return the API result wrapping no body
@@ -359,7 +549,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @throws ApiException if fails to make API call
    */
   void appendPetNote(Long petId, @Nullable AppendPetNoteOptions options);
@@ -370,11 +560,39 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
   ApiResult<Void> appendPetNoteWithHttpInfo(Long petId, @Nullable AppendPetNoteOptions options);
+
+  /**
+   * Appends a note to a pet, where every option is optional and the body is a form
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest appendPetNoteAsRequest(Long petId, @Nullable AppendPetNoteOptions options);
+
+  /**
+   * Appends a note to a pet, where every option is optional and the body is a form
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest appendPetNoteAsRequest(Long petId) {
+    return appendPetNoteAsRequest(petId, null);
+  }
 
   /**
    * Attach files in a multipart/mixed request Declares multipart/mixed so a declared multipart
@@ -382,7 +600,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
@@ -394,11 +612,40 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
   ApiResult<ApiResponse> attachPetFilesWithHttpInfo(Long petId, AttachPetFilesOptions options);
+
+  /**
+   * Attach files in a multipart/mixed request
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest attachPetFilesAsRequest(Long petId, AttachPetFilesOptions options);
+
+  /**
+   * Attach files in a multipart/mixed request
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param petId (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream attachPetFilesWithStreamingResponse(Long petId, AttachPetFilesOptions options);
 
   /**
    * Upload an image whose content type the caller chooses The image part lists two content types,
@@ -407,7 +654,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
@@ -421,18 +668,46 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
   ApiResult<ApiResponse> attachPetImageWithHttpInfo(Long petId, AttachPetImageOptions options);
 
   /**
+   * Upload an image whose content type the caller chooses
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest attachPetImageAsRequest(Long petId, AttachPetImageOptions options);
+
+  /**
+   * Upload an image whose content type the caller chooses
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param petId (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream attachPetImageWithStreamingResponse(Long petId, AttachPetImageOptions options);
+
+  /**
    * Create an adoption request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param adoption (required)
    * @return {@code Adoption}
@@ -446,8 +721,7 @@ public interface PetApiInterface {
    * Create an adoption request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param adoption (required)
    * @return the API result wrapping {@code Adoption}
@@ -461,7 +735,8 @@ public interface PetApiInterface {
    * Create an adoption request Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
    *
    * @param adoption (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Adoption}
    * @throws ApiException if fails to make API call
    */
@@ -471,7 +746,8 @@ public interface PetApiInterface {
    * Create an adoption request, with its status code, headers and body.
    *
    * @param adoption (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Adoption}
    * @throws ApiException if fails to make API call
    */
@@ -479,11 +755,66 @@ public interface PetApiInterface {
       Adoption adoption, @Nullable CreateAdoptionOptions options);
 
   /**
+   * Create an adoption request
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param adoption (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest createAdoptionAsRequest(Adoption adoption, @Nullable CreateAdoptionOptions options);
+
+  /**
+   * Create an adoption request
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param adoption (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest createAdoptionAsRequest(Adoption adoption) {
+    return createAdoptionAsRequest(adoption, null);
+  }
+
+  /**
+   * Create an adoption request
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param adoption (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream createAdoptionWithStreamingResponse(
+      Adoption adoption, @Nullable CreateAdoptionOptions options);
+
+  /**
+   * Create an adoption request
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param adoption (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream createAdoptionWithStreamingResponse(Adoption adoption) {
+    return createAdoptionWithStreamingResponse(adoption, null);
+  }
+
+  /**
    * Deletes a pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId Pet id to delete (required)
    * @throws ApiException if fails to make API call
@@ -497,8 +828,7 @@ public interface PetApiInterface {
    * Deletes a pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId Pet id to delete (required)
    * @return the API result wrapping no body
@@ -514,7 +844,7 @@ public interface PetApiInterface {
    *
    * @param petId Pet id to delete (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    */
@@ -525,7 +855,7 @@ public interface PetApiInterface {
    *
    * @param petId Pet id to delete (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -533,11 +863,38 @@ public interface PetApiInterface {
   ApiResult<Void> deletePetWithHttpInfo(Long petId, @Nullable DeletePetOptions options);
 
   /**
+   * Deletes a pet
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId Pet id to delete (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest deletePetAsRequest(Long petId, @Nullable DeletePetOptions options);
+
+  /**
+   * Deletes a pet
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId Pet id to delete (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest deletePetAsRequest(Long petId) {
+    return deletePetAsRequest(petId, null);
+  }
+
+  /**
    * Download a vet document
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param documentId (required)
@@ -553,8 +910,7 @@ public interface PetApiInterface {
    * Download a vet document
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param documentId (required)
@@ -572,7 +928,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param documentId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -587,7 +944,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param documentId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -596,11 +954,41 @@ public interface PetApiInterface {
       Long petId, Long documentId, @Nullable DownloadPetDocumentOptions options);
 
   /**
+   * Download a vet document
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param documentId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest downloadPetDocumentAsRequest(
+      Long petId, Long documentId, @Nullable DownloadPetDocumentOptions options);
+
+  /**
+   * Download a vet document
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @param documentId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest downloadPetDocumentAsRequest(Long petId, Long documentId) {
+    return downloadPetDocumentAsRequest(petId, documentId, null);
+  }
+
+  /**
    * List pets born on a given date
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param bornOn Date of birth to match (required)
    * @return {@code List<Pet>}
@@ -614,8 +1002,7 @@ public interface PetApiInterface {
    * List pets born on a given date
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param bornOn Date of birth to match (required)
    * @return the API result wrapping {@code List<Pet>}
@@ -629,7 +1016,8 @@ public interface PetApiInterface {
    * List pets born on a given date
    *
    * @param bornOn Date of birth to match (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
    */
@@ -639,7 +1027,8 @@ public interface PetApiInterface {
    * List pets born on a given date, with its status code, headers and body.
    *
    * @param bornOn Date of birth to match (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
    */
@@ -647,11 +1036,66 @@ public interface PetApiInterface {
       LocalDate bornOn, @Nullable FindPetsBornOnOptions options);
 
   /**
+   * List pets born on a given date
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param bornOn Date of birth to match (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest findPetsBornOnAsRequest(LocalDate bornOn, @Nullable FindPetsBornOnOptions options);
+
+  /**
+   * List pets born on a given date
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param bornOn Date of birth to match (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest findPetsBornOnAsRequest(LocalDate bornOn) {
+    return findPetsBornOnAsRequest(bornOn, null);
+  }
+
+  /**
+   * List pets born on a given date
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param bornOn Date of birth to match (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream findPetsBornOnWithStreamingResponse(
+      LocalDate bornOn, @Nullable FindPetsBornOnOptions options);
+
+  /**
+   * List pets born on a given date
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param bornOn Date of birth to match (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream findPetsBornOnWithStreamingResponse(LocalDate bornOn) {
+    return findPetsBornOnWithStreamingResponse(bornOn, null);
+  }
+
+  /**
    * Finds Pets by status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
@@ -666,8 +1110,7 @@ public interface PetApiInterface {
    * Finds Pets by status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
@@ -682,7 +1125,7 @@ public interface PetApiInterface {
    * Finds Pets by status
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -698,7 +1141,7 @@ public interface PetApiInterface {
    * Finds Pets by status, with its status code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -711,10 +1154,66 @@ public interface PetApiInterface {
   ApiResult<List<Pet>> findPetsByStatusWithHttpInfo(@Nullable FindPetsByStatusOptions options);
 
   /**
+   * Finds Pets by status
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  @Deprecated
+  BuiltRequest findPetsByStatusAsRequest(@Nullable FindPetsByStatusOptions options);
+
+  /**
+   * Finds Pets by status
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  @Deprecated
+  default BuiltRequest findPetsByStatusAsRequest() {
+    return findPetsByStatusAsRequest(null);
+  }
+
+  /**
+   * Finds Pets by status
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  @Deprecated
+  ByteStream findPetsByStatusWithStreamingResponse(@Nullable FindPetsByStatusOptions options);
+
+  /**
+   * Finds Pets by status
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  @Deprecated
+  default ByteStream findPetsByStatusWithStreamingResponse() {
+    return findPetsByStatusWithStreamingResponse(null);
+  }
+
+  /**
    * Get external pet info
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -726,7 +1225,8 @@ public interface PetApiInterface {
    * Get external pet info, with its status code, headers and body.
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -739,8 +1239,7 @@ public interface PetApiInterface {
    * Get external pet info
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @return {@code Pet}
@@ -754,8 +1253,7 @@ public interface PetApiInterface {
    * Get external pet info
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @return the API result wrapping {@code Pet}
@@ -769,7 +1267,8 @@ public interface PetApiInterface {
    * Get external pet info
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param server The server to send the request to, or {@code null} for the default.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
@@ -783,7 +1282,8 @@ public interface PetApiInterface {
    * Get external pet info, with its status code, headers and body.
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param server The server to send the request to, or {@code null} for the default.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
@@ -794,10 +1294,106 @@ public interface PetApiInterface {
       @Nullable GetExternalPetInfoOptions options);
 
   /**
+   * Get external pet info
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @param server The server to send the request to, or {@code null} for the default.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getExternalPetInfoAsRequest(
+      Long petId,
+      @Nullable PetApi.GetExternalPetInfoServer server,
+      @Nullable GetExternalPetInfoOptions options);
+
+  /**
+   * Get external pet info
+   *
+   * <p>Convenience overload that uses the default server.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getExternalPetInfoAsRequest(
+      Long petId, @Nullable GetExternalPetInfoOptions options) {
+    return getExternalPetInfoAsRequest(petId, null, options);
+  }
+
+  /**
+   * Get external pet info
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getExternalPetInfoAsRequest(Long petId) {
+    return getExternalPetInfoAsRequest(petId, null);
+  }
+
+  /**
+   * Get external pet info
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @param server The server to send the request to, or {@code null} for the default.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream getExternalPetInfoWithStreamingResponse(
+      Long petId,
+      @Nullable PetApi.GetExternalPetInfoServer server,
+      @Nullable GetExternalPetInfoOptions options);
+
+  /**
+   * Get external pet info
+   *
+   * <p>Convenience overload that uses the default server.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream getExternalPetInfoWithStreamingResponse(
+      Long petId, @Nullable GetExternalPetInfoOptions options) {
+    return getExternalPetInfoWithStreamingResponse(petId, null, options);
+  }
+
+  /**
+   * Get external pet info
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream getExternalPetInfoWithStreamingResponse(Long petId) {
+    return getExternalPetInfoWithStreamingResponse(petId, null);
+  }
+
+  /**
    * Get multi-server pet info
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -809,7 +1405,8 @@ public interface PetApiInterface {
    * Get multi-server pet info, with its status code, headers and body.
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -822,8 +1419,7 @@ public interface PetApiInterface {
    * Get multi-server pet info
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @return {@code Pet}
@@ -837,8 +1433,7 @@ public interface PetApiInterface {
    * Get multi-server pet info
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @return the API result wrapping {@code Pet}
@@ -852,7 +1447,8 @@ public interface PetApiInterface {
    * Get multi-server pet info
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param server The server to send the request to, or {@code null} for the default.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
@@ -866,7 +1462,8 @@ public interface PetApiInterface {
    * Get multi-server pet info, with its status code, headers and body.
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param server The server to send the request to, or {@code null} for the default.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
@@ -877,11 +1474,105 @@ public interface PetApiInterface {
       @Nullable GetMultiServerPetInfoOptions options);
 
   /**
+   * Get multi-server pet info
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @param server The server to send the request to, or {@code null} for the default.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getMultiServerPetInfoAsRequest(
+      Long petId,
+      @Nullable PetApi.GetMultiServerPetInfoServer server,
+      @Nullable GetMultiServerPetInfoOptions options);
+
+  /**
+   * Get multi-server pet info
+   *
+   * <p>Convenience overload that uses the default server.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getMultiServerPetInfoAsRequest(
+      Long petId, @Nullable GetMultiServerPetInfoOptions options) {
+    return getMultiServerPetInfoAsRequest(petId, null, options);
+  }
+
+  /**
+   * Get multi-server pet info
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getMultiServerPetInfoAsRequest(Long petId) {
+    return getMultiServerPetInfoAsRequest(petId, null);
+  }
+
+  /**
+   * Get multi-server pet info
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @param server The server to send the request to, or {@code null} for the default.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream getMultiServerPetInfoWithStreamingResponse(
+      Long petId,
+      @Nullable PetApi.GetMultiServerPetInfoServer server,
+      @Nullable GetMultiServerPetInfoOptions options);
+
+  /**
+   * Get multi-server pet info
+   *
+   * <p>Convenience overload that uses the default server.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream getMultiServerPetInfoWithStreamingResponse(
+      Long petId, @Nullable GetMultiServerPetInfoOptions options) {
+    return getMultiServerPetInfoWithStreamingResponse(petId, null, options);
+  }
+
+  /**
+   * Get multi-server pet info
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream getMultiServerPetInfoWithStreamingResponse(Long petId) {
+    return getMultiServerPetInfoWithStreamingResponse(petId, null);
+  }
+
+  /**
    * Get the pet's profile photo
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @return {@code ByteStream}
@@ -896,8 +1587,7 @@ public interface PetApiInterface {
    * Get the pet's profile photo
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @return the API result wrapping {@code ByteStream}
@@ -912,7 +1602,8 @@ public interface PetApiInterface {
    * Get the pet's profile photo Returns the raw image bytes of the pet's current avatar.
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -924,7 +1615,8 @@ public interface PetApiInterface {
    * bytes of the pet's current avatar.
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -932,11 +1624,38 @@ public interface PetApiInterface {
   ApiResult<ByteStream> getPetAvatarWithHttpInfo(Long petId, @Nullable GetPetAvatarOptions options);
 
   /**
+   * Get the pet's profile photo
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getPetAvatarAsRequest(Long petId, @Nullable GetPetAvatarOptions options);
+
+  /**
+   * Get the pet's profile photo
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getPetAvatarAsRequest(Long petId) {
+    return getPetAvatarAsRequest(petId, null);
+  }
+
+  /**
    * Get the pet's avatar thumbnail as base64
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @return {@code byte[]}
@@ -951,8 +1670,7 @@ public interface PetApiInterface {
    * Get the pet's avatar thumbnail as base64
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @return the API result wrapping {@code byte[]}
@@ -968,7 +1686,8 @@ public interface PetApiInterface {
    * for embedding directly in mobile UI without a separate image request.
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code byte[]}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -981,13 +1700,71 @@ public interface PetApiInterface {
    * separate image request.
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code byte[]}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
   ApiResult<byte[]> getPetAvatarThumbnailWithHttpInfo(
       Long petId, @Nullable GetPetAvatarThumbnailOptions options);
+
+  /**
+   * Get the pet's avatar thumbnail as base64
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getPetAvatarThumbnailAsRequest(
+      Long petId, @Nullable GetPetAvatarThumbnailOptions options);
+
+  /**
+   * Get the pet's avatar thumbnail as base64
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getPetAvatarThumbnailAsRequest(Long petId) {
+    return getPetAvatarThumbnailAsRequest(petId, null);
+  }
+
+  /**
+   * Get the pet's avatar thumbnail as base64
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream getPetAvatarThumbnailWithStreamingResponse(
+      Long petId, @Nullable GetPetAvatarThumbnailOptions options);
+
+  /**
+   * Get the pet's avatar thumbnail as base64
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream getPetAvatarThumbnailWithStreamingResponse(Long petId) {
+    return getPetAvatarThumbnailWithStreamingResponse(petId, null);
+  }
 
   /**
    * Find pet by ID Returns a single pet
@@ -998,7 +1775,8 @@ public interface PetApiInterface {
    *     breed ID (A common large-breed pet identifier): {@code 42} Example — Any id of a list kept
    *     in C:\{@literal u}sers\Nina or under *{@literal /}* (An id read from C:\{@literal
    *     u}sers\Nina, whatever the type *{@literal /}* is): {@code 7}
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1019,7 +1797,8 @@ public interface PetApiInterface {
    *     breed ID (A common large-breed pet identifier): {@code 42} Example — Any id of a list kept
    *     in C:\{@literal u}sers\Nina or under *{@literal /}* (An id read from C:\{@literal
    *     u}sers\Nina, whatever the type *{@literal /}* is): {@code 7}
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1035,8 +1814,7 @@ public interface PetApiInterface {
    * Find pet by ID
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
    *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
@@ -1058,8 +1836,7 @@ public interface PetApiInterface {
    * Find pet by ID
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
    *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
@@ -1086,7 +1863,8 @@ public interface PetApiInterface {
    *     breed ID (A common large-breed pet identifier): {@code 42} Example — Any id of a list kept
    *     in C:\{@literal u}sers\Nina or under *{@literal /}* (An id read from C:\{@literal
    *     u}sers\Nina, whatever the type *{@literal /}* is): {@code 7}
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param server The server to send the request to, or {@code null} for the default.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
@@ -1107,7 +1885,8 @@ public interface PetApiInterface {
    *     breed ID (A common large-breed pet identifier): {@code 42} Example — Any id of a list kept
    *     in C:\{@literal u}sers\Nina or under *{@literal /}* (An id read from C:\{@literal
    *     u}sers\Nina, whatever the type *{@literal /}* is): {@code 7}
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param server The server to send the request to, or {@code null} for the default.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
@@ -1120,11 +1899,137 @@ public interface PetApiInterface {
       Long petId, @Nullable PetApi.GetPetByIdServer server, @Nullable GetPetByIdOptions options);
 
   /**
+   * Find pet by ID
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
+   *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
+   *     Example — Small breed ID (A common small-breed pet identifier): {@code 1} Example — Large
+   *     breed ID (A common large-breed pet identifier): {@code 42} Example — Any id of a list kept
+   *     in C:\{@literal u}sers\Nina or under *{@literal /}* (An id read from C:\{@literal
+   *     u}sers\Nina, whatever the type *{@literal /}* is): {@code 7}
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @param server The server to send the request to, or {@code null} for the default.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  @Deprecated
+  BuiltRequest getPetByIdAsRequest(
+      Long petId, @Nullable PetApi.GetPetByIdServer server, @Nullable GetPetByIdOptions options);
+
+  /**
+   * Find pet by ID
+   *
+   * <p>Convenience overload that uses the default server.
+   *
+   * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
+   *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
+   *     Example — Small breed ID (A common small-breed pet identifier): {@code 1} Example — Large
+   *     breed ID (A common large-breed pet identifier): {@code 42} Example — Any id of a list kept
+   *     in C:\{@literal u}sers\Nina or under *{@literal /}* (An id read from C:\{@literal
+   *     u}sers\Nina, whatever the type *{@literal /}* is): {@code 7}
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  @Deprecated
+  default BuiltRequest getPetByIdAsRequest(Long petId, @Nullable GetPetByIdOptions options) {
+    return getPetByIdAsRequest(petId, null, options);
+  }
+
+  /**
+   * Find pet by ID
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
+   *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
+   *     Example — Small breed ID (A common small-breed pet identifier): {@code 1} Example — Large
+   *     breed ID (A common large-breed pet identifier): {@code 42} Example — Any id of a list kept
+   *     in C:\{@literal u}sers\Nina or under *{@literal /}* (An id read from C:\{@literal
+   *     u}sers\Nina, whatever the type *{@literal /}* is): {@code 7}
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  @Deprecated
+  default BuiltRequest getPetByIdAsRequest(Long petId) {
+    return getPetByIdAsRequest(petId, null);
+  }
+
+  /**
+   * Find pet by ID
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
+   *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
+   *     Example — Small breed ID (A common small-breed pet identifier): {@code 1} Example — Large
+   *     breed ID (A common large-breed pet identifier): {@code 42} Example — Any id of a list kept
+   *     in C:\{@literal u}sers\Nina or under *{@literal /}* (An id read from C:\{@literal
+   *     u}sers\Nina, whatever the type *{@literal /}* is): {@code 7}
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @param server The server to send the request to, or {@code null} for the default.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  @Deprecated
+  ByteStream getPetByIdWithStreamingResponse(
+      Long petId, @Nullable PetApi.GetPetByIdServer server, @Nullable GetPetByIdOptions options);
+
+  /**
+   * Find pet by ID
+   *
+   * <p>Convenience overload that uses the default server.
+   *
+   * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
+   *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
+   *     Example — Small breed ID (A common small-breed pet identifier): {@code 1} Example — Large
+   *     breed ID (A common large-breed pet identifier): {@code 42} Example — Any id of a list kept
+   *     in C:\{@literal u}sers\Nina or under *{@literal /}* (An id read from C:\{@literal
+   *     u}sers\Nina, whatever the type *{@literal /}* is): {@code 7}
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  @Deprecated
+  default ByteStream getPetByIdWithStreamingResponse(
+      Long petId, @Nullable GetPetByIdOptions options) {
+    return getPetByIdWithStreamingResponse(petId, null, options);
+  }
+
+  /**
+   * Find pet by ID
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
+   *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
+   *     Example — Small breed ID (A common small-breed pet identifier): {@code 1} Example — Large
+   *     breed ID (A common large-breed pet identifier): {@code 42} Example — Any id of a list kept
+   *     in C:\{@literal u}sers\Nina or under *{@literal /}* (An id read from C:\{@literal
+   *     u}sers\Nina, whatever the type *{@literal /}* is): {@code 7}
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  @Deprecated
+  default ByteStream getPetByIdWithStreamingResponse(Long petId) {
+    return getPetByIdWithStreamingResponse(petId, null);
+  }
+
+  /**
    * Look up a pet by name (simple string path param + required query)
    *
    * @param name (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -1136,17 +2041,46 @@ public interface PetApiInterface {
    *
    * @param name (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
   ApiResult<Pet> getPetByNameWithHttpInfo(String name, GetPetByNameOptions options);
 
   /**
+   * Look up a pet by name (simple string path param + required query)
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param name (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getPetByNameAsRequest(String name, GetPetByNameOptions options);
+
+  /**
+   * Look up a pet by name (simple string path param + required query)
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param name (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream getPetByNameWithStreamingResponse(String name, GetPetByNameOptions options);
+
+  /**
    * Look up a pet by note (required query parameters whose value may be null)
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -1157,18 +2091,44 @@ public interface PetApiInterface {
    * code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
   ApiResult<Pet> getPetByNoteWithHttpInfo(GetPetByNoteOptions options);
 
   /**
+   * Look up a pet by note (required query parameters whose value may be null)
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getPetByNoteAsRequest(GetPetByNoteOptions options);
+
+  /**
+   * Look up a pet by note (required query parameters whose value may be null)
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream getPetByNoteWithStreamingResponse(GetPetByNoteOptions options);
+
+  /**
    * Get the pet's passport
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @return {@code PetPassport}
@@ -1183,8 +2143,7 @@ public interface PetApiInterface {
    * Get the pet's passport
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @return the API result wrapping {@code PetPassport}
@@ -1202,7 +2161,8 @@ public interface PetApiInterface {
    * be removed without notice.
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code PetPassport}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1216,7 +2176,8 @@ public interface PetApiInterface {
    * (beta): this operation can change or be removed without notice.
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code PetPassport}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1225,11 +2186,66 @@ public interface PetApiInterface {
       Long petId, @Nullable GetPetPassportOptions options);
 
   /**
+   * Get the pet's passport
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getPetPassportAsRequest(Long petId, @Nullable GetPetPassportOptions options);
+
+  /**
+   * Get the pet's passport
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getPetPassportAsRequest(Long petId) {
+    return getPetPassportAsRequest(petId, null);
+  }
+
+  /**
+   * Get the pet's passport
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream getPetPassportWithStreamingResponse(
+      Long petId, @Nullable GetPetPassportOptions options);
+
+  /**
+   * Get the pet's passport
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream getPetPassportWithStreamingResponse(Long petId) {
+    return getPetPassportWithStreamingResponse(petId, null);
+  }
+
+  /**
    * Get a photo or its metadata
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param photoId (required)
@@ -1245,8 +2261,7 @@ public interface PetApiInterface {
    * Get a photo or its metadata
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param photoId (required)
@@ -1264,7 +2279,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param photoId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1277,7 +2293,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param photoId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1288,9 +2305,38 @@ public interface PetApiInterface {
   /**
    * Get a photo or its metadata
    *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getPetPhotoAsRequest(Long petId, Long photoId, @Nullable GetPetPhotoOptions options);
+
+  /**
+   * Get a photo or its metadata
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getPetPhotoAsRequest(Long petId, Long photoId) {
+    return getPetPhotoAsRequest(petId, photoId, null);
+  }
+
+  /**
+   * Get a photo or its metadata
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param photoId (required)
@@ -1306,8 +2352,7 @@ public interface PetApiInterface {
    * Get a photo or its metadata
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param photoId (required)
@@ -1325,7 +2370,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param photoId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1338,7 +2384,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param photoId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1349,9 +2396,39 @@ public interface PetApiInterface {
   /**
    * Get a photo or its metadata
    *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getPetPhotoJpegAsRequest(
+      Long petId, Long photoId, @Nullable GetPetPhotoJpegOptions options);
+
+  /**
+   * Get a photo or its metadata
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getPetPhotoJpegAsRequest(Long petId, Long photoId) {
+    return getPetPhotoJpegAsRequest(petId, photoId, null);
+  }
+
+  /**
+   * Get a photo or its metadata
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param photoId (required)
@@ -1367,8 +2444,7 @@ public interface PetApiInterface {
    * Get a photo or its metadata
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param photoId (required)
@@ -1386,7 +2462,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param photoId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1399,13 +2476,45 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param photoId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
   ApiResult<ByteStream> getPetPhotoPngWithHttpInfo(
       Long petId, Long photoId, @Nullable GetPetPhotoPngOptions options);
+
+  /**
+   * Get a photo or its metadata
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getPetPhotoPngAsRequest(
+      Long petId, Long photoId, @Nullable GetPetPhotoPngOptions options);
+
+  /**
+   * Get a photo or its metadata
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @param photoId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getPetPhotoPngAsRequest(Long petId, Long photoId) {
+    return getPetPhotoPngAsRequest(petId, photoId, null);
+  }
 
   /**
    * Get a {@literal <}plain{@literal >} "text" summary {@literal &} it's short Returns '''plain'''
@@ -1416,7 +2525,7 @@ public interface PetApiInterface {
    * @param petId (required)
    * @param asOf Summary date, sent as a matrix-style path segment (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code String}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1433,7 +2542,7 @@ public interface PetApiInterface {
    * @param petId (required)
    * @param asOf Summary date, sent as a matrix-style path segment (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code String}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1442,11 +2551,42 @@ public interface PetApiInterface {
       Long petId, LocalDate asOf, GetPetSummaryOptions options);
 
   /**
+   * Get a {@literal <}plain{@literal >} "text" summary {@literal &} it's short
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param asOf Summary date, sent as a matrix-style path segment (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getPetSummaryAsRequest(Long petId, LocalDate asOf, GetPetSummaryOptions options);
+
+  /**
+   * Get a {@literal <}plain{@literal >} "text" summary {@literal &} it's short
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param petId (required)
+   * @param asOf Summary date, sent as a matrix-style path segment (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream getPetSummaryWithStreamingResponse(
+      Long petId, LocalDate asOf, GetPetSummaryOptions options);
+
+  /**
    * Get a tag for a pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param tagName (required)
@@ -1461,8 +2601,7 @@ public interface PetApiInterface {
    * Get a tag for a pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param tagName (required)
@@ -1479,7 +2618,7 @@ public interface PetApiInterface {
    * @param petId (required)
    * @param tagName (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -1491,7 +2630,7 @@ public interface PetApiInterface {
    * @param petId (required)
    * @param tagName (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -1499,10 +2638,71 @@ public interface PetApiInterface {
       Long petId, String tagName, @Nullable GetPetTagOptions options);
 
   /**
+   * Get a tag for a pet
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param tagName (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getPetTagAsRequest(Long petId, String tagName, @Nullable GetPetTagOptions options);
+
+  /**
+   * Get a tag for a pet
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @param tagName (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getPetTagAsRequest(Long petId, String tagName) {
+    return getPetTagAsRequest(petId, tagName, null);
+  }
+
+  /**
+   * Get a tag for a pet
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param petId (required)
+   * @param tagName (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream getPetTagWithStreamingResponse(
+      Long petId, String tagName, @Nullable GetPetTagOptions options);
+
+  /**
+   * Get a tag for a pet
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @param tagName (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream getPetTagWithStreamingResponse(Long petId, String tagName) {
+    return getPetTagWithStreamingResponse(petId, tagName, null);
+  }
+
+  /**
    * Get staging pet info
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -1514,7 +2714,8 @@ public interface PetApiInterface {
    * Get staging pet info, with its status code, headers and body.
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -1527,8 +2728,7 @@ public interface PetApiInterface {
    * Get staging pet info
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @return {@code Pet}
@@ -1542,8 +2742,7 @@ public interface PetApiInterface {
    * Get staging pet info
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @return the API result wrapping {@code Pet}
@@ -1557,7 +2756,8 @@ public interface PetApiInterface {
    * Get staging pet info
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param server The server to send the request to, or {@code null} for the default.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
@@ -1571,7 +2771,8 @@ public interface PetApiInterface {
    * Get staging pet info, with its status code, headers and body.
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param server The server to send the request to, or {@code null} for the default.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
@@ -1582,11 +2783,105 @@ public interface PetApiInterface {
       @Nullable GetStagingPetInfoOptions options);
 
   /**
+   * Get staging pet info
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @param server The server to send the request to, or {@code null} for the default.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest getStagingPetInfoAsRequest(
+      Long petId,
+      @Nullable PetApi.GetStagingPetInfoServer server,
+      @Nullable GetStagingPetInfoOptions options);
+
+  /**
+   * Get staging pet info
+   *
+   * <p>Convenience overload that uses the default server.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getStagingPetInfoAsRequest(
+      Long petId, @Nullable GetStagingPetInfoOptions options) {
+    return getStagingPetInfoAsRequest(petId, null, options);
+  }
+
+  /**
+   * Get staging pet info
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest getStagingPetInfoAsRequest(Long petId) {
+    return getStagingPetInfoAsRequest(petId, null);
+  }
+
+  /**
+   * Get staging pet info
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @param server The server to send the request to, or {@code null} for the default.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream getStagingPetInfoWithStreamingResponse(
+      Long petId,
+      @Nullable PetApi.GetStagingPetInfoServer server,
+      @Nullable GetStagingPetInfoOptions options);
+
+  /**
+   * Get staging pet info
+   *
+   * <p>Convenience overload that uses the default server.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream getStagingPetInfoWithStreamingResponse(
+      Long petId, @Nullable GetStagingPetInfoOptions options) {
+    return getStagingPetInfoWithStreamingResponse(petId, null, options);
+  }
+
+  /**
+   * Get staging pet info
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream getStagingPetInfoWithStreamingResponse(Long petId) {
+    return getStagingPetInfoWithStreamingResponse(petId, null);
+  }
+
+  /**
    * Lists archived pets; it looks paged, and the generator option says it is not
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code PetArchivePage}
    * @throws ApiException if fails to make API call
@@ -1599,8 +2894,7 @@ public interface PetApiInterface {
    * Lists archived pets; it looks paged, and the generator option says it is not
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code PetArchivePage}
    * @throws ApiException if fails to make API call
@@ -1613,7 +2907,7 @@ public interface PetApiInterface {
    * Lists archived pets; it looks paged, and the generator option says it is not
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code PetArchivePage}
    * @throws ApiException if fails to make API call
    */
@@ -1624,18 +2918,68 @@ public interface PetApiInterface {
    * code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code PetArchivePage}
    * @throws ApiException if fails to make API call
    */
   ApiResult<PetArchivePage> listPetArchiveWithHttpInfo(@Nullable ListPetArchiveOptions options);
 
   /**
+   * Lists archived pets; it looks paged, and the generator option says it is not
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest listPetArchiveAsRequest(@Nullable ListPetArchiveOptions options);
+
+  /**
+   * Lists archived pets; it looks paged, and the generator option says it is not
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest listPetArchiveAsRequest() {
+    return listPetArchiveAsRequest(null);
+  }
+
+  /**
+   * Lists archived pets; it looks paged, and the generator option says it is not
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream listPetArchiveWithStreamingResponse(@Nullable ListPetArchiveOptions options);
+
+  /**
+   * Lists archived pets; it looks paged, and the generator option says it is not
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream listPetArchiveWithStreamingResponse() {
+    return listPetArchiveWithStreamingResponse(null);
+  }
+
+  /**
    * Lists the pet catalog one page at a time with a next-cursor token
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code PetCatalogPage}
    * @throws ApiException if fails to make API call
@@ -1648,8 +2992,7 @@ public interface PetApiInterface {
    * Lists the pet catalog one page at a time with a next-cursor token
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code PetCatalogPage}
    * @throws ApiException if fails to make API call
@@ -1662,7 +3005,7 @@ public interface PetApiInterface {
    * Lists the pet catalog one page at a time with a next-cursor token
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code PetCatalogPage}
    * @throws ApiException if fails to make API call
    */
@@ -1673,11 +3016,62 @@ public interface PetApiInterface {
    * headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code PetCatalogPage}
    * @throws ApiException if fails to make API call
    */
   ApiResult<PetCatalogPage> listPetCatalogWithHttpInfo(@Nullable ListPetCatalogOptions options);
+
+  /**
+   * Lists the pet catalog one page at a time with a next-cursor token
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest listPetCatalogAsRequest(@Nullable ListPetCatalogOptions options);
+
+  /**
+   * Lists the pet catalog one page at a time with a next-cursor token
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest listPetCatalogAsRequest() {
+    return listPetCatalogAsRequest(null);
+  }
+
+  /**
+   * Lists the pet catalog one page at a time with a next-cursor token
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream listPetCatalogWithStreamingResponse(@Nullable ListPetCatalogOptions options);
+
+  /**
+   * Lists the pet catalog one page at a time with a next-cursor token
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream listPetCatalogWithStreamingResponse() {
+    return listPetCatalogWithStreamingResponse(null);
+  }
 
   /**
    * Lists the pet catalog one page at a time with a next-cursor token
@@ -1687,7 +3081,7 @@ public interface PetApiInterface {
    * ordinary call of {@link #listPetCatalogWithHttpInfo}, with the same options on each page.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the paginator over the items
    */
   Paginator<Pet, String> listPetCatalogPages(@Nullable ListPetCatalogOptions options);
@@ -1708,8 +3102,7 @@ public interface PetApiInterface {
    * Lists pet events; only the generator option says it is paged
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code PetEventPage}
    * @throws ApiException if fails to make API call
@@ -1722,8 +3115,7 @@ public interface PetApiInterface {
    * Lists pet events; only the generator option says it is paged
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code PetEventPage}
    * @throws ApiException if fails to make API call
@@ -1736,7 +3128,7 @@ public interface PetApiInterface {
    * Lists pet events; only the generator option says it is paged
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code PetEventPage}
    * @throws ApiException if fails to make API call
    */
@@ -1747,11 +3139,62 @@ public interface PetApiInterface {
    * body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code PetEventPage}
    * @throws ApiException if fails to make API call
    */
   ApiResult<PetEventPage> listPetEventsWithHttpInfo(@Nullable ListPetEventsOptions options);
+
+  /**
+   * Lists pet events; only the generator option says it is paged
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest listPetEventsAsRequest(@Nullable ListPetEventsOptions options);
+
+  /**
+   * Lists pet events; only the generator option says it is paged
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest listPetEventsAsRequest() {
+    return listPetEventsAsRequest(null);
+  }
+
+  /**
+   * Lists pet events; only the generator option says it is paged
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream listPetEventsWithStreamingResponse(@Nullable ListPetEventsOptions options);
+
+  /**
+   * Lists pet events; only the generator option says it is paged
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream listPetEventsWithStreamingResponse() {
+    return listPetEventsWithStreamingResponse(null);
+  }
 
   /**
    * Lists pet events; only the generator option says it is paged
@@ -1761,7 +3204,7 @@ public interface PetApiInterface {
    * ordinary call of {@link #listPetEventsWithHttpInfo}, with the same options on each page.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the paginator over the items
    */
   Paginator<String, String> listPetEventsPages(@Nullable ListPetEventsOptions options);
@@ -1782,8 +3225,7 @@ public interface PetApiInterface {
    * Lists the pet feed one page at a time with a Link header
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
@@ -1796,8 +3238,7 @@ public interface PetApiInterface {
    * Lists the pet feed one page at a time with a Link header
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
@@ -1810,7 +3251,7 @@ public interface PetApiInterface {
    * Lists the pet feed one page at a time with a Link header
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
    */
@@ -1821,11 +3262,62 @@ public interface PetApiInterface {
    * body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
    */
   ApiResult<List<Pet>> listPetFeedWithHttpInfo(@Nullable ListPetFeedOptions options);
+
+  /**
+   * Lists the pet feed one page at a time with a Link header
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest listPetFeedAsRequest(@Nullable ListPetFeedOptions options);
+
+  /**
+   * Lists the pet feed one page at a time with a Link header
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest listPetFeedAsRequest() {
+    return listPetFeedAsRequest(null);
+  }
+
+  /**
+   * Lists the pet feed one page at a time with a Link header
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream listPetFeedWithStreamingResponse(@Nullable ListPetFeedOptions options);
+
+  /**
+   * Lists the pet feed one page at a time with a Link header
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream listPetFeedWithStreamingResponse() {
+    return listPetFeedWithStreamingResponse(null);
+  }
 
   /**
    * Lists the pet feed one page at a time with a Link header
@@ -1835,7 +3327,7 @@ public interface PetApiInterface {
    * ordinary call of {@link #listPetFeedWithHttpInfo}, with the same options on each page.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the paginator over the items
    */
   Paginator<Pet, Void> listPetFeedPages(@Nullable ListPetFeedOptions options);
@@ -1856,8 +3348,7 @@ public interface PetApiInterface {
    * Finds pets and their owners; two lists make it ambiguous, so it is not paged
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code PetMatchPage}
    * @throws ApiException if fails to make API call
@@ -1870,8 +3361,7 @@ public interface PetApiInterface {
    * Finds pets and their owners; two lists make it ambiguous, so it is not paged
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code PetMatchPage}
    * @throws ApiException if fails to make API call
@@ -1884,7 +3374,7 @@ public interface PetApiInterface {
    * Finds pets and their owners; two lists make it ambiguous, so it is not paged
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code PetMatchPage}
    * @throws ApiException if fails to make API call
    */
@@ -1895,18 +3385,68 @@ public interface PetApiInterface {
    * code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code PetMatchPage}
    * @throws ApiException if fails to make API call
    */
   ApiResult<PetMatchPage> listPetMatchesWithHttpInfo(@Nullable ListPetMatchesOptions options);
 
   /**
+   * Finds pets and their owners; two lists make it ambiguous, so it is not paged
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest listPetMatchesAsRequest(@Nullable ListPetMatchesOptions options);
+
+  /**
+   * Finds pets and their owners; two lists make it ambiguous, so it is not paged
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest listPetMatchesAsRequest() {
+    return listPetMatchesAsRequest(null);
+  }
+
+  /**
+   * Finds pets and their owners; two lists make it ambiguous, so it is not paged
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream listPetMatchesWithStreamingResponse(@Nullable ListPetMatchesOptions options);
+
+  /**
+   * Finds pets and their owners; two lists make it ambiguous, so it is not paged
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream listPetMatchesWithStreamingResponse() {
+    return listPetMatchesWithStreamingResponse(null);
+  }
+
+  /**
    * Lists pets with the URL of the next page in the body
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code PetNextUrlPage}
    * @throws ApiException if fails to make API call
@@ -1919,8 +3459,7 @@ public interface PetApiInterface {
    * Lists pets with the URL of the next page in the body
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code PetNextUrlPage}
    * @throws ApiException if fails to make API call
@@ -1933,7 +3472,7 @@ public interface PetApiInterface {
    * Lists pets with the URL of the next page in the body
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code PetNextUrlPage}
    * @throws ApiException if fails to make API call
    */
@@ -1943,11 +3482,62 @@ public interface PetApiInterface {
    * Lists pets with the URL of the next page in the body, with its status code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code PetNextUrlPage}
    * @throws ApiException if fails to make API call
    */
   ApiResult<PetNextUrlPage> listPetNextUrlWithHttpInfo(@Nullable ListPetNextUrlOptions options);
+
+  /**
+   * Lists pets with the URL of the next page in the body
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest listPetNextUrlAsRequest(@Nullable ListPetNextUrlOptions options);
+
+  /**
+   * Lists pets with the URL of the next page in the body
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest listPetNextUrlAsRequest() {
+    return listPetNextUrlAsRequest(null);
+  }
+
+  /**
+   * Lists pets with the URL of the next page in the body
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream listPetNextUrlWithStreamingResponse(@Nullable ListPetNextUrlOptions options);
+
+  /**
+   * Lists pets with the URL of the next page in the body
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream listPetNextUrlWithStreamingResponse() {
+    return listPetNextUrlWithStreamingResponse(null);
+  }
 
   /**
    * Lists pets with the URL of the next page in the body
@@ -1957,7 +3547,7 @@ public interface PetApiInterface {
    * ordinary call of {@link #listPetNextUrlWithHttpInfo}, with the same options on each page.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the paginator over the items
    */
   Paginator<Pet, Void> listPetNextUrlPages(@Nullable ListPetNextUrlOptions options);
@@ -1978,8 +3568,7 @@ public interface PetApiInterface {
    * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code PetNotePage}
    * @throws ApiException if fails to make API call
@@ -1992,8 +3581,7 @@ public interface PetApiInterface {
    * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code PetNotePage}
    * @throws ApiException if fails to make API call
@@ -2006,7 +3594,7 @@ public interface PetApiInterface {
    * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code PetNotePage}
    * @throws ApiException if fails to make API call
    */
@@ -2017,11 +3605,62 @@ public interface PetApiInterface {
    * status code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code PetNotePage}
    * @throws ApiException if fails to make API call
    */
   ApiResult<PetNotePage> listPetNotesWithHttpInfo(@Nullable ListPetNotesOptions options);
+
+  /**
+   * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest listPetNotesAsRequest(@Nullable ListPetNotesOptions options);
+
+  /**
+   * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest listPetNotesAsRequest() {
+    return listPetNotesAsRequest(null);
+  }
+
+  /**
+   * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream listPetNotesWithStreamingResponse(@Nullable ListPetNotesOptions options);
+
+  /**
+   * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream listPetNotesWithStreamingResponse() {
+    return listPetNotesWithStreamingResponse(null);
+  }
 
   /**
    * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
@@ -2031,7 +3670,7 @@ public interface PetApiInterface {
    * ordinary call of {@link #listPetNotesWithHttpInfo}, with the same options on each page.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the paginator over the items
    */
   Paginator<String, String> listPetNotesPages(@Nullable ListPetNotesOptions options);
@@ -2052,8 +3691,7 @@ public interface PetApiInterface {
    * Lists pets by offset and limit; the list ends on an empty page
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code PetOffsetPage}
    * @throws ApiException if fails to make API call
@@ -2066,8 +3704,7 @@ public interface PetApiInterface {
    * Lists pets by offset and limit; the list ends on an empty page
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code PetOffsetPage}
    * @throws ApiException if fails to make API call
@@ -2080,7 +3717,7 @@ public interface PetApiInterface {
    * Lists pets by offset and limit; the list ends on an empty page
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code PetOffsetPage}
    * @throws ApiException if fails to make API call
    */
@@ -2091,11 +3728,62 @@ public interface PetApiInterface {
    * and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code PetOffsetPage}
    * @throws ApiException if fails to make API call
    */
   ApiResult<PetOffsetPage> listPetOffsetsWithHttpInfo(@Nullable ListPetOffsetsOptions options);
+
+  /**
+   * Lists pets by offset and limit; the list ends on an empty page
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest listPetOffsetsAsRequest(@Nullable ListPetOffsetsOptions options);
+
+  /**
+   * Lists pets by offset and limit; the list ends on an empty page
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest listPetOffsetsAsRequest() {
+    return listPetOffsetsAsRequest(null);
+  }
+
+  /**
+   * Lists pets by offset and limit; the list ends on an empty page
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream listPetOffsetsWithStreamingResponse(@Nullable ListPetOffsetsOptions options);
+
+  /**
+   * Lists pets by offset and limit; the list ends on an empty page
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream listPetOffsetsWithStreamingResponse() {
+    return listPetOffsetsWithStreamingResponse(null);
+  }
 
   /**
    * Lists pets by offset and limit; the list ends on an empty page
@@ -2105,7 +3793,7 @@ public interface PetApiInterface {
    * ordinary call of {@link #listPetOffsetsWithHttpInfo}, with the same options on each page.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the paginator over the items
    */
   Paginator<Pet, Integer> listPetOffsetsPages(@Nullable ListPetOffsetsOptions options);
@@ -2126,8 +3814,7 @@ public interface PetApiInterface {
    * Lists pets one numbered page at a time; the list ends on an empty page
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code PetPageNumberPage}
    * @throws ApiException if fails to make API call
@@ -2140,8 +3827,7 @@ public interface PetApiInterface {
    * Lists pets one numbered page at a time; the list ends on an empty page
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code PetPageNumberPage}
    * @throws ApiException if fails to make API call
@@ -2154,7 +3840,7 @@ public interface PetApiInterface {
    * Lists pets one numbered page at a time; the list ends on an empty page
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code PetPageNumberPage}
    * @throws ApiException if fails to make API call
    */
@@ -2165,7 +3851,7 @@ public interface PetApiInterface {
    * headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code PetPageNumberPage}
    * @throws ApiException if fails to make API call
    */
@@ -2175,12 +3861,63 @@ public interface PetApiInterface {
   /**
    * Lists pets one numbered page at a time; the list ends on an empty page
    *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest listPetPageNumbersAsRequest(@Nullable ListPetPageNumbersOptions options);
+
+  /**
+   * Lists pets one numbered page at a time; the list ends on an empty page
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest listPetPageNumbersAsRequest() {
+    return listPetPageNumbersAsRequest(null);
+  }
+
+  /**
+   * Lists pets one numbered page at a time; the list ends on an empty page
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream listPetPageNumbersWithStreamingResponse(@Nullable ListPetPageNumbersOptions options);
+
+  /**
+   * Lists pets one numbered page at a time; the list ends on an empty page
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream listPetPageNumbersWithStreamingResponse() {
+    return listPetPageNumbersWithStreamingResponse(null);
+  }
+
+  /**
+   * Lists pets one numbered page at a time; the list ends on an empty page
+   *
    * <p>Returns the items as a lazy {@link Paginator}: no request is sent until you first read an
    * item or a page, and each next page is requested only when you ask for more. Every page is an
    * ordinary call of {@link #listPetPageNumbersWithHttpInfo}, with the same options on each page.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the paginator over the items
    */
   Paginator<Pet, Integer> listPetPageNumbersPages(@Nullable ListPetPageNumbersOptions options);
@@ -2201,8 +3938,7 @@ public interface PetApiInterface {
    * Lists pets after the id of the last one; the has_more flag says when the list ends
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code PetAfterPage}
    * @throws ApiException if fails to make API call
@@ -2215,8 +3951,7 @@ public interface PetApiInterface {
    * Lists pets after the id of the last one; the has_more flag says when the list ends
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code PetAfterPage}
    * @throws ApiException if fails to make API call
@@ -2229,7 +3964,7 @@ public interface PetApiInterface {
    * Lists pets after the id of the last one; the has_more flag says when the list ends
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code PetAfterPage}
    * @throws ApiException if fails to make API call
    */
@@ -2240,11 +3975,62 @@ public interface PetApiInterface {
    * status code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code PetAfterPage}
    * @throws ApiException if fails to make API call
    */
   ApiResult<PetAfterPage> listPetsAfterWithHttpInfo(@Nullable ListPetsAfterOptions options);
+
+  /**
+   * Lists pets after the id of the last one; the has_more flag says when the list ends
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest listPetsAfterAsRequest(@Nullable ListPetsAfterOptions options);
+
+  /**
+   * Lists pets after the id of the last one; the has_more flag says when the list ends
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest listPetsAfterAsRequest() {
+    return listPetsAfterAsRequest(null);
+  }
+
+  /**
+   * Lists pets after the id of the last one; the has_more flag says when the list ends
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream listPetsAfterWithStreamingResponse(@Nullable ListPetsAfterOptions options);
+
+  /**
+   * Lists pets after the id of the last one; the has_more flag says when the list ends
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream listPetsAfterWithStreamingResponse() {
+    return listPetsAfterWithStreamingResponse(null);
+  }
 
   /**
    * Lists pets after the id of the last one; the has_more flag says when the list ends
@@ -2254,7 +4040,7 @@ public interface PetApiInterface {
    * ordinary call of {@link #listPetsAfterWithHttpInfo}, with the same options on each page.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the paginator over the items
    */
   Paginator<Pet, String> listPetsAfterPages(@Nullable ListPetsAfterOptions options);
@@ -2275,8 +4061,7 @@ public interface PetApiInterface {
    * Post a note in either JSON or XML
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param postNoteRequest (required)
    * @throws ApiException if fails to make API call
@@ -2289,8 +4074,7 @@ public interface PetApiInterface {
    * Post a note in either JSON or XML
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param postNoteRequest (required)
    * @return the API result wrapping no body
@@ -2304,7 +4088,8 @@ public interface PetApiInterface {
    * Post a note in either JSON or XML
    *
    * @param postNoteRequest (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @throws ApiException if fails to make API call
    */
   void postNote(PostNoteRequest postNoteRequest, @Nullable PostNoteOptions options);
@@ -2313,7 +4098,8 @@ public interface PetApiInterface {
    * Post a note in either JSON or XML, with its status code, headers and body.
    *
    * @param postNoteRequest (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -2323,9 +4109,37 @@ public interface PetApiInterface {
   /**
    * Post a note in either JSON or XML
    *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param postNoteRequest (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest postNoteAsRequest(
+      PostNoteRequest postNoteRequest, @Nullable PostNoteOptions options);
+
+  /**
+   * Post a note in either JSON or XML
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param postNoteRequest (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest postNoteAsRequest(PostNoteRequest postNoteRequest) {
+    return postNoteAsRequest(postNoteRequest, null);
+  }
+
+  /**
+   * Post a note in either JSON or XML
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param postNoteRequest (required)
    * @throws ApiException if fails to make API call
@@ -2338,8 +4152,7 @@ public interface PetApiInterface {
    * Post a note in either JSON or XML
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param postNoteRequest (required)
    * @return the API result wrapping no body
@@ -2353,7 +4166,8 @@ public interface PetApiInterface {
    * Post a note in either JSON or XML
    *
    * @param postNoteRequest (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @throws ApiException if fails to make API call
    */
   void postNoteXml(PostNoteRequest postNoteRequest, @Nullable PostNoteXmlOptions options);
@@ -2362,7 +4176,8 @@ public interface PetApiInterface {
    * Post a note in either JSON or XML, with its status code, headers and body.
    *
    * @param postNoteRequest (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -2370,11 +4185,39 @@ public interface PetApiInterface {
       PostNoteRequest postNoteRequest, @Nullable PostNoteXmlOptions options);
 
   /**
+   * Post a note in either JSON or XML
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param postNoteRequest (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest postNoteXmlAsRequest(
+      PostNoteRequest postNoteRequest, @Nullable PostNoteXmlOptions options);
+
+  /**
+   * Post a note in either JSON or XML
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param postNoteRequest (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest postNoteXmlAsRequest(PostNoteRequest postNoteRequest) {
+    return postNoteXmlAsRequest(postNoteRequest, null);
+  }
+
+  /**
    * Reads a pet as a machine client
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @return {@code Pet}
@@ -2389,8 +4232,7 @@ public interface PetApiInterface {
    * Reads a pet as a machine client
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @return the API result wrapping {@code Pet}
@@ -2406,7 +4248,8 @@ public interface PetApiInterface {
    * requires pets:write of the same scheme. Requires the OAuth scopes `pets:read` of `machineAuth`.
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2418,7 +4261,8 @@ public interface PetApiInterface {
    * scope of the machine scheme; deletePet requires pets:write of the same scheme.
    *
    * @param petId (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2427,12 +4271,67 @@ public interface PetApiInterface {
       Long petId, @Nullable ReadPetAsMachineOptions options);
 
   /**
+   * Reads a pet as a machine client
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest readPetAsMachineAsRequest(Long petId, @Nullable ReadPetAsMachineOptions options);
+
+  /**
+   * Reads a pet as a machine client
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest readPetAsMachineAsRequest(Long petId) {
+    return readPetAsMachineAsRequest(petId, null);
+  }
+
+  /**
+   * Reads a pet as a machine client
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param petId (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream readPetAsMachineWithStreamingResponse(
+      Long petId, @Nullable ReadPetAsMachineOptions options);
+
+  /**
+   * Reads a pet as a machine client
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream readPetAsMachineWithStreamingResponse(Long petId) {
+    return readPetAsMachineWithStreamingResponse(petId, null);
+  }
+
+  /**
    * Records a catalog entry whose model name is long enough to exceed 140 columns when fully
    * qualified
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param
@@ -2455,8 +4354,7 @@ public interface PetApiInterface {
    * qualified
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param
@@ -2483,7 +4381,8 @@ public interface PetApiInterface {
    * @param
    *     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
    *     (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @throws ApiException if fails to make API call
    */
   void recordPetCatalogEntry(
@@ -2500,7 +4399,8 @@ public interface PetApiInterface {
    * @param
    *     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
    *     (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -2511,11 +4411,57 @@ public interface PetApiInterface {
       @Nullable RecordPetCatalogEntryOptions options);
 
   /**
+   * Records a catalog entry whose model name is long enough to exceed 140 columns when fully
+   * qualified
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param
+   *     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+   *     (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest recordPetCatalogEntryAsRequest(
+      Long petId,
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+          petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+      @Nullable RecordPetCatalogEntryOptions options);
+
+  /**
+   * Records a catalog entry whose model name is long enough to exceed 140 columns when fully
+   * qualified
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @param
+   *     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+   *     (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest recordPetCatalogEntryAsRequest(
+      Long petId,
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+          petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields) {
+    return recordPetCatalogEntryAsRequest(
+        petId,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        null);
+  }
+
+  /**
    * Registers a callback for a pet, with a uri query parameter and a required uri form field
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @throws ApiException if fails to make API call
    */
   void registerPetWebhook(Long petId, RegisterPetWebhookOptions options);
@@ -2526,11 +4472,26 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
   ApiResult<Void> registerPetWebhookWithHttpInfo(Long petId, RegisterPetWebhookOptions options);
+
+  /**
+   * Registers a callback for a pet, with a uri query parameter and a required uri form field
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest registerPetWebhookAsRequest(Long petId, RegisterPetWebhookOptions options);
 
   /**
    * Schedule a reminder for a pet
@@ -2538,7 +4499,7 @@ public interface PetApiInterface {
    * @param petId (required)
    * @param petLabel (optional)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
@@ -2551,7 +4512,7 @@ public interface PetApiInterface {
    * @param petId (required)
    * @param petLabel (optional)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2560,11 +4521,28 @@ public interface PetApiInterface {
       Long petId, SchedulePetReminderOptions options, @Nullable PetLabel petLabel);
 
   /**
+   * Schedule a reminder for a pet
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param petLabel (optional)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest schedulePetReminderAsRequest(
+      Long petId, SchedulePetReminderOptions options, @Nullable PetLabel petLabel);
+
+  /**
    * Searches pets by owner; a required query sits beside optional array filters, and the list is
    * paged
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code PetNotePage}
    * @throws ApiException if fails to make API call
    */
@@ -2575,11 +4553,40 @@ public interface PetApiInterface {
    * paged, with its status code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code PetNotePage}
    * @throws ApiException if fails to make API call
    */
   ApiResult<PetNotePage> searchPetsByOwnerWithHttpInfo(SearchPetsByOwnerOptions options);
+
+  /**
+   * Searches pets by owner; a required query sits beside optional array filters, and the list is
+   * paged
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest searchPetsByOwnerAsRequest(SearchPetsByOwnerOptions options);
+
+  /**
+   * Searches pets by owner; a required query sits beside optional array filters, and the list is
+   * paged
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream searchPetsByOwnerWithStreamingResponse(SearchPetsByOwnerOptions options);
 
   /**
    * Searches pets by owner; a required query sits beside optional array filters, and the list is
@@ -2590,7 +4597,7 @@ public interface PetApiInterface {
    * ordinary call of {@link #searchPetsByOwnerWithHttpInfo}, with the same options on each page.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the paginator over the items
    */
   Paginator<String, String> searchPetsByOwnerPages(SearchPetsByOwnerOptions options);
@@ -2599,8 +4606,7 @@ public interface PetApiInterface {
    * Set the pet's profile photo
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param setPetAvatarRequest (required)
@@ -2615,8 +4621,7 @@ public interface PetApiInterface {
    * Set the pet's profile photo
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param setPetAvatarRequest (required)
@@ -2637,7 +4642,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param setPetAvatarRequest (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
@@ -2652,7 +4658,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param setPetAvatarRequest (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2663,9 +4670,39 @@ public interface PetApiInterface {
   /**
    * Set the pet's profile photo
    *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param setPetAvatarRequest (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest setPetAvatarAsRequest(
+      Long petId, SetPetAvatarRequest setPetAvatarRequest, @Nullable SetPetAvatarOptions options);
+
+  /**
+   * Set the pet's profile photo
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @param setPetAvatarRequest (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest setPetAvatarAsRequest(Long petId, SetPetAvatarRequest setPetAvatarRequest) {
+    return setPetAvatarAsRequest(petId, setPetAvatarRequest, null);
+  }
+
+  /**
+   * Set the pet's profile photo
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param body (required)
@@ -2680,8 +4717,7 @@ public interface PetApiInterface {
    * Set the pet's profile photo
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param body (required)
@@ -2701,7 +4737,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
@@ -2715,7 +4752,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2726,9 +4764,39 @@ public interface PetApiInterface {
   /**
    * Set the pet's profile photo
    *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest setPetAvatarJpegAsRequest(
+      Long petId, BodySource body, @Nullable SetPetAvatarJpegOptions options);
+
+  /**
+   * Set the pet's profile photo
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest setPetAvatarJpegAsRequest(Long petId, BodySource body) {
+    return setPetAvatarJpegAsRequest(petId, body, null);
+  }
+
+  /**
+   * Set the pet's profile photo
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param body (required)
@@ -2743,8 +4811,7 @@ public interface PetApiInterface {
    * Set the pet's profile photo
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param body (required)
@@ -2764,7 +4831,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
@@ -2778,7 +4846,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2787,11 +4856,41 @@ public interface PetApiInterface {
       Long petId, BodySource body, @Nullable SetPetAvatarPngOptions options);
 
   /**
+   * Set the pet's profile photo
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest setPetAvatarPngAsRequest(
+      Long petId, BodySource body, @Nullable SetPetAvatarPngOptions options);
+
+  /**
+   * Set the pet's profile photo
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest setPetAvatarPngAsRequest(Long petId, BodySource body) {
+    return setPetAvatarPngAsRequest(petId, body, null);
+  }
+
+  /**
    * Set the pet's avatar thumbnail as base64
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param setPetAvatarThumbnailRequest (required)
@@ -2807,8 +4906,7 @@ public interface PetApiInterface {
    * Set the pet's avatar thumbnail as base64
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param setPetAvatarThumbnailRequest (required)
@@ -2827,7 +4925,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param setPetAvatarThumbnailRequest (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
@@ -2843,7 +4942,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param setPetAvatarThumbnailRequest (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2854,13 +4954,47 @@ public interface PetApiInterface {
       @Nullable SetPetAvatarThumbnailOptions options);
 
   /**
+   * Set the pet's avatar thumbnail as base64
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param setPetAvatarThumbnailRequest (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest setPetAvatarThumbnailAsRequest(
+      Long petId,
+      SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
+      @Nullable SetPetAvatarThumbnailOptions options);
+
+  /**
+   * Set the pet's avatar thumbnail as base64
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @param setPetAvatarThumbnailRequest (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest setPetAvatarThumbnailAsRequest(
+      Long petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest) {
+    return setPetAvatarThumbnailAsRequest(petId, setPetAvatarThumbnailRequest, null);
+  }
+
+  /**
    * Update a pet's notification preferences Submits preferences as an
    * application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key)
    * serialization and optional-field omission so the wire bytes are identical across every SDK.
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2875,7 +5009,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2884,11 +5018,39 @@ public interface PetApiInterface {
       Long petId, SetPetPreferencesOptions options);
 
   /**
+   * Update a pet's notification preferences
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest setPetPreferencesAsRequest(Long petId, SetPetPreferencesOptions options);
+
+  /**
+   * Update a pet's notification preferences
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param petId (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream setPetPreferencesWithStreamingResponse(Long petId, SetPetPreferencesOptions options);
+
+  /**
    * Update an existing pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId ID of pet to update (required)
    * @param pet Pet object that needs to be updated (required)
@@ -2905,8 +5067,7 @@ public interface PetApiInterface {
    * Update an existing pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId ID of pet to update (required)
    * @param pet Pet object that needs to be updated (required)
@@ -2924,7 +5085,8 @@ public interface PetApiInterface {
    *
    * @param petId ID of pet to update (required)
    * @param pet Pet object that needs to be updated (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2937,7 +5099,8 @@ public interface PetApiInterface {
    *
    * @param petId ID of pet to update (required)
    * @param pet Pet object that needs to be updated (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2946,11 +5109,70 @@ public interface PetApiInterface {
   ApiResult<Pet> updatePetWithHttpInfo(Long petId, Pet pet, @Nullable UpdatePetOptions options);
 
   /**
+   * Update an existing pet
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId ID of pet to update (required)
+   * @param pet Pet object that needs to be updated (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest updatePetAsRequest(Long petId, Pet pet, @Nullable UpdatePetOptions options);
+
+  /**
+   * Update an existing pet
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId ID of pet to update (required)
+   * @param pet Pet object that needs to be updated (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest updatePetAsRequest(Long petId, Pet pet) {
+    return updatePetAsRequest(petId, pet, null);
+  }
+
+  /**
+   * Update an existing pet
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param petId ID of pet to update (required)
+   * @param pet Pet object that needs to be updated (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream updatePetWithStreamingResponse(
+      Long petId, Pet pet, @Nullable UpdatePetOptions options);
+
+  /**
+   * Update an existing pet
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId ID of pet to update (required)
+   * @param pet Pet object that needs to be updated (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream updatePetWithStreamingResponse(Long petId, Pet pet) {
+    return updatePetWithStreamingResponse(petId, pet, null);
+  }
+
+  /**
    * Update a part of a pet's profile
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId ID of the pet to update (required)
    * @param petProfileUpdate (required)
@@ -2964,8 +5186,7 @@ public interface PetApiInterface {
    * Update a part of a pet's profile
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId ID of the pet to update (required)
    * @param petProfileUpdate (required)
@@ -2983,7 +5204,8 @@ public interface PetApiInterface {
    *
    * @param petId ID of the pet to update (required)
    * @param petProfileUpdate (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @throws ApiException if fails to make API call
    */
   void updatePetProfile(
@@ -2995,7 +5217,8 @@ public interface PetApiInterface {
    *
    * @param petId ID of the pet to update (required)
    * @param petProfileUpdate (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -3003,12 +5226,43 @@ public interface PetApiInterface {
       Long petId, PetProfileUpdate petProfileUpdate, @Nullable UpdatePetProfileOptions options);
 
   /**
+   * Update a part of a pet's profile
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId ID of the pet to update (required)
+   * @param petProfileUpdate (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest updatePetProfileAsRequest(
+      Long petId, PetProfileUpdate petProfileUpdate, @Nullable UpdatePetProfileOptions options);
+
+  /**
+   * Update a part of a pet's profile
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId ID of the pet to update (required)
+   * @param petProfileUpdate (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest updatePetProfileAsRequest(Long petId, PetProfileUpdate petProfileUpdate) {
+    return updatePetProfileAsRequest(petId, petProfileUpdate, null);
+  }
+
+  /**
    * Upload the pet's adoption certificate Attaches a single adoption certificate document. No
    * metadata fields are required alongside the file.
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -3021,12 +5275,42 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
   ApiResult<ApiResponse> uploadPetCertificateWithHttpInfo(
+      Long petId, UploadPetCertificateOptions options);
+
+  /**
+   * Upload the pet's adoption certificate
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest uploadPetCertificateAsRequest(Long petId, UploadPetCertificateOptions options);
+
+  /**
+   * Upload the pet's adoption certificate
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param petId (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream uploadPetCertificateWithStreamingResponse(
       Long petId, UploadPetCertificateOptions options);
 
   /**
@@ -3036,7 +5320,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -3050,7 +5334,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -3061,9 +5345,37 @@ public interface PetApiInterface {
   /**
    * Attach a vet document or health record
    *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest uploadPetDocumentAsRequest(Long petId, UploadPetDocumentOptions options);
+
+  /**
+   * Attach a vet document or health record
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param petId (required)
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream uploadPetDocumentWithStreamingResponse(Long petId, UploadPetDocumentOptions options);
+
+  /**
+   * Attach a vet document or health record
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param body (required)
@@ -3079,8 +5391,7 @@ public interface PetApiInterface {
    * Attach a vet document or health record
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param body (required)
@@ -3099,7 +5410,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -3114,7 +5426,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -3123,11 +5436,71 @@ public interface PetApiInterface {
       Long petId, BodySource body, @Nullable UploadPetDocumentOctetOptions options);
 
   /**
+   * Attach a vet document or health record
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest uploadPetDocumentOctetAsRequest(
+      Long petId, BodySource body, @Nullable UploadPetDocumentOctetOptions options);
+
+  /**
+   * Attach a vet document or health record
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest uploadPetDocumentOctetAsRequest(Long petId, BodySource body) {
+    return uploadPetDocumentOctetAsRequest(petId, body, null);
+  }
+
+  /**
+   * Attach a vet document or health record
+   *
+   * <p>Performs the operation and returns as soon as the response headers arrive, with the body
+   * unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  ByteStream uploadPetDocumentOctetWithStreamingResponse(
+      Long petId, BodySource body, @Nullable UploadPetDocumentOctetOptions options);
+
+  /**
+   * Attach a vet document or health record
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @return the open response body; close it when you are done
+   * @throws ApiException if fails to make API call
+   */
+  default ByteStream uploadPetDocumentOctetWithStreamingResponse(Long petId, BodySource body) {
+    return uploadPetDocumentOctetWithStreamingResponse(petId, body, null);
+  }
+
+  /**
    * Upload a scan of the pet's paperwork
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param body The scanned paperwork (required)
@@ -3143,8 +5516,7 @@ public interface PetApiInterface {
    * Upload a scan of the pet's paperwork
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @param body The scanned paperwork (required)
@@ -3162,7 +5534,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param body The scanned paperwork (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -3179,7 +5552,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param body The scanned paperwork (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param requestContentType the request content-type to send, or {@code null} for the default
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
@@ -3200,7 +5574,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param body The scanned paperwork (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param requestContentType the request content-type to send, or {@code null} for the default
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call
@@ -3218,11 +5593,65 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param body The scanned paperwork (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
   ApiResult<ByteStream> uploadPetScanWithHttpInfo(
       Long petId, BodySource body, @Nullable UploadPetScanOptions options);
+
+  /**
+   * Upload a scan of the pet's paperwork
+   *
+   * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+   * the headers with the credential, and the body. The arguments are those of the operation, and
+   * the call hook is not called.
+   *
+   * @param petId (required)
+   * @param body The scanned paperwork (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @param requestContentType the request content-type to send, or {@code null} for the default
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  BuiltRequest uploadPetScanAsRequest(
+      Long petId,
+      BodySource body,
+      @Nullable UploadPetScanOptions options,
+      @Nullable String requestContentType);
+
+  /**
+   * Upload a scan of the pet's paperwork
+   *
+   * <p>Convenience overload of {@link #uploadPetScanAsRequest} that sends the default request
+   * content-type.
+   *
+   * @param petId (required)
+   * @param body The scanned paperwork (required)
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest uploadPetScanAsRequest(
+      Long petId, BodySource body, @Nullable UploadPetScanOptions options) {
+    return uploadPetScanAsRequest(petId, body, options, null);
+  }
+
+  /**
+   * Upload a scan of the pet's paperwork
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument.
+   *
+   * @param petId (required)
+   * @param body The scanned paperwork (required)
+   * @return the request that the operation would send first
+   * @throws ApiException if the credential cannot be obtained
+   */
+  default BuiltRequest uploadPetScanAsRequest(Long petId, BodySource body) {
+    return uploadPetScanAsRequest(petId, body, null);
+  }
 }

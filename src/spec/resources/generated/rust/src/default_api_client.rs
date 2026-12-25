@@ -26,8 +26,8 @@ use crate::api::base_api::{
     retry_delay, should_retry,
 };
 use crate::api_client::{
-    insert_header, ordered_multipart_part, remove_header, ApiClient, MultipartValue, NestedBody,
-    PartEncoding, RequestBody, RequestOptions,
+    insert_header, ordered_multipart_part, remove_header, without_headers, ApiClient,
+    MultipartValue, NestedBody, PartEncoding, RequestBody, RequestOptions,
 };
 use crate::clock::{Clock, SystemClock};
 use crate::errors::api_exception::{ApiException, TransportFailure};
@@ -79,6 +79,8 @@ pub const SENSITIVE_HEADER_NAMES: &[&str] = &[
 ///
 /// The idempotency key (`TransportOptions::idempotency_header`) belongs to the call
 /// and not to one send of it, so `BaseApi` adds it once to the caller-provided headers.
+/// `BaseApi` numbers the attempts and compresses the bodies as well, because the call hook
+/// sees the number and a refused body is sent again.
 pub struct DefaultApiClient {
     transport_options: TransportOptions,
     /* The pooled transport. `close()` takes it out so the connection pool and
@@ -311,7 +313,10 @@ impl DefaultApiClient {
         let mut merged: HashMap<String, String> = if options.no_default_headers {
             HashMap::new()
         } else {
-            self.transport_options.default_headers()
+            without_headers(
+                self.transport_options.default_headers(),
+                &options.omit_default_headers,
+            )
         };
         for (k, v) in &headers {
             insert_header(&mut merged, k.clone(), v.clone());
@@ -344,9 +349,9 @@ impl DefaultApiClient {
         if !has_header(&merged, "X-Request-ID") && self.transport_options.inject_request_id() {
             merged.insert("X-Request-ID".to_string(), Uuid::new_v4().to_string());
         }
-        /* T-new-3: Pre-serialize the body to a Vec<u8> up-front so we can
-         * replay it across 307/308 redirects per RFC 7231 §6.4.7 / RFC 7538.
-         * Multipart bodies are serialized here (rather than handed to
+        /* T-new-3: Frame the body up-front so we can replay it across
+         * 307/308 redirects per RFC 7231 §6.4.7 / RFC 7538.
+         * Multipart bodies are framed here (rather than handed to
          * reqwest::multipart::Form, which is not Clone) so the same bytes
          * and boundary can be re-sent on the follow-up request. */
         let body_bytes: Option<Payload> = match &body {
@@ -354,74 +359,7 @@ impl DefaultApiClient {
             /* A body source is not read here: it is opened for every send, so it
              * is sent as it is read and never buffered. */
             Some(RequestBody::Source(source)) => Some(Payload::Source(source.clone())),
-            Some(RequestBody::OrderedMultipart(parts)) => {
-                let boundary = Uuid::new_v4().to_string();
-                let source = ordered_multipart_source(parts, &boundary)
-                    .map_err(|e| Box::new(e) as Box<dyn std::error::Error + Send + Sync>)?;
-                let subtype = merged
-                    .iter()
-                    .find(|(k, _)| k.eq_ignore_ascii_case("Content-Type"))
-                    .map(|(_, v)| {
-                        v.split(';')
-                            .next()
-                            .unwrap_or("")
-                            .trim()
-                            .to_ascii_lowercase()
-                    })
-                    .filter(|t| {
-                        t.strip_prefix("multipart/").is_some_and(|sub| {
-                            !sub.is_empty()
-                                && sub
-                                    .chars()
-                                    .all(|c| c.is_ascii_alphanumeric() || "!#$&^_.+-".contains(c))
-                        })
-                    })
-                    .unwrap_or_else(|| "multipart/form-data".to_string());
-                remove_header(&mut merged, "Content-Type");
-                insert_header(
-                    &mut merged,
-                    "Content-Type".to_string(),
-                    format!("{}; boundary={}", subtype, boundary),
-                );
-                Some(Payload::Source(source))
-            }
-            Some(RequestBody::Multipart(fields)) => {
-                let boundary = Uuid::new_v4().to_string();
-                /* The file parts are streamed from their sources as the request
-                 * is sent, so the body is never built in memory whole. */
-                let source = multipart_source(fields, &boundary)
-                    .map_err(|e| Box::new(e) as Box<dyn std::error::Error + Send + Sync>)?;
-                /* Keep a declared multipart subtype (multipart/mixed, ...) and
-                 * fall back to form-data when the declared value is not a
-                 * plain multipart token. The boundary we generated is always
-                 * appended, so the server can parse the body. */
-                let subtype = merged
-                    .iter()
-                    .find(|(k, _)| k.eq_ignore_ascii_case("Content-Type"))
-                    .map(|(_, v)| {
-                        v.split(';')
-                            .next()
-                            .unwrap_or("")
-                            .trim()
-                            .to_ascii_lowercase()
-                    })
-                    .filter(|t| {
-                        t.strip_prefix("multipart/").is_some_and(|sub| {
-                            !sub.is_empty()
-                                && sub
-                                    .chars()
-                                    .all(|c| c.is_ascii_alphanumeric() || "!#$&^_.+-".contains(c))
-                        })
-                    })
-                    .unwrap_or_else(|| "multipart/form-data".to_string());
-                remove_header(&mut merged, "Content-Type");
-                insert_header(
-                    &mut merged,
-                    "Content-Type".to_string(),
-                    format!("{}; boundary={}", subtype, boundary),
-                );
-                Some(Payload::Source(source))
-            }
+            Some(parts) => frame_multipart(parts, &mut merged)?.map(Payload::Source),
             None => None,
         };
 
@@ -629,8 +567,8 @@ impl DefaultApiClient {
                     let keeps_method = next_method == current_method;
                     redirect_headers.retain(|k, v| {
                         let lk = k.to_lowercase();
-                        /* Drop Content-Type unconditionally when there is
-                         * no body. Drop Content-Length too, EXCEPT a
+                        /* Drop Content-Type and Content-Encoding unconditionally
+                         * when there is no body. Drop Content-Length too, EXCEPT a
                          * literal `0` on a hop that keeps the method: an
                          * original empty-body POST/PUT/PATCH carries an
                          * explicit `Content-Length: 0` workaround (for
@@ -639,14 +577,18 @@ impl DefaultApiClient {
                          * where the empty body is preserved. A hop demoted
                          * to GET sends neither entity header. */
                         lk != "content-type"
+                            && lk != "content-encoding"
                             && (lk != "content-length" || (keeps_method && v.trim() == "0"))
                     });
                 }
                 if cross_origin {
                     /* A credential stripped on a cross-origin hop stays stripped:
                      * a later hop back to the original origin must not restore it. */
-                    let idempotency = self.transport_options.idempotency_header();
-                    redirect_headers.retain(|k, _| !is_stripped_header(k, idempotency));
+                    let of_the_call = [
+                        self.transport_options.idempotency_header(),
+                        self.transport_options.attempt_header(),
+                    ];
+                    redirect_headers.retain(|k, _| !is_stripped_header(k, of_the_call));
                 }
                 for (k, v) in &redirect_headers {
                     redirect_builder = redirect_builder.header(k.as_str(), v.as_str());
@@ -746,10 +688,20 @@ impl ApiClient for DefaultApiClient {
     }
 
     fn idempotency_header(&self) -> Option<String> {
-        self.transport_options
-            .idempotency_header()
-            .filter(|name| !has_header(&self.transport_options.default_headers(), name))
-            .map(str::to_string)
+        self.idempotency_header_omitting(&[])
+    }
+
+    fn idempotency_header_omitting(&self, omitted: &[String]) -> Option<String> {
+        self.unless_default(self.transport_options.idempotency_header()?, omitted)
+    }
+
+    fn attempt_header(&self, omitted: &[String]) -> Option<String> {
+        self.unless_default(self.transport_options.attempt_header()?, omitted)
+    }
+
+    fn compresses_requests(&self, omitted: &[String]) -> bool {
+        self.transport_options.compress_requests()
+            && self.unless_default("Content-Encoding", omitted).is_some()
     }
 
     fn request_timeout(&self) -> Option<Duration> {
@@ -983,6 +935,13 @@ impl ApiClient for DefaultApiClient {
 }
 
 impl DefaultApiClient {
+    /// `name`, or `None` when a default header of the transport that the call does
+    /// not leave out has it.
+    fn unless_default(&self, name: &str, omitted: &[String]) -> Option<String> {
+        let defaults = without_headers(self.transport_options.default_headers(), omitted);
+        Some(name.to_string()).filter(|name| !has_header(&defaults, name))
+    }
+
     /// The `Accept-Encoding` of a buffered call: the built-in codecs, then each
     /// registered decoder not already listed, in registration order.
     fn supported_encodings(&self) -> String {
@@ -1457,13 +1416,16 @@ fn is_credential_header(name: &str) -> bool {
 }
 
 /// Returns true when a header does not follow a redirect to another origin: a
-/// credential, except that the header named for the idempotency key is on every
-/// send of the call although its usual name holds the word `key`. A name in
-/// [`SENSITIVE_HEADER_NAMES`] stays a credential.
-fn is_stripped_header(name: &str, idempotency_header: Option<&str>) -> bool {
-    let idempotency = idempotency_header.is_some_and(|key| key.eq_ignore_ascii_case(name))
+/// credential, except that the headers named for the idempotency key and for the
+/// attempt number are on every send of the call, although a usual name of them holds
+/// the word `key`. A name in [`SENSITIVE_HEADER_NAMES`] stays a credential.
+fn is_stripped_header(name: &str, of_the_call: [Option<&str>; 2]) -> bool {
+    let kept = of_the_call
+        .into_iter()
+        .flatten()
+        .any(|own| own.eq_ignore_ascii_case(name))
         && !SENSITIVE_HEADER_NAMES.contains(&name.to_ascii_lowercase().as_str());
-    !idempotency && is_credential_header(name)
+    !kept && is_credential_header(name)
 }
 
 /// D16: the refusal text for a `Location` that is not an http(s) URL.
@@ -1605,6 +1567,49 @@ pub fn multipart_source(
     Ok(BodySource::multipart(multipart_pieces(fields, boundary)?))
 }
 
+/// Frames a multipart body as one [`BodySource`] and writes the Content-Type that
+/// names its boundary into `headers`; `None` for a body that is not multipart. The
+/// file parts are streamed from their sources as the body is sent, so it is never
+/// built in memory whole. A declared multipart subtype (multipart/mixed, ...) is
+/// kept, and a declared value that is not a plain multipart token falls back to
+/// form-data.
+pub(crate) fn frame_multipart(
+    body: &RequestBody,
+    headers: &mut HashMap<String, String>,
+) -> Result<Option<BodySource>, ConfigurationException> {
+    let boundary = Uuid::new_v4().to_string();
+    let source = match body {
+        RequestBody::Bytes(_) | RequestBody::Source(_) => return Ok(None),
+        RequestBody::Multipart(fields) => multipart_source(fields, &boundary)?,
+        RequestBody::OrderedMultipart(parts) => ordered_multipart_source(parts, &boundary)?,
+    };
+    let subtype = headers
+        .iter()
+        .find(|(k, _)| k.eq_ignore_ascii_case("Content-Type"))
+        .map(|(_, v)| {
+            v.split(';')
+                .next()
+                .unwrap_or("")
+                .trim()
+                .to_ascii_lowercase()
+        })
+        .filter(|t| {
+            t.strip_prefix("multipart/").is_some_and(|sub| {
+                !sub.is_empty()
+                    && sub
+                        .chars()
+                        .all(|c| c.is_ascii_alphanumeric() || "!#$&^_.+-".contains(c))
+            })
+        })
+        .unwrap_or_else(|| "multipart/form-data".to_string());
+    insert_header(
+        headers,
+        "Content-Type".to_string(),
+        format!("{}; boundary={}", subtype, boundary),
+    );
+    Ok(Some(source))
+}
+
 /// The body of an ordered multipart request (D287): each part is unnamed and
 /// written in order, and each file part is streamed from its source as it is sent.
 pub fn ordered_multipart_source(
@@ -1707,16 +1712,21 @@ fn append_multipart_part(
     };
     match value {
         MultipartValue::File(source) => {
-            let mime = match name {
-                Some(name) => {
-                    validate_multipart_filename(name)?;
-                    mime_for_filename(name)
-                }
-                None => "application/octet-stream",
-            };
-            /* An unnamed file part has no filename: it has no name to derive one from. */
-            let filename_directive = name
-                .map(|name| format!("; {}", build_filename_directive(name)))
+            /* The filename and the media type of the source come first (D960). An unnamed
+             * part has no field name to stand in for a filename. */
+            let filename = source.filename().or(name);
+            if let Some(filename) = filename {
+                validate_multipart_filename(filename)?;
+            }
+            if let Some(chosen) = source.content_type() {
+                validate_multipart_header_text(chosen)?;
+            }
+            let mime = source
+                .content_type()
+                .or(content_type)
+                .unwrap_or_else(|| filename.map_or("application/octet-stream", mime_for_filename));
+            let filename_directive = filename
+                .map(|filename| format!("; {}", build_filename_directive(filename)))
                 .unwrap_or_default();
             out.extend_from_slice(b"--");
             out.extend_from_slice(boundary.as_bytes());
@@ -1724,7 +1734,7 @@ fn append_multipart_part(
             out.extend_from_slice(
                 format!("Content-Disposition: {disposition}{filename_directive}\r\n").as_bytes(),
             );
-            write_part_headers(out, Some(content_type.unwrap_or(mime)), headers);
+            write_part_headers(out, Some(mime), headers);
             /* The head is flushed ahead of the file, which is then streamed from its
              * source; its bytes never enter the buffer. */
             pieces.push(MultipartPiece::Bytes(Bytes::from(std::mem::take(out))));

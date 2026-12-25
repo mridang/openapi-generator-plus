@@ -18,6 +18,7 @@ class TestableApi extends BaseApi
      * @param array<string, mixed> $queryParams
      * @param array<string, string> $headerParams
      * @param array<string> $accepts
+     * @param array<string, string>|null $callHeaders
      */
     public function call(
         string $method,
@@ -30,7 +31,8 @@ class TestableApi extends BaseApi
         ?string $returnType = null,
         ?Authenticator $auth = null,
         ?int $maxRetries = null,
-        ?CancellationToken $cancellationToken = null
+        ?CancellationToken $cancellationToken = null,
+        ?array $callHeaders = null
     ): mixed {
         return $this->invokeApiForResult(
             $method,
@@ -42,6 +44,7 @@ class TestableApi extends BaseApi
             $contentType,
             $returnType,
             $auth,
+            headers: $callHeaders,
             maxRetries: $maxRetries,
             cancellationToken: $cancellationToken
         )->data;

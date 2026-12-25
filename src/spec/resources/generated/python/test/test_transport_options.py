@@ -643,6 +643,41 @@ class TestTransportOptionsBehaviours:
                 TransportOptions(idempotency_header=name)
             assert str(direct.value) == message
 
+    @pytest.mark.bhv("retries962")
+    def test_an_attempt_header_is_off_by_default_and_a_name_that_is_not_a_valid_header_name_is_refused(
+        self,
+    ) -> None:
+        for off in (TransportOptions.builder().build(), TransportOptions()):
+            assert off.attempt_header is None
+            assert off.compress_requests is False
+
+        name = "X-Attempt-Number"
+        opts = (
+            TransportOptions.builder()
+            .attempt_header(name)
+            .compress_requests(True)
+            .build()
+        )
+        assert opts.attempt_header == name
+        assert opts.compress_requests is True
+        assert f"attempt_header='{name}', compress_requests=True" in repr(opts)
+
+        for name in (
+            "",
+            "Attempt Number",
+            "Attempt:",
+            "Attempt\r\nX-Evil",
+            "Attempt\n",
+            "Clé",
+        ):
+            message = f"Invalid attemptHeader: must be a valid HTTP header name (got '{name}')"
+            with pytest.raises(ValueError) as exc_info:
+                TransportOptions.builder().attempt_header(name)
+            assert str(exc_info.value) == message
+            with pytest.raises(ValueError) as direct:
+                TransportOptions(attempt_header=name)
+            assert str(direct.value) == message
+
     @pytest.mark.bhv("transport802")
     def test_a_decoder_registered_under_a_non_token_name_or_under_identity_is_refused_naming_the_name(
         self,

@@ -601,7 +601,8 @@ public final class Client implements ClientInterface {
         body,
         options == null ? null : options.timeout(),
         options == null ? null : options.maxRetries(),
-        options == null ? List.of() : options.credentialOrigins());
+        options == null ? List.of() : options.credentialOrigins(),
+        options == null ? null : options.omitHeaders());
   }
 
   /** The API class behind {@link #request}: it holds no operation, only the shared pipeline. */
@@ -623,9 +624,18 @@ public final class Client implements ClientInterface {
         @Nullable Object body,
         @Nullable Integer timeoutMillis,
         @Nullable Integer maxRetries,
-        List<String> credentialOrigins) {
+        List<String> credentialOrigins,
+        @Nullable List<String> omitHeaders) {
       return invokeRequest(
-          method, path, query, headers, body, timeoutMillis, maxRetries, credentialOrigins);
+          method,
+          path,
+          query,
+          headers,
+          body,
+          timeoutMillis,
+          maxRetries,
+          credentialOrigins,
+          omitHeaders);
     }
   }
 

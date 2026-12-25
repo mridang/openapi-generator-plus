@@ -108,11 +108,17 @@ AdoptionResult.static readonly DISCRIMINATOR_PROPERTY: "outcome"
 AdoptionResult.static readonly ONE_OF_SCHEMAS: string[]
 AdoptionsApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
 AdoptionsApi.createAdoption(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<Adoption>
+AdoptionsApi.createAdoptionAsRequest(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 AdoptionsApi.createAdoptionWithHttpInfo(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<ApiResult<Adoption>>
+AdoptionsApi.createAdoptionWithStreamingResponse(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<ByteStream>
 AdoptionsApi.findPetsByStatus(options?: FindPetsByStatusOptions, requestOptions?: RequestOptions): Promise<Array<Pet>>
+AdoptionsApi.findPetsByStatusAsRequest(options?: FindPetsByStatusOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 AdoptionsApi.findPetsByStatusWithHttpInfo(options?: FindPetsByStatusOptions, requestOptions?: RequestOptions): Promise<ApiResult<Array<Pet>>>
+AdoptionsApi.findPetsByStatusWithStreamingResponse(options?: FindPetsByStatusOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 AdoptionsApi.getAdoption(adoptionId: UUID, options?: GetAdoptionOptions, requestOptions?: RequestOptions): Promise<AdoptionResult>
+AdoptionsApi.getAdoptionAsRequest(adoptionId: UUID, options?: GetAdoptionOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 AdoptionsApi.getAdoptionWithHttpInfo(adoptionId: UUID, options?: GetAdoptionOptions, requestOptions?: RequestOptions): Promise<ApiResult<AdoptionResult>>
+AdoptionsApi.getAdoptionWithStreamingResponse(adoptionId: UUID, options?: GetAdoptionOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 AdoptionsApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 AdoptionsApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
 AdoptionsApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
@@ -126,14 +132,22 @@ AdoptionsApi.protected readonly schemeAuthenticators: Readonly<Record<string, Au
 AdoptionsApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>, scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 AdoptionsApi.protected resolveSchemeAuth(schemes: readonly string[], scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 AdoptionsApi.uploadAdoptionContract(adoptionId: UUID, body: BodySource, requestOptions?: RequestOptions): Promise<void>
+AdoptionsApi.uploadAdoptionContractAsRequest(adoptionId: UUID, body: BodySource, requestOptions?: RequestOptions): Promise<BuiltRequest>
 AdoptionsApi.uploadAdoptionContractWithHttpInfo(adoptionId: UUID, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 AdoptionsApiInterface.createAdoption(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<Adoption>
+AdoptionsApiInterface.createAdoptionAsRequest(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 AdoptionsApiInterface.createAdoptionWithHttpInfo(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<ApiResult<Adoption>>
+AdoptionsApiInterface.createAdoptionWithStreamingResponse(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<ByteStream>
 AdoptionsApiInterface.findPetsByStatus(options?: FindPetsByStatusOptions, requestOptions?: RequestOptions): Promise<Array<Pet>>
+AdoptionsApiInterface.findPetsByStatusAsRequest(options?: FindPetsByStatusOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 AdoptionsApiInterface.findPetsByStatusWithHttpInfo(options?: FindPetsByStatusOptions, requestOptions?: RequestOptions): Promise<ApiResult<Array<Pet>>>
+AdoptionsApiInterface.findPetsByStatusWithStreamingResponse(options?: FindPetsByStatusOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 AdoptionsApiInterface.getAdoption(adoptionId: UUID, options?: GetAdoptionOptions, requestOptions?: RequestOptions): Promise<AdoptionResult>
+AdoptionsApiInterface.getAdoptionAsRequest(adoptionId: UUID, options?: GetAdoptionOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 AdoptionsApiInterface.getAdoptionWithHttpInfo(adoptionId: UUID, options?: GetAdoptionOptions, requestOptions?: RequestOptions): Promise<ApiResult<AdoptionResult>>
+AdoptionsApiInterface.getAdoptionWithStreamingResponse(adoptionId: UUID, options?: GetAdoptionOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 AdoptionsApiInterface.uploadAdoptionContract(adoptionId: UUID, body: BodySource, requestOptions?: RequestOptions): Promise<void>
+AdoptionsApiInterface.uploadAdoptionContractAsRequest(adoptionId: UUID, body: BodySource, requestOptions?: RequestOptions): Promise<BuiltRequest>
 AdoptionsApiInterface.uploadAdoptionContractWithHttpInfo(adoptionId: UUID, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 AliasContainers.__validate(): void
 AliasContainers.constructor(data?: Partial<AliasContainers>)
@@ -401,6 +415,8 @@ Boat.static readonly __requiredNullableFields: ReadonlySet<string>
 Boat.static readonly __stringDecimalFields: ReadonlySet<string>
 Boat.static readonly __uuidFields: ReadonlySet<string>
 Boat.with(patch: Partial<Boat>): Boat
+BodySource.get contentType: string | null
+BodySource.get filename: string | null
 BodySource.get length: number | null
 BodySource.get replayable: boolean
 BodySource.open(): Promise<OpenedBody>
@@ -410,7 +426,16 @@ BodySource.static ofFile(path: string): BodySource
 BodySource.static once(stream: BodyStream, length?: number): BodySource
 BodySource.toJSON(): Record<string, unknown>
 BodySource.toString(): string
+BodySource.withContentType(contentType: string): BodySource
+BodySource.withFilename(filename: string): BodySource
 BrowserAuthImplicitAuthenticator.constructor(host: string, clientId?: string)
+BuiltRequest.constructor(method: string, url: string, headers: Record<string, string>, body: string | Uint8Array | BodySource | null)
+BuiltRequest.readonly body: string | BodySource | Uint8Array<ArrayBufferLike> | null
+BuiltRequest.readonly headers: Record<string, string>
+BuiltRequest.readonly method: string
+BuiltRequest.readonly url: string
+BuiltRequest.toJSON(): Record<string, unknown>
+BuiltRequest.toString(): string
 ByteStream.close(): Promise<void>
 ByteStream.constructor(statusCode: number, headers: ResponseHeaders, source: ReadableStream<Uint8Array>)
 ByteStream.readAll(): Promise<Uint8Array>
@@ -505,7 +530,7 @@ Client.readonly pet: PetApi
 Client.readonly problems: ProblemsApi
 Client.readonly store: StoreApi
 Client.readonly tasks: TasksApi
-Client.request(method: string, path: string, query?: Record<string, unknown>, headers?: Record<string, string>, body?: unknown, options?: RequestOptions): Promise<ApiResult<unknown>>
+Client.request(method: string, path: string, query?: Record<string, unknown>, headers?: Record<string, string>, body?: unknown, options?: Omit<RequestOptions, "requestUrl">): Promise<ApiResult<unknown>>
 Client.static withAuthenticator(authenticator: Authenticator, transportOptions?: TransportOptions, clientOptions?: ClientOptions): Client
 Client.static withToken(host: string, accessToken?: string | CredentialProvider, transportOptions?: TransportOptions, clientOptions?: ClientOptions): Client
 ClientAuthMethod.Basic = "basic"
@@ -786,9 +811,13 @@ DocumentsApi.protected readonly schemeAuthenticators: Readonly<Record<string, Au
 DocumentsApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>, scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 DocumentsApi.protected resolveSchemeAuth(schemes: readonly string[], scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 DocumentsApi.searchDocuments(options?: SearchDocumentsOptions, requestOptions?: RequestOptions): Promise<DocumentShapes>
+DocumentsApi.searchDocumentsAsRequest(options?: SearchDocumentsOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 DocumentsApi.searchDocumentsWithHttpInfo(options?: SearchDocumentsOptions, requestOptions?: RequestOptions): Promise<ApiResult<DocumentShapes>>
+DocumentsApi.searchDocumentsWithStreamingResponse(options?: SearchDocumentsOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 DocumentsApiInterface.searchDocuments(options?: SearchDocumentsOptions, requestOptions?: RequestOptions): Promise<DocumentShapes>
+DocumentsApiInterface.searchDocumentsAsRequest(options?: SearchDocumentsOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 DocumentsApiInterface.searchDocumentsWithHttpInfo(options?: SearchDocumentsOptions, requestOptions?: RequestOptions): Promise<ApiResult<DocumentShapes>>
+DocumentsApiInterface.searchDocumentsWithStreamingResponse(options?: SearchDocumentsOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 DossierClassification.__validate(): void
 DossierClassification.constructor(data?: Partial<DossierClassification>)
 DossierClassification.equals(other: unknown): boolean
@@ -1237,9 +1266,13 @@ HeadMemoResponseHeaders.readonly xRevision: number | undefined
 HeadMemoResponseHeaders.static from(headers: ResponseHeaders): HeadMemoResponseHeaders
 HealthApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
 HealthApi.pingHealth(requestOptions?: RequestOptions): Promise<string>
+HealthApi.pingHealthAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 HealthApi.pingHealthWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<string>>
+HealthApi.pingHealthWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 HealthApi.probeHealth(probe: ProbeHealthProbeParameter, requestOptions?: RequestOptions): Promise<string>
+HealthApi.probeHealthAsRequest(probe: ProbeHealthProbeParameter, requestOptions?: RequestOptions): Promise<BuiltRequest>
 HealthApi.probeHealthWithHttpInfo(probe: ProbeHealthProbeParameter, requestOptions?: RequestOptions): Promise<ApiResult<string>>
+HealthApi.probeHealthWithStreamingResponse(probe: ProbeHealthProbeParameter, requestOptions?: RequestOptions): Promise<ByteStream>
 HealthApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 HealthApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
 HealthApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
@@ -1253,9 +1286,13 @@ HealthApi.protected readonly schemeAuthenticators: Readonly<Record<string, Authe
 HealthApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>, scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 HealthApi.protected resolveSchemeAuth(schemes: readonly string[], scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 HealthApiInterface.pingHealth(requestOptions?: RequestOptions): Promise<string>
+HealthApiInterface.pingHealthAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 HealthApiInterface.pingHealthWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<string>>
+HealthApiInterface.pingHealthWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 HealthApiInterface.probeHealth(probe: ProbeHealthProbeParameter, requestOptions?: RequestOptions): Promise<string>
+HealthApiInterface.probeHealthAsRequest(probe: ProbeHealthProbeParameter, requestOptions?: RequestOptions): Promise<BuiltRequest>
 HealthApiInterface.probeHealthWithHttpInfo(probe: ProbeHealthProbeParameter, requestOptions?: RequestOptions): Promise<ApiResult<string>>
+HealthApiInterface.probeHealthWithStreamingResponse(probe: ProbeHealthProbeParameter, requestOptions?: RequestOptions): Promise<ByteStream>
 HttpAwareAuthenticator.setApiClient(apiClient: ApiClient): void
 IPAM.__validate(): void
 IPAM.constructor(data?: Partial<IPAM>)
@@ -1617,8 +1654,11 @@ NoticeAcknowledgement.static readonly __stringDecimalFields: ReadonlySet<string>
 NoticeAcknowledgement.static readonly __uuidFields: ReadonlySet<string>
 NoticeAcknowledgement.with(patch: Partial<NoticeAcknowledgement>): NoticeAcknowledgement
 NoticesApi.acknowledgeNotice(options?: AcknowledgeNoticeOptions, requestOptions?: RequestOptions): Promise<NoticeAcknowledgement>
+NoticesApi.acknowledgeNoticeAsRequest(options?: AcknowledgeNoticeOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 NoticesApi.acknowledgeNoticeWithHttpInfo(options?: AcknowledgeNoticeOptions, requestOptions?: RequestOptions): Promise<ApiResult<NoticeAcknowledgement>>
+NoticesApi.acknowledgeNoticeWithStreamingResponse(options?: AcknowledgeNoticeOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 NoticesApi.attachNoticeImage(body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<void>
+NoticesApi.attachNoticeImageAsRequest(body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 NoticesApi.attachNoticeImageWithHttpInfo(body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 NoticesApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
 NoticesApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
@@ -1634,8 +1674,11 @@ NoticesApi.protected readonly schemeAuthenticators: Readonly<Record<string, Auth
 NoticesApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>, scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 NoticesApi.protected resolveSchemeAuth(schemes: readonly string[], scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 NoticesApiInterface.acknowledgeNotice(options?: AcknowledgeNoticeOptions, requestOptions?: RequestOptions): Promise<NoticeAcknowledgement>
+NoticesApiInterface.acknowledgeNoticeAsRequest(options?: AcknowledgeNoticeOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 NoticesApiInterface.acknowledgeNoticeWithHttpInfo(options?: AcknowledgeNoticeOptions, requestOptions?: RequestOptions): Promise<ApiResult<NoticeAcknowledgement>>
+NoticesApiInterface.acknowledgeNoticeWithStreamingResponse(options?: AcknowledgeNoticeOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 NoticesApiInterface.attachNoticeImage(body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<void>
+NoticesApiInterface.attachNoticeImageAsRequest(body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 NoticesApiInterface.attachNoticeImageWithHttpInfo(body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 NullableBalance.__validate(): void
 NullableBalance.constructor(data?: Partial<NullableBalance>)
@@ -1933,91 +1976,158 @@ PetAfterPage.static readonly __stringDecimalFields: ReadonlySet<string>
 PetAfterPage.static readonly __uuidFields: ReadonlySet<string>
 PetAfterPage.with(patch: Partial<PetAfterPage>): PetAfterPage
 PetApi.addPet(pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<Pet>
+PetApi.addPetAsRequest(pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.addPetLabel(petId: bigint, petLabel: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<void>
+PetApi.addPetLabelAsRequest(petId: bigint, petLabel: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.addPetLabelForm(petId: bigint, options: AddPetLabelFormOptions, requestOptions?: RequestOptions): Promise<void>
+PetApi.addPetLabelFormAsRequest(petId: bigint, options: AddPetLabelFormOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.addPetLabelFormWithHttpInfo(petId: bigint, options: AddPetLabelFormOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.addPetLabelWithHttpInfo(petId: bigint, petLabel: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.addPetPhotos(petId: bigint, options: AddPetPhotosOptions, requestOptions?: RequestOptions): Promise<Array<Photo>>
+PetApi.addPetPhotosAsRequest(petId: bigint, options: AddPetPhotosOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.addPetPhotosWithHttpInfo(petId: bigint, options: AddPetPhotosOptions, requestOptions?: RequestOptions): Promise<ApiResult<Array<Photo>>>
+PetApi.addPetPhotosWithStreamingResponse(petId: bigint, options: AddPetPhotosOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.addPetTreatment(petId: bigint, petTreatment: DeepInput<PetTreatment>, requestOptions?: RequestOptions): Promise<PetTreatment>
+PetApi.addPetTreatmentAsRequest(petId: bigint, petTreatment: DeepInput<PetTreatment>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.addPetTreatmentWithHttpInfo(petId: bigint, petTreatment: DeepInput<PetTreatment>, requestOptions?: RequestOptions): Promise<ApiResult<PetTreatment>>
+PetApi.addPetTreatmentWithStreamingResponse(petId: bigint, petTreatment: DeepInput<PetTreatment>, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.addPetWithHttpInfo(pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApi.addPetWithStreamingResponse(pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.appendPetNote(petId: bigint, options?: AppendPetNoteOptions, requestOptions?: RequestOptions): Promise<void>
+PetApi.appendPetNoteAsRequest(petId: bigint, options?: AppendPetNoteOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.appendPetNoteWithHttpInfo(petId: bigint, options?: AppendPetNoteOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.attachPetFiles(petId: bigint, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
+PetApi.attachPetFilesAsRequest(petId: bigint, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.attachPetFilesWithHttpInfo(petId: bigint, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApi.attachPetFilesWithStreamingResponse(petId: bigint, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.attachPetImage(petId: bigint, options: AttachPetImageOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
+PetApi.attachPetImageAsRequest(petId: bigint, options: AttachPetImageOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.attachPetImageWithHttpInfo(petId: bigint, options: AttachPetImageOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApi.attachPetImageWithStreamingResponse(petId: bigint, options: AttachPetImageOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
 PetApi.createAdoption(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<Adoption>
+PetApi.createAdoptionAsRequest(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.createAdoptionWithHttpInfo(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<ApiResult<Adoption>>
+PetApi.createAdoptionWithStreamingResponse(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.deletePet(petId: bigint, options?: DeletePetOptions, requestOptions?: RequestOptions): Promise<void>
+PetApi.deletePetAsRequest(petId: bigint, options?: DeletePetOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.deletePetWithHttpInfo(petId: bigint, options?: DeletePetOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.downloadPetDocument(petId: bigint, documentId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApi.downloadPetDocumentAsRequest(petId: bigint, documentId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.downloadPetDocumentWithHttpInfo(petId: bigint, documentId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApi.findPetsBornOn(bornOn: string | Date, requestOptions?: RequestOptions): Promise<Array<Pet>>
+PetApi.findPetsBornOnAsRequest(bornOn: string | Date, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.findPetsBornOnWithHttpInfo(bornOn: string | Date, requestOptions?: RequestOptions): Promise<ApiResult<Array<Pet>>>
+PetApi.findPetsBornOnWithStreamingResponse(bornOn: string | Date, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.findPetsByStatus(options?: FindPetsByStatusOptions, requestOptions?: RequestOptions): Promise<Array<Pet>>
+PetApi.findPetsByStatusAsRequest(options?: FindPetsByStatusOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.findPetsByStatusWithHttpInfo(options?: FindPetsByStatusOptions, requestOptions?: RequestOptions): Promise<ApiResult<Array<Pet>>>
+PetApi.findPetsByStatusWithStreamingResponse(options?: FindPetsByStatusOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.getExternalPetInfo(petId: bigint, server?: GetExternalPetInfoServer, requestOptions?: RequestOptions): Promise<Pet>
+PetApi.getExternalPetInfoAsRequest(petId: bigint, server?: GetExternalPetInfoServer, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.getExternalPetInfoWithHttpInfo(petId: bigint, server?: GetExternalPetInfoServer, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApi.getExternalPetInfoWithStreamingResponse(petId: bigint, server?: GetExternalPetInfoServer, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.getMultiServerPetInfo(petId: bigint, server?: GetMultiServerPetInfoServer, requestOptions?: RequestOptions): Promise<Pet>
+PetApi.getMultiServerPetInfoAsRequest(petId: bigint, server?: GetMultiServerPetInfoServer, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.getMultiServerPetInfoWithHttpInfo(petId: bigint, server?: GetMultiServerPetInfoServer, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApi.getMultiServerPetInfoWithStreamingResponse(petId: bigint, server?: GetMultiServerPetInfoServer, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.getPetAvatar(petId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApi.getPetAvatarAsRequest(petId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.getPetAvatarThumbnail(petId: bigint, requestOptions?: RequestOptions): Promise<Uint8Array>
+PetApi.getPetAvatarThumbnailAsRequest(petId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.getPetAvatarThumbnailWithHttpInfo(petId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<Uint8Array>>
+PetApi.getPetAvatarThumbnailWithStreamingResponse(petId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.getPetAvatarWithHttpInfo(petId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApi.getPetById(petId: bigint, server?: GetPetByIdServer, requestOptions?: RequestOptions): Promise<Pet>
+PetApi.getPetByIdAsRequest(petId: bigint, server?: GetPetByIdServer, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.getPetByIdWithHttpInfo(petId: bigint, server?: GetPetByIdServer, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApi.getPetByIdWithStreamingResponse(petId: bigint, server?: GetPetByIdServer, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.getPetByName(name: string, options: GetPetByNameOptions, requestOptions?: RequestOptions): Promise<Pet>
+PetApi.getPetByNameAsRequest(name: string, options: GetPetByNameOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.getPetByNameWithHttpInfo(name: string, options: GetPetByNameOptions, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApi.getPetByNameWithStreamingResponse(name: string, options: GetPetByNameOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.getPetByNote(options: GetPetByNoteOptions, requestOptions?: RequestOptions): Promise<Pet>
+PetApi.getPetByNoteAsRequest(options: GetPetByNoteOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.getPetByNoteWithHttpInfo(options: GetPetByNoteOptions, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApi.getPetByNoteWithStreamingResponse(options: GetPetByNoteOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.getPetPassport(petId: bigint, requestOptions?: RequestOptions): Promise<PetPassport>
+PetApi.getPetPassportAsRequest(petId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.getPetPassportWithHttpInfo(petId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<PetPassport>>
+PetApi.getPetPassportWithStreamingResponse(petId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.getPetPhoto(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApi.getPetPhotoAsRequest(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.getPetPhotoJpeg(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApi.getPetPhotoJpegAsRequest(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.getPetPhotoJpegWithHttpInfo(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApi.getPetPhotoPng(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApi.getPetPhotoPngAsRequest(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.getPetPhotoPngWithHttpInfo(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApi.getPetPhotoWithHttpInfo(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApi.getPetSummary(petId: bigint, asOf: string | Date, options: GetPetSummaryOptions, requestOptions?: RequestOptions): Promise<string>
+PetApi.getPetSummaryAsRequest(petId: bigint, asOf: string | Date, options: GetPetSummaryOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.getPetSummaryWithHttpInfo(petId: bigint, asOf: string | Date, options: GetPetSummaryOptions, requestOptions?: RequestOptions): Promise<ApiResult<string>>
+PetApi.getPetSummaryWithStreamingResponse(petId: bigint, asOf: string | Date, options: GetPetSummaryOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.getPetTag(petId: bigint, tagName: string, options?: GetPetTagOptions, requestOptions?: RequestOptions): Promise<Pet>
+PetApi.getPetTagAsRequest(petId: bigint, tagName: string, options?: GetPetTagOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.getPetTagWithHttpInfo(petId: bigint, tagName: string, options?: GetPetTagOptions, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApi.getPetTagWithStreamingResponse(petId: bigint, tagName: string, options?: GetPetTagOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.getStagingPetInfo(petId: bigint, server?: GetStagingPetInfoServer, requestOptions?: RequestOptions): Promise<Pet>
+PetApi.getStagingPetInfoAsRequest(petId: bigint, server?: GetStagingPetInfoServer, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.getStagingPetInfoWithHttpInfo(petId: bigint, server?: GetStagingPetInfoServer, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApi.getStagingPetInfoWithStreamingResponse(petId: bigint, server?: GetStagingPetInfoServer, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.listPetArchive(options?: ListPetArchiveOptions, requestOptions?: RequestOptions): Promise<PetArchivePage>
+PetApi.listPetArchiveAsRequest(options?: ListPetArchiveOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.listPetArchiveWithHttpInfo(options?: ListPetArchiveOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetArchivePage>>
+PetApi.listPetArchiveWithStreamingResponse(options?: ListPetArchiveOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.listPetCatalog(options?: ListPetCatalogOptions, requestOptions?: RequestOptions): Promise<PetCatalogPage>
+PetApi.listPetCatalogAsRequest(options?: ListPetCatalogOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.listPetCatalogPages(options?: ListPetCatalogOptions, requestOptions?: RequestOptions): Paginator<Pet, string>
 PetApi.listPetCatalogWithHttpInfo(options?: ListPetCatalogOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetCatalogPage>>
+PetApi.listPetCatalogWithStreamingResponse(options?: ListPetCatalogOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.listPetEvents(options?: ListPetEventsOptions, requestOptions?: RequestOptions): Promise<PetEventPage>
+PetApi.listPetEventsAsRequest(options?: ListPetEventsOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.listPetEventsPages(options?: ListPetEventsOptions, requestOptions?: RequestOptions): Paginator<string, string>
 PetApi.listPetEventsWithHttpInfo(options?: ListPetEventsOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetEventPage>>
+PetApi.listPetEventsWithStreamingResponse(options?: ListPetEventsOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.listPetFeed(options?: ListPetFeedOptions, requestOptions?: RequestOptions): Promise<Array<Pet>>
+PetApi.listPetFeedAsRequest(options?: ListPetFeedOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.listPetFeedPages(options?: ListPetFeedOptions, requestOptions?: RequestOptions): Paginator<Pet, never>
 PetApi.listPetFeedWithHttpInfo(options?: ListPetFeedOptions, requestOptions?: RequestOptions): Promise<ApiResult<Array<Pet>>>
+PetApi.listPetFeedWithStreamingResponse(options?: ListPetFeedOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.listPetMatches(options?: ListPetMatchesOptions, requestOptions?: RequestOptions): Promise<PetMatchPage>
+PetApi.listPetMatchesAsRequest(options?: ListPetMatchesOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.listPetMatchesWithHttpInfo(options?: ListPetMatchesOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetMatchPage>>
+PetApi.listPetMatchesWithStreamingResponse(options?: ListPetMatchesOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.listPetNextUrl(options?: ListPetNextUrlOptions, requestOptions?: RequestOptions): Promise<PetNextUrlPage>
+PetApi.listPetNextUrlAsRequest(options?: ListPetNextUrlOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.listPetNextUrlPages(options?: ListPetNextUrlOptions, requestOptions?: RequestOptions): Paginator<Pet, never>
 PetApi.listPetNextUrlWithHttpInfo(options?: ListPetNextUrlOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetNextUrlPage>>
+PetApi.listPetNextUrlWithStreamingResponse(options?: ListPetNextUrlOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.listPetNotes(options?: ListPetNotesOptions, requestOptions?: RequestOptions): Promise<PetNotePage>
+PetApi.listPetNotesAsRequest(options?: ListPetNotesOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.listPetNotesPages(options?: ListPetNotesOptions, requestOptions?: RequestOptions): Paginator<string, string>
 PetApi.listPetNotesWithHttpInfo(options?: ListPetNotesOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetNotePage>>
+PetApi.listPetNotesWithStreamingResponse(options?: ListPetNotesOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.listPetOffsets(options?: ListPetOffsetsOptions, requestOptions?: RequestOptions): Promise<PetOffsetPage>
+PetApi.listPetOffsetsAsRequest(options?: ListPetOffsetsOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.listPetOffsetsPages(options?: ListPetOffsetsOptions, requestOptions?: RequestOptions): Paginator<Pet, number>
 PetApi.listPetOffsetsWithHttpInfo(options?: ListPetOffsetsOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetOffsetPage>>
+PetApi.listPetOffsetsWithStreamingResponse(options?: ListPetOffsetsOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.listPetPageNumbers(options?: ListPetPageNumbersOptions, requestOptions?: RequestOptions): Promise<PetPageNumberPage>
+PetApi.listPetPageNumbersAsRequest(options?: ListPetPageNumbersOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.listPetPageNumbersPages(options?: ListPetPageNumbersOptions, requestOptions?: RequestOptions): Paginator<Pet, number>
 PetApi.listPetPageNumbersWithHttpInfo(options?: ListPetPageNumbersOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetPageNumberPage>>
+PetApi.listPetPageNumbersWithStreamingResponse(options?: ListPetPageNumbersOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.listPetsAfter(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Promise<PetAfterPage>
+PetApi.listPetsAfterAsRequest(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.listPetsAfterPages(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Paginator<Pet, string>
 PetApi.listPetsAfterWithHttpInfo(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetAfterPage>>
+PetApi.listPetsAfterWithStreamingResponse(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.postNote(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<void>
+PetApi.postNoteAsRequest(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.postNoteWithHttpInfo(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.postNoteXml(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<void>
+PetApi.postNoteXmlAsRequest(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.postNoteXmlWithHttpInfo(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 PetApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
@@ -2032,156 +2142,269 @@ PetApi.protected readonly schemeAuthenticators: Readonly<Record<string, Authenti
 PetApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>, scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 PetApi.protected resolveSchemeAuth(schemes: readonly string[], scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 PetApi.readPetAsMachine(petId: bigint, requestOptions?: RequestOptions): Promise<Pet>
+PetApi.readPetAsMachineAsRequest(petId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.readPetAsMachineWithHttpInfo(petId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApi.readPetAsMachineWithStreamingResponse(petId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.recordPetCatalogEntry(petId: bigint, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>, requestOptions?: RequestOptions): Promise<void>
+PetApi.recordPetCatalogEntryAsRequest(petId: bigint, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.recordPetCatalogEntryWithHttpInfo(petId: bigint, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.registerPetWebhook(petId: bigint, options: RegisterPetWebhookOptions, requestOptions?: RequestOptions): Promise<void>
+PetApi.registerPetWebhookAsRequest(petId: bigint, options: RegisterPetWebhookOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.registerPetWebhookWithHttpInfo(petId: bigint, options: RegisterPetWebhookOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.schedulePetReminder(petId: bigint, options: SchedulePetReminderOptions, petLabel?: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<void>
+PetApi.schedulePetReminderAsRequest(petId: bigint, options: SchedulePetReminderOptions, petLabel?: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.schedulePetReminderWithHttpInfo(petId: bigint, options: SchedulePetReminderOptions, petLabel?: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.searchPetsByOwner(options: SearchPetsByOwnerOptions, requestOptions?: RequestOptions): Promise<PetNotePage>
+PetApi.searchPetsByOwnerAsRequest(options: SearchPetsByOwnerOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.searchPetsByOwnerPages(options: SearchPetsByOwnerOptions, requestOptions?: RequestOptions): Paginator<string, string>
 PetApi.searchPetsByOwnerWithHttpInfo(options: SearchPetsByOwnerOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetNotePage>>
+PetApi.searchPetsByOwnerWithStreamingResponse(options: SearchPetsByOwnerOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.setPetAvatar(petId: bigint, setPetAvatarRequest: DeepInput<SetPetAvatarRequest>, requestOptions?: RequestOptions): Promise<void>
+PetApi.setPetAvatarAsRequest(petId: bigint, setPetAvatarRequest: DeepInput<SetPetAvatarRequest>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.setPetAvatarJpeg(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<void>
+PetApi.setPetAvatarJpegAsRequest(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.setPetAvatarJpegWithHttpInfo(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.setPetAvatarPng(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<void>
+PetApi.setPetAvatarPngAsRequest(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.setPetAvatarPngWithHttpInfo(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.setPetAvatarThumbnail(petId: bigint, setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null, requestOptions?: RequestOptions): Promise<void>
+PetApi.setPetAvatarThumbnailAsRequest(petId: bigint, setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.setPetAvatarThumbnailWithHttpInfo(petId: bigint, setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.setPetAvatarWithHttpInfo(petId: bigint, setPetAvatarRequest: DeepInput<SetPetAvatarRequest>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.setPetPreferences(petId: bigint, options: SetPetPreferencesOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
+PetApi.setPetPreferencesAsRequest(petId: bigint, options: SetPetPreferencesOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.setPetPreferencesWithHttpInfo(petId: bigint, options: SetPetPreferencesOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApi.setPetPreferencesWithStreamingResponse(petId: bigint, options: SetPetPreferencesOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.updatePet(petId: bigint, pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<Pet>
+PetApi.updatePetAsRequest(petId: bigint, pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.updatePetProfile(petId: bigint, petProfileUpdate: DeepInput<PetProfileUpdate>, requestOptions?: RequestOptions): Promise<void>
+PetApi.updatePetProfileAsRequest(petId: bigint, petProfileUpdate: DeepInput<PetProfileUpdate>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.updatePetProfileWithHttpInfo(petId: bigint, petProfileUpdate: DeepInput<PetProfileUpdate>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.updatePetWithHttpInfo(petId: bigint, pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApi.updatePetWithStreamingResponse(petId: bigint, pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.uploadPetCertificate(petId: bigint, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
+PetApi.uploadPetCertificateAsRequest(petId: bigint, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.uploadPetCertificateWithHttpInfo(petId: bigint, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApi.uploadPetCertificateWithStreamingResponse(petId: bigint, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.uploadPetDocument(petId: bigint, options: UploadPetDocumentOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
+PetApi.uploadPetDocumentAsRequest(petId: bigint, options: UploadPetDocumentOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.uploadPetDocumentOctet(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResponse>
+PetApi.uploadPetDocumentOctetAsRequest(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.uploadPetDocumentOctetWithHttpInfo(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApi.uploadPetDocumentOctetWithStreamingResponse(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.uploadPetDocumentWithHttpInfo(petId: bigint, options: UploadPetDocumentOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApi.uploadPetDocumentWithStreamingResponse(petId: bigint, options: UploadPetDocumentOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.uploadPetScan(petId: bigint, body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApi.uploadPetScanAsRequest(petId: bigint, body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApi.uploadPetScanWithHttpInfo(petId: bigint, body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApiInterface.addPet(pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<Pet>
+PetApiInterface.addPetAsRequest(pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.addPetLabel(petId: bigint, petLabel: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.addPetLabelAsRequest(petId: bigint, petLabel: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.addPetLabelForm(petId: bigint, options: AddPetLabelFormOptions, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.addPetLabelFormAsRequest(petId: bigint, options: AddPetLabelFormOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.addPetLabelFormWithHttpInfo(petId: bigint, options: AddPetLabelFormOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.addPetLabelWithHttpInfo(petId: bigint, petLabel: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.addPetPhotos(petId: bigint, options: AddPetPhotosOptions, requestOptions?: RequestOptions): Promise<Array<Photo>>
+PetApiInterface.addPetPhotosAsRequest(petId: bigint, options: AddPetPhotosOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.addPetPhotosWithHttpInfo(petId: bigint, options: AddPetPhotosOptions, requestOptions?: RequestOptions): Promise<ApiResult<Array<Photo>>>
+PetApiInterface.addPetPhotosWithStreamingResponse(petId: bigint, options: AddPetPhotosOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.addPetTreatment(petId: bigint, petTreatment: DeepInput<PetTreatment>, requestOptions?: RequestOptions): Promise<PetTreatment>
+PetApiInterface.addPetTreatmentAsRequest(petId: bigint, petTreatment: DeepInput<PetTreatment>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.addPetTreatmentWithHttpInfo(petId: bigint, petTreatment: DeepInput<PetTreatment>, requestOptions?: RequestOptions): Promise<ApiResult<PetTreatment>>
+PetApiInterface.addPetTreatmentWithStreamingResponse(petId: bigint, petTreatment: DeepInput<PetTreatment>, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.addPetWithHttpInfo(pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApiInterface.addPetWithStreamingResponse(pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.appendPetNote(petId: bigint, options?: AppendPetNoteOptions, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.appendPetNoteAsRequest(petId: bigint, options?: AppendPetNoteOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.appendPetNoteWithHttpInfo(petId: bigint, options?: AppendPetNoteOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.attachPetFiles(petId: bigint, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
+PetApiInterface.attachPetFilesAsRequest(petId: bigint, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.attachPetFilesWithHttpInfo(petId: bigint, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApiInterface.attachPetFilesWithStreamingResponse(petId: bigint, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.attachPetImage(petId: bigint, options: AttachPetImageOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
+PetApiInterface.attachPetImageAsRequest(petId: bigint, options: AttachPetImageOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.attachPetImageWithHttpInfo(petId: bigint, options: AttachPetImageOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApiInterface.attachPetImageWithStreamingResponse(petId: bigint, options: AttachPetImageOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.createAdoption(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<Adoption>
+PetApiInterface.createAdoptionAsRequest(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.createAdoptionWithHttpInfo(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<ApiResult<Adoption>>
+PetApiInterface.createAdoptionWithStreamingResponse(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.deletePet(petId: bigint, options?: DeletePetOptions, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.deletePetAsRequest(petId: bigint, options?: DeletePetOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.deletePetWithHttpInfo(petId: bigint, options?: DeletePetOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.downloadPetDocument(petId: bigint, documentId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApiInterface.downloadPetDocumentAsRequest(petId: bigint, documentId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.downloadPetDocumentWithHttpInfo(petId: bigint, documentId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApiInterface.findPetsBornOn(bornOn: string | Date, requestOptions?: RequestOptions): Promise<Array<Pet>>
+PetApiInterface.findPetsBornOnAsRequest(bornOn: string | Date, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.findPetsBornOnWithHttpInfo(bornOn: string | Date, requestOptions?: RequestOptions): Promise<ApiResult<Array<Pet>>>
+PetApiInterface.findPetsBornOnWithStreamingResponse(bornOn: string | Date, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.findPetsByStatus(options?: FindPetsByStatusOptions, requestOptions?: RequestOptions): Promise<Array<Pet>>
+PetApiInterface.findPetsByStatusAsRequest(options?: FindPetsByStatusOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.findPetsByStatusWithHttpInfo(options?: FindPetsByStatusOptions, requestOptions?: RequestOptions): Promise<ApiResult<Array<Pet>>>
+PetApiInterface.findPetsByStatusWithStreamingResponse(options?: FindPetsByStatusOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.getExternalPetInfo(petId: bigint, server?: GetExternalPetInfoServer, requestOptions?: RequestOptions): Promise<Pet>
+PetApiInterface.getExternalPetInfoAsRequest(petId: bigint, server?: GetExternalPetInfoServer, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.getExternalPetInfoWithHttpInfo(petId: bigint, server?: GetExternalPetInfoServer, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApiInterface.getExternalPetInfoWithStreamingResponse(petId: bigint, server?: GetExternalPetInfoServer, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.getMultiServerPetInfo(petId: bigint, server?: GetMultiServerPetInfoServer, requestOptions?: RequestOptions): Promise<Pet>
+PetApiInterface.getMultiServerPetInfoAsRequest(petId: bigint, server?: GetMultiServerPetInfoServer, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.getMultiServerPetInfoWithHttpInfo(petId: bigint, server?: GetMultiServerPetInfoServer, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApiInterface.getMultiServerPetInfoWithStreamingResponse(petId: bigint, server?: GetMultiServerPetInfoServer, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.getPetAvatar(petId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApiInterface.getPetAvatarAsRequest(petId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.getPetAvatarThumbnail(petId: bigint, requestOptions?: RequestOptions): Promise<Uint8Array>
+PetApiInterface.getPetAvatarThumbnailAsRequest(petId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.getPetAvatarThumbnailWithHttpInfo(petId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<Uint8Array>>
+PetApiInterface.getPetAvatarThumbnailWithStreamingResponse(petId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.getPetAvatarWithHttpInfo(petId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApiInterface.getPetById(petId: bigint, server?: GetPetByIdServer, requestOptions?: RequestOptions): Promise<Pet>
+PetApiInterface.getPetByIdAsRequest(petId: bigint, server?: GetPetByIdServer, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.getPetByIdWithHttpInfo(petId: bigint, server?: GetPetByIdServer, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApiInterface.getPetByIdWithStreamingResponse(petId: bigint, server?: GetPetByIdServer, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.getPetByName(name: string, options: GetPetByNameOptions, requestOptions?: RequestOptions): Promise<Pet>
+PetApiInterface.getPetByNameAsRequest(name: string, options: GetPetByNameOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.getPetByNameWithHttpInfo(name: string, options: GetPetByNameOptions, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApiInterface.getPetByNameWithStreamingResponse(name: string, options: GetPetByNameOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.getPetByNote(options: GetPetByNoteOptions, requestOptions?: RequestOptions): Promise<Pet>
+PetApiInterface.getPetByNoteAsRequest(options: GetPetByNoteOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.getPetByNoteWithHttpInfo(options: GetPetByNoteOptions, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApiInterface.getPetByNoteWithStreamingResponse(options: GetPetByNoteOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.getPetPassport(petId: bigint, requestOptions?: RequestOptions): Promise<PetPassport>
+PetApiInterface.getPetPassportAsRequest(petId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.getPetPassportWithHttpInfo(petId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<PetPassport>>
+PetApiInterface.getPetPassportWithStreamingResponse(petId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.getPetPhoto(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApiInterface.getPetPhotoAsRequest(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.getPetPhotoJpeg(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApiInterface.getPetPhotoJpegAsRequest(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.getPetPhotoJpegWithHttpInfo(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApiInterface.getPetPhotoPng(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApiInterface.getPetPhotoPngAsRequest(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.getPetPhotoPngWithHttpInfo(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApiInterface.getPetPhotoWithHttpInfo(petId: bigint, photoId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApiInterface.getPetSummary(petId: bigint, asOf: string | Date, options: GetPetSummaryOptions, requestOptions?: RequestOptions): Promise<string>
+PetApiInterface.getPetSummaryAsRequest(petId: bigint, asOf: string | Date, options: GetPetSummaryOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.getPetSummaryWithHttpInfo(petId: bigint, asOf: string | Date, options: GetPetSummaryOptions, requestOptions?: RequestOptions): Promise<ApiResult<string>>
+PetApiInterface.getPetSummaryWithStreamingResponse(petId: bigint, asOf: string | Date, options: GetPetSummaryOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.getPetTag(petId: bigint, tagName: string, options?: GetPetTagOptions, requestOptions?: RequestOptions): Promise<Pet>
+PetApiInterface.getPetTagAsRequest(petId: bigint, tagName: string, options?: GetPetTagOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.getPetTagWithHttpInfo(petId: bigint, tagName: string, options?: GetPetTagOptions, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApiInterface.getPetTagWithStreamingResponse(petId: bigint, tagName: string, options?: GetPetTagOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.getStagingPetInfo(petId: bigint, server?: GetStagingPetInfoServer, requestOptions?: RequestOptions): Promise<Pet>
+PetApiInterface.getStagingPetInfoAsRequest(petId: bigint, server?: GetStagingPetInfoServer, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.getStagingPetInfoWithHttpInfo(petId: bigint, server?: GetStagingPetInfoServer, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApiInterface.getStagingPetInfoWithStreamingResponse(petId: bigint, server?: GetStagingPetInfoServer, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.listPetArchive(options?: ListPetArchiveOptions, requestOptions?: RequestOptions): Promise<PetArchivePage>
+PetApiInterface.listPetArchiveAsRequest(options?: ListPetArchiveOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.listPetArchiveWithHttpInfo(options?: ListPetArchiveOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetArchivePage>>
+PetApiInterface.listPetArchiveWithStreamingResponse(options?: ListPetArchiveOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.listPetCatalog(options?: ListPetCatalogOptions, requestOptions?: RequestOptions): Promise<PetCatalogPage>
+PetApiInterface.listPetCatalogAsRequest(options?: ListPetCatalogOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.listPetCatalogPages(options?: ListPetCatalogOptions, requestOptions?: RequestOptions): Paginator<Pet, string>
 PetApiInterface.listPetCatalogWithHttpInfo(options?: ListPetCatalogOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetCatalogPage>>
+PetApiInterface.listPetCatalogWithStreamingResponse(options?: ListPetCatalogOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.listPetEvents(options?: ListPetEventsOptions, requestOptions?: RequestOptions): Promise<PetEventPage>
+PetApiInterface.listPetEventsAsRequest(options?: ListPetEventsOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.listPetEventsPages(options?: ListPetEventsOptions, requestOptions?: RequestOptions): Paginator<string, string>
 PetApiInterface.listPetEventsWithHttpInfo(options?: ListPetEventsOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetEventPage>>
+PetApiInterface.listPetEventsWithStreamingResponse(options?: ListPetEventsOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.listPetFeed(options?: ListPetFeedOptions, requestOptions?: RequestOptions): Promise<Array<Pet>>
+PetApiInterface.listPetFeedAsRequest(options?: ListPetFeedOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.listPetFeedPages(options?: ListPetFeedOptions, requestOptions?: RequestOptions): Paginator<Pet, never>
 PetApiInterface.listPetFeedWithHttpInfo(options?: ListPetFeedOptions, requestOptions?: RequestOptions): Promise<ApiResult<Array<Pet>>>
+PetApiInterface.listPetFeedWithStreamingResponse(options?: ListPetFeedOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.listPetMatches(options?: ListPetMatchesOptions, requestOptions?: RequestOptions): Promise<PetMatchPage>
+PetApiInterface.listPetMatchesAsRequest(options?: ListPetMatchesOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.listPetMatchesWithHttpInfo(options?: ListPetMatchesOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetMatchPage>>
+PetApiInterface.listPetMatchesWithStreamingResponse(options?: ListPetMatchesOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.listPetNextUrl(options?: ListPetNextUrlOptions, requestOptions?: RequestOptions): Promise<PetNextUrlPage>
+PetApiInterface.listPetNextUrlAsRequest(options?: ListPetNextUrlOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.listPetNextUrlPages(options?: ListPetNextUrlOptions, requestOptions?: RequestOptions): Paginator<Pet, never>
 PetApiInterface.listPetNextUrlWithHttpInfo(options?: ListPetNextUrlOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetNextUrlPage>>
+PetApiInterface.listPetNextUrlWithStreamingResponse(options?: ListPetNextUrlOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.listPetNotes(options?: ListPetNotesOptions, requestOptions?: RequestOptions): Promise<PetNotePage>
+PetApiInterface.listPetNotesAsRequest(options?: ListPetNotesOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.listPetNotesPages(options?: ListPetNotesOptions, requestOptions?: RequestOptions): Paginator<string, string>
 PetApiInterface.listPetNotesWithHttpInfo(options?: ListPetNotesOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetNotePage>>
+PetApiInterface.listPetNotesWithStreamingResponse(options?: ListPetNotesOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.listPetOffsets(options?: ListPetOffsetsOptions, requestOptions?: RequestOptions): Promise<PetOffsetPage>
+PetApiInterface.listPetOffsetsAsRequest(options?: ListPetOffsetsOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.listPetOffsetsPages(options?: ListPetOffsetsOptions, requestOptions?: RequestOptions): Paginator<Pet, number>
 PetApiInterface.listPetOffsetsWithHttpInfo(options?: ListPetOffsetsOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetOffsetPage>>
+PetApiInterface.listPetOffsetsWithStreamingResponse(options?: ListPetOffsetsOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.listPetPageNumbers(options?: ListPetPageNumbersOptions, requestOptions?: RequestOptions): Promise<PetPageNumberPage>
+PetApiInterface.listPetPageNumbersAsRequest(options?: ListPetPageNumbersOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.listPetPageNumbersPages(options?: ListPetPageNumbersOptions, requestOptions?: RequestOptions): Paginator<Pet, number>
 PetApiInterface.listPetPageNumbersWithHttpInfo(options?: ListPetPageNumbersOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetPageNumberPage>>
+PetApiInterface.listPetPageNumbersWithStreamingResponse(options?: ListPetPageNumbersOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.listPetsAfter(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Promise<PetAfterPage>
+PetApiInterface.listPetsAfterAsRequest(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.listPetsAfterPages(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Paginator<Pet, string>
 PetApiInterface.listPetsAfterWithHttpInfo(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetAfterPage>>
+PetApiInterface.listPetsAfterWithStreamingResponse(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.postNote(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.postNoteAsRequest(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.postNoteWithHttpInfo(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.postNoteXml(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.postNoteXmlAsRequest(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.postNoteXmlWithHttpInfo(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.readPetAsMachine(petId: bigint, requestOptions?: RequestOptions): Promise<Pet>
+PetApiInterface.readPetAsMachineAsRequest(petId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.readPetAsMachineWithHttpInfo(petId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApiInterface.readPetAsMachineWithStreamingResponse(petId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.recordPetCatalogEntry(petId: bigint, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.recordPetCatalogEntryAsRequest(petId: bigint, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.recordPetCatalogEntryWithHttpInfo(petId: bigint, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.registerPetWebhook(petId: bigint, options: RegisterPetWebhookOptions, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.registerPetWebhookAsRequest(petId: bigint, options: RegisterPetWebhookOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.registerPetWebhookWithHttpInfo(petId: bigint, options: RegisterPetWebhookOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.schedulePetReminder(petId: bigint, options: SchedulePetReminderOptions, petLabel?: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.schedulePetReminderAsRequest(petId: bigint, options: SchedulePetReminderOptions, petLabel?: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.schedulePetReminderWithHttpInfo(petId: bigint, options: SchedulePetReminderOptions, petLabel?: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.searchPetsByOwner(options: SearchPetsByOwnerOptions, requestOptions?: RequestOptions): Promise<PetNotePage>
+PetApiInterface.searchPetsByOwnerAsRequest(options: SearchPetsByOwnerOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.searchPetsByOwnerPages(options: SearchPetsByOwnerOptions, requestOptions?: RequestOptions): Paginator<string, string>
 PetApiInterface.searchPetsByOwnerWithHttpInfo(options: SearchPetsByOwnerOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetNotePage>>
+PetApiInterface.searchPetsByOwnerWithStreamingResponse(options: SearchPetsByOwnerOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.setPetAvatar(petId: bigint, setPetAvatarRequest: DeepInput<SetPetAvatarRequest>, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.setPetAvatarAsRequest(petId: bigint, setPetAvatarRequest: DeepInput<SetPetAvatarRequest>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.setPetAvatarJpeg(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.setPetAvatarJpegAsRequest(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.setPetAvatarJpegWithHttpInfo(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.setPetAvatarPng(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.setPetAvatarPngAsRequest(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.setPetAvatarPngWithHttpInfo(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.setPetAvatarThumbnail(petId: bigint, setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.setPetAvatarThumbnailAsRequest(petId: bigint, setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.setPetAvatarThumbnailWithHttpInfo(petId: bigint, setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.setPetAvatarWithHttpInfo(petId: bigint, setPetAvatarRequest: DeepInput<SetPetAvatarRequest>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.setPetPreferences(petId: bigint, options: SetPetPreferencesOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
+PetApiInterface.setPetPreferencesAsRequest(petId: bigint, options: SetPetPreferencesOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.setPetPreferencesWithHttpInfo(petId: bigint, options: SetPetPreferencesOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApiInterface.setPetPreferencesWithStreamingResponse(petId: bigint, options: SetPetPreferencesOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.updatePet(petId: bigint, pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<Pet>
+PetApiInterface.updatePetAsRequest(petId: bigint, pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.updatePetProfile(petId: bigint, petProfileUpdate: DeepInput<PetProfileUpdate>, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.updatePetProfileAsRequest(petId: bigint, petProfileUpdate: DeepInput<PetProfileUpdate>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.updatePetProfileWithHttpInfo(petId: bigint, petProfileUpdate: DeepInput<PetProfileUpdate>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.updatePetWithHttpInfo(petId: bigint, pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApiInterface.updatePetWithStreamingResponse(petId: bigint, pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.uploadPetCertificate(petId: bigint, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
+PetApiInterface.uploadPetCertificateAsRequest(petId: bigint, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.uploadPetCertificateWithHttpInfo(petId: bigint, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApiInterface.uploadPetCertificateWithStreamingResponse(petId: bigint, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.uploadPetDocument(petId: bigint, options: UploadPetDocumentOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
+PetApiInterface.uploadPetDocumentAsRequest(petId: bigint, options: UploadPetDocumentOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.uploadPetDocumentOctet(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResponse>
+PetApiInterface.uploadPetDocumentOctetAsRequest(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.uploadPetDocumentOctetWithHttpInfo(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApiInterface.uploadPetDocumentOctetWithStreamingResponse(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.uploadPetDocumentWithHttpInfo(petId: bigint, options: UploadPetDocumentOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApiInterface.uploadPetDocumentWithStreamingResponse(petId: bigint, options: UploadPetDocumentOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.uploadPetScan(petId: bigint, body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApiInterface.uploadPetScanAsRequest(petId: bigint, body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 PetApiInterface.uploadPetScanWithHttpInfo(petId: bigint, body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetArchivePage.__validate(): void
 PetArchivePage.constructor(data?: Partial<PetArchivePage>)
@@ -2565,15 +2788,25 @@ PriceBounds.static readonly __uuidFields: ReadonlySet<string>
 PriceBounds.with(patch: Partial<PriceBounds>): PriceBounds
 ProblemsApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
 ProblemsApi.getFallback(fallbackId: string, requestOptions?: RequestOptions): Promise<ModelResult>
+ProblemsApi.getFallbackAsRequest(fallbackId: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 ProblemsApi.getFallbackWithHttpInfo(fallbackId: string, requestOptions?: RequestOptions): Promise<ApiResult<ModelResult>>
+ProblemsApi.getFallbackWithStreamingResponse(fallbackId: string, requestOptions?: RequestOptions): Promise<ByteStream>
 ProblemsApi.getMember(memberId: string, requestOptions?: RequestOptions): Promise<ModelResult>
+ProblemsApi.getMemberAsRequest(memberId: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 ProblemsApi.getMemberWithHttpInfo(memberId: string, requestOptions?: RequestOptions): Promise<ApiResult<ModelResult>>
+ProblemsApi.getMemberWithStreamingResponse(memberId: string, requestOptions?: RequestOptions): Promise<ByteStream>
 ProblemsApi.getProject(projectId: string, requestOptions?: RequestOptions): Promise<ModelResult>
+ProblemsApi.getProjectAsRequest(projectId: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 ProblemsApi.getProjectWithHttpInfo(projectId: string, requestOptions?: RequestOptions): Promise<ApiResult<ModelResult>>
+ProblemsApi.getProjectWithStreamingResponse(projectId: string, requestOptions?: RequestOptions): Promise<ByteStream>
 ProblemsApi.getRange(rangeId: string, requestOptions?: RequestOptions): Promise<ModelResult>
+ProblemsApi.getRangeAsRequest(rangeId: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 ProblemsApi.getRangeWithHttpInfo(rangeId: string, requestOptions?: RequestOptions): Promise<ApiResult<ModelResult>>
+ProblemsApi.getRangeWithStreamingResponse(rangeId: string, requestOptions?: RequestOptions): Promise<ByteStream>
 ProblemsApi.getUpstream(upstreamId: string, requestOptions?: RequestOptions): Promise<ModelResult>
+ProblemsApi.getUpstreamAsRequest(upstreamId: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 ProblemsApi.getUpstreamWithHttpInfo(upstreamId: string, requestOptions?: RequestOptions): Promise<ApiResult<ModelResult>>
+ProblemsApi.getUpstreamWithStreamingResponse(upstreamId: string, requestOptions?: RequestOptions): Promise<ByteStream>
 ProblemsApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 ProblemsApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
 ProblemsApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
@@ -2587,19 +2820,33 @@ ProblemsApi.protected readonly schemeAuthenticators: Readonly<Record<string, Aut
 ProblemsApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>, scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 ProblemsApi.protected resolveSchemeAuth(schemes: readonly string[], scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 ProblemsApi.takeLock(lockId: string, requestOptions?: RequestOptions): Promise<ModelResult>
+ProblemsApi.takeLockAsRequest(lockId: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 ProblemsApi.takeLockWithHttpInfo(lockId: string, requestOptions?: RequestOptions): Promise<ApiResult<ModelResult>>
+ProblemsApi.takeLockWithStreamingResponse(lockId: string, requestOptions?: RequestOptions): Promise<ByteStream>
 ProblemsApiInterface.getFallback(fallbackId: string, requestOptions?: RequestOptions): Promise<ModelResult>
+ProblemsApiInterface.getFallbackAsRequest(fallbackId: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 ProblemsApiInterface.getFallbackWithHttpInfo(fallbackId: string, requestOptions?: RequestOptions): Promise<ApiResult<ModelResult>>
+ProblemsApiInterface.getFallbackWithStreamingResponse(fallbackId: string, requestOptions?: RequestOptions): Promise<ByteStream>
 ProblemsApiInterface.getMember(memberId: string, requestOptions?: RequestOptions): Promise<ModelResult>
+ProblemsApiInterface.getMemberAsRequest(memberId: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 ProblemsApiInterface.getMemberWithHttpInfo(memberId: string, requestOptions?: RequestOptions): Promise<ApiResult<ModelResult>>
+ProblemsApiInterface.getMemberWithStreamingResponse(memberId: string, requestOptions?: RequestOptions): Promise<ByteStream>
 ProblemsApiInterface.getProject(projectId: string, requestOptions?: RequestOptions): Promise<ModelResult>
+ProblemsApiInterface.getProjectAsRequest(projectId: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 ProblemsApiInterface.getProjectWithHttpInfo(projectId: string, requestOptions?: RequestOptions): Promise<ApiResult<ModelResult>>
+ProblemsApiInterface.getProjectWithStreamingResponse(projectId: string, requestOptions?: RequestOptions): Promise<ByteStream>
 ProblemsApiInterface.getRange(rangeId: string, requestOptions?: RequestOptions): Promise<ModelResult>
+ProblemsApiInterface.getRangeAsRequest(rangeId: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 ProblemsApiInterface.getRangeWithHttpInfo(rangeId: string, requestOptions?: RequestOptions): Promise<ApiResult<ModelResult>>
+ProblemsApiInterface.getRangeWithStreamingResponse(rangeId: string, requestOptions?: RequestOptions): Promise<ByteStream>
 ProblemsApiInterface.getUpstream(upstreamId: string, requestOptions?: RequestOptions): Promise<ModelResult>
+ProblemsApiInterface.getUpstreamAsRequest(upstreamId: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 ProblemsApiInterface.getUpstreamWithHttpInfo(upstreamId: string, requestOptions?: RequestOptions): Promise<ApiResult<ModelResult>>
+ProblemsApiInterface.getUpstreamWithStreamingResponse(upstreamId: string, requestOptions?: RequestOptions): Promise<ByteStream>
 ProblemsApiInterface.takeLock(lockId: string, requestOptions?: RequestOptions): Promise<ModelResult>
+ProblemsApiInterface.takeLockAsRequest(lockId: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 ProblemsApiInterface.takeLockWithHttpInfo(lockId: string, requestOptions?: RequestOptions): Promise<ApiResult<ModelResult>>
+ProblemsApiInterface.takeLockWithStreamingResponse(lockId: string, requestOptions?: RequestOptions): Promise<ByteStream>
 ProjectNotFound.__validate(): void
 ProjectNotFound.constructor(data?: Partial<ProjectNotFound>)
 ProjectNotFound.equals(other: unknown): boolean
@@ -2718,8 +2965,10 @@ RejectedRequestException.static fromErrorResponse(statusCode: number, responseHe
 RequestOptions.readonly credentialOrigins?: readonly string[] | undefined
 RequestOptions.readonly headers?: Readonly<Record<string, string>> | undefined
 RequestOptions.readonly maxRetries?: number | undefined
+RequestOptions.readonly omitHeaders?: readonly string[] | undefined
 RequestOptions.readonly rawBody?: Record<string, unknown> | undefined
 RequestOptions.readonly rawQuery?: string | undefined
+RequestOptions.readonly requestUrl?: string | undefined
 RequestOptions.readonly signal?: AbortSignal | undefined
 RequestOptions.readonly timeout?: number | null | undefined
 RequestTimeoutException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
@@ -2860,10 +3109,13 @@ SecretString.equals(other: unknown): boolean
 SecretString.expose(): string
 SecretString.toJSON(): string
 SecretString.toString(): string
+SendRequestOptions.readonly attemptHeader?: string | undefined
 SendRequestOptions.readonly maxRetries?: number | undefined
 SendRequestOptions.readonly noDefaultHeaders?: boolean | undefined
 SendRequestOptions.readonly noRedirect?: boolean | undefined
+SendRequestOptions.readonly omitDefaultHeaders?: readonly string[] | undefined
 SendRequestOptions.readonly onRetry?: ((info: RetryInfo) => void) | undefined
+SendRequestOptions.readonly plainBody?: (() => string) | undefined
 SendRequestOptions.readonly refreshAuthHeaders?: (() => Promise<Record<string, string>>) | undefined
 SendRequestOptions.readonly signal?: AbortSignal | undefined
 SendRequestOptions.readonly timeout?: number | null | undefined
@@ -3161,77 +3413,144 @@ StockItem.static readonly __stringDecimalFields: ReadonlySet<string>
 StockItem.static readonly __uuidFields: ReadonlySet<string>
 StockItem.with(patch: Partial<StockItem>): StockItem
 StoreApi.auditShelves(requestOptions?: RequestOptions): Promise<AuditShelvesResponse>
+StoreApi.auditShelvesAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.auditShelvesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<AuditShelvesResponse>>
+StoreApi.auditShelvesWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.auditr153(requestOptions?: RequestOptions): Promise<void>
+StoreApi.auditr153AsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.auditr153WithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
 StoreApi.countShelves(requestOptions?: RequestOptions): Promise<CountShelvesResponse>
+StoreApi.countShelvesAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.countShelvesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<CountShelvesResponse>>
+StoreApi.countShelvesWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.createAccount(account: DeepInput<Account>, requestOptions?: RequestOptions): Promise<Account>
+StoreApi.createAccountAsRequest(account: DeepInput<Account>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.createAccountWithHttpInfo(account: DeepInput<Account>, requestOptions?: RequestOptions): Promise<ApiResult<Account>>
+StoreApi.createAccountWithStreamingResponse(account: DeepInput<Account>, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.deleteOrder(orderId: bigint, requestOptions?: RequestOptions): Promise<void>
+StoreApi.deleteOrderAsRequest(orderId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.deleteOrderWithHttpInfo(orderId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.exportOrderLinesStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
+StoreApi.exportOrderLinesStreamAsRequest(streamOptions?: StreamOptions): Promise<BuiltRequest>
 StoreApi.exportOrderPartsStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
+StoreApi.exportOrderPartsStreamAsRequest(streamOptions?: StreamOptions): Promise<BuiltRequest>
 StoreApi.exportOrdersSequenceStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
+StoreApi.exportOrdersSequenceStreamAsRequest(streamOptions?: StreamOptions): Promise<BuiltRequest>
 StoreApi.exportOrdersStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
+StoreApi.exportOrdersStreamAsRequest(streamOptions?: StreamOptions): Promise<BuiltRequest>
 StoreApi.exportShelves(requestOptions?: RequestOptions): Promise<ExportShelvesResponse>
+StoreApi.exportShelvesAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.exportShelvesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<ExportShelvesResponse>>
+StoreApi.exportShelvesWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.followOrders(requestOptions?: RequestOptions): Promise<Order>
+StoreApi.followOrdersAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.followOrdersStream(streamOptions?: StreamOptions): Promise<SseStream<Order>>
+StoreApi.followOrdersStreamAsRequest(streamOptions?: StreamOptions): Promise<BuiltRequest>
 StoreApi.followOrdersWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Order>>
+StoreApi.followOrdersWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getAuditTrail(requestOptions?: RequestOptions): Promise<ApiResponse>
+StoreApi.getAuditTrailAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getAuditTrailWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+StoreApi.getAuditTrailWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getBySwatch(pathSwatch: Swatch, options?: GetBySwatchOptions, requestOptions?: RequestOptions): Promise<Category>
+StoreApi.getBySwatchAsRequest(pathSwatch: Swatch, options?: GetBySwatchOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getBySwatchWithHttpInfo(pathSwatch: Swatch, options?: GetBySwatchOptions, requestOptions?: RequestOptions): Promise<ApiResult<Category>>
+StoreApi.getBySwatchWithStreamingResponse(pathSwatch: Swatch, options?: GetBySwatchOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getDefaults(requestOptions?: RequestOptions): Promise<Defaults>
+StoreApi.getDefaultsAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getDefaultsWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Defaults>>
+StoreApi.getDefaultsWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getDepartment(requestOptions?: RequestOptions): Promise<Department>
+StoreApi.getDepartmentAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getDepartmentWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Department>>
+StoreApi.getDepartmentWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getGroupedCategories(requestOptions?: RequestOptions): Promise<Array<{ [key: string]: Category; }>>
+StoreApi.getGroupedCategoriesAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getGroupedCategoriesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<{ [key: string]: Category; }>>>
+StoreApi.getGroupedCategoriesWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getInventory(requestOptions?: RequestOptions): Promise<{ [key: string]: number; }>
+StoreApi.getInventoryAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getInventoryWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<{ [key: string]: number; }>>
+StoreApi.getInventoryWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getLedgerEntry(accountId: string, pathParam: string, options?: GetLedgerEntryOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
+StoreApi.getLedgerEntryAsRequest(accountId: string, pathParam: string, options?: GetLedgerEntryOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getLedgerEntryWithHttpInfo(accountId: string, pathParam: string, options?: GetLedgerEntryOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+StoreApi.getLedgerEntryWithStreamingResponse(accountId: string, pathParam: string, options?: GetLedgerEntryOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getMatrix(requestOptions?: RequestOptions): Promise<Array<Array<number>>>
+StoreApi.getMatrixAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getMatrixWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<Array<number>>>>
+StoreApi.getMatrixWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getMemo(memoId: string, server?: GetMemoServer, requestOptions?: RequestOptions): Promise<Memo>
+StoreApi.getMemoAsRequest(memoId: string, server?: GetMemoServer, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getMemoWithHttpInfo(memoId: string, server?: GetMemoServer, requestOptions?: RequestOptions): Promise<ApiResult<Memo>>
+StoreApi.getMemoWithStreamingResponse(memoId: string, server?: GetMemoServer, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getNativeAmount(requestOptions?: RequestOptions): Promise<Decimal> [uses decimal.js:Decimal]
+StoreApi.getNativeAmountAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getNativeAmountWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Decimal>> [uses decimal.js:Decimal]
+StoreApi.getNativeAmountWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getNativeValues(options?: GetNativeValuesOptions, requestOptions?: RequestOptions): Promise<NativeValues>
+StoreApi.getNativeValuesAsRequest(options?: GetNativeValuesOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getNativeValuesWithHttpInfo(options?: GetNativeValuesOptions, requestOptions?: RequestOptions): Promise<ApiResult<NativeValues>>
+StoreApi.getNativeValuesWithStreamingResponse(options?: GetNativeValuesOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getOrderById(orderId: bigint, requestOptions?: RequestOptions): Promise<Order>
+StoreApi.getOrderByIdAsRequest(orderId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getOrderByIdWithHttpInfo(orderId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<Order>>
+StoreApi.getOrderByIdWithStreamingResponse(orderId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions, requestOptions?: RequestOptions): Promise<Order>
+StoreApi.getOrderByTrackingIdAsRequest(trackingId: UUID, options: GetOrderByTrackingIdOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getOrderByTrackingIdWithHttpInfo(trackingId: UUID, options: GetOrderByTrackingIdOptions, requestOptions?: RequestOptions): Promise<ApiResult<Order>>
+StoreApi.getOrderByTrackingIdWithStreamingResponse(trackingId: UUID, options: GetOrderByTrackingIdOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getStockItem(options?: GetStockItemOptions, requestOptions?: RequestOptions): Promise<StockItem>
+StoreApi.getStockItemAsRequest(options?: GetStockItemOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getStockItemWithHttpInfo(options?: GetStockItemOptions, requestOptions?: RequestOptions): Promise<ApiResult<StockItem>>
+StoreApi.getStockItemWithStreamingResponse(options?: GetStockItemOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getSwatch(requestOptions?: RequestOptions): Promise<Swatch>
+StoreApi.getSwatchAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getSwatchGroups(requestOptions?: RequestOptions): Promise<Array<{ [key: string]: Swatch; }>>
+StoreApi.getSwatchGroupsAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getSwatchGroupsWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<{ [key: string]: Swatch; }>>>
+StoreApi.getSwatchGroupsWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getSwatchWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Swatch>>
+StoreApi.getSwatchWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getTimestampGroups(requestOptions?: RequestOptions): Promise<Array<{ [key: string]: Date; }>>
+StoreApi.getTimestampGroupsAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getTimestampGroupsWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<{ [key: string]: Date; }>>>
+StoreApi.getTimestampGroupsWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getTree(requestOptions?: RequestOptions): Promise<TreeNode>
+StoreApi.getTreeAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getTreeWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<TreeNode>>
+StoreApi.getTreeWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.getWorkspace(quote: string, options: GetWorkspaceOptions, requestOptions?: RequestOptions): Promise<Workspace>
+StoreApi.getWorkspaceAsRequest(quote: string, options: GetWorkspaceOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.getWorkspaceWithHttpInfo(quote: string, options: GetWorkspaceOptions, requestOptions?: RequestOptions): Promise<ApiResult<Workspace>>
+StoreApi.getWorkspaceWithStreamingResponse(quote: string, options: GetWorkspaceOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.headMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>
+StoreApi.headMemoAsRequest(memoId: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.headMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.listNativeAmounts(requestOptions?: RequestOptions): Promise<Array<Decimal>> [uses decimal.js:Decimal]
+StoreApi.listNativeAmountsAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.listNativeAmountsWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<Decimal>>> [uses decimal.js:Decimal]
+StoreApi.listNativeAmountsWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.lookupAccount(options: LookupAccountOptions, requestOptions?: RequestOptions): Promise<Account>
+StoreApi.lookupAccountAsRequest(options: LookupAccountOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.lookupAccountWithHttpInfo(options: LookupAccountOptions, requestOptions?: RequestOptions): Promise<ApiResult<Account>>
+StoreApi.lookupAccountWithStreamingResponse(options: LookupAccountOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.optionsMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>
+StoreApi.optionsMemoAsRequest(memoId: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.optionsMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.patchMemo(memoId: string, memo: DeepInput<Memo>, requestOptions?: RequestOptions): Promise<Memo>
+StoreApi.patchMemoAsRequest(memoId: string, memo: DeepInput<Memo>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.patchMemoWithHttpInfo(memoId: string, memo: DeepInput<Memo>, requestOptions?: RequestOptions): Promise<ApiResult<Memo>>
+StoreApi.patchMemoWithStreamingResponse(memoId: string, memo: DeepInput<Memo>, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.placeOrder(order?: DeepInput<Order>, requestOptions?: RequestOptions): Promise<Order>
+StoreApi.placeOrderAsRequest(order?: DeepInput<Order>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.placeOrderWithHttpInfo(order?: DeepInput<Order>, requestOptions?: RequestOptions): Promise<ApiResult<Order>>
+StoreApi.placeOrderWithStreamingResponse(order?: DeepInput<Order>, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.planShelves(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<File2>
+StoreApi.planShelvesAsRequest(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.planShelvesWithHttpInfo(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<ApiResult<File2>>
+StoreApi.planShelvesWithStreamingResponse(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 StoreApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
 StoreApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
@@ -3245,110 +3564,205 @@ StoreApi.protected readonly schemeAuthenticators: Readonly<Record<string, Authen
 StoreApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>, scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 StoreApi.protected resolveSchemeAuth(schemes: readonly string[], scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 StoreApi.reserveStock(requestOptions?: RequestOptions): Promise<ReserveStockResponse>
+StoreApi.reserveStockAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.reserveStockWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<ReserveStockResponse>>
+StoreApi.reserveStockWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.searchStore(options?: SearchStoreOptions, requestOptions?: RequestOptions): Promise<Array<Order>>
+StoreApi.searchStoreAsRequest(options?: SearchStoreOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.searchStoreWithHttpInfo(options?: SearchStoreOptions, requestOptions?: RequestOptions): Promise<ApiResult<Array<Order>>>
+StoreApi.searchStoreWithStreamingResponse(options?: SearchStoreOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.submitAllowance(allowance: DeepInput<Allowance>, requestOptions?: RequestOptions): Promise<void>
+StoreApi.submitAllowanceAsRequest(allowance: DeepInput<Allowance>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.submitAllowanceWithHttpInfo(allowance: DeepInput<Allowance>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.submitTicket(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTicketOptions, requestOptions?: RequestOptions): Promise<SubmitTicket>
+StoreApi.submitTicketAsRequest(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTicketOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.submitTicketWithHttpInfo(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTicketOptions, requestOptions?: RequestOptions): Promise<ApiResult<SubmitTicket>>
+StoreApi.submitTicketWithStreamingResponse(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTicketOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.submitTicket_0(requestOptions?: RequestOptions): Promise<void>
+StoreApi.submitTicket_0AsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.submitTicket_0WithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.ticketsSettings(ticketCode: string, requestOptions?: RequestOptions): Promise<TicketSettings>
+StoreApi.ticketsSettingsAsRequest(ticketCode: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.ticketsSettingsWithHttpInfo(ticketCode: string, requestOptions?: RequestOptions): Promise<ApiResult<TicketSettings>>
+StoreApi.ticketsSettingsWithStreamingResponse(ticketCode: string, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApi.traceMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>
+StoreApi.traceMemoAsRequest(memoId: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApi.traceMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.watchNoticesStream(streamOptions?: StreamOptions): Promise<SseStream<string>>
+StoreApi.watchNoticesStreamAsRequest(streamOptions?: StreamOptions): Promise<BuiltRequest>
 StoreApi.watchOrderEnvelopesStream(streamOptions?: StreamOptions): Promise<SseStream<Order>>
+StoreApi.watchOrderEnvelopesStreamAsRequest(streamOptions?: StreamOptions): Promise<BuiltRequest>
 StoreApi.watchOrdersStream(options?: WatchOrdersOptions, streamOptions?: StreamOptions): Promise<SseStream<Order>>
+StoreApi.watchOrdersStreamAsRequest(options?: WatchOrdersOptions, streamOptions?: StreamOptions): Promise<BuiltRequest>
 StoreApiInterface.auditShelves(requestOptions?: RequestOptions): Promise<AuditShelvesResponse>
+StoreApiInterface.auditShelvesAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.auditShelvesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<AuditShelvesResponse>>
+StoreApiInterface.auditShelvesWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.auditr153(requestOptions?: RequestOptions): Promise<void>
+StoreApiInterface.auditr153AsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.auditr153WithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.countShelves(requestOptions?: RequestOptions): Promise<CountShelvesResponse>
+StoreApiInterface.countShelvesAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.countShelvesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<CountShelvesResponse>>
+StoreApiInterface.countShelvesWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.createAccount(account: DeepInput<Account>, requestOptions?: RequestOptions): Promise<Account>
+StoreApiInterface.createAccountAsRequest(account: DeepInput<Account>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.createAccountWithHttpInfo(account: DeepInput<Account>, requestOptions?: RequestOptions): Promise<ApiResult<Account>>
+StoreApiInterface.createAccountWithStreamingResponse(account: DeepInput<Account>, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.deleteOrder(orderId: bigint, requestOptions?: RequestOptions): Promise<void>
+StoreApiInterface.deleteOrderAsRequest(orderId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.deleteOrderWithHttpInfo(orderId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.exportOrderLinesStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
+StoreApiInterface.exportOrderLinesStreamAsRequest(streamOptions?: StreamOptions): Promise<BuiltRequest>
 StoreApiInterface.exportOrderPartsStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
+StoreApiInterface.exportOrderPartsStreamAsRequest(streamOptions?: StreamOptions): Promise<BuiltRequest>
 StoreApiInterface.exportOrdersSequenceStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
+StoreApiInterface.exportOrdersSequenceStreamAsRequest(streamOptions?: StreamOptions): Promise<BuiltRequest>
 StoreApiInterface.exportOrdersStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
+StoreApiInterface.exportOrdersStreamAsRequest(streamOptions?: StreamOptions): Promise<BuiltRequest>
 StoreApiInterface.exportShelves(requestOptions?: RequestOptions): Promise<ExportShelvesResponse>
+StoreApiInterface.exportShelvesAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.exportShelvesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<ExportShelvesResponse>>
+StoreApiInterface.exportShelvesWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.followOrders(requestOptions?: RequestOptions): Promise<Order>
+StoreApiInterface.followOrdersAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.followOrdersStream(streamOptions?: StreamOptions): Promise<SseStream<Order>>
+StoreApiInterface.followOrdersStreamAsRequest(streamOptions?: StreamOptions): Promise<BuiltRequest>
 StoreApiInterface.followOrdersWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Order>>
+StoreApiInterface.followOrdersWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getAuditTrail(requestOptions?: RequestOptions): Promise<ApiResponse>
+StoreApiInterface.getAuditTrailAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getAuditTrailWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+StoreApiInterface.getAuditTrailWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getBySwatch(pathSwatch: Swatch, options?: GetBySwatchOptions, requestOptions?: RequestOptions): Promise<Category>
+StoreApiInterface.getBySwatchAsRequest(pathSwatch: Swatch, options?: GetBySwatchOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getBySwatchWithHttpInfo(pathSwatch: Swatch, options?: GetBySwatchOptions, requestOptions?: RequestOptions): Promise<ApiResult<Category>>
+StoreApiInterface.getBySwatchWithStreamingResponse(pathSwatch: Swatch, options?: GetBySwatchOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getDefaults(requestOptions?: RequestOptions): Promise<Defaults>
+StoreApiInterface.getDefaultsAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getDefaultsWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Defaults>>
+StoreApiInterface.getDefaultsWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getDepartment(requestOptions?: RequestOptions): Promise<Department>
+StoreApiInterface.getDepartmentAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getDepartmentWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Department>>
+StoreApiInterface.getDepartmentWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getGroupedCategories(requestOptions?: RequestOptions): Promise<Array<{ [key: string]: Category; }>>
+StoreApiInterface.getGroupedCategoriesAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getGroupedCategoriesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<{ [key: string]: Category; }>>>
+StoreApiInterface.getGroupedCategoriesWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getInventory(requestOptions?: RequestOptions): Promise<{ [key: string]: number; }>
+StoreApiInterface.getInventoryAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getInventoryWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<{ [key: string]: number; }>>
+StoreApiInterface.getInventoryWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getLedgerEntry(accountId: string, pathParam: string, options?: GetLedgerEntryOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
+StoreApiInterface.getLedgerEntryAsRequest(accountId: string, pathParam: string, options?: GetLedgerEntryOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getLedgerEntryWithHttpInfo(accountId: string, pathParam: string, options?: GetLedgerEntryOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+StoreApiInterface.getLedgerEntryWithStreamingResponse(accountId: string, pathParam: string, options?: GetLedgerEntryOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getMatrix(requestOptions?: RequestOptions): Promise<Array<Array<number>>>
+StoreApiInterface.getMatrixAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getMatrixWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<Array<number>>>>
+StoreApiInterface.getMatrixWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getMemo(memoId: string, server?: GetMemoServer, requestOptions?: RequestOptions): Promise<Memo>
+StoreApiInterface.getMemoAsRequest(memoId: string, server?: GetMemoServer, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getMemoWithHttpInfo(memoId: string, server?: GetMemoServer, requestOptions?: RequestOptions): Promise<ApiResult<Memo>>
+StoreApiInterface.getMemoWithStreamingResponse(memoId: string, server?: GetMemoServer, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getNativeAmount(requestOptions?: RequestOptions): Promise<Decimal> [uses decimal.js:Decimal]
+StoreApiInterface.getNativeAmountAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getNativeAmountWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Decimal>> [uses decimal.js:Decimal]
+StoreApiInterface.getNativeAmountWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getNativeValues(options?: GetNativeValuesOptions, requestOptions?: RequestOptions): Promise<NativeValues>
+StoreApiInterface.getNativeValuesAsRequest(options?: GetNativeValuesOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getNativeValuesWithHttpInfo(options?: GetNativeValuesOptions, requestOptions?: RequestOptions): Promise<ApiResult<NativeValues>>
+StoreApiInterface.getNativeValuesWithStreamingResponse(options?: GetNativeValuesOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getOrderById(orderId: bigint, requestOptions?: RequestOptions): Promise<Order>
+StoreApiInterface.getOrderByIdAsRequest(orderId: bigint, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getOrderByIdWithHttpInfo(orderId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<Order>>
+StoreApiInterface.getOrderByIdWithStreamingResponse(orderId: bigint, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions, requestOptions?: RequestOptions): Promise<Order>
+StoreApiInterface.getOrderByTrackingIdAsRequest(trackingId: UUID, options: GetOrderByTrackingIdOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getOrderByTrackingIdWithHttpInfo(trackingId: UUID, options: GetOrderByTrackingIdOptions, requestOptions?: RequestOptions): Promise<ApiResult<Order>>
+StoreApiInterface.getOrderByTrackingIdWithStreamingResponse(trackingId: UUID, options: GetOrderByTrackingIdOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getStockItem(options?: GetStockItemOptions, requestOptions?: RequestOptions): Promise<StockItem>
+StoreApiInterface.getStockItemAsRequest(options?: GetStockItemOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getStockItemWithHttpInfo(options?: GetStockItemOptions, requestOptions?: RequestOptions): Promise<ApiResult<StockItem>>
+StoreApiInterface.getStockItemWithStreamingResponse(options?: GetStockItemOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getSwatch(requestOptions?: RequestOptions): Promise<Swatch>
+StoreApiInterface.getSwatchAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getSwatchGroups(requestOptions?: RequestOptions): Promise<Array<{ [key: string]: Swatch; }>>
+StoreApiInterface.getSwatchGroupsAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getSwatchGroupsWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<{ [key: string]: Swatch; }>>>
+StoreApiInterface.getSwatchGroupsWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getSwatchWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Swatch>>
+StoreApiInterface.getSwatchWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getTimestampGroups(requestOptions?: RequestOptions): Promise<Array<{ [key: string]: Date; }>>
+StoreApiInterface.getTimestampGroupsAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getTimestampGroupsWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<{ [key: string]: Date; }>>>
+StoreApiInterface.getTimestampGroupsWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getTree(requestOptions?: RequestOptions): Promise<TreeNode>
+StoreApiInterface.getTreeAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getTreeWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<TreeNode>>
+StoreApiInterface.getTreeWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.getWorkspace(quote: string, options: GetWorkspaceOptions, requestOptions?: RequestOptions): Promise<Workspace>
+StoreApiInterface.getWorkspaceAsRequest(quote: string, options: GetWorkspaceOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.getWorkspaceWithHttpInfo(quote: string, options: GetWorkspaceOptions, requestOptions?: RequestOptions): Promise<ApiResult<Workspace>>
+StoreApiInterface.getWorkspaceWithStreamingResponse(quote: string, options: GetWorkspaceOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.headMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>
+StoreApiInterface.headMemoAsRequest(memoId: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.headMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.listNativeAmounts(requestOptions?: RequestOptions): Promise<Array<Decimal>> [uses decimal.js:Decimal]
+StoreApiInterface.listNativeAmountsAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.listNativeAmountsWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<Decimal>>> [uses decimal.js:Decimal]
+StoreApiInterface.listNativeAmountsWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.lookupAccount(options: LookupAccountOptions, requestOptions?: RequestOptions): Promise<Account>
+StoreApiInterface.lookupAccountAsRequest(options: LookupAccountOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.lookupAccountWithHttpInfo(options: LookupAccountOptions, requestOptions?: RequestOptions): Promise<ApiResult<Account>>
+StoreApiInterface.lookupAccountWithStreamingResponse(options: LookupAccountOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.optionsMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>
+StoreApiInterface.optionsMemoAsRequest(memoId: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.optionsMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.patchMemo(memoId: string, memo: DeepInput<Memo>, requestOptions?: RequestOptions): Promise<Memo>
+StoreApiInterface.patchMemoAsRequest(memoId: string, memo: DeepInput<Memo>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.patchMemoWithHttpInfo(memoId: string, memo: DeepInput<Memo>, requestOptions?: RequestOptions): Promise<ApiResult<Memo>>
+StoreApiInterface.patchMemoWithStreamingResponse(memoId: string, memo: DeepInput<Memo>, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.placeOrder(order?: DeepInput<Order>, requestOptions?: RequestOptions): Promise<Order>
+StoreApiInterface.placeOrderAsRequest(order?: DeepInput<Order>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.placeOrderWithHttpInfo(order?: DeepInput<Order>, requestOptions?: RequestOptions): Promise<ApiResult<Order>>
+StoreApiInterface.placeOrderWithStreamingResponse(order?: DeepInput<Order>, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.planShelves(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<File2>
+StoreApiInterface.planShelvesAsRequest(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.planShelvesWithHttpInfo(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<ApiResult<File2>>
+StoreApiInterface.planShelvesWithStreamingResponse(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.reserveStock(requestOptions?: RequestOptions): Promise<ReserveStockResponse>
+StoreApiInterface.reserveStockAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.reserveStockWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<ReserveStockResponse>>
+StoreApiInterface.reserveStockWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.searchStore(options?: SearchStoreOptions, requestOptions?: RequestOptions): Promise<Array<Order>>
+StoreApiInterface.searchStoreAsRequest(options?: SearchStoreOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.searchStoreWithHttpInfo(options?: SearchStoreOptions, requestOptions?: RequestOptions): Promise<ApiResult<Array<Order>>>
+StoreApiInterface.searchStoreWithStreamingResponse(options?: SearchStoreOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.submitAllowance(allowance: DeepInput<Allowance>, requestOptions?: RequestOptions): Promise<void>
+StoreApiInterface.submitAllowanceAsRequest(allowance: DeepInput<Allowance>, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.submitAllowanceWithHttpInfo(allowance: DeepInput<Allowance>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.submitTicket(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTicketOptions, requestOptions?: RequestOptions): Promise<SubmitTicket>
+StoreApiInterface.submitTicketAsRequest(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTicketOptions, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.submitTicketWithHttpInfo(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTicketOptions, requestOptions?: RequestOptions): Promise<ApiResult<SubmitTicket>>
+StoreApiInterface.submitTicketWithStreamingResponse(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTicketOptions, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.submitTicket_0(requestOptions?: RequestOptions): Promise<void>
+StoreApiInterface.submitTicket_0AsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.submitTicket_0WithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.ticketsSettings(ticketCode: string, requestOptions?: RequestOptions): Promise<TicketSettings>
+StoreApiInterface.ticketsSettingsAsRequest(ticketCode: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.ticketsSettingsWithHttpInfo(ticketCode: string, requestOptions?: RequestOptions): Promise<ApiResult<TicketSettings>>
+StoreApiInterface.ticketsSettingsWithStreamingResponse(ticketCode: string, requestOptions?: RequestOptions): Promise<ByteStream>
 StoreApiInterface.traceMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>
+StoreApiInterface.traceMemoAsRequest(memoId: string, requestOptions?: RequestOptions): Promise<BuiltRequest>
 StoreApiInterface.traceMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.watchNoticesStream(streamOptions?: StreamOptions): Promise<SseStream<string>>
+StoreApiInterface.watchNoticesStreamAsRequest(streamOptions?: StreamOptions): Promise<BuiltRequest>
 StoreApiInterface.watchOrderEnvelopesStream(streamOptions?: StreamOptions): Promise<SseStream<Order>>
+StoreApiInterface.watchOrderEnvelopesStreamAsRequest(streamOptions?: StreamOptions): Promise<BuiltRequest>
 StoreApiInterface.watchOrdersStream(options?: WatchOrdersOptions, streamOptions?: StreamOptions): Promise<SseStream<Order>>
+StoreApiInterface.watchOrdersStreamAsRequest(options?: WatchOrdersOptions, streamOptions?: StreamOptions): Promise<BuiltRequest>
 StreamException.constructor(message: string, options?: ApiErrorOptions)
 StreamOptions.readonly idleTimeout?: number | null | undefined
 StreamOptions.readonly lastEventId?: string | undefined
@@ -3458,7 +3872,9 @@ Task.static readonly __uuidFields: ReadonlySet<string>
 Task.with(patch: Partial<Task>): Task
 TasksApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
 TasksApi.getCurrentTask(requestOptions?: RequestOptions): Promise<Task>
+TasksApi.getCurrentTaskAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 TasksApi.getCurrentTaskWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Task>>
+TasksApi.getCurrentTaskWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 TasksApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 TasksApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
 TasksApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
@@ -3472,7 +3888,9 @@ TasksApi.protected readonly schemeAuthenticators: Readonly<Record<string, Authen
 TasksApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>, scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 TasksApi.protected resolveSchemeAuth(schemes: readonly string[], scopes?: Readonly<Record<string, readonly string[]>>): Authenticator | undefined
 TasksApiInterface.getCurrentTask(requestOptions?: RequestOptions): Promise<Task>
+TasksApiInterface.getCurrentTaskAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>
 TasksApiInterface.getCurrentTaskWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Task>>
+TasksApiInterface.getCurrentTaskWithStreamingResponse(requestOptions?: RequestOptions): Promise<ByteStream>
 TextChoice.__validate(): void
 TextChoice.constructor(data?: Partial<TextChoice>)
 TextChoice.equals(other: unknown): boolean
@@ -3599,9 +4017,11 @@ TrackEntry.static readonly __requiredNullableFields: ReadonlySet<string>
 TrackEntry.static readonly __stringDecimalFields: ReadonlySet<string>
 TrackEntry.static readonly __uuidFields: ReadonlySet<string>
 TrackEntry.with(patch: Partial<TrackEntry>): TrackEntry
-TransportOptions.constructor(options: { verifySsl: boolean; caCertPath: string | null; proxy: string | null; timeout: number | null; followRedirects: boolean; maxRedirects: number | null; maxRetries?: number; jitter?: boolean; idleTimeout?: number | null; maxResponseBytes?: number | null; contentDecoders?: ReadonlyMap<string, ContentDecoder>; userAgent: string | null; defaultHeaders: Record<string, string>; injectRequestId: boolean; idempotencyHeader?: string | null; fetch?: typeof fetch | null; fetchOptions?: Record<string, unknown> | null; cancellationToken?: AbortSignal | null; })
+TransportOptions.constructor(options: { verifySsl: boolean; caCertPath: string | null; proxy: string | null; timeout: number | null; followRedirects: boolean; maxRedirects: number | null; maxRetries?: number; jitter?: boolean; idleTimeout?: number | null; maxResponseBytes?: number | null; contentDecoders?: ReadonlyMap<string, ContentDecoder>; userAgent: string | null; defaultHeaders: Record<string, string>; injectRequestId: boolean; idempotencyHeader?: string | null; attemptHeader?: string | null; compressRequests?: boolean; fetch?: typeof fetch | null; fetchOptions?: Record<string, unknown> | null; cancellationToken?: AbortSignal | null; })
+TransportOptions.readonly attemptHeader: string | null
 TransportOptions.readonly caCertPath: string | null
 TransportOptions.readonly cancellationToken: AbortSignal | null
+TransportOptions.readonly compressRequests: boolean
 TransportOptions.readonly contentDecoders: ReadonlyMap<string, ContentDecoder>
 TransportOptions.readonly defaultHeaders: Readonly<Record<string, string>>
 TransportOptions.readonly fetch: ((input: string | URL | Request, init?: RequestInit) => Promise<Response>) | null
@@ -3621,9 +4041,11 @@ TransportOptions.readonly verifySsl: boolean
 TransportOptions.static builder(): TransportOptionsBuilder
 TransportOptions.toJSON(): Record<string, unknown>
 TransportOptions.toString(): string
+TransportOptionsBuilder.attemptHeader(attemptHeader: string | null): this
 TransportOptionsBuilder.build(): TransportOptions
 TransportOptionsBuilder.caCertPath(caCertPath: string | null): this
 TransportOptionsBuilder.cancellationToken(cancellationToken: AbortSignal | null): this
+TransportOptionsBuilder.compressRequests(compressRequests: boolean): this
 TransportOptionsBuilder.contentDecoder(encoding: string, decoder: ContentDecoder): this
 TransportOptionsBuilder.defaultHeader(name: string, value: string): this
 TransportOptionsBuilder.defaultHeaders(headers: Record<string, string>): this
@@ -3951,6 +4373,7 @@ class Blobs
 class Boat extends Vessel
 class BodySource
 class BrowserAuthImplicitAuthenticator extends OAuth2ImplicitAuthenticator
+class BuiltRequest
 class ByteStream extends ReadableStream<Uint8Array>
 class Car extends Vehicle
 class CatalogEntry

@@ -277,11 +277,9 @@ class JavaOperationViewTest {
     @Test
     void anOperationIsGivenTheSettingsOrOptionsCaseOfItsDeclaredParameters() {
         assertEquals(NO, view.when().getOrDefault("callPassesSettings", List.of()));
-        assertEquals(List.of(), view.rawQueryResetLines());
         decorators.put("optionsParamRequired", true);
         assertEquals(YES, view.when().getOrDefault("callPassesSettings", List.of()));
         assertEquals(YES, view.when().getOrDefault("mandatoryOptions", java.util.List.of()));
-        assertEquals(List.of("callRawQuery = null;"), view.rawQueryResetLines());
         decorators.put("optionsArgOptional", true);
         assertEquals(YES, view.when().getOrDefault("callOptionsOptional", List.of()));
         assertEquals(NO, view.when().getOrDefault("mandatoryOptions", java.util.List.of()));
@@ -324,6 +322,7 @@ class JavaOperationViewTest {
     void pagingCasesFollowTheDecidedPagination() {
         assertEquals(NO, view.when().getOrDefault("callPaged", List.of()));
         assertEquals(YES, view.when().getOrDefault("plainInfoMethod", java.util.List.of()));
+        assertEquals(List.of(), view.rawQueryResetLines());
         decorators.put("hasPagesMethod", true);
         assertEquals(YES, view.when().getOrDefault("callPaged", List.of()));
         decorators.put("pagination", Map.of("isToken", true));
@@ -344,6 +343,7 @@ class JavaOperationViewTest {
         assertEquals(YES, view.when().getOrDefault("urlPagedFlag", java.util.List.of()));
         assertEquals(YES, view.when().getOrDefault("urlPagedInfoMethod", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("plainInfoMethod", java.util.List.of()));
+        assertEquals(List.of("call = call.atPage(pageUrl);"), view.rawQueryResetLines());
         decorators.put("pagination", Map.of("isLink", true, "itemsFromBody", true));
         assertEquals(YES, view.when().getOrDefault("linkPagingOfBody", java.util.List.of()));
         decorators.put("pagination", Map.of("isBody", true));
@@ -419,17 +419,17 @@ class JavaOperationViewTest {
     @Test
     @DisplayName("a call streaming server-sent events or JSON lines names its own invoker")
     void theSseInvokerFollowsTheStreamKind() {
-        assertEquals("invokeApiForJsonLines", view.sseInvokerName());
+        assertEquals("invokeForJsonLines", view.sseInvokerName());
         decorators.put("streamsSse", true);
-        assertEquals("invokeApiForSse", view.sseInvokerName());
+        assertEquals("invokeForSse", view.sseInvokerName());
     }
 
     @Test
     @DisplayName("a call streaming bytes names the stream invoker, a call returning a result the result invoker")
     void theBinaryInvokerFollowsTheStreamKind() {
-        assertEquals("invokeApiForResult", view.binaryInvokerName());
+        assertEquals("invokeForResult", view.binaryInvokerName());
         decorators.put("streamsBinary", true);
-        assertEquals("invokeApiForStream", view.binaryInvokerName());
+        assertEquals("invokeForStream", view.binaryInvokerName());
     }
 
     @Test
@@ -443,13 +443,13 @@ class JavaOperationViewTest {
     @Test
     @DisplayName("the declared options are described by the parameters they carry")
     void theDeclaredOptionsAreDescribedByTheirParameters() {
-        assertEquals("The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.", view.declaredOptionsDoc());
+        assertEquals("The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.", view.declaredOptionsDoc());
     }
 
     @Test
     @DisplayName("the settings options are described by the per-call settings they carry")
     void theSettingsOptionsAreDescribedBySettings() {
-        assertEquals("The per-call timeout, retry count, headers and raw query.",
+        assertEquals("The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.",
                 view.settingsOptionsDoc());
     }
 
@@ -511,6 +511,8 @@ class JavaOperationViewTest {
         assertEquals("callMaxRetries", view.maxRetriesArgument());
         assertEquals("callRawQuery", view.rawQueryArgument());
         assertEquals("callRawBody", view.rawBodyArgument());
+        assertEquals("callOmitHeaders", view.omitHeadersArgument());
+        assertEquals("callRequestUrl", view.requestUrlArgument());
     }
 
     @Test
@@ -600,5 +602,26 @@ class JavaOperationViewTest {
     @DisplayName("a part without nested encoding passes null, not a nested call")
     void aPartWithoutNestedEncodingPassesNull() {
         assertEquals("null", JavaOperationView.nestedExpression(null));
+    }
+
+    @Test
+    @DisplayName("the described call passes every argument on, and the chosen content type when there is a choice")
+    void theDescribedCallPassesTheArgumentsOn() {
+        assertEquals("", view.describedName());
+        decorators.put("helperName", "getPet");
+        decorators.put("signatureArgs", List.of(Map.of("paramName", "petId"), Map.of("paramName", "options")));
+        assertEquals("getPetDescribed", view.describedName());
+        assertEquals("getPetDescribed(petId, options)", view.describedCall());
+        assertEquals("", view.contentTypeParameter());
+        assertEquals("getPetDescribed(petId, options)", view.describedStreamCall());
+        operation.vendorExtensions.put("hasMultipleConsumes", true);
+        assertEquals("getPetDescribed(petId, options, requestContentType)", view.describedCall());
+        assertEquals("getPetDescribed(petId, options, null)", view.describedStreamCall());
+        assertEquals(", @Nullable String requestContentType", view.contentTypeParameter());
+        assertEquals(", @Nullable String requestContentType", view.requestParameter());
+        assertEquals("getPetDescribed(petId, options, requestContentType), null", view.buildArguments());
+        decorators.put("streamOnly", true);
+        assertEquals(", @Nullable StreamOptions streamOptions", view.requestParameter());
+        assertEquals("getPetDescribed(petId, options, null), streamOptions", view.buildArguments());
     }
 }

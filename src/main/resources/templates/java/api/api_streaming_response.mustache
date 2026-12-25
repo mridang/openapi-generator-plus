@@ -1,0 +1,8 @@
+
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    @Override
+    public ByteStream {{vendorExtensions.op.streamingResponseName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}{{{vendorExtensions.javaOp.contentTypeParameter}}}) {
+        return java.util.Objects.requireNonNull(invokeForStream({{{vendorExtensions.javaOp.describedCall}}}).data());
+    }

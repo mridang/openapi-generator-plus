@@ -92,8 +92,7 @@ final class NodeOperationBlocks {
         objs.put("operationGroups", OptionalBlock.of(group));
         for (final String[] flag : new String[][] {
                 {"hasPagedOperation", "pagedBlocks"}, {"hasBinaryUpload", "binaryUploadBlocks"},
-                {"hasBinaryStream", "binaryStreamBlocks"}, {"hasJsonLinesStream", "jsonLinesBlocks"},
-                {"hasSseStream", "sseBlocks"}, {"hasStreamOptions", "streamOptionsBlocks"},
+                {"hasJsonLinesStream", "jsonLinesBlocks"}, {"hasSseStream", "sseBlocks"}, {"hasStreamOptions", "streamOptionsBlocks"},
                 {"usesObjectSerializer", "objectSerializerBlocks"},
                 {"usesValueSerializer", "valueSerializerBlocks"}, {"hasDeepInputBody", "deepInputBlocks"},
                 {"hasTemporalImport", "temporalBlocks"}, {"hasBrandImports", "brandBlocks"},
@@ -107,6 +106,9 @@ final class NodeOperationBlocks {
         if (group == null) {
             return;
         }
+        objs.put("binaryStreamBlocks", OptionalBlock.when(on(objs.get("hasBinaryStream"))
+                || list(group.get("operation")).stream().anyMatch(
+                        entry -> on(decorators((CodegenOperation) entry).get("hasStreamingResponse")))));
         for (final Map.Entry<String, String> line : Map.of("tagSummary", "tagSummaryLines",
                 "tagDescription", "tagDescriptionLines", "tagParent", "tagParentLines").entrySet()) {
             objs.put(line.getValue(), NodeTemplateBlocks.text(found(objs, group, line.getKey()), doc::line));
@@ -159,6 +161,10 @@ final class NodeOperationBlocks {
         view.put("streamOnlyBlocks", when(decided.get("streamOnly")));
         view.put("requestBlocks", unless(decided.get("streamOnly")));
         view.put("pagesBlocks", when(decided.get("hasPagesMethod")));
+        final boolean streamOnly = on(decided.get("streamOnly"));
+        view.put("methodName", streamOnly ? text(decided.get("streamMethodName")) : text(op.nickname));
+        view.put("callName", "#" + text(decided.get("helperName")) + "Call");
+        view.put("optionsAlias", streamOnly ? ": streamOptions" : "");
         view.put("summaryLines", NodeTemplateBlocks.text(op.summary, UnaryOperator.identity()));
         view.put("notesLines", NodeTemplateBlocks.text(op.notes, UnaryOperator.identity()));
         view.put("scopeBlocks", when(decided.get("hasScopeSummary")));
@@ -359,10 +365,11 @@ final class NodeOperationBlocks {
 
     private void stream(Map<?, ?> decided, Map<String, Object> view) {
         final boolean sse = on(decided.get("streamsSse"));
-        view.put("streamInvoker", sse ? "invokeApiForSse"
-                : on(decided.get("streamsJsonLines")) ? "invokeApiForJsonLines" : "");
-        view.put("resultInvoker", on(decided.get("streamsBinary")) ? "invokeApiForStream" : "invokeApiForResult");
+        view.put("streamInvoker", sse ? "invokeForSse"
+                : on(decided.get("streamsJsonLines")) ? "invokeForJsonLines" : "");
+        view.put("resultInvoker", on(decided.get("streamsBinary")) ? "invokeForStream" : "invokeForResult");
         view.put("bufferedBlocks", unless(decided.get("streamsBinary")));
+        view.put("decoderComma", on(decided.get("streamsBinary")) ? "" : ",");
         view.put("sseArgumentBlocks", OptionalBlock.when(sse));
         view.put("jsonLinesArgumentBlocks", OptionalBlock.when(!sse));
         view.put("recordSeparated", Boolean.toString(on(decided.get("streamRecordSeparated"))));
@@ -370,22 +377,17 @@ final class NodeOperationBlocks {
 
     /**
      * The argument texts of the request and stream calls. Each one is the single text that the choice
-     * leaves: the server prefix of the path, the page URL, the options of a paged request, the item
-     * decoder, the terminator, the has-more and items functions of a paginator. The template prints
-     * them as they are.
+     * leaves: the server prefix of the path, the item decoder, the terminator, the has-more and items functions of a
+     * paginator. The template prints them as they are.
      */
     private void arguments(CodegenOperation op, Map<?, ?> decided, Map<String, Object> view) {
         final Object found = decided.get("pagination");
         final Map<?, ?> pagination = found instanceof Map ? (Map<?, ?>) found : Map.of();
-        final boolean paged = on(pagination.get("isUrlPaged"));
         final String path = on(op.servers)
                 ? "serverUrl && (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) ? serverUrl + path : path"
                 : "path";
         view.put("pathArgument", path);
-        view.put("requestPathArgument", paged ? "pageUrl ?? " + path : path);
-        view.put("requestOptionsArgument", paged
-                ? "pageUrl !== undefined && requestOptions !== undefined ? { ...requestOptions, rawQuery: undefined } : requestOptions"
-                : "requestOptions");
+        view.put("pathProperty", on(op.servers) ? "path: " + path : path);
         view.put("hasMoreArgument", on(pagination.get("hasHasMore"))
                 ? "(page) => page." + text(pagination.get("hasMorePropertyName")) + ","
                 : "undefined,");
@@ -395,10 +397,10 @@ final class NodeOperationBlocks {
         final boolean model = on(decided.get("streamIsModel"));
         final boolean typed = on(decided.get("streamTyped"));
         final String item = text(decided.get("streamItem"));
+        view.put("terminatorArgument", terminator.isEmpty() ? "null" : "'" + terminator + "'");
         view.put("streamItemDecoder", model
                 ? "(json: unknown) => ObjectSerializer.deserialize(json, " + item + ")!"
                 : typed ? "(json: unknown) => json as " + item : "null");
-        view.put("terminatorArgument", terminator.isEmpty() ? "null" : "'" + terminator + "'");
     }
 
     private static void paging(Map<?, ?> decided, Map<String, Object> view) {

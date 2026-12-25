@@ -9,6 +9,8 @@ template dart/api/operation_doc_throws.mustache
 template dart/api/operation_pages.mustache
 template dart/api/operation_pages_interface.mustache
 template dart/api/operation_prelude.mustache
+template dart/api/operation_request.mustache
+template dart/api/operation_streaming_response.mustache
 template dart/api/options.mustache
 template dart/api/options_barrel.mustache
 template dart/api/required_check.mustache
@@ -41,6 +43,7 @@ template dart/base_api.mustache
 template dart/body_source.mustache
 template dart/body_source_files_io.mustache
 template dart/body_source_files_web.mustache
+template dart/built_request.mustache
 template dart/byte_stream.mustache
 template dart/call_hook.mustache
 template dart/call_hook_recipe.mustache

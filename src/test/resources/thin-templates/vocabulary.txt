@@ -2456,7 +2456,6 @@ collection vendorExtensions.ex.plainContentTypeChecks
 collection vendorExtensions.ex.plainResultClauses
 collection vendorExtensions.ex.requiredFormFieldLines
 collection vendorExtensions.ex.scopeSummaryLines
-collection vendorExtensions.ex.streamOpenHeads
 
 # Texts, values and blocks the go views decide.
 collection arrayBody
@@ -2633,6 +2632,7 @@ collection vendorExtensions.py.serverArgument
 collection vendorExtensions.py.serverDocLines
 collection vendorExtensions.py.sseTerminatorArgument
 collection vendorExtensions.py.streamItemArgument
+collection vendorExtensions.py.streamOptionsParameters
 collection vendorExtensions.py.typedErrorImport
 collection vendorExtensions.py.writesNullLines
 
@@ -2677,7 +2677,6 @@ collection rustClient.rustlsDevDependencyLines
 collection rustOptions.bodySourceImportLines
 collection rustOptions.modelImportLines
 collection rustVersionValues
-collection vendorExtensions.rust.absentCredentialLines
 collection vendorExtensions.rust.absentObjectPairsLines
 collection vendorExtensions.rust.additionalPropertiesDebugLines
 collection vendorExtensions.rust.additionalPropertiesInitLines
@@ -2689,7 +2688,6 @@ collection vendorExtensions.rust.contentTypeCloneLines
 collection vendorExtensions.rust.contentTypeDerefArgumentLines
 collection vendorExtensions.rust.contentTypeOwnedLines
 collection vendorExtensions.rust.contentTypeParameterLines
-collection vendorExtensions.rust.credentialLines
 collection vendorExtensions.rust.declaredBodyTypes
 collection vendorExtensions.rust.deprecationLines
 collection vendorExtensions.rust.discriminatorErrorBlock
@@ -2711,7 +2709,6 @@ collection vendorExtensions.rust.operationExamplesSeparatorLines
 collection vendorExtensions.rust.optionItemsLines
 collection vendorExtensions.rust.optionalCloseLines
 collection vendorExtensions.rust.optionalOpenLines
-collection vendorExtensions.rust.pageUrlParameterLines
 collection vendorExtensions.rust.pagingBodyDocLines
 collection vendorExtensions.rust.pagingIdClosureLines
 collection vendorExtensions.rust.pagingOffsetClosureLines
@@ -2727,8 +2724,9 @@ collection vendorExtensions.rust.schemaDeprecationLines
 collection vendorExtensions.rust.scopeNoteLines
 collection vendorExtensions.rust.singleContentTypeNoneLines
 collection vendorExtensions.rust.streamOnlyMethodName
+collection vendorExtensions.rust.streamOptionsForwardLines
+collection vendorExtensions.rust.streamOptionsParameterLines
 collection vendorExtensions.rust.summaryLines
-collection vendorExtensions.rust.urlPagedNoneLines
 collection vendorExtensions.rust.valueItemsLines
 
 # Texts, values and blocks the shared views decide.

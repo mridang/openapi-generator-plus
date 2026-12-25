@@ -71,6 +71,7 @@ class _ScriptedApiClient(DefaultApiClient):
         deadline: Optional[float] = None,
         *,
         no_default_headers: bool = False,
+        omit_default_headers: Any = (),
     ) -> ApiHttpResponse:
         self.requests.append(
             _SentRequest(method, url, headers, body, no_redirect, no_default_headers)

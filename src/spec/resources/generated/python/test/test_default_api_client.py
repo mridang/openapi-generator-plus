@@ -9,7 +9,7 @@ from urllib3._collections import HTTPHeaderDict
 from typing import Any
 from urllib.parse import urlsplit
 
-from petstore_client.api.base_api import BaseApi
+from petstore_client.api.base_api import BaseApi, _ApiCall
 from petstore_client.configuration import Configuration
 from petstore_client.default_api_client import DefaultApiClient
 from petstore_client.errors import ApiException, NetworkException
@@ -1534,14 +1534,15 @@ class TestCancellation:
         api = BaseApi(api_client=client, config=Configuration(base_url=chasm_http_url))
         task = asyncio.ensure_future(
             api._invoke_api(
-                "GET",
-                "/test/slow",
-                {},
-                {},
-                None,
-                ["application/json"],
-                "application/json",
-                None,
+                _ApiCall(
+                    "GET",
+                    "/test/slow",
+                    {},
+                    {},
+                    None,
+                    ["application/json"],
+                    "application/json",
+                )
             )
         )
         await asyncio.sleep(0.5)

@@ -374,6 +374,63 @@ defmodule PetstoreClient.PaginatorTest do
     assert hd(seen_param(server, "cursor")) == "c1"
   end
 
+  @tag bhv: "pagination960"
+  test "a request url on a pages function is the first page only and the next page is requested as the document says" do
+    server = catalog_server(3, 1)
+    first = [request_url: RawServer.url(server, "/saved/list?cursor=c1")]
+
+    documented = %PetstoreClient.Api.Options.ListPetCatalogOptions{
+      request_url: first[:request_url]
+    }
+
+    for paginator <- [
+          PetstoreClient.Api.PetApi.list_pet_catalog_pages(pet_api(server), nil, first),
+          PetstoreClient.Api.PetApi.list_pet_catalog_pages(pet_api(server), documented)
+        ] do
+      # Every read starts again from the URL.
+      for _read <- 1..2, do: assert(names_of(paginator) == ["p1-0", "p2-0"])
+    end
+
+    assert seen_param(server, "cursor") == List.flatten(List.duplicate(["c1", "c2"], 4))
+
+    assert server |> seen() |> Enum.map(&(&1.path == "/saved/list")) ==
+             List.flatten(List.duplicate([true, false], 4))
+
+    links = next_url_server(3)
+
+    pages =
+      PetstoreClient.Api.PetApi.list_pet_next_url_pages(pet_api(links), nil,
+        request_url: RawServer.url(links, "/saved/feed?p=1"),
+        raw_query: "x=1"
+      )
+
+    assert names_of(pages) == ["f1", "f2"]
+    assert Enum.map(seen(links), & &1.path) == ["/saved/feed", "/pet/next"]
+    assert seen_param(links, "x") == ["1", nil]
+
+    # A next link relative to a base URL with user information is no foreign URL.
+    base = "https://user:pass@api.example.com/v1"
+    bearer = PetstoreClient.Auth.BearerAuthenticator.new(base, "t0")
+    client = PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new([]))
+
+    api =
+      PetstoreClient.Api.PetApi.new(
+        client,
+        PetstoreClient.Configuration.new(base_url: base),
+        bearer
+      )
+
+    for {url, sent} <- [
+          {base <> "/pet/feed?page=1", "Bearer t0"},
+          {"https://user:other@api.example.com/v1", nil}
+        ] do
+      assert {:ok, built} =
+               PetstoreClient.Api.PetApi.list_pet_feed_as_request(api, nil, request_url: url)
+
+      assert built.headers["Authorization"] == sent
+    end
+  end
+
   @tag bhv: "pagination012"
   test "resuming with the next cursor of a page continues with the following page" do
     server = catalog_server(3, 1)

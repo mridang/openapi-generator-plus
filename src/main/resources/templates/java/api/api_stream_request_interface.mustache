@@ -1,0 +1,37 @@
+
+    /**
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+     *
+     * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
+     * the headers with the credential, and the body. The arguments are those of the operation, and the
+     * call hook is not called.
+     *
+{{>api/operation_doc_args}}
+{{>api/operation_doc_options}}
+{{>api/operation_doc_server}}
+     * @param streamOptions the stream settings, or {@code null} for the defaults; its last event id is sent
+     * @return the request that the operation would send first
+     * @throws ApiException if the credential cannot be obtained
+     */
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    BuiltRequest {{vendorExtensions.op.asRequestName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}{{{vendorExtensions.javaOp.requestParameter}}});
+
+    /**
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+     *
+     * <p>Convenience overload that keeps every stream setting at its default.
+     *
+{{>api/operation_doc_args}}
+{{>api/operation_doc_options}}
+{{>api/operation_doc_server}}
+     * @return the request that the operation would send first
+     * @throws ApiException if the credential cannot be obtained
+     */
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    default BuiltRequest {{vendorExtensions.op.asRequestName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
+        return {{vendorExtensions.op.asRequestName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}, null);
+    }

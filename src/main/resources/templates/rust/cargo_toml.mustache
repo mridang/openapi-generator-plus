@@ -78,6 +78,9 @@ rust_decimal = { version = "1", default-features = false, features = ["std", "se
 regex = "1"
 urlencoding = "2"
 encoding_rs = "0.8"
+# Gzip in pure Rust (its default miniz_oxide backend): the request bodies on every
+# target, and the responses of a native build.
+flate2 = "1"
 
 # The transport differs by target (`src/platform_native.rs` and `src/platform_wasm.rs`).
 # A native build runs reqwest on hyper and Tokio's multi-threaded runtime with
@@ -85,7 +88,6 @@ encoding_rs = "0.8"
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 reqwest = { version = "0.13", default-features = false, features = ["http2", "rustls"] }
 tokio = { version = "1", features = ["rt-multi-thread", "fs"] }
-flate2 = "1"
 brotli = "7"
 zstd = "0.13"
 

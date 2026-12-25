@@ -148,17 +148,22 @@ class BetterNodeCodegenTest {
         op.vendorExtensions.put("op", Map.of(
                 "requestWrapperFields", List.of(
                         Map.of("name", "id", "type", "string", "optional", false),
-                        Map.of("name", "options", "type", "ListOptions", "optional", true, "isOptions", true)),
+                        Map.of("name", "options", "type", "ListOptions", "optional", true, "isOptions", true),
+                        Map.of("name", "requestOptions", "type", "RequestOptions", "optional", true)),
                 "pagination", Map.of("requestParamName", "after")));
         final Map<String, String> text = new HashMap<>();
         BetterNodeCodegen.writeSignatureText(op, text);
-        assertEquals("id: string, options?: ListOptions", text.get("signature"));
-        assertEquals("id: string, options?: ListOptions, ", text.get("signatureLead"));
-        assertEquals("id, options", text.get("args"));
-        assertEquals("id, options, ", text.get("argsLead"));
-        assertEquals("id, { ...options, after: cursor }", text.get("argsCursor"));
-        assertEquals("id, { ...options, after: offset }", text.get("argsOffset"));
-        assertEquals("id, { ...options, after: pageNumber }", text.get("argsPageNumber"));
+        assertEquals("id: string, options?: ListOptions, requestOptions?: RequestOptions", text.get("signature"));
+        assertEquals("id: string, options?: ListOptions, requestOptions?: RequestOptions, ", text.get("signatureLead"));
+        assertEquals("id, options, requestOptions", text.get("args"));
+        assertEquals("id, options, requestOptions, ", text.get("argsLead"));
+        assertEquals("id, { ...options, after: cursor }, "
+                + "BaseApi.pageOptions(requestOptions, cursor === (options?.after ?? undefined))", text.get("argsCursor"));
+        assertEquals("id, { ...options, after: offset }, "
+                + "BaseApi.pageOptions(requestOptions, offset === (options?.after ?? undefined))", text.get("argsOffset"));
+        assertEquals("id, { ...options, after: pageNumber }, "
+                + "BaseApi.pageOptions(requestOptions, pageNumber === (options?.after ?? undefined))", text.get("argsPageNumber"));
+        assertEquals("id, options, BaseApi.followPage(requestOptions, pageUrl)", text.get("argsPage"));
         assertEquals("void", text.get("result"));
         op.returnType = "Item";
         BetterNodeCodegen.writeSignatureText(op, text);

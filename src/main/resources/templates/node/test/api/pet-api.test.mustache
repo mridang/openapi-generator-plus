@@ -4,7 +4,10 @@ import { ResponseHeaders } from '../../src/response-headers{{importFileExtension
 import * as fs from 'node:fs';
 import * as http from 'node:http';
 import * as path from 'node:path';
+import { Readable } from 'node:stream';
+import * as util from 'node:util';
 import { GetExternalPetInfoServer, GetExternalPetInfoServerServer0, GetMultiServerPetInfoServerChannel, GetMultiServerPetInfoServerMirror, GetMultiServerPetInfoServerMirrorRegion, GetMultiServerPetInfoServerPrimary, GetMultiServerPetInfoServerRegionalRegion, GetMultiServerPetInfoServerRegional, GetStagingPetInfoServerEnvironment, GetStagingPetInfoServerStagingServer, GetStagingPetInfoServerVersion, PetApi, type PetApiInterface } from '../../src/api/pet-api{{importFileExtension}}';
+import { StoreApi } from '../../src/api/store-api{{importFileExtension}}';
 import type { UploadPetDocumentOptions, SetPetPreferencesOptions } from '../../src/api/options/index{{importFileExtension}}';
 import type { ApiClient } from '../../src/api-client{{importFileExtension}}';
 import type { ApiHttpResponse } from '../../src/api-http-response{{importFileExtension}}';
@@ -13,7 +16,9 @@ import { ApiKeyAuthenticator } from '../../src/auth/api-key-authenticator{{impor
 import { ApiKeyLocation } from '../../src/auth/api-key-location{{importFileExtension}}';
 import { BearerAuthenticator } from '../../src/auth/bearer-authenticator{{importFileExtension}}';
 import { BodySource } from '../../src/body-source{{importFileExtension}}';
+import { BuiltRequest } from '../../src/built-request{{importFileExtension}}';
 import { ByteStream } from '../../src/byte-stream{{importFileExtension}}';
+import type { CallHook } from '../../src/call-hook{{importFileExtension}}';
 import { Configuration } from '../../src/configuration{{importFileExtension}}';
 import { DefaultApiClient } from '../../src/default-api-client{{importFileExtension}}';
 import { TransportOptions } from '../../src/transport-options{{importFileExtension}}';
@@ -22,6 +27,7 @@ import { Medication, Pet, PetCriteria, PetStatusEnum, PetTreatment, PhotoMetadat
 import { ApiException } from '../../src/errors/api-exception{{importFileExtension}}';
 import { BadGatewayException, BadRequestException, ClientException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, UnauthorizedException, UnprocessableEntityException } from '../../src/errors/index{{importFileExtension}}';
 import { SerializationException } from '../../src/errors/serialization-exception{{importFileExtension}}';
+import { OrderedParts } from '../../src/value-serializer{{importFileExtension}}';
 
 const baseUrl = process.env.API_BASE_URL || 'http://localhost:4010';
 const config = Configuration.builder()
@@ -2481,5 +2487,304 @@ describe('PetApi undocumented body fields', () => {
       documented.slice(0, -1) + ',"gone":null,"deep":{"list":[1,{"x":null}],"text":"a\\"b"}}',
     );
     expect(String(sent[2]!.body)).toBe(documented);
+  });
+});
+
+describe('PetApi request controls', () => {
+  /** One request a recorder saw. */
+  interface Exchange {
+    readonly line: string;
+    readonly headers: http.IncomingHttpHeaders;
+    readonly body: string;
+  }
+
+  /** A local server that records its requests. */
+  interface Recorder {
+    readonly url: string;
+    readonly seen: Exchange[];
+  }
+
+  const servers: http.Server[] = [];
+  const clients: DefaultApiClient[] = [];
+  const newPet = new Pet({ name: 'tom', photoUrls: new Set() });
+
+  afterEach(async () => {
+    for (const client of clients.splice(0)) {
+      await client.close();
+    }
+    for (const server of servers.splice(0)) {
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
+  const listen = async (handler: http.RequestListener): Promise<string> => {
+    const server = http.createServer(handler);
+    servers.push(server);
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    return `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  };
+
+  /** Answers every request with a pet, after the statuses it is given. */
+  const recordPets = async (...statuses: number[]): Promise<Recorder> => {
+    const seen: Exchange[] = [];
+    const url = await listen((request, response) => {
+      const chunks: Buffer[] = [];
+      request.on('data', (chunk: Buffer) => chunks.push(chunk));
+      request.on('end', () => {
+        seen.push({
+          line: `${request.method} ${request.url}`,
+          headers: request.headers,
+          body: Buffer.concat(chunks).toString('utf8'),
+        });
+        response.writeHead(statuses[seen.length - 1] ?? 200, { 'Content-Type': 'application/json', 'Retry-After-Ms': '0' });
+        response.end('{"id":7,"name":"rex","photoUrls":[]}');
+      });
+    });
+    return { url, seen };
+  };
+
+  const transportClient = (): DefaultApiClient => {
+    const client = new DefaultApiClient(TransportOptions.builder().defaultHeaders({ 'X-Transport': 't' }).build());
+    clients.push(client);
+    return client;
+  };
+
+  /** A pet API with a bearer credential, a default header in the transport and the given ones in the configuration. */
+  const controlled = (url: string, defaults: Record<string, string> = {}, callHook?: CallHook): PetApi =>
+    new PetApi(
+      transportClient(),
+      new Configuration({ baseUrl: `${url}/v1`, defaultHeaders: defaults, callHook }),
+      new BearerAuthenticator(url, 't0'),
+    );
+
+  // bhv: options960
+  test('a default header named in omitHeaders is left out of that call and its retries', async () => {
+    const server = await recordPets(503);
+    const petApi = controlled(server.url, { 'X-Config': 'c', 'X-Kept': 'k' });
+
+    await petApi.getPetById(7n, undefined, { omitHeaders: ['x-CONFIG', 'x-transport', 'X-Unknown'] });
+
+    expect(server.seen).toHaveLength(2);
+    for (const { headers } of server.seen) {
+      expect([headers['x-config'], headers['x-transport'], headers['x-kept']]).toEqual([undefined, undefined, 'k']);
+    }
+
+    await petApi.getPetById(7n);
+    expect([server.seen[2]!.headers['x-config'], server.seen[2]!.headers['x-transport']]).toEqual(['c', 't']);
+  });
+
+  // bhv: options961
+  test('omitHeaders keeps a header of the call itself and the credential', async () => {
+    const server = await recordPets();
+
+    await controlled(server.url, { 'X-Config': 'c', Authorization: 'default' }).getPetById(7n, undefined, {
+      headers: { 'X-Config': 'mine' },
+      omitHeaders: ['X-Config', 'Authorization', 'Accept', 'User-Agent'],
+    });
+
+    const { headers } = server.seen[0]!;
+    expect([headers['x-config'], headers.authorization]).toEqual(['mine', 'Bearer t0']);
+    expect(headers.accept).toBe('application/json');
+    expect(headers['user-agent']).toBeTruthy();
+  });
+
+  // bhv: options962
+  test('a call with a requestUrl is sent there and returns the typed model', async () => {
+    const server = await recordPets();
+    const petApi = controlled(server.url);
+
+    const pet = await petApi.getPetById(1n, undefined, {
+      requestUrl: `${server.url}/saved/link?token=a%2Fb#part`,
+      rawQuery: 'extra=1',
+    });
+    await petApi.addPet(newPet, { requestUrl: `${server.url}/saved` });
+
+    expect(pet).toBeInstanceOf(Pet);
+    expect(pet.name).toBe('rex');
+    expect(server.seen.map((request) => request.line)).toEqual(['GET /saved/link?token=a%2Fb&extra=1', 'POST /saved']);
+    expect(server.seen[0]!.headers.authorization).toBe('Bearer t0');
+    expect(server.seen[1]!.body).toContain('"name":"tom"');
+
+    /* A subclass that sends a call of its own through the base class gets the same rule. */
+    class ReportsApi extends PetApi {
+      async report(requestUrl: string): Promise<unknown> {
+        return await this.invokeApiForResult('GET', '/reports', {}, {}, null, ['application/json'],
+          'application/json', (json) => json, undefined, false, 'model', 'report', { requestUrl });
+      }
+    }
+    await new ReportsApi(undefined, Configuration.builder().baseUrl(server.url).build()).report(`${server.url}/saved/report`);
+    expect(server.seen[2]!.line).toBe('GET /saved/report');
+  });
+
+  // bhv: options963
+  test('a call with a requestUrl on another origin goes out without the credential', async () => {
+    const home = await recordPets();
+    const other = await recordPets();
+    const petApi = controlled(home.url);
+
+    await petApi.getPetById(7n, undefined, { requestUrl: `${other.url}/pet/7` });
+
+    expect(home.seen).toHaveLength(0);
+    expect(other.seen.map((request) => request.headers.authorization)).toEqual([undefined]);
+    /* fetch refuses to send a URL that holds user information, so its request is only built. */
+    const credential = async (requestUrl: string): Promise<string | undefined> =>
+      (await petApi.getPetByIdAsRequest(7n, undefined, { requestUrl })).headers['Authorization'];
+    expect(await credential(`${home.url}/pet/7`)).toBe('Bearer t0');
+    expect(await credential(`${home.url.replace('//', '//user:pass@')}/pet/7`)).toBeUndefined();
+    expect(await credential(`${home.url}\\@example.test/pet/7`)).toBeUndefined();
+  });
+
+  // bhv: options964
+  test('a requestUrl that is not an absolute http or https URL is refused before any request', async () => {
+    const server = await recordPets();
+    const petApi = controlled(server.url);
+
+    for (const requestUrl of ['', '/pet/7', 'pet/7', 'ftp://example.test/a', 'https://', 'https:///a', '//example.test/a']) {
+      const error = await petApi.getPetById(7n, undefined, { requestUrl }).catch((e: unknown) => e);
+      expect((error as Error).constructor).toBe(TypeError);
+      expect((error as Error).message).toBe('{{{requestControls.requestUrlMessage}}}');
+    }
+    expect(server.seen).toHaveLength(0);
+  });
+
+  // bhv: operations960
+  test('a file part takes its filename and media type from its body source', async () => {
+    const server = await recordPets();
+    const petApi = controlled(server.url);
+    const source = BodySource.of(Buffer.from('data'));
+    const cases: Array<[BodySource, string, string]> = [
+      [source, 'file', 'application/octet-stream'],
+      [source.withFilename('invoice.pdf'), 'invoice.pdf', 'application/pdf'],
+      [source.withFilename('scan.bin').withContentType('image/x-scan'), 'scan.bin', 'image/x-scan'],
+      [source.withContentType('image/x-scan').withFilename('scan.pdf'), 'scan.pdf', 'image/x-scan'],
+      [source.withContentType('image/x-scan'), 'file', 'image/x-scan'],
+      [source.withFilename('').withContentType(''), 'file', 'application/octet-stream'],
+    ];
+    for (const [file, filename, mediaType] of cases) {
+      await petApi.attachPetFiles(1n, { file });
+      const { body } = server.seen.at(-1)!;
+      expect(body).toContain(`; filename="${filename}"\r\nContent-Type: ${mediaType}\r\n`);
+      expect(body).toContain('\r\n\r\ndata\r\n');
+    }
+    expect([source.filename, source.contentType]).toEqual([null, null]);
+    const named = source.withFilename('a.pdf').withContentType('image/x-scan');
+    expect([named.filename, named.contentType, named.length]).toEqual(['a.pdf', 'image/x-scan', 4]);
+
+    /* A list of files and an ordered body without field names carry them too. */
+    const first = source.withFilename('a.pdf');
+    const second = source.withContentType('image/x-scan');
+    for (const [parts, disposition] of [
+      [{ files: [first, second] }, 'form-data; name="files"; '],
+      [new OrderedParts([first, second]) as unknown as Record<string, unknown>, 'form-data; '],
+    ] as const) {
+      await transportClient().sendRequest('POST', server.url, { 'Content-Type': 'multipart/form-data' }, parts);
+      const { body } = server.seen.at(-1)!;
+      expect(body).toContain(`Content-Disposition: ${disposition}filename="a.pdf"\r\nContent-Type: application/pdf\r\n`);
+      expect(body).toContain('Content-Type: image/x-scan\r\n');
+    }
+
+    /* A copy of a single-use source sends the same stream, so it is spent with it. */
+    const once = BodySource.once(Readable.from([Buffer.from('data')]));
+    await petApi.attachPetFiles(1n, { file: once.withFilename('a.pdf') });
+    await expect(once.open()).rejects.toThrow('A single use request body can be sent only once');
+  });
+
+  // bhv: operations961
+  test('a filename or a media type with a line break or NUL is refused before any request', async () => {
+    const server = await recordPets();
+    const petApi = controlled(server.url);
+    const source = BodySource.of(Buffer.from('data'));
+
+    for (const bad of ['a\rb', 'a\nb', 'a\0b']) {
+      for (const file of [source.withFilename(bad), source.withContentType(bad)]) {
+        const error = await petApi.attachPetFiles(1n, { file }).catch((e: unknown) => e);
+        expect((error as Error).constructor).toBe(TypeError);
+        expect((error as Error).message).toMatch(/^multipart .* must not contain CR, LF, or NUL characters$/);
+      }
+    }
+    expect(server.seen).toHaveLength(0);
+  });
+
+  // bhv: operations962
+  test('the AsRequest method returns the request of the call and sends nothing', async () => {
+    const server = await recordPets();
+    let started = 0;
+    const petApi = controlled(server.url, { 'X-Config': 'c' }, { start: () => void started++ });
+
+    const built = await petApi.addPetAsRequest(newPet);
+
+    expect([server.seen.length, started]).toEqual([0, 0]);
+    expect(built).toBeInstanceOf(BuiltRequest);
+    expect([built.method, built.url]).toEqual(['POST', `${server.url}/v1/pet`]);
+    expect(built.headers).toMatchObject({ Authorization: 'Bearer t0', 'X-Config': 'c' });
+
+    /* The transport makes the same request of it as the operation does, a multipart one included. */
+    const file = BodySource.of(Buffer.from('data')).withFilename('a.pdf');
+    const upload = await petApi.attachPetFilesAsRequest(1n, { file });
+    expect(upload.body).toBeInstanceOf(BodySource);
+    for (const request of [built, upload]) {
+      await transportClient().sendRequest(request.method, request.url, request.headers, request.body);
+    }
+    await petApi.addPet(newPet);
+    await petApi.attachPetFiles(1n, { file });
+    const sent = server.seen.map(({ line, headers, body }) => {
+      const boundary = /boundary=(.*)$/.exec(headers['content-type']!)?.[1] ?? '';
+      const plain = (text: string): string => (boundary === '' ? text : text.replaceAll(boundary, 'B'));
+      return [line, plain(headers['content-type']!), headers.authorization, plain(body)];
+    });
+    expect(sent[0]![3]).toContain('"name":"tom"');
+    expect(sent[1]![3]).toContain('filename="a.pdf"');
+    expect(sent.slice(0, 2)).toEqual(sent.slice(2));
+
+    /* An event stream has the headers it is opened with. */
+    const store = new StoreApi(transportClient(), new Configuration({ baseUrl: server.url }));
+    const watching = await store.watchOrdersStreamAsRequest(undefined, { lastEventId: 'e1' });
+    expect(watching.headers).toMatchObject({
+      Accept: 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      'Accept-Encoding': 'identity',
+      'Last-Event-ID': 'e1',
+    });
+
+    expect((await petApi.getPetByIdAsRequest(7n)).body).toBeNull();
+    await expect(petApi.getPetByIdAsRequest(7n, undefined, { timeout: 0 })).rejects.toThrow(TypeError);
+  });
+
+  // bhv: operations963
+  test('the printed form of a built request shows no query and no header and no body', async () => {
+    const built = await controlled('https://api.example.test').addPetAsRequest(newPet, { rawQuery: 'key=secret' });
+
+    expect(built.url).toBe('https://api.example.test/v1/pet?key=secret');
+    const shown = 'BuiltRequest{method=POST, url=https://api.example.test/v1/pet}';
+    expect([String(built), util.inspect(built)]).toEqual([shown, shown]);
+    expect(JSON.stringify(built)).toBe('{"method":"POST","url":"https://api.example.test/v1/pet"}');
+  });
+
+  // bhv: streaming960
+  test('the WithStreamingResponse method returns when the headers arrive with the body unread', async () => {
+    let release = (): void => undefined;
+    const url = await listen((_request, response) => {
+      response.writeHead(200, { 'Content-Type': 'application/json', 'X-Rate': '9' });
+      response.write('{"id":7,');
+      release = (): void => void response.end('"name":"rex","photoUrls":[]}');
+    });
+
+    const stream = await controlled(url).getPetByIdWithStreamingResponse(7n);
+    /* The rest of the body is written only now, so the call did not wait for it. */
+    release();
+
+    expect(stream).toBeInstanceOf(ByteStream);
+    expect([stream.statusCode, stream.headers.get('x-rate')]).toEqual([200, '9']);
+    expect(Buffer.from(await stream.readAll()).toString()).toBe('{"id":7,"name":"rex","photoUrls":[]}');
+  });
+
+  // bhv: streaming961
+  test('the WithStreamingResponse method raises the typed error of a status outside 2xx', async () => {
+    const server = await recordPets(404);
+
+    await expect(controlled(server.url).getPetByIdWithStreamingResponse(7n)).rejects.toBeInstanceOf(NotFoundException);
+
+    expect(server.seen).toHaveLength(1);
   });
 });

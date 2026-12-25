@@ -103,12 +103,13 @@ final class NodeSupportBlocks {
                 final CodegenOperation op = (CodegenOperation) operation;
                 final Object found = op.vendorExtensions.get("op");
                 final Map<?, ?> decided = found instanceof Map ? (Map<?, ?>) found : Map.of();
-                if (on(decided.get("streamOnly"))) {
-                    listed.add(text(decided.get("streamMethodName")));
-                    members.add(text(decided.get("streamMethodName")));
-                    continue;
+                final List<String> names = new ArrayList<>(on(decided.get("streamOnly"))
+                        ? List.of(text(decided.get("streamMethodName")))
+                        : List.of(op.nickname, text(decided.get("httpInfoName"))));
+                names.add(text(decided.get("asRequestName")));
+                if (on(decided.get("hasStreamingResponse"))) {
+                    names.add(text(decided.get("streamingResponseName")));
                 }
-                final List<String> names = new ArrayList<>(List.of(op.nickname, text(decided.get("httpInfoName"))));
                 if (on(decided.get("hasPagesMethod"))) {
                     names.add(text(decided.get("pagesMethodName")));
                 }

@@ -14,6 +14,7 @@ module {{moduleName}}
   #   absolute URL may send the credential of the client to, besides the origin of
   #   the base URL. An origin is the scheme, the host and the port. A request to any
   #   other origin goes out without the credential.
+  # - +omit_headers+: the names of default headers to leave out of this call, in any case.
   class RequestOptions
     # @return [Numeric, nil]
     attr_reader :timeout
@@ -27,13 +28,18 @@ module {{moduleName}}
     # @return [Array<String>, nil]
     attr_reader :credential_origins
 
+    # @return [Array<String>, nil]
+    attr_reader :omit_headers
+
     # @param timeout [Numeric, nil] the end-to-end timeout in milliseconds
     # @param max_retries [Integer, nil] the retry count
     # @param cancellation_token [CancellationToken, nil] cancels the call
     # @param credential_origins [Array<String>, nil] the origins that may get the credential
+    # @param omit_headers [Array<String>, nil] the default headers to leave out
     # @raise [ArgumentError] if +timeout+ is not a positive number, +max_retries+ is not a
-    #   non-negative integer or +cancellation_token+ is not a {CancellationToken}
-    def initialize(timeout: nil, max_retries: nil, cancellation_token: nil, credential_origins: nil)
+    #   non-negative integer, +cancellation_token+ is not a {CancellationToken} or +omit_headers+
+    #   is not a list of names
+    def initialize(timeout: nil, max_retries: nil, cancellation_token: nil, credential_origins: nil, omit_headers: nil)
       @timeout = TransportOptions.validate_timeout!(timeout)
       @max_retries = max_retries.nil? ? nil : TransportOptions.validate_max_retries!(max_retries)
       valid = cancellation_token.nil? || cancellation_token.is_a?(CancellationToken)
@@ -41,6 +47,7 @@ module {{moduleName}}
 
       @cancellation_token = cancellation_token
       @credential_origins = credential_origins&.dup&.freeze
+      @omit_headers = TransportOptions.validate_omit_headers!(omit_headers)&.dup&.freeze
       freeze
     end
   end

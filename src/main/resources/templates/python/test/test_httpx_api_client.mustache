@@ -18,7 +18,7 @@ import brotli
 import pytest
 import zstandard
 from {{packageName}}._httpx_api_client import HttpxApiClient
-from {{packageName}}.api.base_api import BaseApi
+from {{packageName}}.api.base_api import BaseApi, _ApiCall
 from {{packageName}}.api_result import ApiResult
 from {{packageName}}.auth.bearer_authenticator import BearerAuthenticator
 from {{packageName}}.body_source import BodySource
@@ -34,6 +34,7 @@ from {{packageName}}.errors import (
     ResponseTooLargeException,
     StreamException,
 )
+from {{packageName}}.request_options import RequestOptions
 from {{packageName}}.transport_options import TransportOptions, TransportOptionsBuilder
 
 
@@ -134,7 +135,9 @@ async def _get(options: TransportOptions, url: str, path: str = '/things') -> Ap
 
 
 async def _open(client: HttpxApiClient, url: str) -> ByteStream:
-    result = await _api(client, url)._invoke_api_for_stream('GET', '/file', {}, {}, None, ['*/*'], None)
+    result = await _api(client, url)._invoke_api_for_stream(
+        _ApiCall('GET', '/file', {}, {}, None, ['*/*'], None)
+    )
     assert result.data is not None
     return result.data
 
@@ -192,14 +195,14 @@ class TestTheSameRequest:
             await api._request('GET', "/a%2fb/\u00fc;x=1/it's", {'q': ['a b', '\u00fc&=+'], 'n': 1})
             await api._request('POST', '/things', headers={'X-Extra': 'v'}, body={'name': '\u00fc'})
             await api._request('POST', '/things')
-            await api._request('DELETE', '/things')
+            await api._request('DELETE', '/things', options=RequestOptions(omit_headers=['x-team']))
             for body in (
                 BodySource.of(b'whole'),
                 BodySource.once(pieces()),
                 {'note': 'text', 'file': b'content'},
             ):
                 kind = 'multipart/form-data' if isinstance(body, dict) else 'application/octet-stream'
-                await api._invoke_api('PUT', '/things', {}, {}, body, ['application/json'], kind, None)
+                await api._invoke_api(_ApiCall('PUT', '/things', {}, {}, body, ['application/json'], kind))
             client.close()
             sent = [
                 (request.line, sorted(request.headers.items()), request.body) for request in server.requests
@@ -218,6 +221,19 @@ class TestTheSameRequest:
         by_httpx = await send(HttpxApiClient(cleared))
         assert by_httpx == await send(DefaultApiClient(cleared))
         assert 'User-Agent' not in ''.join(by_httpx)
+
+        controlled = (
+            TransportOptions.builder()
+            .default_header('X-Team', 'core')
+            .attempt_header('X-Attempt')
+            .compress_requests(True)
+            .build()
+        )
+        by_httpx = await send(HttpxApiClient(controlled))
+        assert by_httpx == await send(DefaultApiClient(controlled))
+        assert ["('X-Team', 'core')" in request for request in by_httpx] == [True] * 3 + [False] + [True] * 3
+        assert all("('X-Attempt', '1')" in request for request in by_httpx)
+        assert "('Content-Encoding', 'gzip')" in by_httpx[1]
 
         for client in (HttpxApiClient(_options().build()), DefaultApiClient(plain)):
             with pytest.raises(ValueError, match='Not supported URL scheme ftp'):

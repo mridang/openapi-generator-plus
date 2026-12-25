@@ -1809,7 +1809,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 - **A binary member beside a JSON success body ([#835](https://github.com/mridang/openapi-generator-plus/issues/835)).** The method returns the union of the success bodies, and the decoder of the union reads the member declared binary from the raw bytes of the response for its status, never from the decoded text. The shared rule `DecidedStream.of` keeps the binary kind only when no JSON success is declared beside it; it changes in the same pull request as the decoders of the twelve SDKs.
 - **The replay after a 401 ([#822](https://github.com/mridang/openapi-generator-plus/issues/822)).** The replay is part of the call: it runs under the end-to-end deadline of the call (D137) and under the retries the first send left, in every SDK, and PHP sends it through the retrying path with the per-call timeout.
 - **Package metadata options ([#864](https://github.com/mridang/openapi-generator-plus/issues/864)).** `repositoryUrl`, `homepageUrl`, `authors`, `documentationUrl`, `issueTrackerUrl` and `licenseId` are registered once in `AbstractBetterCodegen` and read once. `homepageUrl` falls back to `repositoryUrl`, `authors` is split on a comma, and an empty value counts as absent. The language pages list the same shared options.
-- **Operation documentation ([#828](https://github.com/mridang/openapi-generator-plus/issues/828), [#831](https://github.com/mridang/openapi-generator-plus/issues/831)).** The sentence for the `server` argument, the options argument (it names the per-call timeout, retry count, headers and raw query), the `WithHttpInfo` variant (the summary of the operation followed by its status code, headers and body), the parameter examples and the read-only and write-only notes is decided once in the shared Java code and printed by every template. The `WithHttpInfo` variant keeps the external documentation link of the operation.
+- **Operation documentation ([#828](https://github.com/mridang/openapi-generator-plus/issues/828), [#831](https://github.com/mridang/openapi-generator-plus/issues/831)).** The sentence for the `server` argument, the options argument (it names the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL), the `WithHttpInfo` variant (the summary of the operation followed by its status code, headers and body), the parameter examples and the read-only and write-only notes is decided once in the shared Java code and printed by every template. The `WithHttpInfo` variant keeps the external documentation link of the operation.
 
 ## D460: Three states of an optional nullable property in a PATCH body are an opt-in
 
@@ -1892,6 +1892,80 @@ No language is left out. What differs is what each one already has to tell absen
 **Decision.** Option (b). The rule of D325 holds for those names. A single line is a text that Java decides and hands over with `OptionalBlock.of`, and the template prints it. A block with an inner condition is a partial. A section that holds only a line break is layout, so it stays. Within one language a name is either a flag or a list of rows, never both.
 
 **Consequences.** `TemplatesStayThinTest.aFlagHandedOverAsAListAddsABlockAndNothingElse` checks Elixir, Kotlin, Rust and Swift. The other eight languages still choose single lines this way and are not checked yet. The generated SDKs do not change.
+
+## D960: A file part takes its filename and media type from the BodySource
+
+**Context.** A multipart file part was always sent under the field name (D234), so an API that stores the name, or reads the format from the extension, got `file` instead of `invoice.pdf` ([#936](https://github.com/mridang/openapi-generator-plus/issues/936)). The Stainless SDKs let the caller name the part.
+
+**Decision.** `BodySource` gets two optional values, `filename` and `contentType`, set by `withFilename` and `withContentType` next to `withLength` (in the casing of the language). Each returns a copy, so a source can be shared, and each has a reader of the same name. They are written in the headers of a file part and nowhere else; a raw binary body ignores them, because the operation declares its media type.
+
+- The filename of a part is the one that was set, else the field name as before. An unnamed part (D287) has no field name, so it has a filename only when one was set.
+- The media type of a part is the one that was set, else the one the Encoding Object declares (D166), else the one of the extension of the filename. So `withFilename("invoice.pdf")` alone gives `application/pdf`.
+- An empty value counts as not set. A value with a CR, LF or NUL is refused before anything is sent, with the error that the SDK already raises for a part header.
+- A source made from a path does not send the name of that file by itself. The name of a local file would then leave the machine without the caller asking for it, and every request sent today would change.
+
+**Consequences.** Additive: the streaming rules of D234 and the bytes of a source with neither value do not change. Tests: `operations960` and `operations961`.
+
+## D961: A call can leave out a default header
+
+**Context.** A call could add or replace a default header but not remove it ([#956](https://github.com/mridang/openapi-generator-plus/issues/956)). The Stainless TypeScript SDK removes a header whose value is `null`. Go, Rust and Swift have no null in a map of strings, so that form cannot be the same in twelve languages.
+
+**Decision.** The per-call options take `omitHeaders`, a list of header names compared without case. The call is sent as if neither the configuration nor the transport options held a default header of that name. This one sentence decides every other case: a header the call sets itself is sent even when its name is in the list, a header the SDK writes (`Accept`, `Content-Type`, `User-Agent`, the credential, the trace context, the request id) still goes out, and a generated idempotency key is no longer held back by the default header it replaces. A name that no default header has does nothing. Every retry, redirect, page and reconnect of the call leaves the header out, and the next call sends it again. The `RequestOptions` of `client.request` take it too. The SDK's own client is told the names with the request. A transport that the caller wrote is told them only where its interface already takes per-request options that can grow (Go, Node and the languages like them). Elsewhere a new argument would break it, so it keeps its own default headers and only those of the configuration are left out.
+
+**Consequences.** Tests: `options960` and `options961`.
+
+## D962: The attempt number is sent in a header the caller names
+
+**Context.** A server cannot tell a retry from a first attempt ([#955](https://github.com/mridang/openapi-generator-plus/issues/955)). Stainless and Kiota send a count of their own; the names differ (`X-Stainless-Retry-Count`, `Retry-Attempt`) and no standard one exists.
+
+**Decision.** The transport options take `attemptHeader`, the name of the header, next to `idempotencyHeader` (D450) and checked by the same rule. It is unset by default. When it is set, every send carries the number of the attempt: `1` for the first and one more for each retry. It is the number that the retry notification reports (D451), so a client log and a server log agree, and the replay after a `401` starts at `1` again as it does there. A redirect hop carries the number of its attempt, to another origin too. A header of that name that the caller sends, in the default or the per-call headers, is kept. The number is on the headers before the call hook sees them.
+
+**Consequences.** The header is on the first attempt too, so a missing header means that the option is off and never that it was the first attempt. Tests: `retries960` to `retries962`.
+
+## D963: A request body is compressed with gzip on request
+
+**Context.** The SDKs decode compressed responses (D205) and send every body as it is ([#949](https://github.com/mridang/openapi-generator-plus/issues/949)). Kiota has an opt-in handler that compresses the body and sends it again as it is after a `415`.
+
+**Decision.** The transport options take `compressRequests`, `false` by default. When it is on, a body that the SDK serialised itself (JSON, form, text) is sent gzipped with `Content-Encoding: gzip`. The body is compressed once per call and every attempt sends the same bytes.
+
+- A `BodySource` and a multipart body are sent as they are. They are streamed (D234): compressing one loses the `Content-Length`, and a file is usually compressed already.
+- A call that carries a `Content-Encoding` header of the caller, from any layer, is not compressed, and neither is an empty body.
+- A `415 Unsupported Media Type` on a compressed call is answered by sending the body once more as it is, at once. The server has refused the request without acting on it, so this holds for every method and with `maxRetries` at 0. It is not a retry: the attempt number stays and the retry notification is not called. A `415` on the plain body is the error of the call. The client does not remember the answer.
+- A redirect that drops the body drops `Content-Encoding` with it.
+
+**Consequences.** There is no size limit below which a body is left alone, because that would make a bug depend on the size of the data. Tests: `transport960` to `transport962`.
+
+## D964: Every operation can hand over its request without sending it
+
+**Context.** Batching, a custom sender and a preview need the finished request ([#957](https://github.com/mridang/openapi-generator-plus/issues/957)). Kiota has `ToGetRequestInformation` on every request builder. The supplied transport and the call hook only see a request that is being sent.
+
+**Options considered.** (1) One method per operation. (2) A mode of the client in which every operation returns its request: the return type of each method would have to change, which a typed language cannot do. (3) A transport that records the request and throws: this works today and is what the issue calls serving it in part.
+
+**Decision.** Option 1: `<operation>AsRequest` takes the arguments of the operation and returns a `BuiltRequest` with `method`, `url`, `headers` and `body`. It is what the SDK hands to its transport for the first attempt: the arguments are checked, the credential is applied (an OAuth 2 authenticator may ask for a token), and the default headers of the configuration, the trace context, the idempotency key, the attempt number and the compression are in place. The body is the one a transport takes: the serialised bytes, a `BodySource` for a binary or multipart body, or none. The transport adds its own default headers, `User-Agent`, `Accept-Encoding` and the request id when it sends, so the four values passed to `sendRequest` of a transport make the same call. The one exception is a default header of the transport options that the call named in `omitHeaders`: the transport does not know the call and adds it again. No request is sent and the call hook is not called. The string form shows the method and the URL without its query, never a header or the body, because the request holds the credential.
+
+The name does not end in `Request` alone: documents have both `getAccess` and `getAccessRequest`, and the two methods would clash. `BuiltRequest` is a reserved type name (D253).
+
+**Consequences.** One public method per operation. Each operation builds its request in one private function that the call, this method and the method of D965 share, so its code is not repeated. Tests: `operations962` and `operations963`.
+
+## D965: Any operation can hand over its unread response
+
+**Context.** Only a binary, JSON Lines or event stream response streams (D118, D119). A very large JSON body had to fit in memory ([#954](https://github.com/mridang/openapi-generator-plus/issues/954)). The Stainless SDKs hand over the raw response of any call.
+
+**Decision.** Every operation that decodes a body gets `<operation>WithStreamingResponse`. It takes the same arguments and returns the `ByteStream` of D119, which has the status code, the headers and the unread body, as soon as the headers arrive. Everything before that is the call it stands beside: the same retries, redirects, authentication, call hook and `Accept` header, and a status outside 2xx raises the same typed error. After that the rules of a stream hold (D121): the call timeout has ended, the idle timeout of the transport bounds the gap between two reads, nothing is retried and the caller closes the stream. The body is not decoded. An operation that already returns a stream, and one that returns nothing, gets no second method. A transport that cannot stream fails the call as it does for a binary response.
+
+**Consequences.** This extends D118 and adds no type. Tests: `streaming960` and `streaming961`.
+
+## D966: A documented operation can run against a URL that the server returned
+
+**Context.** A saved link or a delta link could only be followed inside a paginator, or with `client.request`, which returns untyped JSON ([#947](https://github.com/mridang/openapi-generator-plus/issues/947)). Kiota has `WithUrl` on every request builder.
+
+**Decision.** The per-call options take `requestUrl`, an absolute `http` or `https` URL. It takes the place of the base URL, the path and the documented query of the operation, because a URL from a server already holds them; the path and query arguments of that call are not sent. Everything else is the operation: the method, the body, the headers, the typed result and the typed errors. The `rawQuery` of the same call is still appended, and a fragment in the URL is dropped. Any other text is refused before anything is sent with `requestUrl must be an absolute http or https URL`, the argument error of the language.
+
+The credential follows the rule of `client.request` with an absolute URL ([#935](https://github.com/mridang/openapi-generator-plus/issues/935)). It is sent only when the origin of the URL (scheme, host and port) is the origin of the base URL of the client; to any other origin the call goes out without it. A URL with user information, or with a backslash before its path, counts as another origin, because two parsers can read a different host from it. A next link that a paginator resolved and checked is no such URL: it keeps the credential, also when the base URL itself holds user information. The default headers are sent wherever the call goes; a call that must not carry one leaves it out with `omitHeaders` (D961).
+
+On a `<operation>Pages` method the URL is the first page, which is how a delta link is read. The later pages are found as the document says: a next link is followed, and a cursor, an offset or a page number is sent to the documented URL.
+
+**Consequences.** Tests: `options962` to `options964` and `pagination960`.
 
 ## D1000: The options carry the supplied HTTP client in Python and Rust too, and the refusal of D421 also runs where the client is passed apart
 
@@ -2017,7 +2091,7 @@ The native type in the sentence is `HttpClient` (Java, Kotlin, C#), `HttpMessage
 **Decision.** `OperationProse` holds the sentences, and every template prints them.
 
 - The server argument: `The server to send the request to, or null for the default.`, with the word of the language for an absent value.
-- The options argument: `The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.`, without the first half when the operation has no such parameter. Go and Node pass the parameters and the per-call settings as two arguments, so each gets its half. On a Go operation with no such parameter the first says `The operation has no query, header, form or cookie parameters, so pass nil.`
+- The options argument: `The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.`, without the first half when the operation has no such parameter. Go and Node pass the parameters and the per-call settings as two arguments, so each gets its half. On a Go operation with no such parameter the first says `The operation has no query, header, form or cookie parameters, so pass nil.`
 - The `WithHttpInfo` variant: the summary of the operation followed by `, with its status code, headers and body.`, and the link to the external documentation of the operation.
 - The description of a parameter ends with `(required)` or `(optional)`, and with `(deprecated)` when it is.
 - A member of the operations interface has one line, `The <operation> operation.`, and `with its status code, headers and body` for the variant. Java and PHP keep the full comment there, because their tools show the comment of the interface on the class that implements it.
@@ -2171,4 +2245,4 @@ The native type in the sentence is `HttpClient` (Java, Kotlin, C#), `HttpMessage
 
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work), D1060 to D1089, which are held for the third review of the older issues, D970 to D972, which are the reference page, the deprecation text and the pre-release note (D973 to D979 are held for the same work), and D1030 to D1034, which are those of the second review of the older issues (D1035 to D1059 are held for it), and D980 to D982, which are the platform gaps (D983 to D989 are held for that work), and D950 to D953, which are the credential and token decisions, and D1000 to D1002, which are the review findings of #690 to #764 (D1003 to D1029 are held for that work) (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work), D1060 to D1089, which are held for the third review of the older issues, D970 to D972, which are the reference page, the deprecation text and the pre-release note (D973 to D979 are held for the same work), and D1030 to D1034, which are those of the second review of the older issues (D1035 to D1059 are held for it), and D980 to D982, which are the platform gaps (D983 to D989 are held for that work), and D950 to D953, which are the credential and token decisions, and D1000 to D1002, which are the review findings of #690 to #764 (D1003 to D1029 are held for that work), and D960 to D966, which are the request controls of the competitor research (D967 to D969 are held for that work) (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

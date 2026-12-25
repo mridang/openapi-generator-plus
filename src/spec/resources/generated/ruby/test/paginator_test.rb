@@ -570,6 +570,33 @@ describe Petstore::Client::Paginator do
     server&.close
   end
 
+  # bhv: pagination960
+  it 'a request url is the first page only and the next pages are found as the document says' do
+    server = catalog_server(3, 1)
+    paginator = pet_api_for(server).list_pet_catalog_pages(catalog_options(request_url: "#{server.url}/saved/list?cursor=c1"))
+    # Every read starts again from the URL.
+    2.times { _(names(paginator)).must_equal %w[p1-0 p2-0] }
+    _(server.params('cursor')).must_equal %w[c1 c2 c1 c2]
+    _(server.seen.map(&:path)).must_equal %w[/saved/list /pet/catalog /saved/list /pet/catalog]
+
+    links = next_url_server(3)
+    options = Petstore::Client::Api::Options::ListPetNextUrlOptions.new(request_url: "#{links.url}/saved/feed?p=1")
+    _(names(pet_api_for(links).list_pet_next_url_pages(options))).must_equal %w[f1 f2]
+    _(links.seen.map(&:path)).must_equal %w[/saved/feed /pet/next]
+
+    # A next link relative to a base URL with user information is no foreign URL.
+    base = 'https://user:pass@api.example.com/v1'
+    config = Petstore::Client::Configuration.new(base_url: base, default_headers: {})
+    api = Petstore::Client::Api::PetApi.new(nil, config, Petstore::Client::Auth::BearerAuthenticator.new(base, 't0'))
+    { "#{base}/pet/feed?page=1" => 'Bearer t0', 'https://user:other@api.example.com/v1' => '' }.each do |url, sent|
+      feed = Petstore::Client::Api::Options::ListPetFeedOptions.new(request_url: url)
+      _(api.list_pet_feed_as_request(feed).headers['Authorization'].to_s).must_equal sent
+    end
+  ensure
+    server&.close
+    links&.close
+  end
+
   # bhv: pagination032
   it 'an operation that is streamed is never also given a paged method' do
     store = Petstore::Client::Api::StoreApi

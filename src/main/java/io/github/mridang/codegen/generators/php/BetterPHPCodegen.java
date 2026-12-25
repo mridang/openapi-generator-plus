@@ -459,6 +459,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 "open_telemetry_call_hook.mustache", invokerFolder, "OpenTelemetryCallHook.php");
             filePlan.add("api_response.mustache", invokerFolder, "ApiHttpResponse.php");
             filePlan.add("api_result.mustache", invokerFolder, "ApiResult.php");
+            filePlan.add("built_request.mustache", invokerFolder, "BuiltRequest.php");
             filePlan.add("response_headers.mustache", invokerFolder, "ResponseHeaders.php");
             filePlan.add("api_client.mustache", invokerFolder, "ApiClient.php");
             filePlan.add("client_lifecycle.mustache", invokerFolder, "ClientLifecycle.php");
@@ -1715,6 +1716,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             final List<CodegenOperation> orderedOps =
                     (List<CodegenOperation>) processedOps.get("operation");
             boolean hasBinaryStream = false;
+            boolean hasStreamingResponse = false;
             boolean hasSseMethod = false;
             boolean hasStreamMethod = false;
             boolean hasPagedOperation = false;
@@ -1726,6 +1728,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                         final Map<String, Object> sd = (Map<String, Object>) streamDecorators;
                         final boolean sse = Boolean.TRUE.equals(sd.get("streamsSse"));
                         hasSseMethod |= sse;
+                        hasStreamingResponse |= Boolean.TRUE.equals(sd.get("hasStreamingResponse"));
                         hasStreamMethod |= sse || Boolean.TRUE.equals(sd.get("streamsJsonLines"));
                     }
                     printParameterText(op, invokerPackage);
@@ -1747,8 +1750,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 PhpOperationView.attach(viewed.get(i), docText(),
                         terminator == null ? null : terminator.toString(), i == viewed.size() - 1);
             }
-            PhpApiFileView.attach(processed, processedOps, docText(), hasBinaryStream, hasPagedOperation,
-                    hasSseMethod, hasStreamMethod);
+            PhpApiFileView.attach(processed, processedOps, docText(),
+                    hasBinaryStream || hasStreamingResponse, hasPagedOperation, hasSseMethod, hasStreamMethod);
             processed.put("hasPagedOperation", hasPagedOperation);
             processed.put("hasBinaryStream", hasBinaryStream);
             processed.put("hasSseStream", hasSseMethod);

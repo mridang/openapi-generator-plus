@@ -1482,6 +1482,31 @@ class TestRequest:
             assert sent["headers"]["x-default"] == "d"
             assert sent["headers"]["x-over"] == "call"
 
+    @pytest.mark.bhv("options960")
+    async def test_the_request_method_leaves_out_a_default_header_named_in_omit_headers(
+        self,
+    ) -> None:
+        with _Answering((200, _JSON, b"{}")) as server:
+            client = self._client(
+                server,
+                transport_options=TransportOptions.builder()
+                .default_header("X-Default", "d")
+                .build(),
+            )
+            await client.request(
+                "GET", "/items", options=RequestOptions(omit_headers=["x-default"])
+            )
+            await client.request("GET", "/items")
+            with pytest.raises(
+                ValueError, match="Invalid omit headers: must be a list of header names"
+            ):
+                RequestOptions(omit_headers="X-Default")
+
+        assert ["x-default" in sent["headers"] for sent in server.requests] == [
+            False,
+            True,
+        ]
+
     @pytest.mark.bhv("options809")
     async def test_the_request_method_raises_the_typed_error_of_the_status_for_a_non_2xx_answer_the_same_type_a_documented_call_raises(
         self,

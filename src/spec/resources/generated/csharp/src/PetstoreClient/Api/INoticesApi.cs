@@ -15,7 +15,7 @@ namespace PetstoreClient.Api;
 
 /// <summary>
 /// Contract of <see cref="NoticesApi"/>: every operation of the Notices API group and its
-/// <c>WithHttpInfo</c> variant. Depend on it instead of the class to substitute a hand-written
+/// <c>WithHttpInfo</c>, <c>AsRequest</c> and <c>WithStreamingResponse</c> variants. Depend on it instead of the class to substitute a hand-written
 /// fake in your own tests.
 /// </summary>
 public interface INoticesApi
@@ -34,6 +34,18 @@ public interface INoticesApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The request of the <c>AcknowledgeNotice</c> operation, built and not sent.</summary>
+    global::System.Threading.Tasks.Task<BuiltRequest> AcknowledgeNoticeAsRequestAsync(
+        AcknowledgeNoticeOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>AcknowledgeNotice</c> operation with its response body unread and undecoded.</summary>
+    global::System.Threading.Tasks.Task<ByteStream> AcknowledgeNoticeWithStreamingResponseAsync(
+        AcknowledgeNoticeOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>AttachNoticeImage</c> operation.</summary>
     global::System.Threading.Tasks.Task AttachNoticeImageAsync(
         BodySource body,
@@ -44,6 +56,14 @@ public interface INoticesApi
 
     /// <summary>The <c>AttachNoticeImage</c> operation with its status code, headers and body.</summary>
     global::System.Threading.Tasks.Task<ApiResult<object?>> AttachNoticeImageWithHttpInfoAsync(
+        BodySource body,
+        AttachNoticeImageOptions? options = null,
+        string? requestContentType = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The request of the <c>AttachNoticeImage</c> operation, built and not sent.</summary>
+    global::System.Threading.Tasks.Task<BuiltRequest> AttachNoticeImageAsRequestAsync(
         BodySource body,
         AttachNoticeImageOptions? options = null,
         string? requestContentType = null,

@@ -413,6 +413,46 @@ public class PaginatorTest
     }
 
     [Fact(
+        DisplayName = "a request url is the first page only and the next pages are found as the document says"
+    )]
+    [Trait("bhv", "pagination960")]
+    public async global::System.Threading.Tasks.Task ARequestURLIsTheFirstPageOnlyAndTheNextPagesAreFoundAsTheDocumentSays()
+    {
+        using PagedServer server = CatalogServer(3, 1);
+        Paginator<Pet, string?> pages = PetApiFor(server)
+            .ListPetCatalogPagesAsync(
+                new ListPetCatalogOptions { RequestUrl = server.Url + "/saved/list?cursor=c1" }
+            );
+        /* Every read starts again from the URL. */
+        for (int read = 0; read < 2; read++)
+        {
+            Assert.Equal(["p1-0", "p2-0"], await NamesAsync(pages));
+        }
+        Assert.Equal(new List<string?> { "c1", "c2", "c1", "c2" }, ParamsSeen(server, "cursor"));
+        Assert.Equal(
+            ["/saved/list", "/pet/catalog", "/saved/list", "/pet/catalog"],
+            server.Seen.Select(request => request.Path)
+        );
+
+        using PagedServer links = NextUrlServer(3);
+        Assert.Equal(
+            ["f1", "f2"],
+            await NamesAsync(
+                PetApiFor(links)
+                    .ListPetNextUrlPagesAsync(
+                        new ListPetNextUrlOptions
+                        {
+                            RequestUrl = links.Url + "/saved/feed?p=1",
+                            RawQuery = "extra=1",
+                        }
+                    )
+            )
+        );
+        Assert.Equal(["/saved/feed", "/pet/next"], links.Seen.Select(request => request.Path));
+        Assert.Equal(new List<string?> { "1", null }, ParamsSeen(links, "extra"));
+    }
+
+    [Fact(
         DisplayName = "an offset and limit operation advances the offset by the items received and ends on an empty page"
     )]
     [Trait("bhv", "pagination004")]

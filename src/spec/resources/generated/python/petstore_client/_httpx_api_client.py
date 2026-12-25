@@ -27,6 +27,7 @@ from typing import (
     List,
     MutableMapping,
     Optional,
+    Sequence,
     Set,
     TypeVar,
     Union,
@@ -606,6 +607,8 @@ class HttpxApiClient(DefaultApiClient):
         headers: Dict[str, str],
         body: Any,
         deadline: Optional[float],
+        *,
+        omit_default_headers: Sequence[str] = (),
     ) -> ApiHttpResponse:
         if deadline is None and self._transport_options.timeout is not None:
             deadline = (
@@ -614,7 +617,15 @@ class HttpxApiClient(DefaultApiClient):
 
         async def send() -> ApiHttpResponse:
             response = await self._run_steps(
-                self._opening(method, url, headers, body, False, deadline)
+                self._opening(
+                    method,
+                    url,
+                    headers,
+                    body,
+                    False,
+                    deadline,
+                    omit_default_headers=omit_default_headers,
+                )
             )
             raw = await self._read_body(response, deadline)
             if len(raw) <= _INLINE_BODY:
@@ -632,6 +643,8 @@ class HttpxApiClient(DefaultApiClient):
         body: Any,
         idle_timeout: Optional[int],
         deadline: Optional[float],
+        *,
+        omit_default_headers: Sequence[str] = (),
     ) -> ApiStreamResponse:
         idle_ms = (
             self._transport_options.idle_timeout
@@ -642,7 +655,14 @@ class HttpxApiClient(DefaultApiClient):
         async def open_stream() -> _HttpxStreamBody:
             response = await self._run_steps(
                 self._opening(
-                    method, url, headers, body, False, deadline, streamed=True
+                    method,
+                    url,
+                    headers,
+                    body,
+                    False,
+                    deadline,
+                    streamed=True,
+                    omit_default_headers=omit_default_headers,
                 )
             )
             try:

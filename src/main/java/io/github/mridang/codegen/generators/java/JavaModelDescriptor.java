@@ -127,7 +127,8 @@ public final class JavaModelDescriptor {
                 .operationCasing(NamingConvention.CAMEL_CASE)
                 .injectedArguments("Param", "options", "server", "requestContentType", "timeout",
                         "maxRetries", "headers", "path", "queryParams", "headerParams", "callTimeout",
-                        "callMaxRetries", "callHeaders", "callRawQuery", "callRawBody")
+                        "callMaxRetries", "callHeaders", "callRawQuery", "callRawBody", "callOmitHeaders",
+                        "callRequestUrl")
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FIELD, NamingConvention.CAMEL_CASE)
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.UPPER_SNAKE_CASE)

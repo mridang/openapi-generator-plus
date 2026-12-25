@@ -12,11 +12,13 @@ from __future__ import annotations
 from typing import Any, Dict, Mapping, Optional, Protocol
 
 from petstore_client.models.document_shapes import DocumentShapes
+from petstore_client.byte_stream import ByteStream
 
 from ..api_client import ApiClient
 from ..api_result import ApiResult
 from ..configuration import Configuration
-from .base_api import BaseApi
+from ..built_request import BuiltRequest
+from .base_api import BaseApi, _ApiCall
 from .base_api import NO_AUTH
 from ..value_serializer import ValueSerializer
 from ..auth.authenticator import Authenticator
@@ -26,7 +28,7 @@ from .options.search_documents_options import SearchDocumentsOptions
 
 class DocumentsApiProtocol(Protocol):
     """The contract of :class:`DocumentsApi`: every operation of the Documents API group and its
-    ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
+    variants. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
 
@@ -42,6 +44,20 @@ class DocumentsApiProtocol(Protocol):
         options: Optional[SearchDocumentsOptions] = None,
     ) -> "ApiResult[DocumentShapes]":
         """The ``search_documents`` operation with its status code, headers and body."""
+        ...
+
+    async def search_documents_as_request(
+        self,
+        options: Optional[SearchDocumentsOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``search_documents`` operation, not sent."""
+        ...
+
+    async def search_documents_with_streaming_response(
+        self,
+        options: Optional[SearchDocumentsOptions] = None,
+    ) -> ByteStream:
+        """The ``search_documents`` operation with its unread response body."""
         ...
 
 
@@ -62,7 +78,7 @@ class DocumentsApi(BaseApi):
         options: Optional[SearchDocumentsOptions] = None,
     ) -> DocumentShapes:
         """
-        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
         :return: DocumentShapes
         :raises ApiException: if fails to make API call
         """
@@ -88,10 +104,20 @@ class DocumentsApi(BaseApi):
         options: Optional[SearchDocumentsOptions] = None,
     ) -> "ApiResult[DocumentShapes]":
         """The search_documents operation, with its status code, headers and body.
-        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._search_documents_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _search_documents_call(
+        self,
+        options: Optional[SearchDocumentsOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``search_documents`` and describe its call."""
         path = "/search/documents"
         query_params: Dict[str, Any] = {}
         if options is not None and options.content_types is not None:
@@ -114,7 +140,7 @@ class DocumentsApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -123,9 +149,43 @@ class DocumentsApi(BaseApi):
             ["application/json"],
             "application/json",
             "DocumentShapes",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="search_documents",
             operation_id="searchDocuments",
             url_template="/search/documents",
             request_options=options,
         )
+
+    async def search_documents_as_request(
+        self,
+        options: Optional[SearchDocumentsOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``search_documents`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._search_documents_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def search_documents_with_streaming_response(
+        self,
+        options: Optional[SearchDocumentsOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``search_documents`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._search_documents_call(
+            options=options,
+        )
+        return await self._open_stream(call)

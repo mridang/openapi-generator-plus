@@ -125,12 +125,12 @@ public final class JavaOperationView {
 
     /** The method that runs a call answering with server-sent events or with JSON lines. */
     public String sseInvokerName() {
-        return call().callStreamsSse() ? "invokeApiForSse" : "invokeApiForJsonLines";
+        return call().callStreamsSse() ? "invokeForSse" : "invokeForJsonLines";
     }
 
     /** The method that runs a call answering with a binary stream or with a decoded result. */
     public String binaryInvokerName() {
-        return call().callStreamsBinary() ? "invokeApiForStream" : "invokeApiForResult";
+        return call().callStreamsBinary() ? "invokeForStream" : "invokeForResult";
     }
 
     /** The result as the documentation names it: its type in code, or {@code no body} when there is none. */
@@ -184,6 +184,57 @@ public final class JavaOperationView {
     /** The raw body argument of a call: the call's own fields, or null when it has no options. */
     public String rawBodyArgument() {
         return call().callPassesSettings() ? "callRawBody" : "null";
+    }
+
+    /** The argument that names the default headers a call leaves out, or null when it has no options. */
+    public String omitHeadersArgument() {
+        return call().callPassesSettings() ? "callOmitHeaders" : "null";
+    }
+
+    /** The argument that passes the URL a call is sent to instead of its own, or null when it has no options. */
+    public String requestUrlArgument() {
+        return call().callPassesSettings() ? "callRequestUrl" : "null";
+    }
+
+    /** The name of the private method that checks the arguments of the operation and describes its call. */
+    public String describedName() {
+        final String name = Objects.toString(decorators().get("helperName"), "");
+        return name.isEmpty() ? "" : name + "Described";
+    }
+
+    /** The parameter that chooses the request content type, in the methods that build, stream and describe the call. */
+    public String contentTypeParameter() {
+        return selectsContentType() ? ", @Nullable String requestContentType" : "";
+    }
+
+    /** The expression that describes the call from the arguments of a method, the chosen content type included. */
+    public String describedCall() {
+        return described(", requestContentType");
+    }
+
+    /** The expression that describes the call of a stream method, which leaves the content type at its default. */
+    public String describedStreamCall() {
+        return described(", null");
+    }
+
+    /**
+     * The last parameter of the method that builds the request: the stream settings of a stream
+     * operation, or the chosen content type of an operation that offers a choice.
+     */
+    public String requestParameter() {
+        return call().callStreamOnly() ? ", @Nullable StreamOptions streamOptions" : contentTypeParameter();
+    }
+
+    /** The arguments that build the request: the described call and the stream settings, null when there are none. */
+    public String buildArguments() {
+        return call().callStreamOnly() ? describedStreamCall() + ", streamOptions" : describedCall() + ", null";
+    }
+
+    private String described(String chosenContentType) {
+        return describedName() + "(" + signature().stream()
+                .map(argument -> Objects.toString(argument.get("paramName"), ""))
+                .collect(java.util.stream.Collectors.joining(", "))
+                + (selectsContentType() ? chosenContentType : "") + ")";
     }
 
     /** The lambda result of a body-paged call that reads the next URL, null when the page has none. */
@@ -695,9 +746,12 @@ public final class JavaOperationView {
         return paging("isUrlPaged");
     }
 
-    /** The statement that clears the raw query of the options, when following a page URL clears it. */
+    /**
+     * The statement that sends a call to the page that a link names, with its raw query reset, in the
+     * method that fetches the pages of a list.
+     */
     public List<String> rawQueryResetLines() {
-        return line(call().callOptionsOptional() || call().callOptionsRequired(), "callRawQuery = null;");
+        return line(urlPagedInfoMethod(), "call = call.atPage(pageUrl);");
     }
 
     /** The call buffers its answer: it is not a call that only opens a stream. */

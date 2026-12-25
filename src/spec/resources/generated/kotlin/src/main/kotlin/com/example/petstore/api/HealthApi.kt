@@ -13,6 +13,8 @@ package com.example.petstore.api
 
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiResult
+import com.example.petstore.BuiltRequest
+import com.example.petstore.ByteStream
 import com.example.petstore.Configuration
 import com.example.petstore.ValueSerializer
 import com.example.petstore.api.options.PingHealthOptions
@@ -65,36 +67,43 @@ class HealthApi :
     /**
      * Reports that the service is up, with a body that names no model, with its status code, headers and body.
      */
-    override suspend fun pingHealthWithHttpInfo(options: PingHealthOptions?): ApiResult<String> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    override suspend fun pingHealthWithHttpInfo(options: PingHealthOptions?): ApiResult<String> =
+        invokeForResult<String>(
+            pingHealthDescribed(options),
+        )
+
+    /** Builds the request of [pingHealth] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun pingHealthAsRequest(options: PingHealthOptions?): BuiltRequest = buildRequest(pingHealthDescribed(options))
+
+    // Checks the arguments of pingHealth and describes its call, for every method that sends or builds it.
+    private fun pingHealthDescribed(options: PingHealthOptions?): DescribedCall {
         var path = "/health/ping"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            String,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("text/plain"),
+            listOf("text/plain"),
             "application/json",
             NoAuth,
-            "HealthApi.pingHealth",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "HealthApi.pingHealth",
             operationId = "pingHealth",
             urlTemplate = "/health/ping",
         )
     }
+
+    /** Same as [pingHealth] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun pingHealthWithStreamingResponse(options: PingHealthOptions?): ByteStream = openStream(pingHealthDescribed(options))
 
     /**
      * Probes one component, whose path parameter is an inline union with no schema name
@@ -127,12 +136,22 @@ class HealthApi :
     override suspend fun probeHealthWithHttpInfo(
         probe: ProbeHealthProbeParameter,
         options: ProbeHealthOptions?,
-    ): ApiResult<String> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<String> =
+        invokeForResult<String>(
+            probeHealthDescribed(probe, options),
+        )
+
+    /** Builds the request of [probeHealth] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun probeHealthAsRequest(
+        probe: ProbeHealthProbeParameter,
+        options: ProbeHealthOptions?,
+    ): BuiltRequest = buildRequest(probeHealthDescribed(probe, options))
+
+    // Checks the arguments of probeHealth and describes its call, for every method that sends or builds it.
+    private fun probeHealthDescribed(
+        probe: ProbeHealthProbeParameter,
+        options: ProbeHealthOptions?,
+    ): DescribedCall {
         requireNotNull(probe) {
             "Missing the required parameter 'probe' when calling HealthApi.probeHealth"
         }
@@ -144,25 +163,31 @@ class HealthApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            String,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("text/plain"),
+            listOf("text/plain"),
             "application/json",
             NoAuth,
-            "HealthApi.probeHealth",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "HealthApi.probeHealth",
             operationId = "probeHealth",
             urlTemplate = "/health/probe/{probe}",
         )
     }
+
+    /** Same as [probeHealth] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun probeHealthWithStreamingResponse(
+        probe: ProbeHealthProbeParameter,
+        options: ProbeHealthOptions?,
+    ): ByteStream = openStream(probeHealthDescribed(probe, options))
 }

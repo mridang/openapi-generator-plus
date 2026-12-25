@@ -44,7 +44,7 @@
   
     * `opts` - Keyword list.{{{vendorExtensions.ex.optsDoc}}}
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written) and `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `{{moduleName}}.CancellationToken`: cancelling it cancels this call, which returns `{:error, %{{moduleName}}.Errors.CancelledException{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:omit_headers` (names of default headers this call leaves out), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written), `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none) and `:request_url` (an absolute http or https URL that the server returned, called in place of the documented one). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `{{moduleName}}.CancellationToken`: cancelling it cancels this call, which returns `{:error, %{{moduleName}}.Errors.CancelledException{}}`.
 {{#vendorExtensions.ex.examplesSpacer}}
 
 {{/vendorExtensions.ex.examplesSpacer}}
@@ -154,10 +154,5 @@
           {:ok, {{moduleName}}.ApiResult.t()} | {:error, Exception.t()}
   @impl true
   def {{vendorExtensions.op.httpInfoName}}(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
-{{#vendorExtensions.ex.when.pagingUrlPaged}}
-    {{vendorExtensions.op.pageFetchName}}(api{{{vendorExtensions.elixirText.argNames}}}, opts, nil)
+    {{moduleName}}.Api.BaseApi.invoke(api, {{vendorExtensions.ex.callParamsName}}(api{{{vendorExtensions.elixirText.argNames}}}, opts))
   end
-
-  # One page of the list: the first when `page_url` is nil, else the URL the Link header or the body named.
-  defp {{vendorExtensions.op.pageFetchName}}(%__MODULE__{} = api{{{vendorExtensions.elixirText.argNames}}}, opts, page_url) do
-{{/vendorExtensions.ex.when.pagingUrlPaged}}

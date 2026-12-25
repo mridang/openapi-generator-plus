@@ -1,41 +1,24 @@
 func (a *{{operations.classname}}) {{vendorExtensions.op.streamMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *{{{returnType}}}, callErr error) {
-{{>api/operation_prelude}}
-	params := invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "{{{vendorExtensions.decided.opIdLiteral}}}",
-		urlTemplate:  "{{{vendorExtensions.decided.opUrlTemplate}}}",
-		call:         call,
-		order:        []string{ {{#queryParams}}"{{{vendorExtensions.wireLiteral}}}", {{/queryParams}}{{#formParams}}"{{{vendorExtensions.wireLiteral}}}", {{/formParams}}},
-		method:       "{{httpMethod}}",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{ {{#vendorExtensions.go.accepts}}"{{{mediaType}}}"{{separator}}{{/vendorExtensions.go.accepts}} },
-		contentType:  {{{vendorExtensions.go.contentTypeHead}}}{{#vendorExtensions.go.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.go.fixedContentTypes}},
-		auth:         {{{vendorExtensions.go.authArgument}}},
-		schemes:      []string{ {{#vendorExtensions.go.schemes}}"{{{name}}}"{{separator}}{{/vendorExtensions.go.schemes}} },
-		schemeGroups: [][]string{ {{#vendorExtensions.go.schemeGroups}}{ {{#schemeIds}}"{{{schemeId}}}"{{separator}}{{/schemeIds}} }, {{/vendorExtensions.go.schemeGroups}} },{{#vendorExtensions.op.scopedCalls}}
-		scopes:       map[string][]string{ {{#schemes}}"{{{schemeLiteral}}}": { {{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}} }{{{separator}}}{{/schemes}} },{{/vendorExtensions.op.scopedCalls}}
-{{#vendorExtensions.decided.when.opHasErrorSchemaResponses}}
-		errorFactories: map[string]errorFactory{
-{{#vendorExtensions.decided.opErrorSchemaResponses}}
-			"{{{status}}}": New{{{schemaClassName}}}FromResponse,
-{{/vendorExtensions.decided.opErrorSchemaResponses}}
-		},
-{{/vendorExtensions.decided.when.opHasErrorSchemaResponses}}
+	params, err := a.{{vendorExtensions.go.paramsName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions)
+	if err != nil {
+		return nil, err
 	}
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
 {{#vendorExtensions.decided.when.opStreamsSse}}
 {{#vendorExtensions.go.sseTerminators}}
 	terminator := "{{{.}}}"
-	return invokeSse(a.baseApi, params, {{{vendorExtensions.go.decoderArgument}}}, &terminator)
+	return invokeSse(a.baseApi, *params, {{{vendorExtensions.go.decoderArgument}}}, &terminator)
 {{/vendorExtensions.go.sseTerminators}}
 {{#vendorExtensions.go.sseUnterminatedLines}}
-	return invokeSse(a.baseApi, params, {{{vendorExtensions.go.decoderArgument}}}, nil)
+	return invokeSse(a.baseApi, *params, {{{vendorExtensions.go.decoderArgument}}}, nil)
 {{/vendorExtensions.go.sseUnterminatedLines}}
 {{/vendorExtensions.decided.when.opStreamsSse}}
 {{#vendorExtensions.go.jsonLinesReturnLines}}
-	return invokeJsonLines(a.baseApi, params, {{{vendorExtensions.go.decoderArgument}}}, {{vendorExtensions.goRecordSeparated}})
+	return invokeJsonLines(a.baseApi, *params, {{{vendorExtensions.go.decoderArgument}}}, {{vendorExtensions.goRecordSeparated}})
 {{/vendorExtensions.go.jsonLinesReturnLines}}
 }
+{{>api/api_request}}

@@ -30,6 +30,10 @@ public final class ElixirOperationBlocks {
     /** The same keys as the options documentation names them. */
     private static final String SSE_KEYS_DOC = ", `:max_reconnects`, `:reconnect_delay`, `:last_event_id`";
 
+    /** The per-call settings that every operation takes, as the signature lists them. */
+    private static final String CALL_KEYS = ":timeout, :headers, :omit_headers, :max_retries, :raw_query, :raw_body, "
+            + ":request_url, :cancellation_token";
+
     private final CodegenOperation op;
     private final DecidedOperationView view;
     private final Map<?, ?> decorators;
@@ -131,12 +135,60 @@ public final class ElixirOperationBlocks {
         return OptionalBlock.of(formBodies() ? "[]" : noBodies() ? "nil" : null);
     }
 
-    /** The name of the private function that opens the response of a streamed call. */
+    /**
+     * The name of the private function that checks the arguments of the operation and describes its call. The
+     * stream method of a mixed operation shares the operation id of its buffered method, so the name is made
+     * from the helper name.
+     */
+    public String callParamsName() {
+        return text(decorators.get("helperName")) + "_call_params";
+    }
+
+    /** The name of the function that builds the request and raises on an error. */
+    public String asRequestBangName() {
+        return text(decorators.get("asRequestName")) + "!";
+    }
+
+    /**
+     * The settings the request of the operation is built with: the {@code opts} themselves, or for a stream the
+     * checked settings of its first request, which carry the headers a stream adds.
+     */
+    public String asRequestOptions() {
+        final String stream = isSet(view.opStreamsSse()) ? "SseStream"
+                : isSet(view.opStreamsJsonLines()) ? "JsonLinesStream" : "";
+        return stream.isEmpty() ? "opts" : text(moduleName) + "." + stream
+                + ".first_request_options(Keyword.validate!(opts, [" + streamValidateKeys() + "]))";
+    }
+
+    /** The name of the function that returns the unread response and raises on an error. */
+    public String streamingResponseBangName() {
+        return text(decorators.get("streamingResponseName")) + "!";
+    }
+
+    /** One text the function writes for its arguments, by name; empty when the operation has no such text. */
+    private String elixirText(String name) {
+        final Object texts = op.vendorExtensions.get("elixirText");
+        return texts instanceof Map ? text(((Map<?, ?>) texts).get(name)) : "";
+    }
+
+    /**
+     * The name of the private function that opens the response of a streamed call.
+     *
+     * @deprecated no template reads it: a stream opens the call that the private call function describes (D964)
+     */
+    @Deprecated
+    @SuppressWarnings("InlineMeSuggester")
     public String streamOpenName() {
         return op.operationId + "_open";
     }
 
-    /** The head of the private function that opens a stream, none for a call that is not a stream. */
+    /**
+     * The head of the private function that opens a stream, none for a call that is not a stream.
+     *
+     * @deprecated no template reads it: a stream opens the call that the private call function describes (D964)
+     */
+    @Deprecated
+    @SuppressWarnings("InlineMeSuggester")
     public List<String> streamOpenHeads() {
         return OptionalBlock.of(isSet(view.opStreamOnly())
                 ? "defp " + streamOpenName() + "(%__MODULE__{} = api" + elixirText("argNames") + ", opts) do" : null);
@@ -151,12 +203,6 @@ public final class ElixirOperationBlocks {
     public List<String> plainContentTypeChecks() {
         return OptionalBlock.of(isSet(view.opHasMediaRangeConsumes()) ? null
                 : "if selected in declared_content_types do");
-    }
-
-    /** One text the function writes for its arguments, by name; empty when the operation has no such text. */
-    private String elixirText(String name) {
-        final Object texts = op.vendorExtensions.get("elixirText");
-        return texts instanceof Map ? text(((Map<?, ?>) texts).get(name)) : "";
     }
 
     public List<Object> bodyParameters() {
@@ -566,9 +612,7 @@ public final class ElixirOperationBlocks {
 
     /** The keyword keys a stream operation validates, in the order its signature lists them. */
     public String streamValidateKeys() {
-        final StringBuilder keys = new StringBuilder(
-                ":timeout, :headers, :max_retries, :raw_query, :raw_body, :cancellation_token, :idle_timeout, "
-                        + ":max_event_bytes");
+        final StringBuilder keys = new StringBuilder(CALL_KEYS + ", :idle_timeout, :max_event_bytes");
         if (isSet(view.opStreamsSse())) {
             keys.append(SSE_KEYS);
         }
@@ -599,8 +643,7 @@ public final class ElixirOperationBlocks {
 
     /** The keyword keys a request that is not a stream validates: the per-call settings and the ones it takes. */
     public String validateKeys() {
-        final StringBuilder keys =
-                new StringBuilder(":timeout, :headers, :max_retries, :raw_query, :raw_body, :cancellation_token");
+        final StringBuilder keys = new StringBuilder(CALL_KEYS);
         if (binaryStreams()) {
             keys.append(", :idle_timeout");
         }

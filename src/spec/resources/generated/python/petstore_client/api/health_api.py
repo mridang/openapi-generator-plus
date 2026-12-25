@@ -15,11 +15,13 @@ from pydantic import StrictStr
 from petstore_client.models.probe_health_probe_parameter import (
     ProbeHealthProbeParameter,
 )
+from petstore_client.byte_stream import ByteStream
 
 from ..api_client import ApiClient
 from ..api_result import ApiResult
 from ..configuration import Configuration
-from .base_api import BaseApi
+from ..built_request import BuiltRequest
+from .base_api import BaseApi, _ApiCall
 from .base_api import NO_AUTH
 from ..value_serializer import ValueSerializer
 from ..auth.authenticator import Authenticator
@@ -30,7 +32,7 @@ from .options.probe_health_options import ProbeHealthOptions
 
 class HealthApiProtocol(Protocol):
     """The contract of :class:`HealthApi`: every operation of the Health API group and its
-    ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
+    variants. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
 
@@ -48,6 +50,20 @@ class HealthApiProtocol(Protocol):
         """The ``ping_health`` operation with its status code, headers and body."""
         ...
 
+    async def ping_health_as_request(
+        self,
+        options: Optional[PingHealthOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``ping_health`` operation, not sent."""
+        ...
+
+    async def ping_health_with_streaming_response(
+        self,
+        options: Optional[PingHealthOptions] = None,
+    ) -> ByteStream:
+        """The ``ping_health`` operation with its unread response body."""
+        ...
+
     async def probe_health(
         self,
         probe: ProbeHealthProbeParameter,
@@ -62,6 +78,22 @@ class HealthApiProtocol(Protocol):
         options: Optional[ProbeHealthOptions] = None,
     ) -> "ApiResult[StrictStr]":
         """The ``probe_health`` operation with its status code, headers and body."""
+        ...
+
+    async def probe_health_as_request(
+        self,
+        probe: ProbeHealthProbeParameter,
+        options: Optional[ProbeHealthOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``probe_health`` operation, not sent."""
+        ...
+
+    async def probe_health_with_streaming_response(
+        self,
+        probe: ProbeHealthProbeParameter,
+        options: Optional[ProbeHealthOptions] = None,
+    ) -> ByteStream:
+        """The ``probe_health`` operation with its unread response body."""
         ...
 
 
@@ -84,7 +116,7 @@ class HealthApi(BaseApi):
         options: Optional[PingHealthOptions] = None,
     ) -> StrictStr:
         """Reports that the service is up, with a body that names no model
-        :param options: The per-call timeout, retry count, headers and raw query.
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
         :return: StrictStr
         :raises ApiException: if fails to make API call
 
@@ -113,15 +145,25 @@ class HealthApi(BaseApi):
         options: Optional[PingHealthOptions] = None,
     ) -> "ApiResult[StrictStr]":
         """Reports that the service is up, with a body that names no model, with its status code, headers and body.
-        :param options: The per-call timeout, retry count, headers and raw query.
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._ping_health_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _ping_health_call(
+        self,
+        options: Optional[PingHealthOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``ping_health`` and describe its call."""
         path = "/health/ping"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -130,12 +172,46 @@ class HealthApi(BaseApi):
             ["text/plain"],
             "application/json",
             "StrictStr",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="ping_health",
             operation_id="pingHealth",
             url_template="/health/ping",
             request_options=options,
         )
+
+    async def ping_health_as_request(
+        self,
+        options: Optional[PingHealthOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``ping_health`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._ping_health_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def ping_health_with_streaming_response(
+        self,
+        options: Optional[PingHealthOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``ping_health`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._ping_health_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def probe_health(
         self,
@@ -144,7 +220,7 @@ class HealthApi(BaseApi):
     ) -> StrictStr:
         """Probes one component, whose path parameter is an inline union with no schema name
         :param probe:  (required)
-        :param options: The per-call timeout, retry count, headers and raw query.
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
         :return: StrictStr
         :raises ApiException: if fails to make API call
 
@@ -176,10 +252,22 @@ class HealthApi(BaseApi):
     ) -> "ApiResult[StrictStr]":
         """Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
         :param probe:  (required)
-        :param options: The per-call timeout, retry count, headers and raw query.
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._probe_health_call(
+            probe,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _probe_health_call(
+        self,
+        probe: ProbeHealthProbeParameter,
+        options: Optional[ProbeHealthOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``probe_health`` and describe its call."""
         if probe is None:
             raise ValueError(
                 "Missing the required parameter 'probe' when calling HealthApi.probe_health"
@@ -197,7 +285,7 @@ class HealthApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -206,9 +294,47 @@ class HealthApi(BaseApi):
             ["text/plain"],
             "application/json",
             "StrictStr",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="probe_health",
             operation_id="probeHealth",
             url_template="/health/probe/{probe}",
             request_options=options,
         )
+
+    async def probe_health_as_request(
+        self,
+        probe: ProbeHealthProbeParameter,
+        options: Optional[ProbeHealthOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``probe_health`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._probe_health_call(
+            probe,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def probe_health_with_streaming_response(
+        self,
+        probe: ProbeHealthProbeParameter,
+        options: Optional[ProbeHealthOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``probe_health`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._probe_health_call(
+            probe,
+            options=options,
+        )
+        return await self._open_stream(call)

@@ -17,7 +17,7 @@ module Petstore::Client
       # Options for the get_pet_tag operation.
       #
       # The optional +timeout+ (milliseconds), +headers+, +max_retries+,
-      # +raw_query+ and +raw_body+ members apply to this call alone: a
+      # +raw_query+, +raw_body+, +omit_headers+ and +request_url+ members apply to this call alone: a
       # +timeout+ replaces the client's end-to-end timeout, +headers+ are sent
       # in addition to (and win over) the client's default headers, and
       # +max_retries+ replaces the client's retry count. When nil, the client's
@@ -31,6 +31,16 @@ module Petstore::Client
       # level of a JSON object body after the documented properties, for a
       # field the specification does not declare. A key named like a documented
       # property replaces its value.
+      #
+      # +omit_headers+: The names of default headers to leave out of this call, in
+      # any case: it is sent as if neither the configuration nor the transport
+      # options held them. A header the call sets itself, and the credential of the
+      # client, are still sent.
+      #
+      # +request_url+: An absolute http or https URL that the server returned, sent
+      # to in place of the base URL, the path and the documented query. The
+      # credential of the client is sent only when the URL has the origin (scheme,
+      # host and port) of the base URL. On a +_pages+ method it is the first page.
       # @param colors [Array<String>]
       # @param sizes [Array<String>]
       # @param filter [String]
@@ -42,9 +52,9 @@ module Petstore::Client
       # @param x_criteria [PetCriteria]
       # @param x_fingerprint [String]
       class GetPetTagOptions
-        attr_reader :colors, :sizes, :filter, :revision, :criteria, :criteria_csv, :criteria_deep, :fingerprint, :x_criteria, :x_fingerprint, :timeout, :headers, :max_retries, :raw_query, :raw_body
+        attr_reader :colors, :sizes, :filter, :revision, :criteria, :criteria_csv, :criteria_deep, :fingerprint, :x_criteria, :x_fingerprint, :timeout, :headers, :max_retries, :raw_query, :raw_body, :omit_headers, :request_url
 
-        def initialize(colors: nil, sizes: nil, filter: nil, revision: nil, criteria: nil, criteria_csv: nil, criteria_deep: nil, fingerprint: nil, x_criteria: nil, x_fingerprint: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil, raw_body: nil)
+        def initialize(colors: nil, sizes: nil, filter: nil, revision: nil, criteria: nil, criteria_csv: nil, criteria_deep: nil, fingerprint: nil, x_criteria: nil, x_fingerprint: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil, raw_body: nil, omit_headers: nil, request_url: nil)
           @colors = colors
           @sizes = sizes
           @filter = filter
@@ -60,6 +70,8 @@ module Petstore::Client
           @max_retries = max_retries
           @raw_query = raw_query
           @raw_body = raw_body
+          @omit_headers = omit_headers&.dup&.freeze
+          @request_url = request_url
           freeze
         end
       end

@@ -1,0 +1,18 @@
+    /// The request of the `{{operationId}}` operation, built and not sent.
+{{#vendorExtensions.rust.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.deprecationLines}}
+    fn {{vendorExtensions.op.asRequestName}}(
+        &self,
+{{>api/api_declared_arguments}}
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+    /// The `{{operationId}}` operation with its body unread and undecoded.
+{{#vendorExtensions.rust.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.deprecationLines}}
+    fn {{vendorExtensions.op.streamingResponseName}}(
+        &self,
+{{>api/api_declared_arguments}}
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}

@@ -457,7 +457,7 @@ Every operation takes a trailing `CancellationToken cancellationToken = default`
 
 ### Per-call options
 
-Every operation takes an optional options object (`<Operation>Options`) that also carries `Timeout` (milliseconds), `MaxRetries`, `Headers`, `RawQuery` and `RawBody` for that call only; null keeps the transport's setting, and an operation with no parameters and no security has an options object with just these five. `RawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `Client.FromEnvironment()` builds a bearer client from `SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` and `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` (explicit arguments win, a `tokenProvider` callback replaces the token).
+Every operation takes an optional options object (`<Operation>Options`) that also carries `Timeout` (milliseconds), `MaxRetries`, `Headers`, `OmitHeaders`, `RawQuery`, `RawBody` and `RequestUrl` for that call only; null keeps the transport's setting, and an operation with no parameters and no security has an options object with just these seven. `RawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `Client.FromEnvironment()` builds a bearer client from `SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` and `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` (explicit arguments win, a `tokenProvider` callback replaces the token).
 
 ### Undocumented fields and endpoints
 
@@ -493,6 +493,16 @@ public static class UndocumentedEndpoint
     }
 }
 ```
+
+### Request controls
+
+- **Leave out a default header.** `OmitHeaders = ["X-Team"]` in the per-call options sends one call as if neither the configuration nor the transport options held a default header of that name, in any case. A header you set on the call itself, and the credential, are still sent.
+- **Call a URL the server returned.** `RequestUrl = url` in the per-call options runs an operation against an absolute `http` or `https` URL, such as a saved link or a delta link, and still returns its typed result. The URL takes the place of the base URL, the path and the documented query, so the path and query arguments of that call are not sent. The credential is sent only to the origin (scheme, host and port) of the base URL; your default headers are sent wherever the call goes. On a `...PagesAsync` method the URL is the first page.
+- **Build a request without sending it.** Every operation has an `...AsRequestAsync` variant that returns a `BuiltRequest` with `Method`, `Url`, `Headers` and `Body`, for a batch or a sender of your own. It holds the credential, so do not log its headers. Nothing is sent, and the call hook is not called.
+- **Read any response as a stream.** Every operation that returns a decoded body has a `...WithStreamingResponseAsync` variant that returns a `ByteStream` as soon as the headers arrive, with the body unread and undecoded. Close it when you are done.
+- **Name an uploaded file.** `BodySource.OfFile("scan.pdf").WithFilename("invoice.pdf").WithContentType("application/pdf")` sets the filename and the media type of a multipart file part. Without them the part is sent under the name of its field.
+- **Number the attempts.** `TransportOptions.Builder().AttemptHeader("X-Attempt-Number")` sends the number of the attempt on every send, `1` for the first, so a server can tell a retry from a first attempt. It is off by default.
+- **Compress request bodies.** `TransportOptions.Builder().CompressRequests(true)` sends JSON, form and text bodies gzipped. Streamed and multipart bodies are sent as they are, and a body that a server refuses with 415 is sent once more uncompressed. It is off by default.
 
 ### Raw responses, timeouts and the request id
 

@@ -8,12 +8,13 @@ use serde::de::DeserializeOwned;
 use crate::body_source::BodySource;
 use crate::clock::Clock;
 use crate::api_client::{
-    insert_header, remove_header, ApiClient, MultipartValue, RequestBody, RequestOptions,
+    insert_header, remove_header, without_headers, ApiClient, MultipartValue, RequestBody, RequestOptions,
 };
 use crate::errors::api_exception::ApiException;
 use crate::api_http_response::{ApiHttpResponse, ResponseHeaders};
 use crate::api_result::ApiResult;
 use crate::api_stream_response::ApiStreamResponse;
+use crate::built_request::BuiltRequest;
 use crate::byte_stream::ByteStream;
 use crate::json_lines_stream::JsonLinesStream;
 use crate::sse_stream::{EventOpener, SseStream};
@@ -22,6 +23,7 @@ use crate::auth::Authenticator;
 use crate::call_hook::{CallInfo, CallScope};
 use crate::configuration::Configuration;
 use crate::errors::configuration_exception::ConfigurationException;
+use crate::default_api_client::frame_multipart;
 use crate::header_selector::HeaderSelector;
 use crate::trace_context_util;
 use crate::utils::form_url_encode;
@@ -181,6 +183,24 @@ enum Delivered {
     Streamed(ApiStreamResponse),
 }
 
+/// What a call comes to: a response, or the request of its first attempt when it
+/// was only built (D964).
+enum Outcome {
+    Answered(Delivered),
+    Built(BuiltRequest),
+}
+
+/// How the request of a call goes out.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Delivery {
+    /// Through `send_request_with_options`, with the whole response read.
+    Buffered,
+    /// Through `send_streaming`, with the body unread.
+    Streamed,
+    /// Not at all: the first attempt is built and handed over.
+    Unsent,
+}
+
 impl Delivered {
     fn status_code(&self) -> u16 {
         match self {
@@ -264,7 +284,8 @@ pub(crate) struct InvokeApiParams<'a> {
 }
 
 /// The credential of a call, owned so that a reconnect can use it again.
-enum OwnedAuth {
+#[derive(Clone)]
+pub(crate) enum CallAuth {
     /// No per-call credential: the client's own authenticator applies.
     Inherit,
     /// The operation is unauthenticated (`security: []`).
@@ -273,87 +294,74 @@ enum OwnedAuth {
     Given(Arc<dyn Authenticator>),
 }
 
-/// An owned copy of the parameters of a call, so that an event stream can send
-/// the same request again on every reconnect.
-struct StreamCall {
-    operation: String,
-    method: String,
-    path: String,
-    operation_id: String,
-    url_template: String,
-    query_params: Vec<(String, String, bool)>,
-    header_params: HashMap<String, String>,
-    body: Option<Vec<u8>>,
-    source: Option<BodySource>,
-    multipart: Option<Vec<(String, MultipartValue)>>,
-    ordered_multipart: Option<Vec<MultipartValue>>,
-    accepts: Vec<String>,
-    content_type: String,
-    return_type: String,
-    auth: OwnedAuth,
-    call: CallOptions,
-    error_schemas: &'static [(&'static str, crate::errors::api_exception::ErrorFactory)],
+impl CallAuth {
+    /// The credential the client holds for the operation, or its own
+    /// authenticator when it holds none.
+    pub(crate) fn held(credential: Option<Arc<dyn Authenticator>>) -> Self {
+        credential.map_or(CallAuth::Inherit, CallAuth::Given)
+    }
 }
 
-impl StreamCall {
-    fn of(params: InvokeApiParams<'_>, credential: Option<Arc<dyn Authenticator>>) -> Self {
-        let auth = match (params.auth, credential) {
-            (None, _) => OwnedAuth::Inherit,
-            (Some(a), _) if is_no_auth(a) => OwnedAuth::NoAuth,
-            (Some(_), Some(credential)) => OwnedAuth::Given(credential),
-            (Some(_), None) => OwnedAuth::Inherit,
-        };
-        Self {
-            operation: params.operation.to_string(),
-            method: params.method.to_string(),
-            path: params.path.to_string(),
-            operation_id: params.operation_id.to_string(),
-            url_template: params.url_template.to_string(),
-            query_params: params.query_params,
-            header_params: params.header_params,
-            body: params.body,
-            source: params.source,
-            multipart: params.multipart,
-            ordered_multipart: params.ordered_multipart,
-            accepts: params.accepts.iter().map(|a| a.to_string()).collect(),
-            content_type: params.content_type.to_string(),
-            return_type: params.return_type.to_string(),
-            auth,
-            call: params.call,
-            error_schemas: params.error_schemas,
+/// The call an operation describes once its arguments are checked. It owns its
+/// values, so every method of the operation starts from the same one and an event
+/// stream can send the same request again on every reconnect. The fields are those
+/// of [`InvokeApiParams`].
+#[derive(Clone)]
+pub(crate) struct OperationCall {
+    pub operation: &'static str,
+    pub method: &'static str,
+    pub path: String,
+    pub operation_id: &'static str,
+    pub url_template: &'static str,
+    pub query_params: Vec<(String, String, bool)>,
+    pub header_params: HashMap<String, String>,
+    pub body: Option<Vec<u8>>,
+    pub source: Option<BodySource>,
+    pub multipart: Option<Vec<(String, MultipartValue)>>,
+    pub ordered_multipart: Option<Vec<MultipartValue>>,
+    pub accepts: Vec<&'static str>,
+    pub content_type: String,
+    pub return_type: &'static str,
+    pub auth: CallAuth,
+    pub call: CallOptions,
+    pub error_schemas: &'static [(&'static str, crate::errors::api_exception::ErrorFactory)],
+}
+
+impl OperationCall {
+    /// The parameters of the call, moved out of it: they are taken once.
+    pub(crate) fn params(&mut self) -> InvokeApiParams<'_> {
+        InvokeApiParams {
+            operation: self.operation,
+            method: self.method,
+            path: &self.path,
+            operation_id: self.operation_id,
+            url_template: self.url_template,
+            query_params: std::mem::take(&mut self.query_params),
+            header_params: std::mem::take(&mut self.header_params),
+            body: self.body.take(),
+            source: self.source.take(),
+            multipart: self.multipart.take(),
+            ordered_multipart: self.ordered_multipart.take(),
+            accepts: std::mem::take(&mut self.accepts),
+            content_type: &self.content_type,
+            return_type: self.return_type,
+            auth: match &self.auth {
+                CallAuth::Inherit => None,
+                CallAuth::NoAuth => Some(no_auth_sentinel()),
+                CallAuth::Given(credential) => Some(credential.as_ref()),
+            },
+            call: std::mem::take(&mut self.call),
+            error_schemas: self.error_schemas,
         }
     }
 
-    /// The parameters of one request of the call, with `Last-Event-ID` when
-    /// `last_event_id` is not empty.
-    fn params(&self, last_event_id: &str) -> InvokeApiParams<'_> {
-        let mut header_params = self.header_params.clone();
+    /// The same call with `Last-Event-ID`, or without it when `last_event_id` is empty.
+    fn after_event(&self, last_event_id: &str) -> Self {
+        let mut call = self.clone();
         if !last_event_id.is_empty() {
-            header_params.insert("Last-Event-ID".to_string(), last_event_id.to_string());
+            call.header_params.insert("Last-Event-ID".to_string(), last_event_id.to_string());
         }
-        InvokeApiParams {
-            operation: &self.operation,
-            method: &self.method,
-            path: &self.path,
-            operation_id: &self.operation_id,
-            url_template: &self.url_template,
-            query_params: self.query_params.clone(),
-            header_params,
-            body: self.body.clone(),
-            source: self.source.clone(),
-            multipart: self.multipart.clone(),
-            ordered_multipart: self.ordered_multipart.clone(),
-            accepts: self.accepts.iter().map(String::as_str).collect(),
-            content_type: &self.content_type,
-            return_type: &self.return_type,
-            auth: match &self.auth {
-                OwnedAuth::Inherit => None,
-                OwnedAuth::NoAuth => Some(no_auth_sentinel()),
-                OwnedAuth::Given(credential) => Some(credential.as_ref()),
-            },
-            call: self.call.clone(),
-            error_schemas: self.error_schemas,
-        }
+        call
     }
 }
 
@@ -406,6 +414,12 @@ pub(crate) struct CallOptions {
     /// Cancels this call when it is cancelled; set by `request` from its
     /// `RequestOptions`.
     pub cancellation_token: Option<tokio_util::sync::CancellationToken>,
+    /// The names, in any case, of the default headers this call leaves out,
+    /// those of the configuration and those of the transport.
+    pub omit_headers: Vec<String>,
+    /// The absolute URL that takes the place of the base URL, the path and the
+    /// documented query. [`BaseApi::at_request_url`] checks it and applies it.
+    pub request_url: Option<String>,
 }
 
 /// Base struct for all API groups. Provides the `invoke_api` method that
@@ -453,27 +467,23 @@ impl BaseApi {
         self.config.base_url()
     }
 
-    /// Whether an undocumented call may send the credential of the client to
-    /// `path`: always for a path under the base URL, and for an absolute URL only
-    /// when its origin is that of the base URL or one of `origins`. A URL that
-    /// holds user information or a backslash before its path is refused, because
-    /// two URL parsers can read a different host from it.
+    /// Whether the credential of the client may be sent to `path`: always for a path
+    /// under the base URL, and for an absolute URL only when its origin is that of the
+    /// base URL or one of `origins`. A URL that holds user information or a backslash
+    /// before its path is refused, because two URL parsers can read a different host
+    /// from it.
     pub(crate) fn credential_allowed(&self, path: &str, origins: &[String]) -> bool {
-        if path.starts_with('/') {
+        let Some(authority) = written_authority(path).filter(|_| !path.starts_with('/')) else {
             return true;
-        }
-        let rest = path.split_once("://").map_or("", |(_, rest)| rest);
-        let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+        };
         let Ok(target) = reqwest::Url::parse(path) else {
             return false;
         };
-        if authority.contains(['@', '\\']) {
-            return false;
-        }
-        std::iter::once(self.config.base_url())
-            .chain(origins.iter().map(String::as_str))
-            .filter_map(|origin| reqwest::Url::parse(origin).ok())
-            .any(|origin| crate::default_api_client::same_origin(&origin, &target))
+        !authority.contains(['@', '\\'])
+            && std::iter::once(self.config.base_url())
+                .chain(origins.iter().map(String::as_str))
+                .filter_map(|origin| reqwest::Url::parse(origin).ok())
+                .any(|origin| crate::default_api_client::same_origin(&origin, &target))
     }
 
     /// Creates an API instance with a custom API client, configuration, and
@@ -586,6 +596,32 @@ impl BaseApi {
         None
     }
 
+    /// Applies the `request_url` of a call: the URL takes the place of the path and
+    /// the query. Anything but an absolute http or https URL is refused.
+    pub(crate) fn at_request_url(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
+        if let Some(url) = call.call.request_url.take() {
+            if !is_absolute_http_url(&url) {
+                return Err(Box::new(ConfigurationException::InvalidRequestUrl));
+            }
+            self.send_to(&mut call, &url);
+        }
+        Ok(call)
+    }
+
+    /// Points a call at an absolute URL that holds its whole query. The credential
+    /// stays at home when the URL has another origin than the base URL.
+    pub(crate) fn send_to(&self, call: &mut OperationCall, url: &str) {
+        /* A fragment is never sent, and a query appended after it would be lost. */
+        call.path = url.split('#').next().unwrap_or(url).to_string();
+        call.query_params.clear();
+        if !self.credential_allowed(url, &[]) {
+            call.auth = CallAuth::NoAuth;
+        }
+    }
+
     /// Invokes an API operation and returns the raw HTTP response, after
     /// building the URL, selecting headers, applying authentication, and
     /// serializing the body. A non-2xx status is returned as an `ApiException`, and
@@ -608,24 +644,60 @@ impl BaseApi {
         params: InvokeApiParams<'_>,
         scope: &mut CallScope,
     ) -> Result<ApiHttpResponse, Box<dyn std::error::Error + Send + Sync>> {
-        match self.invoke_scoped_for(params, scope, false).await? {
-            Delivered::Buffered(response) => Ok(response),
-            Delivered::Streamed(_) => unreachable!("a buffered call is sent through send_request_with_options"),
+        match self.invoke_scoped_for(params, scope, Delivery::Buffered).await? {
+            Outcome::Answered(Delivered::Buffered(response)) => Ok(response),
+            _ => unreachable!("a buffered call is sent through send_request_with_options"),
         }
     }
 
-    /// [`invoke_scoped`](Self::invoke_scoped) for a buffered or a stream call.
+    /// [`invoke_scoped`](Self::invoke_scoped) for a stream call: it returns when the
+    /// response headers have arrived.
+    async fn open_scoped(
+        &self,
+        params: InvokeApiParams<'_>,
+        scope: &mut CallScope,
+    ) -> Result<ApiStreamResponse, Box<dyn std::error::Error + Send + Sync>> {
+        match self.invoke_scoped_for(params, scope, Delivery::Streamed).await? {
+            Outcome::Answered(Delivered::Streamed(response)) => Ok(response),
+            _ => unreachable!("a stream call is sent through send_streaming"),
+        }
+    }
+
+    /// Builds the request of the first attempt of `call` without sending it and
+    /// without starting the call hook (D964). `options` are the stream settings of
+    /// an operation that returns a stream: they are checked as when it is called,
+    /// and the last event id goes into the headers of an event stream.
+    pub(crate) async fn build_request(
+        &self,
+        mut call: OperationCall,
+        options: Option<&StreamOptions>,
+    ) -> Result<BuiltRequest, Box<dyn std::error::Error + Send + Sync>> {
+        if let Some(options) = options {
+            options.validate()?;
+        }
+        if call.return_type.starts_with("SseStream<") {
+            self.add_event_stream_headers(&mut call);
+            call = call.after_event(options.and_then(StreamOptions::get_last_event_id).unwrap_or_default());
+        }
+        let mut scope = CallScope::new();
+        match self.invoke_scoped_for(call.params(), &mut scope, Delivery::Unsent).await? {
+            Outcome::Built(request) => Ok(request),
+            Outcome::Answered(_) => unreachable!("a request that is only built has no response"),
+        }
+    }
+
+    /// [`invoke_scoped`](Self::invoke_scoped) for any way a request goes out.
     async fn invoke_scoped_for(
         &self,
         params: InvokeApiParams<'_>,
         scope: &mut CallScope,
-        stream: bool,
-    ) -> Result<Delivered, Box<dyn std::error::Error + Send + Sync>> {
+        delivery: Delivery,
+    ) -> Result<Outcome, Box<dyn std::error::Error + Send + Sync>> {
         let method = params.method;
         let request_path = crate::errors::api_exception::request_path_of(&self.request_url_of(params.path));
         /* Read on the first poll, in the caller's task, before any await. */
         let trace = trace_context_util::TraceContext::capture();
-        self.invoke_api_inner(params, &request_path, &trace, scope, stream)
+        self.invoke_api_inner(params, &request_path, &trace, scope, delivery)
             .await
             .map_err(|err| crate::errors::api_exception::attach_request(err, method, &request_path))
     }
@@ -636,8 +708,8 @@ impl BaseApi {
         request_path: &str,
         trace: &trace_context_util::TraceContext,
         scope: &mut CallScope,
-        stream: bool,
-    ) -> Result<Delivered, Box<dyn std::error::Error + Send + Sync>> {
+        delivery: Delivery,
+    ) -> Result<Outcome, Box<dyn std::error::Error + Send + Sync>> {
         if let Some(timeout) = params.call.timeout {
             if timeout.as_millis() == 0 {
                 return Err(Box::new(ConfigurationException::InvalidTimeout(0)));
@@ -718,7 +790,8 @@ impl BaseApi {
         let mut headers = self.header_selector.select_headers(&params.accepts, params.content_type, is_multipart);
 
         /* Merge config default headers */
-        for (k, v) in self.config.default_headers() {
+        let omitted = &params.call.omit_headers;
+        for (k, v) in without_headers(self.config.default_headers(), omitted) {
             insert_header(&mut headers, k, v);
         }
 
@@ -734,7 +807,7 @@ impl BaseApi {
 
         /* The idempotency key is made here, once per call, and goes into the map every
          * send of the call is made from, so each of them repeats it. */
-        if let Some(name) = self.api_client.idempotency_header().filter(|_| !is_safe_method(params.method)) {
+        if let Some(name) = self.api_client.idempotency_header_omitting(omitted).filter(|_| !is_safe_method(params.method)) {
             if !headers.keys().any(|held| held.eq_ignore_ascii_case(&name)) {
                 headers.insert(name, uuid::Uuid::new_v4().to_string());
             }
@@ -803,6 +876,16 @@ impl BaseApi {
             }
         }
 
+        /* The number of the attempt is on the headers before the hook sees them. A
+         * header of that name from any layer is kept, and then nothing is numbered. */
+        let mut numbered = self
+            .api_client
+            .attempt_header(omitted)
+            .filter(|name| !headers.keys().any(|held| held.eq_ignore_ascii_case(name)));
+        if let Some(name) = &numbered {
+            headers.insert(name.clone(), "1".to_string());
+        }
+
         /* Inject trace context */
         trace.inject(&mut headers);
 
@@ -810,7 +893,8 @@ impl BaseApi {
          * injected: the headers are final, so it can read and replace any of
          * them. A header it sets stays in this map for every send of the call. */
         let clock = self.api_client.clock();
-        scope.begin(self.config.call_hook(), &mut headers, &clock, || CallInfo {
+        let hook = self.config.call_hook().filter(|_| delivery != Delivery::Unsent);
+        scope.begin(hook, &mut headers, &clock, || CallInfo {
             operation_id: params.operation_id.to_string(),
             method: params.method.to_ascii_uppercase(),
             url_template: params.url_template.to_string(),
@@ -819,6 +903,8 @@ impl BaseApi {
             clock: clock.clone(),
         });
         let hooked = scope.is_hooked();
+        /* A number the hook replaced or removed stays as the hook left it. */
+        numbered = numbered.filter(|name| headers.get(name).is_some_and(|value| value == "1"));
         /* What the hook left in the per-call headers is what a retry repeats. */
         let own_headers: HashMap<String, String> = headers
             .iter()
@@ -881,6 +967,32 @@ impl BaseApi {
             remove_header(&mut headers, "Content-Type");
         }
 
+        /* The gzipped form of a serialized body, made once and sent in its place on
+         * every attempt until a server answers {{{requestControls.plainBodyStatus}}} (D963); `None` when the
+         * body goes out as it is. */
+        let mut gzipped_body: Option<RequestBody> = match &serialized_body {
+            Some(RequestBody::Bytes(plain))
+                if !plain.is_empty()
+                    && self.api_client.compresses_requests(omitted)
+                    && !headers.keys().any(|name| name.eq_ignore_ascii_case("content-encoding")) =>
+            {
+                headers.insert("Content-Encoding".to_string(), "gzip".to_string());
+                Some(RequestBody::Bytes(gzip_bytes(plain)?))
+            }
+            _ => None,
+        };
+
+        if delivery == Delivery::Unsent {
+            let body = gzipped_body.or(serialized_body);
+            /* A multipart body is framed here, so the caller gets one body to send and
+             * the Content-Type that names its boundary. */
+            let body = match body.as_ref().map(|body| frame_multipart(body, &mut headers)).transpose()?.flatten() {
+                Some(framed) => Some(RequestBody::Source(framed)),
+                None => body,
+            };
+            return Ok(Outcome::Built(BuiltRequest::new(params.method.to_string(), request_url, headers, body)));
+        }
+
         /* Send the request. A failed call is sent again up to `max_retries`
          * times (a network failure before a response, for an idempotent method
          * only; 408, 409, 429, 500-599
@@ -903,11 +1015,12 @@ impl BaseApi {
             .or_else(|| self.api_client.request_timeout())
             .map(|budget| clock.instant() + budget);
         /* The retries of an operation call are made here, so the transport makes none. */
-        let send_options = RequestOptions::new()
+        let mut send_options = RequestOptions::new()
             .max_retries(Some(0))
             .deadline(deadline)
             .idle_timeout(params.call.idle_timeout)
             .cancellation_token(params.call.cancellation_token.clone());
+        send_options.omit_default_headers = params.call.omit_headers.clone();
         let mut attempt: u32 = 0;
         /* The retries spent before the replay after a 401, which an observer is told
          * the attempts of from one again. */
@@ -920,13 +1033,17 @@ impl BaseApi {
              * unread, which closes it. Nothing is retried once the body has
              * started, because the caller only ever sees the stream after this
              * loop has ended. */
-            let sent = if stream {
+            if let Some(name) = &numbered {
+                headers.insert(name.clone(), (attempt - spent + 1).to_string());
+            }
+            let body = gzipped_body.as_ref().or(serialized_body.as_ref());
+            let sent = if delivery == Delivery::Streamed {
                 self.api_client
                     .send_streaming(
                         params.method,
                         &request_url,
                         &headers,
-                        serialized_body.as_ref(),
+                        body,
                         &send_options,
                     )
                     .await
@@ -937,7 +1054,7 @@ impl BaseApi {
                         params.method,
                         &request_url,
                         &headers,
-                        serialized_body.as_ref(),
+                        body,
                         &send_options,
                     )
                     .await
@@ -961,6 +1078,15 @@ impl BaseApi {
                     return Err(err);
                 }
             };
+
+            /* The server does not take a compressed body. It has not acted on the
+             * request, so the body goes out once more as it is; this is no retry. */
+            if response.status_code() == {{{requestControls.plainBodyStatus}}} && gzipped_body.take().is_some() {
+                remove_header(&mut headers, "Content-Encoding");
+                if refresh_request_headers(effective_auth, &mut headers, &own_headers, trace, hooked, params.method, &request_url).await? {
+                    continue;
+                }
+            }
 
             /* A 401 on a request signed by a token flow means the cached token
              * was revoked or rotated: drop it, get a new one (a refresh grant
@@ -1039,7 +1165,23 @@ impl BaseApi {
             ));
         }
 
-        Ok(response)
+        Ok(Outcome::Answered(response))
+    }
+
+    /// Invokes an operation and returns its response once the headers have arrived,
+    /// with the body unread and undecoded, whatever the operation declares (D965).
+    /// Everything up to the response headers is the buffered call.
+    pub async fn invoke_api_for_unread_response(
+        &self,
+        params: InvokeApiParams<'_>,
+    ) -> Result<ByteStream, Box<dyn std::error::Error + Send + Sync>> {
+        let mut scope = CallScope::new();
+        let result = self.open_scoped(params, &mut scope).await.map(|response| {
+            let (status, headers, body) = response.into_parts();
+            ByteStream::new(status, headers, body)
+        });
+        scope.finish(&result);
+        result
     }
 
     /// Invokes an operation whose success response is binary and returns its
@@ -1052,20 +1194,9 @@ impl BaseApi {
         &self,
         params: InvokeApiParams<'_>,
     ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
-        let mut scope = CallScope::new();
-        let result = match self.invoke_scoped_for(params, &mut scope, true).await {
-            Ok(Delivered::Streamed(response)) => {
-                let (status, headers, body) = response.into_parts();
-                let stream = ByteStream::new(status, headers.clone(), body);
-                Ok(ApiResult::new(status, Some(stream), String::new(), headers))
-            }
-            Ok(Delivered::Buffered(_)) => {
-                unreachable!("a stream call is sent through send_streaming")
-            }
-            Err(err) => Err(err),
-        };
-        scope.finish(&result);
-        result
+        let stream = self.invoke_api_for_unread_response(params).await?;
+        let (status, headers) = (stream.status_code(), stream.headers().clone());
+        Ok(ApiResult::new(status, Some(stream), String::new(), headers))
     }
 
     /// Invokes an operation whose success response is JSON Lines and returns its
@@ -1091,11 +1222,7 @@ impl BaseApi {
         let method = params.method.to_string();
         let request_path = crate::errors::api_exception::request_path_of(&self.request_url_of(params.path));
         let mut scope = CallScope::new();
-        let result = match self.invoke_scoped_for(params, &mut scope, true).await {
-            Ok(Delivered::Streamed(response)) => Ok(response),
-            Ok(Delivered::Buffered(_)) => unreachable!("a stream call is sent through send_streaming"),
-            Err(err) => Err(err),
-        };
+        let result = self.open_scoped(params, &mut scope).await;
         scope.finish(&result);
         let (status, headers, body) = result?.into_parts();
         Ok(JsonLinesStream::new(
@@ -1113,13 +1240,11 @@ impl BaseApi {
     /// call, so the headers and the credential are built again and the call hook
     /// runs again; the stream adds `Cache-Control: no-cache` and
     /// `Accept-Encoding: identity` unless the caller set them, and
-    /// `Last-Event-ID` once it has an id. `credential` is the per-call
-    /// authenticator `params.auth` was taken from. With `raw` each `data` field is
-    /// handed over as a `String` instead of being decoded as JSON.
+    /// `Last-Event-ID` once it has an id. With `raw` each `data` field is handed
+    /// over as a `String` instead of being decoded as JSON.
     pub async fn invoke_api_for_sse<T>(
         &self,
-        mut params: InvokeApiParams<'_>,
-        credential: Option<Arc<dyn Authenticator>>,
+        mut call: OperationCall,
         options: Option<&StreamOptions>,
         terminator: Option<&str>,
         raw: bool,
@@ -1127,23 +1252,12 @@ impl BaseApi {
     where
         T: DeserializeOwned + Send + 'static,
     {
-        params.call.idle_timeout = options.and_then(|o| o.get_idle_timeout());
-        for (name, value) in [("Cache-Control", "no-cache"), ("Accept-Encoding", "identity")] {
-            let set = params
-                .header_params
-                .keys()
-                .chain(params.call.headers.keys())
-                .chain(self.config.default_headers().keys())
-                .any(|k| k.eq_ignore_ascii_case(name));
-            if !set {
-                params.header_params.insert(name.to_string(), value.to_string());
-            }
-        }
-        let has_body = params.body.is_some() || params.source.is_some() || params.multipart.is_some();
-        let single_use_body = params.source.as_ref().is_some_and(|source| !source.is_replayable());
-        let method = params.method.to_string();
-        let request_path = crate::errors::api_exception::request_path_of(&self.request_url_of(params.path));
-        let call = StreamCall::of(params, credential);
+        call.call.idle_timeout = options.and_then(|o| o.get_idle_timeout());
+        self.add_event_stream_headers(&mut call);
+        let has_body = call.body.is_some() || call.source.is_some() || call.multipart.is_some();
+        let single_use_body = call.source.as_ref().is_some_and(|source| !source.is_replayable());
+        let method = call.method;
+        let request_path = crate::errors::api_exception::request_path_of(&self.request_url_of(&call.path));
         let base = self.clone();
         let call = Arc::new(call);
         let opener: EventOpener = Box::new(move |last_event_id: String| {
@@ -1158,7 +1272,7 @@ impl BaseApi {
             options,
             has_body,
             single_use_body,
-            &method,
+            method,
             &request_path,
             self.api_client.clock(),
             self.api_client.jitter(),
@@ -1166,20 +1280,32 @@ impl BaseApi {
         .await
     }
 
+    /// Adds the headers that every event stream sends, unless the caller set them.
+    fn add_event_stream_headers(&self, call: &mut OperationCall) {
+        let defaults = without_headers(self.config.default_headers(), &call.call.omit_headers);
+        for (name, value) in [("Cache-Control", "no-cache"), ("Accept-Encoding", "identity")] {
+            let set = call
+                .header_params
+                .keys()
+                .chain(call.call.headers.keys())
+                .chain(defaults.keys())
+                .any(|k| k.eq_ignore_ascii_case(name));
+            if !set {
+                call.header_params.insert(name.to_string(), value.to_string());
+            }
+        }
+    }
+
     /// Sends one request of an event stream: a whole call of its own, so the call
     /// hook, the headers and the credential are the ones of a first request, plus
     /// `Last-Event-ID` when there is an id.
     async fn open_event_stream(
         &self,
-        call: &StreamCall,
+        call: &OperationCall,
         last_event_id: &str,
     ) -> Result<ApiStreamResponse, Box<dyn std::error::Error + Send + Sync>> {
         let mut scope = CallScope::new();
-        let result = match self.invoke_scoped_for(call.params(last_event_id), &mut scope, true).await {
-            Ok(Delivered::Streamed(response)) => Ok(response),
-            Ok(Delivered::Buffered(_)) => unreachable!("a stream call is sent through send_streaming"),
-            Err(err) => Err(err),
-        };
+        let result = self.open_scoped(call.after_event(last_event_id).params(), &mut scope).await;
         scope.finish(&result);
         result
     }
@@ -1823,6 +1949,32 @@ fn is_text_media_type(media_type: &str) -> bool {
         || media_type.ends_with("+xml")
 }
 
+/// Compresses a request body. The header holds no time, so the same body always
+/// gives the same bytes.
+fn gzip_bytes(plain: &[u8]) -> std::io::Result<Vec<u8>> {
+    use std::io::Write as _;
+    let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+    encoder.write_all(plain)?;
+    encoder.finish()
+}
+
+/// The host part of an absolute URL as it is written, user information and port
+/// included, or `None` for a URL that is not absolute.
+fn written_authority(url: &str) -> Option<&str> {
+    let (_, rest) = url.split_once("://")?;
+    Some(&rest[..rest.find(['/', '?', '#']).unwrap_or(rest.len())])
+}
+
+/// Whether `text` is an http or https URL with a host.
+fn is_absolute_http_url(text: &str) -> bool {
+    /* The URL parser drops a tab or a line break and reads a host from the path of
+     * `http:///path`, so the text is checked as well. */
+    (text.starts_with("http://") || text.starts_with("https://"))
+        && !text.contains(|c: char| c.is_control())
+        && written_authority(text).is_some_and(|authority| !authority.is_empty())
+        && reqwest::Url::parse(text).is_ok_and(|parsed| parsed.has_host())
+}
+
 /// Whether every character of `text` is an RFC 3986 query character
 /// (unreserved, sub-delims, `:`, `@`, `/` or `?`) or part of a `%` followed by
 /// exactly two hex digits.
@@ -2040,8 +2192,8 @@ mod tests {
     use super::{
         build_query_string, fits_budget, is_retryable_error, is_retryable_status,
         jitter_sample, parse_retry_after, parse_retry_after_ms, retry_delay, serialize_body, should_retry,
-        BaseApi, CallOptions,
-        InvokeApiParams,
+        BaseApi, CallAuth, CallOptions,
+        InvokeApiParams, OperationCall,
     };
     use crate::api_client::{ApiClient, RequestBody};
     use crate::clock::Clock;
@@ -4213,6 +4365,28 @@ mod tests {
         }
     }
 
+    fn event_call() -> OperationCall {
+        OperationCall {
+            operation: "TestApi.test",
+            method: "GET",
+            path: "/items/7".to_string(),
+            operation_id: "echo_operation",
+            url_template: "/items/{id}",
+            query_params: Vec::new(),
+            header_params: HashMap::new(),
+            body: None,
+            multipart: None,
+            ordered_multipart: None,
+            source: None,
+            accepts: vec!["text/event-stream"],
+            content_type: "application/json".to_string(),
+            return_type: "",
+            auth: CallAuth::Inherit,
+            call: CallOptions::default(),
+            error_schemas: &[],
+        }
+    }
+
     #[tokio::test]
     /* bhv: sse013 */
     async fn an_sse_reconnect_rebuilds_the_headers_so_a_refreshed_token_is_the_one_sent() {
@@ -4224,7 +4398,7 @@ mod tests {
         let options = crate::stream_options::StreamOptions::new().reconnect_delay(std::time::Duration::from_millis(1));
 
         let mut stream = api
-            .invoke_api_for_sse::<String>(call_params(CallOptions::default()), None, Some(&options), None, true)
+            .invoke_api_for_sse::<String>(event_call(), Some(&options), None, true)
             .await
             .expect("the first connection opens");
         while let Some(event) = stream.next().await {

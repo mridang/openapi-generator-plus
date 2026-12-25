@@ -8,6 +8,8 @@ template php/api/content_type_parameter.mustache
 template php/api/cookie_value_optional.mustache
 template php/api/cookie_value_required.mustache
 template php/api/operation_auth_argument.mustache
+template php/api/operation_call.mustache
+template php/api/operation_companions_interface.mustache
 template php/api/operation_doc_deprecated.mustache
 template php/api/operation_doc_examples.mustache
 template php/api/operation_doc_info_tail.mustache
@@ -25,6 +27,7 @@ template php/api/operation_pages_interface.mustache
 template php/api/operation_prelude.mustache
 template php/api/operation_result_method.mustache
 template php/api/operation_stream_method.mustache
+template php/api/operation_streaming_response.mustache
 template php/api/operation_void_method.mustache
 template php/api/options.mustache
 template php/api/response_headers.mustache
@@ -59,6 +62,7 @@ template php/auth/scheme_authenticator.mustache
 template php/authenticator.mustache
 template php/base_api.mustache
 template php/body_source.mustache
+template php/built_request.mustache
 template php/byte_stream.mustache
 template php/call_hook.mustache
 template php/call_hook_chain.mustache

@@ -8,7 +8,7 @@ from decimal import Decimal
 import pytest
 from faker import Faker
 from pydantic import ValidationError
-from {{packageName}}.api.base_api import BaseApi
+from {{packageName}}.api.base_api import BaseApi, _ApiCall
 from {{packageName}}.api_http_response import ApiHttpResponse, ResponseHeaders
 from {{packageName}}.configuration import Configuration
 from {{packageName}}.secret_string import SecretString
@@ -487,7 +487,7 @@ class TestDecodeFailurePath:
         # The same body as the response of a call fails with the same text.
         api = BaseApi(api_client=_FixedReplyClient(payload), config=Configuration(base_url='http://localhost'))
         with pytest.raises(SerializationException) as failure:
-            await api._invoke_api('GET', '/items', {}, {}, None, ['application/json'], 'application/json', type_name)
+            await api._invoke_api(_ApiCall('GET', '/items', {}, {}, None, ['application/json'], 'application/json', type_name))
         assert str(failure.value) == text
         assert failure.value.status_code == 200
         assert failure.value.cause is not None

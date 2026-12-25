@@ -57,16 +57,7 @@
 {{/vendorExtensions.py.seeAlso}}
         """
         result = await self.{{vendorExtensions.op.httpInfoName}}(
-{{#vendorExtensions.decided.callSignatureNoServer}}
-            {{{decidedSlot.slotText.forward}}},
-{{/vendorExtensions.decided.callSignatureNoServer}}
-{{#vendorExtensions.py.serverArgument}}
-            server=server,
-{{/vendorExtensions.py.serverArgument}}
-{{#vendorExtensions.py.requestContentTypeArgument}}
-            request_content_type=request_content_type,
-{{/vendorExtensions.py.requestContentTypeArgument}}
-        )
+{{>api/operation_forward}}        )
 
 {{#vendorExtensions.py.when.returningFlag}}
         if result.data is None:
@@ -128,72 +119,7 @@
             `{{{description}}} <{{{url}}}>`_
 {{/vendorExtensions.py.seeAlso}}
         """
-{{#vendorExtensions.py.when.urlPagedFlag}}
-        return await self.{{vendorExtensions.op.pageFetchName}}(
-{{#vendorExtensions.decided.callSignatureNoServer}}
-            {{{decidedSlot.slotText.forward}}},
-{{/vendorExtensions.decided.callSignatureNoServer}}
-{{#vendorExtensions.py.requestContentTypeArgument}}
-            request_content_type=request_content_type,
-{{/vendorExtensions.py.requestContentTypeArgument}}
-        )
-
-    async def {{vendorExtensions.op.pageFetchName}}(
-        self,
-{{>api/operation_args}}        page_url: Optional[str] = None,
-    ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
-        """One page of the list: the first when ``page_url`` is ``None``, else the URL the previous page named."""
-{{/vendorExtensions.py.when.urlPagedFlag}}
-{{>api/operation_prelude}}
-{{#vendorExtensions.py.when.urlPagedFlag}}
-        if page_url is not None:
-            path = page_url
-            query_params.clear()
-            if options is not None and options.raw_query:
-                # The next URL is used as given, so the raw query is not appended again.
-                options = _replace_options(options, raw_query=None)
-{{/vendorExtensions.py.when.urlPagedFlag}}
-{{#vendorExtensions.py.when.multipleSuccessesFlag}}
-        def decode_success(status_code: int, body: str) -> Any:
-            """Decode the body by the status code the server answered with."""
-{{#vendorExtensions.py.successResponses}}
-            if {{{statusTest}}}:
-                return {{{vendorExtensions.op.successUnionType}}}(self._object_serializer.deserialize(body, '{{{returnType}}}'))
-{{/vendorExtensions.py.successResponses}}
-            return self._object_serializer.deserialize(body, '{{{vendorExtensions.op.successUnionType}}}')
-
-{{/vendorExtensions.py.when.multipleSuccessesFlag}}
-{{#vendorExtensions.py.typedErrorImport}}
-        from .. import errors as _errors
-
-{{/vendorExtensions.py.typedErrorImport}}
-        return await self._invoke_api_for_{{vendorExtensions.py.resultInvoker}}(
-            '{{httpMethod}}',
-            path,
-            query_params,
-            header_params,
-            body,
-            [{{#vendorExtensions.py.produces}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.produces}}],
-            {{{vendorExtensions.py.contentTypeArgument}}},
-{{#vendorExtensions.py.decodedReturnTypeArgument}}
-            {{{.}}},
-{{/vendorExtensions.py.decodedReturnTypeArgument}}
-            {{{vendorExtensions.py.authenticatorArgument}}},
-{{#vendorExtensions.py.rawBodyArgument}}
-            raw_body=True,
-{{/vendorExtensions.py.rawBodyArgument}}
-            operation_name='{{operationId}}',
-            operation_id='{{{vendorExtensions.decided.opIdLiteral}}}',
-            url_template='{{{vendorExtensions.decided.opUrlTemplate}}}',
-            request_options=options,
-{{#vendorExtensions.py.decodeSuccessArgument}}
-            decode_success=decode_success,
-{{/vendorExtensions.py.decodeSuccessArgument}}
-{{#vendorExtensions.py.when.typedErrors}}
-            error_schemas={
-{{#vendorExtensions.op.errorSchemaResponses}}
-                '{{{status}}}': _errors.{{{schemaClassName}}}.from_error_response,
-{{/vendorExtensions.op.errorSchemaResponses}}
-            },
-{{/vendorExtensions.py.when.typedErrors}}
-        )
+        call = self._{{vendorExtensions.op.helperName}}_call(
+{{>api/operation_forward}}        )
+        return await self._invoke_api_for_{{vendorExtensions.py.resultInvoker}}(call)
+{{>api/api_request}}

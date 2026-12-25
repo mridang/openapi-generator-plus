@@ -18,7 +18,7 @@ import brotli
 import pytest
 import zstandard
 from petstore_client._httpx_api_client import HttpxApiClient
-from petstore_client.api.base_api import BaseApi
+from petstore_client.api.base_api import BaseApi, _ApiCall
 from petstore_client.api_result import ApiResult
 from petstore_client.auth.bearer_authenticator import BearerAuthenticator
 from petstore_client.body_source import BodySource
@@ -34,6 +34,7 @@ from petstore_client.errors import (
     ResponseTooLargeException,
     StreamException,
 )
+from petstore_client.request_options import RequestOptions
 from petstore_client.transport_options import TransportOptions, TransportOptionsBuilder
 
 
@@ -151,7 +152,7 @@ async def _get(
 
 async def _open(client: HttpxApiClient, url: str) -> ByteStream:
     result = await _api(client, url)._invoke_api_for_stream(
-        "GET", "/file", {}, {}, None, ["*/*"], None
+        _ApiCall("GET", "/file", {}, {}, None, ["*/*"], None)
     )
     assert result.data is not None
     return result.data
@@ -220,7 +221,9 @@ class TestTheSameRequest:
                 "POST", "/things", headers={"X-Extra": "v"}, body={"name": "\u00fc"}
             )
             await api._request("POST", "/things")
-            await api._request("DELETE", "/things")
+            await api._request(
+                "DELETE", "/things", options=RequestOptions(omit_headers=["x-team"])
+            )
             for body in (
                 BodySource.of(b"whole"),
                 BodySource.once(pieces()),
@@ -232,7 +235,7 @@ class TestTheSameRequest:
                     else "application/octet-stream"
                 )
                 await api._invoke_api(
-                    "PUT", "/things", {}, {}, body, ["application/json"], kind, None
+                    _ApiCall("PUT", "/things", {}, {}, body, ["application/json"], kind)
                 )
             client.close()
             sent = [
@@ -253,6 +256,21 @@ class TestTheSameRequest:
         by_httpx = await send(HttpxApiClient(cleared))
         assert by_httpx == await send(DefaultApiClient(cleared))
         assert "User-Agent" not in "".join(by_httpx)
+
+        controlled = (
+            TransportOptions.builder()
+            .default_header("X-Team", "core")
+            .attempt_header("X-Attempt")
+            .compress_requests(True)
+            .build()
+        )
+        by_httpx = await send(HttpxApiClient(controlled))
+        assert by_httpx == await send(DefaultApiClient(controlled))
+        assert ["('X-Team', 'core')" in request for request in by_httpx] == [
+            True
+        ] * 3 + [False] + [True] * 3
+        assert all("('X-Attempt', '1')" in request for request in by_httpx)
+        assert "('Content-Encoding', 'gzip')" in by_httpx[1]
 
         for client in (HttpxApiClient(_options().build()), DefaultApiClient(plain)):
             with pytest.raises(ValueError, match="Not supported URL scheme ftp"):

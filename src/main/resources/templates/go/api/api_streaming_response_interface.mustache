@@ -1,0 +1,6 @@
+	// The {{operationId}} operation with its response body as an unread stream.
+{{#vendorExtensions.go.interfaceDeprecations}}
+	//
+	// {{{.}}}
+{{/vendorExtensions.go.interfaceDeprecations}}
+	{{vendorExtensions.op.streamingResponseName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ByteStream, error)

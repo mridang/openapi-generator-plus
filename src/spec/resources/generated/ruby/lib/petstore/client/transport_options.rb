@@ -81,6 +81,21 @@ module Petstore::Client
     # @return [String, nil] the header name, or +nil+ when no key is added (the default)
     attr_reader :idempotency_header
 
+    # The name of the header that carries the number of the attempt, such as
+    # +X-Attempt-Number+: +1+ for the first send and one more for each retry.
+    # It is the +attempt+ of the {RetryInfo} a call hook is told of. A header of
+    # that name in the default or the per-call headers is kept instead.
+    # @return [String, nil] the header name, or +nil+ when no number is sent (the default)
+    attr_reader :attempt_header
+
+    # Whether the bodies the SDK serialises (JSON, forms and text) are sent
+    # gzipped with +Content-Encoding: gzip+. A {BodySource}, a multipart body and a
+    # call that carries its own +Content-Encoding+ header are never compressed.
+    # When the server answers 415, the body is sent once more as it is, whatever the
+    # method; that is not a retry.
+    # @return [Boolean] (default +false+)
+    attr_reader :compress_requests
+
     # How many times a failed request is sent again: after a network error
     # that happened before any response, and after a 408, 409, 429 or 5xx
     # (not 501) response. +0+ turns retries off. Waits grow from 0.5 s to a
@@ -148,7 +163,7 @@ module Petstore::Client
                    follow_redirects:, max_redirects:, user_agent:,
                    default_headers:, inject_request_id:, max_retries: 2, jitter: true, connection: nil,
                    idle_timeout: 60_000, max_response_bytes: nil, content_decoders: {}, cancellation_token: nil,
-                   idempotency_header: nil)
+                   idempotency_header: nil, attempt_header: nil, compress_requests: false)
       self.class.validate_proxy!(proxy)
       self.class.validate_max_redirects!(max_redirects)
       self.class.validate_connection!(connection, verify_ssl, ca_cert_path, proxy)
@@ -170,6 +185,8 @@ module Petstore::Client
       @content_decoders = self.class.validate_content_decoders!(content_decoders)
       @cancellation_token = cancellation_token
       @idempotency_header = self.class.validate_idempotency_header!(idempotency_header)
+      @attempt_header = self.class.validate_attempt_header!(attempt_header)
+      @compress_requests = compress_requests ? true : false
       freeze
     end
 
@@ -277,11 +294,38 @@ module Petstore::Client
     # @return [String, nil] +val+
     # @raise [ArgumentError] if it is not +nil+ or a valid header name
     def self.validate_idempotency_header!(val)
+      validate_header_name!('idempotencyHeader', val)
+    end
+
+    # Validate the name of the attempt number header by the rule of
+    # {.validate_idempotency_header!}.
+    # @api private
+    # @param val [String, nil] the header name
+    # @return [String, nil] +val+
+    # @raise [ArgumentError] if it is not +nil+ or a valid header name
+    def self.validate_attempt_header!(val)
+      validate_header_name!('attemptHeader', val)
+    end
+
+    # @api private
+    def self.validate_header_name!(option, val)
       return nil if val.nil?
 
-      raise ArgumentError, "Invalid idempotencyHeader: must be a valid HTTP header name (got '#{val}')" unless val.is_a?(String) && val.match?(/\A[A-Za-z0-9!#$%&'*+\-.^_`|~]+\z/)
+      raise ArgumentError, "Invalid #{option}: must be a valid HTTP header name (got '#{val}')" unless val.is_a?(String) && val.match?(/\A[A-Za-z0-9!#$%&'*+\-.^_`|~]+\z/)
 
       val
+    end
+    private_class_method :validate_header_name!
+
+    # Validate the default headers one call leaves out: +nil+ or a list of names.
+    # @api private
+    # @param val [Array<String>, nil] the header names
+    # @return [Array<String>, nil] +val+
+    # @raise [ArgumentError] if it is not +nil+ or a list of strings
+    def self.validate_omit_headers!(val)
+      return val if val.nil? || (val.is_a?(Array) && val.all?(String))
+
+      raise ArgumentError, "Invalid omit_headers: must be an Array of String header names (got #{val.inspect})"
     end
 
     # Validate a map of content decoders, so the check holds for direct
@@ -397,7 +441,8 @@ module Petstore::Client
         "proxy=#{self.class.redact_url(@proxy).inspect} timeout=#{@timeout.inspect} " \
         "follow_redirects=#{@follow_redirects.inspect} max_redirects=#{@max_redirects.inspect} " \
         "user_agent=#{@user_agent.inspect} default_headers=#{self.class.redact_headers(@default_headers).inspect} " \
-        "inject_request_id=#{@inject_request_id.inspect} idempotency_header=#{@idempotency_header.inspect} max_retries=#{@max_retries.inspect} " \
+        "inject_request_id=#{@inject_request_id.inspect} idempotency_header=#{@idempotency_header.inspect} " \
+        "attempt_header=#{@attempt_header.inspect} compress_requests=#{@compress_requests.inspect} max_retries=#{@max_retries.inspect} " \
         "jitter=#{@jitter.inspect} " \
         "idle_timeout=#{@idle_timeout.inspect} max_response_bytes=#{@max_response_bytes.inspect} " \
         "content_decoders=#{@content_decoders.keys.inspect}>"
@@ -411,6 +456,8 @@ module Petstore::Client
     # - +follow_redirects+ -- +true+
     # - +inject_request_id+ -- +false+
     # - +idempotency_header+ -- +nil+ (no key is added)
+    # - +attempt_header+ -- +nil+ (no attempt number is sent)
+    # - +compress_requests+ -- +false+
     # - +timeout+ -- +60_000+ (60 seconds)
     # - +max_retries+ -- +2+
     # - +idle_timeout+ -- +60_000+ (60 seconds)
@@ -430,6 +477,8 @@ module Petstore::Client
         @default_headers = {} # : Hash[String, String]
         @inject_request_id = false
         @idempotency_header = nil
+        @attempt_header = nil
+        @compress_requests = false
         @max_retries = 2
         @jitter = true
         @idle_timeout = 60_000
@@ -544,6 +593,26 @@ module Petstore::Client
         self
       end
 
+      # Set the name of the header that carries the number of the attempt (see
+      # {TransportOptions#attempt_header}).
+      # @param val [String, nil] the header name, such as +X-Attempt-Number+, or
+      #   +nil+ to send no number (default)
+      # @return [self]
+      # @raise [ArgumentError] if it is not +nil+ or a valid HTTP header name
+      def attempt_header(val)
+        @attempt_header = TransportOptions.validate_attempt_header!(val)
+        self
+      end
+
+      # Set whether the bodies the SDK serialises are sent gzipped (see
+      # {TransportOptions#compress_requests}).
+      # @param val [Boolean] +true+ to compress, +false+ to send them as they are (default)
+      # @return [self]
+      def compress_requests(val)
+        @compress_requests = val ? true : false
+        self
+      end
+
       # Set how many times a failed request is sent again (see
       # {TransportOptions#max_retries}).
       # @param val [Integer] the retry count; +0+ disables retries (default +2+)
@@ -624,7 +693,9 @@ module Petstore::Client
           max_response_bytes: @max_response_bytes,
           content_decoders: @content_decoders.dup,
           cancellation_token: @cancellation_token,
-          idempotency_header: @idempotency_header
+          idempotency_header: @idempotency_header,
+          attempt_header: @attempt_header,
+          compress_requests: @compress_requests
         )
       end
     end

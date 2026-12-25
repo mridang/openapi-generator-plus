@@ -1,0 +1,28 @@
+
+{{#vendorExtensions.rust.allowDeprecatedLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.allowDeprecatedLines}}
+    fn {{vendorExtensions.op.asRequestName}}(
+        &self,
+{{>api/api_declared_arguments}}
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        {{classname}}::{{vendorExtensions.op.asRequestName}}(
+            self,
+{{>api/api_forwarded_arguments}}
+        )
+    }
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+
+{{#vendorExtensions.rust.allowDeprecatedLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.allowDeprecatedLines}}
+    fn {{vendorExtensions.op.streamingResponseName}}(
+        &self,
+{{>api/api_declared_arguments}}
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        {{classname}}::{{vendorExtensions.op.streamingResponseName}}(
+            self,
+{{>api/api_forwarded_arguments}}
+        )
+    }
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}

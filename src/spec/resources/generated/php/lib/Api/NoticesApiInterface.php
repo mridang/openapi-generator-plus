@@ -17,13 +17,15 @@ declare(strict_types=1);
 namespace PetstoreClient\Api;
 
 use PetstoreClient\ApiResult;
+use PetstoreClient\BuiltRequest;
+use PetstoreClient\ByteStream;
 use PetstoreClient\Api\Options\AcknowledgeNoticeOptions;
 use PetstoreClient\Api\Options\AttachNoticeImageOptions;
 
 /**
  * Contract of {@see NoticesApi}: every operation of the Notices API group and its
- * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
- * your own tests.
+ * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to
+ * substitute a hand-written fake in your own tests.
  */
 interface NoticesApiInterface
 {
@@ -33,7 +35,7 @@ interface NoticesApiInterface
      * Response 200 example: Example
      * {"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
@@ -44,7 +46,7 @@ interface NoticesApiInterface
      * Acknowledge a notice, with its status code, headers and body.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\NoticeAcknowledgement>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -52,8 +54,30 @@ interface NoticesApiInterface
     public function acknowledgeNoticeWithHttpInfo(?AcknowledgeNoticeOptions $options = null): ApiResult;
 
     /**
+     * Builds the request of acknowledgeNotice and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     */
+    public function acknowledgeNoticeAsRequest(?AcknowledgeNoticeOptions $options = null): BuiltRequest;
+
+    /**
+     * Performs acknowledgeNotice and returns once the response headers arrive, with the body unread and
+     * undecoded. Read the {@see ByteStream} and close it.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function acknowledgeNoticeWithStreamingResponse(?AcknowledgeNoticeOptions $options = null): ByteStream;
+
+    /**
      * Attach an image to the notice board
-     * @param AttachNoticeImageOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param AttachNoticeImageOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/octet-stream)
      * @throws \PetstoreClient\Errors\ApiException
@@ -65,7 +89,8 @@ interface NoticesApiInterface
     /**
      * Attach an image to the notice board, with its status code, headers and body.
      *
-     * @param AttachNoticeImageOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param AttachNoticeImageOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/octet-stream)
      * @return ApiResult<null>
@@ -74,4 +99,17 @@ interface NoticesApiInterface
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function attachNoticeImageWithHttpInfo(\PetstoreClient\BodySource $body, ?AttachNoticeImageOptions $options = null, ?string $requestContentType = null): ApiResult;
+
+    /**
+     * Builds the request of attachNoticeImage and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param AttachNoticeImageOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/octet-stream)
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function attachNoticeImageAsRequest(\PetstoreClient\BodySource $body, ?AttachNoticeImageOptions $options = null, ?string $requestContentType = null): BuiltRequest;
 }

@@ -541,7 +541,7 @@ end
 
 ### Per-call options
 
-Every operation takes an optional options struct, even one with no query, header, form or cookie parameter. It carries `timeout` (milliseconds), `headers` (a map), `max_retries`, `raw_query` and `raw_body`; there is no per-call credential. The same settings can be passed as `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:raw_body` in the trailing `opts` keyword list, which wins over the struct. Each replaces the client's own setting for that one call. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `raw_body` is a map from a field name to any JSON value; see Undocumented fields and endpoints.
+Every operation takes an optional options struct, even one with no query, header, form or cookie parameter. It carries `timeout` (milliseconds), `headers` (a map), `omit_headers` (a list of names), `max_retries`, `raw_query`, `raw_body` and `request_url`; there is no per-call credential. The same settings can be passed as `:timeout`, `:headers`, `:omit_headers`, `:max_retries`, `:raw_query`, `:raw_body` and `:request_url` in the trailing `opts` keyword list, which wins over the struct. Each replaces the client's own setting for that one call. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `raw_body` is a map from a field name to any JSON value; see Undocumented fields and endpoints. `omit_headers` and `request_url` are described in Request controls.
 
 ```elixir file
 defmodule PerCall do
@@ -574,6 +574,16 @@ defmodule Undocumented do
   end
 end
 ```
+
+### Request controls
+
+- **Leave out a default header.** The per-call option `omit_headers: ["X-Team"]` sends one call as if neither the configuration nor the transport options held a default header of that name, in any case. A header you set on the call itself, and the credential, are still sent.
+- **Call a URL the server returned.** The per-call option `request_url: url` runs an operation against an absolute `http` or `https` URL, such as a saved link or a delta link, and still returns its typed result. The URL takes the place of the base URL, the path and the documented query, so the path and query arguments of that call are not sent. The credential is sent only to the origin (scheme, host and port) of the base URL; your default headers are sent wherever the call goes. On a `..._pages` function the URL is the first page.
+- **Build a request without sending it.** Every operation has an `..._as_request` variant that returns a `BuiltRequest` with `method`, `url`, `headers` and `body`, for a batch or a sender of your own. It holds the credential, so do not log its headers. Nothing is sent, and the call hook is not called.
+- **Read any response as a stream.** Every operation that returns a decoded body has a `..._with_streaming_response` variant that returns a `ByteStream` as soon as the headers arrive, with the body unread and undecoded. Close it when you are done.
+- **Name an uploaded file.** `BodySource.of_file("scan.pdf") |> BodySource.with_filename("invoice.pdf") |> BodySource.with_content_type("application/pdf")` sets the filename and the media type of a multipart file part. Without them the part is sent under the name of its field.
+- **Number the attempts.** `TransportOptions.new(attempt_header: "X-Attempt-Number")` sends the number of the attempt on every send, `1` for the first, so a server can tell a retry from a first attempt. It is off by default.
+- **Compress request bodies.** `TransportOptions.new(compress_requests: true)` sends JSON, form and text bodies gzipped. Streamed and multipart bodies are sent as they are, and a body that a server refuses with 415 is sent once more uncompressed. It is off by default.
 
 ### Raw responses, timeouts and the request id
 

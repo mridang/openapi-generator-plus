@@ -133,7 +133,6 @@ class DartOperationViewTest {
     arguments("id", "options");
     assertThat(view.leadingArgumentNames()).containsExactly("id", "options");
     assertThat(view.argumentNames()).isEqualTo("id, options");
-    assertThat(view.leadingParameters()).hasSize(2);
     assertThat(view.leadingPageArguments()).hasSize(2);
     assertThat(view.when().getOrDefault("optionsArgument", java.util.List.of())).hasSize(1);
   }
@@ -311,9 +310,52 @@ class DartOperationViewTest {
 
   @Test
   void theStreamInvokerFollowsTheStreamKind() {
-    assertThat(view.streamInvoker()).isEqualTo("invokeApiForJsonLines");
+    assertThat(view.streamInvoker()).isEqualTo("invokeForJsonLines");
+    assertThat(view.eventStream()).isEqualTo("false");
     keys.put("streamsSse", true);
-    assertThat(view.streamInvoker()).isEqualTo("invokeApiForSse");
+    assertThat(view.streamInvoker()).isEqualTo("invokeForSse");
+    assertThat(view.eventStream()).isEqualTo("true");
+  }
+
+  @Test
+  void aCallIsNamedAfterItsMethodAndTakesTheArgumentsOfIt() {
+    op.operationId = "find";
+    deco.put("helperName", "find");
+    arguments("id", "options");
+    assertThat(view.callName()).isEqualTo("_findCall");
+    assertThat(view.methodName()).isEqualTo("find");
+    assertThat(view.leadingParameters()).hasSize(2);
+    assertThat(view.leadingArgumentNames()).containsExactly("id", "options");
+    assertThat(view.requestParameters()).isEqualTo(view.parameters());
+    keys.put("hasMultipleConsumes", true);
+    assertThat(view.leadingParameters()).endsWith("String? requestContentType");
+    assertThat(view.leadingArgumentNames()).endsWith("requestContentType");
+    assertThat(view.requestParameters()).endsWith(", [String? requestContentType]");
+  }
+
+  @Test
+  void theCallOfAStreamTakesTheStreamOptionsToo() {
+    op.operationId = "watch";
+    deco.put("helperName", "watchStream");
+    deco.put("streamMethodName", "watchStream");
+    keys.put("streamOnly", true);
+    arguments("options");
+    assertThat(view.callName()).isEqualTo("_watchStreamCall");
+    assertThat(view.methodName()).isEqualTo("watchStream");
+    assertThat(view.leadingParameters()).endsWith("StreamOptions? streamOptions");
+    assertThat(view.leadingArgumentNames()).containsExactly("options", "streamOptions");
+    assertThat(view.requestParameters()).endsWith(", [StreamOptions? streamOptions]");
+  }
+
+  @Test
+  void onlyThePageFetchPassesTheUrlOfThePage() {
+    arguments("options");
+    assertThat(view.resultArguments()).isEqualTo("options");
+    keys.put("pagination", Map.of("isUrlPaged", true));
+    assertThat(view.leadingParameters()).endsWith("String? pageUrl");
+    assertThat(view.leadingArgumentNames()).containsExactly("options", "null");
+    assertThat(view.resultArguments()).isEqualTo("options, pageUrl");
+    assertThat(view.argumentNames()).isEqualTo("options");
   }
 
   @Test
@@ -374,7 +416,7 @@ class DartOperationViewTest {
     assertThat(view.optionsDocLines()).isEmpty();
     arguments("id", "options");
     assertThat(view.optionsDocLines())
-        .containsExactly("`options` The per-call timeout, retry count, headers and raw query.");
+        .containsExactly("`options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.");
   }
 
   @Test
@@ -466,23 +508,25 @@ class DartOperationViewTest {
 
   @Test
   void theOptionsDocSaysWhatTheOptionsCarry() {
-    assertThat(view.optionsDoc()).isEqualTo("The per-call timeout, retry count, headers and raw query.");
+    assertThat(view.optionsDoc()).isEqualTo("The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.");
   }
 
   @Test
   void theCallIsTheBinaryHelperOrTheTypedResultHelper() {
     op.returnType = "Pet";
-    assertThat(view.invokeCall()).isEqualTo("invokeApiForResult<Pet>");
+    assertThat(view.invokeCall()).isEqualTo("invokeForResult<Pet>");
     keys.put("streamsBinary", true);
-    assertThat(view.invokeCall()).isEqualTo("invokeApiForStream");
+    assertThat(view.invokeCall()).isEqualTo("invokeForStream");
   }
 
   @Test
-  void theRawQueryOfAPageFetchIsDroppedWhenItHasItsOwnUrl() {
+  void thePerCallUrlAndQueryGiveWayToTheUrlOfAPage() {
     deco.put("optionsSafeAccess", "?");
+    assertThat(view.requestUrlArgument()).isEqualTo("options?.requestUrl");
     assertThat(view.rawQueryArgument()).isEqualTo("options?.rawQuery");
     keys.put("pagination", Map.of("isUrlPaged", true));
     assertThat(view.rawQueryArgument()).isEqualTo("pageUrl != null ? null : options?.rawQuery");
+    assertThat(view.requestUrlArgument()).isEqualTo("pageUrl ?? options?.requestUrl");
   }
 
   @Test

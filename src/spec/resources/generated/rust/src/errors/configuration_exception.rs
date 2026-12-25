@@ -15,7 +15,7 @@ use std::fmt;
 /// or called in the wrong order: a proxy URL that does not parse or is not
 /// http(s), a CA certificate file that cannot be read or parsed, a zero or
 /// negative timeout or response size limit, a stream setting out of range, a content decoder name or an idempotency
-/// header name that is not an HTTP token, a server variable outside its enum, a raw query that is not URL query text, a raw body on a body that is not a JSON object, an unknown method or a path of `request`, a malformed argument (bad
+/// or attempt number header name that is not an HTTP token, a server variable outside its enum, a raw query that is not URL query text, a raw body on a body that is not a JSON object, a request URL that is not an absolute http or https URL, an unknown method or a path of `request`, a malformed argument (bad
 /// credentials, a missing required parameter, a header or cookie value that
 /// would corrupt the HTTP message, a malformed request URL), or a call made in
 /// the wrong state (a closed client, an authenticator used before its API
@@ -46,6 +46,9 @@ pub enum ConfigurationException {
     /// The name of the idempotency header is not a valid HTTP header name. Holds the
     /// name as it was given.
     InvalidIdempotencyHeader(String),
+    /// The name of the attempt number header is not a valid HTTP header name. Holds the
+    /// name as it was given.
+    InvalidAttemptHeader(String),
     /// A server variable override is outside the variable's enum.
     InvalidServerVariable(String),
     /// An argument is malformed: bad credentials, a missing required
@@ -63,6 +66,9 @@ pub enum ConfigurationException {
     /// A per-call raw body was given to an operation whose request body is not a
     /// JSON object (a form, multipart, binary, array or scalar body).
     InvalidRawBody,
+    /// A per-call request URL is not an absolute http or https URL. The value is not
+    /// kept, since it can hold a secret.
+    InvalidRequestUrl,
     /// The method given to `request` is not one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE. Holds the
     /// method as it was written.
     InvalidRequestMethod(String),
@@ -105,11 +111,17 @@ impl fmt::Display for ConfigurationException {
                 "Invalid idempotencyHeader: must be a valid HTTP header name (got '{}')",
                 name
             ),
+            Self::InvalidAttemptHeader(name) => write!(
+                f,
+                "Invalid attemptHeader: must be a valid HTTP header name (got '{}')",
+                name
+            ),
             Self::InvalidServerVariable(reason) => write!(f, "invalid server variable: {}", reason),
             Self::InvalidArgument(reason) => write!(f, "invalid argument: {}", reason),
             Self::InvalidRequestBody(reason) => f.write_str(reason),
             Self::InvalidState(reason) => write!(f, "invalid state: {}", reason),
             Self::InvalidRawBody => f.write_str("rawBody can only be added to a JSON object body"),
+            Self::InvalidRequestUrl => f.write_str("requestUrl must be an absolute http or https URL"),
             Self::InvalidRequestMethod(method) => write!(f, "Unsupported HTTP method '{}'", method),
             Self::InvalidRequestPath => f.write_str("The path must start with '/' or be an absolute URL"),
             Self::InvalidRawQuery => {

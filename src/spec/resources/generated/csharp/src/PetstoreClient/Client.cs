@@ -425,7 +425,7 @@ public sealed class Client : IClient
     /// Any JSON value, sent as JSON with <c>Content-Type: application/json</c> unless the headers
     /// name their own content type. A null body sends no body.
     /// </param>
-    /// <param name="options">The timeout, the retry count and the credential origins of this call, or null for the transport's.</param>
+    /// <param name="options">The timeout, the retry count, the credential origins and the omitted default headers of this call, or null for the transport's.</param>
     /// <param name="cancellationToken">Token that cancels the request.</param>
     /// <returns>
     /// The status code, the headers, the raw body, and in <c>Data</c> the decoded JSON of the
@@ -529,24 +529,32 @@ public sealed class Client : IClient
                 }
             }
             Dictionary<string, string> headerParams = [];
-            ApiResult<object?> result = await InvokeApiForResultAsync<object?>(
-                    upper,
-                    path,
-                    queryParams,
-                    headerParams,
-                    body,
-                    JsonAccepts,
-                    "application/json",
+            ApiResult<object?> result = await InvokeForResultAsync<object?>(
+                    new ApiOperationCall
+                    {
+                        Method = upper,
+                        Path = path,
+                        QueryParams = queryParams,
+                        HeaderParams = headerParams,
+                        Body = body,
+                        Accepts = JsonAccepts,
+                        ContentType = "application/json",
+                        Auth = CredentialAllowed(
+                            path,
+                            Config.BaseUrl,
+                            options?.CredentialOrigins ?? []
+                        )
+                            ? null
+                            : NoAuth.Instance,
+                        OperationName = "Client.request",
+                        OperationId = "request",
+                        UrlTemplate = path,
+                        Timeout = options?.Timeout,
+                        ExtraHeaders = headers,
+                        OmitHeaders = options?.OmitHeaders ?? [],
+                        MaxRetries = options?.MaxRetries,
+                    },
                     null,
-                    auth: CredentialAllowed(path, options?.CredentialOrigins ?? [])
-                        ? null
-                        : NoAuth.Instance,
-                    operationName: "Client.request",
-                    operationId: "request",
-                    urlTemplate: path,
-                    timeout: options?.Timeout,
-                    extraHeaders: headers,
-                    maxRetries: options?.MaxRetries,
                     cancellationToken: cancellationToken
                 )
                 .ConfigureAwait(false);
@@ -566,35 +574,6 @@ public sealed class Client : IClient
                 result.RawBody,
                 result.Headers
             );
-        }
-
-        /// <summary>
-        /// Whether the credential of the client may be sent to <paramref name="path"/>: always for a
-        /// path under the base URL, and for an absolute URL only when its origin is that of the base
-        /// URL or one of <paramref name="origins"/>. A URL that holds user information or a backslash
-        /// before its path is refused, because two URL parsers can read a different host from it.
-        /// </summary>
-        private bool CredentialAllowed(string path, IReadOnlyList<string> origins)
-        {
-            if (path.StartsWith('/'))
-            {
-                return true;
-            }
-            string authority = path.Split("://", 2)[1].Split('/', '?', '#')[0];
-            if (
-                authority.Contains('@', StringComparison.Ordinal)
-                || authority.Contains('\\', StringComparison.Ordinal)
-                || !Uri.TryCreate(path, UriKind.Absolute, out Uri? target)
-            )
-            {
-                return false;
-            }
-            return origins
-                .Prepend(Config.BaseUrl)
-                .Any(origin =>
-                    Uri.TryCreate(origin, UriKind.Absolute, out Uri? allowed)
-                    && DefaultApiClient.SameOrigin(allowed, target)
-                );
         }
 
         private static object? QueryValue(object? value)

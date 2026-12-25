@@ -103,6 +103,7 @@ template csharp/api_client.mustache
 template csharp/api_exception.mustache
 template csharp/api_response.mustache
 template csharp/api_result.mustache
+template csharp/built_request.mustache
 template csharp/api_stream_response.mustache
 template csharp/auth/api_key_authenticator.mustache
 template csharp/auth/api_key_location.mustache
@@ -359,6 +360,9 @@ template csharp/api/api_form_blocks.mustache
 template csharp/api/api_cookie_blocks.mustache
 template csharp/api/api_buffered_call.mustache
 template csharp/api/api_interface_buffered_call.mustache
+template csharp/api/api_interface_companions.mustache
+template csharp/api/api_request.mustache
+template csharp/api/api_streaming_response.mustache
 template csharp/model_property.mustache
 template csharp/models/model_object.mustache
 template csharp/models/model_exclusive_union.mustache

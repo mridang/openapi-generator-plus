@@ -443,8 +443,22 @@ final class RubyOperationValues {
         }
         view.put("errorSchemas", errors);
         view.put("invokeMethod", call.callStreamsBinary() ? "invoke_api_for_stream" : "invoke_api_for_result");
+        view.put("requestDeclParams", view.get(call.callStreamOnly() ? "streamDeclParams" : "callDeclParams"));
+        view.put("requestStreamArg", call.callStreamOnly() ? ", stream_options" : "");
+        view.put("describeName", describeName(Objects.toString(decorators.get("helperName"), "")));
         view.put("returnDoc", op.isResponseFile ? "StringIO"
                 : call.callReturns() ? (op.returnType == null ? "" : op.returnType) : "nil");
+    }
+
+    /**
+     * The name of the private method that checks the arguments of an operation and describes its call. The
+     * suffix is long on purpose: a public method of another operation never has it.
+     *
+     * @param method the name of the operation's method, or of its stream method for the stream of a mixed operation
+     * @return the name, or nothing for an operation with no name
+     */
+    static String describeName(final String method) {
+        return method.isEmpty() ? "" : method + "_call_description";
     }
 
     private static void putAuthenticator(final Map<String, Object> view, final DecidedOperationView call,
@@ -497,6 +511,7 @@ final class RubyOperationValues {
                 ? (Map<?, ?>) decorators.get("pagination") : Map.of();
         final boolean urlPaged = isSet(pagination.get("isUrlPaged"));
         view.put("urlPagedBlocks", when(urlPaged));
+        view.put("describeArgs", view.get(urlPaged ? "pageCallArgs" : "callArgs"));
         view.put("directBlocks", when(!urlPaged));
         view.put("tokenBlocks", when(isSet(pagination.get("isToken"))));
         view.put("idBlocks", when(isSet(pagination.get("isId"))));

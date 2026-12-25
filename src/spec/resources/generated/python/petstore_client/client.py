@@ -133,7 +133,8 @@ class ClientProtocol(Protocol):
                 key repeats); a ``None`` value is left out.
             headers: Headers that win over the default headers.
             body: Any JSON value, sent as JSON; ``None`` sends no body.
-            options: The ``timeout``, ``max_retries`` and ``credential_origins`` of this call.
+            options: The ``timeout``, ``max_retries``, ``credential_origins`` and
+                ``omit_headers`` of this call.
 
         Returns:
             The status code, the headers, the raw body and ``data``, the decoded JSON
@@ -381,7 +382,8 @@ class Client:
                 key repeats); a ``None`` value is left out.
             headers: Headers that win over the default headers.
             body: Any JSON value, sent as JSON; ``None`` sends no body.
-            options: The ``timeout``, ``max_retries`` and ``credential_origins`` of this call.
+            options: The ``timeout``, ``max_retries``, ``credential_origins`` and
+                ``omit_headers`` of this call.
 
         Returns:
             The status code, the headers, the raw body and ``data``, the decoded JSON

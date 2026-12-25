@@ -43,6 +43,11 @@ type RequestOptions struct {
 	 * carries them either. */
 	NoDefaultHeaders bool
 
+	/* OmitDefaultHeaders names, in any case, the transport's default headers to
+	 * leave off this one request. It comes from the WithOmitHeaders call option;
+	 * the headers passed with the request are sent whatever their name. */
+	OmitDefaultHeaders []string
+
 	/* Context is the per-call context. Cancelling it aborts the request; the
 	 * error then satisfies errors.Is(err, context.Canceled) and is never a
 	 * *NetworkTimeoutException. A nil Context means context.Background(). It is

@@ -26,6 +26,12 @@ module Petstore::Client
         sig { returns(T.nilable(T::Hash[String, T.untyped])) }
         attr_reader :raw_body
 
+        sig { returns(T.nilable(T::Array[String])) }
+        attr_reader :omit_headers
+
+        sig { returns(T.nilable(String)) }
+        attr_reader :request_url
+
         sig do
           params(
             account_id2: T.nilable(String),
@@ -33,10 +39,12 @@ module Petstore::Client
             headers: T.nilable(T::Hash[String, String]),
             max_retries: T.nilable(Integer),
             raw_query: T.nilable(String),
-            raw_body: T.nilable(T::Hash[String, T.untyped])
+            raw_body: T.nilable(T::Hash[String, T.untyped]),
+            omit_headers: T.nilable(T::Array[String]),
+            request_url: T.nilable(String)
           ).void
         end
-        def initialize(account_id2: T.unsafe(nil), timeout: T.unsafe(nil), headers: T.unsafe(nil), max_retries: T.unsafe(nil), raw_query: T.unsafe(nil), raw_body: T.unsafe(nil)); end
+        def initialize(account_id2: T.unsafe(nil), timeout: T.unsafe(nil), headers: T.unsafe(nil), max_retries: T.unsafe(nil), raw_query: T.unsafe(nil), raw_body: T.unsafe(nil), omit_headers: T.unsafe(nil), request_url: T.unsafe(nil)); end
       end
     end
   end

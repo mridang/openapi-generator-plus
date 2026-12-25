@@ -38,6 +38,32 @@ import Testing
     }
   }
 
+  // bhv: retries962
+  @Test("an attempt header name that is not a valid header name is refused")
+  func testAnAttemptHeaderNameThatIsNotAValidHeaderNameIsRefused() throws {
+    let off = try TransportOptionsBuilder().build()
+    #expect(off.attemptHeader == nil)
+    #expect(!off.compressRequests)
+    let on = try TransportOptionsBuilder().attemptHeader("X-Attempt-Number")
+      .compressRequests(true).build()
+    #expect(on.attemptHeader == "X-Attempt-Number")
+    #expect(on.compressRequests)
+    #expect(
+      on.description.contains(
+        "attemptHeader: X-Attempt-Number, compressRequests: true"))
+    #expect(
+      try TransportOptionsBuilder().attemptHeader("X-A").attemptHeader(nil).build().attemptHeader
+        == nil)
+    for name in ["", " ", "Attempt Number", "Attempt:", "Attempt\r\nX-Evil", "Schl\u{FC}ssel"] {
+      let error = #expect(throws: ConfigurationException.self) {
+        _ = try TransportOptionsBuilder().attemptHeader(name).build()
+      }
+      #expect(
+        error?.errorDescription
+          == "Invalid attemptHeader: must be a valid HTTP header name (got '\(name)')")
+    }
+  }
+
   // bhv: misc135
   @Test("a cancellation handle given to the builder is stored on the built configuration")
   func testACancellationHandleGivenToTheBuilderIsStoredOnTheBuiltConfiguration() throws {

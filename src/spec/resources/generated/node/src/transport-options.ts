@@ -178,19 +178,20 @@ function validateContentDecoderName(encoding: string): string {
 }
 
 /**
- * Reject an idempotency header name that is not an HTTP token.
+ * Reject a header name of an option that is not an HTTP token.
  *
- * @param idempotencyHeader the header name, or null for none
+ * @param option the name of the option, for the message
+ * @param header the header name, or null for none
  * @throws TypeError if the value is not null and not a valid header name
  */
-function assertValidIdempotencyHeader(idempotencyHeader: string | null): void {
+function assertValidHeaderName(option: string, header: string | null): void {
   if (
-    idempotencyHeader !== null &&
-    (typeof idempotencyHeader !== "string" ||
-      !/^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$/.test(idempotencyHeader))
+    header !== null &&
+    (typeof header !== "string" ||
+      !/^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$/.test(header))
   ) {
     throw new TypeError(
-      `Invalid idempotencyHeader: must be a valid HTTP header name (got '${String(idempotencyHeader)}')`,
+      `Invalid ${option}: must be a valid HTTP header name (got '${String(header)}')`,
     );
   }
 }
@@ -379,6 +380,26 @@ export class TransportOptions {
   public readonly idempotencyHeader: string | null;
 
   /**
+   * The name of the header that carries the number of the attempt, or `null`
+   * (the default) for none.
+   *
+   * Every send carries the number, `1` for the first and one more for each
+   * retry. It is the `attempt` of the `RetryInfo` a call hook is told of.
+   * A header of this name in the default or the per-call headers is kept.
+   */
+  public readonly attemptHeader: string | null;
+
+  /**
+   * Whether the bodies the SDK serializes (JSON, forms and text) are sent
+   * gzipped with `Content-Encoding: gzip`; `false` by default.
+   *
+   * A `BodySource`, a multipart body and a call that carries its own
+   * `Content-Encoding` header are never compressed. When the server answers 415,
+   * the body is sent once more as it is, whatever the method; that is not a retry.
+   */
+  public readonly compressRequests: boolean;
+
+  /**
    * Caller-supplied `fetch` implementation, or `null` for the SDK's own.
    *
    * Every SDK default (timeout, user agent, redirect
@@ -412,7 +433,8 @@ export class TransportOptions {
    *
    * @param options every transport setting
    * @throws TypeError if the proxy URL cannot be parsed or is not an http(s) URL with a host,
-   *   if the timeout or a limit is out of range, or if the idempotency header is not a valid header name
+   *   if the timeout or a limit is out of range, or if the idempotency header or the attempt
+   *   header is not a valid header name
    */
   constructor(options: {
     verifySsl: boolean;
@@ -430,6 +452,8 @@ export class TransportOptions {
     defaultHeaders: Record<string, string>;
     injectRequestId: boolean;
     idempotencyHeader?: string | null;
+    attemptHeader?: string | null;
+    compressRequests?: boolean;
     fetch?: typeof fetch | null;
     fetchOptions?: Record<string, unknown> | null;
     cancellationToken?: AbortSignal | null;
@@ -449,7 +473,11 @@ export class TransportOptions {
     if (options.maxRedirects != null)
       assertValidMaxRedirects(options.maxRedirects);
     assertValidMaxResponseBytes(options.maxResponseBytes ?? null);
-    assertValidIdempotencyHeader(options.idempotencyHeader ?? null);
+    assertValidHeaderName(
+      "idempotencyHeader",
+      options.idempotencyHeader ?? null,
+    );
+    assertValidHeaderName("attemptHeader", options.attemptHeader ?? null);
     const contentDecoders = new Map<string, ContentDecoder>();
     for (const [encoding, decoder] of options.contentDecoders ??
       new Map<string, ContentDecoder>()) {
@@ -472,6 +500,8 @@ export class TransportOptions {
     this.defaultHeaders = Object.freeze({ ...options.defaultHeaders });
     this.injectRequestId = options.injectRequestId;
     this.idempotencyHeader = options.idempotencyHeader ?? null;
+    this.attemptHeader = options.attemptHeader ?? null;
+    this.compressRequests = options.compressRequests ?? false;
     this.fetch = options.fetch ?? null;
     this.fetchOptions =
       options.fetchOptions == null
@@ -511,6 +541,8 @@ export class TransportOptions {
       defaultHeaders: redactHeaders(this.defaultHeaders),
       injectRequestId: this.injectRequestId,
       idempotencyHeader: this.idempotencyHeader,
+      attemptHeader: this.attemptHeader,
+      compressRequests: this.compressRequests,
       fetch: this.fetch != null,
       fetchOptions:
         this.fetchOptions == null ? null : Object.keys(this.fetchOptions),
@@ -539,6 +571,8 @@ export class TransportOptions {
  * - `maxRetries` -- `2` (`0` disables retries)
  * - `injectRequestId` -- `false`
  * - `idempotencyHeader` -- `null` (no idempotency key)
+ * - `attemptHeader` -- `null` (no attempt number)
+ * - `compressRequests` -- `false`
  * - `timeout` -- `60000` (60 seconds)
  * - `idleTimeout` -- `60000` (60 seconds; `0` or `null` disables it)
  * - `maxResponseBytes` -- `null` (no limit)
@@ -563,6 +597,8 @@ export class TransportOptionsBuilder {
   private _defaultHeaders: Record<string, string> = {};
   private _injectRequestId: boolean = false;
   private _idempotencyHeader: string | null = null;
+  private _attemptHeader: string | null = null;
+  private _compressRequests: boolean = false;
   private _fetch: typeof fetch | null = null;
   private _fetchOptions: Record<string, unknown> | null = null;
   private _cancellationToken: AbortSignal | null = null;
@@ -762,8 +798,39 @@ export class TransportOptionsBuilder {
    * @throws TypeError if the name is not a valid HTTP header name
    */
   idempotencyHeader(idempotencyHeader: string | null): this {
-    assertValidIdempotencyHeader(idempotencyHeader);
+    assertValidHeaderName("idempotencyHeader", idempotencyHeader);
     this._idempotencyHeader = idempotencyHeader;
+    return this;
+  }
+
+  /**
+   * Name the header that carries the number of the attempt on every send, `1`
+   * for the first and one more for each retry, so a server can tell a retry
+   * from a first attempt. A header of that name you send yourself is kept.
+   *
+   * @param attemptHeader the header name (e.g. "X-Attempt-Number"), or null for none (the default)
+   * @returns this builder
+   * @throws TypeError if the name is not a valid HTTP header name
+   */
+  attemptHeader(attemptHeader: string | null): this {
+    assertValidHeaderName("attemptHeader", attemptHeader);
+    this._attemptHeader = attemptHeader;
+    return this;
+  }
+
+  /**
+   * Send the bodies the SDK serializes (JSON, forms and text) gzipped with
+   * `Content-Encoding: gzip`, or as they are.
+   *
+   * A `BodySource`, a multipart body and a call that carries its own
+   * `Content-Encoding` header are never compressed. When the server answers 415,
+   * the body is sent once more as it is, whatever the method; that is not a retry.
+   *
+   * @param compressRequests true to compress, false to send bodies as they are (default)
+   * @returns this builder
+   */
+  compressRequests(compressRequests: boolean): this {
+    this._compressRequests = compressRequests;
     return this;
   }
 
@@ -833,6 +900,8 @@ export class TransportOptionsBuilder {
       defaultHeaders: { ...this._defaultHeaders },
       injectRequestId: this._injectRequestId,
       idempotencyHeader: this._idempotencyHeader,
+      attemptHeader: this._attemptHeader,
+      compressRequests: this._compressRequests,
       fetch: this._fetch,
       fetchOptions:
         this._fetchOptions == null ? null : { ...this._fetchOptions },

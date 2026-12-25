@@ -19,6 +19,8 @@ namespace PetstoreClient\Api;
 use PetstoreClient\ApiClient;
 use PetstoreClient\Errors\ApiException;
 use PetstoreClient\ApiResult;
+use PetstoreClient\BuiltRequest;
+use PetstoreClient\ByteStream;
 use PetstoreClient\Configuration;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\ValueSerializer;
@@ -36,7 +38,8 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
     /**
      * Create an adoption request
      * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
-     * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -67,7 +70,8 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
     /**
      * Create an adoption request, with its status code, headers and body.
      *
-     * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Adoption>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -76,6 +80,24 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function createAdoptionWithHttpInfo(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): ApiResult
+    {
+        /** @var ApiResult<\PetstoreClient\Models\Adoption> $result */
+        $result = $this->invokeApiForResult(
+            ...self::invokeApiArguments($this->callOfCreateAdoption($adoption, $options)),
+            returnType: \PetstoreClient\Models\Adoption::class,
+        );
+        return $result;
+    }
+
+    /**
+     * Checks the arguments of createAdoption and describes its call.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @return array<string, mixed>
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    private function callOfCreateAdoption(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): array
     {
         $path = '/adoptions';
         $queryParams = [];
@@ -89,37 +111,74 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
         $headerParams = [];
         $requestBody = $adoption;
 
-        /** @var ApiResult<\PetstoreClient\Models\Adoption> $result */
-        $result = $this->invokeApiForResult(
-            'POST',
-            $path,
-            $queryParams,
-            $headerParams,
-            $requestBody,
-            ['application/json'],
-            'application/json',
-            \PetstoreClient\Models\Adoption::class,
-            /* The security requirement is passed below as scheme ids; null lets
+        return [
+            'method' => 'POST',
+            'path' => $path,
+            'queryParams' => $queryParams,
+            'headerParams' => $headerParams,
+            'body' => $requestBody,
+            'accepts' => ['application/json'],
+            'contentType' => 'application/json',
+            /* The security requirement is given below as scheme ids; null lets
              * BaseApi pick the credential of the scheme the operation requires. */
-            null,
-            $allowReservedKeys,
-            timeout: $options?->timeout,
-            headers: $options?->headers,
-            maxRetries: $options?->maxRetries,
-            rawQuery: $options?->rawQuery,
-            extraBody: $options?->rawBody,
-            securityRequirements: [['adoptionAuth' => ['adoptions:write']]],
-            operationId: 'createAdoption',
-            urlTemplate: '/adoptions',
-            cancellationToken: $options?->cancellationToken,
-        );
-        return $result;
+            'auth' => null,
+            'allowReservedKeys' => $allowReservedKeys,
+            'rawBody' => false,
+            'timeout' => $options?->timeout,
+            'headers' => $options?->headers,
+            'maxRetries' => $options?->maxRetries,
+            'rawQuery' => $options?->rawQuery,
+            'extraBody' => $options?->rawBody,
+            'securityRequirements' => [['adoptionAuth' => ['adoptions:write']]],
+            'errorSchemas' => [],
+            'operationId' => 'createAdoption',
+            'urlTemplate' => '/adoptions',
+            'cancellationToken' => $options?->cancellationToken,
+            'omitHeaders' => $options->omitHeaders ?? [],
+            'requestUrl' => $options?->requestUrl,
+        ];
+    }
+
+    /**
+     * Builds the request of createAdoption and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body. The arguments are those of the operation, and the
+     * call hook is not called.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function createAdoptionAsRequest(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): BuiltRequest
+    {
+        return $this->invokeApiForRequest($this->callOfCreateAdoption($adoption, $options));
+    }
+
+    /**
+     * Performs createAdoption and returns once the response headers arrive, with the body unread and
+     * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function createAdoptionWithStreamingResponse(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): ByteStream
+    {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfCreateAdoption($adoption, $options)))->data;
+        assert($stream instanceof ByteStream);
+
+        return $stream;
     }
 
     /**
      * Finds Pets by status
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return \Ds\Vector<\PetstoreClient\Models\Pet>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -155,7 +214,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
      * Finds Pets by status, with its status code, headers and body.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\Ds\Vector<\PetstoreClient\Models\Pet>>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -167,6 +226,23 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
      * @see https://example.com/docs/filtering Find out more about filtering
      */
     public function findPetsByStatusWithHttpInfo(?FindPetsByStatusOptions $options = null): ApiResult
+    {
+        /** @var ApiResult<\Ds\Vector<\PetstoreClient\Models\Pet>> $result */
+        $result = $this->invokeApiForResult(
+            ...self::invokeApiArguments($this->callOfFindPetsByStatus($options)),
+            returnType: '\Ds\Vector<Pet>',
+        );
+        return $result;
+    }
+
+    /**
+     * Checks the arguments of findPetsByStatus and describes its call.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @return array<string, mixed>
+     */
+    private function callOfFindPetsByStatus(?FindPetsByStatusOptions $options = null): array
     {
         $path = '/pet/findByStatus';
         $queryParams = [];
@@ -228,38 +304,77 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
         }
         $requestBody = null;
 
-        /** @var ApiResult<\Ds\Vector<\PetstoreClient\Models\Pet>> $result */
-        $result = $this->invokeApiForResult(
-            'GET',
-            $path,
-            $queryParams,
-            $headerParams,
-            $requestBody,
-            ['application/json'],
-            'application/json',
-            '\Ds\Vector<Pet>',
-            /* The security requirement is passed below as scheme ids; null lets
+        return [
+            'method' => 'GET',
+            'path' => $path,
+            'queryParams' => $queryParams,
+            'headerParams' => $headerParams,
+            'body' => $requestBody,
+            'accepts' => ['application/json'],
+            'contentType' => 'application/json',
+            /* The security requirement is given below as scheme ids; null lets
              * BaseApi pick the credential of the scheme the operation requires. */
-            null,
-            $allowReservedKeys,
-            timeout: $options?->timeout,
-            headers: $options?->headers,
-            maxRetries: $options?->maxRetries,
-            rawQuery: $options?->rawQuery,
-            extraBody: $options?->rawBody,
-            securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
-            operationId: 'findPetsByStatus',
-            urlTemplate: '/pet/findByStatus',
-            cancellationToken: $options?->cancellationToken,
-        );
-        return $result;
+            'auth' => null,
+            'allowReservedKeys' => $allowReservedKeys,
+            'rawBody' => false,
+            'timeout' => $options?->timeout,
+            'headers' => $options?->headers,
+            'maxRetries' => $options?->maxRetries,
+            'rawQuery' => $options?->rawQuery,
+            'extraBody' => $options?->rawBody,
+            'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
+            'errorSchemas' => [],
+            'operationId' => 'findPetsByStatus',
+            'urlTemplate' => '/pet/findByStatus',
+            'cancellationToken' => $options?->cancellationToken,
+            'omitHeaders' => $options->omitHeaders ?? [],
+            'requestUrl' => $options?->requestUrl,
+        ];
+    }
+
+    /**
+     * Builds the request of findPetsByStatus and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body. The arguments are those of the operation, and the
+     * call hook is not called.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+     */
+    public function findPetsByStatusAsRequest(?FindPetsByStatusOptions $options = null): BuiltRequest
+    {
+        return $this->invokeApiForRequest($this->callOfFindPetsByStatus($options));
+    }
+
+    /**
+     * Performs findPetsByStatus and returns once the response headers arrive, with the body unread and
+     * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+     */
+    public function findPetsByStatusWithStreamingResponse(?FindPetsByStatusOptions $options = null): ByteStream
+    {
+        $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfFindPetsByStatus($options)))->data;
+        assert($stream instanceof ByteStream);
+
+        return $stream;
     }
 
     /**
      * Fetch the decision on an adoption
      * Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param GetAdoptionOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param GetAdoptionOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -292,7 +407,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
      * Fetch the decision on an adoption, with its status code, headers and body.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param GetAdoptionOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param GetAdoptionOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\AdoptionResult>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -302,6 +417,24 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getAdoptionWithHttpInfo(\Symfony\Component\Uid\Uuid $adoptionId, ?GetAdoptionOptions $options = null): ApiResult
+    {
+        /** @var ApiResult<\PetstoreClient\Models\AdoptionResult> $result */
+        $result = $this->invokeApiForResult(
+            ...self::invokeApiArguments($this->callOfGetAdoption($adoptionId, $options)),
+            returnType: \PetstoreClient\Models\AdoptionResult::class,
+        );
+        return $result;
+    }
+
+    /**
+     * Checks the arguments of getAdoption and describes its call.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetAdoptionOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @return array<string, mixed>
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    private function callOfGetAdoption(\Symfony\Component\Uid\Uuid $adoptionId, ?GetAdoptionOptions $options = null): array
     {
         $path = '/adoptions/{adoptionId}';
         /** @var string $pathValue */
@@ -348,36 +481,75 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
         $headerParams = [];
         $requestBody = null;
 
-        /** @var ApiResult<\PetstoreClient\Models\AdoptionResult> $result */
-        $result = $this->invokeApiForResult(
-            'GET',
-            $path,
-            $queryParams,
-            $headerParams,
-            $requestBody,
-            ['application/json'],
-            'application/json',
-            \PetstoreClient\Models\AdoptionResult::class,
-            /* The security requirement is passed below as scheme ids; null lets
+        return [
+            'method' => 'GET',
+            'path' => $path,
+            'queryParams' => $queryParams,
+            'headerParams' => $headerParams,
+            'body' => $requestBody,
+            'accepts' => ['application/json'],
+            'contentType' => 'application/json',
+            /* The security requirement is given below as scheme ids; null lets
              * BaseApi pick the credential of the scheme the operation requires. */
-            null,
-            $allowReservedKeys,
-            timeout: $options?->timeout,
-            headers: $options?->headers,
-            maxRetries: $options?->maxRetries,
-            rawQuery: $options?->rawQuery,
-            extraBody: $options?->rawBody,
-            securityRequirements: [['adoptionClientAuth' => ['adoptions:read']]],
-            operationId: 'getAdoption',
-            urlTemplate: '/adoptions/{adoptionId}',
-            cancellationToken: $options?->cancellationToken,
-        );
-        return $result;
+            'auth' => null,
+            'allowReservedKeys' => $allowReservedKeys,
+            'rawBody' => false,
+            'timeout' => $options?->timeout,
+            'headers' => $options?->headers,
+            'maxRetries' => $options?->maxRetries,
+            'rawQuery' => $options?->rawQuery,
+            'extraBody' => $options?->rawBody,
+            'securityRequirements' => [['adoptionClientAuth' => ['adoptions:read']]],
+            'errorSchemas' => [],
+            'operationId' => 'getAdoption',
+            'urlTemplate' => '/adoptions/{adoptionId}',
+            'cancellationToken' => $options?->cancellationToken,
+            'omitHeaders' => $options->omitHeaders ?? [],
+            'requestUrl' => $options?->requestUrl,
+        ];
+    }
+
+    /**
+     * Builds the request of getAdoption and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body. The arguments are those of the operation, and the
+     * call hook is not called.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetAdoptionOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function getAdoptionAsRequest(\Symfony\Component\Uid\Uuid $adoptionId, ?GetAdoptionOptions $options = null): BuiltRequest
+    {
+        return $this->invokeApiForRequest($this->callOfGetAdoption($adoptionId, $options));
+    }
+
+    /**
+     * Performs getAdoption and returns once the response headers arrive, with the body unread and
+     * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetAdoptionOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function getAdoptionWithStreamingResponse(\Symfony\Component\Uid\Uuid $adoptionId, ?GetAdoptionOptions $options = null): ByteStream
+    {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfGetAdoption($adoptionId, $options)))->data;
+        assert($stream instanceof ByteStream);
+
+        return $stream;
     }
 
     /**
      * Upload the signed adoption contract
-     * @param UploadAdoptionContractOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param UploadAdoptionContractOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -393,7 +565,8 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
     /**
      * Upload the signed adoption contract, with its status code, headers and body.
      *
-     * @param UploadAdoptionContractOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param UploadAdoptionContractOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -403,6 +576,24 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadAdoptionContractWithHttpInfo(\Symfony\Component\Uid\Uuid $adoptionId, \PetstoreClient\BodySource $body, ?UploadAdoptionContractOptions $options = null): ApiResult
+    {
+        /** @var ApiResult<null> $result */
+        $result = $this->invokeApiForResult(
+            ...self::invokeApiArguments($this->callOfUploadAdoptionContract($adoptionId, $body, $options)),
+            returnType: null,
+        );
+        return $result;
+    }
+
+    /**
+     * Checks the arguments of uploadAdoptionContract and describes its call.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param UploadAdoptionContractOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @return array<string, mixed>
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    private function callOfUploadAdoptionContract(\Symfony\Component\Uid\Uuid $adoptionId, \PetstoreClient\BodySource $body, ?UploadAdoptionContractOptions $options = null): array
     {
         $path = '/adoptions/{adoptionId}/contract';
         /** @var string $pathValue */
@@ -427,31 +618,48 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
         $headerParams = [];
         $requestBody = $body;
 
-        /** @var ApiResult<null> $result */
-        $result = $this->invokeApiForResult(
-            'PUT',
-            $path,
-            $queryParams,
-            $headerParams,
-            $requestBody,
-            [],
-            'application/octet-stream',
-            null,
-            /* The security requirement is passed below as scheme ids; null lets
+        return [
+            'method' => 'PUT',
+            'path' => $path,
+            'queryParams' => $queryParams,
+            'headerParams' => $headerParams,
+            'body' => $requestBody,
+            'accepts' => [],
+            'contentType' => 'application/octet-stream',
+            /* The security requirement is given below as scheme ids; null lets
              * BaseApi pick the credential of the scheme the operation requires. */
-            null,
-            $allowReservedKeys,
-            rawBody: true,
-            timeout: $options?->timeout,
-            headers: $options?->headers,
-            maxRetries: $options?->maxRetries,
-            rawQuery: $options?->rawQuery,
-            extraBody: $options?->rawBody,
-            securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
-            operationId: 'uploadAdoptionContract',
-            urlTemplate: '/adoptions/{adoptionId}/contract',
-            cancellationToken: $options?->cancellationToken,
-        );
-        return $result;
+            'auth' => null,
+            'allowReservedKeys' => $allowReservedKeys,
+            /* The body is `format: binary`: the bytes of the caller go on the wire as they are. */
+            'rawBody' => true,
+            'timeout' => $options?->timeout,
+            'headers' => $options?->headers,
+            'maxRetries' => $options?->maxRetries,
+            'rawQuery' => $options?->rawQuery,
+            'extraBody' => $options?->rawBody,
+            'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
+            'errorSchemas' => [],
+            'operationId' => 'uploadAdoptionContract',
+            'urlTemplate' => '/adoptions/{adoptionId}/contract',
+            'cancellationToken' => $options?->cancellationToken,
+            'omitHeaders' => $options->omitHeaders ?? [],
+            'requestUrl' => $options?->requestUrl,
+        ];
+    }
+
+    /**
+     * Builds the request of uploadAdoptionContract and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body. The arguments are those of the operation, and the
+     * call hook is not called.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param UploadAdoptionContractOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function uploadAdoptionContractAsRequest(\Symfony\Component\Uid\Uuid $adoptionId, \PetstoreClient\BodySource $body, ?UploadAdoptionContractOptions $options = null): BuiltRequest
+    {
+        return $this->invokeApiForRequest($this->callOfUploadAdoptionContract($adoptionId, $body, $options));
     }
 }

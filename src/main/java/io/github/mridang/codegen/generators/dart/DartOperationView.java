@@ -154,19 +154,13 @@ public final class DartOperationView {
 
     /** The names of the arguments, separated, as a call passes them on. */
     public String argumentNames() {
-        return String.join(", ", leadingArgumentNames());
+        return String.join(", ", signatureNames());
     }
 
-    /** The names of the arguments, for a call that passes a further argument after them. */
-    public List<String> leadingArgumentNames() {
+    private List<String> signatureNames() {
         final List<String> out = new ArrayList<>();
         arguments().forEach(a -> out.add(Objects.toString(a.get("paramName"), "")));
         return out;
-    }
-
-    /** The parameters of the signature, for a signature that has a further parameter after them. */
-    public List<String> leadingParameters() {
-        return forms("parameter");
     }
 
     /** The arguments a page fetch passes on, ahead of the page URL. */
@@ -275,7 +269,7 @@ public final class DartOperationView {
      */
     public List<Map<String, String>> namedExampleDocs() {
         final List<Map<String, String>> out = new ArrayList<>();
-        final List<String> signature = leadingArgumentNames();
+        final List<String> signature = signatureNames();
         for (final CodegenParameter p : op.allParams) {
             if (!(p.vendorExtensions.get("decided") instanceof DecidedParameter decidedParameter)
                     || !signature.contains(p.paramName)) {
@@ -422,7 +416,64 @@ public final class DartOperationView {
 
     /** The method of the base class that opens the typed stream. */
     public String streamInvoker() {
-        return OptionalBlock.isSet(decided().opStreamsSse()) ? "invokeApiForSse" : "invokeApiForJsonLines";
+        return OptionalBlock.isSet(decided().opStreamsSse()) ? "invokeForSse" : "invokeForJsonLines";
+    }
+
+    private boolean streamOnly() {
+        return OptionalBlock.isSet(decided().opStreamOnly());
+    }
+
+    private boolean urlPaged() {
+        return OptionalBlock.isSet(decided().pagingUrlPaged());
+    }
+
+    /** The public method the call belongs to: the stream method when the operation has no other. */
+    public String methodName() {
+        return streamOnly() ? Objects.toString(deco().get("streamMethodName"), "") : Objects.toString(op.operationId, "");
+    }
+
+    /** The private method that checks the arguments of the operation and describes its call. */
+    public String callName() {
+        return "_" + Objects.toString(deco().get("helperName"), "") + "Call";
+    }
+
+    /** The parameters of the private methods: those of the operation, all of them positional, then the URL of the page. */
+    public List<String> leadingParameters() {
+        return callList(forms("parameter"), "String? requestContentType", "StreamOptions? streamOptions", "String? pageUrl");
+    }
+
+    /** The arguments a public method passes to the private methods: its own, and no page URL. */
+    public List<String> leadingArgumentNames() {
+        return callList(signatureNames(), "requestContentType", "streamOptions", "null");
+    }
+
+    /** The arguments of the call whose result is decoded, which is the page at the URL when there is one. */
+    public String resultArguments() {
+        return String.join(", ", callList(signatureNames(), "requestContentType", "streamOptions", "pageUrl"));
+    }
+
+    private List<String> callList(List<String> own, String contentType, String streamOptions, String pageUrl) {
+        final List<String> out = new ArrayList<>(own);
+        if (OptionalBlock.isSet(decided().opHasMultipleConsumes())) {
+            out.add(contentType);
+        }
+        if (streamOnly()) {
+            out.add(streamOptions);
+        }
+        if (urlPaged()) {
+            out.add(pageUrl);
+        }
+        return out;
+    }
+
+    /** The parameters of the methods that build the request or hand over the unread response: those of the operation. */
+    public String requestParameters() {
+        return parameters() + (streamOnly() ? ", [" + streamParameters() + "]" : contentTypeParameter());
+    }
+
+    /** Whether the stream of the operation is one of server-sent events, as Dart writes it. */
+    public String eventStream() {
+        return Boolean.toString(OptionalBlock.isSet(decided().opStreamsSse()));
     }
 
     /** The parameters inside the stream method's optional list: the request content type when the operation declares several, then the stream options. */
@@ -481,14 +532,22 @@ public final class DartOperationView {
     /** The base-class call that performs a non-stream operation: the binary stream helper, or the typed result helper. */
     public String invokeCall() {
         return OptionalBlock.isSet(decided().opStreamsBinary())
-                ? "invokeApiForStream"
-                : "invokeApiForResult<" + resultType() + ">";
+                ? "invokeForStream"
+                : "invokeForResult<" + resultType() + ">";
     }
 
     /** The rawQuery argument of the call: a page fetch that has its own URL sends no query of its own. */
     public String rawQueryArgument() {
-        return (OptionalBlock.isSet(decided().pagingUrlPaged()) ? "pageUrl != null ? null : " : "")
-                + "options" + Objects.toString(deco().get("optionsSafeAccess"), "") + ".rawQuery";
+        return (urlPaged() ? "pageUrl != null ? null : " : "") + optionsValue("rawQuery");
+    }
+
+    /** The requestUrl argument of the call: a page fetch that has its own URL goes there instead. */
+    public String requestUrlArgument() {
+        return (urlPaged() ? "pageUrl ?? " : "") + optionsValue("requestUrl");
+    }
+
+    private String optionsValue(String name) {
+        return "options" + Objects.toString(deco().get("optionsSafeAccess"), "") + "." + name;
     }
 
     /** The decoder of a stream of models that have one of their own. */

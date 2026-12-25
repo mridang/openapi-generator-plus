@@ -342,13 +342,31 @@ class RubyOperationValuesTest {
         optionsArgument.put("isOptions", true);
         decorators.put("signatureArgs", List.of(optionsArgument));
         final Map<?, ?> plain = decide(operation(), decorators);
-        assertEquals("The per-call timeout, retry count, headers and raw query.",
+        assertEquals("The per-call timeout, retry count, headers, raw query, raw body, omitted headers and"
+                + " request URL.",
                 ((Map<?, ?>) ((List<?>) Objects.requireNonNull(plain.get("options"))).get(0)).get("optionDoc"));
         decorators.put("hasOptionsParam", true);
         final Map<?, ?> parameters = decide(operation(), decorators);
-        assertEquals("The query, header, form and cookie parameters, and the per-call timeout, retry count, headers"
-                + " and raw query.",
+        assertEquals("The query, header, form and cookie parameters, and the per-call timeout, retry count, headers,"
+                + " raw query, raw body, omitted headers and request URL.",
                 ((Map<?, ?>) ((List<?>) Objects.requireNonNull(parameters.get("options"))).get(0)).get("optionDoc"));
+    }
+
+    @Test
+    void anOperationDescribesItsCallInOnePrivateMethodThatEveryOtherMethodUses() {
+        assertEquals("list_pets_call_description", RubyOperationValues.describeName("list_pets"));
+        assertEquals("", RubyOperationValues.describeName(""));
+        final Map<String, Object> decorators = new HashMap<>(Map.of("helperName", "list_pets"));
+        assertEquals("list_pets_call_description", decide(operation(), decorators).get("describeName"));
+        decorators.put("signatureArgsNoServer", List.of(slotArgument("pet_id", "path", false)));
+        assertEquals("pet_id, server: server", decide(withFlags(false, true), decorators).get("describeArgs"));
+        assertEquals("pet_id", decide(operation(), decorators).get("requestDeclParams"));
+        assertEquals("", decide(operation(), decorators).get("requestStreamArg"));
+        decorators.put("streamOnly", true);
+        assertEquals("pet_id, stream_options = nil", decide(operation(), decorators).get("requestDeclParams"));
+        assertEquals(", stream_options", decide(operation(), decorators).get("requestStreamArg"));
+        decorators.put("pagination", Map.of("isUrlPaged", true));
+        assertEquals("pet_id", decide(withFlags(false, true), decorators).get("describeArgs"));
     }
 
     @Test

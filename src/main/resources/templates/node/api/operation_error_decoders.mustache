@@ -1,8 +1,8 @@
 {{#vendorExtensions.nodeView.absentErrorDecoderLines}}
-      {{{.}}}
+{{{.}}}
 {{/vendorExtensions.nodeView.absentErrorDecoderLines}}
 {{#vendorExtensions.nodeView.errorDecoderBlocks}}
-      {
+{
 {{#decoders}}
         '{{{status}}}': (statusCode, responseHeaders, responseBody, request) =>
           {{{className}}}.fromErrorResponse(statusCode, responseHeaders, responseBody, request){{separator}}

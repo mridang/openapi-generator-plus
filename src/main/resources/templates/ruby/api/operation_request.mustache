@@ -1,0 +1,38 @@
+
+      # Builds the request of {{operationId}} and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+{{>api/operation_doc_args}}
+{{#vendorExtensions.rubyOp.streamOnlyBlocks}}
+      # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
+{{/vendorExtensions.rubyOp.streamOnlyBlocks}}
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+{{#vendorExtensions.rubyOp.deprecations}}
+      # @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
+{{/vendorExtensions.rubyOp.deprecations}}
+      def {{vendorExtensions.op.asRequestName}}({{{vendorExtensions.rubyOp.requestDeclParams}}})
+        build_request({{{vendorExtensions.rubyOp.describeName}}}({{{vendorExtensions.rubyOp.callArgs}}}){{{vendorExtensions.rubyOp.requestStreamArg}}})
+      end
+
+      # Checks the arguments of {{operationId}} and describes its call.
+      #
+      # @api private
+      def {{{vendorExtensions.rubyOp.describeName}}}({{{vendorExtensions.rubyOp.callDeclParams}}})
+{{>api/operation_prelude}}
+        at_request_url(
+          CallDescription.new(
+            [
+              :{{httpMethod}}, path, query_params, header_params, request_body,
+              [{{#vendorExtensions.rubyOp.produces}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.rubyOp.produces}}],
+              {{{vendorExtensions.rubyOp.contentTypeArg}}}
+            ],
+            {{{vendorExtensions.rubyOp.authenticatorArgument}}},
+            {
+{{>api/operation_call_tail}}
+            }
+          )
+        )
+      end
+      private :{{{vendorExtensions.rubyOp.describeName}}}

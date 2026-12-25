@@ -290,9 +290,17 @@ public final class DartSupportViews {
             final boolean streamOnly = OptionalBlock.isSet(decided.opStreamOnly());
             final Object deco = op.vendorExtensions.get("op");
             final Map<?, ?> names = deco instanceof Map ? map(deco) : Map.of();
+            final List<String> others = new ArrayList<>();
+            if (streamOnly) {
+                others.add(text(names.get("streamMethodName")));
+            }
+            others.add(text(names.get("asRequestName")));
+            if (OptionalBlock.isSet(decided.opHasStreamingResponse())) {
+                others.add(text(names.get("streamingResponseName")));
+            }
             out.add(Map.of(
                     "operationId", text(op.operationId),
-                    "streamMethods", streamOnly ? List.of(text(names.get("streamMethodName"))) : List.of(),
+                    "streamMethods", others,
                     "plainMethods", streamOnly ? List.of() : List.of(text(names.get("httpInfoName")))));
         }
         return out;

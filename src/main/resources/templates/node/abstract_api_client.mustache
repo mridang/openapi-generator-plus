@@ -402,18 +402,63 @@ export abstract class AbstractApiClient implements ApiClient {
    *
    * @internal
    * @param method the HTTP method of the call
+   * @param omitted the default headers that the call leaves out
    * @returns the header that carries the key, or no header
    */
-  idempotencyHeaders(method: string): Record<string, string> {
+  idempotencyHeaders(method: string, omitted?: readonly string[]): Record<string, string> {
     const name = this.transportOptions.idempotencyHeader;
-    if (
-      name === null ||
-      SAFE_METHODS.has(method.toUpperCase()) ||
-      Object.keys(this.transportOptions.defaultHeaders).some((key) => key.toLowerCase() === name.toLowerCase())
-    ) {
+    if (name === null || SAFE_METHODS.has(method.toUpperCase()) || this.hasDefaultHeader(name, omitted)) {
       return {};
     }
     return { [name]: globalThis.crypto.randomUUID() };
+  }
+
+  /**
+   * The name of the header that carries the attempt number of a call, or null when the
+   * option is off or a default header has that name.
+   *
+   * @internal
+   * @param omitted the default headers that the call leaves out
+   * @returns the header name, or null for none
+   */
+  attemptHeader(omitted?: readonly string[]): string | null {
+    const name = this.transportOptions.attemptHeader;
+    return name === null || this.hasDefaultHeader(name, omitted) ? null : name;
+  }
+
+  /**
+   * Whether the serialized body of a call is sent gzipped. A default `Content-Encoding` header
+   * says that the caller encodes its bodies already.
+   *
+   * @internal
+   * @param omitted the default headers that the call leaves out
+   * @returns true when the body is compressed
+   */
+  compressesRequests(omitted?: readonly string[]): boolean {
+    return this.transportOptions.compressRequests && !this.hasDefaultHeader('Content-Encoding', omitted);
+  }
+
+  /** Whether a default header of the transport that the call does not leave out has this name. */
+  private hasDefaultHeader(name: string, omitted: readonly string[] | undefined): boolean {
+    return Object.keys(AbstractApiClient.withoutHeaders(this.transportOptions.defaultHeaders, omitted)).some(
+      (key) => key.toLowerCase() === name.toLowerCase()
+    );
+  }
+
+  /**
+   * The headers without those whose name is listed, in any case.
+   *
+   * @internal
+   * @param headers the headers to start from
+   * @param names the names to leave out; absent for none
+   * @returns a new header map
+   */
+  static withoutHeaders(
+    headers: Readonly<Record<string, string>>,
+    names: readonly string[] | undefined
+  ): Record<string, string> {
+    const omitted = new Set((names ?? []).map((name) => name.toLowerCase()));
+    return Object.fromEntries(Object.entries(headers).filter(([key]) => !omitted.has(key.toLowerCase())));
   }
 
   /**
@@ -508,7 +553,7 @@ export abstract class AbstractApiClient implements ApiClient {
         options,
         timeout,
         deadline.signal,
-        (attemptHeaders) => this.sendOnce(method, url, attemptHeaders, body, options, deadline.signal)
+        (attemptHeaders, attemptBody) => this.sendOnce(method, url, attemptHeaders, attemptBody, options, deadline.signal)
       );
     } finally {
       deadline.stop();
@@ -518,7 +563,8 @@ export abstract class AbstractApiClient implements ApiClient {
   /**
    * The retry loop shared by the buffered and the streaming call: it repeats an
    * attempt after a retryable status or a network failure that happened before
-   * any response, within one budget.
+   * any response, within one budget. A compressed body that is answered with {{{requestControls.plainBodyStatus}}} is
+   * sent once more as it is, at once: that is no retry, so it is not counted (D963).
    *
    * @param method HTTP method
    * @param headers the caller's headers; each retry rebuilds them
@@ -526,7 +572,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * @param options the per-call transport options
    * @param timeout the budget in milliseconds, or null for none
    * @param deadline the signal of that budget, or undefined for none
-   * @param attempt sends one attempt with the given headers
+   * @param attempt sends one attempt with the given headers and body
    * @param discard releases a response that is retried instead of returned,
    *   for a response that holds a connection (the streaming call); the
    *   buffered call has nothing to release and passes none
@@ -539,7 +585,10 @@ export abstract class AbstractApiClient implements ApiClient {
     options: SendRequestOptions | undefined,
     timeout: number | null,
     deadline: AbortSignal | undefined,
-    attempt: (attemptHeaders: Record<string, string>) => Promise<R>,
+    attempt: (
+      attemptHeaders: Record<string, string>,
+      attemptBody: string | Uint8Array | Record<string, unknown> | BodySource | null
+    ) => Promise<R>,
     discard?: (response: R) => Promise<void>
   ): Promise<R> {
     const started = this.clock.monotonic();
@@ -555,6 +604,7 @@ export abstract class AbstractApiClient implements ApiClient {
     }
     /* The outcome of the attempt before, null when its response was released. */
     let earlier: (() => R) | null = null;
+    let compressed = options?.plainBody != null;
     for (let attemptNumber = 0; ; attemptNumber++) {
       /* Every retry is a fresh request: the headers are rebuilt from the
        * caller's, with the authentication headers asked for again. */
@@ -572,10 +622,23 @@ export abstract class AbstractApiClient implements ApiClient {
           return earlier();
         }
       }
+      if (attemptNumber > 0 && options?.attemptHeader != null) {
+        attemptHeaders = AbstractApiClient.overlayHeaders(attemptHeaders, {
+          [options.attemptHeader]: String(attemptNumber + 1)
+        });
+      }
       let response: R | undefined;
       let failure: unknown;
       try {
-        response = await attempt(attemptHeaders);
+        response = await attempt(attemptHeaders, body);
+        if (response.statusCode === {{{requestControls.plainBodyStatus}}} && compressed && options?.plainBody != null) {
+          await discard?.(response);
+          response = undefined;
+          compressed = false;
+          body = options.plainBody();
+          headers = AbstractApiClient.withoutHeaders(headers, ['Content-Encoding']);
+          response = await attempt(AbstractApiClient.withoutHeaders(attemptHeaders, ['Content-Encoding']), body);
+        }
       } catch (error) {
         failure = error;
       }
@@ -686,8 +749,8 @@ export abstract class AbstractApiClient implements ApiClient {
         options,
         timeout,
         header.signal,
-        (attemptHeaders) =>
-          this.streamAttempt(method, url, attemptHeaders, body, options, header.signal, life, idleTimeout),
+        (attemptHeaders, attemptBody) =>
+          this.streamAttempt(method, url, attemptHeaders, attemptBody, options, header.signal, life, idleTimeout),
         (released) => released.close()
       );
     } catch (error) {
@@ -1267,7 +1330,10 @@ export abstract class AbstractApiClient implements ApiClient {
      * value goes on the wire, never two. */
     const callerNames = new Set(Object.keys(headers).map((key) => key.toLowerCase()));
     const mergedHeaders: Record<string, string> = {};
-    const defaultHeaders = options?.noDefaultHeaders === true ? {} : this.transportOptions.defaultHeaders;
+    const defaultHeaders =
+      options?.noDefaultHeaders === true
+        ? {}
+        : AbstractApiClient.withoutHeaders(this.transportOptions.defaultHeaders, options?.omitDefaultHeaders);
     for (const [key, value] of Object.entries(defaultHeaders)) {
       if (!callerNames.has(key.toLowerCase())) mergedHeaders[key] = value;
     }
@@ -1323,24 +1389,8 @@ export abstract class AbstractApiClient implements ApiClient {
       return open.content;
     };
 
-    if (body != null && typeof body === 'object' && !(body instanceof Uint8Array) && !(body instanceof BodySource)) {
-      const boundary = globalThis.crypto.randomUUID();
-      /* The declared multipart subtype (form-data, mixed, related, ...) is
-       * kept; only the boundary is the SDK's own. */
-      const declaredType = Object.entries(mergedHeaders).find(([key]) => key.toLowerCase() === 'content-type')?.[1];
-      const subtype = /^multipart\/([\w!#$&.+\-^_]+)\s*(;|$)/i.exec(declaredType ?? '')?.[1] ?? 'form-data';
-      for (const key of Object.keys(mergedHeaders)) {
-        if (key.toLowerCase() === 'content-type') delete mergedHeaders[key];
-      }
-      mergedHeaders['Content-Type'] = `multipart/${subtype}; boundary=${boundary}`;
-      /* The multipart body is a BodySource: its parts are streamed in order, so
-       * a file part is read as it is sent, and it is replayed (a retry, a 307 or
-       * 308 redirect) exactly when every file part is replayable. */
-      body = body instanceof OrderedParts
-        ? this.buildOrderedMultipartBody(body.parts, boundary)
-        : this.buildMultipartBody(body as Record<string, unknown>, boundary);
-      wireBody = await openSource(body, mergedHeaders);
-    } else if (body instanceof BodySource) {
+    body = AbstractApiClient.asSingleBody(body, mergedHeaders);
+    if (body instanceof BodySource) {
       wireBody = await openSource(body, mergedHeaders);
     } else if (body == null) {
       for (const key of Object.keys(mergedHeaders)) {
@@ -1529,8 +1579,7 @@ export abstract class AbstractApiClient implements ApiClient {
               continue;
             }
             if (nextBody === undefined
-                && (k.toLowerCase() === 'content-type'
-                    || k.toLowerCase() === 'content-length')) {
+                && ['content-type', 'content-length', 'content-encoding'].includes(k.toLowerCase())) {
               continue;
             }
             redirectHeaders[k] = v;
@@ -1886,6 +1935,40 @@ export abstract class AbstractApiClient implements ApiClient {
   }
 
   /**
+   * A request body with its multipart parts, if it has any, joined into the one
+   * {@link BodySource} that is sent; any other body is returned as it is.
+   *
+   * The multipart body streams its parts in order, so a file part is read as it is
+   * sent, and it is replayed (a retry, a 307 or 308 redirect) exactly when every
+   * file part is replayable.
+   *
+   * @internal
+   * @param body the request body
+   * @param headers the headers of the request; the Content-Type of a multipart body is set on them
+   * @returns the body to send
+   */
+  static asSingleBody(
+    body: string | Uint8Array | Record<string, unknown> | BodySource | null,
+    headers: Record<string, string>
+  ): string | Uint8Array | BodySource | null {
+    if (body == null || typeof body !== 'object' || body instanceof Uint8Array || body instanceof BodySource) {
+      return body;
+    }
+    const boundary = globalThis.crypto.randomUUID();
+    /* The declared multipart subtype (form-data, mixed, related, ...) is
+     * kept; only the boundary is the SDK's own. */
+    const declaredType = Object.entries(headers).find(([key]) => key.toLowerCase() === 'content-type')?.[1];
+    const subtype = /^multipart\/([\w!#$&.+\-^_]+)\s*(;|$)/i.exec(declaredType ?? '')?.[1] ?? 'form-data';
+    for (const key of Object.keys(headers)) {
+      if (key.toLowerCase() === 'content-type') delete headers[key];
+    }
+    headers['Content-Type'] = `multipart/${subtype}; boundary=${boundary}`;
+    return body instanceof OrderedParts
+      ? AbstractApiClient.buildOrderedMultipartBody(body.parts, boundary)
+      : AbstractApiClient.buildMultipartBody(body, boundary);
+  }
+
+  /**
    * Build a multipart/form-data request body from a map of form fields. The body
    * is streamed: each part is written in order and a file part is read as it is
    * sent, so a file is never held whole in memory.
@@ -1894,7 +1977,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * @param boundary the multipart boundary string
    * @returns the multipart body, a {@link BodySource}
    */
-  private buildMultipartBody(formParts: Record<string, unknown>, boundary: string): BodySource {
+  private static buildMultipartBody(formParts: Record<string, unknown>, boundary: string): BodySource {
     const parts: Array<Uint8Array | BodySource> = [];
     for (const [name, field] of Object.entries(formParts)) {
       /* A part with a declared Content-Type or part headers (D166) arrives
@@ -1906,7 +1989,7 @@ export abstract class AbstractApiClient implements ApiClient {
       const value: unknown = rawValue instanceof AllowReservedValue ? rawValue.value : rawValue;
       if (AbstractApiClient.isNestedMultipart(encoding)) {
         for (const item of Array.isArray(value) ? value : [value]) {
-          parts.push(...this.nestedPart(name, item, boundary, encoding));
+          parts.push(...AbstractApiClient.nestedPart(name, item, boundary, encoding));
         }
         continue;
       }
@@ -1916,10 +1999,10 @@ export abstract class AbstractApiClient implements ApiClient {
           if (item === null || item === undefined) {
             continue;
           }
-          parts.push(...this.multipartPart(name, item, boundary, encoding));
+          parts.push(...AbstractApiClient.multipartPart(name, item, boundary, encoding));
         }
       } else {
-        parts.push(...this.multipartPart(name, value, boundary, encoding));
+        parts.push(...AbstractApiClient.multipartPart(name, value, boundary, encoding));
       }
     }
     parts.push(utf8Bytes(`--${boundary}--\r\n`));
@@ -1934,7 +2017,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * @param boundary the multipart boundary string
    * @returns the multipart body, a {@link BodySource}
    */
-  private buildOrderedMultipartBody(parts: ReadonlyArray<unknown>, boundary: string): BodySource {
+  private static buildOrderedMultipartBody(parts: ReadonlyArray<unknown>, boundary: string): BodySource {
     const pieces: Array<Uint8Array | BodySource> = [];
     for (const part of parts) {
       if (part == null) continue;
@@ -1942,10 +2025,10 @@ export abstract class AbstractApiClient implements ApiClient {
       const raw: unknown = EncodedPart.unwrap(part);
       const value: unknown = raw instanceof AllowReservedValue ? raw.value : raw;
       if (AbstractApiClient.isNestedMultipart(encoding)) {
-        pieces.push(...this.nestedPart(null, value, boundary, encoding));
+        pieces.push(...AbstractApiClient.nestedPart(null, value, boundary, encoding));
         continue;
       }
-      pieces.push(...this.unnamedPart(value, boundary, encoding));
+      pieces.push(...AbstractApiClient.unnamedPart(value, boundary, encoding));
     }
     pieces.push(utf8Bytes(`--${boundary}--\r\n`));
     return BodySource.composed(pieces);
@@ -1973,7 +2056,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * @param encoding the part encoding, carrying the nested encoding
    * @returns the pieces of the part, in wire order
    */
-  private nestedPart(
+  private static nestedPart(
     name: string | null,
     value: unknown,
     boundary: string,
@@ -2001,7 +2084,7 @@ export abstract class AbstractApiClient implements ApiClient {
         const position: PartEncoding | null | undefined = nested.prefix[index] ?? nested.item;
         return item == null || position == null ? item : new EncodedPart(item, position.contentType, position.headers);
       });
-      pieces.push(this.buildOrderedMultipartBody(parts, inner));
+      pieces.push(AbstractApiClient.buildOrderedMultipartBody(parts, inner));
     } else {
       const fields = JSON.parse(ObjectSerializer.serialize(value)) as Record<string, unknown>;
       for (const [key, field] of Object.entries(fields)) {
@@ -2013,7 +2096,7 @@ export abstract class AbstractApiClient implements ApiClient {
           const partEncoding = declared !== undefined || structured
             ? new EncodedPart(text, declared?.contentType ?? (structured ? 'application/json' : null), declared?.headers ?? [])
             : null;
-          pieces.push(...this.multipartPart(key, text, inner, partEncoding));
+          pieces.push(...AbstractApiClient.multipartPart(key, text, inner, partEncoding));
         }
       }
       pieces.push(utf8Bytes(`--${inner}--\r\n`));
@@ -2025,14 +2108,19 @@ export abstract class AbstractApiClient implements ApiClient {
   /**
    * The pieces of one unnamed part: its framing bytes, and for a file part the body source it is read from.
    */
-  private unnamedPart(
+  private static unnamedPart(
     value: unknown,
     boundary: string,
     encoding: EncodedPart | null
   ): Array<Uint8Array | BodySource> {
     if (value instanceof BodySource) {
+      const { filename } = value;
+      const disposition = filename === null
+        ? 'form-data'
+        : `form-data; ${AbstractApiClient.filenameDirective(filename)}`;
+      const mimeType = filename === null ? 'application/octet-stream' : AbstractApiClient.mimeTypeForFilename(filename);
       return [
-        utf8Bytes(`--${boundary}\r\nContent-Disposition: form-data\r\n${AbstractApiClient.partHeaders('application/octet-stream', encoding)}\r\n`),
+        utf8Bytes(`--${boundary}\r\nContent-Disposition: ${disposition}\r\n${AbstractApiClient.partHeaders(mimeType, AbstractApiClient.fileEncoding(value, encoding))}\r\n`),
         value,
         utf8Bytes('\r\n'),
       ];
@@ -2106,19 +2194,20 @@ export abstract class AbstractApiClient implements ApiClient {
    *   Object declares, or null
    * @returns the pieces of the part, in wire order
    */
-  private multipartPart(
+  private static multipartPart(
     name: string,
     value: unknown,
     boundary: string,
     encoding: EncodedPart | null = null
   ): Array<Uint8Array | BodySource> {
     if (value instanceof BodySource) {
+      const filename = value.filename ?? name;
       return AbstractApiClient.filePart(
         name,
-        name,
-        AbstractApiClient.mimeTypeForFilename(name),
+        filename,
+        AbstractApiClient.mimeTypeForFilename(filename),
         boundary,
-        encoding,
+        AbstractApiClient.fileEncoding(value, encoding),
         value
       );
     }
@@ -2172,6 +2261,16 @@ export abstract class AbstractApiClient implements ApiClient {
     return [utf8Bytes(
       `--${boundary}\r\nContent-Disposition: form-data; name="${escapedName}"\r\n${AbstractApiClient.partHeaders(null, encoding)}\r\n${ObjectSerializer.stringify(value)}\r\n`
     )];
+  }
+
+  /**
+   * The part encoding of a file: the one of the field, with the media type of the
+   * source in place of the declared one when the source has one (D960).
+   */
+  private static fileEncoding(source: BodySource, encoding: EncodedPart | null): EncodedPart | null {
+    return source.contentType === null
+      ? encoding
+      : new EncodedPart(null, source.contentType, encoding?.headers ?? []);
   }
 
   /**
@@ -2298,8 +2397,20 @@ export abstract class AbstractApiClient implements ApiClient {
    */
   static buildContentDisposition(name: string, filename: string): string {
     AbstractApiClient.assertNoControlChars(name, 'multipart field name');
-    AbstractApiClient.assertNoControlChars(filename, 'multipart filename');
     const escapedName = name.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    return `form-data; name="${escapedName}"; ${AbstractApiClient.filenameDirective(filename)}`;
+  }
+
+  /**
+   * The filename parameter of a `Content-Disposition` value, with the RFC 5987 one after it for a
+   * name that is not ASCII.
+   *
+   * @param filename the file name to advertise
+   * @returns the parameter
+   * @throws TypeError when the filename contains control characters
+   */
+  private static filenameDirective(filename: string): string {
+    AbstractApiClient.assertNoControlChars(filename, 'multipart filename');
     /* Only a name with a character above 0x7F takes the RFC 5987 parameter. An
      * ASCII name is sent as it is, tab and DEL included. */
     const isAscii = [...filename].every((ch) => ch.codePointAt(0)! <= 0x7f);
@@ -2315,7 +2426,7 @@ export abstract class AbstractApiClient implements ApiClient {
     const escapedFilename = asciiFallback
       .replace(/\\/g, '\\\\')
       .replace(/"/g, '\\"');
-    let header = `form-data; name="${escapedName}"; filename="${escapedFilename}"`;
+    let header = `filename="${escapedFilename}"`;
     if (!isAscii) {
       /* RFC 5987 ext-value: percent-encode every UTF-8 byte except the
        * RFC 3986 unreserved set A-Z a-z 0-9 - . _ ~ (encodeURIComponent also
@@ -2433,15 +2544,19 @@ export abstract class AbstractApiClient implements ApiClient {
    * Whether a header must not follow a redirect to another origin: a name in
    * SENSITIVE_HEADER_NAMES, or one that contains key, token or secret
    * (D288), whether the call, a default or an authenticator set it. The named
-   * idempotency header is told by the first rule only: the key belongs to the
-   * call and follows it (D450).
+   * idempotency and attempt headers are told by the first rule only: they belong
+   * to the call and follow it (D450, D962).
    */
   private isCredentialHeader(name: string): boolean {
     const lower = name.toLowerCase();
     if (SENSITIVE_HEADER_NAMES.has(lower)) {
       return true;
     }
-    return lower !== this.transportOptions.idempotencyHeader?.toLowerCase() && /{{#sensitiveHeaderWords}}{{word}}{{pipe}}{{/sensitiveHeaderWords}}/.test(lower);
+    const { idempotencyHeader, attemptHeader } = this.transportOptions;
+    if (lower === idempotencyHeader?.toLowerCase() || lower === attemptHeader?.toLowerCase()) {
+      return false;
+    }
+    return /{{#sensitiveHeaderWords}}{{word}}{{pipe}}{{/sensitiveHeaderWords}}/.test(lower);
   }
 
   /**

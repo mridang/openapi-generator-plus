@@ -1049,3 +1049,45 @@ func TestPaginator_AnOperationThatIsStreamedIsNeverAlsoGivenAPagedMethod(t *test
 		t.Error("expected the streamed operation to keep its stream method")
 	}
 }
+
+// bhv: pagination960
+func TestPaginator_ARequestURLIsTheFirstPageOnlyAndTheNextPagesAreFoundAsTheDocumentSays(t *testing.T) {
+	t.Parallel()
+	server := catalogServer(t, 3, 1)
+	paginator := petApiFor(t, server, 0, nil).ListPetCatalogPages(context.Background(), nil, WithRequestURL(server.url("/saved/list?cursor=c1")))
+	/* Every read starts again from the URL. */
+	for range 2 {
+		names, err := petNames(paginator.Items())
+		wantNames(t, names, err, "p1-0", "p2-0")
+	}
+	wantParams(t, server.params("cursor"), "c1", "c2", "c1", "c2")
+	if server.seen[0].path != "/saved/list" || server.seen[1].path == "/saved/list" || server.seen[2].path != "/saved/list" {
+		t.Errorf("expected only the first page from the URL, got %+v", server.seen)
+	}
+
+	links := nextUrlServer(t, 3)
+	names, err := petNames(petApiFor(t, links, 0, nil).ListPetNextUrlPages(context.Background(), nil, WithRequestURL(links.url("/saved/feed?p=1"))).Items())
+	wantNames(t, names, err, "f1", "f2")
+	if links.seen[0].path != "/saved/feed" || links.seen[1].path != "/pet/next" {
+		t.Errorf("expected the next link to be followed, got %+v", links.seen)
+	}
+
+	/* A next link relative to a base URL with user information is no foreign URL. */
+	feed := servePaged(t, func(r pagedRequest, n int) pagedReply {
+		if n == 1 {
+			return okReply("["+petJSON("f0")+"]", `Link: </pet/feed?page=1>; rel="next"`)
+		}
+		return okReply("[" + petJSON("f1") + "]")
+	})
+	client := NewDefaultApiClient(nil)
+	t.Cleanup(func() { _ = client.Close() })
+	base := strings.Replace(feed.url(""), "://", "://user:pass@", 1)
+	api := NewPetApi(client, NewConfigurationBuilder().BaseURL(base).Build(), &attemptTokens{}, Credentials{})
+	names, err = petNames(api.ListPetFeedPages(context.Background(), nil).Items())
+	wantNames(t, names, err, "f0", "f1")
+	for i := range 2 {
+		if got := feed.request(i).headers["authorization"]; got != "Bearer t0" {
+			t.Errorf("page %d: expected the credential of the client, got %q", i, got)
+		}
+	}
+}

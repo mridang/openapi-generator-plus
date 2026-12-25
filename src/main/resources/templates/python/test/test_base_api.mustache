@@ -1,5 +1,6 @@
 {{>api_info}}
 import asyncio
+import gzip
 import inspect
 import io
 import pytest
@@ -17,7 +18,7 @@ from typing import Any, Callable, Dict, Iterator, Optional, Union, cast
 from urllib3._collections import HTTPHeaderDict
 from urllib3.exceptions import ProtocolError
 
-from {{packageName}}.api.base_api import BaseApi, NO_AUTH, _NoAuth
+from {{packageName}}.api.base_api import BaseApi, NO_AUTH, _ApiCall, _NoAuth
 from {{packageName}}.api.pet_api import PetApi
 from {{packageName}}.api.store_api import StoreApi
 from {{packageName}}.api.options.find_pets_by_status_options import FindPetsByStatusOptions
@@ -53,6 +54,7 @@ from {{packageName}}.errors.bad_gateway_exception import BadGatewayException
 from {{packageName}}.errors.client_exception import ClientException
 from {{packageName}}.errors.server_exception import ServerException
 from {{packageName}}.errors.bad_request_exception import BadRequestException
+from {{packageName}}.errors.unsupported_media_type_exception import UnsupportedMediaTypeException
 from {{packageName}}.errors.unauthorized_exception import UnauthorizedException
 from {{packageName}}.errors.forbidden_exception import ForbiddenException
 from {{packageName}}.errors.not_found_exception import NotFoundException
@@ -80,7 +82,7 @@ class CapturingApiClient:
         self.captured_headers: dict[str, str] = {}
         self.captured_body: Any = None
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         self.captured_url = url
         self.captured_headers = headers
         self.captured_body = body
@@ -95,18 +97,18 @@ class StubApi(BaseApi):
                    accepts: list[str], content_type: str,
                    return_type: Optional[str], auth: Union[Authenticator, _NoAuth, None] = None,
                    operation_name: str = '') -> Any:
-        return await self._invoke_api(
+        return await self._invoke_api(_ApiCall(
             method, path, query_params, header_params, body,
-            accepts, content_type, return_type, auth, operation_name=operation_name)
+            accepts, content_type, return_type, auth, operation_name=operation_name))
 
     async def call_result(self, method: str, path: str, query_params: dict[str, Any],
                           header_params: dict[str, str], body: Any,
                           accepts: list[str], content_type: str,
                           return_type: Optional[str], auth: Union[Authenticator, _NoAuth, None] = None,
                           request_options: Any = None, **extra: Any) -> Any:
-        return await self._invoke_api_for_result(
+        return await self._invoke_api_for_result(_ApiCall(
             method, path, query_params, header_params, body,
-            accepts, content_type, return_type, auth, request_options=request_options, **extra)
+            accepts, content_type, return_type, auth, request_options=request_options, **extra))
 
 
 class StubAuthenticator(Authenticator):
@@ -326,7 +328,7 @@ class _FailingApiClient(ApiClient):
         self._status = status
         self._error = error
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         if self._error is not None:
             raise self._error
         return ApiHttpResponse(status_code=self._status, body='{}', headers=ResponseHeaders({}))
@@ -395,7 +397,7 @@ class _BlockingApiClient(ApiClient):
     def __init__(self) -> None:
         self.release = threading.Event()
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         self.release.wait(5)
         return ApiHttpResponse(status_code=200, body='{}', headers=ResponseHeaders({}))
 
@@ -454,7 +456,7 @@ class _ScriptedApiClient(ApiClient):
         self._responses = list(responses)
         self.sent: list[dict[str, str]] = []
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         self.sent.append(dict(headers))
         return self._responses.pop(0) if len(self._responses) > 1 else self._responses[0]
 
@@ -469,7 +471,7 @@ class _DeadlineCapturingClient(DefaultApiClient):
         super().__init__(TransportOptions.builder().timeout(10000).max_retries(0).build())
         self.deadline: Optional[float] = None
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, handle: Any = None, deadline: Optional[float] = None, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, handle: Any = None, deadline: Optional[float] = None, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         self.deadline = deadline
         return ApiHttpResponse(status_code=200, body='{}', headers=ResponseHeaders({'content-type': 'application/json'}))
 
@@ -597,7 +599,7 @@ class TestPerCallOptions:
             def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None,
                              no_redirect: bool = False, handle: Any = None, deadline: Any = None,
                              *,
-                             no_default_headers: bool = False,
+                             no_default_headers: bool = False, omit_default_headers: Any = (),
             ) -> ApiHttpResponse:
                 seen['handle'] = handle
                 seen['headers'] = dict(headers)
@@ -1058,7 +1060,7 @@ class TestAuthInjection:
         release = threading.Event()
 
         class _BlockingTokenClient(ApiClient):
-            def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+            def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
                 started.set()
                 release.wait(5)
                 return _json(200, '{"access_token":"tok","expires_in":3600}')
@@ -1813,7 +1815,7 @@ class TestBodySerialization:
 class PlainTextApiClient(CapturingApiClient):
     """API client that returns a plain-text response instead of JSON."""
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(status_code=200, body='hello', headers=ResponseHeaders({'Content-Type': 'text/plain'}))
 
@@ -1821,7 +1823,7 @@ class PlainTextApiClient(CapturingApiClient):
 class MalformedJsonApiClient(CapturingApiClient):
     """API client that returns a 2xx with a malformed JSON body."""
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(status_code=200, body='{"id": 1, ', headers=ResponseHeaders({'Content-Type': 'application/json'}))
 
@@ -1829,7 +1831,7 @@ class MalformedJsonApiClient(CapturingApiClient):
 class BlankBodyApiClient(CapturingApiClient):
     """API client that returns a 2xx whose JSON body is only white space."""
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(status_code=200, body=' \n', headers=ResponseHeaders({'Content-Type': 'application/json'}))
 
@@ -1837,7 +1839,7 @@ class BlankBodyApiClient(CapturingApiClient):
 class VendorJsonApiClient(CapturingApiClient):
     """API client that returns a vendor JSON response (application/problem+json)."""
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(status_code=200, body='{"title":"Not Found"}', headers=ResponseHeaders({'Content-Type': 'application/problem+json'}))
 
@@ -1847,7 +1849,7 @@ class TestContentTypeDeserialization:
     @pytest.mark.bhv("operations161")
     async def test_a_text_plain_response_is_returned_as_raw_text_and_never_decoded_even_if_it_looks_like_base64(self) -> None:
         class _Base64LookingText(CapturingApiClient):
-            def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+            def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
                 super().send_request(method, url, headers, body)
                 return ApiHttpResponse(status_code=200, body='aGVsbG8=', headers=ResponseHeaders({'Content-Type': 'text/plain'}))
 
@@ -1934,7 +1936,7 @@ class TestContentTypeDeserialization:
 class ByteJsonApiClient(CapturingApiClient):
     """API client returning a top-level `format: byte` value as application/json."""
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(status_code=200, body='"dGVzdC1pbWFnZQ=="', headers=ResponseHeaders({'Content-Type': 'application/json'}))
 
@@ -2282,7 +2284,7 @@ class BinaryOctetStreamApiClient(CapturingApiClient):
         super().__init__()
         self._encoded_body = encoded_body
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(status_code=200, body=self._encoded_body, headers=ResponseHeaders({'Content-Type': 'application/octet-stream'}))
 
@@ -2294,7 +2296,7 @@ class ImagePngApiClient(CapturingApiClient):
         super().__init__()
         self._encoded_body = encoded_body
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(status_code=200, body=self._encoded_body, headers=ResponseHeaders({'Content-Type': 'image/png'}))
 
@@ -2306,7 +2308,7 @@ class _ScriptedJsonClient(CapturingApiClient):
         super().__init__()
         self._answer = body
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(status_code=200, body=self._answer, headers=ResponseHeaders({'Content-Type': 'application/json'}))
 
@@ -2314,7 +2316,7 @@ class _ScriptedJsonClient(CapturingApiClient):
 class EmptyBinaryApiClient(CapturingApiClient):
     """API client that returns an empty application/octet-stream response."""
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(status_code=200, body='', headers=ResponseHeaders({'Content-Type': 'application/octet-stream'}))
 
@@ -2492,7 +2494,7 @@ class JsonReplyApiClient(CapturingApiClient):
         body: Any = None,
         no_redirect: bool = False,
         *,
-        no_default_headers: bool = False,
+        no_default_headers: bool = False, omit_default_headers: Any = (),
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -2787,6 +2789,8 @@ class ScriptedServer:
         self.script = script
         self.requests: list[dict[str, str]] = []
         self.bodies: list[str] = []
+        self.raw_bodies: list[bytes] = []
+        self.lines: list[str] = []
         self.paths: list[str] = []
         self._lock = threading.Lock()
         owner = self
@@ -2794,10 +2798,12 @@ class ScriptedServer:
         class Handler(BaseHTTPRequestHandler):
             def handle_any(self) -> None:
                 length = int(self.headers.get('Content-Length') or 0)
-                received = self.rfile.read(length).decode('utf-8') if length else ''
+                raw = self.rfile.read(length) if length else b''
                 with owner._lock:
                     owner.requests.append({k.lower(): v for k, v in self.headers.items()})
-                    owner.bodies.append(received)
+                    owner.bodies.append(raw.decode('utf-8', errors='replace'))
+                    owner.raw_bodies.append(raw)
+                    owner.lines.append(f'{self.command} {self.path}')
                     owner.paths.append(self.path)
                     reply = owner.script[min(len(owner.requests), len(owner.script)) - 1]
                 if reply is None:
@@ -4240,6 +4246,190 @@ class TestIdempotencyKey:
             assert len(set(keys)) == 2, method
 
 
+class _TokenAuthenticator(StubAuthenticator):
+    """A credential whose token can be dropped, for the replay after a 401."""
+
+    def invalidate_access_token(self) -> None:
+        return None
+
+
+@dataclass
+class _ControlledCall:
+    """One call through a real server, with the options that the request controls read."""
+
+    method: str = 'GET'
+    body: Any = None
+    content_type: str = 'application/json'
+    attempts: bool = False
+    compress: bool = False
+    transport_headers: dict[str, str] = field(default_factory=dict)
+    config_headers: dict[str, str] = field(default_factory=dict)
+    call_headers: Optional[dict[str, str]] = None
+    max_retries: Optional[int] = None
+    authenticator: Optional[Authenticator] = None
+    hook: Any = None
+    stream: bool = False
+
+    async def send(self, server: ScriptedServer) -> Any:
+        builder = TransportOptions.builder().default_headers(self.transport_headers).compress_requests(self.compress)
+        if self.attempts:
+            builder.attempt_header('{{{requestControls.exampleAttemptHeader}}}')
+        config = Configuration(base_url=server.url, default_headers=self.config_headers, call_hook=self.hook)
+        options = FindPetsByStatusOptions(headers=self.call_headers, max_retries=self.max_retries)
+        with DefaultApiClient(builder.build()) as client:
+            if not self.stream:
+                return await StubApi(api_client=client, config=config).call_result(
+                    self.method, '/things', {}, {}, self.body, ['application/json'], self.content_type, None,
+                    self.authenticator, request_options=options,
+                )
+            opened = await _StreamApi(api_client=client, config=config).stream(
+                self.method, '/things', self.authenticator, body=self.body, content_type=self.content_type,
+                request_options=options,
+            )
+            assert opened.data is not None
+            opened.data.close()
+            return opened
+
+
+def _values(server: ScriptedServer, name: str) -> list[str]:
+    """The value of one header in every request that carried it."""
+    return [headers[name.lower()] for headers in server.requests if name.lower() in headers]
+
+
+class TestAttemptHeader:
+    NAME = '{{{requestControls.exampleAttemptHeader}}}'
+
+    @pytest.mark.parametrize('stream', [False, True])
+    @pytest.mark.bhv("retries960")
+    async def test_with_the_attempt_header_set_every_send_carries_the_number_of_its_attempt_which_the_retry_notification_reports(
+        self, scripted: Any, stream: bool
+    ) -> None:
+        busy = (503, _SOON, '{}')
+        server = scripted(busy, busy, _OK)
+        hook = _RecordingHook()
+        await _ControlledCall(attempts=True, hook=hook, stream=stream).send(server)
+        assert _values(server, self.NAME) == ['1', '2', '3']
+        assert [info.attempt for info in hook.retries] == [1, 2]
+        assert hook.seen[0][self.NAME] == '1'
+
+        # The replay after a 401 starts at 1 again, and a redirect hop carries the number of its attempt.
+        server = scripted(busy, (401, {}, '{}'), (307, {'Location': '/moved'}, ''), _OK)
+        await _ControlledCall(attempts=True, authenticator=_TokenAuthenticator(), stream=stream).send(server)
+        assert _values(server, self.NAME) == ['1', '2', '1', '1']
+
+    @pytest.mark.bhv("retries961")
+    async def test_without_the_attempt_header_no_number_is_sent_and_a_header_of_the_caller_is_kept_on_every_attempt(
+        self, scripted: Any
+    ) -> None:
+        busy = (503, _SOON, '{}')
+        server = scripted(busy, _OK)
+        await _ControlledCall().send(server)
+        assert len(server.requests) == 2
+        assert _values(server, self.NAME) == []
+
+        mine = {self.NAME.upper(): 'mine'}
+        sources = {
+            'transport default': _ControlledCall(attempts=True, transport_headers=mine),
+            'configuration default': _ControlledCall(attempts=True, config_headers=mine),
+            'per call': _ControlledCall(attempts=True, call_headers=mine),
+        }
+        for source, call in sources.items():
+            server = scripted(busy, _OK)
+            await call.send(server)
+            assert _values(server, self.NAME) == ['mine', 'mine'], source
+
+
+class TestCompressedRequests:
+    @pytest.mark.parametrize('stream', [False, True])
+    @pytest.mark.bhv("transport960")
+    async def test_a_serialised_body_is_sent_gzipped_only_with_the_option_and_only_when_there_is_one(
+        self, scripted: Any, stream: bool
+    ) -> None:
+        body = {'note': 'gzip ' * 200}
+        plain = '{"note":"' + body['note'] + '"}'
+        server = scripted((503, _SOON, '{}'), _OK)
+        await _ControlledCall('PUT', body, compress=True, stream=stream).send(server)
+        assert _values(server, 'Content-Encoding') == ['gzip', 'gzip']
+        assert gzip.decompress(server.raw_bodies[0]).decode('utf-8') == plain
+        assert server.raw_bodies[0] == server.raw_bodies[1]
+        assert len(server.raw_bodies[0]) < len(plain)
+        assert server.requests[0]['content-length'] == str(len(server.raw_bodies[0]))
+
+        for content_type, value, text in (
+            ('text/plain', 'some text', 'some text'),
+            ('application/x-www-form-urlencoded', {'a': 'b c'}, 'a=b+c'),
+        ):
+            server = scripted(_OK)
+            await _ControlledCall('POST', value, content_type, compress=True, stream=stream).send(server)
+            assert gzip.decompress(server.raw_bodies[0]).decode('utf-8') == text, content_type
+
+        for name, call in {
+            'without the option': _ControlledCall('PUT', body, stream=stream),
+            'without a body': _ControlledCall(compress=True, stream=stream),
+        }.items():
+            server = scripted(_OK)
+            await call.send(server)
+            assert _values(server, 'Content-Encoding') == [], name
+
+        # The body does not cross a 303, so its encoding does not either.
+        server = scripted((303, {'Location': '/other'}, ''), _OK)
+        await _ControlledCall('POST', body, compress=True, stream=stream).send(server)
+        assert server.lines == ['POST /things', 'GET /other']
+        assert _values(server, 'Content-Encoding') == ['gzip']
+
+    @pytest.mark.parametrize('stream', [False, True])
+    @pytest.mark.bhv("transport961")
+    async def test_a_415_on_a_compressed_body_is_answered_by_one_send_of_the_plain_body_and_a_415_on_that_is_the_error(
+        self, scripted: Any, stream: bool
+    ) -> None:
+        refused: Reply = (415, {}, '{}')
+        hook = _RecordingHook()
+        call = _ControlledCall(
+            'POST', {'name': 'rex'}, attempts=True, compress=True, max_retries=0, hook=hook, stream=stream
+        )
+        server = scripted(refused, _OK)
+        await call.send(server)
+        assert _values(server, 'Content-Encoding') == ['gzip']
+        assert len(server.bodies) == 2
+        assert server.bodies[1] == '{"name":"rex"}'
+        assert _values(server, '{{{requestControls.exampleAttemptHeader}}}') == ['1', '1']
+        assert hook.retries == []
+
+        server = scripted(refused)
+        with pytest.raises(UnsupportedMediaTypeException):
+            await call.send(server)
+        assert len(server.requests) == 2
+
+    @pytest.mark.bhv("transport962")
+    async def test_a_body_source_a_multipart_body_and_a_call_with_its_own_content_encoding_are_not_compressed(
+        self, scripted: Any
+    ) -> None:
+        text = 'plain ' * 200
+        server = scripted(_OK)
+        source = BodySource.of(text.encode('utf-8'))
+        await _ControlledCall('PUT', source, 'application/octet-stream', compress=True).send(server)
+        assert _values(server, 'Content-Encoding') == []
+        assert server.bodies == [text]
+
+        for parts in ({'note': text}, {'note': text, 'file': source}):
+            server = scripted(_OK)
+            await _ControlledCall('POST', parts, 'multipart/form-data', compress=True).send(server)
+            assert _values(server, 'Content-Encoding') == []
+            assert text in server.bodies[0]
+
+        mine = {'content-encoding': 'x-mine'}
+        sources = {
+            'transport default': _ControlledCall('PUT', {'name': 'rex'}, compress=True, transport_headers=mine),
+            'configuration default': _ControlledCall('PUT', {'name': 'rex'}, compress=True, config_headers=mine),
+            'per call': _ControlledCall('PUT', {'name': 'rex'}, compress=True, call_headers=mine),
+        }
+        for name, call in sources.items():
+            server = scripted(_OK)
+            await call.send(server)
+            assert _values(server, 'Content-Encoding') == ['x-mine'], name
+            assert server.bodies == ['{"name":"rex"}'], name
+
+
 class _FakeResponse:
     def __init__(self, status: int, headers: dict[str, str], data: bytes = b'') -> None:
         self.status = status
@@ -4572,10 +4762,20 @@ class _StreamApi(BaseApi):
     """Concrete subclass exposing the stream invocation for direct testing."""
 
     async def stream(
-        self, method: str, path: str, auth: Union[Authenticator, _NoAuth, None] = None, **extra: Any
+        self,
+        method: str,
+        path: str,
+        auth: Union[Authenticator, _NoAuth, None] = None,
+        idle_timeout: Optional[int] = None,
+        body: Any = None,
+        content_type: str = 'application/json',
+        **extra: Any,
     ) -> 'ApiResult[ByteStream]':
         return await self._invoke_api_for_stream(
-            method, path, {}, {}, None, ['application/octet-stream'], 'application/json', auth, **extra
+            _ApiCall(
+                method, path, {}, {}, body, ['application/octet-stream'], content_type, auth=auth, **extra
+            ),
+            idle_timeout,
         )
 
     async def events(
@@ -4585,7 +4785,9 @@ class _StreamApi(BaseApi):
         auth: Union[Authenticator, _NoAuth, None] = None,
     ) -> SseStream[Any]:
         return await self._invoke_api_for_sse(
-            'GET', '/items/events', {}, header_params, None, ['text/event-stream'], 'application/json', auth,
+            _ApiCall(
+                'GET', '/items/events', {}, header_params, None, ['text/event-stream'], 'application/json', auth=auth
+            ),
             stream_options=stream_options,
         )
 
@@ -4593,7 +4795,7 @@ class _StreamApi(BaseApi):
         self, method: str, path: str, auth: Union[Authenticator, _NoAuth, None] = None
     ) -> Any:
         return await self._invoke_api(
-            method, path, {}, {}, None, ['application/octet-stream'], 'application/json', 'str', auth
+            _ApiCall(method, path, {}, {}, None, ['application/octet-stream'], 'application/json', 'str', auth)
         )
 
 
@@ -4624,12 +4826,12 @@ class _ScriptedStreamingClient:
         self.opened: list[_CloseTrackingBody] = []
 
     def send_request(
-        self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False
+        self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()
     ) -> ApiHttpResponse:
         return ApiHttpResponse(status_code=200, body='{}', headers=ResponseHeaders({'content-type': 'application/json'}))
 
     def send_streaming(
-        self, method: str, url: str, headers: dict[str, str], body: Any = None, idle_timeout: Optional[int] = None
+        self, method: str, url: str, headers: dict[str, str], body: Any = None, idle_timeout: Optional[int] = None, *, omit_default_headers: Any = ()
     ) -> ApiStreamResponse:
         status = self._statuses[min(len(self.stream_headers), len(self._statuses) - 1)]
         self.stream_headers.append(dict(headers))
@@ -4648,7 +4850,7 @@ class _BufferedOnlyClient:
         self.sent_url = ''
 
     def send_request(
-        self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False
+        self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()
     ) -> ApiHttpResponse:
         self.sent_url = url
         return ApiHttpResponse(status_code=200, body='ok', headers=ResponseHeaders({'content-type': 'text/plain'}))
@@ -4868,12 +5070,12 @@ class _EventStreamClient:
         self._bodies = bodies
 
     def send_request(
-        self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False
+        self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()
     ) -> ApiHttpResponse:
         raise NotImplementedError
 
     def send_streaming(
-        self, method: str, url: str, headers: dict[str, str], body: Any = None, idle_timeout: Optional[int] = None
+        self, method: str, url: str, headers: dict[str, str], body: Any = None, idle_timeout: Optional[int] = None, *, omit_default_headers: Any = ()
     ) -> ApiStreamResponse:
         text = self._bodies[min(len(self.sent_headers), len(self._bodies) - 1)]
         self.sent_headers.append(dict(headers))
@@ -4965,7 +5167,7 @@ class _CountingApiClient:
         self.sends = 0
         self.body: Any = None
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         self.sends += 1
         self.body = body
         return ApiHttpResponse(status_code=204, body='', headers=ResponseHeaders({}))

@@ -113,18 +113,27 @@ defmodule PetstoreClient.SseStream do
     end
   end
 
-  # Sends the request and checks that the answer is an event stream.
-  defp connect(config, last_event_id) do
+  @doc false
+  # The checked per-call settings of the first request of a stream with the settings `opts`.
+  @spec first_request_options(keyword()) :: keyword()
+  def first_request_options(opts) do
+    EventStream.validate_options!(opts)
+    request_options(opts, Keyword.get(opts, :last_event_id) || "")
+  end
+
+  defp request_options(opts, last_event_id) do
     extra = if last_event_id == "", do: [], else: [{"Last-Event-ID", last_event_id}]
 
-    request_opts =
-      EventStream.request_options(
-        config.opts,
-        [{"Cache-Control", "no-cache"}, {"Accept-Encoding", "identity"}],
-        extra
-      )
+    EventStream.request_options(
+      opts,
+      [{"Cache-Control", "no-cache"}, {"Accept-Encoding", "identity"}],
+      extra
+    )
+  end
 
-    case config.opener.(request_opts) do
+  # Sends the request and checks that the answer is an event stream.
+  defp connect(config, last_event_id) do
+    case config.opener.(request_options(config.opts, last_event_id)) do
       {:ok, %{data: %ByteStream{status_code: 204} = stream}} ->
         {:ok, stream}
 

@@ -55,12 +55,15 @@ public enum ConfigurationException: Error, LocalizedError, Equatable {
   case invalidContentDecoderName(String)
   /// The name given for the idempotency header is not a valid header name.
   case invalidIdempotencyHeader(String)
+  /// The name given for the attempt number header is not a valid header name.
+  case invalidAttemptHeader(String)
   /// An argument is malformed: bad credentials, a missing required
   /// parameter, a malformed URL, or a header, cookie or multipart value
   /// holding characters that would corrupt the HTTP message.
   case invalidArgument(String)
   /// A call is refused before it is sent: a `rawBody` given to an operation whose
-  /// body is not a JSON object, or an unknown method or a path that is not
+  /// body is not a JSON object, a `requestUrl` that is not an absolute http or
+  /// https URL, or an unknown method or a path that is not
   /// allowed given to the client's `request` method. The value is the complete
   /// message.
   case invalidRequest(String)
@@ -104,6 +107,8 @@ public enum ConfigurationException: Error, LocalizedError, Equatable {
         "Invalid content decoder name: must be an HTTP token other than identity (got '\(name)')"
     case .invalidIdempotencyHeader(let name):
       return "Invalid idempotencyHeader: must be a valid HTTP header name (got '\(name)')"
+    case .invalidAttemptHeader(let name):
+      return "Invalid attemptHeader: must be a valid HTTP header name (got '\(name)')"
     case .invalidArgument(let reason):
       return "Invalid argument: \(reason)"
     case .invalidRequest(let message):

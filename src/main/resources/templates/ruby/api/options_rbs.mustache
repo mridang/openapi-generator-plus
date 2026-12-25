@@ -14,6 +14,8 @@ module {{moduleName}}
         attr_reader max_retries: Integer?
         attr_reader raw_query: String?
         attr_reader raw_body: Hash[String, untyped]?
+        attr_reader omit_headers: Array[String]?
+        attr_reader request_url: String?
         def initialize: ({{initializeSignature}}) -> void
 {{#copyMethods}}
         def copy_with: (**untyped) -> {{className}}

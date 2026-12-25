@@ -107,7 +107,9 @@ class BetterPythonCodegenTest {
                     "headers",
                     "max_retries",
                     "raw_query",
-                    "raw_body"
+                    "raw_body",
+                    "omit_headers",
+                    "request_url"
                 }) {
             assertEquals(injected + "_param", codegen.toParamName(injected));
         }

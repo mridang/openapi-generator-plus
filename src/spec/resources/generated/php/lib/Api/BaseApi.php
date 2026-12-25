@@ -24,6 +24,7 @@ use PetstoreClient\ResponseHeaders;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\ApiResult;
 use PetstoreClient\BodySource;
+use PetstoreClient\BuiltRequest;
 use PetstoreClient\ByteStream;
 use PetstoreClient\CancellationToken;
 use PetstoreClient\CancellationScope;
@@ -277,6 +278,11 @@ class BaseApi
      * @param string|null           $urlTemplate  The path template of the operation, handed to the call hook
      * @param CancellationToken|null $cancellationToken Cancels this call; the transport's token
      *                                            cancels it too (see {@see CancellationToken})
+     * @param list<string>          $omitHeaders  Names, in any case, of the default headers of the
+     *                                            configuration and the transport that this call leaves out
+     * @param string|null           $requestUrl   An absolute http or https URL that takes the place of the
+     *                                            base URL, the path and the query parameters, or null. The
+     *                                            credential is sent only to the origin of the base URL.
      *
      * @return ApiResult<mixed> Result containing deserialized data, status code, raw body, and headers
      * @throws ApiException
@@ -303,7 +309,9 @@ class BaseApi
         array $errorSchemas = [],
         ?string $operationId = null,
         ?string $urlTemplate = null,
-        ?CancellationToken $cancellationToken = null
+        ?CancellationToken $cancellationToken = null,
+        array $omitHeaders = [],
+        ?string $requestUrl = null
     ): ApiResult {
         return $this->invokeCall(
             false,
@@ -328,7 +336,9 @@ class BaseApi
             $errorSchemas,
             $operationId,
             $urlTemplate,
-            cancellationToken: $cancellationToken
+            cancellationToken: $cancellationToken,
+            omitHeaders: $omitHeaders,
+            requestUrl: $requestUrl
         );
     }
 
@@ -394,6 +404,11 @@ class BaseApi
      * @param string|null           $urlTemplate  The path template of the operation, handed to the call hook
      * @param CancellationToken|null $cancellationToken Cancels this call; the transport's token
      *                                            cancels it too (see {@see CancellationToken})
+     * @param list<string>          $omitHeaders  Names, in any case, of the default headers of the
+     *                                            configuration and the transport that this call leaves out
+     * @param string|null           $requestUrl   An absolute http or https URL that takes the place of the
+     *                                            base URL, the path and the query parameters, or null. The
+     *                                            credential is sent only to the origin of the base URL.
      *
      *
      * @return ApiResult<ByteStream> Result whose data is the open stream
@@ -419,7 +434,9 @@ class BaseApi
         array $errorSchemas = [],
         ?string $operationId = null,
         ?string $urlTemplate = null,
-        ?CancellationToken $cancellationToken = null
+        ?CancellationToken $cancellationToken = null,
+        array $omitHeaders = [],
+        ?string $requestUrl = null
     ): ApiResult {
         return $this->invokeCall(
             true,
@@ -444,7 +461,9 @@ class BaseApi
             $errorSchemas,
             $operationId,
             $urlTemplate,
-            cancellationToken: $cancellationToken
+            cancellationToken: $cancellationToken,
+            omitHeaders: $omitHeaders,
+            requestUrl: $requestUrl
         );
     }
 
@@ -511,6 +530,11 @@ class BaseApi
      * @param StreamOptions|null    $streamOptions the stream settings, or null for the defaults
      * @param CancellationToken|null $cancellationToken Cancels this call; the transport's token
      *                                            cancels it too (see {@see CancellationToken})
+     * @param list<string>          $omitHeaders  Names, in any case, of the default headers of the
+     *                                            configuration and the transport that this call leaves out
+     * @param string|null           $requestUrl   An absolute http or https URL that takes the place of the
+     *                                            base URL, the path and the query parameters, or null. The
+     *                                            credential is sent only to the origin of the base URL.
      *
      * @return \Generator<int, mixed> the items, in order
      * @throws ApiException
@@ -539,6 +563,8 @@ class BaseApi
         ?StreamOptions $streamOptions = null,
         ?CancellationToken $cancellationToken = null,
         bool $recordSeparated = false,
+        array $omitHeaders = [],
+        ?string $requestUrl = null,
     ): \Generator {
         $options = $streamOptions ?? new StreamOptions();
         /** @var ApiResult<ByteStream> $result */
@@ -566,7 +592,9 @@ class BaseApi
             $operationId,
             $urlTemplate,
             $options->idleTimeout,
-            $cancellationToken
+            $cancellationToken,
+            $omitHeaders,
+            $requestUrl
         );
         $source = $result->data;
         assert($source instanceof ByteStream);
@@ -574,8 +602,14 @@ class BaseApi
             ? null
             : static fn (string $line): mixed => ObjectSerializer::deserialize($line, $itemType, []);
 
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        return EventStream::jsonLines($source, $decoder, $options->maxEventBytes ?? 1048576, $method, $path, $recordSeparated);
+        return EventStream::jsonLines(
+            $source,
+            $decoder,
+            $options->maxEventBytes ?? 1048576,
+            $method,
+            $requestUrl === null ? $path : $this->urlWithoutQuery($requestUrl),
+            $recordSeparated
+        );
     }
 
     /**
@@ -642,6 +676,11 @@ class BaseApi
      * @param StreamOptions|null    $streamOptions the stream settings, or null for the defaults
      * @param CancellationToken|null $cancellationToken Cancels this call; the transport's token
      *                                            cancels it too (see {@see CancellationToken})
+     * @param list<string>          $omitHeaders  Names, in any case, of the default headers of the
+     *                                            configuration and the transport that this call leaves out
+     * @param string|null           $requestUrl   An absolute http or https URL that takes the place of the
+     *                                            base URL, the path and the query parameters, or null. The
+     *                                            credential is sent only to the origin of the base URL.
      *
      * @return SseStream<mixed> the open stream of events
      * @throws ApiException if the first request fails
@@ -670,23 +709,11 @@ class BaseApi
         ?string $terminator = null,
         ?StreamOptions $streamOptions = null,
         ?CancellationToken $cancellationToken = null,
+        array $omitHeaders = [],
+        ?string $requestUrl = null,
     ): SseStream {
         $options = $streamOptions ?? new StreamOptions();
-        $sseHeaders = $headerParams;
-        foreach (['Cache-Control' => 'no-cache', 'Accept-Encoding' => 'identity'] as $name => $value) {
-            $set = false;
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            foreach ([array_keys($sseHeaders), array_keys($this->config->defaultHeaders), array_keys($headers ?? [])] as $names) {
-                foreach ($names as $existing) {
-                    if (strcasecmp((string) $existing, $name) === 0) {
-                        $set = true;
-                    }
-                }
-            }
-            if (!$set) {
-                $sseHeaders[$name] = $value;
-            }
-        }
+        $sseHeaders = $this->eventStreamHeaders($headerParams, $headers, $omitHeaders);
         $opener = function (string $lastEventId) use (
             $sseHeaders,
             $method,
@@ -708,7 +735,9 @@ class BaseApi
             $operationId,
             $urlTemplate,
             $options,
-            $cancellationToken
+            $cancellationToken,
+            $omitHeaders,
+            $requestUrl
         ): ByteStream {
             $connectionHeaders = $sseHeaders;
             if ($lastEventId !== '') {
@@ -739,7 +768,9 @@ class BaseApi
                 $operationId,
                 $urlTemplate,
                 $options->idleTimeout,
-                $cancellationToken
+                $cancellationToken,
+                $omitHeaders,
+                $requestUrl
             );
             $stream = $result->data;
             assert($stream instanceof ByteStream);
@@ -757,12 +788,136 @@ class BaseApi
             $options,
             $body !== null,
             $method,
-            $this->urlWithoutQuery($path),
+            $this->urlWithoutQuery($requestUrl ?? $path),
             singleUseBody: !$this->isReplayableBody($body),
             clock: $this->apiClient instanceof AbstractApiClient ? $this->apiClient->clock() : null,
             sleeper: $this->apiClient instanceof AbstractApiClient ? $this->apiClient->sleeper() : null,
             jitter: !$this->apiClient instanceof AbstractApiClient || $this->apiClient->usesJitter(),
         );
+    }
+
+    /**
+     * The header parameters of a call that opens an event stream: those of the operation, and the
+     * ones every event stream sends unless the caller set them.
+     *
+     * @param array<string, string>      $headerParams the header parameters of the operation
+     * @param array<string, string>|null $headers      the headers of this call
+     * @param list<string>               $omitHeaders  the default headers that the call leaves out
+     *
+     * @return array<string, string>
+     */
+    private function eventStreamHeaders(array $headerParams, ?array $headers, array $omitHeaders): array
+    {
+        $defaults = AbstractApiClient::withoutHeaders($this->config->defaultHeaders, $omitHeaders);
+        $present = array_change_key_case($defaults) + array_change_key_case($headerParams)
+            + array_change_key_case($headers ?? []);
+        foreach (['Cache-Control' => 'no-cache', 'Accept-Encoding' => 'identity'] as $name => $value) {
+            if (!isset($present[strtolower($name)])) {
+                $headerParams[$name] = $value;
+            }
+        }
+
+        return $headerParams;
+    }
+
+    /**
+     * The call that the private method of an operation describes, as the named arguments of
+     * {@see invokeApiForResult()}, {@see invokeApiForStream()}, {@see invokeApiForJsonLines()} and
+     * {@see invokeApiForSse()}. The call, its built request and its unread response all come from that one
+     * description, so they never differ. No other place writes the shape down.
+     *
+     * @internal
+     *
+     * @param array<string, mixed> $call
+     *
+     * @return array{
+     *     method: string,
+     *     path: string,
+     *     queryParams: array<string, mixed>,
+     *     headerParams: array<string, string>,
+     *     body: mixed,
+     *     accepts: list<string>,
+     *     contentType: string|null,
+     *     auth: Authenticator|null,
+     *     allowReservedKeys: array<string, bool>,
+     *     rawBody: bool,
+     *     timeout: int|null,
+     *     headers: array<string, string>|null,
+     *     maxRetries: int|null,
+     *     rawQuery: string|null,
+     *     extraBody: array<string, mixed>|null,
+     *     securityRequirements: array<array-key, mixed>,
+     *     errorSchemas: array<
+     *         int|string,
+     *         \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException
+     *     >,
+     *     operationId: string,
+     *     urlTemplate: string,
+     *     cancellationToken: CancellationToken|null,
+     *     omitHeaders: list<string>,
+     *     requestUrl: string|null
+     * }
+     */
+    protected static function invokeApiArguments(array $call): array
+    {
+        /** @var array{
+         *     method: string,
+         *     path: string,
+         *     queryParams: array<string, mixed>,
+         *     headerParams: array<string, string>,
+         *     body: mixed,
+         *     accepts: list<string>,
+         *     contentType: string|null,
+         *     auth: Authenticator|null,
+         *     allowReservedKeys: array<string, bool>,
+         *     rawBody: bool,
+         *     timeout: int|null,
+         *     headers: array<string, string>|null,
+         *     maxRetries: int|null,
+         *     rawQuery: string|null,
+         *     extraBody: array<string, mixed>|null,
+         *     securityRequirements: array<array-key, mixed>,
+         *     errorSchemas: array<
+         *         int|string,
+         *         \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException
+         *     >,
+         *     operationId: string,
+         *     urlTemplate: string,
+         *     cancellationToken: CancellationToken|null,
+         *     omitHeaders: list<string>,
+         *     requestUrl: string|null
+         * } $call */
+        return $call;
+    }
+
+    /**
+     * The request that a call would send first, without sending it and without calling the call hook (D964).
+     *
+     * @param array<string, mixed> $call        the call as its operation describes it
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param bool                 $eventStream true when the operation opens an event stream, which sends headers of its own
+     * @param StreamOptions|null   $streamOptions the settings of the stream, whose last event id the request carries
+     *
+     * @throws ApiException when the authenticator cannot get its token
+     */
+    protected function invokeApiForRequest(
+        array $call,
+        bool $eventStream = false,
+        ?StreamOptions $streamOptions = null
+    ): BuiltRequest {
+        $call = self::invokeApiArguments($call);
+        if ($eventStream) {
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            $call['headerParams'] = $this->eventStreamHeaders($call['headerParams'], $call['headers'], $call['omitHeaders']);
+            $lastEventId = $streamOptions->lastEventId ?? '';
+            if ($lastEventId !== '') {
+                $call['headerParams']['Last-Event-ID'] = $lastEventId;
+            }
+        }
+        $built = $this->invokeCall(...$call, stream: false, returnType: null, build: true)->data;
+        assert($built instanceof BuiltRequest);
+
+        return $built;
     }
 
     /**
@@ -783,6 +938,9 @@ class BaseApi
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
      * @param CancellationToken|null $cancellationToken the token of this call, or null for none
+     * @param list<string>          $omitHeaders the default headers that the call leaves out
+     * @param string|null           $requestUrl the URL in place of the base URL, the path and the query, or null
+     * @param bool                  $build true to return the {@see BuiltRequest} as the data and send nothing
      *
      * @return ApiResult<mixed>
      * @throws ApiException
@@ -812,7 +970,10 @@ class BaseApi
         ?string $operationId = null,
         ?string $urlTemplate = null,
         ?int $idleTimeoutMs = null,
-        ?CancellationToken $cancellationToken = null
+        ?CancellationToken $cancellationToken = null,
+        array $omitHeaders = [],
+        ?string $requestUrl = null,
+        bool $build = false
     ): ApiResult {
         $cancellation = CancellationScope::any(
             $cancellationToken,
@@ -845,7 +1006,10 @@ class BaseApi
                 $errorSchemas,
                 $operationId,
                 $urlTemplate,
-                $idleTimeoutMs
+                $idleTimeoutMs,
+                $omitHeaders,
+                $requestUrl,
+                $build
             );
         } finally {
             CancellationScope::bind($previous);
@@ -920,7 +1084,13 @@ class BaseApi
      * @param string|null           $operationId  The operation id exactly as written in the OpenAPI
      *                                            document, handed to the call hook
      * @param string|null           $urlTemplate  The path template of the operation, handed to the call hook
-     *
+     * @param list<string>          $omitHeaders  Names, in any case, of the default headers of the
+     *                                            configuration and the transport that this call leaves out
+     * @param string|null           $requestUrl   An absolute http or https URL that takes the place of the
+     *                                            base URL, the path and the query parameters, or null. The
+     *                                            credential is sent only to the origin of the base URL.
+     * @param bool                  $build        true to return the {@see BuiltRequest} of the first attempt as the
+     *                                            data, without sending it and without calling the call hook
      *
      * @return ApiResult<mixed>
      * @throws ApiException
@@ -948,7 +1118,10 @@ class BaseApi
         array $errorSchemas = [],
         ?string $operationId = null,
         ?string $urlTemplate = null,
-        ?int $idleTimeoutMs = null
+        ?int $idleTimeoutMs = null,
+        array $omitHeaders = [],
+        ?string $requestUrl = null,
+        bool $build = false
     ): ApiResult {
         $this->lifecycle?->assertOpen();
         $callHeaders = $headers;
@@ -967,6 +1140,19 @@ class BaseApi
             throw new \InvalidArgumentException(
                 'Invalid raw query: must hold only URL query characters and complete percent-encodings'
             );
+        }
+        if ($requestUrl !== null) {
+            if (!AbstractApiClient::isRequestUrl($requestUrl)) {
+                throw new \InvalidArgumentException('requestUrl must be an absolute http or https URL');
+            }
+            /* D966: the URL holds the whole address, so the path and the query of the operation are not
+             * sent. Its fragment is dropped, so that nothing is appended after it, and the credential
+             * stays at home when the URL has another origin than the base URL. */
+            $path = explode('#', $requestUrl, 2)[0];
+            $queryParams = [];
+            if (!self::credentialAllowed($path, $this->config->baseUrl, [])) {
+                $auth = NoAuth::instance();
+            }
         }
         $hasExtraBody = $extraBody !== null && $extraBody !== [];
         if ($hasExtraBody && $body === null) {
@@ -1050,12 +1236,14 @@ class BaseApi
             $headerParams,
             $effectiveAuth,
             $callHeaders,
+            $omitHeaders,
             &$credential,
             $method,
             $url,
         ): array {
             $headers = $this->headerSelector->selectHeaders($accepts, $contentType ?? '', $isMultipart);
-            $headers = $this->mergeHeaders($headers, $this->config->defaultHeaders);
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            $headers = $this->mergeHeaders($headers, AbstractApiClient::withoutHeaders($this->config->defaultHeaders, $omitHeaders));
             $headers = $this->mergeHeaders($headers, $headerParams);
             if ($effectiveAuth instanceof Authenticator) {
                 $credential = $effectiveAuth->getAuthHeaders(CancellationScope::current());
@@ -1112,11 +1300,23 @@ class BaseApi
         $noBody = $body === null && !$hasExtraBody;
         /* The idempotency key is made once per call, before the call hook starts, and goes under the
          * headers of every attempt: a header of its name in any of them wins. */
-        $idempotencyHeaders = $this->apiClient instanceof AbstractApiClient
-            ? $this->apiClient->idempotencyHeaders($method)
-            : [];
-        $headersForAttempt = function () use ($buildHeaders, $noBody, $idempotencyHeaders): array {
-            $built = $this->mergeHeaders($idempotencyHeaders, $buildHeaders());
+        $idempotencyHeaders = [];
+        /* The attempt number (D962) goes under the headers in the same way. */
+        $attemptHeader = null;
+        /* Whether the body goes out gzipped (D963). The transport sets it to false when the server
+         * answers 415, and the replay after a 401 then sends the plain body too. */
+        $compress = false;
+        if ($this->apiClient instanceof AbstractApiClient) {
+            $idempotencyHeaders = $this->apiClient->idempotencyHeaders($method, $omitHeaders);
+            $attemptHeader = $this->apiClient->attemptHeader($omitHeaders);
+            $compress = $this->apiClient->compressesRequests($omitHeaders);
+        }
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $headersForAttempt = function (int $attempt = 1) use ($buildHeaders, $noBody, $idempotencyHeaders, $attemptHeader): array {
+            $ofTheCall = $attemptHeader === null
+                ? $idempotencyHeaders
+                : $this->mergeHeaders([$attemptHeader => (string) $attempt], $idempotencyHeaders);
+            $built = $this->mergeHeaders($ofTheCall, $buildHeaders());
             if ($noBody) {
                 /* No body means no entity: never announce a Content-Type for it. */
                 foreach (array_keys($built) as $name) {
@@ -1137,7 +1337,7 @@ class BaseApi
          * the hook spends in start is not part of the duration. Without a hook nothing observes the
          * call and the start is not read. */
         $startedAt = 0;
-        $callHook = $this->config->getCallHook();
+        $callHook = $build ? null : $this->config->getCallHook();
         if ($callHook instanceof \PetstoreClient\CallHook) {
             $initialHeaders = $headersForAttempt();
             $headersBeforeHook = $initialHeaders;
@@ -1156,12 +1356,12 @@ class BaseApi
             $rebuildHeaders = $headersForAttempt;
             $attempts = 0;
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            $headersForAttempt = function () use ($rebuildHeaders, $headersBeforeHook, $initialHeaders, &$attempts): array {
+            $headersForAttempt = function (int $attempt = 1) use ($rebuildHeaders, $headersBeforeHook, $initialHeaders, &$attempts): array {
                 if ($attempts++ === 0) {
                     return $initialHeaders;
                 }
 
-                return $this->applyHeaderEdits($rebuildHeaders(), $headersBeforeHook, $initialHeaders);
+                return $this->applyHeaderEdits($rebuildHeaders($attempt), $headersBeforeHook, $initialHeaders);
             };
         }
 
@@ -1179,6 +1379,12 @@ class BaseApi
                 );
             }
 
+            if ($build) {
+                $built = $this->builtRequest($method, $url, $headersForAttempt(), $serializedBody, $compress);
+
+                return new ApiResult(0, $built, '', new ResponseHeaders([]));
+            }
+
             if ($stream) {
                 $result = $this->openStream(
                     $method,
@@ -1193,7 +1399,9 @@ class BaseApi
                     $statusCode,
                     $responseHeaders,
                     $idleTimeoutMs,
-                    $observer
+                    $observer,
+                    $omitHeaders,
+                    $compress
                 );
             } else {
                 /* A transport that derives from AbstractApiClient also retries a
@@ -1207,7 +1415,9 @@ class BaseApi
                         $serializedBody,
                         $timeout,
                         $maxRetries,
-                        $observer
+                        $observer,
+                        $omitHeaders,
+                        $compress
                     )
                     : $this->apiClient->sendRequest($method, $url, $headersForAttempt(), $serializedBody);
                 $budget = $this->apiClient instanceof AbstractApiClient ? $this->apiClient->callBudget() : null;
@@ -1235,7 +1445,10 @@ class BaseApi
                          * retries that the first send left. */
                         /* phpcs:ignore Generic.Files.LineLength.TooLong */
                         [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url) : [null, 0];
-                        $replayHeaders = static fn (): array => array_merge($headersForAttempt(), $retryAuthHeaders);
+                        $replayHeaders = static fn (int $attempt = 1): array => array_merge(
+                            $headersForAttempt($attempt),
+                            $retryAuthHeaders
+                        );
                         $response = $this->apiClient instanceof AbstractApiClient
                             ? $this->apiClient->sendWithRetries(
                                 $method,
@@ -1244,7 +1457,9 @@ class BaseApi
                                 $serializedBody,
                                 $replayTimeout,
                                 $replayRetries,
-                                $observer
+                                $observer,
+                                $omitHeaders,
+                                $compress
                             )
                             : $this->apiClient->sendRequest($method, $url, $replayHeaders(), $serializedBody);
                         $statusCode = $response->statusCode;
@@ -1269,7 +1484,9 @@ class BaseApi
                             $serializedBody,
                             $replayTimeout,
                             $replayRetries,
-                            $observer
+                            $observer,
+                            $omitHeaders,
+                            $compress
                         )
                         : $this->apiClient->sendRequest($method, $url, $headersForAttempt(), $serializedBody);
                     $statusCode = $response->statusCode;
@@ -1310,6 +1527,56 @@ class BaseApi
         return $result;
     }
 
+    /**
+     * The request of the first attempt as another sender can take it: a multipart body is encoded and a
+     * serialised one is gzipped when the transport would do so.
+     *
+     * @param array<string, string> $headers
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    private function builtRequest(string $method, string $url, array $headers, mixed $body, bool $compress): BuiltRequest
+    {
+        if (is_array($body) || $body instanceof OrderedParts) {
+            [$headers, $body] = AbstractApiClient::encodeMultipart($headers, $body);
+        }
+        $compressed = $compress ? AbstractApiClient::compressed($headers, $body) : null;
+        if ($compressed !== null) {
+            [$headers, $body] = $compressed;
+        }
+        assert($body === null || is_string($body) || $body instanceof BodySource);
+
+        return new BuiltRequest($method, $url, $headers, $body);
+    }
+
+    /**
+     * Whether a request may send the credential of the client to $path: always for a path under the base
+     * URL, and for an absolute URL only when its origin is that of the base URL or one of $origins. A URL
+     * that holds user information or a backslash before its path is refused, because two URL parsers can
+     * read a different host from it.
+     *
+     * @internal
+     *
+     * @param array<array-key, string> $origins the origins the call allows
+     */
+    protected static function credentialAllowed(string $path, string $baseUrl, array $origins): bool
+    {
+        $scheme = strpos($path, '://');
+        if (str_starts_with($path, '/') || $scheme === false) {
+            return true;
+        }
+        $rest = substr($path, $scheme + 3);
+        if (strpbrk(substr($rest, 0, strcspn($rest, '/?#')), '@\\') !== false) {
+            return false;
+        }
+        foreach ([$baseUrl, ...array_values($origins)] as $origin) {
+            if (AbstractApiClient::sameOrigin($origin, $path)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** The most of an error body a stream call reads before it raises the error. */
     private const int STREAM_ERROR_BODY_LIMIT = 65536;
 
@@ -1317,10 +1584,14 @@ class BaseApi
      * Send the request for a stream result: a success hands back the open stream, any other status
      * reads a bounded part of its body, closes it and raises the typed error of a buffered call.
      *
-     * @param \Closure(): array<string, string> $headersForAttempt builds the request headers for one attempt
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param \Closure(int=): array<string, string> $headersForAttempt builds the request headers for one attempt, from its number
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
      * @param array<string, string> $credential the headers the authenticator gave the last attempt
+     * @param list<string>          $omitHeaders the default headers of the transport that the call leaves out
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param bool                  $compress    whether the body goes out gzipped; set to false when the server refuses it
      * @param int                         $statusCode      set to the status that arrived
      * @param ResponseHeaders|null     $responseHeaders set to the headers that arrived
      * @param-out int                     $statusCode
@@ -1344,6 +1615,8 @@ class BaseApi
         ?ResponseHeaders &$responseHeaders,
         ?int $idleTimeoutMs = null,
         ?CallObserver $observer = null,
+        array $omitHeaders = [],
+        bool &$compress = false,
     ): ApiResult {
         $stream = $this->callStreaming(
             $method,
@@ -1353,7 +1626,9 @@ class BaseApi
             $timeout,
             $maxRetries,
             $idleTimeoutMs,
-            $observer
+            $observer,
+            $omitHeaders,
+            $compress
         );
         $budget = $this->apiClient instanceof AbstractApiClient ? $this->apiClient->callBudget() : null;
         $statusCode = $stream->statusCode;
@@ -1380,12 +1655,14 @@ class BaseApi
                 $stream = $this->callStreaming(
                     $method,
                     $url,
-                    static fn (): array => array_merge($headersForAttempt(), $retryAuthHeaders),
+                    static fn (int $attempt = 1): array => array_merge($headersForAttempt($attempt), $retryAuthHeaders),
                     $serializedBody,
                     $replayTimeout,
                     $replayRetries,
                     $idleTimeoutMs,
-                    $observer
+                    $observer,
+                    $omitHeaders,
+                    $compress
                 );
                 $statusCode = $stream->statusCode;
                 $responseHeaders = $stream->headers;
@@ -1409,7 +1686,9 @@ class BaseApi
                 $replayTimeout,
                 $replayRetries,
                 $idleTimeoutMs,
-                $observer
+                $observer,
+                $omitHeaders,
+                $compress
             );
             $statusCode = $stream->statusCode;
             $responseHeaders = $stream->headers;
@@ -1437,7 +1716,9 @@ class BaseApi
      * retries and rebuilds the headers of every attempt, any other {@see StreamingApiClient} is sent
      * once, and a transport that cannot stream fails the call, never falling back to buffering.
      *
-     * @param \Closure(): array<string, string> $headers builds the request headers for one attempt
+     * @param \Closure(int=): array<string, string> $headers builds the request headers for one attempt, from its number
+     * @param list<string> $omitHeaders the default headers of the transport that the call leaves out
+     * @param bool         $compress    whether the body goes out gzipped; set to false when the server refuses it
      *
      * @throws \BadMethodCallException when the transport does not implement {@see StreamingApiClient}
      */
@@ -1450,6 +1731,8 @@ class BaseApi
         ?int $maxRetries,
         ?int $idleTimeoutMs = null,
         ?CallObserver $observer = null,
+        array $omitHeaders = [],
+        bool &$compress = false,
     ): ByteStream {
         if ($this->apiClient instanceof AbstractApiClient) {
             return $this->apiClient->sendStreamingWithRetries(
@@ -1460,7 +1743,9 @@ class BaseApi
                 $timeout,
                 $maxRetries,
                 $idleTimeoutMs,
-                $observer
+                $observer,
+                $omitHeaders,
+                $compress
             );
         }
         if ($this->apiClient instanceof StreamingApiClient) {

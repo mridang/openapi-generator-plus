@@ -13,7 +13,7 @@ from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from opentelemetry.trace import SpanKind, StatusCode
 
-from petstore_client.api.base_api import BaseApi
+from petstore_client.api.base_api import BaseApi, _ApiCall
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.call_hook import CallHook, CallInfo
 from petstore_client.clock import SystemClock
@@ -55,6 +55,7 @@ class _Transport(DefaultApiClient):
         deadline: Optional[float] = None,
         *,
         no_default_headers: bool = False,
+        omit_default_headers: Any = (),
     ) -> ApiHttpResponse:
         self.sent.append(dict(headers))
         if self.blocking:
@@ -86,6 +87,7 @@ class _Ticking(_Transport):
         deadline: Optional[float] = None,
         *,
         no_default_headers: bool = False,
+        omit_default_headers: Any = (),
     ) -> ApiHttpResponse:
         self._fake_clock.advance(self._seconds)
         return super().send_request(
@@ -97,22 +99,25 @@ class _Ticking(_Transport):
             handle,
             deadline,
             no_default_headers=no_default_headers,
+            omit_default_headers=omit_default_headers,
         )
 
 
 class _Api(BaseApi):
     async def get(self, **extra: Any) -> Any:
         return await self._invoke_api_for_result(
-            "GET",
-            "/items/7",
-            extra.pop("query_params", {}),
-            {},
-            None,
-            ["application/json"],
-            "application/json",
-            extra.pop("return_type", None),
-            operation_id="getItem",
-            url_template="/items/{id}",
+            _ApiCall(
+                "GET",
+                "/items/7",
+                extra.pop("query_params", {}),
+                {},
+                None,
+                ["application/json"],
+                "application/json",
+                extra.pop("return_type", None),
+                operation_id="getItem",
+                url_template="/items/{id}",
+            )
         )
 
 

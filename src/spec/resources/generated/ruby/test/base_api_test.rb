@@ -23,8 +23,8 @@ class TestableApi < Petstore::Client::Api::BaseApi
                                                                     url_template: url_template)
   end
 
-  def stream(method, path, auth = nil)
-    invoke_api_for_stream(method, path, {}, {}, nil, ['application/octet-stream'], 'application/json', auth)
+  def stream(method, path, auth = nil, body: nil)
+    invoke_api_for_stream(method, path, {}, {}, body, ['application/octet-stream'], 'application/json', auth)
   end
 
   def events(header_params = {}, stream_options = nil, auth = nil)
@@ -2849,6 +2849,193 @@ describe Petstore::Client::Api::BaseApi do
     end
     %i[post put patch delete].each_case do |method|
       _(keys_of.call(method, keyed_options).uniq.length).must_equal 2
+    end
+  end
+
+  # ── Request controls ──
+
+  # An API over the real transport with +options+, against +server+.
+  def controlled_api(server, options, defaults: {}, hook: nil, auth: nil)
+    config = Petstore::Client::Configuration.builder.base_url(server.url).default_headers(defaults).call_hook(hook).build
+    TestableApi.new(Petstore::Client::DefaultApiClient.new(options.build), config, auth)
+  end
+
+  def send_things(api, method: :get, body: nil, headers: nil, max_retries: nil, content_type: 'application/json')
+    api.call_for_result(method, '/things', {}, {}, body, ['application/json'], content_type, nil,
+                        request_options: CallOptions.new(nil, headers, max_retries))
+  end
+
+  def with_replies(*replies)
+    server = ReplyServer.new(*replies)
+    yield server
+  ensure
+    server&.close
+  end
+
+  def numbered_options
+    Petstore::Client::TransportOptions.builder.attempt_header('X-Attempt-Number')
+  end
+
+  def compressing_options
+    Petstore::Client::TransportOptions.builder.compress_requests(true)
+  end
+
+  # bhv: retries960
+  it 'every send carries the number of its attempt which the retry notification reports' do
+    [->(api) { send_things(api) }, ->(api) { api.stream(:get, '/things').data.close }].each do |send_call|
+      with_replies(503, 503) do |server|
+        hook = RecordingCallHook.new
+        send_call.call(controlled_api(server, numbered_options, hook: hook))
+
+        _(server.values('X-Attempt-Number')).must_equal %w[1 2 3]
+        _(hook.retries.map(&:attempt)).must_equal [1, 2]
+        _(hook.seen_headers.first['X-Attempt-Number']).must_equal '1'
+      end
+    end
+
+    # The replay after a 401 starts at 1 again.
+    with_replies(503, 401) do |server|
+      send_things(controlled_api(server, numbered_options, auth: RenewedElsewhereAuthenticator.new))
+      _(server.values('X-Attempt-Number')).must_equal %w[1 2 1]
+    end
+
+    # The number belongs on every hop, whatever the header is called.
+    with_replies do |other|
+      with_replies([307, "Location: #{other.url}/things"]) do |server|
+        send_things(controlled_api(server, Petstore::Client::TransportOptions.builder.attempt_header('X-Attempt-Key')))
+        _(other.values('X-Attempt-Key')).must_equal ['1']
+      end
+    end
+  end
+
+  # bhv: retries961
+  it 'no attempt number is sent by default and a header of the caller is kept on every attempt' do
+    with_replies(503) do |server|
+      send_things(controlled_api(server, Petstore::Client::TransportOptions.builder))
+      _(server.requests.length).must_equal 2
+      _(server.values('X-Attempt-Number')).must_be_empty
+    end
+
+    none = {} # : Hash[String, String]
+    mine = { 'X-Attempt-Number'.upcase => 'mine' }
+    [
+      [numbered_options.default_headers(mine), none, nil],
+      [numbered_options, mine, nil],
+      [numbered_options, none, mine]
+    ].each_case do |options, defaults, headers|
+      with_replies(503) do |server|
+        send_things(controlled_api(server, options, defaults: defaults), headers: headers)
+        _(server.values('X-Attempt-Number')).must_equal %w[mine mine]
+      end
+    end
+  end
+
+  # bhv: transport960
+  it 'a serialised body is sent gzipped only with the option and only when there is one' do
+    body = { 'note' => 'gzip ' * 200 }
+    [
+      ['application/json', body, Petstore::Client::ObjectSerializer.serialize(body)],
+      ['application/x-www-form-urlencoded', { 'note' => 'a b' }, 'note=a+b'],
+      ['text/plain', 'plain text', 'plain text']
+    ].each_case do |content_type, sent, plain|
+      with_replies(503) do |server|
+        send_things(controlled_api(server, compressing_options), method: :put, body: sent, content_type: content_type)
+
+        first, second = server.requests
+        _(server.values('Content-Encoding')).must_equal %w[gzip gzip]
+        _(server.values('Content-Type').first).must_equal content_type
+        _(Zlib.gunzip(first.body)).must_equal plain.b
+        _(second.body).must_equal first.body
+        _(first.headers['content-length']).must_equal first.body.bytesize.to_s
+        # The gzip header holds no time (bytes 4 to 7, RFC 1952), so the same body gives the same bytes later too.
+        _(first.body.byteslice(4, 4)).must_equal "\0\0\0\0".b
+      end
+    end
+
+    [[Petstore::Client::TransportOptions.builder, :put, body], [compressing_options, :get, nil],
+     [compressing_options, :post, nil]].each_case do |options, method, sent|
+      with_replies do |server|
+        send_things(controlled_api(server, options), method: method, body: sent)
+        _(server.requests.length).must_equal 1
+        _(server.values('Content-Encoding')).must_be_empty
+      end
+    end
+
+    # A streamed call compresses its body as well, and so does a call to an undocumented endpoint.
+    with_replies(415) do |server|
+      controlled_api(server, compressing_options).stream(:post, '/things', body: { 'name' => 'rex' }).data.close
+      _(Zlib.gunzip(server.requests.first.body)).must_equal '{"name":"rex"}'
+      _(server.requests.last.body).must_equal '{"name":"rex"}'
+    end
+    with_replies do |server|
+      controlled_api(server, compressing_options).request('POST', '/undocumented', nil, nil, { 'name' => 'rex' })
+      _(Zlib.gunzip(server.requests.first.body)).must_equal '{"name":"rex"}'
+    end
+
+    # The body does not cross a 303, so its encoding does not either.
+    with_replies([303, 'Location: /other']) do |server|
+      send_things(controlled_api(server, compressing_options), method: :post, body: body)
+      _(server.requests.map(&:line)).must_equal ['POST /things', 'GET /other']
+      _(server.requests.last.headers).wont_include 'content-encoding'
+    end
+  end
+
+  # bhv: transport961
+  it 'a 415 on a compressed body is answered by one send of the plain body' do
+    options = compressing_options.attempt_header('X-Attempt-Number')
+    with_replies(415) do |server|
+      hook = RecordingCallHook.new
+      send_things(controlled_api(server, options, hook: hook), method: :post, body: { 'name' => 'rex' }, max_retries: 0)
+
+      _(server.requests.length).must_equal 2
+      _(server.requests.last.headers).wont_include 'content-encoding'
+      _(server.requests.last.body).must_equal '{"name":"rex"}'
+      _(server.values('X-Attempt-Number')).must_equal %w[1 1]
+      _(hook.retries).must_be_empty
+    end
+
+    # The rest of the call keeps to the plain body: a retry and the replay after a 401.
+    with_replies(415, 503, 401) do |server|
+      send_things(controlled_api(server, options, auth: RenewedElsewhereAuthenticator.new), method: :put, body: { 'name' => 'rex' })
+      _(server.requests.map { |request| request.headers['content-encoding'] }).must_equal ['gzip', nil, nil, nil]
+      _(server.values('X-Attempt-Number')).must_equal %w[1 1 2 1]
+    end
+
+    with_replies(415, 415) do |server|
+      _(lambda do
+        send_things(controlled_api(server, options), method: :post, body: { 'name' => 'rex' })
+      end).must_raise Petstore::Client::Errors::UnsupportedMediaTypeException
+      _(server.requests.length).must_equal 2
+    end
+  end
+
+  # bhv: transport962
+  it 'a streamed body and a call with its own content encoding are not compressed' do
+    text = 'plain ' * 200
+    with_replies do |server|
+      send_things(controlled_api(server, compressing_options), method: :put, body: Petstore::Client::BodySource.of(text))
+      _(server.values('Content-Encoding')).must_be_empty
+      _(server.requests.first.body).must_equal text
+    end
+    with_replies do |server|
+      send_things(controlled_api(server, compressing_options), method: :post, content_type: 'multipart/form-data',
+                                                               body: { 'note' => text, 'file' => Petstore::Client::BodySource.of(text) })
+      _(server.values('Content-Encoding')).must_be_empty
+      _(server.requests.first.body).must_include text
+    end
+
+    none = {} # : Hash[String, String]
+    mine = { 'content-encoding' => 'x-mine' }
+    [
+      [compressing_options.default_headers(mine), none, nil],
+      [compressing_options, mine, nil],
+      [compressing_options, none, mine]
+    ].each_case do |options, defaults, headers|
+      with_replies do |server|
+        send_things(controlled_api(server, options, defaults: defaults), method: :put, body: { 'name' => 'rex' }, headers: headers)
+        _(server.values('Content-Encoding')).must_equal ['x-mine']
+        _(server.requests.first.body).must_equal '{"name":"rex"}'
+      end
     end
   end
 

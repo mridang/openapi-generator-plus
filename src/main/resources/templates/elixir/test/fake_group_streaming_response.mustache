@@ -1,0 +1,12 @@
+
+  @impl true
+  def {{vendorExtensions.op.streamingResponseName}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{vendorExtensions.op.streamingResponseName}}, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
+    {:error, failure()}
+  end
+
+  @impl true
+  def {{vendorExtensions.ex.streamingResponseBangName}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{vendorExtensions.ex.streamingResponseBangName}}, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
+    raise failure()
+  end

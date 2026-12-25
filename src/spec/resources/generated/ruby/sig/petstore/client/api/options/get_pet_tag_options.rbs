@@ -21,7 +21,9 @@ module Petstore::Client
         attr_reader max_retries: Integer?
         attr_reader raw_query: String?
         attr_reader raw_body: Hash[String, untyped]?
-        def initialize: (?colors: Array[String]?, ?sizes: Array[String]?, ?filter: String?, ?revision: String?, ?criteria: Models::PetCriteria?, ?criteria_csv: Models::PetCriteria?, ?criteria_deep: Models::PetCriteria?, ?fingerprint: String?, ?x_criteria: Models::PetCriteria?, ?x_fingerprint: String?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?, ?raw_body: Hash[String, untyped]?) -> void
+        attr_reader omit_headers: Array[String]?
+        attr_reader request_url: String?
+        def initialize: (?colors: Array[String]?, ?sizes: Array[String]?, ?filter: String?, ?revision: String?, ?criteria: Models::PetCriteria?, ?criteria_csv: Models::PetCriteria?, ?criteria_deep: Models::PetCriteria?, ?fingerprint: String?, ?x_criteria: Models::PetCriteria?, ?x_fingerprint: String?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?, ?raw_body: Hash[String, untyped]?, ?omit_headers: Array[String]?, ?request_url: String?) -> void
       end
     end
   end

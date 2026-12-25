@@ -14,7 +14,9 @@ import com.example.petstore.ApiHttpResponse
 import com.example.petstore.ApiResult
 import com.example.petstore.ApiStreamResponse
 import com.example.petstore.BodySource
+import com.example.petstore.BuiltRequest
 import com.example.petstore.ByteStream
+import com.example.petstore.CallBudget
 import com.example.petstore.CallInfo
 import com.example.petstore.CallSettings
 import com.example.petstore.CallTracker
@@ -25,6 +27,7 @@ import com.example.petstore.JsonLinesStream
 import com.example.petstore.ObjectSerializer
 import com.example.petstore.RequestOptions
 import com.example.petstore.ResponseHeaders
+import com.example.petstore.RetryInfo
 import com.example.petstore.SseStream
 import com.example.petstore.StreamOptions
 import com.example.petstore.TraceContextUtil
@@ -34,9 +37,10 @@ import com.example.petstore.auth.DigestAuthenticator
 import com.example.petstore.auth.HttpAwareAuthenticator
 import com.example.petstore.auth.NoAuth
 import com.example.petstore.errors.ApiException
+import com.example.petstore.finishedRequest
 import com.example.petstore.generateRequestId
 import com.example.petstore.isReplayableRequestBody
-import com.example.petstore.sameOrigin
+import com.example.petstore.withoutHeaders
 import io.ktor.http.encodeURLParameter
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -66,6 +70,9 @@ private val SAFE_METHODS =
 
 /** The HTTP methods that a request to an undocumented endpoint may use (D405). */
 private val REQUEST_METHODS = "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE".split(", ").toSet()
+
+/** The port of a URL with the colon before it; the colon alone names the default port. */
+private val PORT = Regex(":[0-9]{0,5}")
 
 /** The punctuation RFC 3986 allows in a query besides letters, digits and percent-encodings. */
 private const val RAW_QUERY_MARKS = "-._~!\$&'()*+,;=:@/?"
@@ -327,26 +334,327 @@ abstract class BaseApi {
         callRawBody: Map<String, Any?>? = null,
     ): ApiHttpResponse =
         runCall(
-            method,
-            path,
-            queryParams,
-            headerParams,
-            body,
-            accepts,
-            contentType,
-            auth,
-            callTimeout,
-            callHeaders,
-            callMaxRetries,
-            errorSchemas,
-            operationId,
-            urlTemplate,
+            DescribedCall(
+                method,
+                path,
+                queryParams,
+                headerParams,
+                body,
+                accepts.toList(),
+                contentType,
+                auth,
+                callTimeout,
+                callMaxRetries,
+                callHeaders,
+                callRawQuery,
+                callRawBody,
+                errorSchemas = errorSchemas,
+                operationId = operationId,
+                urlTemplate = urlTemplate,
+            ),
             tracker,
             BufferedCall(apiClient),
-            null,
-            callRawQuery,
-            callRawBody,
         )
+
+    /**
+     * What one call of an operation sends, as the private function of the operation describes it
+     * once for its call, its request without a send, its unread response and its pages.
+     *
+     * @property method the HTTP method
+     * @property path the URL path, its parameters already substituted, or an absolute URL
+     * @property queryParams the query parameters
+     * @property headerParams the header parameters of the operation
+     * @property body the request body (a model, a form, a source or null)
+     * @property accepts the acceptable response content types
+     * @property contentType the request content type
+     * @property auth the credential of the operation's security scheme, [NoAuth] for none, or null for the default authenticator
+     * @property timeout the end-to-end timeout in milliseconds for this call only
+     * @property maxRetries the number of retries for this call only
+     * @property headers the headers for this call only; they replace a header of the same name
+     * @property rawQuery query text appended verbatim after the encoded query
+     * @property rawBody fields merged into the top level of a JSON object body
+     * @property omitHeaders the names of the default headers this call leaves out
+     * @property requestUrl the URL that takes the place of the base URL, the path and the query
+     * @property errorSchemas the operation's error factories by declared status
+     * @property operation the operation name (Class.operationId) used in error text
+     * @property operationId the operation id exactly as written in the spec, told to the call hook
+     * @property urlTemplate the spec path template of the operation, told to the call hook
+     */
+    internal data class DescribedCall(
+        val method: String,
+        val path: String,
+        val queryParams: Map<String, Any?>,
+        val headerParams: Map<String, String>,
+        val body: Any?,
+        val accepts: List<String>,
+        val contentType: String,
+        val auth: Authenticator?,
+        val timeout: Long? = null,
+        val maxRetries: Int? = null,
+        val headers: Map<String, String>? = null,
+        val rawQuery: String? = null,
+        val rawBody: Map<String, Any?>? = null,
+        val omitHeaders: List<String>? = null,
+        val requestUrl: String? = null,
+        val errorSchemas: Map<String, com.example.petstore.errors.ErrorFactory>? = null,
+        val operation: String = "",
+        val operationId: String? = null,
+        val urlTemplate: String? = null,
+    ) {
+        /**
+         * This call for the page that a next link named, or this call itself when [pageUrl] is null,
+         * which is the first page. The link holds the whole query, and the paginator has checked that
+         * it stays at the origin of the client.
+         */
+        fun atPage(pageUrl: String?): DescribedCall =
+            if (pageUrl == null) {
+                this
+            } else {
+                copy(path = pageUrl, queryParams = emptyMap(), rawQuery = null, requestUrl = null)
+            }
+
+        /** Names the call and nothing else, because the other values can hold a credential. */
+        override fun toString(): String = "DescribedCall($method ${urlTemplate.orEmpty()})"
+    }
+
+    /**
+     * One call on its way to the transport: what every send of it repeats. [headers] is shared by the
+     * sends, so a header that the call hook sets is on each of them.
+     */
+    private class OutgoingRequest(
+        val call: DescribedCall,
+        val url: String,
+        val headers: MutableMap<String, String>,
+        val auth: Authenticator?,
+        val authHeaders: Map<String, String>,
+        /** The header that numbers the attempts; null when the option is off or the caller sends one. */
+        val attemptHeader: String?,
+    ) {
+        /** The body as the transport takes it. */
+        var body: Any? = null
+            private set
+
+        /** The text of a gzipped body, sent in its place after a 415; null when the body is not compressed. */
+        var plainBody: String? = null
+            private set
+
+        fun sendBody(encoded: Any?) {
+            body = encoded
+        }
+
+        fun sendCompressed(text: String) {
+            body = gzip(text)
+            plainBody = text
+            headers["Content-Encoding"] = "gzip"
+        }
+
+        /** Gives up the compression: the plain text replaces the gzipped body in every later send. */
+        fun sendPlainBody(): String {
+            val text = checkNotNull(plainBody)
+            body = text
+            plainBody = null
+            headers.keys.removeAll { it.equals("Content-Encoding", ignoreCase = true) }
+            return text
+        }
+
+        /** The gzipped UTF-8 bytes of a text. The header holds no time, so a text always gives the same bytes. */
+        private fun gzip(text: String): ByteArray {
+            val compressed = java.io.ByteArrayOutputStream()
+            java.util.zip
+                .GZIPOutputStream(compressed)
+                .use { it.write(text.toByteArray(Charsets.UTF_8)) }
+            return compressed.toByteArray()
+        }
+    }
+
+    /** Sends a call and returns its decoded result. */
+    internal suspend inline fun <reified T> invokeForResult(
+        call: DescribedCall,
+        noinline decodeSuccess: ((Int, String) -> T?)? = null,
+    ): ApiResult<T> {
+        val located = located(call)
+        val tracker = newCallTracker()
+        val response = runBuffered(located, tracker)
+        return finishResult(tracker, response, located.operation, located.method, located.path, decodeSuccess)
+    }
+
+    /** Sends a call through the buffered transport method. */
+    internal suspend fun runBuffered(
+        call: DescribedCall,
+        tracker: CallTracker,
+    ): ApiHttpResponse = runCall(call, tracker, BufferedCall(apiClient))
+
+    /** Sends a call and returns its body as a stream, unread and undecoded, inside its result. */
+    internal suspend fun invokeForStream(call: DescribedCall): ApiResult<ByteStream> {
+        val stream = openStream(call)
+        return ApiResult(stream.statusCode, stream, "", stream.headers)
+    }
+
+    /** Sends a call and returns its body as a stream, unread and undecoded. */
+    internal suspend fun openStream(
+        call: DescribedCall,
+        idleTimeout: Long? = null,
+    ): ByteStream {
+        val tracker = newCallTracker()
+        val response = runCall(located(call), tracker, StreamingCall(apiClient), idleTimeout)
+        tracker.finishOk(response.statusCode, response.headers)
+        return ByteStream(response.statusCode, response.headers, response.body)
+    }
+
+    /** Sends a call and returns the lines of its body as a lazy stream of items. */
+    internal suspend fun <T> invokeForJsonLines(
+        call: DescribedCall,
+        decoder: ((String) -> T?)?,
+        streamOptions: StreamOptions?,
+        recordSeparated: Boolean = false,
+    ): JsonLinesStream<T> {
+        val options = streamOptions ?: StreamOptions()
+        val located = located(call)
+        val stream = openStream(located, options.idleTimeout)
+
+        @Suppress("UNCHECKED_CAST")
+        val lineDecoder: (String) -> T? = decoder ?: { line -> line as T }
+        return JsonLinesStream(
+            stream,
+            lineDecoder,
+            options.maxEventBytes ?: DEFAULT_MAX_EVENT_BYTES,
+            located.method,
+            requestPathOf(resolveUrl(located.path)),
+            recordSeparated,
+        )
+    }
+
+    /** Sends a call and returns its server-sent events as a lazy stream that reconnects. */
+    internal suspend fun <T> invokeForSse(
+        call: DescribedCall,
+        decoder: ((String) -> T?)?,
+        terminator: String?,
+        streamOptions: StreamOptions?,
+    ): SseStream<T> {
+        val options = streamOptions ?: StreamOptions()
+        val located = located(call)
+        val opener: suspend (String) -> ByteStream = { lastEventId ->
+            openStream(asEventStream(located, lastEventId), options.idleTimeout)
+        }
+        return SseStream.open(
+            opener,
+            decoder,
+            terminator,
+            options,
+            located.body != null,
+            !isReplayableRequestBody(located.body),
+            located.method,
+            requestPathOf(resolveUrl(located.path)),
+            apiClient.clock,
+            apiClient.jitter,
+        )
+    }
+
+    /**
+     * A call with the headers that every event stream sends unless the caller set them, and with
+     * `Last-Event-ID` once an id is known.
+     */
+    private fun asEventStream(
+        call: DescribedCall,
+        lastEventId: String,
+    ): DescribedCall {
+        val headers = LinkedHashMap(call.headerParams)
+        val given = headers.keys + withoutHeaders(config.defaultHeaders, call.omitHeaders).keys + call.headers.orEmpty().keys
+        for ((name, value) in listOf("Cache-Control" to "no-cache", "Accept-Encoding" to "identity")) {
+            if (given.none { it.equals(name, ignoreCase = true) }) {
+                headers[name] = value
+            }
+        }
+        if (lastEventId.isNotEmpty()) {
+            headers["Last-Event-ID"] = lastEventId
+        }
+        return call.copy(headerParams = headers)
+    }
+
+    /**
+     * The request that a call would send first, without sending it and without starting the call hook
+     * (D964). An event stream has the headers of its first connection, the last event id of
+     * [streamOptions] included.
+     */
+    internal suspend fun buildRequest(
+        call: DescribedCall,
+        streamOptions: StreamOptions? = null,
+    ): BuiltRequest {
+        val located = located(call)
+        val request =
+            prepareCall(
+                if ("text/event-stream" in located.accepts) {
+                    asEventStream(located, streamOptions?.lastEventId.orEmpty())
+                } else {
+                    located
+                },
+            )
+        encodeBody(request)
+        return finishedRequest(located.method, request.url, request.headers, request.body, objectSerializer)
+    }
+
+    /**
+     * A call with its `requestUrl` in the place of the base URL, the path and the query (D966). The
+     * credential stays at home when the URL has another origin than the base URL.
+     */
+    internal fun located(call: DescribedCall): DescribedCall {
+        val requestUrl = call.requestUrl ?: return call
+        require((requestUrl.startsWith("http://") || requestUrl.startsWith("https://")) && originOf(requestUrl) != null) {
+            "requestUrl must be an absolute http or https URL"
+        }
+        return call.copy(
+            path = requestUrl.substringBefore('#'),
+            queryParams = emptyMap(),
+            auth = if (credentialAllowed(requestUrl, config.baseUrl, emptyList())) call.auth else NoAuth,
+            requestUrl = null,
+        )
+    }
+
+    /**
+     * Whether the credential of the client may go to [path]: always for a path under the base URL, and
+     * for an absolute URL only when its origin is that of [baseUrl] or one of [origins]. A URL that
+     * holds user information, or a backslash before its path, is refused, because two URL parsers can
+     * read a different host from it.
+     */
+    internal fun credentialAllowed(
+        path: String,
+        baseUrl: String,
+        origins: List<String>,
+    ): Boolean {
+        if (path.startsWith("/") || "://" !in path) {
+            return true
+        }
+        val authority = authorityOf(path)
+        if ('@' in authority || '\\' in authority) {
+            return false
+        }
+        val origin = originOf(path)
+        return origin != null && (origins + baseUrl).any { originOf(it) == origin }
+    }
+
+    /** What stands between the scheme and the path of an absolute URL. */
+    private fun authorityOf(url: String): String = url.substringAfter("://").takeWhile { it !in "/?#" }
+
+    /**
+     * The scheme, the host and the port of an absolute http or https URL in one spelling, or null when
+     * the text is not one. The URL is read by hand, because `java.net.URI` finds no host in a name with
+     * an underscore.
+     */
+    private fun originOf(url: String): String? {
+        val scheme = url.substringBefore("://", "").lowercase(java.util.Locale.ROOT)
+        if (scheme != "http" && scheme != "https") {
+            return null
+        }
+        val hostAndPort = authorityOf(url).substringAfterLast('@')
+        val host = if (hostAndPort.startsWith("[")) hostAndPort.substringBefore(']') + "]" else hostAndPort.substringBefore(':')
+        val port = hostAndPort.removePrefix(host)
+        val readable = host.isNotEmpty() && url.none { it <= ' ' } && (port.isEmpty() || PORT.matches(port))
+        if (!readable) {
+            return null
+        }
+        val number = port.removePrefix(":").ifEmpty { if (scheme == "https") "443" else "80" }
+        return "$scheme://${host.lowercase(java.util.Locale.ROOT)}:$number"
+    }
 
     /**
      * What a call is sent through: the buffered transport method, or the streaming one. Everything
@@ -413,26 +721,36 @@ abstract class BaseApi {
     }
 
     private suspend fun <R> runCall(
-        method: String,
-        path: String,
-        queryParams: MutableMap<String, Any?>,
-        headerParams: MutableMap<String, String>,
-        body: Any?,
-        accepts: Array<String>,
-        contentType: String,
-        auth: Authenticator?,
-        callTimeout: Long?,
-        callHeaders: Map<String, String>?,
-        callMaxRetries: Int?,
-        errorSchemas: Map<String, com.example.petstore.errors.ErrorFactory>?,
-        operationId: String?,
-        urlTemplate: String?,
+        call: DescribedCall,
         tracker: CallTracker,
         transport: CallTransport<R>,
-        idleTimeout: Long?,
-        callRawQuery: String?,
-        callRawBody: Map<String, Any?>?,
+        idleTimeout: Long? = null,
     ): R {
+        val request = prepareCall(call)
+        // What the call hook changes is kept by a retry, as the per-call headers are.
+        val beforeHook = request.headers.toMap()
+        tracker.start({ callInfo(call.method, call.operationId, call.urlTemplate, request.url) }, request.headers)
+        try {
+            encodeBody(request)
+            return sendCall(request, beforeHook, tracker.retryListener, transport, idleTimeout)
+        } catch (e: Throwable) {
+            tracker.finishError(e)
+            throw e
+        }
+    }
+
+    /**
+     * Checks a call and gives it its URL and its headers, the credential, the trace context, the
+     * idempotency key and the number of the first attempt included. The body is encoded later, by
+     * [encodeBody], because the call hook comes between the two.
+     */
+    private suspend fun prepareCall(call: DescribedCall): OutgoingRequest {
+        val callTimeout = call.timeout
+        val callMaxRetries = call.maxRetries
+        val callRawQuery = call.rawQuery
+        val body = call.body
+        val contentType = call.contentType
+        val auth = call.auth
         require(callTimeout == null || callTimeout > 0) {
             "Invalid timeout: must be a positive number of milliseconds (got $callTimeout)"
         }
@@ -444,7 +762,7 @@ abstract class BaseApi {
         }
         /* D405: a raw body is merged into a JSON object body only; any other body is refused here,
          * before the hook starts or anything is sent. */
-        require(callRawBody.isNullOrEmpty() || canHoldRawBody(body, contentType)) {
+        require(call.rawBody.isNullOrEmpty() || canHoldRawBody(body, contentType)) {
             "rawBody can only be added to a JSON object body"
         }
         /* D189: with constraint validation on, a body that breaks a keyword of its schema is
@@ -454,7 +772,8 @@ abstract class BaseApi {
                 .validate(body)
         }
         val callStartedAt = apiClient.clock.markNow()
-        var url = resolveUrl(path)
+        var url = resolveUrl(call.path)
+        val queryParams = LinkedHashMap(call.queryParams)
 
         /* Three-state auth resolution:
          *   - auth === NoAuth        -> the operation is declared `security: []`
@@ -484,7 +803,7 @@ abstract class BaseApi {
         }
         /* The auth headers are fetched first: an authenticator whose credential comes from a
          * provider refreshes it here, and its query and cookie values follow that refresh. */
-        val authHeaders = effectiveAuth?.getAuthHeaders()
+        val authHeaders = effectiveAuth?.getAuthHeaders().orEmpty()
         if (effectiveAuth != null) {
             for ((key, value) in effectiveAuth.getQueryParams()) {
                 queryParams[key] = value
@@ -508,16 +827,17 @@ abstract class BaseApi {
         url = appendRawQuery(url, callRawQuery)
 
         val isMultipart = "multipart/form-data" == contentType
-        val headers = headerSelector.selectHeaders(accepts, contentType, isMultipart)
+        val headers = headerSelector.selectHeaders(call.accepts.toTypedArray(), contentType, isMultipart)
+        val defaultHeaders = withoutHeaders(config.defaultHeaders, call.omitHeaders)
         // A default header replaces a negotiated one of the same name in any letter case.
-        headers.keys.removeAll { name -> config.defaultHeaders.keys.any { it.equals(name, ignoreCase = true) } }
-        headers.putAll(config.defaultHeaders)
-        headers.putAll(headerParams)
+        headers.keys.removeAll { name -> defaultHeaders.keys.any { it.equals(name, ignoreCase = true) } }
+        headers.putAll(defaultHeaders)
+        headers.putAll(call.headerParams)
         if (effectiveAuth != null) {
-            headers.putAll(authHeaders.orEmpty())
+            headers.putAll(authHeaders)
             // A Digest authenticator answers the challenge it remembers up front (D192).
             if (effectiveAuth is DigestAuthenticator) {
-                effectiveAuth.authorization(method.uppercase(java.util.Locale.ROOT), requestTargetOf(url))?.let { answer ->
+                effectiveAuth.authorization(call.method.uppercase(java.util.Locale.ROOT), requestTargetOf(url))?.let { answer ->
                     headers.keys.removeAll { it.equals("Authorization", ignoreCase = true) }
                     headers["Authorization"] = answer
                 }
@@ -547,230 +867,287 @@ abstract class BaseApi {
             }
         }
         TraceContextUtil.injectTraceContext(headers)
-        if (callHeaders != null) {
-            for ((name, value) in callHeaders) {
-                // Header names are case-insensitive: the per-call header replaces any layer before it.
-                headers.keys.removeAll { it.equals(name, ignoreCase = true) }
-                headers[name] = value
-            }
+        for ((name, value) in call.headers.orEmpty()) {
+            // Header names are case-insensitive: the per-call header replaces any layer before it.
+            headers.keys.removeAll { it.equals(name, ignoreCase = true) }
+            headers[name] = value
         }
 
-        addIdempotencyKey(method, headers)
+        val omitted = call.omitHeaders.orEmpty()
+        addIdempotencyKey(call.method, headers, omitted)
 
-        // What the call hook changes is kept by a retry, as the per-call headers are.
-        val beforeHook = headers.toMap()
-        tracker.start({ callInfo(method, operationId, urlTemplate, url) }, headers)
-        try {
-            val requestBody: Any? =
-                if (body != null) {
-                    when {
-                        (contentType.startsWith("image/") || "application/octet-stream" == contentType) &&
-                            body is Map<*, *> -> {
-                            // Raw-binary selection on an operation that ALSO declares a
-                            // multipart content type. The operation assembled the body as
-                            // a Map of form parts (the file plus optional metadata). A raw
-                            // octet-stream/image request has no multipart envelope, so we
-                            // must NOT forward that Map to the transport -- buildRequestBody
-                            // dispatches on `body is Map<*, *>` and would emit a
-                            // multipart/form-data body, contradicting the caller's explicit
-                            // content-type selection. Send the single binary part's raw
-                            // bytes instead; the text metadata parts have no place on the
-                            // wire for a raw stream and are dropped.
-                            extractBinaryPart(body)
+        /* D962: the first number is on the headers before the hook sees them; the transport writes the
+         * next one before each retry. */
+        val attemptHeader =
+            apiClient.attemptHeaderFor(omitted)?.takeUnless { name -> headers.keys.any { it.equals(name, ignoreCase = true) } }
+        if (attemptHeader != null) {
+            headers[attemptHeader] = "1"
+        }
+        return OutgoingRequest(call, url, headers, effectiveAuth, authHeaders, attemptHeader)
+    }
+
+    /**
+     * Encodes the body of a request into the form the transport takes, and gzips it when the transport
+     * asks for that. Only a body that the SDK serialised itself is a text here: a source and a
+     * multipart form are sent as they are (D963).
+     */
+    private fun encodeBody(request: OutgoingRequest) {
+        val requestBody = encodedBody(request.call.body, request.call.contentType, request.call.rawBody)
+        val headers = request.headers
+        if (requestBody == null) {
+            headers.remove("Content-Type")
+        }
+        if (requestBody is String &&
+            requestBody.isNotEmpty() &&
+            apiClient.compressRequestsFor(request.call.omitHeaders.orEmpty()) &&
+            headers.keys.none { it.equals("Content-Encoding", ignoreCase = true) }
+        ) {
+            request.sendCompressed(requestBody)
+        } else {
+            request.sendBody(requestBody)
+        }
+    }
+
+    private fun encodedBody(
+        body: Any?,
+        contentType: String,
+        callRawBody: Map<String, Any?>?,
+    ): Any? =
+        if (body != null) {
+            when {
+                (contentType.startsWith("image/") || "application/octet-stream" == contentType) &&
+                    body is Map<*, *> -> {
+                    // Raw-binary selection on an operation that ALSO declares a
+                    // multipart content type. The operation assembled the body as
+                    // a Map of form parts (the file plus optional metadata). A raw
+                    // octet-stream/image request has no multipart envelope, so we
+                    // must NOT forward that Map to the transport -- buildRequestBody
+                    // dispatches on `body is Map<*, *>` and would emit a
+                    // multipart/form-data body, contradicting the caller's explicit
+                    // content-type selection. Send the single binary part's raw
+                    // bytes instead; the text metadata parts have no place on the
+                    // wire for a raw stream and are dropped.
+                    extractBinaryPart(body)
+                }
+                body is ByteArray ||
+                    body is BodySource ||
+                    contentType.startsWith("image/") ||
+                    "application/octet-stream" == contentType -> body
+                contentType.startsWith("multipart/") && body is ValueSerializer.OrderedParts -> body
+                contentType.startsWith("multipart/") && body is Map<*, *> ->
+                    /* allowReserved has no effect on a multipart part: send the value unchanged.
+                     * A declared part encoding stays wrapped for the multipart writer. */
+                    body.mapValues { (_, value) ->
+                        if (value is ValueSerializer.AllowReservedValue) value.value else value
+                    }
+                "text/plain" == contentType -> body.toString()
+                "application/x-www-form-urlencoded" == contentType && body is Map<*, *> -> {
+                    val formParams = body as Map<String, Any?>
+                    val parts = mutableListOf<String>()
+                    for ((key, rawValue) in ValueSerializer.wireEntries(formParams)) {
+                        /* A field whose Encoding Object sets allowReserved arrives
+                         * wrapped; its value keeps RFC 3986 reserved characters literal. */
+                        var value = rawValue
+                        var allowReserved = false
+                        if (value is ValueSerializer.AllowReservedValue) {
+                            value = value.value
+                            allowReserved = true
                         }
-                        body is ByteArray ||
-                            body is BodySource ||
-                            contentType.startsWith("image/") ||
-                            "application/octet-stream" == contentType -> body
-                        contentType.startsWith("multipart/") && body is ValueSerializer.OrderedParts -> body
-                        contentType.startsWith("multipart/") && body is Map<*, *> ->
-                            /* allowReserved has no effect on a multipart part: send the value unchanged.
-                             * A declared part encoding stays wrapped for the multipart writer. */
-                            body.mapValues { (_, value) ->
-                                if (value is ValueSerializer.AllowReservedValue) value.value else value
-                            }
-                        "text/plain" == contentType -> body.toString()
-                        "application/x-www-form-urlencoded" == contentType && body is Map<*, *> -> {
-                            val formParams = body as Map<String, Any?>
-                            val parts = mutableListOf<String>()
-                            for ((key, rawValue) in ValueSerializer.wireEntries(formParams)) {
-                                /* A field whose Encoding Object sets allowReserved arrives
-                                 * wrapped; its value keeps RFC 3986 reserved characters literal. */
-                                var value = rawValue
-                                var allowReserved = false
-                                if (value is ValueSerializer.AllowReservedValue) {
-                                    value = value.value
-                                    allowReserved = true
-                                }
-                                // Of a part encoding only a JSON contentType applies to a form field,
-                                // which is then one JSON text.
-                                val declared = (value as? ValueSerializer.EncodedPart)?.contentType
-                                value = ValueSerializer.unwrapFormValue(value)
-                                if (value != null && declared != null && declared.contains("json", ignoreCase = true)) {
-                                    value = objectSerializer.serialize(value)
-                                }
-                                // Optional/absent fields are passed as null and must be
-                                // OMITTED from the wire body (parity rule 2), not encoded
-                                // as the literal string "null".
-                                if (value == null) continue
-                                if (value is Collection<*>) {
-                                    // Array fields explode into repeated keys —
-                                    // `tags=a&tags=b` (parity rule 1) — rather than a
-                                    // single bracket-mangled `tags=[a, b]` value.
-                                    for (item in value) {
-                                        if (item == null) continue
-                                        parts.add("${encode(key)}=${encodeFormValue(formText(item), allowReserved)}")
-                                    }
-                                } else {
-                                    parts.add("${encode(key)}=${encodeFormValue(formText(value), allowReserved)}")
-                                }
-                            }
-                            parts.joinToString("&")
+                        // Of a part encoding only a JSON contentType applies to a form field,
+                        // which is then one JSON text.
+                        val declared = (value as? ValueSerializer.EncodedPart)?.contentType
+                        value = ValueSerializer.unwrapFormValue(value)
+                        if (value != null && declared != null && declared.contains("json", ignoreCase = true)) {
+                            value = objectSerializer.serialize(value)
                         }
-                        else -> withRawBody(objectSerializer.serialize(body), callRawBody)
+                        // Optional/absent fields are passed as null and must be
+                        // OMITTED from the wire body (parity rule 2), not encoded
+                        // as the literal string "null".
+                        if (value == null) continue
+                        if (value is Collection<*>) {
+                            // Array fields explode into repeated keys —
+                            // `tags=a&tags=b` (parity rule 1) — rather than a
+                            // single bracket-mangled `tags=[a, b]` value.
+                            for (item in value) {
+                                if (item == null) continue
+                                parts.add("${encode(key)}=${encodeFormValue(formText(item), allowReserved)}")
+                            }
+                        } else {
+                            parts.add("${encode(key)}=${encodeFormValue(formText(value), allowReserved)}")
+                        }
+                    }
+                    parts.joinToString("&")
+                }
+                else -> withRawBody(objectSerializer.serialize(body), callRawBody)
+            }
+        } else {
+            withRawBody(null, callRawBody)
+        }
+
+    /**
+     * Sends a request, once more after a 401 that a renewed credential can answer, and checks the
+     * status. Everything here runs inside the call hook.
+     */
+    private suspend fun <R> sendCall(
+        request: OutgoingRequest,
+        beforeHook: Map<String, String>,
+        retryListener: ((RetryInfo) -> Unit)?,
+        transport: CallTransport<R>,
+        idleTimeout: Long?,
+    ): R {
+        val call = request.call
+        val method = call.method
+        val headers = request.headers
+        val effectiveAuth = request.auth
+        val requestPath = requestPathOf(request.url)
+        // The replay after a 401 is part of the call, so every send draws from one budget (D137, D1061).
+        val callBudget = CallBudget()
+
+        suspend fun send(sentHeaders: Map<String, String>): R =
+            try {
+                val settings =
+                    CallSettings(
+                        call.timeout,
+                        call.maxRetries,
+                        idleTimeout,
+                        retryHeadersOf(request, beforeHook),
+                        retryListener,
+                        call.omitHeaders.orEmpty(),
+                        request.attemptHeader,
+                        request.plainBody?.let { { request.sendPlainBody() } },
+                        callBudget,
+                    )
+                val answer = withContext(settings) { transport.send(method, request.url, sentHeaders, request.body) }
+                /* D963: the transport of the SDK has answered a refused compressed body itself, inside its
+                 * own attempt. A transport that asks for compression and does not is helped out here. */
+                if (transport.statusOf(answer) == 415 && request.plainBody != null) {
+                    transport.discard(answer)
+                    val plain = request.sendPlainBody()
+                    withContext(settings) {
+                        transport.send(method, request.url, withoutHeaders(sentHeaders, listOf("Content-Encoding")), plain)
                     }
                 } else {
-                    withRawBody(null, callRawBody)
+                    answer
                 }
-
-            if (requestBody == null) {
-                headers.remove("Content-Type")
+            } catch (e: ApiException) {
+                // A failure the transport raised carries the request it belongs to.
+                if (e.requestMethod == null) {
+                    e.requestMethod = method
+                    e.requestPath = requestPath
+                }
+                throw e
             }
 
-            val requestPath = requestPathOf(url)
-            /* A retry is sent with this call's final headers, the authentication headers rebuilt
-             * from the authenticator now. A header the caller gave for this call, or that the call
-             * hook changed, keeps its value. The rebuild runs outside this call's settings, so a
-             * token request it makes is not held to the call's timeout or retries. */
-            val retryHeaders: (suspend () -> Map<String, String>)? =
-                if (effectiveAuth != null) {
-                    val finalHeaders = headers.toMap()
-                    val kept =
-                        (callHeaders?.keys.orEmpty() + (beforeHook.keys + finalHeaders.keys).filter { beforeHook[it] != finalHeaders[it] })
-                            .map { it.lowercase(java.util.Locale.ROOT) }
-                            .toSet()
-                    val authNames =
-                        authHeaders
-                            .orEmpty()
-                            .keys
-                            .map { it.lowercase(java.util.Locale.ROOT) }
-                            .toSet()
-                    suspend {
-                        val fresh = withContext(CallSettings(null, null, null)) { effectiveAuth.getAuthHeaders() }
-                        val rebuilt = finalHeaders.toMutableMap()
-                        rebuilt.keys.removeAll { name ->
-                            val lower = name.lowercase(java.util.Locale.ROOT)
-                            lower in authNames && lower !in kept
-                        }
-                        for ((name, value) in fresh) {
-                            if (name.lowercase(java.util.Locale.ROOT) !in kept) {
-                                rebuilt.keys.removeAll { it.equals(name, ignoreCase = true) }
-                                rebuilt[name] = value
-                            }
-                        }
-                        rebuilt
-                    }
-                } else {
-                    null
-                }
-            val retryListener = tracker.retryListener
-            val callSettings =
-                if (callTimeout != null || callMaxRetries != null || idleTimeout != null || retryHeaders != null || retryListener != null) {
-                    CallSettings(callTimeout, callMaxRetries, idleTimeout, retryHeaders, retryListener)
-                } else {
-                    null
-                }
+        var response = send(headers)
 
-            suspend fun send(sentHeaders: Map<String, String>): R =
-                try {
-                    if (callSettings != null) {
-                        withContext(callSettings) { transport.send(method, url, sentHeaders, requestBody) }
-                    } else {
-                        transport.send(method, url, sentHeaders, requestBody)
-                    }
-                } catch (e: ApiException) {
-                    // A failure the transport raised carries the request it belongs to.
-                    if (e.requestMethod == null) {
-                        e.requestMethod = method
-                        e.requestPath = requestPath
-                    }
-                    throw e
-                }
-
-            var response = send(headers)
-
-            /* A 401 to the caller's own Authorization says nothing about the authenticator's credential,
-             * so nothing is renewed and nothing is sent again. */
-            val ownAuthorization = callHeaders?.keys?.any { it.equals("Authorization", ignoreCase = true) } == true
-            /* A Digest authenticator answers the server's challenge and the request is replayed once
-             * under the same rules as the token replay below; a second 401 stands (D192). */
-            if (transport.statusOf(response) == 401 && effectiveAuth is DigestAuthenticator) {
-                // A server may send one line per scheme, so every line is read, joined as one value.
-                val challenge =
-                    transport
-                        .headersOf(response)
-                        .getAll("WWW-Authenticate")
-                        .joinToString(", ")
-                        .ifEmpty { null }
-                if (challenge != null &&
-                    !ownAuthorization &&
-                    effectiveAuth.acceptChallenge(challenge) &&
-                    isReplayableRequestBody(requestBody)
-                ) {
-                    val answer = effectiveAuth.authorization(method.uppercase(java.util.Locale.ROOT), requestTargetOf(url))
-                    if (answer != null) {
-                        transport.discard(response)
-                        val replayHeaders = headers.toMutableMap()
-                        replayHeaders.keys.removeAll { it.equals("Authorization", ignoreCase = true) }
-                        replayHeaders["Authorization"] = answer
-                        response = send(replayHeaders)
-                    }
+        /* A 401 to the caller's own Authorization says nothing about the authenticator's credential,
+         * so nothing is renewed and nothing is sent again. */
+        val ownAuthorization = call.headers?.keys?.any { it.equals("Authorization", ignoreCase = true) } == true
+        /* A Digest authenticator answers the server's challenge and the request is replayed once
+         * under the same rules as the token replay below; a second 401 stands (D192). */
+        if (transport.statusOf(response) == 401 && effectiveAuth is DigestAuthenticator) {
+            // A server may send one line per scheme, so every line is read, joined as one value.
+            val challenge =
+                transport
+                    .headersOf(response)
+                    .getAll("WWW-Authenticate")
+                    .joinToString(", ")
+                    .ifEmpty { null }
+            if (challenge != null &&
+                !ownAuthorization &&
+                effectiveAuth.acceptChallenge(challenge) &&
+                isReplayableRequestBody(request.body)
+            ) {
+                val answer = effectiveAuth.authorization(method.uppercase(java.util.Locale.ROOT), requestTargetOf(request.url))
+                if (answer != null) {
+                    transport.discard(response)
+                    val replayHeaders = headers.toMutableMap()
+                    replayHeaders.keys.removeAll { it.equals("Authorization", ignoreCase = true) }
+                    replayHeaders["Authorization"] = answer
+                    response = send(replayHeaders)
                 }
             }
-            if (transport.statusOf(response) == 401 && effectiveAuth is HttpAwareAuthenticator && !ownAuthorization) {
-                /* The request is replayed once with a freshly obtained token (a refresh grant first when
-                 * a refresh token is held). A single-use body, or a multipart body holding one, is not
-                 * replayed, and a re-authentication that fails leaves the 401 as the answer. A second 401
-                 * is reported as usual. Only the OAuth2 and OpenID Connect authenticators take part: API
-                 * key, basic and bearer credentials are static, so a new attempt could not change the outcome. */
-                if (isReplayableRequestBody(requestBody)) {
-                    // A cached OAuth2 token the API no longer accepts must not outlive this answer, but a call that
-                    // is not replayed keeps it: the refusal says nothing the next call could not learn itself.
-                    dropRefusedToken(effectiveAuth, headers)
-                    val freshAuthHeaders =
-                        try {
-                            effectiveAuth.getAuthHeaders()
-                        } catch (_: com.example.petstore.errors.OpenAPIException) {
-                            null
-                        }
-                    if (freshAuthHeaders != null) {
-                        transport.discard(response)
-                        val replayHeaders = headers.toMutableMap()
-                        for (name in freshAuthHeaders.keys) {
-                            replayHeaders.keys.removeAll { it.equals(name, ignoreCase = true) }
-                        }
-                        replayHeaders.putAll(freshAuthHeaders)
-                        response = send(replayHeaders)
+        }
+        if (transport.statusOf(response) == 401 && effectiveAuth is HttpAwareAuthenticator && !ownAuthorization) {
+            /* The request is replayed once with a freshly obtained token (a refresh grant first when
+             * a refresh token is held). A single-use body, or a multipart body holding one, is not
+             * replayed, and a re-authentication that fails leaves the 401 as the answer. A second 401
+             * is reported as usual. Only the OAuth2 and OpenID Connect authenticators take part: API
+             * key, basic and bearer credentials are static, so a new attempt could not change the outcome. */
+            if (isReplayableRequestBody(request.body)) {
+                // A cached OAuth2 token the API no longer accepts must not outlive this answer, but a call that
+                // is not replayed keeps it: the refusal says nothing the next call could not learn itself.
+                dropRefusedToken(effectiveAuth, headers)
+                val freshAuthHeaders =
+                    try {
+                        effectiveAuth.getAuthHeaders()
+                    } catch (_: com.example.petstore.errors.OpenAPIException) {
+                        null
                     }
+                if (freshAuthHeaders != null) {
+                    transport.discard(response)
+                    val replayHeaders = headers.toMutableMap()
+                    for (name in freshAuthHeaders.keys) {
+                        replayHeaders.keys.removeAll { it.equals(name, ignoreCase = true) }
+                    }
+                    replayHeaders.putAll(freshAuthHeaders)
+                    response = send(replayHeaders)
                 }
             }
-            val status = transport.statusOf(response)
-            if (status < 200 || status >= 300) {
-                val failed = transport.asBuffered(response)
-                throw ApiException.fromResponse(
-                    failed.statusCode,
-                    failed.headers,
-                    failed.body,
-                    method,
-                    requestPath,
-                    errorSchemas,
-                )
-            }
+        }
+        val status = transport.statusOf(response)
+        if (status < 200 || status >= 300) {
+            val failed = transport.asBuffered(response)
+            throw ApiException.fromResponse(
+                failed.statusCode,
+                failed.headers,
+                failed.body,
+                method,
+                requestPath,
+                call.errorSchemas,
+            )
+        }
 
-            return response
-        } catch (e: Throwable) {
-            tracker.finishError(e)
-            throw e
+        return response
+    }
+
+    /**
+     * Gives the headers of a retry: this call's final headers, the authentication headers rebuilt from
+     * the authenticator now. A header the caller gave for this call, or that the call hook changed,
+     * keeps its value. The rebuild runs outside this call's settings, so a token request it makes is
+     * not held to the call's timeout or retries. Null when the call has no credential to rebuild.
+     */
+    private fun retryHeadersOf(
+        request: OutgoingRequest,
+        beforeHook: Map<String, String>,
+    ): (suspend () -> Map<String, String>)? {
+        val auth = request.auth ?: return null
+        val finalHeaders = request.headers.toMap()
+        val kept =
+            (
+                request.call.headers
+                    ?.keys
+                    .orEmpty() + (beforeHook.keys + finalHeaders.keys).filter { beforeHook[it] != finalHeaders[it] }
+            ).map { it.lowercase(java.util.Locale.ROOT) }
+                .toSet()
+        val authNames =
+            request.authHeaders.keys
+                .map { it.lowercase(java.util.Locale.ROOT) }
+                .toSet()
+        return {
+            val fresh = withContext(CallSettings(null, null, null)) { auth.getAuthHeaders() }
+            val rebuilt = finalHeaders.toMutableMap()
+            rebuilt.keys.removeAll { name ->
+                val lower = name.lowercase(java.util.Locale.ROOT)
+                lower in authNames && lower !in kept
+            }
+            for ((name, value) in fresh) {
+                if (name.lowercase(java.util.Locale.ROOT) !in kept) {
+                    rebuilt.keys.removeAll { it.equals(name, ignoreCase = true) }
+                    rebuilt[name] = value
+                }
+            }
+            rebuilt
         }
     }
 
@@ -782,8 +1159,9 @@ abstract class BaseApi {
     private fun addIdempotencyKey(
         method: String,
         headers: MutableMap<String, String>,
+        omitted: List<String>,
     ) {
-        val name = apiClient.idempotencyHeader ?: return
+        val name = apiClient.idempotencyHeaderFor(omitted) ?: return
         if (method.uppercase(java.util.Locale.ROOT) in SAFE_METHODS || headers.keys.any { it.equals(name, ignoreCase = true) }) {
             return
         }
@@ -952,7 +1330,7 @@ abstract class BaseApi {
      * @param query query values: a string, number or boolean, or a list of those; null is left out
      * @param headers headers of this call; they win over the default headers
      * @param body any JSON value, sent as JSON; null sends no body
-     * @param options the timeout, retries and credential origins of this call
+     * @param options the timeout, the retries, the credential origins and the omitted default headers of this call
      * @return the status code, headers and raw body, and the decoded JSON as `data`
      * @throws IllegalArgumentException if the method or the path is not accepted
      * @throws ApiException if the call fails
@@ -982,21 +1360,23 @@ abstract class BaseApi {
         }
         val tracker = newCallTracker()
         val response =
-            invokeApiTracked(
-                upperMethod,
-                path,
-                queryParams,
-                mutableMapOf(),
-                body,
-                arrayOf("application/json"),
-                "application/json",
-                if (credentialAllowed(path, options?.credentialOrigins.orEmpty())) null else NoAuth,
-                options?.timeout,
-                headers,
-                options?.maxRetries,
-                null,
-                "request",
-                path,
+            runBuffered(
+                DescribedCall(
+                    upperMethod,
+                    path,
+                    queryParams,
+                    emptyMap(),
+                    body,
+                    listOf("application/json"),
+                    "application/json",
+                    if (credentialAllowed(path, config.baseUrl, options?.credentialOrigins.orEmpty())) null else NoAuth,
+                    timeout = options?.timeout,
+                    maxRetries = options?.maxRetries,
+                    headers = headers,
+                    omitHeaders = options?.omitHeaders,
+                    operationId = "request",
+                    urlTemplate = path,
+                ),
                 tracker,
             )
         val data: Any? =
@@ -1014,36 +1394,6 @@ abstract class BaseApi {
         tracker.finishOk(response.statusCode, response.headers)
         return ApiResult(response.statusCode, data, response.body, response.headers)
     }
-
-    /**
-     * Whether [sendUndocumented] may send the credential of the client to [path]: always for a path
-     * under the base URL, and for an absolute URL only when its origin is that of the base URL or
-     * one of [origins]. A URL that holds user information or a backslash before its path is refused,
-     * because two URL parsers can read a different host from it.
-     */
-    private fun credentialAllowed(
-        path: String,
-        origins: List<String>,
-    ): Boolean {
-        if (path.startsWith("/")) {
-            return true
-        }
-        val authority = path.substringAfter("://").takeWhile { it !in "/?#" }
-        val target = uriOrNull(path)
-        if (target == null || authority.any { it in "@\\" }) {
-            return false
-        }
-        return (listOf(config.baseUrl) + origins).any { origin ->
-            uriOrNull(origin)?.let { sameOrigin(it, target) } ?: false
-        }
-    }
-
-    private fun uriOrNull(url: String): java.net.URI? =
-        try {
-            java.net.URI(url)
-        } catch (_: java.net.URISyntaxException) {
-            null
-        }
 
     /**
      * The path of [url] without its query string or fragment, the path the failed request
@@ -1132,6 +1482,28 @@ abstract class BaseApi {
                 callRawQuery,
                 callRawBody,
             )
+        return finishResult(tracker, response, operation, method, path, decodeSuccess)
+    }
+
+    /** [withResponseContext] for [finishResult], whose body is inlined where a protected function cannot be called. */
+    @PublishedApi
+    internal fun undecoded(
+        failure: com.example.petstore.errors.SerializationException,
+        response: ApiHttpResponse,
+        method: String,
+        path: String,
+    ): com.example.petstore.errors.SerializationException = withResponseContext(failure, response, method, path)
+
+    /** Decodes the body of a success as [T], ends the call hook and returns the result. */
+    @PublishedApi
+    internal inline fun <reified T> finishResult(
+        tracker: CallTracker,
+        response: ApiHttpResponse,
+        operation: String,
+        method: String,
+        path: String,
+        noinline decodeSuccess: ((Int, String) -> T?)?,
+    ): ApiResult<T> {
         val responseContentType = response.headers["content-type"] ?: ""
         // A void operation (T is Unit) never decodes its body: any success body,
         // JSON or not, is ignored rather than cast or deserialized into Unit.
@@ -1229,7 +1601,7 @@ abstract class BaseApi {
                         null
                     }
                 } catch (e: com.example.petstore.errors.SerializationException) {
-                    throw withResponseContext(e, response, method, path)
+                    throw undecoded(e, response, method, path)
                 }
             } catch (e: Throwable) {
                 tracker.finishError(e)
@@ -1290,36 +1662,29 @@ abstract class BaseApi {
         callRawQuery: String? = null,
         callRawBody: Map<String, Any?>? = null,
     ): ApiResult<ByteStream> {
-        val tracker = newCallTracker()
-        val response =
-            runCall(
-                method,
-                path,
-                queryParams,
-                headerParams,
-                body,
-                accepts,
-                contentType,
-                auth,
-                callTimeout,
-                callHeaders,
-                callMaxRetries,
-                errorSchemas,
-                operationId,
-                urlTemplate,
-                tracker,
-                StreamingCall(apiClient),
+        val stream =
+            openStream(
+                DescribedCall(
+                    method,
+                    path,
+                    queryParams,
+                    headerParams,
+                    body,
+                    accepts.toList(),
+                    contentType,
+                    auth,
+                    callTimeout,
+                    callMaxRetries,
+                    callHeaders,
+                    callRawQuery,
+                    callRawBody,
+                    errorSchemas = errorSchemas,
+                    operationId = operationId,
+                    urlTemplate = urlTemplate,
+                ),
                 idleTimeout,
-                callRawQuery,
-                callRawBody,
             )
-        tracker.finishOk(response.statusCode, response.headers)
-        return ApiResult(
-            response.statusCode,
-            ByteStream(response.statusCode, response.headers, response.body),
-            "",
-            response.headers,
-        )
+        return ApiResult(stream.statusCode, stream, "", stream.headers)
     }
 
     /**
@@ -1369,40 +1734,30 @@ abstract class BaseApi {
         callRawQuery: String? = null,
         callRawBody: Map<String, Any?>? = null,
         recordSeparated: Boolean = false,
-    ): JsonLinesStream<T> {
-        val options = streamOptions ?: StreamOptions()
-        val stream =
-            invokeApiForStream(
+    ): JsonLinesStream<T> =
+        invokeForJsonLines(
+            DescribedCall(
                 method,
                 path,
                 queryParams,
                 headerParams,
                 body,
-                accepts,
+                accepts.toList(),
                 contentType,
                 auth,
                 callTimeout,
-                callHeaders,
                 callMaxRetries,
-                errorSchemas,
-                operationId,
-                urlTemplate,
-                options.idleTimeout,
+                callHeaders,
                 callRawQuery,
                 callRawBody,
-            ).data!!
-
-        @Suppress("UNCHECKED_CAST")
-        val lineDecoder: (String) -> T? = decoder ?: { line -> line as T }
-        return JsonLinesStream(
-            stream,
-            lineDecoder,
-            options.maxEventBytes ?: DEFAULT_MAX_EVENT_BYTES,
-            method,
-            requestPathOf(resolveUrl(path)),
+                errorSchemas = errorSchemas,
+                operationId = operationId,
+                urlTemplate = urlTemplate,
+            ),
+            decoder,
+            streamOptions,
             recordSeparated,
         )
-    }
 
     /**
      * Invoke an operation whose success response is a server-sent events body and return its events
@@ -1452,56 +1807,30 @@ abstract class BaseApi {
         streamOptions: StreamOptions? = null,
         callRawQuery: String? = null,
         callRawBody: Map<String, Any?>? = null,
-    ): SseStream<T> {
-        val options = streamOptions ?: StreamOptions()
-        val sseHeaders = LinkedHashMap(headerParams)
-        for ((name, value) in listOf("Cache-Control" to "no-cache", "Accept-Encoding" to "identity")) {
-            val set =
-                sseHeaders.keys.any { it.equals(name, ignoreCase = true) } ||
-                    config.defaultHeaders.keys.any { it.equals(name, ignoreCase = true) } ||
-                    callHeaders?.keys?.any { it.equals(name, ignoreCase = true) } == true
-            if (!set) {
-                sseHeaders[name] = value
-            }
-        }
-        val opener: suspend (String) -> ByteStream = { lastEventId ->
-            val headers = LinkedHashMap(sseHeaders)
-            if (lastEventId.isNotEmpty()) {
-                headers["Last-Event-ID"] = lastEventId
-            }
-            invokeApiForStream(
+    ): SseStream<T> =
+        invokeForSse(
+            DescribedCall(
                 method,
                 path,
-                LinkedHashMap(queryParams),
-                headers,
+                queryParams,
+                headerParams,
                 body,
-                accepts,
+                accepts.toList(),
                 contentType,
                 auth,
                 callTimeout,
-                callHeaders,
                 callMaxRetries,
-                errorSchemas,
-                operationId,
-                urlTemplate,
-                options.idleTimeout,
+                callHeaders,
                 callRawQuery,
                 callRawBody,
-            ).data!!
-        }
-        return SseStream.open(
-            opener,
+                errorSchemas = errorSchemas,
+                operationId = operationId,
+                urlTemplate = urlTemplate,
+            ),
             decoder,
             terminator,
-            options,
-            body != null,
-            !isReplayableRequestBody(body),
-            method,
-            requestPathOf(resolveUrl(path)),
-            apiClient.clock,
-            apiClient.jitter,
+            streamOptions,
         )
-    }
 
     /**
      * Extract the single binary payload from a form-style body Map when a

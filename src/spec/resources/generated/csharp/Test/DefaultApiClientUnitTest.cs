@@ -9,6 +9,7 @@
 #nullable enable
 
 using System.Diagnostics;
+using System.IO.Compression;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -9688,6 +9689,102 @@ public class DefaultApiClientUnitTest
             Assert.Equal(data, Assert.Single(landed).Bytes);
         }
     }
+}
+
+/// <summary>One request that a <see cref="RecordingServer"/> saw: its method and target, its headers and its body.</summary>
+public sealed record SeenExchange(
+    string Line,
+    IReadOnlyDictionary<string, string> Headers,
+    byte[] Body
+)
+{
+    /// <summary>The body as text.</summary>
+    public string Text => Encoding.UTF8.GetString(Body);
+
+    /// <summary>The value of a header, or null when the request did not carry it.</summary>
+    public string? Header(string name) => Headers.GetValueOrDefault(name);
+
+    /// <summary>The body after its gzip is undone.</summary>
+    public string Unzipped()
+    {
+        using GZipStream gzip = new(new MemoryStream(Body), CompressionMode.Decompress);
+        using StreamReader reader = new(gzip, Encoding.UTF8);
+        return reader.ReadToEnd();
+    }
+}
+
+/// <summary>
+/// A real server on a socket that keeps every request and answers with the next status of its script,
+/// and with 200 once the script has ended. Every answer has the same JSON body.
+/// </summary>
+public sealed class RecordingServer : IDisposable
+{
+    private readonly RawServer _server;
+    private readonly List<SeenExchange> _seen = [];
+
+    /// <summary>Starts a server that answers with these statuses first.</summary>
+    public RecordingServer(params int[] statuses)
+    {
+        _server = RawServer.Serve(
+            async (_, socket, hit, head) =>
+            {
+                Upload upload = await RawServer.ReadUploadAsync(socket, head);
+                string[] lines = head.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+                Dictionary<string, string> headers = new(StringComparer.OrdinalIgnoreCase);
+                foreach (string line in lines.Skip(1))
+                {
+                    int colon = line.IndexOf(':', StringComparison.Ordinal);
+                    headers[line[..colon]] = line[(colon + 1)..].Trim();
+                }
+                lock (_seen)
+                {
+                    _seen.Add(
+                        new SeenExchange(
+                            lines[0][..lines[0].LastIndexOf(' ')],
+                            headers,
+                            upload.Bytes
+                        )
+                    );
+                }
+                await RawServer.HeadAsync(
+                    socket,
+                    hit <= statuses.Length ? statuses[hit - 1] : 200,
+                    "Content-Type: application/json",
+                    "Retry-After-Ms: 1",
+                    "Location: " + (RedirectTo ?? "/moved"),
+                    "Content-Length: " + Encoding.UTF8.GetByteCount(AnswerText)
+                );
+                await RawServer.WriteAsync(socket, AnswerText);
+            }
+        );
+    }
+
+    /// <summary>Where a redirect of the script goes; another path of this server when it is not set.</summary>
+    public string? RedirectTo { get; init; }
+
+    /// <summary>The body of every answer.</summary>
+    public string AnswerText { get; init; } = "{}";
+
+    /// <summary>The base URL of the server.</summary>
+    public string Url => _server.Url("");
+
+    /// <summary>Every request so far, in order.</summary>
+    public IReadOnlyList<SeenExchange> Seen
+    {
+        get
+        {
+            lock (_seen)
+            {
+                return [.. _seen];
+            }
+        }
+    }
+
+    /// <summary>The value of one header in every request, null where it was absent.</summary>
+    public IEnumerable<string?> Values(string name) => Seen.Select(request => request.Header(name));
+
+    /// <inheritdoc/>
+    public void Dispose() => _server.Dispose();
 }
 
 /// <summary>What a scripted raw server received as the body of one request.</summary>

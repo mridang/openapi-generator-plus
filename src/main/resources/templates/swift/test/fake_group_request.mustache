@@ -1,0 +1,14 @@
+
+{{>api/deprecation}}
+    public func {{vendorExtensions.op.asRequestName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}{{{vendorExtensions.swiftView.streamOptionsRequirement}}}) async throws -> BuiltRequest {
+        record("{{vendorExtensions.op.asRequestName}}")
+        throw NotFoundException(message: "missing")
+    }
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+
+{{>api/deprecation}}
+    public func {{vendorExtensions.op.streamingResponseName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}) async throws -> ByteStream {
+        record("{{vendorExtensions.op.streamingResponseName}}")
+        throw NotFoundException(message: "missing")
+    }
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}

@@ -43,12 +43,16 @@ type TasksApiInterface interface {
 	GetCurrentTask(ctx context.Context, callOptions ...RequestOption) (*Task, error)
 	// The GetCurrentTask operation with its status code, headers and body.
 	GetCurrentTaskWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[Task], error)
+	// The GetCurrentTask operation as a finished request that is not sent.
+	GetCurrentTaskAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The GetCurrentTask operation with its response body as an unread stream.
+	GetCurrentTaskWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 }
 
 var _ TasksApiInterface = (*TasksApi)(nil)
 
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // GET /tasks/current
 func (a *TasksApi) GetCurrentTask(ctx context.Context, callOptions ...RequestOption) (*Task, error) {
@@ -67,42 +71,16 @@ func (a *TasksApi) GetCurrentTask(ctx context.Context, callOptions ...RequestOpt
 
 // GetCurrentTaskWithHTTPInfo The GetCurrentTask operation, with its status code, headers and body.
 func (a *TasksApi) GetCurrentTaskWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[Task], callErr error) {
+	params, err := a.getCurrentTaskParams(ctx, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-
-	path := "/tasks/current"
-
-	queryParams := make(map[string]any)
-
-	headerParams := make(map[string]string)
-
-	var requestBody any
-
-	response, err := a.invokeApi(invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "getCurrentTask",
-		urlTemplate:  "/tasks/current",
-		call:         call,
-		order:        []string{},
-		method:       "GET",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "Task",
-		auth:         noAuth,
-		schemes:      []string{},
-		schemeGroups: [][]string{},
-	})
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -132,7 +110,7 @@ func (a *TasksApi) GetCurrentTaskWithHTTPInfo(ctx context.Context, callOptions .
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
+				return nil, attachResponseContext(err, response, "GET", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -140,7 +118,7 @@ func (a *TasksApi) GetCurrentTaskWithHTTPInfo(ctx context.Context, callOptions .
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -154,13 +132,13 @@ func (a *TasksApi) GetCurrentTaskWithHTTPInfo(ctx context.Context, callOptions .
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for TasksApi.GetCurrentTask: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for TasksApi.GetCurrentTask: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
 		}
 		dataPtr = &data
 	}
@@ -171,4 +149,68 @@ func (a *TasksApi) GetCurrentTaskWithHTTPInfo(ctx context.Context, callOptions .
 		RawBody:    response.Body,
 		Headers:    response.Headers,
 	}, nil
+}
+
+/* getCurrentTaskParams checks the arguments of GetCurrentTask and describes its call. */
+func (a *TasksApi) getCurrentTaskParams(ctx context.Context, callOptions []RequestOption) (*invokeApiParams, error) {
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/tasks/current"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	return a.atRequestURL(&invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "getCurrentTask",
+		urlTemplate:  "/tasks/current",
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "Task",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	}), nil
+}
+
+// GetCurrentTaskAsRequest builds the request of GetCurrentTask and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *TasksApi) GetCurrentTaskAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.getCurrentTaskParams(ctx, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// GetCurrentTaskWithStreamingResponse performs the GetCurrentTask operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *TasksApi) GetCurrentTaskWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.getCurrentTaskParams(ctx, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }

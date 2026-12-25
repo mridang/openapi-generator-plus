@@ -960,3 +960,19 @@ class TestGetMemoResponseHeaders:
         absent = GetMemoServerResponseHeaders.from_headers(ResponseHeaders({}))
 
         assert absent.x_trace_id is None
+
+
+class TestStoreApiBuiltRequests:
+    @pytest.mark.bhv("operations962")
+    async def test_the_built_request_of_an_event_stream_has_the_headers_that_every_event_stream_sends(
+        self,
+    ) -> None:
+        api = StoreApi(config=Configuration(base_url="http://localhost"))
+        stream = await api.follow_orders_stream_as_request()
+        assert stream.headers["Accept"] == "text/event-stream"
+        assert (stream.headers["Cache-Control"], stream.headers["Accept-Encoding"]) == (
+            "no-cache",
+            "identity",
+        )
+        plain = await api.follow_orders_as_request()
+        assert "Cache-Control" not in plain.headers

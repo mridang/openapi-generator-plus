@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.php;
 
+import io.github.mridang.codegen.generators.files.RequestControls;
 import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -578,6 +579,7 @@ class BetterPHPCodegenTest {
     @Test
     void anUntypedOptionIsWrittenAsBareMixed() {
         final BetterPHPCodegen codegen = new BetterPHPCodegen();
+        codegen.additionalProperties().put(RequestControls.KEY, new RequestControls());
         codegen.invokerPackage = "Acme";
         final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
         op.operationId = "registerPetWebhook";
@@ -598,6 +600,7 @@ class BetterPHPCodegenTest {
     @Test
     void anArrayOfAQualifiedModelImportsTheShortName() {
         final BetterPHPCodegen codegen = new BetterPHPCodegen();
+        codegen.additionalProperties().put(RequestControls.KEY, new RequestControls());
         codegen.invokerPackage = "Acme";
         codegen.setModelPackage("Acme\\Models");
         codegen.setApiPackage("Acme\\Api");
@@ -1429,7 +1432,9 @@ class BetterPHPCodegenTest {
         new org.openapitools.codegen.model.OperationMap();
     operations.setOperation(new ArrayList<>(List.of(op)));
     objs.setOperation(operations);
-    new BetterPHPCodegen().postProcessOperationsWithModels(objs, List.of());
+    final BetterPHPCodegen codegen = new BetterPHPCodegen();
+    codegen.additionalProperties().put(RequestControls.KEY, new RequestControls());
+    codegen.postProcessOperationsWithModels(objs, List.of());
     final java.util.Collection<?> imports =
         Objects.requireNonNull((java.util.Collection<?>) objs.get("enumParamImports"));
     assertTrue(imports.contains("MatrixModel"));

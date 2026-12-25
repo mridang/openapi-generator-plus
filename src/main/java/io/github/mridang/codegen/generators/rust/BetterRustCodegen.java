@@ -427,6 +427,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         "open_telemetry_call_hook.rs");
                 filePlan.add("api_response.mustache", "src", "api_http_response.rs");
                 filePlan.add("api_result.mustache", "src", "api_result.rs");
+                filePlan.add("built_request.mustache", "src", "built_request.rs");
                 filePlan.add(
                         "api_stream_response.mustache", "src", "api_stream_response.rs");
                 filePlan.add("body_source.mustache", "src", "body_source.rs");
@@ -717,7 +718,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .form("baseOptionsLine", "*", "")
                 .form("baseOptionsLine", "options", "let base_options: Option<%{type}> = options.cloned();")
                 .form("pageOptionsLine", "*", "")
-                .form("pageOptionsLine", "options", "let page_options = base_options.clone();")
+                .form("pageOptionsLine", "options", "let mut page_options = base_options.clone();")
                 .form("exampleDeclare", "*", "")
                 .form("exampleDeclare", "path", "%{name}: %{type},")
                 .form("exampleDeclare", "body", "%{name}: %{type},")

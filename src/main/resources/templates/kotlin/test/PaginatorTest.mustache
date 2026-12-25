@@ -240,6 +240,31 @@ class PaginatorTest {
     }
 
     @Test
+    @Tag("pagination960")
+    @DisplayName("A requestUrl on a Pages method is the first page only, and the next page is requested as the document says")
+    fun aRequestUrlIsTheFirstPageOnlyAndTheNextPageIsRequestedAsTheDocumentSays() {
+        catalogServer(3, 1).use { server ->
+            val paginator =
+                petApi(server).listPetCatalogPages(ListPetCatalogOptions(requestUrl = "${server.url()}/saved/list?cursor=c1"))
+            // Every collection starts again from the URL.
+            repeat(2) {
+                server.seen.clear()
+                assertEquals(listOf("p1-0", "p2-0"), runBlocking { names(paginator.items()) })
+                assertEquals(listOf<String?>("c1", "c2"), paramsSeen(server, "cursor"))
+                assertEquals("/saved/list", server.seen[0].path)
+                assertNotEquals("/saved/list", server.seen[1].path, "the second page is the documented URL")
+            }
+        }
+        sameOriginFeed(3).use { server ->
+            val first = ListPetFeedOptions(requestUrl = "${server.url()}/saved/feed?page=1", rawQuery = "extra=1")
+            assertEquals(listOf("f1", "f2"), runBlocking { names(petApi(server).listPetFeedPages(first).items()) })
+            assertEquals(listOf("/saved/feed", "/pet/feed"), server.seen.map { it.path }, "the next link is followed")
+            assertEquals(listOf<String?>("1", null), paramsSeen(server, "extra"))
+        }
+    }
+
+
+    @Test
     @Tag("pagination004")
     @DisplayName("an offset and limit operation advances the offset by the items received and ends on an empty page")
     fun anOffsetAndLimitOperationAdvancesTheOffsetByTheItemsReceivedAndEndsOnAnEmptyPage() {

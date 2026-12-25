@@ -1,0 +1,19 @@
+self.{{vendorExtensions.op.helperName}}_prepared_call(
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forward}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forward}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardServer}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardOptions}}
+            {{{.}}}
+{{/decidedSlot.slotLines.forwardOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+
+            {{{vendorExtensions.rust.contentTypeArgument}}}
+        )?;

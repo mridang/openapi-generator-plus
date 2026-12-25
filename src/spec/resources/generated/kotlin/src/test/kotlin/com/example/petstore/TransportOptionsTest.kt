@@ -1001,6 +1001,39 @@ class TransportOptionsTest {
     }
 
     @Test
+    @Tag("retries962")
+    @DisplayName("An attemptHeader that is not a valid header name is refused when the transport options are built")
+    fun anAttemptHeaderThatIsNotAValidHeaderNameIsRefused() {
+        val off = TransportOptions.builder().build()
+        assertNull(off.attemptHeader)
+        assertFalse(off.compressRequests)
+        assertNull(
+            TransportOptions
+                .builder()
+                .attemptHeader("X-Number")
+                .attemptHeader(null)
+                .build()
+                .attemptHeader,
+        )
+        val on =
+            TransportOptions
+                .builder()
+                .attemptHeader("X-Attempt-Number")
+                .compressRequests(true)
+                .build()
+        assertEquals("X-Attempt-Number", on.attemptHeader)
+        assertTrue(on.compressRequests)
+        assertTrue(on.toString().contains("attemptHeader=X-Attempt-Number, compressRequests=true"), on.toString())
+        for (name in listOf("", " ", "Attempt Number", "Attempt:", "Attempt\r\nX-Other")) {
+            val ex =
+                assertThrowsExactly(IllegalArgumentException::class.java) {
+                    TransportOptions.builder().attemptHeader(name)
+                }
+            assertEquals("Invalid attemptHeader: must be a valid HTTP header name (got '$name')", ex.message)
+        }
+    }
+
+    @Test
     @Tag("transport802")
     @DisplayName("a decoder registered under a non token name or under identity is refused naming the name")
     fun aDecoderRegisteredUnderANonTokenNameOrUnderIdentityIsRefusedNamingTheName() {

@@ -59,25 +59,22 @@ enum Kind {
 pub struct BodySource {
     kind: Kind,
     length: Option<u64>,
+    filename: Option<String>,
+    content_type: Option<String>,
 }
 
 impl BodySource {
     /// A replayable body of bytes held in memory; its length is known.
     pub fn from_bytes(bytes: impl Into<Bytes>) -> Self {
         let bytes = bytes.into();
-        Self {
-            length: Some(bytes.len() as u64),
-            kind: Kind::Bytes(bytes),
-        }
+        let length = Some(bytes.len() as u64);
+        Self::unnamed(Kind::Bytes(bytes), length)
     }
 
     /// A replayable body read from a file, opened again for every send; its
     /// length is the size of the file when it is opened.
     pub fn from_path(path: impl Into<PathBuf>) -> Self {
-        Self {
-            kind: Kind::Path(path.into()),
-            length: None,
-        }
+        Self::unnamed(Kind::Path(path.into()), None)
     }
 
     /// A replayable body of unknown length, made by a factory that returns a
@@ -89,10 +86,7 @@ impl BodySource {
         F: Fn() -> S + Send + Sync + 'static,
         S: Stream<Item = std::io::Result<Bytes>> + Send + 'static,
     {
-        Self {
-            kind: Kind::Factory(Arc::new(move || Box::pin(factory()) as BodyChunks)),
-            length: None,
-        }
+        Self::unnamed(Kind::Factory(Arc::new(move || Box::pin(factory()) as BodyChunks)), None)
     }
 
     /// A single-use body of unknown length, sent chunked. The stream is read
@@ -101,10 +95,7 @@ impl BodySource {
     where
         S: Stream<Item = std::io::Result<Bytes>> + Send + 'static,
     {
-        Self {
-            kind: Kind::Once(Arc::new(Mutex::new(Some(Box::pin(stream))))),
-            length: None,
-        }
+        Self::unnamed(Kind::Once(Arc::new(Mutex::new(Some(Box::pin(stream))))), None)
     }
 
     /// Declares the number of bytes of a factory or single-use body, sent as
@@ -117,13 +108,51 @@ impl BodySource {
         self
     }
 
+    /// Names the file: a file part of a multipart body is sent under this filename
+    /// instead of the name of its field. The extension also picks the media type of
+    /// the part, unless the specification declares one or
+    /// [`with_content_type`](Self::with_content_type) sets it. An empty name is no
+    /// name. A raw binary body ignores it. A name with a CR, LF or NUL makes the call
+    /// fail before anything is sent.
+    pub fn with_filename(mut self, filename: impl Into<String>) -> Self {
+        self.filename = Some(filename.into()).filter(|name| !name.is_empty());
+        self
+    }
+
+    /// Sets the media type of a file part of a multipart body. It replaces the type
+    /// that the specification declares and the type of the filename. An empty type is
+    /// no type. A raw binary body ignores it. A type with a CR, LF or NUL makes the
+    /// call fail before anything is sent.
+    pub fn with_content_type(mut self, content_type: impl Into<String>) -> Self {
+        self.content_type = Some(content_type.into()).filter(|media_type| !media_type.is_empty());
+        self
+    }
+
+    /// The name set with [`with_filename`](Self::with_filename), or `None`. A source
+    /// made from a path does not take the name of its file.
+    pub fn filename(&self) -> Option<&str> {
+        self.filename.as_deref()
+    }
+
+    /// The media type set with [`with_content_type`](Self::with_content_type), or `None`.
+    pub fn content_type(&self) -> Option<&str> {
+        self.content_type.as_deref()
+    }
+
+    /// A body with neither a filename nor a media type.
+    fn unnamed(kind: Kind, length: Option<u64>) -> Self {
+        Self {
+            kind,
+            length,
+            filename: None,
+            content_type: None,
+        }
+    }
+
     /// A multipart body: the pieces in order. It is replayable only when every
     /// file part is.
     pub(crate) fn multipart(pieces: Vec<MultipartPiece>) -> Self {
-        Self {
-            kind: Kind::Multipart(Arc::new(pieces)),
-            length: None,
-        }
+        Self::unnamed(Kind::Multipart(Arc::new(pieces)), None)
     }
 
     /// The bytes of a body held in memory, or `None` for any other body.

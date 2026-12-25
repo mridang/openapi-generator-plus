@@ -1,0 +1,14 @@
+
+    /* Checks the arguments of {{operationId}} and describes its call. */
+{{>api/deprecation}}
+    private func {{vendorExtensions.swiftView.paramsName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}{{{vendorExtensions.swiftView.pageUrlParameter}}}) throws -> InvokeAPIParams {
+{{>api/operation_prelude}}
+    }
+
+    /// Builds the request of {{operationId}} and returns it without sending it: the method, the URL,
+    /// the headers with the credential, and the body. The arguments are those of the operation, and the
+    /// call hook is not called.
+{{>api/deprecation}}
+    public func {{vendorExtensions.op.asRequestName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeParameter}}}{{{vendorExtensions.swiftView.streamOptionsParameter}}}) async throws -> BuiltRequest {
+        return try await buildRequest({{vendorExtensions.swiftView.paramsName}}({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeArgument}}}){{{vendorExtensions.swiftView.streamOptionsArgument}}})
+    }

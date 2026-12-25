@@ -2,7 +2,6 @@
 
 import type { ApiClient, RequestOptions } from './api-client{{importFileExtension}}';
 import type { ApiResult } from './api-result{{importFileExtension}}';
-import { AbstractApiClient } from './abstract-api-client{{importFileExtension}}';
 import { NO_AUTH, type Authenticator } from './auth/authenticator{{importFileExtension}}';
 import { BaseApi } from './api/base-api{{importFileExtension}}';
 import { isHttpAwareAuthenticator } from './auth/http-aware-authenticator{{importFileExtension}}';
@@ -75,20 +74,6 @@ const SCHEMES: ReadonlyArray<readonly [Exclude<keyof {{clientClassName}}Credenti
 const METHODS: ReadonlySet<string> = new Set('{{{undocumented.methodList}}}'.split(', '));
 
 /**
- * Whether `request` may send the credential of the client to a path: always for a path under the
- * base URL, and for an absolute URL only when its origin is that of the base URL or one of the
- * allowed origins. A URL that holds user information or a backslash before its path is refused,
- * because two URL parsers can read a different host from it.
- */
-function credentialAllowed(path: string, baseUrl: string, origins: readonly string[]): boolean {
-  if (path.startsWith('/')) {
-    return true;
-  }
-  const authority = path.slice(path.indexOf('://') + 3).split(/[/?#]/, 1)[0] ?? '';
-  return !/[@\\]/.test(authority) && [baseUrl, ...origins].some((origin) => AbstractApiClient.sameOrigin(origin, path));
-}
-
-/**
  * The generic call of {@link {{clientClassName}}.request}: the pipeline of a documented operation
  * (the client's authenticator, the default headers, the call hook, retries, redirects, the
  * timeout and cancellation) for an endpoint the document does not describe.
@@ -116,7 +101,7 @@ class UndocumentedApi extends BaseApi {
     query: Record<string, unknown> | undefined,
     headers: Record<string, string> | undefined,
     body: unknown,
-    options: RequestOptions | undefined
+    options: Omit<RequestOptions, 'requestUrl'> | undefined
   ): Promise<ApiResult<unknown>> {
     if (!METHODS.has(method.toUpperCase())) {
       throw new TypeError(`{{{undocumented.methodMessagePrefix}}}${method}'`);
@@ -129,7 +114,7 @@ class UndocumentedApi extends BaseApi {
     for (const [name, value] of Object.entries(query ?? {})) {
       queryParams[name] = Array.isArray(value) ? value.filter((item) => item != null) : value;
     }
-    const allowed = credentialAllowed(path, this.config.baseUrl, options?.credentialOrigins ?? []);
+    const allowed = BaseApi.credentialAllowed(path, this.config.baseUrl, options?.credentialOrigins ?? []);
     const result = await this.invokeApiForResult<unknown>(
       method.toUpperCase(),
       path,
@@ -360,7 +345,7 @@ export class {{clientClassName}} implements {{clientInterfaceName}} {
    * @param query query values: a string, number or boolean, or a list of them (the key repeats); `null` is left out
    * @param headers extra request headers; they replace a default header of the same name
    * @param body any JSON value, sent as `application/json` unless `headers` names a content type; `null` sends no body
-   * @param options per-call options: `signal`, `timeout`, `maxRetries` and `credentialOrigins` (and `headers`, `rawQuery`, `rawBody`)
+   * @param options per-call options: `signal`, `timeout`, `maxRetries`, `credentialOrigins` and `omitHeaders` (and `headers`, `rawQuery`, `rawBody`)
    * @returns the status code, the lower-cased headers, the raw body and the decoded JSON
    * @throws TypeError if the method or the path is not accepted; an `ApiException` of its status otherwise
    */
@@ -370,7 +355,7 @@ export class {{clientClassName}} implements {{clientInterfaceName}} {
     query?: Record<string, unknown>,
     headers?: Record<string, string>,
     body?: unknown,
-    options?: RequestOptions
+    options?: Omit<RequestOptions, 'requestUrl'>
   ): Promise<ApiResult<unknown>> {
     return await this.#undocumented.send(method, path, query, headers, body, options);
   }

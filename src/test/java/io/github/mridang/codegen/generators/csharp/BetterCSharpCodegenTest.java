@@ -488,7 +488,7 @@ class BetterCSharpCodegenTest {
   private static Map<String, Object> forward(
       final String separator, final String name, final boolean options) {
     return Map.of("separator", separator, "name", name,
-        "text", options ? "pageOptions.WithCursor(pageCursor)" : name);
+        "text", options ? "pageOptions.WithCursor(pageCursor, firstPage)" : name);
   }
 
   @Test
@@ -546,6 +546,8 @@ class BetterCSharpCodegenTest {
     final Map<String, Object> deco = new HashMap<>(flags);
     deco.put("streamItem", "Thing");
     deco.put("httpInfoName", "PullWithHttpInfoAsync");
+    deco.put("asRequestName", "PullAsRequestAsync");
+    deco.put("streamingResponseName", "PullWithStreamingResponseAsync");
     return operationTextWith(op, deco);
   }
 
@@ -614,21 +616,21 @@ class BetterCSharpCodegenTest {
   @Test
   @DisplayName("a binary stream is invoked as a stream")
   void aBinaryStreamIsInvokedAsAStream() {
-    assertEquals("InvokeApiForStreamAsync(",
+    assertEquals("InvokeForStreamAsync(",
         streamingText(Map.of("streamsBinary", true)).invokeHead());
   }
 
   @Test
   @DisplayName("server-sent events are invoked with the item they decode to")
   void serverSentEventsAreInvokedWithTheirItem() {
-    assertEquals("InvokeApiForSseAsync<Thing>(",
+    assertEquals("InvokeForSseAsync<Thing>(",
         streamingText(Map.of("streamsSse", true)).invokeHead());
   }
 
   @Test
   @DisplayName("JSON Lines are invoked with the item they decode to")
   void jsonLinesAreInvokedWithTheirItem() {
-    assertEquals("InvokeApiForJsonLinesAsync<Thing>(",
+    assertEquals("InvokeForJsonLinesAsync<Thing>(",
         streamingText(Map.of("streamsJsonLines", true)).invokeHead());
   }
 
@@ -637,7 +639,7 @@ class BetterCSharpCodegenTest {
   void aResultOperationIsInvokedForItsEnvelope() {
     final String head = streamingText(Map.of()).invokeHead();
 
-    assertTrue(head.startsWith("InvokeApiForResultAsync<") && head.endsWith(">("), head);
+    assertTrue(head.startsWith("InvokeForResultAsync<") && head.endsWith(">("), head);
   }
 
   @Test
@@ -812,20 +814,34 @@ class BetterCSharpCodegenTest {
     assertEquals("ResolveRequirementAuth(new List<string> { \"key\", \"app\" }, new List<string> { \"token\" })",
         operationTextWith(combined, alternatives).authArgument());
     assertEquals("null", operationTextWith(raw, new HashMap<>()).authArgument());
-    assertEquals(List.of("rawBody: true"), operationTextWith(raw, new HashMap<>()).rawBodyArguments());
+    assertEquals(List.of("RawBody = true,"), operationTextWith(raw, new HashMap<>()).rawBodyArguments());
     assertEquals(List.of(), operationTextWith(scheme, new HashMap<>()).rawBodyArguments());
   }
 
   @Test
-  @DisplayName("the raw query is the page's query after a URL, the options' query for a plain call, or none")
-  void rawQueryValueIsDecidedPerOperation() {
-    final Map<String, Object> urlPaged = new HashMap<>();
-    urlPaged.put("pagination", Map.of("isUrlPaged", true));
+  @DisplayName("a method sends the call its private method describes, at the URL of the page when the list follows URLs")
+  void theSentCallIsTheDescribedOne() {
+    final BetterCSharpCodegen.OperationText plain = operationText(false, false);
+    assertEquals("string id, Thing? thing, ListThingsOptions? options", plain.callParameters());
 
-    assertEquals("pageUrl == null ? options?.RawQuery : null", operationTextWith(
-        new org.openapitools.codegen.CodegenOperation(), urlPaged).rawQueryValue());
-    assertEquals("options?.RawQuery", operationTextWith(
-        new org.openapitools.codegen.CodegenOperation(), new HashMap<>()).rawQueryValue());
+    final Map<String, Object> urlPaged = new HashMap<>();
+    urlPaged.put("helperName", "PullFeed");
+    urlPaged.put("hasMultipleConsumes", true);
+    assertEquals("PullFeedCall", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), urlPaged).callMethodName());
+    assertEquals("PullFeedCall(, requestContentType)", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), urlPaged).sentCall());
+    urlPaged.put("pagination", Map.of("isUrlPaged", true));
+    urlPaged.remove("hasMultipleConsumes");
+    assertEquals("FollowPage(PullFeedCall(), pageUrl)", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), urlPaged).sentCall());
+  }
+
+  @Test
+  @DisplayName("a built request takes the stream settings of a stream method, and no other has any")
+  void aBuiltRequestTakesTheStreamSettings() {
+    assertEquals("streamOptions", streamingText(Map.of("streamOnly", true)).builtStreamOptions());
+    assertEquals("null", streamingText(Map.of()).builtStreamOptions());
   }
 
   @Test
@@ -963,10 +979,10 @@ class BetterCSharpCodegenTest {
     assertEquals(List.of(), plain.exampleMarkerLines());
     assertEquals(List.of(), plain.extensionMarkerLines());
     assertEquals(List.of(), plain.fieldOptionsDocLines());
-    assertEquals(List.of("/// <param name=\"options\">The per-call timeout, retry count, headers and raw query."
+    assertEquals(List.of("/// <param name=\"options\">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL."
         + "</param>"), plain.settingsOptionsDocLines());
-    assertEquals(List.of("/// <param name=\"options\">The per-call timeout, retry count, headers and raw query,"
-        + " sent with every page.</param>"), plain.optionsArgumentLines());
+    assertEquals(List.of("/// <param name=\"options\">The per-call timeout, retry count, headers, raw query, raw body and omitted headers,"
+        + " sent with every page, and the request URL of the first page.</param>"), plain.optionsArgumentLines());
     assertEquals(List.of(), plain.optionNullGuardLines());
     assertEquals(List.of("ArgumentNullException.ThrowIfNull(options);"),
         operationText(false, true).optionNullGuardLines());
@@ -987,10 +1003,13 @@ class BetterCSharpCodegenTest {
     assertEquals(false, stream.bufferedCall());
     assertEquals(List.of("/// <param name=\"streamOptions\">The stream settings (idle timeout, reconnects, last event id,"
         + " size limit), or null for the defaults.</param>"), stream.streamOptionsDocLines());
-    assertEquals(List.of(stream.streamAsyncName()), stream.listedMethodNames());
+    assertEquals(List.of(stream.streamAsyncName(), "PullAsRequestAsync"), stream.listedMethodNames());
     assertEquals(List.of(), streamingText(Map.of()).streamOptionsDocLines());
-    assertEquals(List.of(operationText(false, false).asyncName(), operationText(false, false).httpInfoName()),
-        operationText(false, false).listedMethodNames());
+    assertEquals(List.of("PullAsync", "PullWithHttpInfoAsync", "PullAsRequestAsync"),
+        streamingText(Map.of()).listedMethodNames());
+    assertEquals(
+        List.of("PullAsync", "PullWithHttpInfoAsync", "PullAsRequestAsync", "PullWithStreamingResponseAsync"),
+        streamingText(Map.of("hasStreamingResponse", true)).listedMethodNames());
   }
 
   @Test
@@ -1947,5 +1966,18 @@ class BetterCSharpCodegenTest {
         "csharp-plus", Map.of("skipFormatter", "true", "packageName", "Probe"), out, spec.toString());
     final String csproj = Files.readString(out.resolve("src/Probe/Probe.csproj"), StandardCharsets.UTF_8);
     assertTrue(csproj.contains("<TargetFramework>net10.0</TargetFramework>"), csproj);
+  }
+
+  @Test
+  @SuppressWarnings("deprecation")
+  @DisplayName("the raw query is the page's query after a URL, the options' query for a plain call, or none")
+  void rawQueryValueIsDecidedPerOperation() {
+    final Map<String, Object> urlPaged = new HashMap<>();
+    urlPaged.put("pagination", Map.of("isUrlPaged", true));
+
+    assertEquals("pageUrl == null ? options?.RawQuery : null", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), urlPaged).rawQueryValue());
+    assertEquals("options?.RawQuery", operationTextWith(
+        new org.openapitools.codegen.CodegenOperation(), new HashMap<>()).rawQueryValue());
   }
 }

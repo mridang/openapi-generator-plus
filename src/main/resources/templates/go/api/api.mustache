@@ -125,6 +125,15 @@ type {{operations.apiInterfaceName}} interface {
 {{/vendorExtensions.go.interfaceDeprecations}}
 	{{vendorExtensions.op.httpInfoName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{{vendorExtensions.go.resultType}}}], error)
 {{/vendorExtensions.go.when.unary}}
+	// The {{operationId}} operation as a finished request that is not sent.
+{{#vendorExtensions.go.interfaceDeprecations}}
+	//
+	// {{{.}}}
+{{/vendorExtensions.go.interfaceDeprecations}}
+	{{vendorExtensions.op.asRequestName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*BuiltRequest, error)
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/api_streaming_response_interface}}
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}
 {{#vendorExtensions.decided.when.opHasPagesMethod}}
 {{>api/operation_pages_interface}}
 {{/vendorExtensions.decided.when.opHasPagesMethod}}
@@ -160,7 +169,7 @@ var _ {{operations.apiInterfaceName}} = (*{{operations.classname}})(nil)
 {{#vendorExtensions.go.serverDocLines}}
 // {{{.}}}
 {{/vendorExtensions.go.serverDocLines}}
-// param callOptions: {{{vendorExtensions.go.callOptionsDoc}}} (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery{{{vendorExtensions.go.callOptionsNote}}})
+// param callOptions: {{{vendorExtensions.go.callOptionsDoc}}} (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL{{{vendorExtensions.go.callOptionsNote}}})
 {{#vendorExtensions.go.argumentExamples}}
 // Example for `{{paramName}}` — {{{label}}}: {{{value}}}
 {{/vendorExtensions.go.argumentExamples}}

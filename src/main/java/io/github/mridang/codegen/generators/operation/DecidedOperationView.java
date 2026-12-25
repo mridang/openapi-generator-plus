@@ -304,6 +304,12 @@ public final class DecidedOperationView {
         return decided.apply("streamIsModel");
     }
 
+    /** The decided {@code hasStreamingResponse} of the operation. */
+    @Nullable
+    public Object opHasStreamingResponse() {
+        return decided.apply("hasStreamingResponse");
+    }
+
     /** The decided {@code hasPagesMethod} of the operation. */
     @Nullable
     public Object opHasPagesMethod() {

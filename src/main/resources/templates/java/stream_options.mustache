@@ -7,7 +7,7 @@ import javax.annotation.Nullable;
 /**
  * Settings of one JSON Lines or server-sent events call, passed last to its {@code ...Stream}
  * method. A setting left {@code null} keeps its default. They live here and not in the per-call
- * options, which carry only {@code timeout}, {@code maxRetries} and {@code headers}.
+ * options, which every operation takes.
  */
 public final class StreamOptions {
 

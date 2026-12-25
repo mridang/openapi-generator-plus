@@ -37,7 +37,7 @@ public final class OperationProse {
      */
     public static String options(boolean parameters) {
         return "The " + (parameters ? "query, header, form and cookie parameters, and the " : "")
-                + "per-call timeout, retry count, headers and raw query.";
+                + "per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.";
     }
 
     /**
@@ -47,8 +47,9 @@ public final class OperationProse {
      * @return the sentence
      */
     public static String pageOptions(boolean parameters) {
-        final String sentence = options(parameters);
-        return sentence.substring(0, sentence.length() - 1) + ", sent with every page.";
+        return "The " + (parameters ? "query, header, form and cookie parameters, and the " : "")
+                + "per-call timeout, retry count, headers, raw query, raw body and omitted headers, sent with every"
+                + " page, and the request URL of the first page.";
     }
 
     /**

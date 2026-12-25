@@ -316,6 +316,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add("page.mustache", invokerFolder, "Page.cs");
             filePlan.add("link_header.mustache", invokerFolder, "LinkHeader.cs");
             filePlan.add("api_result.mustache", invokerFolder, "ApiResult.cs");
+            filePlan.add("built_request.mustache", invokerFolder, "BuiltRequest.cs");
             filePlan.add("base_api.mustache", Path.of(invokerFolder, "Api").toString(), "BaseApi.cs");
             filePlan.add("configuration.mustache", invokerFolder, "Configuration.cs");
             filePlan.add("transport_options.mustache", invokerFolder, "TransportOptions.cs");
@@ -1676,6 +1677,16 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return out;
         }
 
+        /** The parameters of the method that describes the call, none of them with a default. */
+        public String callParameters() {
+            final List<String> out = new ArrayList<>();
+            for (final DecidedOperationView.Argument arg : call().callSignature()) {
+                final Map<String, Object> row = declared(arg, false, "");
+                out.add(String.valueOf(row.get("type")) + row.get("nullMark") + " " + row.get("name"));
+            }
+            return String.join(", ", out);
+        }
+
         /** The parameters of the private page method, none of them with a default. */
         public List<Map<String, Object>> pageArguments() {
             final List<Map<String, Object>> out = new ArrayList<>();
@@ -1709,7 +1720,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             for (final DecidedOperationView.Argument arg : call().callSignature()) {
                 final String name = String.valueOf(arg.get("paramName"));
                 out.add(Map.of("separator", separator(out), "name", name,
-                        "text", arg.argOptions() ? "pageOptions.WithCursor(pageCursor)" : name));
+                        "text", arg.argOptions() ? "pageOptions.WithCursor(pageCursor, firstPage)" : name));
             }
             return out;
         }
@@ -1829,17 +1840,17 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         public String invokeHead() {
             final DecidedOperationView view = call();
             if (view.callStreamsBinary()) {
-                return "InvokeApiForStreamAsync(";
+                return "InvokeForStreamAsync(";
             }
             if (view.callStreamsSse()) {
-                return "InvokeApiForSseAsync<" + streamItem() + ">(";
+                return "InvokeForSseAsync<" + streamItem() + ">(";
             }
             if (view.callStreamsJsonLines()) {
-                return "InvokeApiForJsonLinesAsync<" + streamItem() + ">(";
+                return "InvokeForJsonLinesAsync<" + streamItem() + ">(";
             }
             return view.callStreamsAny()
                     ? ""
-                    : "InvokeApiForResultAsync<" + view.callReturnOrObject() + ">(";
+                    : "InvokeForResultAsync<" + view.callReturnOrObject() + ">(";
         }
 
         /** The named arguments that follow the decoder of a stream, one per item, in call order. */
@@ -1860,10 +1871,38 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return out;
         }
 
-        /** The value of the rawQuery argument: the query of the page when it follows a URL, the query of the options otherwise. */
+        /**
+         * The value of the rawQuery argument: the query of the page when it follows a URL, the query of the options otherwise.
+         *
+         * @deprecated no template reads it: the raw query is part of the call that {@link #callMethodName()} describes
+         */
+        @Deprecated
+        @SuppressWarnings("InlineMeSuggester")
         public String rawQueryValue() {
             return (urlPagedMethods() ? "pageUrl == null ? options?.RawQuery : null" : "")
                     + (plainMethods() ? "options?.RawQuery" : "");
+        }
+
+        /** The name of the private method that checks the arguments of the operation and describes its call. */
+        public String callMethodName() {
+            return Objects.toString(decorators().get("helperName"), "") + "Call";
+        }
+
+        /** The call of {@link #callMethodName()} with the arguments of the method around it. */
+        public String describedCall() {
+            final List<String> names = new ArrayList<>();
+            call().callSignature().forEach(arg -> names.add(String.valueOf(arg.get("paramName"))));
+            return callMethodName() + "(" + String.join(", ", names) + contentTypeArg() + ")";
+        }
+
+        /** The description a method sends: for a page of a list that follows URLs, the one at the URL of the page. */
+        public String sentCall() {
+            return urlPagedMethods() ? "FollowPage(" + describedCall() + ", pageUrl)" : describedCall();
+        }
+
+        /** The stream settings passed on when a request is built, which only an event stream reads. */
+        public String builtStreamOptions() {
+            return call().callStreamOnly() ? "streamOptions" : "null";
         }
 
         /** The body argument of the transport call: the form body, the body as it is, its ordered parts, or null. */
@@ -1912,9 +1951,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return out.toString();
         }
 
-        /** The argument that follows the credentials when the body is binary, one item, or none. */
+        /** The member that marks a binary body, as one line, or none. */
         public List<String> rawBodyArguments() {
-            return OptionalBlock.of(rawBodies() ? "rawBody: true" : null);
+            return OptionalBlock.of(rawBodies() ? "RawBody = true," : null);
         }
 
         /** The scopes each scheme of the operation requests a token for, as the dictionaries of its calls. */
@@ -2351,7 +2390,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The names of the methods an operation adds to its API interface, one for each line the test lists. */
         public List<String> listedMethodNames() {
-            return call().callStreamOnly() ? List.of(streamAsyncName()) : List.of(asyncName(), httpInfoName());
+            final List<String> names = new ArrayList<>(
+                    call().callStreamOnly() ? List.of(streamAsyncName()) : List.of(asyncName(), httpInfoName()));
+            names.add(Objects.toString(decorators().get("asRequestName"), ""));
+            if (OptionalBlock.isSet(decorators().get("hasStreamingResponse"))) {
+                names.add(Objects.toString(decorators().get("streamingResponseName"), ""));
+            }
+            return names;
         }
 
         /** Whether the operation is a call that is not a stream only, which the method names keep apart. */

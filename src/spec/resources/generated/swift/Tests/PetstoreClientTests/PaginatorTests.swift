@@ -887,4 +887,50 @@ import Testing
     #expect(!source.contains("Pages("))
     #expect(source.contains("exportOrdersStream("))
   }
+
+  // bhv: pagination960
+  @Test("a requestUrl on a Pages method is the first page only")
+  func testARequestUrlOnAPagesMethodIsTheFirstPageOnly() async throws {
+    let server = try catalogServer(3, 1)
+    defer { server.stop() }
+    let paginator = try pagedPetApi(server).listPetCatalogPages(
+      options: ListPetCatalogOptions(requestUrl: server.url("/saved/list?cursor=c1")))
+    /* Every read starts again from the URL. */
+    for _ in 0..<2 {
+      #expect(try await names(paginator.items()) == ["p1-0", "p2-0"])
+    }
+    #expect(paramsSeen(server, "cursor") == ["c1", "c2", "c1", "c2"])
+    #expect(server.heads.map { $0.hasPrefix("GET /saved/list?") } == [true, false, true, false])
+
+    /* A cursor of the caller is where the documented list starts; the URL still comes first. */
+    let resumed = try catalogServer(3, 1)
+    defer { resumed.stop() }
+    _ = try await names(
+      try pagedPetApi(resumed).listPetCatalogPages(
+        options: ListPetCatalogOptions(
+          cursor: "c0", requestUrl: resumed.url("/saved/list?cursor=c1"))
+      ).items())
+    #expect(paramsSeen(resumed, "cursor") == ["c1", "c2"])
+
+    let links = try nextUrlServer(3)
+    defer { links.stop() }
+    #expect(
+      try await names(
+        try pagedPetApi(links).listPetNextUrlPages(
+          options: ListPetNextUrlOptions(requestUrl: links.url("/saved/feed?p=1"))
+        ).items()) == ["f1", "f2"])
+    #expect(links.heads.map { $0.hasPrefix("GET /saved/feed?") } == [true, false])
+
+    /* The credential follows the URL of each page: a next page at home has it again. */
+    let elsewhere = try pagedServer { _, _ in
+      .ok("{\"items\":[\(self.pagedPet("f0"))],\"next_url\":\"\(links.origin)/pet/next?p=2\"}")
+    }
+    defer { elsewhere.stop() }
+    _ = try await names(
+      try pagedPetApi(links, authenticator: CountingAuth()).listPetNextUrlPages(
+        options: ListPetNextUrlOptions(requestUrl: elsewhere.url("/saved/feed"))
+      ).items())
+    #expect(elsewhere.heads.first?.contains("Bearer n") == false)
+    #expect(links.heads.last?.contains("Bearer n") == true)
+  }
 }

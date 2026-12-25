@@ -201,14 +201,16 @@ class DartSupportViewsTest {
   }
 
   @Test
-  void aStreamOnlyOperationIsListedByItsStreamMethod() {
+  void anOperationIsListedByEveryMethodItHas() {
     CodegenOperation stream = operation("events", null, Map.of("streamOnly", true));
-    stream.vendorExtensions.put("op", Map.of("streamMethodName", "eventsStream"));
-    CodegenOperation plain = operation("find", "Pet", Map.of());
-    plain.vendorExtensions.put("op", Map.of("httpInfoName", "findWithHttpInfo"));
+    stream.vendorExtensions.put("op", Map.of("streamMethodName", "eventsStream", "asRequestName", "eventsStreamAsRequest"));
+    CodegenOperation plain = operation("find", "Pet", Map.of("hasStreamingResponse", true));
+    plain.vendorExtensions.put("op", Map.of("httpInfoName", "findWithHttpInfo",
+        "asRequestName", "findAsRequest", "streamingResponseName", "findWithStreamingResponse"));
     assertThat(DartSupportViews.groupCalls(List.of(stream, plain))).containsExactly(
-        Map.of("operationId", "events", "streamMethods", List.of("eventsStream"), "plainMethods", List.of()),
-        Map.of("operationId", "find", "streamMethods", List.of(), "plainMethods", List.of("findWithHttpInfo")));
+        Map.of("operationId", "events", "streamMethods", List.of("eventsStream", "eventsStreamAsRequest"),
+            "plainMethods", List.of()),
+        Map.of("operationId", "find", "streamMethods", List.of("findAsRequest", "findWithStreamingResponse"), "plainMethods", List.of("findWithHttpInfo")));
   }
 
   @Test

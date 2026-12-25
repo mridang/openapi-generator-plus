@@ -32,6 +32,9 @@ defmodule PetstoreClient.BodySource do
   A custom transport receives the `BodySource` as the `body` of `send_request` and reads it with
   `open/1`.
 
+  A multipart file part is sent under the name of its field. `with_filename/2` and
+  `with_content_type/2` give it another filename and media type; a raw binary body ignores both.
+
   Its string form shows its kind and length, never its content.
 
       PetstoreClient.BodySource.of(<<1, 2, 3>>)
@@ -42,7 +45,7 @@ defmodule PetstoreClient.BodySource do
   @chunk_size 65_536
 
   @enforce_keys [:kind, :replayable]
-  defstruct [:kind, :source, :length, :replayable]
+  defstruct [:kind, :source, :length, :replayable, :filename, :content_type]
 
   @typedoc "Where the bytes come from: `:bytes`, `:file`, `:factory`, `:once` or `:multipart`."
   @type kind :: :bytes | :file | :factory | :once | :multipart
@@ -51,7 +54,9 @@ defmodule PetstoreClient.BodySource do
           kind: kind(),
           source: term(),
           length: non_neg_integer() | nil,
-          replayable: boolean()
+          replayable: boolean(),
+          filename: String.t() | nil,
+          content_type: String.t() | nil
         }
 
   @doc """
@@ -61,7 +66,9 @@ defmodule PetstoreClient.BodySource do
           kind: :bytes,
           source: binary(),
           length: non_neg_integer(),
-          replayable: true
+          replayable: true,
+          filename: nil,
+          content_type: nil
         }
   def of(bytes) when is_binary(bytes) do
     %__MODULE__{kind: :bytes, source: bytes, length: byte_size(bytes), replayable: true}
@@ -75,7 +82,9 @@ defmodule PetstoreClient.BodySource do
           kind: :file,
           source: binary(),
           length: nil,
-          replayable: true
+          replayable: true,
+          filename: nil,
+          content_type: nil
         }
   def of_file(path) when is_binary(path) do
     %__MODULE__{kind: :file, source: path, length: nil, replayable: true}
@@ -90,7 +99,9 @@ defmodule PetstoreClient.BodySource do
           kind: :factory,
           source: (-> Enumerable.t()),
           length: non_neg_integer() | nil,
-          replayable: true
+          replayable: true,
+          filename: nil,
+          content_type: nil
         }
   def from_factory(factory, length \\ nil)
       when is_function(factory, 0) and (is_nil(length) or is_integer(length)) do
@@ -108,7 +119,9 @@ defmodule PetstoreClient.BodySource do
           kind: :once,
           source: Enumerable.t() | pid(),
           length: non_neg_integer() | nil,
-          replayable: false
+          replayable: false,
+          filename: nil,
+          content_type: nil
         }
   def once(source, length \\ nil) when is_nil(length) or is_integer(length) do
     check_length!(length)
@@ -120,6 +133,27 @@ defmodule PetstoreClient.BodySource do
 
     %__MODULE__{kind: :once, source: source, length: length, replayable: false}
   end
+
+  @doc """
+  A copy of the body that is sent under `filename` when it is a file part of a multipart body,
+  instead of under the name of the field. The extension also picks the media type of the part, unless
+  the specification declares one or `with_content_type/2` sets it. An empty name is no name, and a
+  source made from a path does not take the name of its file. A raw binary body ignores it. A name
+  with a CR, LF or NUL makes the call fail with an `ArgumentError` before anything is sent.
+  """
+  @spec with_filename(t(), String.t()) :: t()
+  def with_filename(%__MODULE__{} = source, filename) when is_binary(filename),
+    do: %{source | filename: filename}
+
+  @doc """
+  A copy of the body that is sent with this media type when it is a file part of a multipart body. It
+  replaces the type that the specification declares and the type of the filename. An empty type is no
+  type. A raw binary body ignores it. A type with a CR, LF or NUL makes the call fail
+  with an `ArgumentError` before anything is sent.
+  """
+  @spec with_content_type(t(), String.t()) :: t()
+  def with_content_type(%__MODULE__{} = source, content_type) when is_binary(content_type),
+    do: %{source | content_type: content_type}
 
   @doc false
   # A multipart body: `pieces` in wire order, each a binary (text the SDK holds) or a `BodySource`

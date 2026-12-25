@@ -33,6 +33,8 @@ pub mod sse_stream;
 pub mod stream_options;
 pub mod api_http_response;
 pub mod api_result;
+/* The request of an operation that was built and not sent. */
+pub mod built_request;
 pub mod api_stream_response;
 /* The call hook that runs around every operation call. It names no
  * OpenTelemetry type: the adapter is its own module. */
@@ -105,6 +107,7 @@ pub use api_result::ApiResult;
 pub use api_stream_response::{ApiStreamResponse, BodyStream};
 pub use auth::Authenticator;
 pub use body_source::BodySource;
+pub use built_request::BuiltRequest;
 pub use byte_stream::ByteStream;
 pub use secret_string::SecretString;
 pub use json_lines_stream::JsonLinesStream;

@@ -31,6 +31,9 @@ pub struct RequestOptions {
     /// of the base URL. An origin is the scheme, the host and the port. A request
     /// to any other origin goes out without the credential.
     pub credential_origins: Vec<String>,
+    /// The names, in any case, of default headers this call leaves out: it is sent as
+    /// if neither the configuration nor the transport options held them.
+    pub omit_headers: Vec<String>,
 }
 
 impl RequestOptions {
@@ -64,6 +67,15 @@ impl RequestOptions {
         origins: impl IntoIterator<Item = impl Into<String>>,
     ) -> Self {
         self.credential_origins = origins.into_iter().map(Into::into).collect();
+        self
+    }
+
+    /// Leaves the default headers of these names, in any case, out of this call. A
+    /// header the call sets itself, and the credential of the client, are still sent.
+    /// The names of several calls add up.
+    pub fn omit_headers(mut self, names: &[&str]) -> Self {
+        self.omit_headers
+            .extend(names.iter().map(|name| name.to_string()));
         self
     }
 }

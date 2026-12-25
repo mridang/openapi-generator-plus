@@ -163,14 +163,14 @@ public class BaseApi: @unchecked Sendable {
   /// operation-specific auth.
   struct InvokeAPIParams {
     let method: String
-    let path: String
-    let queryParams: OrderedParams<Any?>
+    var path: String
+    var queryParams: OrderedParams<Any?>
     var headerParams: [String: String]
     let body: Any?
     let accepts: [String]
     let contentType: String
     let returnType: String
-    let auth: Authenticator?
+    var auth: Authenticator?
     /// `Class.operationId` of the calling operation, named in errors.
     var operation: String = ""
     /// The operation id as written in the spec, handed to the ``CallHook``.
@@ -187,6 +187,9 @@ public class BaseApi: @unchecked Sendable {
     /// Per-call request headers, from the operation's options; applied
     /// last, so they replace a header of the same name from any other layer.
     var requestHeaders: [String: String]? = nil
+    /// The default headers this call leaves out, in any case, from the
+    /// operation's options; nil or empty leaves out none.
+    var omitHeaders: [String]? = nil
     /// Per-call retry limit, from the operation's options; nil keeps the
     /// transport's own and 0 turns retries off.
     var maxRetries: Int? = nil
@@ -197,6 +200,10 @@ public class BaseApi: @unchecked Sendable {
     /// level of a JSON object body after the documented properties; nil or
     /// empty adds nothing.
     var rawBodyFields: [String: AnyCodable]? = nil
+    /// The URL that takes the place of the path and the query, from the
+    /// operation's options or from the link of a page; ``atRequestUrl(_:)``
+    /// applies it.
+    var requestUrl: String? = nil
     /// The error factories of the error schemas the operation declares, by
     /// declared status (`404`, `4XX`, `default`); nil for an operation that
     /// declares none, which then gets the plain status error.
@@ -306,13 +313,15 @@ public class BaseApi: @unchecked Sendable {
   private func send(
     method: String, url: String, headers: [String: String], body: Any?,
     refresh: (@Sendable () async throws -> [String: String])?,
-    timeout: Int? = nil, maxRetries: Int? = nil, onRetry: (@Sendable (RetryInfo) -> Void)? = nil
+    timeout: Int? = nil, maxRetries: Int? = nil, controls: RequestControls,
+    onRetry: (@Sendable (RetryInfo) -> Void)? = nil
   ) async throws -> ApiHttpResponse {
     do {
       if let client = apiClient as? DefaultApiClient {
         return try await client.sendObserved(
           method: method, url: url, headers: headers, body: body, noRedirect: false,
-          refreshHeaders: refresh, timeout: timeout, maxRetries: maxRetries, onRetry: onRetry)
+          refreshHeaders: refresh, timeout: timeout, maxRetries: maxRetries, controls: controls,
+          onRetry: onRetry)
       }
       return try await apiClient.sendRequest(method: method, url: url, headers: headers, body: body)
     } catch let error as ApiException {
@@ -386,6 +395,54 @@ public class BaseApi: @unchecked Sendable {
     return url.index(after: mark) == url.endIndex ? url + rawQuery : url + "&" + rawQuery
   }
 
+  /// Applies `requestUrl` to a call: the URL takes the place of the path and
+  /// the query, and the credential stays at home when the URL has another
+  /// origin than the base URL. A fragment is never sent, so it is dropped: a
+  /// query appended after it would be lost.
+  ///
+  /// - Throws: ``ConfigurationException/invalidRequest(_:)`` for a text that is not an absolute http or https URL.
+  func atRequestUrl(_ params: InvokeAPIParams) throws -> InvokeAPIParams {
+    guard let requestUrl = params.requestUrl else { return params }
+    guard Self.isAbsoluteHttpUrl(requestUrl) else {
+      throw ConfigurationException.invalidRequest(
+        "requestUrl must be an absolute http or https URL")
+    }
+    var call = params
+    call.path = String(requestUrl.prefix { $0 != "#" })
+    call.queryParams = [:]
+    if !Self.credentialAllowed(path: requestUrl, baseURL: config.baseURL, origins: []) {
+      call.auth = BaseApi.noAuthSentinel
+    }
+    return call
+  }
+
+  /// Whether a text is an http or https URL with a host.
+  static func isAbsoluteHttpUrl(_ text: String) -> Bool {
+    guard text.hasPrefix("http://") || text.hasPrefix("https://"),
+      !text.unicodeScalars.contains(where: { $0.value < 0x20 || $0.value == 0x7F }),
+      let host = URL(string: text)?.host
+    else { return false }
+    return !host.isEmpty
+  }
+
+  /// Whether a request may carry the credential of the client to `path`:
+  /// always for a path under the base URL, and for an absolute URL only when
+  /// its origin is that of the base URL or one of `origins`. A URL that holds
+  /// user information or a backslash before its path is refused, because two
+  /// URL parsers can read a different host from it.
+  static func credentialAllowed(path: String, baseURL: String, origins: [String]) -> Bool {
+    /* Unicode scalars, because a combining mark would hide a delimiter in a Character. */
+    let scalars = path.unicodeScalars
+    guard scalars.first != "/", let colon = scalars.firstIndex(of: ":") else { return true }
+    let authority = scalars[colon...].dropFirst(3).prefix { $0 != "/" && $0 != "?" && $0 != "#" }
+    guard !authority.contains("@"), !authority.contains("\\"), let target = URL(string: path) else {
+      return false
+    }
+    return ([baseURL] + origins).contains { origin in
+      URL(string: origin).map { DefaultApiClient.sameOrigin($0, target) } ?? false
+    }
+  }
+
   /// The HTTP methods ``Client/request(method:path:query:headers:body:options:)``
   /// accepts, upper-case.
   private static let requestMethods: Set<String> = Set(
@@ -424,38 +481,20 @@ public class BaseApi: @unchecked Sendable {
     }
     /* A nil authenticator is the credential of the client, the sentinel is none. */
     let credential: Authenticator? =
-      credentialAllowed(path, origins: options?.credentialOrigins ?? [])
+      Self.credentialAllowed(
+        path: path, baseURL: config.baseURL, origins: options?.credentialOrigins ?? [])
       ? nil : BaseApi.noAuthSentinel
     let params = InvokeAPIParams(
       method: method.uppercased(), path: path, queryParams: queryParams, headerParams: [:],
       body: requestBody, accepts: ["application/json"], contentType: "application/json",
       returnType: "AnyCodable", auth: credential, operation: "Client.request",
       operationId: "request", urlTemplate: path,
-      timeout: options?.timeout, requestHeaders: headers, maxRetries: options?.maxRetries)
+      timeout: options?.timeout, requestHeaders: headers, omitHeaders: options?.omitHeaders,
+      maxRetries: options?.maxRetries)
     let run = CallRun(hook: config.callHook, clock: apiClient.clock)
     return try await run.observe(
       { try await decodeUntyped(params, run: run) },
       describe: { ($0.statusCode, $0.headers) })
-  }
-
-  /// Whether ``invokeRequest(method:path:query:headers:body:options:)`` may send the
-  /// credential of the client to `path`: always for a path under the base URL, and
-  /// for an absolute URL only when its origin is that of the base URL or one of
-  /// `origins`. A URL that holds user information or a backslash before its path is
-  /// refused, because two URL parsers can read a different host from it.
-  private func credentialAllowed(_ path: String, origins: [String]) -> Bool {
-    if path.hasPrefix("/") {
-      return true
-    }
-    /* Unicode scalars, because a combining mark would hide a delimiter in a Character. */
-    let rest = path.unicodeScalars.dropFirst(path.hasPrefix("https://") ? 8 : 7)
-    let authority = rest.prefix { !["/", "?", "#"].contains($0) }
-    guard !authority.contains("@"), !authority.contains("\\"), let target = URL(string: path) else {
-      return false
-    }
-    return ([config.baseURL] + origins).contains { origin in
-      URL(string: origin).map { DefaultApiClient.sameOrigin($0, target) } ?? false
-    }
   }
 
   /// A query value of ``invokeRequest(method:path:query:headers:body:options:)`` as the query
@@ -598,7 +637,7 @@ public class BaseApi: @unchecked Sendable {
     var response = try await send(
       method: params.method, url: requestURL, headers: headers, body: serializedBody,
       refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries,
-      onRetry: budget.counting(run.onRetry))
+      controls: call.controls, onRetry: budget.counting(run.onRetry))
 
     /* A 401 with a challenge the challenge authenticator (HTTP Digest)
      * accepts is answered: the request is replayed once with the answer. */
@@ -611,7 +650,7 @@ public class BaseApi: @unchecked Sendable {
       response = try await send(
         method: params.method, url: requestURL, headers: headers, body: serializedBody,
         refresh: refresh, timeout: replay.timeout, maxRetries: replay.maxRetries,
-        onRetry: run.onRetry)
+        controls: call.controls, onRetry: run.onRetry)
     }
 
     /* A revoked or rotated token keeps failing while it is cached. On a 401
@@ -632,7 +671,7 @@ public class BaseApi: @unchecked Sendable {
         response = try await send(
           method: params.method, url: requestURL, headers: headers, body: serializedBody,
           refresh: refresh, timeout: replay.timeout, maxRetries: replay.maxRetries,
-          onRetry: run.onRetry)
+          controls: call.controls, onRetry: run.onRetry)
       }
     }
 
@@ -809,6 +848,7 @@ public class BaseApi: @unchecked Sendable {
     var refresh: (@Sendable () async throws -> [String: String])?
     var effectiveAuth: Authenticator?
     var sentHeaders: SentHeaders
+    var controls: RequestControls
 
     /// Whether the request can be sent a second time: a multipart body is
     /// replayable when every file part is, and a single-use ``BodySource``
@@ -835,6 +875,7 @@ public class BaseApi: @unchecked Sendable {
         params.body, contentType: params.contentType, rawBody: params.rawBody, extra)
     }
     var requestURL = resolveURL(params.path)
+    let omitted = params.omitHeaders ?? []
 
     /* Resolve authentication into three distinct states (the sentinel
      * disambiguates an explicitly-unauthenticated op from a secured op
@@ -900,7 +941,8 @@ public class BaseApi: @unchecked Sendable {
     /* Merge config default headers, then operation-specific headers, then
      * auth headers. Names are case-insensitive (RFC 9110 section 5.1), so
      * a later layer replaces an earlier spelling of the same header. */
-    headers = Self.mergeHeaders(headers, overriding: config.defaultHeaders)
+    headers = Self.mergeHeaders(
+      headers, overriding: Self.withoutHeaders(config.defaultHeaders, omitted))
     headers = Self.mergeHeaders(headers, overriding: params.headerParams)
 
     /* Merge auth headers. The credential is kept as the authenticator produced it: a hook
@@ -939,8 +981,14 @@ public class BaseApi: @unchecked Sendable {
 
     /* Inject trace context */
     TraceContextUtil.injectTraceContext(headers: &headers)
-    addIdempotencyKey(method: params.method, to: &headers)
+    addIdempotencyKey(method: params.method, to: &headers, omitting: omitted)
+    var controls = RequestControls(omitHeaders: omitted)
+    let attemptHeader = addAttemptNumber(to: &headers, omitting: omitted)
     try run.begin(params: params, target: requestURL, headers: &headers)
+    /* A number that the hook replaced or removed is no longer the SDK's to count. */
+    if let name = attemptHeader, headers[name] == "1" {
+      controls.attemptHeader = name
+    }
 
     /* Serialize body -- multipart/form-data is handled separately so that
      * the boundary can be injected into the Content-Type header. */
@@ -975,6 +1023,15 @@ public class BaseApi: @unchecked Sendable {
       headers.removeValue(forKey: "Content-Type")
     }
 
+    /* A serialised body is compressed once, so every attempt sends the same
+     * bytes. The header goes on with the bytes, in the send loop. */
+    if let plain = serializedBody as? Data, !plain.isEmpty,
+      !Self.hasHeader("Content-Encoding", in: headers),
+      (apiClient as? DefaultApiClient)?.compressesRequests(omitting: omitted) == true
+    {
+      controls.compressed = CompressedBody(GzipEncoder.compress(plain))
+    }
+
     let sentHeaders = SentHeaders(credential)
     var refresh: (@Sendable () async throws -> [String: String])? = nil
     if let auth = effectiveAuth {
@@ -1000,18 +1057,79 @@ public class BaseApi: @unchecked Sendable {
     return PreparedCall(
       method: params.method, url: requestURL, headers: headers, body: serializedBody,
       refresh: refresh, effectiveAuth: ownAuthorization ? nil : effectiveAuth,
-      sentHeaders: sentHeaders)
+      sentHeaders: sentHeaders, controls: controls)
+  }
+
+  /// The request that the call described by `params` would send first, without
+  /// sending it and without calling the call hook (D964).
+  ///
+  /// - Parameters:
+  ///   - params: The invocation parameters.
+  ///   - streamOptions: The settings of an operation that returns a stream of items, or nil.
+  func buildRequest(_ params: InvokeAPIParams, streamOptions: StreamOptions? = nil) async throws
+    -> BuiltRequest
+  {
+    try streamOptions?.validate()
+    try Self.validatePerCall(
+      timeout: params.timeout, maxRetries: params.maxRetries, rawQuery: params.rawQuery)
+    var described = params
+    if params.accepts.contains("text/event-stream") {
+      described = Self.resuming(eventStreamCall(params), from: streamOptions?.lastEventId ?? "")
+    }
+    let call = try await prepareCall(described, run: CallRun(hook: nil, clock: apiClient.clock))
+    if let compressed = call.controls.compressed {
+      return BuiltRequest(
+        method: call.method, url: call.url,
+        headers: Self.mergeHeaders(call.headers, overriding: ["Content-Encoding": "gzip"]),
+        body: compressed.data)
+    }
+    return BuiltRequest(
+      method: call.method, url: call.url, headers: call.headers,
+      body: (call.body as? BodySource) ?? (call.body as? Data))
   }
 
   /// Gives the call its one idempotency key (D450) when the transport names a
   /// header for it, the method is not a safe one and no header of that name is
   /// there. The key goes into the headers every send of the call starts from,
   /// so each retry, redirect and replay after a 401 repeats it.
-  private func addIdempotencyKey(method: String, to headers: inout [String: String]) {
-    guard let name = apiClient.idempotencyHeader, !safeMethods.contains(method.uppercased()),
-      !headers.keys.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame })
+  private func addIdempotencyKey(
+    method: String, to headers: inout [String: String], omitting omitted: [String]
+  ) {
+    let named: String?
+    if let client = apiClient as? DefaultApiClient {
+      named = client.idempotencyHeader(omitting: omitted)
+    } else {
+      named = apiClient.idempotencyHeader
+    }
+    guard let name = named, !safeMethods.contains(method.uppercased()),
+      !Self.hasHeader(name, in: headers)
     else { return }
     headers[name] = UUID().uuidString.lowercased()
+  }
+
+  /// Puts the number of the first attempt in the header that the transport
+  /// options name for it (D962), unless a header of that name is there, and
+  /// returns the name when it did; the send loop counts on from there.
+  private func addAttemptNumber(to headers: inout [String: String], omitting omitted: [String])
+    -> String?
+  {
+    guard let name = (apiClient as? DefaultApiClient)?.attemptHeader(omitting: omitted),
+      !Self.hasHeader(name, in: headers)
+    else { return nil }
+    headers[name] = "1"
+    return name
+  }
+
+  /// Whether a header of this name, in any case, is there.
+  static func hasHeader(_ name: String, in headers: [String: String]) -> Bool {
+    return headers.keys.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
+  }
+
+  /// The headers without those that `names` lists, in any case.
+  static func withoutHeaders(_ headers: [String: String], _ names: [String]) -> [String: String] {
+    return headers.filter { header in
+      !names.contains { $0.caseInsensitiveCompare(header.key) == .orderedSame }
+    }
   }
 
   /// The most of an error body a stream call reads before it raises the error.
@@ -1103,7 +1221,8 @@ public class BaseApi: @unchecked Sendable {
           method: call.method, url: call.url, headers: headers, body: call.body,
           timeout: params.timeout, maxRetries: params.maxRetries,
           idleTimeout: params.idleTimeout, refreshHeaders: call.refresh,
-          acceptCompression: params.acceptCompression, onRetry: onRetry)
+          acceptCompression: params.acceptCompression, controls: call.controls,
+          onRetry: onRetry)
       }
       return try await apiClient.sendStreaming(
         method: call.method, url: call.url, headers: headers, body: call.body,
@@ -1128,7 +1247,9 @@ public class BaseApi: @unchecked Sendable {
     return value
   }
 
-  private func openedStream(_ params: InvokeAPIParams) async throws -> ByteStream {
+  /// The open stream of ``invokeAPIForStream(_:)`` by itself: the unread
+  /// response of an operation.
+  func openedStream(_ params: InvokeAPIParams) async throws -> ByteStream {
     guard let stream = try await invokeAPIForStream(params).data else {
       throw ApiException(message: "A stream call returned no stream for \(params.operation)")
     }
@@ -1165,11 +1286,34 @@ public class BaseApi: @unchecked Sendable {
   /// Whether a header of this name is set by any layer a stream call merges.
   private func hasHeader(_ name: String, in params: InvokeAPIParams) -> Bool {
     let layers: [[String: String]] = [
-      config.defaultHeaders, params.headerParams, params.requestHeaders ?? [:],
+      Self.withoutHeaders(config.defaultHeaders, params.omitHeaders ?? []), params.headerParams,
+      params.requestHeaders ?? [:],
     ]
-    return layers.contains { layer in
-      layer.keys.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
+    return layers.contains { Self.hasHeader(name, in: $0) }
+  }
+
+  /// The call that opens an event stream: the one of the operation with the
+  /// headers every event stream sends, unless the caller set them.
+  private func eventStreamCall(_ params: InvokeAPIParams) -> InvokeAPIParams {
+    var call = params
+    if !hasHeader("Cache-Control", in: params) {
+      call.headerParams["Cache-Control"] = "no-cache"
     }
+    if !hasHeader("Accept-Encoding", in: params) {
+      call.headerParams["Accept-Encoding"] = "identity"
+    }
+    return call
+  }
+
+  /// The call with the id of the event to resume after, or as it is when there is none.
+  private static func resuming(_ params: InvokeAPIParams, from lastEventId: String)
+    -> InvokeAPIParams
+  {
+    guard !lastEventId.isEmpty else { return params }
+    var call = params
+    call.requestHeaders = mergeHeaders(
+      params.requestHeaders ?? [:], overriding: ["Last-Event-ID": lastEventId])
+    return call
   }
 
   /// Invoke an operation whose success response is server-sent events and
@@ -1192,22 +1336,11 @@ public class BaseApi: @unchecked Sendable {
     decode: (@Sendable (String) throws -> T)?
   ) async throws -> SseStream<T> {
     try streamOptions?.validate()
-    var base = params
+    var base = eventStreamCall(params)
     base.idleTimeout = streamOptions?.idleTimeout
-    if !hasHeader("Cache-Control", in: params) {
-      base.headerParams["Cache-Control"] = "no-cache"
-    }
-    if !hasHeader("Accept-Encoding", in: params) {
-      base.headerParams["Accept-Encoding"] = "identity"
-    }
     let template = base
     let opener: SseStream<T>.Opener = { [self] lastEventId in
-      var call = template
-      if !lastEventId.isEmpty {
-        call.requestHeaders = Self.mergeHeaders(
-          template.requestHeaders ?? [:], overriding: ["Last-Event-ID": lastEventId])
-      }
-      return try await openedStream(call)
+      return try await openedStream(Self.resuming(template, from: lastEventId))
     }
     return try await SseStream<T>.open(
       opener: opener, decode: decode, terminator: terminator, options: streamOptions,
@@ -1749,9 +1882,9 @@ public class BaseApi: @unchecked Sendable {
     /* The part headers after Content-Disposition: a declared Content-Type
      * replaces the one chosen here (a part with none gets it), then each
      * declared header follows in declaration order. */
-    func partHeaders(_ chosen: String?) -> String {
+    func partHeaders(_ chosen: String?, source: BodySource? = nil) -> String {
       var lines = ""
-      if let contentType = part?.contentType ?? chosen {
+      if let contentType = source?.contentType ?? part?.contentType ?? chosen {
         lines += "\r\nContent-Type: \(contentType)"
       }
       for header in part?.headers ?? [] {
@@ -1765,11 +1898,11 @@ public class BaseApi: @unchecked Sendable {
     if let source = (value as? BodySource) ?? (value as? InputStream).map({ BodySource.once($0) }) {
       /* A file part: its head is written, then the file is read from its source
        * as the body is sent. The bytes never enter the body buffer. */
-      let mimeType = name.map { mimeTypeForFilename($0) } ?? "application/octet-stream"
-      let disposition =
-        try name.map { try buildContentDisposition(name: safeName, filename: $0) }
-        ?? "Content-Disposition: form-data"
-      body.append(Data("--\(boundary)\r\n\(disposition)\(partHeaders(mimeType))\r\n\r\n".utf8))
+      let head = try fileHead(source, name: name, safeName: safeName)
+      body.append(
+        Data(
+          "--\(boundary)\r\n\(head.disposition)\(partHeaders(head.mediaType, source: source))\r\n\r\n"
+            .utf8))
       pieces.append(.bytes(body))
       body = Data()
       pieces.append(.source(source))
@@ -1800,6 +1933,26 @@ public class BaseApi: @unchecked Sendable {
           "--\(boundary)\r\nContent-Disposition: \(dispositionName)\(partHeaders("application/json"))\r\n\r\n\(jsonString)\r\n"
             .utf8))
     }
+  }
+
+  /// The Content-Disposition line of a file part and the media type of its
+  /// filename (D960). The filename is the one of the source, else the name of
+  /// the field; an unnamed part has one only when its source has.
+  ///
+  /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when the filename or the media type of the source
+  ///   holds a CR, LF or NUL.
+  static func fileHead(
+    _ source: BodySource, name: String?, safeName: String
+  ) throws -> (disposition: String, mediaType: String) {
+    if let contentType = source.contentType {
+      _ = try sanitizeQuotedHeaderValue(contentType)
+    }
+    guard let filename = source.filename ?? name else {
+      return ("Content-Disposition: form-data", "application/octet-stream")
+    }
+    let disposition = try buildContentDisposition(
+      name: name == nil ? nil : safeName, filename: filename)
+    return (disposition, mimeTypeForFilename(filename))
   }
 
   /// Appends a part whose nested encoding applies (OpenAPI 3.2, one level, #69): its head carries the body's own
@@ -1900,17 +2053,19 @@ public class BaseApi: @unchecked Sendable {
     return escaped
   }
 
-  /// Builds a `Content-Disposition` header value for a file part.
+  /// Builds a `Content-Disposition` header value for a file part; a nil
+  /// `name` is an unnamed part.
   ///
   /// Emits an ASCII-safe `filename="..."` (every character outside printable
   /// ASCII becomes `_`)
   /// and, when the original filename contains non-ASCII codepoints, an additional
   /// RFC 5987 `filename*=UTF-8''<percent-encoded>` parameter.
-  static func buildContentDisposition(name: String, filename: String) throws -> String {
+  static func buildContentDisposition(name: String?, filename: String) throws -> String {
+    let start = "Content-Disposition: form-data" + (name.map { "; name=\"\($0)\"" } ?? "")
     let safeFilename = try sanitizeQuotedHeaderValue(filename)
     let isAscii = filename.unicodeScalars.allSatisfy { $0.isASCII }
     if isAscii {
-      return "Content-Disposition: form-data; name=\"\(name)\"; filename=\"\(safeFilename)\""
+      return "\(start); filename=\"\(safeFilename)\""
     }
     var asciiFallback = ""
     for scalar in filename.unicodeScalars {
@@ -1926,8 +2081,7 @@ public class BaseApi: @unchecked Sendable {
     let allowed = CharacterSet(
       charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
     let encoded = filename.addingPercentEncoding(withAllowedCharacters: allowed) ?? asciiSafe
-    return
-      "Content-Disposition: form-data; name=\"\(name)\"; filename=\"\(asciiSafe)\"; filename*=UTF-8''\(encoded)"
+    return "\(start); filename=\"\(asciiSafe)\"; filename*=UTF-8''\(encoded)"
   }
 
   /// The media type of a multipart file part, from the extension of its name.

@@ -108,6 +108,36 @@ class ElixirOperationBlocksTest {
     }
 
     @Test
+    void theFunctionsBesideAnOperationTakeTheirNamesFromItsDecisions() {
+        op.operationId = "list_pets";
+        decorate(Map.of("helperName", "list_pets_stream", "asRequestName", "list_pets_stream_as_request",
+                "streamingResponseName", "list_pets_with_streaming_response"));
+        assertThat(blocks().callParamsName()).isEqualTo("list_pets_stream_call_params");
+        assertThat(blocks().asRequestBangName()).isEqualTo("list_pets_stream_as_request!");
+        assertThat(blocks().streamingResponseBangName()).isEqualTo("list_pets_with_streaming_response!");
+    }
+
+    @Test
+    void theRequestOfAStreamIsBuiltWithTheSettingsOfItsFirstRequest() {
+        assertThat(blocks().asRequestOptions()).isEqualTo("opts");
+        decided.put("streamsJsonLines", true);
+        assertThat(blocks().asRequestOptions()).isEqualTo("Sdk.JsonLinesStream.first_request_options("
+                + "Keyword.validate!(opts, [" + blocks().streamValidateKeys() + "]))");
+        decided.put("streamsJsonLines", false);
+        decided.put("streamsSse", true);
+        assertThat(blocks().asRequestOptions()).isEqualTo("Sdk.SseStream.first_request_options("
+                + "Keyword.validate!(opts, [" + blocks().streamValidateKeys() + "]))");
+    }
+
+    @Test
+    void anUnreadResponseIsOfferedOnlyWhenTheOperationDecodesABody() {
+        assertThat(blocks().when().getOrDefault("opHasStreamingResponse", List.of())).isEmpty();
+        decided.put("hasStreamingResponse", true);
+        assertThat(blocks().when().getOrDefault("opHasStreamingResponse", List.of())).containsExactly(true);
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
     void aStreamOpensWithItsPrivateFunctionHead() {
         op.operationId = "list_pets";
         op.vendorExtensions.put("elixirText", Map.of("argNames", ", id"));
@@ -418,8 +448,8 @@ class ElixirOperationBlocksTest {
 
     @Test
     void aStreamValidatesOnlyTheOptionsItTakes() {
-        final String base = ":timeout, :headers, :max_retries, :raw_query, :raw_body, :cancellation_token, "
-                + ":idle_timeout, :max_event_bytes";
+        final String base = ":timeout, :headers, :omit_headers, :max_retries, :raw_query, :raw_body, :request_url, "
+                + ":cancellation_token, :idle_timeout, :max_event_bytes";
         assertThat(blocks().streamValidateKeys()).isEqualTo(base);
         decided.put("streamsSse", true);
         op.servers = List.of(new CodegenServer());
@@ -457,7 +487,8 @@ class ElixirOperationBlocksTest {
 
     @Test
     void aCallValidatesTheKeysOnlyItTakes() {
-        final String base = ":timeout, :headers, :max_retries, :raw_query, :raw_body, :cancellation_token";
+        final String base = ":timeout, :headers, :omit_headers, :max_retries, :raw_query, :raw_body, :request_url, "
+                + ":cancellation_token";
         assertThat(blocks().validateKeys()).isEqualTo(base);
         decorate(Map.of("streamsAny", true));
         op.servers = List.of(new CodegenServer());

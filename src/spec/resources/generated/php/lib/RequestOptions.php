@@ -35,12 +35,15 @@ final class RequestOptions
      *                                                  absolute URL may send the credential of the client to,
      *                                                  besides the origin of the base URL; an origin is the
      *                                                  scheme, the host and the port
+     * @param list<string>|null      $omitHeaders       the names, in any case, of the default headers that are left
+     *                                                  out of this call
      */
     public function __construct(
         public readonly ?int $timeout = null,
         public readonly ?int $maxRetries = null,
         public readonly ?CancellationToken $cancellationToken = null,
         public readonly array $credentialOrigins = [],
+        public readonly ?array $omitHeaders = null,
     ) {
         if ($timeout !== null && $timeout <= 0) {
             throw new \InvalidArgumentException(

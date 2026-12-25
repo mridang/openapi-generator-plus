@@ -46,15 +46,56 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible, Cus
 
     private let origin: Origin
     private let declaredLength: Int?
+    private let onlyRead: SingleRead
     private let lock = NSLock()
-    private var consumed = false
     private var pumps: [BodyPump] = []
     private var failure: Error?
 
-    private init(_ origin: Origin, length: Int?) {
+    /// The name a multipart file part is sent under, set with
+    /// ``withFilename(_:)``, or nil when there is none. A source made from a
+    /// path does not take the name of its file.
+    public let filename: String?
+
+    /// The media type a multipart file part is sent with, set with
+    /// ``withContentType(_:)``, or nil when there is none.
+    public let contentType: String?
+
+    private init(
+        _ origin: Origin, length: Int?, filename: String? = nil, contentType: String? = nil,
+        onlyRead: SingleRead = SingleRead()
+    ) {
         precondition(length.map { $0 >= 0 } ?? true, "The length of a body cannot be negative")
         self.origin = origin
         self.declaredLength = length
+        self.filename = filename?.isEmpty == true ? nil : filename
+        self.contentType = contentType?.isEmpty == true ? nil : contentType
+        self.onlyRead = onlyRead
+    }
+
+    /// A copy of the body that is sent under `filename` when it is a file part
+    /// of a multipart body, instead of under the name of the field. The
+    /// extension also picks the media type of the part, unless the specification
+    /// declares one or ``withContentType(_:)`` sets it. An empty name is no name.
+    /// A raw binary body ignores it. A name with a CR, LF or NUL makes the call
+    /// fail before anything is sent. A copy of a single-use source is read once
+    /// together with the source it was made from.
+    ///
+    /// - Parameter filename: The name to send, or nil for none.
+    public func withFilename(_ filename: String?) -> BodySource {
+        return BodySource(
+            origin, length: declaredLength, filename: filename, contentType: contentType, onlyRead: onlyRead)
+    }
+
+    /// A copy of the body that is sent with this media type when it is a file
+    /// part of a multipart body. It replaces the type that the specification
+    /// declares and the type of the filename. An empty type is no type. A raw
+    /// binary body ignores it. A type with a CR, LF or NUL makes the call fail
+    /// before anything is sent.
+    ///
+    /// - Parameter contentType: The media type to send, or nil for none.
+    public func withContentType(_ contentType: String?) -> BodySource {
+        return BodySource(
+            origin, length: declaredLength, filename: filename, contentType: contentType, onlyRead: onlyRead)
     }
 
     /// A replayable source over bytes you hold. The length is their count.
@@ -196,12 +237,7 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible, Cus
         case .factory(let make):
             return pump(make(), length: declaredLength)
         case .once(let chunks):
-            let first: Bool = lock.withLock {
-                let was = !consumed
-                consumed = true
-                return was
-            }
-            guard first else {
+            guard onlyRead.take() else {
                 throw ConfigurationException.invalidState("A single use request body can be sent only once")
             }
             return pump(chunks, length: declaredLength)
@@ -231,12 +267,7 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible, Cus
         case .factory(let make):
             return make()
         case .once(let chunks):
-            let first: Bool = lock.withLock {
-                let was = !consumed
-                consumed = true
-                return was
-            }
-            guard first else {
+            guard onlyRead.take() else {
                 throw ConfigurationException.invalidState("A single use request body can be sent only once")
             }
             return chunks
@@ -302,6 +333,20 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible, Cus
             let size = attributes[.size] as? NSNumber
         else { return nil }
         return size.intValue
+    }
+}
+
+/// Remembers whether a single-use source was read. The copies of a source share it.
+final class SingleRead: @unchecked Sendable {
+    private let lock = NSLock()
+    private var taken = false
+
+    /// True for the first call, false for every later one.
+    func take() -> Bool {
+        return lock.withLock {
+            defer { taken = true }
+            return !taken
+        }
     }
 }
 

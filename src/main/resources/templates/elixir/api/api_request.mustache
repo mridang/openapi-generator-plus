@@ -1,0 +1,30 @@
+
+  @doc """
+  Builds the request of `{{operationId}}` and returns it without sending it: the method, the URL,
+  the headers with the credential, and the body.
+
+  The arguments are those of the operation, and the call hook is not called.
+  """
+{{#vendorExtensions.ex.deprecatedAttributeLines}}
+  {{{.}}}
+{{/vendorExtensions.ex.deprecatedAttributeLines}}
+  @spec {{vendorExtensions.op.asRequestName}}(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) :: {:ok, {{moduleName}}.BuiltRequest.t()} | {:error, Exception.t()}
+  @impl true
+  def {{vendorExtensions.op.asRequestName}}(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
+    {{moduleName}}.Api.BaseApi.as_request(api, {{vendorExtensions.ex.callParamsName}}(api{{{vendorExtensions.elixirText.argNames}}}, {{{vendorExtensions.ex.asRequestOptions}}}))
+  end
+
+  @doc """
+  Bang version of `{{vendorExtensions.op.asRequestName}}`. Raises on error.
+  """
+{{#vendorExtensions.ex.deprecatedAttributeLines}}
+  {{{.}}}
+{{/vendorExtensions.ex.deprecatedAttributeLines}}
+  @spec {{vendorExtensions.ex.asRequestBangName}}(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) :: {{moduleName}}.BuiltRequest.t()
+  @impl true
+  def {{vendorExtensions.ex.asRequestBangName}}(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do
+    case {{vendorExtensions.op.asRequestName}}(api{{{vendorExtensions.elixirText.argNames}}}, opts) do
+      {:ok, request} -> request
+      {:error, error} -> raise error
+    end
+  end

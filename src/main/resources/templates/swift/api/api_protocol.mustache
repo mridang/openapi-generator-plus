@@ -1,10 +1,11 @@
 {{>api_info}}
 import Foundation
 
-/// The contract of ``{{operations.classname}}``: every operation of the {{baseName}} API group and its
-/// `WithHTTPInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
-/// your own tests. A fake implements the full form of each operation; the forms that leave out
-/// the optional parameters are provided by the extension below.
+/// The contract of ``{{operations.classname}}``: every operation of the {{baseName}} API group with its
+/// `WithHTTPInfo` variant, the `AsRequest` method that builds its request and the
+/// `WithStreamingResponse` method that hands over its unread response. Depend on it instead of the class
+/// to substitute a hand-written fake in your own tests. A fake implements the full form of each
+/// operation; the forms that leave out the optional parameters are provided by the extension below.
 public protocol {{operations.apiInterfaceName}}: Sendable {
 {{#operations.operation}}
 {{#vendorExtensions.swiftView.when.streamOnly}}
@@ -17,6 +18,9 @@ public protocol {{operations.apiInterfaceName}}: Sendable {
 {{>api/deprecation}}
 {{>api/api_protocol_calls}}
 {{/vendorExtensions.swiftView.when.calls}}
+    /// The request of the `{{operationId}}` operation, built and not sent.
+{{>api/deprecation}}
+{{>api/api_protocol_request}}
 {{/operations.operation}}
 }
 
@@ -33,5 +37,6 @@ extension {{operations.apiInterfaceName}} {
 {{#vendorExtensions.swiftView.when.calls}}
 {{>api/api_protocol_overloads}}
 {{/vendorExtensions.swiftView.when.calls}}
+{{>api/api_protocol_request_overloads}}
 {{/operations.operation}}
 }
