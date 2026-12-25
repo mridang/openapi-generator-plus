@@ -1592,7 +1592,7 @@ class BaseApi
                 $isNonJson = false;
             }
 
-            if ($isNonJson && $returnType !== null && $returnType !== 'string') {
+            if ($isNonJson && $returnType !== null && $returnType !== 'string' && $returnType !== 'byte') {
                 /* A model, number or collection cannot be built from a
                  * non-JSON body, and handing back the raw string or its
                  * base64-decoded bytes in its place would give the caller the
@@ -1626,6 +1626,10 @@ class BaseApi
                  * the decode never touches a text/plain payload. */
                 $decoded = base64_decode($response->body, true);
                 $data = $decoded === false ? $response->body : $decoded;
+            } elseif ($returnType === 'byte' && !str_starts_with(ltrim($response->body), '"')) {
+                /* Only a JSON string is base64: any other JSON document is handed
+                 * back as the bytes that arrived. */
+                $data = $response->body;
             } elseif ($returnType === 'string' && is_array(json_decode($response->body, true))) {
                 /* A binary operation that also declares application/json (content
                  * negotiation) can be answered with a JSON document, which is not a

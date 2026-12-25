@@ -1457,7 +1457,8 @@ class PetApiTest {
     HttpServer server = startWireCaptureServer(capturedBody);
     try {
       var fields = new com.example.petstore.models.Medication("1").toBuilder().dosage("2").build();
-      var nested = new ObjectSerializer.NestedEncoding(Map.of(), List.of(), null);
+      var nested =
+          new com.example.petstore.ObjectSerializer.NestedEncoding(Map.of(), List.of(), null);
       new DefaultApiClient()
           .sendRequest(
               "POST",
@@ -1465,7 +1466,8 @@ class PetApiTest {
               Map.of("Content-Type", "multipart/form-data"),
               Map.of(
                   "outer",
-                  new ObjectSerializer.EncodedPart(fields, "multipart/mixed", Map.of(), nested)));
+                  new com.example.petstore.ObjectSerializer.EncodedPart(
+                      fields, "multipart/mixed", Map.of(), nested)));
 
       String body = new String(capturedBody[0], StandardCharsets.UTF_8);
       String inner = body.replaceAll("(?s).*multipart/mixed; boundary=\"?([0-9a-f-]{36}).*", "$1");

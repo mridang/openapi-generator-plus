@@ -98,12 +98,16 @@ test('data methods declare the languages native return type rather than a generi
 
 test('no operation options object offers a per call authenticator', function (): void {
     $rows = [
-        ['addPet', '$options Options carrying the per-call timeout, headers and retry count'],
-        ['addPetWithHttpInfo', '$options Options carrying the per-call timeout, headers and retry count'],
-        ['deletePet', '$options Options for query, header, form, and cookie parameters' . "\n"],
-        ['deletePetWithHttpInfo', '$options Options for query, header, form, and cookie parameters' . "\n"],
-        ['getPetByName', '$options Options for query, header, form, and cookie parameters' . "\n"],
-        ['getPetByNameWithHttpInfo', '$options Options for query, header, form, and cookie parameters' . "\n"],
+        ['addPet', '$options The per-call timeout, retry count, headers and raw query.'],
+        ['addPetWithHttpInfo', '$options The per-call timeout, retry count, headers and raw query.'],
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        ['deletePet', '$options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.'],
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        ['deletePetWithHttpInfo', '$options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.'],
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        ['getPetByName', '$options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.'],
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        ['getPetByNameWithHttpInfo', '$options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.'],
     ];
 
     foreach ($rows as [$method, $expected]) {

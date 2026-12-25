@@ -3426,7 +3426,10 @@ async fn the_replay_after_a_401_has_the_retries_that_the_first_send_left() {
         .await
         .expect_err("the retries are spent");
 
-    assert_eq!(Some(503), err.status_code());
+    assert!(
+        err.downcast_ref::<ServiceUnavailableException>().is_some(),
+        "{err}"
+    );
     assert_eq!(4, client.calls());
 }
 

@@ -1517,17 +1517,18 @@ export abstract class BaseApi {
         mediaType === "application/xml" ||
         mediaType === "application/javascript" ||
         mediaType.endsWith("+xml");
-      if ((returnKind === "string" || returnKind === undefined) && isText) {
+      if (returnKind === "byte") {
+        return (isText ? utf8Bytes(body) : base64Decode(body)) as unknown as T;
+      } else if (
+        (returnKind === "string" || returnKind === undefined) &&
+        isText
+      ) {
         return body as unknown as T;
       } else if (returnKind === "union" && !isText) {
         /* The transport carries a binary body as base64 text: it is handed over
          * as a format: byte value, which decodes to the bytes. */
         return returnType(body, statusCode);
-      } else if (
-        returnKind !== "model" &&
-        returnKind !== "byte" &&
-        returnKind !== "union"
-      ) {
+      } else if (returnKind !== "model" && returnKind !== "union") {
         return base64Decode(body) as unknown as T;
       } else {
         throw new SerializationException(
