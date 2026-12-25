@@ -144,6 +144,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
 
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -163,6 +165,7 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
         NO_AUTH,
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "acknowledgeNotice",
@@ -316,6 +319,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
     }
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -335,6 +340,7 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
         NO_AUTH,
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "attachNoticeImage",

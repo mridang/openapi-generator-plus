@@ -1893,6 +1893,52 @@ No language is left out. What differs is what each one already has to tell absen
 
 **Consequences.** `TemplatesStayThinTest.aFlagHandedOverAsAListAddsABlockAndNothingElse` checks Elixir, Kotlin, Rust and Swift. The other eight languages still choose single lines this way and are not checked yet. The generated SDKs do not change.
 
+## D1100: Query parameters set once on the client are an untyped map
+
+**Context.** A parameter that many operations take, such as a tenant or an API version, had to be passed on every call or sent as a header ([#940](https://github.com/mridang/kaminoid/issues/940)). Stainless has an untyped map of default query parameters; Speakeasy and Fern make a parameter that the document marks a typed client option.
+
+**Options considered.** (1) The untyped map. (2) The typed form, which needs a vendor extension or a normaliser rule to name the parameters, because no OpenAPI keyword says that a parameter belongs to the client. (3) Both.
+
+**Decision.** Option 1. The client and its `Configuration` take one map, `defaultQueryParams` in the casing of each language, next to the call hook. A value is a string, a number, a boolean or a list of them (the name repeats), and a null value or list item is left out, exactly as in the `query` of `request` (D405). The values are written after the parameters of the call and the query of its credential and before its `rawQuery`, in the order of the map (in name order where the map of the language has none). A default whose name the URL already carries, or that the `rawQuery` of the call names, is left out, so what a call sends wins. The defaults go wherever a default header goes: to an operation with its own server, to a page fetched by its URL and to an absolute URL given to `request`; the requests of the OAuth2 token endpoint and of OpenID Connect discovery do not carry them. The text form of the configuration masks a value whose name is sensitive, by the rule of the default headers.
+
+**Consequences.** The typed form is not built: no client-level parameter is generated from the document, and no vendor extension marks one. D226 stays as it is. Tests: `options1100` to `options1103`.
+
+## D1101: A callback decides a retry for one call
+
+**Context.** A caller could set how many times a call is retried but not whether a given failure is worth it ([#941](https://github.com/mridang/kaminoid/issues/941)). The usual wish is to stop the retry of a `POST`, or to retry one status that a server uses for "not ready yet".
+
+**Options considered.** (1) Let the caller replace the list of retried statuses. (2) A callback for one call that can stop or force a retry. (3) A callback on the client.
+
+**Decision.** Option 2. The per-call options of every operation, and those of `request`, take `shouldRetry` in the casing of each language. It is given the `RetryInfo` the call hook also sees (D451: the attempt, the wait, the status or 0, the error) and a boolean that says whether the SDK would send the request again by its own rule, and it returns a boolean that decides. So `false` stops a retry, `true` forces one, and returning the second argument keeps the rule. It is asked for a status of 400 or more, and for a dropped connection, also one of a method that is not idempotent and that the SDK would not send again. It is asked only while a retry is still possible: not without a retry left, not for a body that can be sent once, not when the wait does not fit in the timeout, and not after a timeout, a cancellation, a TLS failure or a body over the size limit. It runs before the `retry` notification of the hook, so the hook is told only of a retry that happens. An error it throws ends the call and reaches the caller. The renewal after a `401` is not a retry and does not ask it.
+
+**Consequences.** The default list of statuses (F823) and the headers a server steers a retry with (D341) are unchanged, and the caller cannot replace the list; the callback sees their verdict as its second argument. A custom transport that runs its own retry loop has to ask the callback itself. Tests: `retries1101` to `retries1105` and `retries1107`.
+
+## D1102: The document can turn retries off for one operation
+
+**Context.** The author of an API knows which operation must never be sent twice, and the caller may not ([#941](https://github.com/mridang/kaminoid/issues/941)).
+
+**Decision.** An operation that carries `x-fern-retries: {disabled: true}` is sent once in every SDK. Neither the `maxRetries` of the client or of the call nor `shouldRetry` changes that. Fern gave the extension its name and meaning, and it is read in Java as the pagination hints of Fern and Speakeasy are (D123), so a template never sees it. Any other content of the extension has no effect. The renewal after a `401`, which replaces a refused credential, still happens, and so does the reconnect of an event stream, which has its own setting. A document without the extension gets it through the normaliser, like any other change to a document.
+
+**Consequences.** No generator option is added (D226). Test: `retries1106`.
+
+## D1103: A union has a match method where the compiler can check it
+
+**Context.** A caller of a `oneOf` or `anyOf` tests `isX()` and reads `asX()`, so a variant that is forgotten, or that the document gains later, is missed silently ([#945](https://github.com/mridang/kaminoid/issues/945)).
+
+**Options considered.** (1) `match` in all twelve SDKs. (2) Only where a missing handler is a compile error.
+
+**Decision.** Option 2. In Java, Kotlin, C#, Dart, Swift and Rust a union has `match` (`Match` in C#, `match_with` in Rust, where `match` is a keyword). It takes one required handler per variant, in the order of the document and named `on` and the name of the variant, calls the one whose variant the union holds with the value in its own type, and returns what it returns. When several variants of an `anyOf` hold, the first declared one is called. A handler left out does not compile, and neither does a call written before the document gained a variant. In Java, Kotlin, C# and Dart a union can be built around a value that is none of its variants; `match` then fails with the error the language uses for an invalid state and the text `The <Union> union holds no declared variant`. In Swift and Rust such a union cannot be built.
+
+Where a language gives a variant no `isX()`, because a value cannot be tested for its type (a list or a map in Java, for example, whose element type is gone at run time), that union has no `match` in that language. The base of an `allOf` family with a discriminator is a model and not a union, so it has none.
+
+The other six are left as they are:
+
+- **Go** has no exhaustive switch, and a method cannot have a type parameter, so `match` could not return the type of its handlers.
+- **Node** has no union object: a union is a TypeScript type that is erased, with its `isX` functions beside it, so there is no value to put a method on, and a chain of tests that ends in an assignment to `never` is already checked by the compiler.
+- **Python, PHP, Ruby and Elixir** check no call before it runs, so a missing handler would fail at run time, which is what `match` exists to prevent. The type checkers of Python and PHP are optional, and a caller without them would get no protection.
+
+**Consequences.** `isX()` and `asX()` stay in every SDK. Tests: `unions1101` and `unions1102`.
+
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work) (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work) D1100 to D1103, which are the retry, default query and union decisions of the competitor gaps (D1104 to D1119 are held for that work) (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

@@ -515,6 +515,11 @@ public final class DecidedOperationView {
         return original == null || original.isEmpty() ? operation.operationId : original;
     }
 
+    /** Whether the document turns retries off for the operation, whatever the caller asks for (D1102). */
+    public boolean callNeverRetries() {
+        return RetrySwitch.isOff(operation.vendorExtensions);
+    }
+
     /** Whether the call takes per-call settings from an options object, required or not. */
     public boolean callPassesSettings() {
         return flag("optionsArgOptional") || flag("optionsParamRequired");

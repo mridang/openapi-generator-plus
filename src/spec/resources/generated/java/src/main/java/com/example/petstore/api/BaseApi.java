@@ -510,6 +510,7 @@ public abstract class BaseApi {
         auth,
         timeoutMillis,
         maxRetries,
+        null,
         successDecoder,
         errorSchemas,
         operationId,
@@ -535,6 +536,8 @@ public abstract class BaseApi {
    * @param auth the credential for the scheme the operation requires, or {@code NO_AUTH}
    * @param timeoutMillis end-to-end timeout in milliseconds for this call, or {@code null}
    * @param maxRetries retry count for this call, or {@code null} to use the transport's
+   * @param shouldRetry decides for this call whether a failed attempt is sent again, or {@code
+   *     null} for the SDK's own rule
    * @param successDecoder decodes a non-empty success body from its status code and raw text, or
    *     {@code null} to decode with {@code returnType}
    * @param errorSchemas the operation's error factories by declared status, or {@code null}
@@ -560,6 +563,7 @@ public abstract class BaseApi {
       @Nullable Authenticator auth,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
+      @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry,
       @Nullable BiFunction<Integer, String, T> successDecoder,
       @Nullable Map<String, ErrorFactory> errorSchemas,
       String specOperationId,
@@ -580,6 +584,7 @@ public abstract class BaseApi {
         auth,
         timeoutMillis,
         maxRetries,
+        shouldRetry,
         null,
         successDecoder,
         errorSchemas,
@@ -606,6 +611,8 @@ public abstract class BaseApi {
    * @param auth the credential for the scheme the operation requires, or {@code NO_AUTH}
    * @param timeoutMillis timeout in milliseconds up to the response headers, or {@code null}
    * @param maxRetries retry count for this call, or {@code null} to use the transport's
+   * @param shouldRetry decides for this call whether a failed attempt is sent again, or {@code
+   *     null} for the SDK's own rule
    * @param errorSchemas the operation's error factories by declared status, or {@code null}
    * @param specOperationId the operation id exactly as written in the spec, given to the hook
    * @param urlTemplate the spec path template of the operation, given to the hook
@@ -628,6 +635,7 @@ public abstract class BaseApi {
       @Nullable Authenticator auth,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
+      @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry,
       @Nullable Map<String, ErrorFactory> errorSchemas,
       String specOperationId,
       String urlTemplate,
@@ -647,6 +655,7 @@ public abstract class BaseApi {
         auth,
         timeoutMillis,
         maxRetries,
+        shouldRetry,
         null,
         null,
         errorSchemas,
@@ -673,6 +682,8 @@ public abstract class BaseApi {
    * @param auth the credential for the scheme the operation requires, or {@code NO_AUTH}
    * @param timeoutMillis timeout in milliseconds up to the response headers, or {@code null}
    * @param maxRetries retry count for this call, or {@code null} to use the transport's
+   * @param shouldRetry decides for this call whether a failed attempt is sent again, or {@code
+   *     null} for the SDK's own rule
    * @param errorSchemas the operation's error factories by declared status, or {@code null}
    * @param specOperationId the operation id exactly as written in the spec, given to the hook
    * @param urlTemplate the spec path template of the operation, given to the hook
@@ -699,6 +710,7 @@ public abstract class BaseApi {
       @Nullable Authenticator auth,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
+      @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry,
       @Nullable Map<String, ErrorFactory> errorSchemas,
       String specOperationId,
       String urlTemplate,
@@ -724,6 +736,7 @@ public abstract class BaseApi {
                     auth,
                     timeoutMillis,
                     maxRetries,
+                    shouldRetry,
                     options.getIdleTimeout(),
                     null,
                     errorSchemas,
@@ -760,6 +773,8 @@ public abstract class BaseApi {
    * @param auth the credential for the scheme the operation requires, or {@code NO_AUTH}
    * @param timeoutMillis timeout in milliseconds up to the response headers, or {@code null}
    * @param maxRetries retry count for this call, or {@code null} to use the transport's
+   * @param shouldRetry decides for this call whether a failed attempt is sent again, or {@code
+   *     null} for the SDK's own rule
    * @param errorSchemas the operation's error factories by declared status, or {@code null}
    * @param specOperationId the operation id exactly as written in the spec, given to the hook
    * @param urlTemplate the spec path template of the operation, given to the hook
@@ -785,6 +800,7 @@ public abstract class BaseApi {
       @Nullable Authenticator auth,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
+      @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry,
       @Nullable Map<String, ErrorFactory> errorSchemas,
       String specOperationId,
       String urlTemplate,
@@ -824,6 +840,7 @@ public abstract class BaseApi {
                       auth,
                       timeoutMillis,
                       maxRetries,
+                      shouldRetry,
                       options.getIdleTimeout(),
                       null,
                       errorSchemas,
@@ -864,6 +881,7 @@ public abstract class BaseApi {
       @Nullable Authenticator auth,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
+      @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry,
       @Nullable Integer idleTimeoutMillis,
       @Nullable BiFunction<Integer, String, T> successDecoder,
       @Nullable Map<String, ErrorFactory> errorSchemas,
@@ -909,6 +927,7 @@ public abstract class BaseApi {
     if (!query.isEmpty()) {
       url += (url.contains("?") ? "&" : "?") + query;
     }
+    url = withDefaultQuery(url, rawQuery);
     /* D208: the per-call raw query goes after the whole encoded query, the credential's
      * query included, exactly as written. */
     url = appendRawQuery(url, rawQuery);
@@ -1043,6 +1062,7 @@ public abstract class BaseApi {
           headerParams,
           timeoutMillis,
           maxRetries,
+          shouldRetry,
           idleTimeoutMillis,
           successDecoder,
           errorSchemas,
@@ -1067,6 +1087,7 @@ public abstract class BaseApi {
               headerParams,
               timeoutMillis,
               maxRetries,
+              shouldRetry,
               idleTimeoutMillis,
               successDecoder,
               errorSchemas,
@@ -1112,6 +1133,52 @@ public abstract class BaseApi {
         || contentType.toLowerCase(java.util.Locale.ROOT).startsWith("multipart/")
         || "text/plain".equals(contentType)
         || ("application/x-www-form-urlencoded".equals(contentType) && body instanceof Map<?, ?>));
+  }
+
+  /**
+   * Adds the default query parameters of the client to a URL, in their own order (D1100). One whose
+   * name the URL or the raw query of the call already carries is left out, so what the call sends
+   * wins.
+   */
+  private String withDefaultQuery(String url, @Nullable String rawQuery) {
+    if (config.getDefaultQueryParams().isEmpty()) {
+      return url;
+    }
+    java.util.Set<String> sent = new java.util.HashSet<>();
+    int mark = url.indexOf('?');
+    String text =
+        (mark < 0 ? "" : url.substring(mark + 1)) + "&" + (rawQuery == null ? "" : rawQuery);
+    for (String pair : text.split("&", -1)) {
+      sent.add(pair.split("=", 2)[0]);
+    }
+    Map<String, Object> missing = new java.util.LinkedHashMap<>();
+    for (Map.Entry<String, Object> entry :
+        presentQuery(config.getDefaultQueryParams()).entrySet()) {
+      if (!sent.contains(entry.getKey()) && !sent.contains(encode(entry.getKey()))) {
+        missing.put(entry.getKey(), entry.getValue());
+      }
+    }
+    return appendRawQuery(url, buildQueryString(missing));
+  }
+
+  /** The query values by name without the absent ones: a null value, or a null item of a list. */
+  private static Map<String, Object> presentQuery(Map<String, Object> query) {
+    Map<String, Object> present = new java.util.LinkedHashMap<>();
+    for (Map.Entry<String, Object> entry : query.entrySet()) {
+      Object value = entry.getValue();
+      if (value instanceof Iterable<?> items) {
+        List<Object> kept = new java.util.ArrayList<>();
+        for (Object item : items) {
+          if (item != null) {
+            kept.add(item);
+          }
+        }
+        present.put(entry.getKey(), kept);
+      } else if (value != null) {
+        present.put(entry.getKey(), value);
+      }
+    }
+    return present;
   }
 
   /**
@@ -1231,6 +1298,7 @@ public abstract class BaseApi {
       @Nullable Map<String, String> headerParams,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
+      @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry,
       @Nullable Integer idleTimeoutMillis,
       @Nullable BiFunction<Integer, String, T> successDecoder,
       @Nullable Map<String, ErrorFactory> errorSchemas,
@@ -1345,6 +1413,7 @@ public abstract class BaseApi {
           headerParams,
           timeoutMillis,
           maxRetries,
+          shouldRetry,
           idleTimeoutMillis,
           errorSchemas,
           retryListener);
@@ -1361,6 +1430,7 @@ public abstract class BaseApi {
             headerParams,
             timeoutMillis,
             maxRetries,
+            shouldRetry,
             retryListener);
 
     if (response.statusCode() < 200 || response.statusCode() >= 300) {
@@ -1493,6 +1563,7 @@ public abstract class BaseApi {
       @Nullable Map<String, String> headerParams,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
+      @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry,
       @Nullable Integer idleTimeoutMillis,
       @Nullable Map<String, ErrorFactory> errorSchemas,
       @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
@@ -1507,6 +1578,7 @@ public abstract class BaseApi {
             headerParams,
             timeoutMillis,
             maxRetries,
+            shouldRetry,
             idleTimeoutMillis,
             retryListener);
     if (response.statusCode() < 200 || response.statusCode() >= 300) {
@@ -1534,6 +1606,7 @@ public abstract class BaseApi {
       @Nullable Map<String, String> headerParams,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
+      @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry,
       @Nullable Integer idleTimeoutMillis,
       @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
     ApiStreamResponse response =
@@ -1546,7 +1619,8 @@ public abstract class BaseApi {
             maxRetries,
             idleTimeoutMillis,
             retryAuth(auth, sentAuthHeaders, headers, headerParams),
-            retryListener);
+            retryListener,
+            shouldRetry);
     if (response.statusCode() == 401 && auth instanceof ChallengeAuthenticator challenged) {
       String answer = answerChallenge(challenged, response.headers(), method, url, requestBody);
       if (answer == null) {
@@ -1564,7 +1638,8 @@ public abstract class BaseApi {
           maxRetries,
           idleTimeoutMillis,
           retryAuth(auth, sentAuthHeaders, headers, headerParams),
-          retryListener);
+          retryListener,
+          shouldRetry);
     }
     if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
       return response;
@@ -1597,7 +1672,8 @@ public abstract class BaseApi {
         maxRetries,
         idleTimeoutMillis,
         retryAuth(auth, fresh, headers, headerParams),
-        retryListener);
+        retryListener,
+        shouldRetry);
   }
 
   /**
@@ -1714,6 +1790,7 @@ public abstract class BaseApi {
       @Nullable Map<String, String> headerParams,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
+      @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry,
       @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
     ApiHttpResponse response =
         send(
@@ -1723,6 +1800,7 @@ public abstract class BaseApi {
             requestBody,
             timeoutMillis,
             maxRetries,
+            shouldRetry,
             retryAuth(auth, sentAuthHeaders, headers, headerParams),
             retryListener);
     if (response.statusCode() == 401 && auth instanceof ChallengeAuthenticator challenged) {
@@ -1739,6 +1817,7 @@ public abstract class BaseApi {
           requestBody,
           timeoutMillis,
           maxRetries,
+          shouldRetry,
           retryAuth(auth, sentAuthHeaders, headers, headerParams),
           retryListener);
     }
@@ -1770,6 +1849,7 @@ public abstract class BaseApi {
         requestBody,
         timeoutMillis,
         maxRetries,
+        shouldRetry,
         retryAuth(auth, fresh, headers, headerParams),
         retryListener);
   }
@@ -1884,8 +1964,21 @@ public abstract class BaseApi {
       @Nullable Object requestBody,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
+      @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry,
       @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
       @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
+    if (shouldRetry != null) {
+      return apiClient.sendRequest(
+          method,
+          url,
+          headers,
+          requestBody,
+          timeoutMillis,
+          maxRetries,
+          retryHeaders,
+          retryListener,
+          shouldRetry);
+    }
     if (retryListener != null) {
       return apiClient.sendRequest(
           method,
@@ -1968,6 +2061,8 @@ public abstract class BaseApi {
    * @param body any JSON value, sent as {@code application/json}, or {@code null} for none
    * @param timeoutMillis end-to-end timeout in milliseconds for this call, or {@code null}
    * @param maxRetries retry count for this call, or {@code null} to use the transport's
+   * @param shouldRetry decides for this call whether a failed attempt is sent again, or {@code
+   *     null} for the SDK's own rule
    * @return the status code, headers, raw body and, for a JSON answer with a body, the decoded JSON
    * @throws IllegalArgumentException if the method or the path is not accepted
    * @throws ApiException if the API call fails
@@ -1979,7 +2074,8 @@ public abstract class BaseApi {
       @Nullable Map<String, String> headers,
       @Nullable Object body,
       @Nullable Integer timeoutMillis,
-      @Nullable Integer maxRetries) {
+      @Nullable Integer maxRetries,
+      @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry) {
     String verb = method.toUpperCase(java.util.Locale.ROOT);
     if (!REQUEST_METHODS.contains(verb)) {
       throw new IllegalArgumentException("Unsupported HTTP method '" + method + "'");
@@ -1987,23 +2083,8 @@ public abstract class BaseApi {
     if (!(path.startsWith("/") || path.startsWith("http://") || path.startsWith("https://"))) {
       throw new IllegalArgumentException("The path must start with '/' or be an absolute URL");
     }
-    Map<String, Object> queryParams = new java.util.LinkedHashMap<>();
-    if (query != null) {
-      for (Map.Entry<String, Object> entry : query.entrySet()) {
-        Object value = entry.getValue();
-        if (value instanceof Iterable<?> items) {
-          List<Object> kept = new java.util.ArrayList<>();
-          for (Object item : items) {
-            if (item != null) {
-              kept.add(item);
-            }
-          }
-          queryParams.put(entry.getKey(), kept);
-        } else if (value != null) {
-          queryParams.put(entry.getKey(), value);
-        }
-      }
-    }
+    Map<String, Object> queryParams =
+        query == null ? new java.util.LinkedHashMap<>() : presentQuery(query);
     Map<String, String> headerParams =
         headers == null ? new java.util.HashMap<>() : new java.util.HashMap<>(headers);
     ApiResult<Object> raw =
@@ -2020,6 +2101,7 @@ public abstract class BaseApi {
             null,
             timeoutMillis,
             maxRetries,
+            shouldRetry,
             null,
             null,
             "request",

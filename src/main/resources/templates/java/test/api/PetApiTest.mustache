@@ -2167,6 +2167,44 @@ class PetApiTest {
         assertThat(querySent(recording.sentUrl)).isEqualTo("status=sold");
     }
 
+    @Test
+    @Tag("options1100")
+    @DisplayName("the default query parameters are added to every request after the parameters of the call and before its raw query")
+    void theDefaultQueryParametersAreAddedToEveryRequest() throws Exception {
+        java.util.Map<String, Object> defaults = new java.util.LinkedHashMap<>();
+        defaults.put("tenant", "a b");
+        defaults.put("version", 2);
+        defaults.put("beta", true);
+        defaults.put("tag", java.util.Arrays.asList("x", null, "y"));
+        defaults.put("none", null);
+        UrlRecording recording = new UrlRecording("[]");
+        PetApi petApi = new PetApi(recording, Configuration.builder()
+                .baseUrl("http://localhost").defaultQueryParams(defaults).build());
+
+        petApi.findPetsByStatus(new FindPetsByStatusOptions().status("sold").rawQuery("z=1"));
+        assertThat(querySent(recording.sentUrl))
+                .isEqualTo("status=sold&tenant=a%20b&version=2&beta=true&tag=x&tag=y&z=1");
+
+        petApi.findPetsByStatus();
+        assertThat(querySent(recording.sentUrl))
+                .isEqualTo("tenant=a%20b&version=2&beta=true&tag=x&tag=y");
+    }
+
+    @Test
+    @Tag("options1101")
+    @DisplayName("a default query parameter is left out when the call sends the same name as a parameter or in its raw query")
+    void aDefaultQueryParameterIsLeftOutWhenTheCallSendsTheSameName() throws Exception {
+        UrlRecording recording = new UrlRecording("[]");
+        PetApi petApi = new PetApi(recording, Configuration.builder()
+                .baseUrl("http://localhost")
+                .defaultQueryParams(Map.of("status", "pending", "tenant", "one"))
+                .build());
+
+        petApi.findPetsByStatus(new FindPetsByStatusOptions().status("sold").rawQuery("tenant=two"));
+
+        assertThat(querySent(recording.sentUrl)).isEqualTo("status=sold&tenant=two");
+    }
+
     private static Pet rawBodyPet() {
         return Pet.builder().id(1L).name("rex").photoUrls(Set.of("u")).build();
     }

@@ -99,7 +99,7 @@ public final class {{clientClassName}} implements {{clientInterfaceName}} {
      * @throws IllegalArgumentException if a configured custom CA certificate cannot be read or parsed
      */
     public {{clientClassName}}(Authenticator authenticator, TransportOptions transportOptions) {
-        this(hostOf(authenticator), authenticator, Map.of(), transportOptions, null);
+        this(hostOf(authenticator), authenticator, Map.of(), transportOptions, null, Map.of());
     }
 
     private {{clientClassName}}(
@@ -107,7 +107,8 @@ public final class {{clientClassName}} implements {{clientInterfaceName}} {
             @Nullable Authenticator authenticator,
             Map<String, Authenticator> schemeAuthenticators,
             TransportOptions transportOptions,
-            @Nullable CallHook callHook) {
+            @Nullable CallHook callHook,
+            Map<String, Object> defaultQueryParams) {
         ApiClient apiClient = new DefaultApiClient(transportOptions);
         this.apiClient = apiClient;
 
@@ -123,6 +124,7 @@ public final class {{clientClassName}} implements {{clientInterfaceName}} {
         Configuration config = Configuration.builder()
                 .baseUrl(host)
                 .callHook(callHook)
+                .defaultQueryParams(defaultQueryParams)
                 .build();
         this.requester = new Requester(apiClient, config, authenticator, schemeAuthenticators);
 {{#javaFiles.groups}}
@@ -154,6 +156,7 @@ public final class {{clientClassName}} implements {{clientInterfaceName}} {
         private final Map<String, Authenticator> schemes = new LinkedHashMap<>();
         @Nullable private TransportOptions transportOptions;
         @Nullable private CallHook callHook;
+        private final Map<String, Object> defaultQueryParams = new LinkedHashMap<>();
 
         private Builder(String host) {
             this.host = Objects.requireNonNull(host, "host");
@@ -195,6 +198,18 @@ public final class {{clientClassName}} implements {{clientInterfaceName}} {
         }
 
         /**
+         * Sets query parameters that every request of the client carries, for example a tenant or
+         * an API version. A parameter the call sends itself under the same name wins.
+         *
+         * @param params the values by name: a string, number or boolean, or a list of them
+         * @return this builder
+         */
+        public Builder defaultQueryParams(Map<String, Object> params) {
+            this.defaultQueryParams.putAll(params);
+            return this;
+        }
+
+        /**
          * Creates the client.
          *
          * @return the configured client
@@ -204,7 +219,7 @@ public final class {{clientClassName}} implements {{clientInterfaceName}} {
         public {{clientClassName}} build() {
             TransportOptions transport =
                     transportOptions != null ? transportOptions : TransportOptions.builder().build();
-            return new {{clientClassName}}(host, null, new LinkedHashMap<>(schemes), transport, callHook);
+            return new {{clientClassName}}(host, null, new LinkedHashMap<>(schemes), transport, callHook, defaultQueryParams);
         }
 
 {{#decided.clientWhen.hasClientSchemes}}
@@ -235,7 +250,7 @@ public final class {{clientClassName}} implements {{clientInterfaceName}} {
 {{/javaFiles.groups}}
     /**
      * Sends a request to an endpoint the document does not describe. It goes through the same
-     * authentication, default headers, call hook, retries, redirects, timeout and errors as a
+     * authentication, default headers and query parameters, call hook, retries, redirects, timeout and errors as a
      * documented operation, and the call hook sees the operation id {@code {{{undocumented.hookOperationId}}}} and
      * the path as the URL template. A non-2xx answer raises the typed error of its status.
      *
@@ -267,7 +282,8 @@ public final class {{clientClassName}} implements {{clientInterfaceName}} {
                 headers,
                 body,
                 options == null ? null : options.timeout(),
-                options == null ? null : options.maxRetries());
+                options == null ? null : options.maxRetries(),
+                options == null ? null : options.shouldRetry());
     }
 
     /** The API class behind {@link #request}: it holds no operation, only the shared pipeline. */
@@ -288,8 +304,10 @@ public final class {{clientClassName}} implements {{clientInterfaceName}} {
                 @Nullable Map<String, String> headers,
                 @Nullable Object body,
                 @Nullable Integer timeoutMillis,
-                @Nullable Integer maxRetries) {
-            return invokeRequest(method, path, query, headers, body, timeoutMillis, maxRetries);
+                @Nullable Integer maxRetries,
+                @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry) {
+            return invokeRequest(
+                    method, path, query, headers, body, timeoutMillis, maxRetries, shouldRetry);
         }
     }
 

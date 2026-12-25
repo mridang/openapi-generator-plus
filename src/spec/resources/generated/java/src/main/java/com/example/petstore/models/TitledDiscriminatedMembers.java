@@ -108,6 +108,30 @@ public class TitledDiscriminatedMembers {
         : java.util.Optional.empty();
   }
 
+  /**
+   * Calls the function of the variant this union holds and returns its result. There is one
+   * function per variant, so a variant that the document gains later is a compile error here and
+   * never a case that is silently missed. The first declared variant that holds is the one called.
+   *
+   * @param onDryFood called with a {@code DryFood}
+   * @param onWetFood called with a {@code WetFood}
+   * @param <R> the type of the result
+   * @return what the called function returned
+   * @throws IllegalStateException if this union holds no declared variant
+   */
+  public <R> R match(
+      java.util.function.Function<? super DryFood, ? extends R> onDryFood,
+      java.util.function.Function<? super WetFood, ? extends R> onWetFood) {
+    if (isDryFood()) {
+      return onDryFood.apply(asDryFood().orElseThrow());
+    }
+    if (isWetFood()) {
+      return onWetFood.apply(asWetFood().orElseThrow());
+    }
+    throw new IllegalStateException(
+        "The TitledDiscriminatedMembers union holds no declared variant");
+  }
+
   /* Value equality on the wrapped variant, so two unions decoded from the
    * same JSON compare equal (byte[] and List variants by content). */
   @Override

@@ -7,6 +7,10 @@ import javax.annotation.Nullable;
 public final class AUDITR153Options {
   @Nullable private Integer timeout;
   @Nullable private Integer maxRetries;
+
+  @Nullable
+  private java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> shouldRetry;
+
   @Nullable private Map<String, String> headers;
   @Nullable private String rawQuery;
   @Nullable private Map<String, Object> rawBody;
@@ -67,6 +71,33 @@ public final class AUDITR153Options {
   @Nullable
   public Integer maxRetries() {
     return maxRetries;
+  }
+
+  /**
+   * Decides for this call only whether a failed attempt is sent again. It is asked before each
+   * retry that is still possible, with the attempt that failed and whether the SDK would retry it
+   * by its own rule, and its answer decides: {@code false} stops, {@code true} retries. It is not
+   * asked when no retry is left, when the body can be sent only once, when the timeout leaves no
+   * time for the wait, or after a timeout. What it throws ends the call.
+   *
+   * @param shouldRetry the decision, or {@code null} for the SDK's own rule
+   * @return this options instance for chaining
+   */
+  public AUDITR153Options shouldRetry(
+      @Nullable
+          java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> shouldRetry) {
+    this.shouldRetry = shouldRetry;
+    return this;
+  }
+
+  /**
+   * Returns the retry decision of this call.
+   *
+   * @return the decision, or {@code null} for the SDK's own rule
+   */
+  @Nullable
+  public java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> shouldRetry() {
+    return shouldRetry;
   }
 
   /**

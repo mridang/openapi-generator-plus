@@ -1547,6 +1547,24 @@ class ClientTest {
   }
 
   @Test
+  @Tag("options1102")
+  @DisplayName("the request method sends the default query parameters and lets its own query win")
+  void theRequestMethodSendsTheDefaultQueryParametersAndLetsItsOwnQueryWin() throws Exception {
+    try (RequestServer server = new RequestServer()) {
+      java.util.Map<String, Object> defaults = new java.util.LinkedHashMap<>();
+      defaults.put("tenant", "one");
+      defaults.put("version", 2);
+      try (Client client = Client.builder(server.url()).defaultQueryParams(defaults).build()) {
+        client.request("GET", "/x", java.util.Map.of("version", 3), null, null, null);
+        assertEquals("/x?version=3&tenant=one", server.target);
+
+        client.request("GET", server.url() + "/y", null, null, null, null);
+        assertEquals("/y?tenant=one&version=2", server.target);
+      }
+    }
+  }
+
+  @Test
   @Tag("options811")
   @DisplayName(
       "the request method reports the call to the call hook with the operation id request and the"

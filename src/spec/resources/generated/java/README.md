@@ -82,6 +82,8 @@ the wait, the last response or error is returned. A thread interrupt during the
 wait raises `CancellationException`. A request whose body is a single-use `BodySource` is never
 retried, and every retry is a fresh request with the same headers.
 
+`shouldRetry` in the per-call options decides for one call. It is given the failed attempt (a `RetryInfo`) and whether the SDK would send it again, and its answer replaces that decision: `false` stops, `true` retries a status or a dropped connection the SDK would not retry. It is asked only while a retry is still possible, so `maxRetries`, the timeout and a single-use body keep their limits, and it is not asked after a timeout. An error it throws ends the call. An operation whose document turns retries off (`x-fern-retries` with `disabled: true`) is sent once, whatever the options say.
+
 `TransportOptions.builder().clock(clock)` injects the clock the SDK reads time from and waits on: a `Clock` (by default `SystemClock`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder().jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
 ### Idempotency key
@@ -701,7 +703,10 @@ the builder's `putAdditionalProperty`, `putAllAdditionalProperties`,
 **Unions.** A `oneOf` or `anyOf` model has a typed factory per variant (`Union.ofVariant(v)`)
 and, for a variant that is a plain class, `isVariant()` and `asVariant()`
 (an `Optional`). An operation with several `2xx` responses decodes the body as
-the schema of the status that arrived and returns the union.
+the schema of the status that arrived and returns the union. `match` takes one function per
+variant and returns the result of the one that holds, so a variant the document gains later
+is a compile error and not a missed case; a union with a variant that is a list or a map has
+no `match`.
 
 ### Closing the client
 
@@ -726,6 +731,8 @@ your own.
 ### Configuration and transport options
 
 `Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
+
+`Client.builder(host).defaultQueryParams(map)` (or `Configuration.builder().defaultQueryParams(map)`) sets query parameters once for every request, for example a tenant or an API version. A value is a string, a number, a boolean or a list of them, and a parameter the call sends itself under the same name wins. Like a default header it goes to every URL the client calls, and never to the token endpoint.
 
 ### Versioning
 

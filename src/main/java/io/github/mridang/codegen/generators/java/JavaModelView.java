@@ -304,6 +304,30 @@ public final class JavaModelView {
         return out;
     }
 
+    /**
+     * One case per variant of a union that has a {@code match} method, empty for any other model. A
+     * variant that extends the union is tested on the union itself, a wrapped one with its accessors.
+     */
+    public List<Map<String, Object>> matchCases() {
+        if (!decided().matchable()) {
+            return List.of();
+        }
+        final boolean derived = decided().variantsExtendIt();
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final DecidedModel.Variant variant : decided().variants()) {
+            final Map<String, Object> row = new HashMap<>();
+            row.put("name", variant.name());
+            row.put("typeText", variant.typeText());
+            row.put("test", derived
+                    ? "this instanceof " + variant.typeText() + " variant"
+                    : "is" + variant.name() + "()");
+            row.put("held", derived ? "variant" : "as" + variant.name() + "().orElseThrow()");
+            row.put("end", out.size() == decided().variants().size() - 1 ? ") {" : ",");
+            out.add(row);
+        }
+        return out;
+    }
+
     /** The test that a value is the variant: not null when any value, else an instance of its type. */
     static String holdsTest(boolean anyType, @Nullable String typeText, String subject) {
         return anyType ? subject + " != null" : subject + " instanceof " + Objects.toString(typeText, "");

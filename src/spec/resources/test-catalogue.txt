@@ -2650,6 +2650,10 @@ options068 | Configuring a proxy with a SOCKS scheme fails at construction with 
 options069 | maxResponseBytes is off by default, keeps a positive value and refuses zero or a negative value with the canonical message
 options070 | A per-call timeout is refused with the same canonical message as the timeout of the transport options
 options071 | A negative idleTimeout is refused with the one decided text, on the transport options and for one stream call
+options1100 | The default query parameters of the client are added to every request after the parameters of the call and before its raw query, a list repeats the name and a null is left out
+options1101 | A default query parameter is left out when the call sends the same name as a documented parameter or in its raw query
+options1102 | The request method sends the default query parameters, also to an absolute URL, and its own query wins over a default of the same name
+options1103 | The text form of a configuration masks the value of a default query parameter whose name is sensitive
 options800 | A raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message. | multi
 options801 | A raw query on a call with no query parameters starts the query, and an empty raw query adds nothing.
 options802 | A rawBody on a call with a JSON object body is merged after the documented properties in the order of the map, and a key named like a documented property replaces its value in place.
@@ -2816,6 +2820,13 @@ retries066 | With an idempotency header named in the transport options, a call w
 retries067 | An idempotency key the caller sends in the default or the per-call headers is kept, whatever the case of its name, and is repeated on every retry; the client adds none of its own
 retries068 | Without an idempotency header in the transport options no key is added, a safe method gets none, and a second call gets a new key
 retries069 | An idempotency header name that is not a valid header name is refused when the transport options are built
+retries1101 | A shouldRetry that answers false stops a retry the SDK would make
+retries1102 | A shouldRetry that answers true retries a status the SDK would not, and never more often than max retries allows
+retries1103 | A shouldRetry is given each failed attempt and whether the SDK would retry it, and is not asked for a success or when no retry is left
+retries1104 | A shouldRetry can retry a dropped connection of a POST, which the SDK does not retry
+retries1105 | An error that shouldRetry throws ends the call and reaches the caller
+retries1106 | An operation whose document turns retries off is sent once, whatever max retries and shouldRetry say
+retries1107 | The shouldRetry of the per-call options decides for that call only
 secretparam001 | A password parameter is sent as its plain value and shows the placeholder in its text
 secretstring001 | Every default text form of a secret prints the placeholder and never the value | multi
 secretstring002 | Only the accessor reveals the value of a secret | multi
@@ -3655,6 +3666,8 @@ unions048 | A union whose discriminator has no mapping matches its variants by s
 unions049 | An empty object sent to a union decodes as the variant that can be built from it
 unions050 | A oneOf with no discriminator decodes as the first declared variant that can read the payload, ignoring a key the variant does not declare
 unions051 | A base64 string or an empty array is refused by a union with no byte variant
+unions1101 | Match calls the function of the variant the union holds and returns its result
+unions1102 | Match on a union that holds no declared variant fails and names the union
 unions301 | An allOf base decodes to the subtype its explicit discriminator mapping names
 unions302 | An allOf base decodes to the subtype its implicit schema name mapping names
 unions303 | An unknown allOf discriminator value fails and the error names the value

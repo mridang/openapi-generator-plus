@@ -27,4 +27,27 @@ public abstract class ConstUnion {
 
   /** Creates a new instance. */
   protected ConstUnion() {}
+
+  /**
+   * Calls the function of the variant this union holds and returns its result. There is one
+   * function per variant, so a variant that the document gains later is a compile error here and
+   * never a case that is silently missed. The first declared variant that holds is the one called.
+   *
+   * @param onConstChildA called with a {@code ConstChildA}
+   * @param onConstChildB called with a {@code ConstChildB}
+   * @param <R> the type of the result
+   * @return what the called function returned
+   * @throws IllegalStateException if this union holds no declared variant
+   */
+  public <R> R match(
+      java.util.function.Function<? super ConstChildA, ? extends R> onConstChildA,
+      java.util.function.Function<? super ConstChildB, ? extends R> onConstChildB) {
+    if (this instanceof ConstChildA variant) {
+      return onConstChildA.apply(variant);
+    }
+    if (this instanceof ConstChildB variant) {
+      return onConstChildB.apply(variant);
+    }
+    throw new IllegalStateException("The ConstUnion union holds no declared variant");
+  }
 }

@@ -2323,6 +2323,17 @@ public final class DecidedModel {
         return kind == Kind.UNION && discriminator != null && variants.stream().anyMatch(Variant::derived);
     }
 
+    /**
+     * True when a union can hand its value to one handler per variant (D1103): every variant is a class
+     * derived from the union or a type a value can be tested for. Two list variants, for example, are
+     * one type at run time, so a union that holds them has no such method.
+     */
+    public boolean matchable() {
+        return kind == Kind.UNION
+                && !variants.isEmpty()
+                && (variantsExtendIt() || variants.stream().allMatch(Variant::testable));
+    }
+
     /** Records the field of the owning model that declares this nested enum. */
     DecidedModel declaredBy(String fieldName) {
         this.declaringField = fieldName;

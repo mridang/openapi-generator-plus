@@ -178,6 +178,39 @@ public interface ApiClient extends AutoCloseable {
     }
 
     /**
+     * The call with a retry decision of the caller for this one call.
+     *
+     * <p>The predicate is asked before each retry that is still possible, with what the listener
+     * would be told and whether the SDK would retry by its own rule; its answer decides. The default
+     * implementation ignores it and delegates to the overload without it, so a transport that owns
+     * its retry loop should override this method.
+     *
+     * @param method        HTTP method
+     * @param url           Fully qualified URL
+     * @param headers       HTTP headers
+     * @param body          Request body (may be null)
+     * @param timeoutMillis end-to-end timeout in milliseconds for this call, or {@code null}
+     * @param maxRetries    retry count for this call (0 disables retries), or {@code null}
+     * @param retryHeaders  supplier of the renewed headers for a retry, or {@code null}
+     * @param retryListener told of each retry before its wait, or {@code null}
+     * @param shouldRetry   decides whether a failed attempt is sent again, or {@code null}
+     * @return ApiHttpResponse containing status code, body, and headers
+     * @throws ApiException if the request fails
+     */
+    default ApiHttpResponse sendRequest(
+            String method,
+            String url,
+            Map<String, String> headers,
+            @Nullable Object body,
+            @Nullable Integer timeoutMillis,
+            @Nullable Integer maxRetries,
+            @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
+            @Nullable java.util.function.Consumer<RetryInfo> retryListener,
+            @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry) {
+        return sendRequest(method, url, headers, body, timeoutMillis, maxRetries, retryHeaders, retryListener);
+    }
+
+    /**
      * Send an OAuth2 token-endpoint request. It never follows a redirect, so the
      * credentials in the body are not replayed to another origin, and it is sent
      * once and never retried. The default implementation delegates to
@@ -304,6 +337,44 @@ public interface ApiClient extends AutoCloseable {
         return sendStreaming(
                 method, url, headers, body, timeoutMillis, maxRetries, idleTimeoutMillis,
                 retryHeaders);
+    }
+
+    /**
+     * The call with a retry decision of the caller for this one call.
+     *
+     * <p>The predicate is asked before each retry that is still possible, with what the listener
+     * would be told and whether the SDK would retry by its own rule; its answer decides. The default
+     * implementation ignores it and delegates to the overload without it, so a transport that owns
+     * its retry loop should override this method.
+     *
+     * @param method HTTP method
+     * @param url Fully qualified URL
+     * @param headers HTTP headers
+     * @param body Request body (may be null)
+     * @param timeoutMillis timeout in milliseconds up to the response headers, or {@code null}
+     * @param maxRetries retry count for this call (0 disables retries), or {@code null}
+     * @param idleTimeoutMillis the longest silence in the body in milliseconds, or {@code null}
+     * @param retryHeaders supplier of the renewed headers for a retry, or {@code null}
+     * @param retryListener told of each retry before its wait, or {@code null}
+     * @param shouldRetry   decides whether a failed attempt is sent again, or {@code null}
+     * @return the status, the lower-cased headers and the open body
+     * @throws UnsupportedOperationException if this transport cannot stream
+     * @throws ApiException if the request fails
+     */
+    default ApiStreamResponse sendStreaming(
+            String method,
+            String url,
+            Map<String, String> headers,
+            @Nullable Object body,
+            @Nullable Integer timeoutMillis,
+            @Nullable Integer maxRetries,
+            @Nullable Integer idleTimeoutMillis,
+            @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
+            @Nullable java.util.function.Consumer<RetryInfo> retryListener,
+            @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry) {
+        return sendStreaming(
+                method, url, headers, body, timeoutMillis, maxRetries, idleTimeoutMillis,
+                retryHeaders, retryListener);
     }
 
     /**

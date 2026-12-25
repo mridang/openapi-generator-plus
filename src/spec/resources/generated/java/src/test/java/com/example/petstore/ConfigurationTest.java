@@ -411,6 +411,21 @@ class ConfigurationTest {
   }
 
   @Test
+  @Tag("options1103")
+  @DisplayName(
+      "the text form of a configuration masks a default query parameter whose name is sensitive")
+  void theTextFormOfAConfigurationMasksASensitiveDefaultQueryParameter() {
+    String text =
+        Configuration.builder()
+            .defaultQueryParams(
+                java.util.Map.of("tenant", "shown-value", "api_key", "hidden-value"))
+            .build()
+            .toString();
+    assertTrue(text.contains("shown-value"), text);
+    assertFalse(text.contains("hidden-value"), text);
+  }
+
+  @Test
   @Tag("misc276")
   @DisplayName(
       "the default configuration and builder both use the base URL declared in the specification")

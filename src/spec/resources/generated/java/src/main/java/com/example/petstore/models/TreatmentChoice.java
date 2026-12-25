@@ -108,6 +108,29 @@ public class TreatmentChoice {
         : java.util.Optional.empty();
   }
 
+  /**
+   * Calls the function of the variant this union holds and returns its result. There is one
+   * function per variant, so a variant that the document gains later is a compile error here and
+   * never a case that is silently missed. The first declared variant that holds is the one called.
+   *
+   * @param onMedication called with a {@code Medication}
+   * @param onSurgery called with a {@code Surgery}
+   * @param <R> the type of the result
+   * @return what the called function returned
+   * @throws IllegalStateException if this union holds no declared variant
+   */
+  public <R> R match(
+      java.util.function.Function<? super Medication, ? extends R> onMedication,
+      java.util.function.Function<? super Surgery, ? extends R> onSurgery) {
+    if (isMedication()) {
+      return onMedication.apply(asMedication().orElseThrow());
+    }
+    if (isSurgery()) {
+      return onSurgery.apply(asSurgery().orElseThrow());
+    }
+    throw new IllegalStateException("The TreatmentChoice union holds no declared variant");
+  }
+
   /* Value equality on the wrapped variant, so two unions decoded from the
    * same JSON compare equal (byte[] and List variants by content). */
   @Override

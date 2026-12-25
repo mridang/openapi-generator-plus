@@ -176,6 +176,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -195,6 +197,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         NO_AUTH,
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         java.util.Map.ofEntries(
             java.util.Map.entry(
@@ -286,6 +289,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -305,6 +310,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         NO_AUTH,
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         java.util.Map.ofEntries(
             java.util.Map.entry(
@@ -396,6 +402,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -415,6 +423,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         NO_AUTH,
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         java.util.Map.ofEntries(
             java.util.Map.entry(
@@ -505,6 +514,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -524,6 +535,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         NO_AUTH,
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         java.util.Map.ofEntries(
             java.util.Map.entry(
@@ -615,6 +627,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -634,6 +648,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         NO_AUTH,
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         java.util.Map.ofEntries(
             java.util.Map.entry(
@@ -732,6 +747,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -751,6 +768,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         NO_AUTH,
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         java.util.Map.ofEntries(
             java.util.Map.entry(

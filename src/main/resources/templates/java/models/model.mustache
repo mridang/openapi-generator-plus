@@ -291,6 +291,9 @@ public class {{classname}} {
   }
 {{/tests}}
 {{/vendorExtensions.javaModel.variants}}
+{{#vendorExtensions.javaModel.when.matchable}}
+{{>models/union_match}}
+{{/vendorExtensions.javaModel.when.matchable}}
 
   /* Value equality on the distinct retained variants, in order, so two unions decoded from the
    * same JSON compare equal (byte[] and List variants by content), and a value that matched

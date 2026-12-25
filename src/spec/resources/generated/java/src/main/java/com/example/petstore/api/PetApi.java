@@ -566,6 +566,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -585,6 +587,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("apiKeyHeader", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "addPet",
@@ -676,6 +679,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -695,6 +700,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "addPetLabel",
@@ -751,6 +757,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options.shouldRetry();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
@@ -770,6 +778,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "addPetLabel_form",
@@ -835,6 +844,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options.shouldRetry();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
@@ -854,6 +865,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "addPetPhotos",
@@ -944,6 +956,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -963,6 +977,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "addPetTreatment",
@@ -1048,6 +1063,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -1067,6 +1084,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "appendPetNote",
@@ -1132,6 +1150,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options.shouldRetry();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
@@ -1151,6 +1171,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "attachPetFiles",
@@ -1228,6 +1249,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options.shouldRetry();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
@@ -1247,6 +1270,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "attachPetImage",
@@ -1320,6 +1344,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -1340,6 +1366,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
             java.util.Map.of("adoptionAuth", java.util.List.of("adoptions:write")), "adoptionAuth"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "createAdoption",
@@ -1446,6 +1473,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     }
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -1468,6 +1497,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
             "machineAuth"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "deletePet",
@@ -1568,6 +1598,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -1586,6 +1618,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         "downloadPetDocument",
         "/pet/{petId}/documents/{documentId}",
@@ -1664,6 +1697,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -1683,6 +1718,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "findPetsBornOn",
@@ -1794,6 +1830,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     }
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -1813,6 +1851,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "findPetsByStatus",
@@ -1933,6 +1972,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -1952,6 +1993,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "getExternalPetInfo",
@@ -2072,6 +2114,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -2091,6 +2135,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "getMultiServerPetInfo",
@@ -2174,6 +2219,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -2192,6 +2239,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         "getPetAvatar",
         "/pet/{petId}/avatar",
@@ -2276,6 +2324,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -2295,6 +2345,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "getPetAvatarThumbnail",
@@ -2449,6 +2500,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -2468,6 +2521,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "getPetById",
@@ -2547,6 +2601,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     }
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options.shouldRetry();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
@@ -2566,6 +2622,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "getPetByName",
@@ -2628,6 +2685,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options.shouldRetry();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
@@ -2647,6 +2706,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "getPetByNote",
@@ -2734,6 +2794,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -2753,6 +2815,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "getPetPassport",
@@ -2851,6 +2914,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -2869,6 +2934,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         "getPetPhoto",
         "/pet/{petId}/photos/{photoId}",
@@ -2967,6 +3033,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -2985,6 +3053,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         "getPetPhoto_jpeg",
         "/pet/{petId}/photos/{photoId}",
@@ -3083,6 +3152,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -3101,6 +3172,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         "getPetPhoto_png",
         "/pet/{petId}/photos/{photoId}",
@@ -3206,6 +3278,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     }
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options.shouldRetry();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
@@ -3225,6 +3299,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "getPetSummary",
@@ -3397,6 +3472,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     }
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -3416,6 +3493,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "getPetTag",
@@ -3535,6 +3613,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -3554,6 +3634,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "getStagingPetInfo",
@@ -3627,6 +3708,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -3646,6 +3729,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "listPetArchive",
@@ -3735,6 +3819,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -3754,6 +3840,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "listPetCatalog",
@@ -3863,6 +3950,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -3882,6 +3971,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "listPetEvents",
@@ -3997,6 +4087,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -4021,6 +4113,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "listPetFeed",
@@ -4130,6 +4223,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -4149,6 +4244,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "listPetMatches",
@@ -4228,6 +4324,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -4252,6 +4350,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "listPetNextUrl",
@@ -4361,6 +4460,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -4380,6 +4481,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "listPetNotes",
@@ -4498,6 +4600,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -4517,6 +4621,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "listPetOffsets",
@@ -4636,6 +4741,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -4655,6 +4762,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "listPetPageNumbers",
@@ -4774,6 +4882,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -4793,6 +4903,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "listPetsAfter",
@@ -4903,6 +5014,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -4922,6 +5035,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         NO_AUTH,
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "postNote",
@@ -4993,6 +5107,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -5012,6 +5128,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         NO_AUTH,
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "postNote_xml",
@@ -5097,6 +5214,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -5117,6 +5236,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
             java.util.Map.of("machineAuth", java.util.List.of("pets:read")), "machineAuth"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "readPetAsMachine",
@@ -5239,6 +5359,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -5258,6 +5380,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "recordPetCatalogEntry",
@@ -5331,6 +5454,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options.shouldRetry();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
@@ -5350,6 +5475,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "registerPetWebhook",
@@ -5423,6 +5549,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options.shouldRetry();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
@@ -5442,6 +5570,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "schedulePetReminder",
@@ -5522,6 +5651,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options.shouldRetry();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
@@ -5541,6 +5672,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "searchPetsByOwner",
@@ -5662,6 +5794,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -5681,6 +5815,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "setPetAvatar",
@@ -5777,6 +5912,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -5796,6 +5933,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "setPetAvatar_jpeg",
@@ -5892,6 +6030,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -5911,6 +6051,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "setPetAvatar_png",
@@ -6010,6 +6151,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -6029,6 +6172,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "setPetAvatarThumbnail",
@@ -6135,6 +6279,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options.shouldRetry();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
@@ -6154,6 +6300,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "setPetPreferences",
@@ -6249,6 +6396,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -6268,6 +6417,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "updatePet",
@@ -6357,6 +6507,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -6376,6 +6528,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "updatePetProfile",
@@ -6434,6 +6587,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options.shouldRetry();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
@@ -6453,6 +6608,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "uploadPetCertificate",
@@ -6531,6 +6687,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options.shouldRetry();
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
@@ -6550,6 +6708,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "uploadPetDocument",
@@ -6647,6 +6806,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -6666,6 +6827,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         null,
         "uploadPetDocument_octet",
@@ -6851,6 +7013,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     }
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
@@ -6869,6 +7033,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
+        callShouldRetry,
         null,
         "uploadPetScan",
         "/pet/{petId}/scan",

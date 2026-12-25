@@ -241,6 +241,29 @@ public class JournalEntry {
     return java.util.Optional.empty();
   }
 
+  /**
+   * Calls the function of the variant this union holds and returns its result. There is one
+   * function per variant, so a variant that the document gains later is a compile error here and
+   * never a case that is silently missed. The first declared variant that holds is the one called.
+   *
+   * @param onTextEntry called with a {@code TextEntry}
+   * @param onLinesEntry called with a {@code LinesEntry}
+   * @param <R> the type of the result
+   * @return what the called function returned
+   * @throws IllegalStateException if this union holds no declared variant
+   */
+  public <R> R match(
+      java.util.function.Function<? super TextEntry, ? extends R> onTextEntry,
+      java.util.function.Function<? super LinesEntry, ? extends R> onLinesEntry) {
+    if (isTextEntry()) {
+      return onTextEntry.apply(asTextEntry().orElseThrow());
+    }
+    if (isLinesEntry()) {
+      return onLinesEntry.apply(asLinesEntry().orElseThrow());
+    }
+    throw new IllegalStateException("The JournalEntry union holds no declared variant");
+  }
+
   /* Value equality on the distinct retained variants, in order, so two unions decoded from the
    * same JSON compare equal (byte[] and List variants by content), and a value that matched
    * several variants alike equals the value built from it by a factory, which holds it once. */
