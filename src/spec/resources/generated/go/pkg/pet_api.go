@@ -212,50 +212,88 @@ type PetApiInterface interface {
 	AddPet(ctx context.Context, pet Pet, options *opts.AddPetOptions, callOptions ...RequestOption) (*Pet, error)
 	// The AddPet operation with its status code, headers and body.
 	AddPetWithHTTPInfo(ctx context.Context, pet Pet, options *opts.AddPetOptions, callOptions ...RequestOption) (*ApiResult[Pet], error)
+	// The AddPet operation as a finished request that is not sent.
+	AddPetAsRequest(ctx context.Context, pet Pet, options *opts.AddPetOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The AddPet operation with its response body as an unread stream.
+	AddPetWithStreamingResponse(ctx context.Context, pet Pet, options *opts.AddPetOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The AddPetLabel operation.
 	AddPetLabel(ctx context.Context, petId int64, petLabel PetLabel, callOptions ...RequestOption) error
 	// The AddPetLabel operation with its status code, headers and body.
 	AddPetLabelWithHTTPInfo(ctx context.Context, petId int64, petLabel PetLabel, callOptions ...RequestOption) (*ApiResult[any], error)
+	// The AddPetLabel operation as a finished request that is not sent.
+	AddPetLabelAsRequest(ctx context.Context, petId int64, petLabel PetLabel, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The AddPetLabelForm operation.
 	AddPetLabelForm(ctx context.Context, petId int64, options *opts.AddPetLabelFormOptions, callOptions ...RequestOption) error
 	// The AddPetLabelForm operation with its status code, headers and body.
 	AddPetLabelFormWithHTTPInfo(ctx context.Context, petId int64, options *opts.AddPetLabelFormOptions, callOptions ...RequestOption) (*ApiResult[any], error)
+	// The AddPetLabelForm operation as a finished request that is not sent.
+	AddPetLabelFormAsRequest(ctx context.Context, petId int64, options *opts.AddPetLabelFormOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The AddPetPhotos operation.
 	AddPetPhotos(ctx context.Context, petId int64, options *opts.AddPetPhotosOptions, callOptions ...RequestOption) ([]Photo, error)
 	// The AddPetPhotos operation with its status code, headers and body.
 	AddPetPhotosWithHTTPInfo(ctx context.Context, petId int64, options *opts.AddPetPhotosOptions, callOptions ...RequestOption) (*ApiResult[[]Photo], error)
+	// The AddPetPhotos operation as a finished request that is not sent.
+	AddPetPhotosAsRequest(ctx context.Context, petId int64, options *opts.AddPetPhotosOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The AddPetPhotos operation with its response body as an unread stream.
+	AddPetPhotosWithStreamingResponse(ctx context.Context, petId int64, options *opts.AddPetPhotosOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The AddPetTreatment operation.
 	AddPetTreatment(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (*PetTreatment, error)
 	// The AddPetTreatment operation with its status code, headers and body.
 	AddPetTreatmentWithHTTPInfo(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (*ApiResult[PetTreatment], error)
+	// The AddPetTreatment operation as a finished request that is not sent.
+	AddPetTreatmentAsRequest(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The AddPetTreatment operation with its response body as an unread stream.
+	AddPetTreatmentWithStreamingResponse(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The AppendPetNote operation.
 	AppendPetNote(ctx context.Context, petId int64, options *opts.AppendPetNoteOptions, callOptions ...RequestOption) error
 	// The AppendPetNote operation with its status code, headers and body.
 	AppendPetNoteWithHTTPInfo(ctx context.Context, petId int64, options *opts.AppendPetNoteOptions, callOptions ...RequestOption) (*ApiResult[any], error)
+	// The AppendPetNote operation as a finished request that is not sent.
+	AppendPetNoteAsRequest(ctx context.Context, petId int64, options *opts.AppendPetNoteOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The AttachPetFiles operation.
 	AttachPetFiles(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (*ApiResponse, error)
 	// The AttachPetFiles operation with its status code, headers and body.
 	AttachPetFilesWithHTTPInfo(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
+	// The AttachPetFiles operation as a finished request that is not sent.
+	AttachPetFilesAsRequest(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The AttachPetFiles operation with its response body as an unread stream.
+	AttachPetFilesWithStreamingResponse(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The AttachPetImage operation.
 	AttachPetImage(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (*ApiResponse, error)
 	// The AttachPetImage operation with its status code, headers and body.
 	AttachPetImageWithHTTPInfo(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
+	// The AttachPetImage operation as a finished request that is not sent.
+	AttachPetImageAsRequest(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The AttachPetImage operation with its response body as an unread stream.
+	AttachPetImageWithStreamingResponse(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The CreateAdoption operation.
 	CreateAdoption(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*Adoption, error)
 	// The CreateAdoption operation with its status code, headers and body.
 	CreateAdoptionWithHTTPInfo(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*ApiResult[Adoption], error)
+	// The CreateAdoption operation as a finished request that is not sent.
+	CreateAdoptionAsRequest(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The CreateAdoption operation with its response body as an unread stream.
+	CreateAdoptionWithStreamingResponse(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The DeletePet operation.
 	DeletePet(ctx context.Context, petId int64, options *opts.DeletePetOptions, callOptions ...RequestOption) error
 	// The DeletePet operation with its status code, headers and body.
 	DeletePetWithHTTPInfo(ctx context.Context, petId int64, options *opts.DeletePetOptions, callOptions ...RequestOption) (*ApiResult[any], error)
+	// The DeletePet operation as a finished request that is not sent.
+	DeletePetAsRequest(ctx context.Context, petId int64, options *opts.DeletePetOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The DownloadPetDocument operation.
 	DownloadPetDocument(ctx context.Context, petId int64, documentId int64, callOptions ...RequestOption) (*ByteStream, error)
 	// The DownloadPetDocument operation with its status code, headers and body.
 	DownloadPetDocumentWithHTTPInfo(ctx context.Context, petId int64, documentId int64, callOptions ...RequestOption) (*ApiResult[ByteStream], error)
+	// The DownloadPetDocument operation as a finished request that is not sent.
+	DownloadPetDocumentAsRequest(ctx context.Context, petId int64, documentId int64, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The FindPetsBornOn operation.
 	FindPetsBornOn(ctx context.Context, bornOn civil.Date, callOptions ...RequestOption) ([]Pet, error)
 	// The FindPetsBornOn operation with its status code, headers and body.
 	FindPetsBornOnWithHTTPInfo(ctx context.Context, bornOn civil.Date, callOptions ...RequestOption) (*ApiResult[[]Pet], error)
+	// The FindPetsBornOn operation as a finished request that is not sent.
+	FindPetsBornOnAsRequest(ctx context.Context, bornOn civil.Date, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The FindPetsBornOn operation with its response body as an unread stream.
+	FindPetsBornOnWithStreamingResponse(ctx context.Context, bornOn civil.Date, callOptions ...RequestOption) (*ByteStream, error)
 	// The FindPetsByStatus operation.
 	//
 	// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
@@ -264,22 +302,44 @@ type PetApiInterface interface {
 	//
 	// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 	FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*ApiResult[[]Pet], error)
+	// The FindPetsByStatus operation as a finished request that is not sent.
+	//
+	// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+	FindPetsByStatusAsRequest(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The FindPetsByStatus operation with its response body as an unread stream.
+	//
+	// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+	FindPetsByStatusWithStreamingResponse(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetExternalPetInfo operation.
 	GetExternalPetInfo(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions ...RequestOption) (*Pet, error)
 	// The GetExternalPetInfo operation with its status code, headers and body.
 	GetExternalPetInfoWithHTTPInfo(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions ...RequestOption) (*ApiResult[Pet], error)
+	// The GetExternalPetInfo operation as a finished request that is not sent.
+	GetExternalPetInfoAsRequest(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The GetExternalPetInfo operation with its response body as an unread stream.
+	GetExternalPetInfoWithStreamingResponse(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetMultiServerPetInfo operation.
 	GetMultiServerPetInfo(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (*Pet, error)
 	// The GetMultiServerPetInfo operation with its status code, headers and body.
 	GetMultiServerPetInfoWithHTTPInfo(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (*ApiResult[Pet], error)
+	// The GetMultiServerPetInfo operation as a finished request that is not sent.
+	GetMultiServerPetInfoAsRequest(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The GetMultiServerPetInfo operation with its response body as an unread stream.
+	GetMultiServerPetInfoWithStreamingResponse(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetAvatar operation.
 	GetPetAvatar(ctx context.Context, petId int64, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetAvatar operation with its status code, headers and body.
 	GetPetAvatarWithHTTPInfo(ctx context.Context, petId int64, callOptions ...RequestOption) (*ApiResult[ByteStream], error)
+	// The GetPetAvatar operation as a finished request that is not sent.
+	GetPetAvatarAsRequest(ctx context.Context, petId int64, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetPetAvatarThumbnail operation.
 	GetPetAvatarThumbnail(ctx context.Context, petId int64, callOptions ...RequestOption) ([]byte, error)
 	// The GetPetAvatarThumbnail operation with its status code, headers and body.
 	GetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId int64, callOptions ...RequestOption) (*ApiResult[[]byte], error)
+	// The GetPetAvatarThumbnail operation as a finished request that is not sent.
+	GetPetAvatarThumbnailAsRequest(ctx context.Context, petId int64, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The GetPetAvatarThumbnail operation with its response body as an unread stream.
+	GetPetAvatarThumbnailWithStreamingResponse(ctx context.Context, petId int64, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetById operation.
 	//
 	// Deprecated: This operation is deprecated.
@@ -288,172 +348,300 @@ type PetApiInterface interface {
 	//
 	// Deprecated: This operation is deprecated.
 	GetPetByIdWithHTTPInfo(ctx context.Context, petId int64, server GetPetByIdServer, callOptions ...RequestOption) (*ApiResult[Pet], error)
+	// The GetPetById operation as a finished request that is not sent.
+	//
+	// Deprecated: This operation is deprecated.
+	GetPetByIdAsRequest(ctx context.Context, petId int64, server GetPetByIdServer, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The GetPetById operation with its response body as an unread stream.
+	//
+	// Deprecated: This operation is deprecated.
+	GetPetByIdWithStreamingResponse(ctx context.Context, petId int64, server GetPetByIdServer, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetByName operation.
 	GetPetByName(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (*Pet, error)
 	// The GetPetByName operation with its status code, headers and body.
 	GetPetByNameWithHTTPInfo(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (*ApiResult[Pet], error)
+	// The GetPetByName operation as a finished request that is not sent.
+	GetPetByNameAsRequest(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The GetPetByName operation with its response body as an unread stream.
+	GetPetByNameWithStreamingResponse(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetByNote operation.
 	GetPetByNote(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (*Pet, error)
 	// The GetPetByNote operation with its status code, headers and body.
 	GetPetByNoteWithHTTPInfo(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (*ApiResult[Pet], error)
+	// The GetPetByNote operation as a finished request that is not sent.
+	GetPetByNoteAsRequest(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The GetPetByNote operation with its response body as an unread stream.
+	GetPetByNoteWithStreamingResponse(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetPassport operation.
 	GetPetPassport(ctx context.Context, petId int64, callOptions ...RequestOption) (*PetPassport, error)
 	// The GetPetPassport operation with its status code, headers and body.
 	GetPetPassportWithHTTPInfo(ctx context.Context, petId int64, callOptions ...RequestOption) (*ApiResult[PetPassport], error)
+	// The GetPetPassport operation as a finished request that is not sent.
+	GetPetPassportAsRequest(ctx context.Context, petId int64, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The GetPetPassport operation with its response body as an unread stream.
+	GetPetPassportWithStreamingResponse(ctx context.Context, petId int64, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetPhoto operation.
 	GetPetPhoto(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetPhoto operation with its status code, headers and body.
 	GetPetPhotoWithHTTPInfo(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ApiResult[ByteStream], error)
+	// The GetPetPhoto operation as a finished request that is not sent.
+	GetPetPhotoAsRequest(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetPetPhotoJpeg operation.
 	GetPetPhotoJpeg(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetPhotoJpeg operation with its status code, headers and body.
 	GetPetPhotoJpegWithHTTPInfo(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ApiResult[ByteStream], error)
+	// The GetPetPhotoJpeg operation as a finished request that is not sent.
+	GetPetPhotoJpegAsRequest(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetPetPhotoPng operation.
 	GetPetPhotoPng(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetPhotoPng operation with its status code, headers and body.
 	GetPetPhotoPngWithHTTPInfo(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ApiResult[ByteStream], error)
+	// The GetPetPhotoPng operation as a finished request that is not sent.
+	GetPetPhotoPngAsRequest(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetPetSummary operation.
 	GetPetSummary(ctx context.Context, petId int64, asOf civil.Date, options *opts.GetPetSummaryOptions, callOptions ...RequestOption) (string, error)
 	// The GetPetSummary operation with its status code, headers and body.
 	GetPetSummaryWithHTTPInfo(ctx context.Context, petId int64, asOf civil.Date, options *opts.GetPetSummaryOptions, callOptions ...RequestOption) (*ApiResult[string], error)
+	// The GetPetSummary operation as a finished request that is not sent.
+	GetPetSummaryAsRequest(ctx context.Context, petId int64, asOf civil.Date, options *opts.GetPetSummaryOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The GetPetSummary operation with its response body as an unread stream.
+	GetPetSummaryWithStreamingResponse(ctx context.Context, petId int64, asOf civil.Date, options *opts.GetPetSummaryOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetTag operation.
 	GetPetTag(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions ...RequestOption) (*Pet, error)
 	// The GetPetTag operation with its status code, headers and body.
 	GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions ...RequestOption) (*ApiResult[Pet], error)
+	// The GetPetTag operation as a finished request that is not sent.
+	GetPetTagAsRequest(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The GetPetTag operation with its response body as an unread stream.
+	GetPetTagWithStreamingResponse(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetStagingPetInfo operation.
 	GetStagingPetInfo(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (*Pet, error)
 	// The GetStagingPetInfo operation with its status code, headers and body.
 	GetStagingPetInfoWithHTTPInfo(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (*ApiResult[Pet], error)
+	// The GetStagingPetInfo operation as a finished request that is not sent.
+	GetStagingPetInfoAsRequest(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The GetStagingPetInfo operation with its response body as an unread stream.
+	GetStagingPetInfoWithStreamingResponse(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (*ByteStream, error)
 	// The ListPetArchive operation.
 	ListPetArchive(ctx context.Context, options *opts.ListPetArchiveOptions, callOptions ...RequestOption) (*PetArchivePage, error)
 	// The ListPetArchive operation with its status code, headers and body.
 	ListPetArchiveWithHTTPInfo(ctx context.Context, options *opts.ListPetArchiveOptions, callOptions ...RequestOption) (*ApiResult[PetArchivePage], error)
+	// The ListPetArchive operation as a finished request that is not sent.
+	ListPetArchiveAsRequest(ctx context.Context, options *opts.ListPetArchiveOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The ListPetArchive operation with its response body as an unread stream.
+	ListPetArchiveWithStreamingResponse(ctx context.Context, options *opts.ListPetArchiveOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The ListPetCatalog operation.
 	ListPetCatalog(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) (*PetCatalogPage, error)
 	// The ListPetCatalog operation with its status code, headers and body.
 	ListPetCatalogWithHTTPInfo(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) (*ApiResult[PetCatalogPage], error)
+	// The ListPetCatalog operation as a finished request that is not sent.
+	ListPetCatalogAsRequest(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The ListPetCatalog operation with its response body as an unread stream.
+	ListPetCatalogWithStreamingResponse(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The items of the ListPetCatalog operation, read page by page.
 	ListPetCatalogPages(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) *Paginator[Pet, string]
 	// The ListPetEvents operation.
 	ListPetEvents(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) (*PetEventPage, error)
 	// The ListPetEvents operation with its status code, headers and body.
 	ListPetEventsWithHTTPInfo(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) (*ApiResult[PetEventPage], error)
+	// The ListPetEvents operation as a finished request that is not sent.
+	ListPetEventsAsRequest(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The ListPetEvents operation with its response body as an unread stream.
+	ListPetEventsWithStreamingResponse(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The items of the ListPetEvents operation, read page by page.
 	ListPetEventsPages(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) *Paginator[string, string]
 	// The ListPetFeed operation.
 	ListPetFeed(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) ([]Pet, error)
 	// The ListPetFeed operation with its status code, headers and body.
 	ListPetFeedWithHTTPInfo(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) (*ApiResult[[]Pet], error)
+	// The ListPetFeed operation as a finished request that is not sent.
+	ListPetFeedAsRequest(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The ListPetFeed operation with its response body as an unread stream.
+	ListPetFeedWithStreamingResponse(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The items of the ListPetFeed operation, read page by page.
 	ListPetFeedPages(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) *Paginator[Pet, NoCursor]
 	// The ListPetMatches operation.
 	ListPetMatches(ctx context.Context, options *opts.ListPetMatchesOptions, callOptions ...RequestOption) (*PetMatchPage, error)
 	// The ListPetMatches operation with its status code, headers and body.
 	ListPetMatchesWithHTTPInfo(ctx context.Context, options *opts.ListPetMatchesOptions, callOptions ...RequestOption) (*ApiResult[PetMatchPage], error)
+	// The ListPetMatches operation as a finished request that is not sent.
+	ListPetMatchesAsRequest(ctx context.Context, options *opts.ListPetMatchesOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The ListPetMatches operation with its response body as an unread stream.
+	ListPetMatchesWithStreamingResponse(ctx context.Context, options *opts.ListPetMatchesOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The ListPetNextUrl operation.
 	ListPetNextUrl(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) (*PetNextUrlPage, error)
 	// The ListPetNextUrl operation with its status code, headers and body.
 	ListPetNextUrlWithHTTPInfo(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) (*ApiResult[PetNextUrlPage], error)
+	// The ListPetNextUrl operation as a finished request that is not sent.
+	ListPetNextUrlAsRequest(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The ListPetNextUrl operation with its response body as an unread stream.
+	ListPetNextUrlWithStreamingResponse(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The items of the ListPetNextUrl operation, read page by page.
 	ListPetNextUrlPages(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) *Paginator[Pet, NoCursor]
 	// The ListPetNotes operation.
 	ListPetNotes(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) (*PetNotePage, error)
 	// The ListPetNotes operation with its status code, headers and body.
 	ListPetNotesWithHTTPInfo(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) (*ApiResult[PetNotePage], error)
+	// The ListPetNotes operation as a finished request that is not sent.
+	ListPetNotesAsRequest(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The ListPetNotes operation with its response body as an unread stream.
+	ListPetNotesWithStreamingResponse(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The items of the ListPetNotes operation, read page by page.
 	ListPetNotesPages(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) *Paginator[string, string]
 	// The ListPetOffsets operation.
 	ListPetOffsets(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) (*PetOffsetPage, error)
 	// The ListPetOffsets operation with its status code, headers and body.
 	ListPetOffsetsWithHTTPInfo(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) (*ApiResult[PetOffsetPage], error)
+	// The ListPetOffsets operation as a finished request that is not sent.
+	ListPetOffsetsAsRequest(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The ListPetOffsets operation with its response body as an unread stream.
+	ListPetOffsetsWithStreamingResponse(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The items of the ListPetOffsets operation, read page by page.
 	ListPetOffsetsPages(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) *Paginator[Pet, int32]
 	// The ListPetPageNumbers operation.
 	ListPetPageNumbers(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) (*PetPageNumberPage, error)
 	// The ListPetPageNumbers operation with its status code, headers and body.
 	ListPetPageNumbersWithHTTPInfo(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) (*ApiResult[PetPageNumberPage], error)
+	// The ListPetPageNumbers operation as a finished request that is not sent.
+	ListPetPageNumbersAsRequest(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The ListPetPageNumbers operation with its response body as an unread stream.
+	ListPetPageNumbersWithStreamingResponse(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The items of the ListPetPageNumbers operation, read page by page.
 	ListPetPageNumbersPages(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) *Paginator[Pet, int32]
 	// The ListPetsAfter operation.
 	ListPetsAfter(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (*PetAfterPage, error)
 	// The ListPetsAfter operation with its status code, headers and body.
 	ListPetsAfterWithHTTPInfo(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (*ApiResult[PetAfterPage], error)
+	// The ListPetsAfter operation as a finished request that is not sent.
+	ListPetsAfterAsRequest(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The ListPetsAfter operation with its response body as an unread stream.
+	ListPetsAfterWithStreamingResponse(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The items of the ListPetsAfter operation, read page by page.
 	ListPetsAfterPages(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) *Paginator[Pet, string]
 	// The PostNote operation.
 	PostNote(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) error
 	// The PostNote operation with its status code, headers and body.
 	PostNoteWithHTTPInfo(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (*ApiResult[any], error)
+	// The PostNote operation as a finished request that is not sent.
+	PostNoteAsRequest(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The PostNoteXml operation.
 	PostNoteXml(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) error
 	// The PostNoteXml operation with its status code, headers and body.
 	PostNoteXmlWithHTTPInfo(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (*ApiResult[any], error)
+	// The PostNoteXml operation as a finished request that is not sent.
+	PostNoteXmlAsRequest(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ReadPetAsMachine operation.
 	ReadPetAsMachine(ctx context.Context, petId int64, options *opts.ReadPetAsMachineOptions, callOptions ...RequestOption) (*Pet, error)
 	// The ReadPetAsMachine operation with its status code, headers and body.
 	ReadPetAsMachineWithHTTPInfo(ctx context.Context, petId int64, options *opts.ReadPetAsMachineOptions, callOptions ...RequestOption) (*ApiResult[Pet], error)
+	// The ReadPetAsMachine operation as a finished request that is not sent.
+	ReadPetAsMachineAsRequest(ctx context.Context, petId int64, options *opts.ReadPetAsMachineOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The ReadPetAsMachine operation with its response body as an unread stream.
+	ReadPetAsMachineWithStreamingResponse(ctx context.Context, petId int64, options *opts.ReadPetAsMachineOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The RecordPetCatalogEntry operation.
 	RecordPetCatalogEntry(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions ...RequestOption) error
 	// The RecordPetCatalogEntry operation with its status code, headers and body.
 	RecordPetCatalogEntryWithHTTPInfo(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions ...RequestOption) (*ApiResult[any], error)
+	// The RecordPetCatalogEntry operation as a finished request that is not sent.
+	RecordPetCatalogEntryAsRequest(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The RegisterPetWebhook operation.
 	RegisterPetWebhook(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) error
 	// The RegisterPetWebhook operation with its status code, headers and body.
 	RegisterPetWebhookWithHTTPInfo(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) (*ApiResult[any], error)
+	// The RegisterPetWebhook operation as a finished request that is not sent.
+	RegisterPetWebhookAsRequest(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The SchedulePetReminder operation.
 	SchedulePetReminder(ctx context.Context, petId int64, options *opts.SchedulePetReminderOptions, petLabel *PetLabel, callOptions ...RequestOption) error
 	// The SchedulePetReminder operation with its status code, headers and body.
 	SchedulePetReminderWithHTTPInfo(ctx context.Context, petId int64, options *opts.SchedulePetReminderOptions, petLabel *PetLabel, callOptions ...RequestOption) (*ApiResult[any], error)
+	// The SchedulePetReminder operation as a finished request that is not sent.
+	SchedulePetReminderAsRequest(ctx context.Context, petId int64, options *opts.SchedulePetReminderOptions, petLabel *PetLabel, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The SearchPetsByOwner operation.
 	SearchPetsByOwner(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (*PetNotePage, error)
 	// The SearchPetsByOwner operation with its status code, headers and body.
 	SearchPetsByOwnerWithHTTPInfo(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (*ApiResult[PetNotePage], error)
+	// The SearchPetsByOwner operation as a finished request that is not sent.
+	SearchPetsByOwnerAsRequest(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The SearchPetsByOwner operation with its response body as an unread stream.
+	SearchPetsByOwnerWithStreamingResponse(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The items of the SearchPetsByOwner operation, read page by page.
 	SearchPetsByOwnerPages(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) *Paginator[string, string]
 	// The SetPetAvatar operation.
 	SetPetAvatar(ctx context.Context, petId int64, setPetAvatarRequest SetPetAvatarRequest, callOptions ...RequestOption) error
 	// The SetPetAvatar operation with its status code, headers and body.
 	SetPetAvatarWithHTTPInfo(ctx context.Context, petId int64, setPetAvatarRequest SetPetAvatarRequest, callOptions ...RequestOption) (*ApiResult[any], error)
+	// The SetPetAvatar operation as a finished request that is not sent.
+	SetPetAvatarAsRequest(ctx context.Context, petId int64, setPetAvatarRequest SetPetAvatarRequest, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The SetPetAvatarJpeg operation.
 	SetPetAvatarJpeg(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) error
 	// The SetPetAvatarJpeg operation with its status code, headers and body.
 	SetPetAvatarJpegWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ApiResult[any], error)
+	// The SetPetAvatarJpeg operation as a finished request that is not sent.
+	SetPetAvatarJpegAsRequest(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The SetPetAvatarPng operation.
 	SetPetAvatarPng(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) error
 	// The SetPetAvatarPng operation with its status code, headers and body.
 	SetPetAvatarPngWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ApiResult[any], error)
+	// The SetPetAvatarPng operation as a finished request that is not sent.
+	SetPetAvatarPngAsRequest(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The SetPetAvatarThumbnail operation.
 	SetPetAvatarThumbnail(ctx context.Context, petId int64, setPetAvatarThumbnailRequest SetPetAvatarThumbnailRequest, callOptions ...RequestOption) error
 	// The SetPetAvatarThumbnail operation with its status code, headers and body.
 	SetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId int64, setPetAvatarThumbnailRequest SetPetAvatarThumbnailRequest, callOptions ...RequestOption) (*ApiResult[any], error)
+	// The SetPetAvatarThumbnail operation as a finished request that is not sent.
+	SetPetAvatarThumbnailAsRequest(ctx context.Context, petId int64, setPetAvatarThumbnailRequest SetPetAvatarThumbnailRequest, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The SetPetPreferences operation.
 	SetPetPreferences(ctx context.Context, petId int64, options *opts.SetPetPreferencesOptions, callOptions ...RequestOption) (*ApiResponse, error)
 	// The SetPetPreferences operation with its status code, headers and body.
 	SetPetPreferencesWithHTTPInfo(ctx context.Context, petId int64, options *opts.SetPetPreferencesOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
+	// The SetPetPreferences operation as a finished request that is not sent.
+	SetPetPreferencesAsRequest(ctx context.Context, petId int64, options *opts.SetPetPreferencesOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The SetPetPreferences operation with its response body as an unread stream.
+	SetPetPreferencesWithStreamingResponse(ctx context.Context, petId int64, options *opts.SetPetPreferencesOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The UpdatePet operation.
 	UpdatePet(ctx context.Context, petId int64, pet Pet, callOptions ...RequestOption) (*Pet, error)
 	// The UpdatePet operation with its status code, headers and body.
 	UpdatePetWithHTTPInfo(ctx context.Context, petId int64, pet Pet, callOptions ...RequestOption) (*ApiResult[Pet], error)
+	// The UpdatePet operation as a finished request that is not sent.
+	UpdatePetAsRequest(ctx context.Context, petId int64, pet Pet, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The UpdatePet operation with its response body as an unread stream.
+	UpdatePetWithStreamingResponse(ctx context.Context, petId int64, pet Pet, callOptions ...RequestOption) (*ByteStream, error)
 	// The UpdatePetProfile operation.
 	UpdatePetProfile(ctx context.Context, petId int64, petProfileUpdate PetProfileUpdate, callOptions ...RequestOption) error
 	// The UpdatePetProfile operation with its status code, headers and body.
 	UpdatePetProfileWithHTTPInfo(ctx context.Context, petId int64, petProfileUpdate PetProfileUpdate, callOptions ...RequestOption) (*ApiResult[any], error)
+	// The UpdatePetProfile operation as a finished request that is not sent.
+	UpdatePetProfileAsRequest(ctx context.Context, petId int64, petProfileUpdate PetProfileUpdate, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The UploadPetCertificate operation.
 	UploadPetCertificate(ctx context.Context, petId int64, options *opts.UploadPetCertificateOptions, callOptions ...RequestOption) (*ApiResponse, error)
 	// The UploadPetCertificate operation with its status code, headers and body.
 	UploadPetCertificateWithHTTPInfo(ctx context.Context, petId int64, options *opts.UploadPetCertificateOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
+	// The UploadPetCertificate operation as a finished request that is not sent.
+	UploadPetCertificateAsRequest(ctx context.Context, petId int64, options *opts.UploadPetCertificateOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The UploadPetCertificate operation with its response body as an unread stream.
+	UploadPetCertificateWithStreamingResponse(ctx context.Context, petId int64, options *opts.UploadPetCertificateOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The UploadPetDocument operation.
 	UploadPetDocument(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (*ApiResponse, error)
 	// The UploadPetDocument operation with its status code, headers and body.
 	UploadPetDocumentWithHTTPInfo(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
+	// The UploadPetDocument operation as a finished request that is not sent.
+	UploadPetDocumentAsRequest(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The UploadPetDocument operation with its response body as an unread stream.
+	UploadPetDocumentWithStreamingResponse(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The UploadPetDocumentOctet operation.
 	UploadPetDocumentOctet(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ApiResponse, error)
 	// The UploadPetDocumentOctet operation with its status code, headers and body.
 	UploadPetDocumentOctetWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
+	// The UploadPetDocumentOctet operation as a finished request that is not sent.
+	UploadPetDocumentOctetAsRequest(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The UploadPetDocumentOctet operation with its response body as an unread stream.
+	UploadPetDocumentOctetWithStreamingResponse(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ByteStream, error)
 	// The UploadPetScan operation.
 	UploadPetScan(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ByteStream, error)
 	// The UploadPetScan operation with its status code, headers and body.
 	UploadPetScanWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ApiResult[ByteStream], error)
+	// The UploadPetScan operation as a finished request that is not sent.
+	UploadPetScanAsRequest(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error)
 }
 
 var _ PetApiInterface = (*PetApi)(nil)
@@ -463,7 +651,7 @@ var _ PetApiInterface = (*PetApi)(nil)
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param pet: Create a new pet in the store (required)
 // param options: The operation has no query, header, form or cookie parameters, so pass nil.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -485,42 +673,16 @@ func (a *PetApi) AddPet(ctx context.Context, pet Pet, options *opts.AddPetOption
 
 // AddPetWithHTTPInfo Add a new pet to the store, with its status code, headers and body.
 func (a *PetApi) AddPetWithHTTPInfo(ctx context.Context, pet Pet, options *opts.AddPetOptions, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
+	params, err := a.addPetParams(ctx, pet, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-
-	path := "/pet"
-
-	queryParams := make(map[string]any)
-
-	headerParams := make(map[string]string)
-
-	var requestBody any = pet
-
-	response, err := a.invokeApi(invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "addPet",
-		urlTemplate:  "/pet",
-		call:         call,
-		order:        []string{},
-		method:       "POST",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "Pet",
-		auth:         nil,
-		schemes:      []string{"apiKeyHeader", "petStoreBearer"},
-		schemeGroups: [][]string{{"apiKeyHeader"}, {"petStoreBearer"}},
-	})
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -550,7 +712,7 @@ func (a *PetApi) AddPetWithHTTPInfo(ctx context.Context, pet Pet, options *opts.
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "POST", path)
+				return nil, attachResponseContext(err, response, "POST", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -558,7 +720,7 @@ func (a *PetApi) AddPetWithHTTPInfo(ctx context.Context, pet Pet, options *opts.
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -572,13 +734,13 @@ func (a *PetApi) AddPetWithHTTPInfo(ctx context.Context, pet Pet, options *opts.
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.AddPet: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.AddPet: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", params.path)
 		}
 		dataPtr = &data
 	}
@@ -591,11 +753,75 @@ func (a *PetApi) AddPetWithHTTPInfo(ctx context.Context, pet Pet, options *opts.
 	}, nil
 }
 
+/* addPetParams checks the arguments of AddPet and describes its call. */
+func (a *PetApi) addPetParams(ctx context.Context, pet Pet, options *opts.AddPetOptions, callOptions []RequestOption) (*invokeApiParams, error) {
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/pet"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any = pet
+
+	return a.atRequestURL(&invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "addPet",
+		urlTemplate:  "/pet",
+		order:        []string{},
+		method:       "POST",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "Pet",
+		auth:         nil,
+		schemes:      []string{"apiKeyHeader", "petStoreBearer"},
+		schemeGroups: [][]string{{"apiKeyHeader"}, {"petStoreBearer"}},
+	}), nil
+}
+
+// AddPetAsRequest builds the request of AddPet and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) AddPetAsRequest(ctx context.Context, pet Pet, options *opts.AddPetOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.addPetParams(ctx, pet, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// AddPetWithStreamingResponse performs the AddPet operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) AddPetWithStreamingResponse(ctx context.Context, pet Pet, options *opts.AddPetOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.addPetParams(ctx, pet, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
+
 // AddPetLabel Add a label to a pet
 // Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -612,10 +838,30 @@ func (a *PetApi) AddPetLabel(ctx context.Context, petId int64, petLabel PetLabel
 
 // AddPetLabelWithHTTPInfo Add a label to a pet, with its status code, headers and body.
 func (a *PetApi) AddPetLabelWithHTTPInfo(ctx context.Context, petId int64, petLabel PetLabel, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	params, err := a.addPetLabelParams(ctx, petId, petLabel, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* addPetLabelParams checks the arguments of AddPetLabel and describes its call. */
+func (a *PetApi) addPetLabelParams(ctx context.Context, petId int64, petLabel PetLabel, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -643,12 +889,11 @@ func (a *PetApi) AddPetLabelWithHTTPInfo(ctx context.Context, petId int64, petLa
 
 	var requestBody any = petLabel
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "addPetLabel",
 		urlTemplate:  "/pet/{petId}/label",
-		call:         call,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -661,17 +906,18 @@ func (a *PetApi) AddPetLabelWithHTTPInfo(ctx context.Context, petId int64, petLa
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// AddPetLabelAsRequest builds the request of AddPetLabel and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) AddPetLabelAsRequest(ctx context.Context, petId int64, petLabel PetLabel, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.addPetLabelParams(ctx, petId, petLabel, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	return a.buildRequest(params)
 }
 
 // AddPetLabelForm Add a label to a pet
@@ -679,7 +925,7 @@ func (a *PetApi) AddPetLabelWithHTTPInfo(ctx context.Context, petId int64, petLa
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -696,10 +942,30 @@ func (a *PetApi) AddPetLabelForm(ctx context.Context, petId int64, options *opts
 
 // AddPetLabelFormWithHTTPInfo Add a label to a pet, with its status code, headers and body.
 func (a *PetApi) AddPetLabelFormWithHTTPInfo(ctx context.Context, petId int64, options *opts.AddPetLabelFormOptions, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	params, err := a.addPetLabelFormParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* addPetLabelFormParams checks the arguments of AddPetLabelForm and describes its call. */
+func (a *PetApi) addPetLabelFormParams(ctx context.Context, petId int64, options *opts.AddPetLabelFormOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -737,12 +1003,11 @@ func (a *PetApi) AddPetLabelFormWithHTTPInfo(ctx context.Context, petId int64, o
 	}
 	var requestBody any = formBody
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "addPetLabel_form",
 		urlTemplate:  "/pet/{petId}/label",
-		call:         call,
 		order:        []string{"label"},
 		method:       "POST",
 		path:         path,
@@ -755,17 +1020,18 @@ func (a *PetApi) AddPetLabelFormWithHTTPInfo(ctx context.Context, petId int64, o
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// AddPetLabelFormAsRequest builds the request of AddPetLabelForm and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) AddPetLabelFormAsRequest(ctx context.Context, petId int64, options *opts.AddPetLabelFormOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.addPetLabelFormParams(ctx, petId, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	return a.buildRequest(params)
 }
 
 // AddPetPhotos Add photos to the pet's gallery
@@ -773,7 +1039,7 @@ func (a *PetApi) AddPetLabelFormWithHTTPInfo(ctx context.Context, petId int64, o
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -796,10 +1062,88 @@ func (a *PetApi) AddPetPhotos(ctx context.Context, petId int64, options *opts.Ad
 
 // AddPetPhotosWithHTTPInfo Add photos to the pet's gallery, with its status code, headers and body.
 func (a *PetApi) AddPetPhotosWithHTTPInfo(ctx context.Context, petId int64, options *opts.AddPetPhotosOptions, callOptions ...RequestOption) (_ *ApiResult[[]Photo], callErr error) {
+	params, err := a.addPetPhotosParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	var data []Photo
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *[]Photo
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[[]Photo]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "POST", params.path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.AddPetPhotos: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", params.path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[[]Photo]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* addPetPhotosParams checks the arguments of AddPetPhotos and describes its call. */
+func (a *PetApi) addPetPhotosParams(ctx context.Context, petId int64, options *opts.AddPetPhotosOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -838,12 +1182,11 @@ func (a *PetApi) AddPetPhotosWithHTTPInfo(ctx context.Context, petId int64, opti
 	}
 	var requestBody any = formBody
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "addPetPhotos",
 		urlTemplate:  "/pet/{petId}/photos",
-		call:         call,
 		order:        []string{"files", "metadata"},
 		method:       "POST",
 		path:         path,
@@ -856,82 +1199,43 @@ func (a *PetApi) AddPetPhotosWithHTTPInfo(ctx context.Context, petId int64, opti
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// AddPetPhotosAsRequest builds the request of AddPetPhotos and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) AddPetPhotosAsRequest(ctx context.Context, petId int64, options *opts.AddPetPhotosOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.addPetPhotosParams(ctx, petId, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
+	return a.buildRequest(params)
+}
 
-	var data []Photo
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *[]Photo
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if isJSONNull([]byte(response.Body)) {
-				/* A bare JSON null is an absent body, not a value to decode: decoding
-				 * it would fabricate a default-valued model (or trip the model's
-				 * required-field check). Leave dataPtr nil so the convenience method
-				 * raises the empty-body ApiException like the other SDKs. */
-				return &ApiResult[[]Photo]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "POST", path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.AddPetPhotos: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
-		}
-		dataPtr = &data
+// AddPetPhotosWithStreamingResponse performs the AddPetPhotos operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) AddPetPhotosWithStreamingResponse(ctx context.Context, petId int64, options *opts.AddPetPhotosOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.addPetPhotosParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
 	}
-
-	return &ApiResult[[]Photo]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
 // AddPetTreatment Record a treatment for a pet
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The operation has no query, header, form or cookie parameters, so pass nil.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // POST /pet/{petId}/treatment
 func (a *PetApi) AddPetTreatment(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (*PetTreatment, error) {
@@ -950,56 +1254,16 @@ func (a *PetApi) AddPetTreatment(ctx context.Context, petId int64, petTreatment 
 
 // AddPetTreatmentWithHTTPInfo Record a treatment for a pet, with its status code, headers and body.
 func (a *PetApi) AddPetTreatmentWithHTTPInfo(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (_ *ApiResult[PetTreatment], callErr error) {
+	params, err := a.addPetTreatmentParams(ctx, petId, petTreatment, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-	if err := requirePathParam("petId", petId); err != nil {
-		return nil, fmt.Errorf("%w when calling PetApi.AddPetTreatment", err)
-	}
-
-	path := "/pet/{petId}/treatment"
-	/* Path params route through serializeStyled so OAS path styles
-	 * (simple/matrix/label) and arrays are applied, and each value is
-	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
-	 * preserves the OAS sub-delimiters). */
-	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
-		if styledErr != nil {
-			return nil, styledErr
-		}
-		path = replacePathParam(path, "petId", fmt.Sprintf("%v", styledValue))
-	}
-
-	queryParams := make(map[string]any)
-
-	headerParams := make(map[string]string)
-
-	var requestBody any = petTreatment
-
-	response, err := a.invokeApi(invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "addPetTreatment",
-		urlTemplate:  "/pet/{petId}/treatment",
-		call:         call,
-		order:        []string{},
-		method:       "POST",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "PetTreatment",
-		auth:         nil,
-		schemes:      []string{"petStoreBasic", "petStoreBearer"},
-		schemeGroups: [][]string{},
-	})
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -1029,7 +1293,7 @@ func (a *PetApi) AddPetTreatmentWithHTTPInfo(ctx context.Context, petId int64, p
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "POST", path)
+				return nil, attachResponseContext(err, response, "POST", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -1037,7 +1301,7 @@ func (a *PetApi) AddPetTreatmentWithHTTPInfo(ctx context.Context, petId int64, p
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -1051,13 +1315,13 @@ func (a *PetApi) AddPetTreatmentWithHTTPInfo(ctx context.Context, petId int64, p
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.AddPetTreatment: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.AddPetTreatment: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", params.path)
 		}
 		dataPtr = &data
 	}
@@ -1070,11 +1334,89 @@ func (a *PetApi) AddPetTreatmentWithHTTPInfo(ctx context.Context, petId int64, p
 	}, nil
 }
 
+/* addPetTreatmentParams checks the arguments of AddPetTreatment and describes its call. */
+func (a *PetApi) addPetTreatmentParams(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions []RequestOption) (*invokeApiParams, error) {
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+	if err := requirePathParam("petId", petId); err != nil {
+		return nil, fmt.Errorf("%w when calling PetApi.AddPetTreatment", err)
+	}
+
+	path := "/pet/{petId}/treatment"
+	/* Path params route through serializeStyled so OAS path styles
+	 * (simple/matrix/label) and arrays are applied, and each value is
+	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
+	 * preserves the OAS sub-delimiters). */
+	{
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		path = replacePathParam(path, "petId", fmt.Sprintf("%v", styledValue))
+	}
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any = petTreatment
+
+	return a.atRequestURL(&invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "addPetTreatment",
+		urlTemplate:  "/pet/{petId}/treatment",
+		order:        []string{},
+		method:       "POST",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "PetTreatment",
+		auth:         nil,
+		schemes:      []string{"petStoreBasic", "petStoreBearer"},
+		schemeGroups: [][]string{},
+	}), nil
+}
+
+// AddPetTreatmentAsRequest builds the request of AddPetTreatment and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) AddPetTreatmentAsRequest(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.addPetTreatmentParams(ctx, petId, petTreatment, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// AddPetTreatmentWithStreamingResponse performs the AddPetTreatment operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) AddPetTreatmentWithStreamingResponse(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.addPetTreatmentParams(ctx, petId, petTreatment, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
+
 // AppendPetNote Appends a note to a pet, where every option is optional and the body is a form
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // POST /pet/{petId}/notes/append
 func (a *PetApi) AppendPetNote(ctx context.Context, petId int64, options *opts.AppendPetNoteOptions, callOptions ...RequestOption) error {
@@ -1088,10 +1430,30 @@ func (a *PetApi) AppendPetNote(ctx context.Context, petId int64, options *opts.A
 
 // AppendPetNoteWithHTTPInfo Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
 func (a *PetApi) AppendPetNoteWithHTTPInfo(ctx context.Context, petId int64, options *opts.AppendPetNoteOptions, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	params, err := a.appendPetNoteParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* appendPetNoteParams checks the arguments of AppendPetNote and describes its call. */
+func (a *PetApi) appendPetNoteParams(ctx context.Context, petId int64, options *opts.AppendPetNoteOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -1128,12 +1490,11 @@ func (a *PetApi) AppendPetNoteWithHTTPInfo(ctx context.Context, petId int64, opt
 	}
 	var requestBody any = formBody
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "appendPetNote",
 		urlTemplate:  "/pet/{petId}/notes/append",
-		call:         call,
 		order:        []string{"note", "pinned"},
 		method:       "POST",
 		path:         path,
@@ -1146,17 +1507,18 @@ func (a *PetApi) AppendPetNoteWithHTTPInfo(ctx context.Context, petId int64, opt
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// AppendPetNoteAsRequest builds the request of AppendPetNote and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) AppendPetNoteAsRequest(ctx context.Context, petId int64, options *opts.AppendPetNoteOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.appendPetNoteParams(ctx, petId, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	return a.buildRequest(params)
 }
 
 // AttachPetFiles Attach files in a multipart/mixed request
@@ -1164,7 +1526,7 @@ func (a *PetApi) AppendPetNoteWithHTTPInfo(ctx context.Context, petId int64, opt
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // POST /pet/{petId}/attachments
 func (a *PetApi) AttachPetFiles(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (*ApiResponse, error) {
@@ -1183,10 +1545,88 @@ func (a *PetApi) AttachPetFiles(ctx context.Context, petId int64, options *opts.
 
 // AttachPetFilesWithHTTPInfo Attach files in a multipart/mixed request, with its status code, headers and body.
 func (a *PetApi) AttachPetFilesWithHTTPInfo(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
+	params, err := a.attachPetFilesParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	var data ApiResponse
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *ApiResponse
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[ApiResponse]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "POST", params.path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.AttachPetFiles: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", params.path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[ApiResponse]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* attachPetFilesParams checks the arguments of AttachPetFiles and describes its call. */
+func (a *PetApi) attachPetFilesParams(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -1227,12 +1667,11 @@ func (a *PetApi) AttachPetFilesWithHTTPInfo(ctx context.Context, petId int64, op
 	}
 	var requestBody any = formBody
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "attachPetFiles",
 		urlTemplate:  "/pet/{petId}/attachments",
-		call:         call,
 		order:        []string{"file", "caption"},
 		method:       "POST",
 		path:         path,
@@ -1245,7 +1684,72 @@ func (a *PetApi) AttachPetFilesWithHTTPInfo(ctx context.Context, petId int64, op
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// AttachPetFilesAsRequest builds the request of AttachPetFiles and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) AttachPetFilesAsRequest(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.attachPetFilesParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// AttachPetFilesWithStreamingResponse performs the AttachPetFiles operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) AttachPetFilesWithStreamingResponse(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.attachPetFilesParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
+
+// AttachPetImage Upload an image whose content type the caller chooses
+// The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+//
+// POST /pet/{petId}/images
+func (a *PetApi) AttachPetImage(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (*ApiResponse, error) {
+	result, err := a.AttachPetImageWithHTTPInfo(ctx, petId, options, callOptions...)
+	if err != nil {
+		return nil, err
+	}
+	/* A body-returning operation that receives no decodable body must surface
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
+	 * matching the throw-on-empty canonical of the other SDKs. */
+	if result.Data == nil {
+		return nil, newEmptyBodyError("AttachPetImage", result.StatusCode, result.RawBody, result.Headers)
+	}
+	return result.Data, nil
+}
+
+// AttachPetImageWithHTTPInfo Upload an image whose content type the caller chooses, with its status code, headers and body.
+func (a *PetApi) AttachPetImageWithHTTPInfo(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
+	params, err := a.attachPetImageParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -1275,7 +1779,7 @@ func (a *PetApi) AttachPetFilesWithHTTPInfo(ctx context.Context, petId int64, op
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "POST", path)
+				return nil, attachResponseContext(err, response, "POST", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -1283,7 +1787,7 @@ func (a *PetApi) AttachPetFilesWithHTTPInfo(ctx context.Context, petId int64, op
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -1297,13 +1801,13 @@ func (a *PetApi) AttachPetFilesWithHTTPInfo(ctx context.Context, petId int64, op
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.AttachPetFiles: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.AttachPetImage: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", params.path)
 		}
 		dataPtr = &data
 	}
@@ -1316,34 +1820,8 @@ func (a *PetApi) AttachPetFilesWithHTTPInfo(ctx context.Context, petId int64, op
 	}, nil
 }
 
-// AttachPetImage Upload an image whose content type the caller chooses
-// The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
-//
-// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
-//
-// POST /pet/{petId}/images
-func (a *PetApi) AttachPetImage(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (*ApiResponse, error) {
-	result, err := a.AttachPetImageWithHTTPInfo(ctx, petId, options, callOptions...)
-	if err != nil {
-		return nil, err
-	}
-	/* A body-returning operation that receives no decodable body must surface
-	 * a typed ApiException rather than hand back a silent nil / zero-value,
-	 * matching the throw-on-empty canonical of the other SDKs. */
-	if result.Data == nil {
-		return nil, newEmptyBodyError("AttachPetImage", result.StatusCode, result.RawBody, result.Headers)
-	}
-	return result.Data, nil
-}
-
-// AttachPetImageWithHTTPInfo Upload an image whose content type the caller chooses, with its status code, headers and body.
-func (a *PetApi) AttachPetImageWithHTTPInfo(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
-	/* The call hook follows the call to its end, the decoding of the response
-	 * included: it is told how the call ended when this method returns. */
-	call := &callState{}
-	defer call.end(&callErr)
+/* attachPetImageParams checks the arguments of AttachPetImage and describes its call. */
+func (a *PetApi) attachPetImageParams(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -1396,12 +1874,11 @@ func (a *PetApi) AttachPetImageWithHTTPInfo(ctx context.Context, petId int64, op
 	}
 	var requestBody any = formBody
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "attachPetImage",
 		urlTemplate:  "/pet/{petId}/images",
-		call:         call,
 		order:        []string{"image", "note"},
 		method:       "POST",
 		path:         path,
@@ -1414,75 +1891,36 @@ func (a *PetApi) AttachPetImageWithHTTPInfo(ctx context.Context, petId int64, op
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// AttachPetImageAsRequest builds the request of AttachPetImage and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) AttachPetImageAsRequest(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.attachPetImageParams(ctx, petId, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
+	return a.buildRequest(params)
+}
 
-	var data ApiResponse
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *ApiResponse
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if isJSONNull([]byte(response.Body)) {
-				/* A bare JSON null is an absent body, not a value to decode: decoding
-				 * it would fabricate a default-valued model (or trip the model's
-				 * required-field check). Leave dataPtr nil so the convenience method
-				 * raises the empty-body ApiException like the other SDKs. */
-				return &ApiResult[ApiResponse]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "POST", path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.AttachPetImage: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
-		}
-		dataPtr = &data
+// AttachPetImageWithStreamingResponse performs the AttachPetImage operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) AttachPetImageWithStreamingResponse(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.attachPetImageParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
 	}
-
-	return &ApiResult[ApiResponse]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
 // CreateAdoption Create an adoption request
@@ -1490,7 +1928,7 @@ func (a *PetApi) AttachPetImageWithHTTPInfo(ctx context.Context, petId int64, op
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The operation has no query, header, form or cookie parameters, so pass nil.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // POST /adoptions
 func (a *PetApi) CreateAdoption(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*Adoption, error) {
@@ -1509,43 +1947,16 @@ func (a *PetApi) CreateAdoption(ctx context.Context, adoption Adoption, options 
 
 // CreateAdoptionWithHTTPInfo Create an adoption request, with its status code, headers and body.
 func (a *PetApi) CreateAdoptionWithHTTPInfo(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (_ *ApiResult[Adoption], callErr error) {
+	params, err := a.createAdoptionParams(ctx, adoption, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-
-	path := "/adoptions"
-
-	queryParams := make(map[string]any)
-
-	headerParams := make(map[string]string)
-
-	var requestBody any = adoption
-
-	response, err := a.invokeApi(invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "createAdoption",
-		urlTemplate:  "/adoptions",
-		call:         call,
-		order:        []string{},
-		method:       "POST",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "Adoption",
-		auth:         nil,
-		schemes:      []string{"adoptionAuth"},
-		schemeGroups: [][]string{{"adoptionAuth"}},
-		scopes:       map[string][]string{"adoptionAuth": {"adoptions:write"}},
-	})
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -1575,7 +1986,7 @@ func (a *PetApi) CreateAdoptionWithHTTPInfo(ctx context.Context, adoption Adopti
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "POST", path)
+				return nil, attachResponseContext(err, response, "POST", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -1583,7 +1994,7 @@ func (a *PetApi) CreateAdoptionWithHTTPInfo(ctx context.Context, adoption Adopti
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -1597,13 +2008,13 @@ func (a *PetApi) CreateAdoptionWithHTTPInfo(ctx context.Context, adoption Adopti
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.CreateAdoption: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.CreateAdoption: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", params.path)
 		}
 		dataPtr = &data
 	}
@@ -1616,13 +2027,78 @@ func (a *PetApi) CreateAdoptionWithHTTPInfo(ctx context.Context, adoption Adopti
 	}, nil
 }
 
+/* createAdoptionParams checks the arguments of CreateAdoption and describes its call. */
+func (a *PetApi) createAdoptionParams(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions []RequestOption) (*invokeApiParams, error) {
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/adoptions"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any = adoption
+
+	return a.atRequestURL(&invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "createAdoption",
+		urlTemplate:  "/adoptions",
+		order:        []string{},
+		method:       "POST",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "Adoption",
+		auth:         nil,
+		schemes:      []string{"adoptionAuth"},
+		schemeGroups: [][]string{{"adoptionAuth"}},
+		scopes:       map[string][]string{"adoptionAuth": {"adoptions:write"}},
+	}), nil
+}
+
+// CreateAdoptionAsRequest builds the request of CreateAdoption and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) CreateAdoptionAsRequest(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.createAdoptionParams(ctx, adoption, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// CreateAdoptionWithStreamingResponse performs the CreateAdoption operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) CreateAdoptionWithStreamingResponse(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.createAdoptionParams(ctx, adoption, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
+
 // DeletePet Deletes a pet
 // Requires the OAuth scopes `pets:write` of `machineAuth`.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param petId: Pet id to delete (required)
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -1639,10 +2115,30 @@ func (a *PetApi) DeletePet(ctx context.Context, petId int64, options *opts.Delet
 
 // DeletePetWithHTTPInfo Deletes a pet, with its status code, headers and body.
 func (a *PetApi) DeletePetWithHTTPInfo(ctx context.Context, petId int64, options *opts.DeletePetOptions, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	params, err := a.deletePetParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* deletePetParams checks the arguments of DeletePet and describes its call. */
+func (a *PetApi) deletePetParams(ctx context.Context, petId int64, options *opts.DeletePetOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -1691,12 +2187,11 @@ func (a *PetApi) DeletePetWithHTTPInfo(ctx context.Context, petId int64, options
 
 	var requestBody any
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "deletePet",
 		urlTemplate:  "/pet/{petId}",
-		call:         call,
 		order:        []string{},
 		method:       "DELETE",
 		path:         path,
@@ -1710,24 +2205,25 @@ func (a *PetApi) DeletePetWithHTTPInfo(ctx context.Context, petId int64, options
 		schemes:      []string{"adminBasic", "machineAuth"},
 		schemeGroups: [][]string{{"adminBasic"}, {"machineAuth"}},
 		scopes:       map[string][]string{"machineAuth": {"pets:write"}},
-	})
+	}), nil
+}
+
+// DeletePetAsRequest builds the request of DeletePet and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) DeletePetAsRequest(ctx context.Context, petId int64, options *opts.DeletePetOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.deletePetParams(ctx, petId, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	return a.buildRequest(params)
 }
 
 // DownloadPetDocument Download a vet document
 // Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -1752,10 +2248,33 @@ func (a *PetApi) DownloadPetDocument(ctx context.Context, petId int64, documentI
 
 // DownloadPetDocumentWithHTTPInfo Download a vet document, with its status code, headers and body.
 func (a *PetApi) DownloadPetDocumentWithHTTPInfo(ctx context.Context, petId int64, documentId int64, callOptions ...RequestOption) (_ *ApiResult[ByteStream], callErr error) {
+	params, err := a.downloadPetDocumentParams(ctx, petId, documentId, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	/* The success response is binary: the body is handed over unread, as a
+	 * ByteStream the caller reads and closes, never buffered here. */
+	data := NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body)
+	return &ApiResult[ByteStream]{
+		StatusCode: streamed.StatusCode,
+		Data:       data,
+		RawBody:    "",
+		Headers:    data.Headers(),
+	}, nil
+}
+
+/* downloadPetDocumentParams checks the arguments of DownloadPetDocument and describes its call. */
+func (a *PetApi) downloadPetDocumentParams(ctx context.Context, petId int64, documentId int64, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -1797,12 +2316,11 @@ func (a *PetApi) DownloadPetDocumentWithHTTPInfo(ctx context.Context, petId int6
 
 	var requestBody any
 
-	streamed, err := a.invokeApiForStream(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "downloadPetDocument",
 		urlTemplate:  "/pet/{petId}/documents/{documentId}",
-		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -1815,27 +2333,25 @@ func (a *PetApi) DownloadPetDocumentWithHTTPInfo(ctx context.Context, petId int6
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// DownloadPetDocumentAsRequest builds the request of DownloadPetDocument and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) DownloadPetDocumentAsRequest(ctx context.Context, petId int64, documentId int64, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.downloadPetDocumentParams(ctx, petId, documentId, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	/* The success response is binary: the body is handed over unread, as a
-	 * ByteStream the caller reads and closes, never buffered here. */
-	data := NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body)
-	return &ApiResult[ByteStream]{
-		StatusCode: streamed.StatusCode,
-		Data:       data,
-		RawBody:    "",
-		Headers:    data.Headers(),
-	}, nil
+	return a.buildRequest(params)
 }
 
 // FindPetsBornOn List pets born on a given date
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param bornOn: Date of birth to match (required)
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // GET /pet/born-on/{bornOn}
 func (a *PetApi) FindPetsBornOn(ctx context.Context, bornOn civil.Date, callOptions ...RequestOption) ([]Pet, error) {
@@ -1855,54 +2371,16 @@ func (a *PetApi) FindPetsBornOn(ctx context.Context, bornOn civil.Date, callOpti
 
 // FindPetsBornOnWithHTTPInfo List pets born on a given date, with its status code, headers and body.
 func (a *PetApi) FindPetsBornOnWithHTTPInfo(ctx context.Context, bornOn civil.Date, callOptions ...RequestOption) (_ *ApiResult[[]Pet], callErr error) {
+	params, err := a.findPetsBornOnParams(ctx, bornOn, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-	if err := requirePathParam("bornOn", bornOn); err != nil {
-		return nil, fmt.Errorf("%w when calling PetApi.FindPetsBornOn", err)
-	}
-
-	path := "/pet/born-on/{bornOn}"
-	/* A date is formatted as YYYY-MM-DD first and then styled like any other
-	 * path value, so a matrix or label style on a date parameter applies too. */
-	{
-		styledValue, styledErr := serializeStyledChecked("bornOn", stringifyDate(bornOn), "path", "string", "", "simple", false)
-		if styledErr != nil {
-			return nil, styledErr
-		}
-		path = replacePathParam(path, "bornOn", fmt.Sprintf("%v", styledValue))
-	}
-
-	queryParams := make(map[string]any)
-
-	headerParams := make(map[string]string)
-
-	var requestBody any
-
-	response, err := a.invokeApi(invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "findPetsBornOn",
-		urlTemplate:  "/pet/born-on/{bornOn}",
-		call:         call,
-		order:        []string{},
-		method:       "GET",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "[]Pet",
-		auth:         nil,
-		schemes:      []string{},
-		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -1932,7 +2410,7 @@ func (a *PetApi) FindPetsBornOnWithHTTPInfo(ctx context.Context, bornOn civil.Da
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
+				return nil, attachResponseContext(err, response, "GET", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -1940,7 +2418,7 @@ func (a *PetApi) FindPetsBornOnWithHTTPInfo(ctx context.Context, bornOn civil.Da
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -1954,13 +2432,13 @@ func (a *PetApi) FindPetsBornOnWithHTTPInfo(ctx context.Context, bornOn civil.Da
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.FindPetsBornOn: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.FindPetsBornOn: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
 		}
 		dataPtr = &data
 	}
@@ -1973,12 +2451,88 @@ func (a *PetApi) FindPetsBornOnWithHTTPInfo(ctx context.Context, bornOn civil.Da
 	}, nil
 }
 
+/* findPetsBornOnParams checks the arguments of FindPetsBornOn and describes its call. */
+func (a *PetApi) findPetsBornOnParams(ctx context.Context, bornOn civil.Date, callOptions []RequestOption) (*invokeApiParams, error) {
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+	if err := requirePathParam("bornOn", bornOn); err != nil {
+		return nil, fmt.Errorf("%w when calling PetApi.FindPetsBornOn", err)
+	}
+
+	path := "/pet/born-on/{bornOn}"
+	/* A date is formatted as YYYY-MM-DD first and then styled like any other
+	 * path value, so a matrix or label style on a date parameter applies too. */
+	{
+		styledValue, styledErr := serializeStyledChecked("bornOn", stringifyDate(bornOn), "path", "string", "", "simple", false)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		path = replacePathParam(path, "bornOn", fmt.Sprintf("%v", styledValue))
+	}
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	return a.atRequestURL(&invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "findPetsBornOn",
+		urlTemplate:  "/pet/born-on/{bornOn}",
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "[]Pet",
+		auth:         nil,
+		schemes:      []string{},
+		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+	}), nil
+}
+
+// FindPetsBornOnAsRequest builds the request of FindPetsBornOn and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) FindPetsBornOnAsRequest(ctx context.Context, bornOn civil.Date, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.findPetsBornOnParams(ctx, bornOn, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// FindPetsBornOnWithStreamingResponse performs the FindPetsBornOn operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) FindPetsBornOnWithStreamingResponse(ctx context.Context, bornOn civil.Date, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.findPetsBornOnParams(ctx, bornOn, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
+
 // FindPetsByStatus Finds Pets by status
 // See https://example.com/docs/filtering Find out more about filtering
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -2006,10 +2560,88 @@ func (a *PetApi) FindPetsByStatus(ctx context.Context, options *opts.FindPetsByS
 //
 // Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 func (a *PetApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (_ *ApiResult[[]Pet], callErr error) {
+	params, err := a.findPetsByStatusParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	var data []Pet
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *[]Pet
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[[]Pet]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", params.path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.FindPetsByStatus: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[[]Pet]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* findPetsByStatusParams checks the arguments of FindPetsByStatus and describes its call. */
+func (a *PetApi) findPetsByStatusParams(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -2073,12 +2705,11 @@ func (a *PetApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts
 
 	var requestBody any
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "findPetsByStatus",
 		urlTemplate:  "/pet/findByStatus",
-		call:         call,
 		order:        []string{"status", "filter", "bornAfter", "2ndPage"},
 		method:       "GET",
 		path:         path,
@@ -2091,82 +2722,47 @@ func (a *PetApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// FindPetsByStatusAsRequest builds the request of FindPetsByStatus and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+//
+// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+func (a *PetApi) FindPetsByStatusAsRequest(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.findPetsByStatusParams(ctx, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
+	return a.buildRequest(params)
+}
 
-	var data []Pet
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *[]Pet
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if isJSONNull([]byte(response.Body)) {
-				/* A bare JSON null is an absent body, not a value to decode: decoding
-				 * it would fabricate a default-valued model (or trip the model's
-				 * required-field check). Leave dataPtr nil so the convenience method
-				 * raises the empty-body ApiException like the other SDKs. */
-				return &ApiResult[[]Pet]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.FindPetsByStatus: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
-		}
-		dataPtr = &data
+// FindPetsByStatusWithStreamingResponse performs the FindPetsByStatus operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+//
+// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+func (a *PetApi) FindPetsByStatusWithStreamingResponse(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.findPetsByStatusParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
 	}
-
-	return &ApiResult[[]Pet]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
 // GetExternalPetInfo Get external pet info
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param server: The server to send the request to, or nil for the default.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // GET /pet/{petId}/external
 func (a *PetApi) GetExternalPetInfo(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions ...RequestOption) (*Pet, error) {
@@ -2185,10 +2781,88 @@ func (a *PetApi) GetExternalPetInfo(ctx context.Context, petId int64, server Get
 
 // GetExternalPetInfoWithHTTPInfo Get external pet info, with its status code, headers and body.
 func (a *PetApi) GetExternalPetInfoWithHTTPInfo(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
+	params, err := a.getExternalPetInfoParams(ctx, petId, server, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	var data Pet
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *Pet
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[Pet]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", params.path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetExternalPetInfo: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[Pet]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* getExternalPetInfoParams checks the arguments of GetExternalPetInfo and describes its call. */
+func (a *PetApi) getExternalPetInfoParams(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -2222,12 +2896,11 @@ func (a *PetApi) GetExternalPetInfoWithHTTPInfo(ctx context.Context, petId int64
 
 	var requestBody any
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getExternalPetInfo",
 		urlTemplate:  "/pet/{petId}/external",
-		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -2240,7 +2913,71 @@ func (a *PetApi) GetExternalPetInfoWithHTTPInfo(ctx context.Context, petId int64
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// GetExternalPetInfoAsRequest builds the request of GetExternalPetInfo and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) GetExternalPetInfoAsRequest(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.getExternalPetInfoParams(ctx, petId, server, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// GetExternalPetInfoWithStreamingResponse performs the GetExternalPetInfo operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) GetExternalPetInfoWithStreamingResponse(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.getExternalPetInfoParams(ctx, petId, server, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
+
+// GetMultiServerPetInfo Get multi-server pet info
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param server: The server to send the request to, or nil for the default.
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+//
+// GET /pet/{petId}/multi
+func (a *PetApi) GetMultiServerPetInfo(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (*Pet, error) {
+	result, err := a.GetMultiServerPetInfoWithHTTPInfo(ctx, petId, server, callOptions...)
+	if err != nil {
+		return nil, err
+	}
+	/* A body-returning operation that receives no decodable body must surface
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
+	 * matching the throw-on-empty canonical of the other SDKs. */
+	if result.Data == nil {
+		return nil, newEmptyBodyError("GetMultiServerPetInfo", result.StatusCode, result.RawBody, result.Headers)
+	}
+	return result.Data, nil
+}
+
+// GetMultiServerPetInfoWithHTTPInfo Get multi-server pet info, with its status code, headers and body.
+func (a *PetApi) GetMultiServerPetInfoWithHTTPInfo(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
+	params, err := a.getMultiServerPetInfoParams(ctx, petId, server, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -2270,7 +3007,7 @@ func (a *PetApi) GetExternalPetInfoWithHTTPInfo(ctx context.Context, petId int64
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
+				return nil, attachResponseContext(err, response, "GET", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -2278,7 +3015,7 @@ func (a *PetApi) GetExternalPetInfoWithHTTPInfo(ctx context.Context, petId int64
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -2292,13 +3029,13 @@ func (a *PetApi) GetExternalPetInfoWithHTTPInfo(ctx context.Context, petId int64
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetExternalPetInfo: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetMultiServerPetInfo: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
 		}
 		dataPtr = &data
 	}
@@ -2311,33 +3048,8 @@ func (a *PetApi) GetExternalPetInfoWithHTTPInfo(ctx context.Context, petId int64
 	}, nil
 }
 
-// GetMultiServerPetInfo Get multi-server pet info
-//
-// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param server: The server to send the request to, or nil for the default.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
-//
-// GET /pet/{petId}/multi
-func (a *PetApi) GetMultiServerPetInfo(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (*Pet, error) {
-	result, err := a.GetMultiServerPetInfoWithHTTPInfo(ctx, petId, server, callOptions...)
-	if err != nil {
-		return nil, err
-	}
-	/* A body-returning operation that receives no decodable body must surface
-	 * a typed ApiException rather than hand back a silent nil / zero-value,
-	 * matching the throw-on-empty canonical of the other SDKs. */
-	if result.Data == nil {
-		return nil, newEmptyBodyError("GetMultiServerPetInfo", result.StatusCode, result.RawBody, result.Headers)
-	}
-	return result.Data, nil
-}
-
-// GetMultiServerPetInfoWithHTTPInfo Get multi-server pet info, with its status code, headers and body.
-func (a *PetApi) GetMultiServerPetInfoWithHTTPInfo(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
-	/* The call hook follows the call to its end, the decoding of the response
-	 * included: it is told how the call ended when this method returns. */
-	call := &callState{}
-	defer call.end(&callErr)
+/* getMultiServerPetInfoParams checks the arguments of GetMultiServerPetInfo and describes its call. */
+func (a *PetApi) getMultiServerPetInfoParams(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -2371,12 +3083,11 @@ func (a *PetApi) GetMultiServerPetInfoWithHTTPInfo(ctx context.Context, petId in
 
 	var requestBody any
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getMultiServerPetInfo",
 		urlTemplate:  "/pet/{petId}/multi",
-		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -2389,82 +3100,43 @@ func (a *PetApi) GetMultiServerPetInfoWithHTTPInfo(ctx context.Context, petId in
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// GetMultiServerPetInfoAsRequest builds the request of GetMultiServerPetInfo and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) GetMultiServerPetInfoAsRequest(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.getMultiServerPetInfoParams(ctx, petId, server, callOptions)
 	if err != nil {
 		return nil, err
 	}
+	return a.buildRequest(params)
+}
 
-	var data Pet
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *Pet
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if isJSONNull([]byte(response.Body)) {
-				/* A bare JSON null is an absent body, not a value to decode: decoding
-				 * it would fabricate a default-valued model (or trip the model's
-				 * required-field check). Leave dataPtr nil so the convenience method
-				 * raises the empty-body ApiException like the other SDKs. */
-				return &ApiResult[Pet]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetMultiServerPetInfo: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
-		}
-		dataPtr = &data
+// GetMultiServerPetInfoWithStreamingResponse performs the GetMultiServerPetInfo operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) GetMultiServerPetInfoWithStreamingResponse(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.getMultiServerPetInfoParams(ctx, petId, server, callOptions)
+	if err != nil {
+		return nil, err
 	}
-
-	return &ApiResult[Pet]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
 // GetPetAvatar Get the pet's profile photo
 // Returns the raw image bytes of the pet's current avatar.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -2489,10 +3161,33 @@ func (a *PetApi) GetPetAvatar(ctx context.Context, petId int64, callOptions ...R
 
 // GetPetAvatarWithHTTPInfo Get the pet's profile photo, with its status code, headers and body.
 func (a *PetApi) GetPetAvatarWithHTTPInfo(ctx context.Context, petId int64, callOptions ...RequestOption) (_ *ApiResult[ByteStream], callErr error) {
+	params, err := a.getPetAvatarParams(ctx, petId, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	/* The success response is binary: the body is handed over unread, as a
+	 * ByteStream the caller reads and closes, never buffered here. */
+	data := NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body)
+	return &ApiResult[ByteStream]{
+		StatusCode: streamed.StatusCode,
+		Data:       data,
+		RawBody:    "",
+		Headers:    data.Headers(),
+	}, nil
+}
+
+/* getPetAvatarParams checks the arguments of GetPetAvatar and describes its call. */
+func (a *PetApi) getPetAvatarParams(ctx context.Context, petId int64, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -2520,12 +3215,11 @@ func (a *PetApi) GetPetAvatarWithHTTPInfo(ctx context.Context, petId int64, call
 
 	var requestBody any
 
-	streamed, err := a.invokeApiForStream(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getPetAvatar",
 		urlTemplate:  "/pet/{petId}/avatar",
-		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -2538,27 +3232,25 @@ func (a *PetApi) GetPetAvatarWithHTTPInfo(ctx context.Context, petId int64, call
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// GetPetAvatarAsRequest builds the request of GetPetAvatar and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) GetPetAvatarAsRequest(ctx context.Context, petId int64, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.getPetAvatarParams(ctx, petId, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	/* The success response is binary: the body is handed over unread, as a
-	 * ByteStream the caller reads and closes, never buffered here. */
-	data := NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body)
-	return &ApiResult[ByteStream]{
-		StatusCode: streamed.StatusCode,
-		Data:       data,
-		RawBody:    "",
-		Headers:    data.Headers(),
-	}, nil
+	return a.buildRequest(params)
 }
 
 // GetPetAvatarThumbnail Get the pet's avatar thumbnail as base64
 // Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -2581,56 +3273,16 @@ func (a *PetApi) GetPetAvatarThumbnail(ctx context.Context, petId int64, callOpt
 
 // GetPetAvatarThumbnailWithHTTPInfo Get the pet's avatar thumbnail as base64, with its status code, headers and body.
 func (a *PetApi) GetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId int64, callOptions ...RequestOption) (_ *ApiResult[[]byte], callErr error) {
+	params, err := a.getPetAvatarThumbnailParams(ctx, petId, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-	if err := requirePathParam("petId", petId); err != nil {
-		return nil, fmt.Errorf("%w when calling PetApi.GetPetAvatarThumbnail", err)
-	}
-
-	path := "/pet/{petId}/avatar/thumbnail"
-	/* Path params route through serializeStyled so OAS path styles
-	 * (simple/matrix/label) and arrays are applied, and each value is
-	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
-	 * preserves the OAS sub-delimiters). */
-	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
-		if styledErr != nil {
-			return nil, styledErr
-		}
-		path = replacePathParam(path, "petId", fmt.Sprintf("%v", styledValue))
-	}
-
-	queryParams := make(map[string]any)
-
-	headerParams := make(map[string]string)
-
-	var requestBody any
-
-	response, err := a.invokeApi(invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "getPetAvatarThumbnail",
-		urlTemplate:  "/pet/{petId}/avatar/thumbnail",
-		call:         call,
-		order:        []string{},
-		method:       "GET",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "[]byte",
-		auth:         nil,
-		schemes:      []string{},
-		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -2660,7 +3312,7 @@ func (a *PetApi) GetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId in
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
+				return nil, attachResponseContext(err, response, "GET", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -2668,7 +3320,7 @@ func (a *PetApi) GetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId in
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -2682,13 +3334,13 @@ func (a *PetApi) GetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId in
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetPetAvatarThumbnail: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetPetAvatarThumbnail: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
 		}
 		dataPtr = &data
 	}
@@ -2701,13 +3353,91 @@ func (a *PetApi) GetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId in
 	}, nil
 }
 
+/* getPetAvatarThumbnailParams checks the arguments of GetPetAvatarThumbnail and describes its call. */
+func (a *PetApi) getPetAvatarThumbnailParams(ctx context.Context, petId int64, callOptions []RequestOption) (*invokeApiParams, error) {
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+	if err := requirePathParam("petId", petId); err != nil {
+		return nil, fmt.Errorf("%w when calling PetApi.GetPetAvatarThumbnail", err)
+	}
+
+	path := "/pet/{petId}/avatar/thumbnail"
+	/* Path params route through serializeStyled so OAS path styles
+	 * (simple/matrix/label) and arrays are applied, and each value is
+	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
+	 * preserves the OAS sub-delimiters). */
+	{
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		path = replacePathParam(path, "petId", fmt.Sprintf("%v", styledValue))
+	}
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	return a.atRequestURL(&invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "getPetAvatarThumbnail",
+		urlTemplate:  "/pet/{petId}/avatar/thumbnail",
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "[]byte",
+		auth:         nil,
+		schemes:      []string{},
+		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+	}), nil
+}
+
+// GetPetAvatarThumbnailAsRequest builds the request of GetPetAvatarThumbnail and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) GetPetAvatarThumbnailAsRequest(ctx context.Context, petId int64, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.getPetAvatarThumbnailParams(ctx, petId, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// GetPetAvatarThumbnailWithStreamingResponse performs the GetPetAvatarThumbnail operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) GetPetAvatarThumbnailWithStreamingResponse(ctx context.Context, petId int64, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.getPetAvatarThumbnailParams(ctx, petId, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
+
 // GetPetById Find pet by ID
 // Returns a single pet
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param petId: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes. (required)
 // param server: The server to send the request to, or nil for the default.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 // Example for `petId` — Small breed ID (A common small-breed pet identifier): 1
 // Example for `petId` — Large breed ID (A common large-breed pet identifier): 42
 // Example for `petId` — Any id of a list kept in C:\users\Nina or under */* (An id read from C:\users\Nina, whatever the type */* is): 7
@@ -2737,10 +3467,88 @@ func (a *PetApi) GetPetById(ctx context.Context, petId int64, server GetPetByIdS
 //
 // Deprecated: This operation is deprecated.
 func (a *PetApi) GetPetByIdWithHTTPInfo(ctx context.Context, petId int64, server GetPetByIdServer, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
+	params, err := a.getPetByIdParams(ctx, petId, server, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	var data Pet
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *Pet
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[Pet]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", params.path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetPetById: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[Pet]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* getPetByIdParams checks the arguments of GetPetById and describes its call. */
+func (a *PetApi) getPetByIdParams(ctx context.Context, petId int64, server GetPetByIdServer, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -2774,12 +3582,11 @@ func (a *PetApi) GetPetByIdWithHTTPInfo(ctx context.Context, petId int64, server
 
 	var requestBody any
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getPetById",
 		urlTemplate:  "/pet/{petId}",
-		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -2792,7 +3599,75 @@ func (a *PetApi) GetPetByIdWithHTTPInfo(ctx context.Context, petId int64, server
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// GetPetByIdAsRequest builds the request of GetPetById and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+//
+// Deprecated: This operation is deprecated.
+func (a *PetApi) GetPetByIdAsRequest(ctx context.Context, petId int64, server GetPetByIdServer, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.getPetByIdParams(ctx, petId, server, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// GetPetByIdWithStreamingResponse performs the GetPetById operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+//
+// Deprecated: This operation is deprecated.
+func (a *PetApi) GetPetByIdWithStreamingResponse(ctx context.Context, petId int64, server GetPetByIdServer, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.getPetByIdParams(ctx, petId, server, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
+
+// GetPetByName Look up a pet by name (simple string path param + required query)
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+//
+// GET /pet/byName/{name}
+func (a *PetApi) GetPetByName(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (*Pet, error) {
+	result, err := a.GetPetByNameWithHTTPInfo(ctx, name, options, callOptions...)
+	if err != nil {
+		return nil, err
+	}
+	/* A body-returning operation that receives no decodable body must surface
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
+	 * matching the throw-on-empty canonical of the other SDKs. */
+	if result.Data == nil {
+		return nil, newEmptyBodyError("GetPetByName", result.StatusCode, result.RawBody, result.Headers)
+	}
+	return result.Data, nil
+}
+
+// GetPetByNameWithHTTPInfo Look up a pet by name (simple string path param + required query), with its status code, headers and body.
+func (a *PetApi) GetPetByNameWithHTTPInfo(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
+	params, err := a.getPetByNameParams(ctx, name, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -2822,7 +3697,7 @@ func (a *PetApi) GetPetByIdWithHTTPInfo(ctx context.Context, petId int64, server
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
+				return nil, attachResponseContext(err, response, "GET", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -2830,7 +3705,7 @@ func (a *PetApi) GetPetByIdWithHTTPInfo(ctx context.Context, petId int64, server
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -2844,13 +3719,13 @@ func (a *PetApi) GetPetByIdWithHTTPInfo(ctx context.Context, petId int64, server
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetPetById: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetPetByName: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
 		}
 		dataPtr = &data
 	}
@@ -2863,33 +3738,8 @@ func (a *PetApi) GetPetByIdWithHTTPInfo(ctx context.Context, petId int64, server
 	}, nil
 }
 
-// GetPetByName Look up a pet by name (simple string path param + required query)
-//
-// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
-//
-// GET /pet/byName/{name}
-func (a *PetApi) GetPetByName(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (*Pet, error) {
-	result, err := a.GetPetByNameWithHTTPInfo(ctx, name, options, callOptions...)
-	if err != nil {
-		return nil, err
-	}
-	/* A body-returning operation that receives no decodable body must surface
-	 * a typed ApiException rather than hand back a silent nil / zero-value,
-	 * matching the throw-on-empty canonical of the other SDKs. */
-	if result.Data == nil {
-		return nil, newEmptyBodyError("GetPetByName", result.StatusCode, result.RawBody, result.Headers)
-	}
-	return result.Data, nil
-}
-
-// GetPetByNameWithHTTPInfo Look up a pet by name (simple string path param + required query), with its status code, headers and body.
-func (a *PetApi) GetPetByNameWithHTTPInfo(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
-	/* The call hook follows the call to its end, the decoding of the response
-	 * included: it is told how the call ended when this method returns. */
-	call := &callState{}
-	defer call.end(&callErr)
+/* getPetByNameParams checks the arguments of GetPetByName and describes its call. */
+func (a *PetApi) getPetByNameParams(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -2943,12 +3793,11 @@ func (a *PetApi) GetPetByNameWithHTTPInfo(ctx context.Context, name string, opti
 
 	var requestBody any
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getPetByName",
 		urlTemplate:  "/pet/byName/{name}",
-		call:         call,
 		order:        []string{"category"},
 		method:       "GET",
 		path:         path,
@@ -2961,7 +3810,71 @@ func (a *PetApi) GetPetByNameWithHTTPInfo(ctx context.Context, name string, opti
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// GetPetByNameAsRequest builds the request of GetPetByName and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) GetPetByNameAsRequest(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.getPetByNameParams(ctx, name, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// GetPetByNameWithStreamingResponse performs the GetPetByName operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) GetPetByNameWithStreamingResponse(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.getPetByNameParams(ctx, name, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
+
+// GetPetByNote Look up a pet by note (required query parameters whose value may be null)
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+//
+// GET /pet/byNote
+func (a *PetApi) GetPetByNote(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (*Pet, error) {
+	result, err := a.GetPetByNoteWithHTTPInfo(ctx, options, callOptions...)
+	if err != nil {
+		return nil, err
+	}
+	/* A body-returning operation that receives no decodable body must surface
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
+	 * matching the throw-on-empty canonical of the other SDKs. */
+	if result.Data == nil {
+		return nil, newEmptyBodyError("GetPetByNote", result.StatusCode, result.RawBody, result.Headers)
+	}
+	return result.Data, nil
+}
+
+// GetPetByNoteWithHTTPInfo Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
+func (a *PetApi) GetPetByNoteWithHTTPInfo(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
+	params, err := a.getPetByNoteParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -2991,7 +3904,7 @@ func (a *PetApi) GetPetByNameWithHTTPInfo(ctx context.Context, name string, opti
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
+				return nil, attachResponseContext(err, response, "GET", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -2999,7 +3912,7 @@ func (a *PetApi) GetPetByNameWithHTTPInfo(ctx context.Context, name string, opti
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -3013,13 +3926,13 @@ func (a *PetApi) GetPetByNameWithHTTPInfo(ctx context.Context, name string, opti
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetPetByName: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetPetByNote: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
 		}
 		dataPtr = &data
 	}
@@ -3032,33 +3945,8 @@ func (a *PetApi) GetPetByNameWithHTTPInfo(ctx context.Context, name string, opti
 	}, nil
 }
 
-// GetPetByNote Look up a pet by note (required query parameters whose value may be null)
-//
-// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
-//
-// GET /pet/byNote
-func (a *PetApi) GetPetByNote(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (*Pet, error) {
-	result, err := a.GetPetByNoteWithHTTPInfo(ctx, options, callOptions...)
-	if err != nil {
-		return nil, err
-	}
-	/* A body-returning operation that receives no decodable body must surface
-	 * a typed ApiException rather than hand back a silent nil / zero-value,
-	 * matching the throw-on-empty canonical of the other SDKs. */
-	if result.Data == nil {
-		return nil, newEmptyBodyError("GetPetByNote", result.StatusCode, result.RawBody, result.Headers)
-	}
-	return result.Data, nil
-}
-
-// GetPetByNoteWithHTTPInfo Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
-func (a *PetApi) GetPetByNoteWithHTTPInfo(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
-	/* The call hook follows the call to its end, the decoding of the response
-	 * included: it is told how the call ended when this method returns. */
-	call := &callState{}
-	defer call.end(&callErr)
+/* getPetByNoteParams checks the arguments of GetPetByNote and describes its call. */
+func (a *PetApi) getPetByNoteParams(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -3106,12 +3994,11 @@ func (a *PetApi) GetPetByNoteWithHTTPInfo(ctx context.Context, options *opts.Get
 
 	var requestBody any
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getPetByNote",
 		urlTemplate:  "/pet/byNote",
-		call:         call,
 		order:        []string{"note", "rank"},
 		method:       "GET",
 		path:         path,
@@ -3124,82 +4011,43 @@ func (a *PetApi) GetPetByNoteWithHTTPInfo(ctx context.Context, options *opts.Get
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// GetPetByNoteAsRequest builds the request of GetPetByNote and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) GetPetByNoteAsRequest(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.getPetByNoteParams(ctx, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
+	return a.buildRequest(params)
+}
 
-	var data Pet
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *Pet
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if isJSONNull([]byte(response.Body)) {
-				/* A bare JSON null is an absent body, not a value to decode: decoding
-				 * it would fabricate a default-valued model (or trip the model's
-				 * required-field check). Leave dataPtr nil so the convenience method
-				 * raises the empty-body ApiException like the other SDKs. */
-				return &ApiResult[Pet]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetPetByNote: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
-		}
-		dataPtr = &data
+// GetPetByNoteWithStreamingResponse performs the GetPetByNote operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) GetPetByNoteWithStreamingResponse(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.getPetByNoteParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
 	}
-
-	return &ApiResult[Pet]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
 // GetPetPassport Get the pet's passport
 // Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -3221,56 +4069,16 @@ func (a *PetApi) GetPetPassport(ctx context.Context, petId int64, callOptions ..
 
 // GetPetPassportWithHTTPInfo Get the pet's passport, with its status code, headers and body.
 func (a *PetApi) GetPetPassportWithHTTPInfo(ctx context.Context, petId int64, callOptions ...RequestOption) (_ *ApiResult[PetPassport], callErr error) {
+	params, err := a.getPetPassportParams(ctx, petId, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-	if err := requirePathParam("petId", petId); err != nil {
-		return nil, fmt.Errorf("%w when calling PetApi.GetPetPassport", err)
-	}
-
-	path := "/pet/{petId}/passport"
-	/* Path params route through serializeStyled so OAS path styles
-	 * (simple/matrix/label) and arrays are applied, and each value is
-	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
-	 * preserves the OAS sub-delimiters). */
-	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
-		if styledErr != nil {
-			return nil, styledErr
-		}
-		path = replacePathParam(path, "petId", fmt.Sprintf("%v", styledValue))
-	}
-
-	queryParams := make(map[string]any)
-
-	headerParams := make(map[string]string)
-
-	var requestBody any
-
-	response, err := a.invokeApi(invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "getPetPassport",
-		urlTemplate:  "/pet/{petId}/passport",
-		call:         call,
-		order:        []string{},
-		method:       "GET",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json", "application/vnd.petstore.passport+json"},
-		contentType:  "application/json",
-		returnType:   "PetPassport",
-		auth:         nil,
-		schemes:      []string{},
-		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -3300,7 +4108,7 @@ func (a *PetApi) GetPetPassportWithHTTPInfo(ctx context.Context, petId int64, ca
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
+				return nil, attachResponseContext(err, response, "GET", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -3308,7 +4116,7 @@ func (a *PetApi) GetPetPassportWithHTTPInfo(ctx context.Context, petId int64, ca
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -3322,13 +4130,13 @@ func (a *PetApi) GetPetPassportWithHTTPInfo(ctx context.Context, petId int64, ca
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetPetPassport: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetPetPassport: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
 		}
 		dataPtr = &data
 	}
@@ -3341,11 +4149,89 @@ func (a *PetApi) GetPetPassportWithHTTPInfo(ctx context.Context, petId int64, ca
 	}, nil
 }
 
+/* getPetPassportParams checks the arguments of GetPetPassport and describes its call. */
+func (a *PetApi) getPetPassportParams(ctx context.Context, petId int64, callOptions []RequestOption) (*invokeApiParams, error) {
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+	if err := requirePathParam("petId", petId); err != nil {
+		return nil, fmt.Errorf("%w when calling PetApi.GetPetPassport", err)
+	}
+
+	path := "/pet/{petId}/passport"
+	/* Path params route through serializeStyled so OAS path styles
+	 * (simple/matrix/label) and arrays are applied, and each value is
+	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
+	 * preserves the OAS sub-delimiters). */
+	{
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		path = replacePathParam(path, "petId", fmt.Sprintf("%v", styledValue))
+	}
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	return a.atRequestURL(&invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "getPetPassport",
+		urlTemplate:  "/pet/{petId}/passport",
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json", "application/vnd.petstore.passport+json"},
+		contentType:  "application/json",
+		returnType:   "PetPassport",
+		auth:         nil,
+		schemes:      []string{},
+		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+	}), nil
+}
+
+// GetPetPassportAsRequest builds the request of GetPetPassport and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) GetPetPassportAsRequest(ctx context.Context, petId int64, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.getPetPassportParams(ctx, petId, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// GetPetPassportWithStreamingResponse performs the GetPetPassport operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) GetPetPassportWithStreamingResponse(ctx context.Context, petId int64, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.getPetPassportParams(ctx, petId, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
+
 // GetPetPhoto Get a photo or its metadata
 // Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -3370,10 +4256,33 @@ func (a *PetApi) GetPetPhoto(ctx context.Context, petId int64, photoId int64, ca
 
 // GetPetPhotoWithHTTPInfo Get a photo or its metadata, with its status code, headers and body.
 func (a *PetApi) GetPetPhotoWithHTTPInfo(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (_ *ApiResult[ByteStream], callErr error) {
+	params, err := a.getPetPhotoParams(ctx, petId, photoId, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	/* The success response is binary: the body is handed over unread, as a
+	 * ByteStream the caller reads and closes, never buffered here. */
+	data := NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body)
+	return &ApiResult[ByteStream]{
+		StatusCode: streamed.StatusCode,
+		Data:       data,
+		RawBody:    "",
+		Headers:    data.Headers(),
+	}, nil
+}
+
+/* getPetPhotoParams checks the arguments of GetPetPhoto and describes its call. */
+func (a *PetApi) getPetPhotoParams(ctx context.Context, petId int64, photoId int64, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -3415,12 +4324,11 @@ func (a *PetApi) GetPetPhotoWithHTTPInfo(ctx context.Context, petId int64, photo
 
 	var requestBody any
 
-	streamed, err := a.invokeApiForStream(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getPetPhoto",
 		urlTemplate:  "/pet/{petId}/photos/{photoId}",
-		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -3433,27 +4341,25 @@ func (a *PetApi) GetPetPhotoWithHTTPInfo(ctx context.Context, petId int64, photo
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// GetPetPhotoAsRequest builds the request of GetPetPhoto and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) GetPetPhotoAsRequest(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.getPetPhotoParams(ctx, petId, photoId, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	/* The success response is binary: the body is handed over unread, as a
-	 * ByteStream the caller reads and closes, never buffered here. */
-	data := NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body)
-	return &ApiResult[ByteStream]{
-		StatusCode: streamed.StatusCode,
-		Data:       data,
-		RawBody:    "",
-		Headers:    data.Headers(),
-	}, nil
+	return a.buildRequest(params)
 }
 
 // GetPetPhotoJpeg Get a photo or its metadata
 // Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -3478,10 +4384,33 @@ func (a *PetApi) GetPetPhotoJpeg(ctx context.Context, petId int64, photoId int64
 
 // GetPetPhotoJpegWithHTTPInfo Get a photo or its metadata, with its status code, headers and body.
 func (a *PetApi) GetPetPhotoJpegWithHTTPInfo(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (_ *ApiResult[ByteStream], callErr error) {
+	params, err := a.getPetPhotoJpegParams(ctx, petId, photoId, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	/* The success response is binary: the body is handed over unread, as a
+	 * ByteStream the caller reads and closes, never buffered here. */
+	data := NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body)
+	return &ApiResult[ByteStream]{
+		StatusCode: streamed.StatusCode,
+		Data:       data,
+		RawBody:    "",
+		Headers:    data.Headers(),
+	}, nil
+}
+
+/* getPetPhotoJpegParams checks the arguments of GetPetPhotoJpeg and describes its call. */
+func (a *PetApi) getPetPhotoJpegParams(ctx context.Context, petId int64, photoId int64, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -3523,12 +4452,11 @@ func (a *PetApi) GetPetPhotoJpegWithHTTPInfo(ctx context.Context, petId int64, p
 
 	var requestBody any
 
-	streamed, err := a.invokeApiForStream(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getPetPhoto_jpeg",
 		urlTemplate:  "/pet/{petId}/photos/{photoId}",
-		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -3541,27 +4469,25 @@ func (a *PetApi) GetPetPhotoJpegWithHTTPInfo(ctx context.Context, petId int64, p
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// GetPetPhotoJpegAsRequest builds the request of GetPetPhotoJpeg and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) GetPetPhotoJpegAsRequest(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.getPetPhotoJpegParams(ctx, petId, photoId, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	/* The success response is binary: the body is handed over unread, as a
-	 * ByteStream the caller reads and closes, never buffered here. */
-	data := NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body)
-	return &ApiResult[ByteStream]{
-		StatusCode: streamed.StatusCode,
-		Data:       data,
-		RawBody:    "",
-		Headers:    data.Headers(),
-	}, nil
+	return a.buildRequest(params)
 }
 
 // GetPetPhotoPng Get a photo or its metadata
 // Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -3586,10 +4512,33 @@ func (a *PetApi) GetPetPhotoPng(ctx context.Context, petId int64, photoId int64,
 
 // GetPetPhotoPngWithHTTPInfo Get a photo or its metadata, with its status code, headers and body.
 func (a *PetApi) GetPetPhotoPngWithHTTPInfo(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (_ *ApiResult[ByteStream], callErr error) {
+	params, err := a.getPetPhotoPngParams(ctx, petId, photoId, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	/* The success response is binary: the body is handed over unread, as a
+	 * ByteStream the caller reads and closes, never buffered here. */
+	data := NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body)
+	return &ApiResult[ByteStream]{
+		StatusCode: streamed.StatusCode,
+		Data:       data,
+		RawBody:    "",
+		Headers:    data.Headers(),
+	}, nil
+}
+
+/* getPetPhotoPngParams checks the arguments of GetPetPhotoPng and describes its call. */
+func (a *PetApi) getPetPhotoPngParams(ctx context.Context, petId int64, photoId int64, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -3631,12 +4580,11 @@ func (a *PetApi) GetPetPhotoPngWithHTTPInfo(ctx context.Context, petId int64, ph
 
 	var requestBody any
 
-	streamed, err := a.invokeApiForStream(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getPetPhoto_png",
 		urlTemplate:  "/pet/{petId}/photos/{photoId}",
-		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -3649,20 +4597,18 @@ func (a *PetApi) GetPetPhotoPngWithHTTPInfo(ctx context.Context, petId int64, ph
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// GetPetPhotoPngAsRequest builds the request of GetPetPhotoPng and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) GetPetPhotoPngAsRequest(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.getPetPhotoPngParams(ctx, petId, photoId, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	/* The success response is binary: the body is handed over unread, as a
-	 * ByteStream the caller reads and closes, never buffered here. */
-	data := NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body)
-	return &ApiResult[ByteStream]{
-		StatusCode: streamed.StatusCode,
-		Data:       data,
-		RawBody:    "",
-		Headers:    data.Headers(),
-	}, nil
+	return a.buildRequest(params)
 }
 
 // GetPetSummary Get a <plain> \"text\" summary & it's short
@@ -3671,7 +4617,7 @@ func (a *PetApi) GetPetPhotoPngWithHTTPInfo(ctx context.Context, petId int64, ph
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param asOf: Summary date, sent as a matrix-style path segment (required)
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Response 200 example: Example
 // hello
@@ -3697,10 +4643,88 @@ func (a *PetApi) GetPetSummary(ctx context.Context, petId int64, asOf civil.Date
 
 // GetPetSummaryWithHTTPInfo Get a <plain> \"text\" summary & it's short, with its status code, headers and body.
 func (a *PetApi) GetPetSummaryWithHTTPInfo(ctx context.Context, petId int64, asOf civil.Date, options *opts.GetPetSummaryOptions, callOptions ...RequestOption) (_ *ApiResult[string], callErr error) {
+	params, err := a.getPetSummaryParams(ctx, petId, asOf, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	var data string
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *string
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[string]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", params.path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetPetSummary: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[string]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* getPetSummaryParams checks the arguments of GetPetSummary and describes its call. */
+func (a *PetApi) getPetSummaryParams(ctx context.Context, petId int64, asOf civil.Date, options *opts.GetPetSummaryOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -3780,12 +4804,11 @@ func (a *PetApi) GetPetSummaryWithHTTPInfo(ctx context.Context, petId int64, asO
 
 	var requestBody any
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getPetSummary",
 		urlTemplate:  "/pet/{petId}/summary/{asOf}",
-		call:         call,
 		order:        []string{"days"},
 		method:       "GET",
 		path:         path,
@@ -3798,82 +4821,43 @@ func (a *PetApi) GetPetSummaryWithHTTPInfo(ctx context.Context, petId int64, asO
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// GetPetSummaryAsRequest builds the request of GetPetSummary and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) GetPetSummaryAsRequest(ctx context.Context, petId int64, asOf civil.Date, options *opts.GetPetSummaryOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.getPetSummaryParams(ctx, petId, asOf, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
+	return a.buildRequest(params)
+}
 
-	var data string
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *string
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if isJSONNull([]byte(response.Body)) {
-				/* A bare JSON null is an absent body, not a value to decode: decoding
-				 * it would fabricate a default-valued model (or trip the model's
-				 * required-field check). Leave dataPtr nil so the convenience method
-				 * raises the empty-body ApiException like the other SDKs. */
-				return &ApiResult[string]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetPetSummary: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
-		}
-		dataPtr = &data
+// GetPetSummaryWithStreamingResponse performs the GetPetSummary operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) GetPetSummaryWithStreamingResponse(ctx context.Context, petId int64, asOf civil.Date, options *opts.GetPetSummaryOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.getPetSummaryParams(ctx, petId, asOf, options, callOptions)
+	if err != nil {
+		return nil, err
 	}
-
-	return &ApiResult[string]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
 // GetPetTag Get a tag for a pet
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // GET /pet/{petId}/tag/{tagName}
 func (a *PetApi) GetPetTag(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions ...RequestOption) (*Pet, error) {
@@ -3892,10 +4876,88 @@ func (a *PetApi) GetPetTag(ctx context.Context, petId int64, tagName string, opt
 
 // GetPetTagWithHTTPInfo Get a tag for a pet, with its status code, headers and body.
 func (a *PetApi) GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
+	params, err := a.getPetTagParams(ctx, petId, tagName, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	var data Pet
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *Pet
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[Pet]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", params.path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetPetTag: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[Pet]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* getPetTagParams checks the arguments of GetPetTag and describes its call. */
+func (a *PetApi) getPetTagParams(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -4032,12 +5094,11 @@ func (a *PetApi) GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName
 
 	var requestBody any
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getPetTag",
 		urlTemplate:  "/pet/{petId}/tag/{tagName}",
-		call:         call,
 		order:        []string{"colors", "sizes", "filter", "revision", "criteria", "criteriaCsv", "criteriaDeep", "fingerprint"},
 		method:       "GET",
 		path:         path,
@@ -4050,7 +5111,71 @@ func (a *PetApi) GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// GetPetTagAsRequest builds the request of GetPetTag and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) GetPetTagAsRequest(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.getPetTagParams(ctx, petId, tagName, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// GetPetTagWithStreamingResponse performs the GetPetTag operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) GetPetTagWithStreamingResponse(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.getPetTagParams(ctx, petId, tagName, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
+
+// GetStagingPetInfo Get staging pet info
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param server: The server to send the request to, or nil for the default.
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+//
+// GET /pet/{petId}/staging
+func (a *PetApi) GetStagingPetInfo(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (*Pet, error) {
+	result, err := a.GetStagingPetInfoWithHTTPInfo(ctx, petId, server, callOptions...)
+	if err != nil {
+		return nil, err
+	}
+	/* A body-returning operation that receives no decodable body must surface
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
+	 * matching the throw-on-empty canonical of the other SDKs. */
+	if result.Data == nil {
+		return nil, newEmptyBodyError("GetStagingPetInfo", result.StatusCode, result.RawBody, result.Headers)
+	}
+	return result.Data, nil
+}
+
+// GetStagingPetInfoWithHTTPInfo Get staging pet info, with its status code, headers and body.
+func (a *PetApi) GetStagingPetInfoWithHTTPInfo(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
+	params, err := a.getStagingPetInfoParams(ctx, petId, server, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -4080,7 +5205,7 @@ func (a *PetApi) GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
+				return nil, attachResponseContext(err, response, "GET", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -4088,7 +5213,7 @@ func (a *PetApi) GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -4102,13 +5227,13 @@ func (a *PetApi) GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetPetTag: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetStagingPetInfo: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
 		}
 		dataPtr = &data
 	}
@@ -4121,33 +5246,8 @@ func (a *PetApi) GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName
 	}, nil
 }
 
-// GetStagingPetInfo Get staging pet info
-//
-// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param server: The server to send the request to, or nil for the default.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
-//
-// GET /pet/{petId}/staging
-func (a *PetApi) GetStagingPetInfo(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (*Pet, error) {
-	result, err := a.GetStagingPetInfoWithHTTPInfo(ctx, petId, server, callOptions...)
-	if err != nil {
-		return nil, err
-	}
-	/* A body-returning operation that receives no decodable body must surface
-	 * a typed ApiException rather than hand back a silent nil / zero-value,
-	 * matching the throw-on-empty canonical of the other SDKs. */
-	if result.Data == nil {
-		return nil, newEmptyBodyError("GetStagingPetInfo", result.StatusCode, result.RawBody, result.Headers)
-	}
-	return result.Data, nil
-}
-
-// GetStagingPetInfoWithHTTPInfo Get staging pet info, with its status code, headers and body.
-func (a *PetApi) GetStagingPetInfoWithHTTPInfo(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
-	/* The call hook follows the call to its end, the decoding of the response
-	 * included: it is told how the call ended when this method returns. */
-	call := &callState{}
-	defer call.end(&callErr)
+/* getStagingPetInfoParams checks the arguments of GetStagingPetInfo and describes its call. */
+func (a *PetApi) getStagingPetInfoParams(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -4181,12 +5281,11 @@ func (a *PetApi) GetStagingPetInfoWithHTTPInfo(ctx context.Context, petId int64,
 
 	var requestBody any
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "getStagingPetInfo",
 		urlTemplate:  "/pet/{petId}/staging",
-		call:         call,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -4199,82 +5298,43 @@ func (a *PetApi) GetStagingPetInfoWithHTTPInfo(ctx context.Context, petId int64,
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// GetStagingPetInfoAsRequest builds the request of GetStagingPetInfo and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) GetStagingPetInfoAsRequest(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.getStagingPetInfoParams(ctx, petId, server, callOptions)
 	if err != nil {
 		return nil, err
 	}
+	return a.buildRequest(params)
+}
 
-	var data Pet
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *Pet
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if isJSONNull([]byte(response.Body)) {
-				/* A bare JSON null is an absent body, not a value to decode: decoding
-				 * it would fabricate a default-valued model (or trip the model's
-				 * required-field check). Leave dataPtr nil so the convenience method
-				 * raises the empty-body ApiException like the other SDKs. */
-				return &ApiResult[Pet]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.GetStagingPetInfo: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
-		}
-		dataPtr = &data
+// GetStagingPetInfoWithStreamingResponse performs the GetStagingPetInfo operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) GetStagingPetInfoWithStreamingResponse(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.getStagingPetInfoParams(ctx, petId, server, callOptions)
+	if err != nil {
+		return nil, err
 	}
-
-	return &ApiResult[Pet]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
 // ListPetArchive Lists archived pets; it looks paged, and the generator option says it is not
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // GET /pet/archive
 func (a *PetApi) ListPetArchive(ctx context.Context, options *opts.ListPetArchiveOptions, callOptions ...RequestOption) (*PetArchivePage, error) {
@@ -4293,51 +5353,16 @@ func (a *PetApi) ListPetArchive(ctx context.Context, options *opts.ListPetArchiv
 
 // ListPetArchiveWithHTTPInfo Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
 func (a *PetApi) ListPetArchiveWithHTTPInfo(ctx context.Context, options *opts.ListPetArchiveOptions, callOptions ...RequestOption) (_ *ApiResult[PetArchivePage], callErr error) {
+	params, err := a.listPetArchiveParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-
-	path := "/pet/archive"
-
-	queryParams := make(map[string]any)
-	if options != nil && options.Cursor != nil {
-		{
-			styledValue, styledErr := serializeStyledChecked("cursor", options.Cursor, "query", "string", "", "form", true)
-			if styledErr != nil {
-				return nil, styledErr
-			}
-			queryParams["cursor"] = maybeAllowReserved(styledValue, false)
-		}
-	}
-
-	headerParams := make(map[string]string)
-
-	var requestBody any
-
-	response, err := a.invokeApi(invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "listPetArchive",
-		urlTemplate:  "/pet/archive",
-		call:         call,
-		order:        []string{"cursor"},
-		method:       "GET",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "PetArchivePage",
-		auth:         nil,
-		schemes:      []string{"petStoreBearer"},
-		schemeGroups: [][]string{{"petStoreBearer"}},
-	})
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -4367,7 +5392,7 @@ func (a *PetApi) ListPetArchiveWithHTTPInfo(ctx context.Context, options *opts.L
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
+				return nil, attachResponseContext(err, response, "GET", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -4375,7 +5400,7 @@ func (a *PetApi) ListPetArchiveWithHTTPInfo(ctx context.Context, options *opts.L
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -4389,13 +5414,13 @@ func (a *PetApi) ListPetArchiveWithHTTPInfo(ctx context.Context, options *opts.L
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetArchive: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetArchive: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
 		}
 		dataPtr = &data
 	}
@@ -4408,11 +5433,84 @@ func (a *PetApi) ListPetArchiveWithHTTPInfo(ctx context.Context, options *opts.L
 	}, nil
 }
 
+/* listPetArchiveParams checks the arguments of ListPetArchive and describes its call. */
+func (a *PetApi) listPetArchiveParams(ctx context.Context, options *opts.ListPetArchiveOptions, callOptions []RequestOption) (*invokeApiParams, error) {
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/pet/archive"
+
+	queryParams := make(map[string]any)
+	if options != nil && options.Cursor != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("cursor", options.Cursor, "query", "string", "", "form", true)
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["cursor"] = maybeAllowReserved(styledValue, false)
+		}
+	}
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	return a.atRequestURL(&invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "listPetArchive",
+		urlTemplate:  "/pet/archive",
+		order:        []string{"cursor"},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "PetArchivePage",
+		auth:         nil,
+		schemes:      []string{"petStoreBearer"},
+		schemeGroups: [][]string{{"petStoreBearer"}},
+	}), nil
+}
+
+// ListPetArchiveAsRequest builds the request of ListPetArchive and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) ListPetArchiveAsRequest(ctx context.Context, options *opts.ListPetArchiveOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.listPetArchiveParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// ListPetArchiveWithStreamingResponse performs the ListPetArchive operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) ListPetArchiveWithStreamingResponse(ctx context.Context, options *opts.ListPetArchiveOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.listPetArchiveParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
+
 // ListPetCatalog Lists the pet catalog one page at a time with a next-cursor token
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // GET /pet/catalog
 func (a *PetApi) ListPetCatalog(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) (*PetCatalogPage, error) {
@@ -4431,10 +5529,88 @@ func (a *PetApi) ListPetCatalog(ctx context.Context, options *opts.ListPetCatalo
 
 // ListPetCatalogWithHTTPInfo Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
 func (a *PetApi) ListPetCatalogWithHTTPInfo(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) (_ *ApiResult[PetCatalogPage], callErr error) {
+	params, err := a.listPetCatalogParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	var data PetCatalogPage
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *PetCatalogPage
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[PetCatalogPage]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", params.path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetCatalog: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[PetCatalogPage]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* listPetCatalogParams checks the arguments of ListPetCatalog and describes its call. */
+func (a *PetApi) listPetCatalogParams(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -4475,12 +5651,11 @@ func (a *PetApi) ListPetCatalogWithHTTPInfo(ctx context.Context, options *opts.L
 
 	var requestBody any
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "listPetCatalog",
 		urlTemplate:  "/pet/catalog",
-		call:         call,
 		order:        []string{"bucket", "limit", "cursor"},
 		method:       "GET",
 		path:         path,
@@ -4493,75 +5668,36 @@ func (a *PetApi) ListPetCatalogWithHTTPInfo(ctx context.Context, options *opts.L
 		auth:         nil,
 		schemes:      []string{"petStoreBearer"},
 		schemeGroups: [][]string{{"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// ListPetCatalogAsRequest builds the request of ListPetCatalog and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) ListPetCatalogAsRequest(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.listPetCatalogParams(ctx, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
+	return a.buildRequest(params)
+}
 
-	var data PetCatalogPage
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *PetCatalogPage
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if isJSONNull([]byte(response.Body)) {
-				/* A bare JSON null is an absent body, not a value to decode: decoding
-				 * it would fabricate a default-valued model (or trip the model's
-				 * required-field check). Leave dataPtr nil so the convenience method
-				 * raises the empty-body ApiException like the other SDKs. */
-				return &ApiResult[PetCatalogPage]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetCatalog: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
-		}
-		dataPtr = &data
+// ListPetCatalogWithStreamingResponse performs the ListPetCatalog operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) ListPetCatalogWithStreamingResponse(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.listPetCatalogParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
 	}
-
-	return &ApiResult[PetCatalogPage]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
 // ListPetCatalogPages Lists the pet catalog one page at a time with a next-cursor token
@@ -4587,7 +5723,7 @@ func (a *PetApi) ListPetCatalogPages(ctx context.Context, options *opts.ListPetC
 		func(cursor *string) (*ApiResult[PetCatalogPage], error) {
 			page := base
 			page.Cursor = cursor
-			return a.ListPetCatalogWithHTTPInfo(ctx, &page, callOptions...)
+			return a.ListPetCatalogWithHTTPInfo(ctx, &page, pageOptions(callOptions, cursor == base.Cursor)...)
 		},
 		func(body PetCatalogPage) []Pet {
 			return pageItems[Pet](body.Items)
@@ -4601,7 +5737,7 @@ func (a *PetApi) ListPetCatalogPages(ctx context.Context, options *opts.ListPetC
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // GET /pet/events
 func (a *PetApi) ListPetEvents(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) (*PetEventPage, error) {
@@ -4620,51 +5756,16 @@ func (a *PetApi) ListPetEvents(ctx context.Context, options *opts.ListPetEventsO
 
 // ListPetEventsWithHTTPInfo Lists pet events; only the generator option says it is paged, with its status code, headers and body.
 func (a *PetApi) ListPetEventsWithHTTPInfo(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) (_ *ApiResult[PetEventPage], callErr error) {
+	params, err := a.listPetEventsParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-
-	path := "/pet/events"
-
-	queryParams := make(map[string]any)
-	if options != nil && options.Since != nil {
-		{
-			styledValue, styledErr := serializeStyledChecked("since", options.Since, "query", "string", "", "form", true)
-			if styledErr != nil {
-				return nil, styledErr
-			}
-			queryParams["since"] = maybeAllowReserved(styledValue, false)
-		}
-	}
-
-	headerParams := make(map[string]string)
-
-	var requestBody any
-
-	response, err := a.invokeApi(invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "listPetEvents",
-		urlTemplate:  "/pet/events",
-		call:         call,
-		order:        []string{"since"},
-		method:       "GET",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "PetEventPage",
-		auth:         nil,
-		schemes:      []string{"petStoreBearer"},
-		schemeGroups: [][]string{{"petStoreBearer"}},
-	})
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -4694,7 +5795,7 @@ func (a *PetApi) ListPetEventsWithHTTPInfo(ctx context.Context, options *opts.Li
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
+				return nil, attachResponseContext(err, response, "GET", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -4702,7 +5803,7 @@ func (a *PetApi) ListPetEventsWithHTTPInfo(ctx context.Context, options *opts.Li
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -4716,13 +5817,13 @@ func (a *PetApi) ListPetEventsWithHTTPInfo(ctx context.Context, options *opts.Li
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetEvents: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetEvents: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
 		}
 		dataPtr = &data
 	}
@@ -4733,6 +5834,79 @@ func (a *PetApi) ListPetEventsWithHTTPInfo(ctx context.Context, options *opts.Li
 		RawBody:    response.Body,
 		Headers:    response.Headers,
 	}, nil
+}
+
+/* listPetEventsParams checks the arguments of ListPetEvents and describes its call. */
+func (a *PetApi) listPetEventsParams(ctx context.Context, options *opts.ListPetEventsOptions, callOptions []RequestOption) (*invokeApiParams, error) {
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/pet/events"
+
+	queryParams := make(map[string]any)
+	if options != nil && options.Since != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("since", options.Since, "query", "string", "", "form", true)
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["since"] = maybeAllowReserved(styledValue, false)
+		}
+	}
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	return a.atRequestURL(&invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "listPetEvents",
+		urlTemplate:  "/pet/events",
+		order:        []string{"since"},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "PetEventPage",
+		auth:         nil,
+		schemes:      []string{"petStoreBearer"},
+		schemeGroups: [][]string{{"petStoreBearer"}},
+	}), nil
+}
+
+// ListPetEventsAsRequest builds the request of ListPetEvents and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) ListPetEventsAsRequest(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.listPetEventsParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// ListPetEventsWithStreamingResponse performs the ListPetEvents operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) ListPetEventsWithStreamingResponse(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.listPetEventsParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
 // ListPetEventsPages Lists pet events; only the generator option says it is paged
@@ -4758,7 +5932,7 @@ func (a *PetApi) ListPetEventsPages(ctx context.Context, options *opts.ListPetEv
 		func(cursor *string) (*ApiResult[PetEventPage], error) {
 			page := base
 			page.Since = cursor
-			return a.ListPetEventsWithHTTPInfo(ctx, &page, callOptions...)
+			return a.ListPetEventsWithHTTPInfo(ctx, &page, pageOptions(callOptions, cursor == base.Since)...)
 		},
 		func(body PetEventPage) []string {
 			return pageItems[string](body.Events)
@@ -4772,7 +5946,7 @@ func (a *PetApi) ListPetEventsPages(ctx context.Context, options *opts.ListPetEv
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // GET /pet/feed
 func (a *PetApi) ListPetFeed(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) ([]Pet, error) {
@@ -4798,57 +5972,17 @@ func (a *PetApi) ListPetFeedWithHTTPInfo(ctx context.Context, options *opts.List
 /* fetchListPetFeedPage sends one page of the list: the first when pageURL is nil,
  * else the URL the Link header of the page before it named. */
 func (a *PetApi) fetchListPetFeedPage(ctx context.Context, options *opts.ListPetFeedOptions, pageURL *string, callOptions ...RequestOption) (_ *ApiResult[[]Pet], callErr error) {
+	callOptions = followPage(callOptions, pageURL)
+	params, err := a.listPetFeedParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-
-	path := "/pet/feed"
-
-	queryParams := make(map[string]any)
-	if options != nil && options.Limit != nil {
-		{
-			styledValue, styledErr := serializeStyledChecked("limit", options.Limit, "query", "integer", "", "form", true)
-			if styledErr != nil {
-				return nil, styledErr
-			}
-			queryParams["limit"] = maybeAllowReserved(styledValue, false)
-		}
-	}
-
-	headerParams := make(map[string]string)
-
-	var requestBody any
-
-	if pageURL != nil {
-		path = *pageURL
-		queryParams = make(map[string]any)
-		/* The URL a Link header or a body named already holds the whole query. */
-		settings.rawQuery = ""
-	}
-	response, err := a.invokeApi(invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "listPetFeed",
-		urlTemplate:  "/pet/feed",
-		call:         call,
-		order:        []string{"limit"},
-		method:       "GET",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "[]Pet",
-		auth:         nil,
-		schemes:      []string{"petStoreBearer"},
-		schemeGroups: [][]string{{"petStoreBearer"}},
-	})
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -4878,7 +6012,7 @@ func (a *PetApi) fetchListPetFeedPage(ctx context.Context, options *opts.ListPet
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
+				return nil, attachResponseContext(err, response, "GET", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -4886,7 +6020,7 @@ func (a *PetApi) fetchListPetFeedPage(ctx context.Context, options *opts.ListPet
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -4900,13 +6034,13 @@ func (a *PetApi) fetchListPetFeedPage(ctx context.Context, options *opts.ListPet
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetFeed: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetFeed: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
 		}
 		dataPtr = &data
 	}
@@ -4917,6 +6051,79 @@ func (a *PetApi) fetchListPetFeedPage(ctx context.Context, options *opts.ListPet
 		RawBody:    response.Body,
 		Headers:    response.Headers,
 	}, nil
+}
+
+/* listPetFeedParams checks the arguments of ListPetFeed and describes its call. */
+func (a *PetApi) listPetFeedParams(ctx context.Context, options *opts.ListPetFeedOptions, callOptions []RequestOption) (*invokeApiParams, error) {
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/pet/feed"
+
+	queryParams := make(map[string]any)
+	if options != nil && options.Limit != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("limit", options.Limit, "query", "integer", "", "form", true)
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["limit"] = maybeAllowReserved(styledValue, false)
+		}
+	}
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	return a.atRequestURL(&invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "listPetFeed",
+		urlTemplate:  "/pet/feed",
+		order:        []string{"limit"},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "[]Pet",
+		auth:         nil,
+		schemes:      []string{"petStoreBearer"},
+		schemeGroups: [][]string{{"petStoreBearer"}},
+	}), nil
+}
+
+// ListPetFeedAsRequest builds the request of ListPetFeed and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) ListPetFeedAsRequest(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.listPetFeedParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// ListPetFeedWithStreamingResponse performs the ListPetFeed operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) ListPetFeedWithStreamingResponse(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.listPetFeedParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
 // ListPetFeedPages Lists the pet feed one page at a time with a Link header
@@ -4945,7 +6152,7 @@ func (a *PetApi) ListPetFeedPages(ctx context.Context, options *opts.ListPetFeed
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // GET /pet/matches
 func (a *PetApi) ListPetMatches(ctx context.Context, options *opts.ListPetMatchesOptions, callOptions ...RequestOption) (*PetMatchPage, error) {
@@ -4964,51 +6171,16 @@ func (a *PetApi) ListPetMatches(ctx context.Context, options *opts.ListPetMatche
 
 // ListPetMatchesWithHTTPInfo Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
 func (a *PetApi) ListPetMatchesWithHTTPInfo(ctx context.Context, options *opts.ListPetMatchesOptions, callOptions ...RequestOption) (_ *ApiResult[PetMatchPage], callErr error) {
+	params, err := a.listPetMatchesParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-
-	path := "/pet/matches"
-
-	queryParams := make(map[string]any)
-	if options != nil && options.Cursor != nil {
-		{
-			styledValue, styledErr := serializeStyledChecked("cursor", options.Cursor, "query", "string", "", "form", true)
-			if styledErr != nil {
-				return nil, styledErr
-			}
-			queryParams["cursor"] = maybeAllowReserved(styledValue, false)
-		}
-	}
-
-	headerParams := make(map[string]string)
-
-	var requestBody any
-
-	response, err := a.invokeApi(invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "listPetMatches",
-		urlTemplate:  "/pet/matches",
-		call:         call,
-		order:        []string{"cursor"},
-		method:       "GET",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "PetMatchPage",
-		auth:         nil,
-		schemes:      []string{"petStoreBearer"},
-		schemeGroups: [][]string{{"petStoreBearer"}},
-	})
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -5038,7 +6210,7 @@ func (a *PetApi) ListPetMatchesWithHTTPInfo(ctx context.Context, options *opts.L
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
+				return nil, attachResponseContext(err, response, "GET", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -5046,7 +6218,7 @@ func (a *PetApi) ListPetMatchesWithHTTPInfo(ctx context.Context, options *opts.L
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -5060,13 +6232,13 @@ func (a *PetApi) ListPetMatchesWithHTTPInfo(ctx context.Context, options *opts.L
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetMatches: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetMatches: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
 		}
 		dataPtr = &data
 	}
@@ -5079,11 +6251,84 @@ func (a *PetApi) ListPetMatchesWithHTTPInfo(ctx context.Context, options *opts.L
 	}, nil
 }
 
+/* listPetMatchesParams checks the arguments of ListPetMatches and describes its call. */
+func (a *PetApi) listPetMatchesParams(ctx context.Context, options *opts.ListPetMatchesOptions, callOptions []RequestOption) (*invokeApiParams, error) {
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/pet/matches"
+
+	queryParams := make(map[string]any)
+	if options != nil && options.Cursor != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("cursor", options.Cursor, "query", "string", "", "form", true)
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["cursor"] = maybeAllowReserved(styledValue, false)
+		}
+	}
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	return a.atRequestURL(&invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "listPetMatches",
+		urlTemplate:  "/pet/matches",
+		order:        []string{"cursor"},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "PetMatchPage",
+		auth:         nil,
+		schemes:      []string{"petStoreBearer"},
+		schemeGroups: [][]string{{"petStoreBearer"}},
+	}), nil
+}
+
+// ListPetMatchesAsRequest builds the request of ListPetMatches and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) ListPetMatchesAsRequest(ctx context.Context, options *opts.ListPetMatchesOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.listPetMatchesParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// ListPetMatchesWithStreamingResponse performs the ListPetMatches operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) ListPetMatchesWithStreamingResponse(ctx context.Context, options *opts.ListPetMatchesOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.listPetMatchesParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
+
 // ListPetNextUrl Lists pets with the URL of the next page in the body
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // GET /pet/next
 func (a *PetApi) ListPetNextUrl(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) (*PetNextUrlPage, error) {
@@ -5108,57 +6353,17 @@ func (a *PetApi) ListPetNextUrlWithHTTPInfo(ctx context.Context, options *opts.L
 /* fetchListPetNextUrlPage sends one page of the list: the first when pageURL is nil,
  * else the URL the Link header of the page before it named. */
 func (a *PetApi) fetchListPetNextUrlPage(ctx context.Context, options *opts.ListPetNextUrlOptions, pageURL *string, callOptions ...RequestOption) (_ *ApiResult[PetNextUrlPage], callErr error) {
+	callOptions = followPage(callOptions, pageURL)
+	params, err := a.listPetNextUrlParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-
-	path := "/pet/next"
-
-	queryParams := make(map[string]any)
-	if options != nil && options.Limit != nil {
-		{
-			styledValue, styledErr := serializeStyledChecked("limit", options.Limit, "query", "integer", "", "form", true)
-			if styledErr != nil {
-				return nil, styledErr
-			}
-			queryParams["limit"] = maybeAllowReserved(styledValue, false)
-		}
-	}
-
-	headerParams := make(map[string]string)
-
-	var requestBody any
-
-	if pageURL != nil {
-		path = *pageURL
-		queryParams = make(map[string]any)
-		/* The URL a Link header or a body named already holds the whole query. */
-		settings.rawQuery = ""
-	}
-	response, err := a.invokeApi(invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "listPetNextUrl",
-		urlTemplate:  "/pet/next",
-		call:         call,
-		order:        []string{"limit"},
-		method:       "GET",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "PetNextUrlPage",
-		auth:         nil,
-		schemes:      []string{"petStoreBearer"},
-		schemeGroups: [][]string{{"petStoreBearer"}},
-	})
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -5188,7 +6393,7 @@ func (a *PetApi) fetchListPetNextUrlPage(ctx context.Context, options *opts.List
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
+				return nil, attachResponseContext(err, response, "GET", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -5196,7 +6401,7 @@ func (a *PetApi) fetchListPetNextUrlPage(ctx context.Context, options *opts.List
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -5210,13 +6415,13 @@ func (a *PetApi) fetchListPetNextUrlPage(ctx context.Context, options *opts.List
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetNextUrl: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetNextUrl: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
 		}
 		dataPtr = &data
 	}
@@ -5227,6 +6432,79 @@ func (a *PetApi) fetchListPetNextUrlPage(ctx context.Context, options *opts.List
 		RawBody:    response.Body,
 		Headers:    response.Headers,
 	}, nil
+}
+
+/* listPetNextUrlParams checks the arguments of ListPetNextUrl and describes its call. */
+func (a *PetApi) listPetNextUrlParams(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions []RequestOption) (*invokeApiParams, error) {
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/pet/next"
+
+	queryParams := make(map[string]any)
+	if options != nil && options.Limit != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("limit", options.Limit, "query", "integer", "", "form", true)
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["limit"] = maybeAllowReserved(styledValue, false)
+		}
+	}
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	return a.atRequestURL(&invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "listPetNextUrl",
+		urlTemplate:  "/pet/next",
+		order:        []string{"limit"},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "PetNextUrlPage",
+		auth:         nil,
+		schemes:      []string{"petStoreBearer"},
+		schemeGroups: [][]string{{"petStoreBearer"}},
+	}), nil
+}
+
+// ListPetNextUrlAsRequest builds the request of ListPetNextUrl and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) ListPetNextUrlAsRequest(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.listPetNextUrlParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// ListPetNextUrlWithStreamingResponse performs the ListPetNextUrl operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) ListPetNextUrlWithStreamingResponse(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.listPetNextUrlParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
 // ListPetNextUrlPages Lists pets with the URL of the next page in the body
@@ -5263,7 +6541,7 @@ func (a *PetApi) ListPetNextUrlPages(ctx context.Context, options *opts.ListPetN
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // GET /pet/notes
 func (a *PetApi) ListPetNotes(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) (*PetNotePage, error) {
@@ -5282,51 +6560,16 @@ func (a *PetApi) ListPetNotes(ctx context.Context, options *opts.ListPetNotesOpt
 
 // ListPetNotesWithHTTPInfo Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
 func (a *PetApi) ListPetNotesWithHTTPInfo(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) (_ *ApiResult[PetNotePage], callErr error) {
+	params, err := a.listPetNotesParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-
-	path := "/pet/notes"
-
-	queryParams := make(map[string]any)
-	if options != nil && options.Pos != nil {
-		{
-			styledValue, styledErr := serializeStyledChecked("pos", options.Pos, "query", "string", "", "form", true)
-			if styledErr != nil {
-				return nil, styledErr
-			}
-			queryParams["pos"] = maybeAllowReserved(styledValue, false)
-		}
-	}
-
-	headerParams := make(map[string]string)
-
-	var requestBody any
-
-	response, err := a.invokeApi(invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "listPetNotes",
-		urlTemplate:  "/pet/notes",
-		call:         call,
-		order:        []string{"pos"},
-		method:       "GET",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "PetNotePage",
-		auth:         nil,
-		schemes:      []string{"petStoreBearer"},
-		schemeGroups: [][]string{{"petStoreBearer"}},
-	})
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -5356,7 +6599,7 @@ func (a *PetApi) ListPetNotesWithHTTPInfo(ctx context.Context, options *opts.Lis
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
+				return nil, attachResponseContext(err, response, "GET", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -5364,7 +6607,7 @@ func (a *PetApi) ListPetNotesWithHTTPInfo(ctx context.Context, options *opts.Lis
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -5378,13 +6621,13 @@ func (a *PetApi) ListPetNotesWithHTTPInfo(ctx context.Context, options *opts.Lis
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetNotes: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetNotes: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
 		}
 		dataPtr = &data
 	}
@@ -5395,6 +6638,79 @@ func (a *PetApi) ListPetNotesWithHTTPInfo(ctx context.Context, options *opts.Lis
 		RawBody:    response.Body,
 		Headers:    response.Headers,
 	}, nil
+}
+
+/* listPetNotesParams checks the arguments of ListPetNotes and describes its call. */
+func (a *PetApi) listPetNotesParams(ctx context.Context, options *opts.ListPetNotesOptions, callOptions []RequestOption) (*invokeApiParams, error) {
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/pet/notes"
+
+	queryParams := make(map[string]any)
+	if options != nil && options.Pos != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("pos", options.Pos, "query", "string", "", "form", true)
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["pos"] = maybeAllowReserved(styledValue, false)
+		}
+	}
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	return a.atRequestURL(&invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "listPetNotes",
+		urlTemplate:  "/pet/notes",
+		order:        []string{"pos"},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "PetNotePage",
+		auth:         nil,
+		schemes:      []string{"petStoreBearer"},
+		schemeGroups: [][]string{{"petStoreBearer"}},
+	}), nil
+}
+
+// ListPetNotesAsRequest builds the request of ListPetNotes and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) ListPetNotesAsRequest(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.listPetNotesParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// ListPetNotesWithStreamingResponse performs the ListPetNotes operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) ListPetNotesWithStreamingResponse(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.listPetNotesParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
 // ListPetNotesPages Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
@@ -5420,7 +6736,7 @@ func (a *PetApi) ListPetNotesPages(ctx context.Context, options *opts.ListPetNot
 		func(cursor *string) (*ApiResult[PetNotePage], error) {
 			page := base
 			page.Pos = cursor
-			return a.ListPetNotesWithHTTPInfo(ctx, &page, callOptions...)
+			return a.ListPetNotesWithHTTPInfo(ctx, &page, pageOptions(callOptions, cursor == base.Pos)...)
 		},
 		func(body PetNotePage) []string {
 			return pageItems[string](body.Rows)
@@ -5434,7 +6750,7 @@ func (a *PetApi) ListPetNotesPages(ctx context.Context, options *opts.ListPetNot
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // GET /pet/offsets
 func (a *PetApi) ListPetOffsets(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) (*PetOffsetPage, error) {
@@ -5453,10 +6769,88 @@ func (a *PetApi) ListPetOffsets(ctx context.Context, options *opts.ListPetOffset
 
 // ListPetOffsetsWithHTTPInfo Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
 func (a *PetApi) ListPetOffsetsWithHTTPInfo(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) (_ *ApiResult[PetOffsetPage], callErr error) {
+	params, err := a.listPetOffsetsParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	var data PetOffsetPage
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *PetOffsetPage
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[PetOffsetPage]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", params.path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetOffsets: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[PetOffsetPage]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* listPetOffsetsParams checks the arguments of ListPetOffsets and describes its call. */
+func (a *PetApi) listPetOffsetsParams(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -5488,12 +6882,11 @@ func (a *PetApi) ListPetOffsetsWithHTTPInfo(ctx context.Context, options *opts.L
 
 	var requestBody any
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "listPetOffsets",
 		urlTemplate:  "/pet/offsets",
-		call:         call,
 		order:        []string{"offset", "limit"},
 		method:       "GET",
 		path:         path,
@@ -5506,75 +6899,36 @@ func (a *PetApi) ListPetOffsetsWithHTTPInfo(ctx context.Context, options *opts.L
 		auth:         nil,
 		schemes:      []string{"petStoreBearer"},
 		schemeGroups: [][]string{{"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// ListPetOffsetsAsRequest builds the request of ListPetOffsets and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) ListPetOffsetsAsRequest(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.listPetOffsetsParams(ctx, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
+	return a.buildRequest(params)
+}
 
-	var data PetOffsetPage
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *PetOffsetPage
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if isJSONNull([]byte(response.Body)) {
-				/* A bare JSON null is an absent body, not a value to decode: decoding
-				 * it would fabricate a default-valued model (or trip the model's
-				 * required-field check). Leave dataPtr nil so the convenience method
-				 * raises the empty-body ApiException like the other SDKs. */
-				return &ApiResult[PetOffsetPage]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetOffsets: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
-		}
-		dataPtr = &data
+// ListPetOffsetsWithStreamingResponse performs the ListPetOffsets operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) ListPetOffsetsWithStreamingResponse(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.listPetOffsetsParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
 	}
-
-	return &ApiResult[PetOffsetPage]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
 // ListPetOffsetsPages Lists pets by offset and limit; the list ends on an empty page
@@ -5600,7 +6954,7 @@ func (a *PetApi) ListPetOffsetsPages(ctx context.Context, options *opts.ListPetO
 		func(cursor *int32) (*ApiResult[PetOffsetPage], error) {
 			page := base
 			page.Offset = cursor
-			return a.ListPetOffsetsWithHTTPInfo(ctx, &page, callOptions...)
+			return a.ListPetOffsetsWithHTTPInfo(ctx, &page, pageOptions(callOptions, cursor == base.Offset)...)
 		},
 		func(body PetOffsetPage) []Pet {
 			return pageItems[Pet](body.Items)
@@ -5612,7 +6966,7 @@ func (a *PetApi) ListPetOffsetsPages(ctx context.Context, options *opts.ListPetO
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // GET /pet/pages
 func (a *PetApi) ListPetPageNumbers(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) (*PetPageNumberPage, error) {
@@ -5631,10 +6985,88 @@ func (a *PetApi) ListPetPageNumbers(ctx context.Context, options *opts.ListPetPa
 
 // ListPetPageNumbersWithHTTPInfo Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
 func (a *PetApi) ListPetPageNumbersWithHTTPInfo(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) (_ *ApiResult[PetPageNumberPage], callErr error) {
+	params, err := a.listPetPageNumbersParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	var data PetPageNumberPage
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *PetPageNumberPage
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[PetPageNumberPage]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", params.path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetPageNumbers: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[PetPageNumberPage]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* listPetPageNumbersParams checks the arguments of ListPetPageNumbers and describes its call. */
+func (a *PetApi) listPetPageNumbersParams(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -5666,12 +7098,11 @@ func (a *PetApi) ListPetPageNumbersWithHTTPInfo(ctx context.Context, options *op
 
 	var requestBody any
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "listPetPageNumbers",
 		urlTemplate:  "/pet/pages",
-		call:         call,
 		order:        []string{"page", "per_page"},
 		method:       "GET",
 		path:         path,
@@ -5684,75 +7115,36 @@ func (a *PetApi) ListPetPageNumbersWithHTTPInfo(ctx context.Context, options *op
 		auth:         nil,
 		schemes:      []string{"petStoreBearer"},
 		schemeGroups: [][]string{{"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// ListPetPageNumbersAsRequest builds the request of ListPetPageNumbers and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) ListPetPageNumbersAsRequest(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.listPetPageNumbersParams(ctx, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
+	return a.buildRequest(params)
+}
 
-	var data PetPageNumberPage
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *PetPageNumberPage
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if isJSONNull([]byte(response.Body)) {
-				/* A bare JSON null is an absent body, not a value to decode: decoding
-				 * it would fabricate a default-valued model (or trip the model's
-				 * required-field check). Leave dataPtr nil so the convenience method
-				 * raises the empty-body ApiException like the other SDKs. */
-				return &ApiResult[PetPageNumberPage]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetPageNumbers: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
-		}
-		dataPtr = &data
+// ListPetPageNumbersWithStreamingResponse performs the ListPetPageNumbers operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) ListPetPageNumbersWithStreamingResponse(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.listPetPageNumbersParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
 	}
-
-	return &ApiResult[PetPageNumberPage]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
 // ListPetPageNumbersPages Lists pets one numbered page at a time; the list ends on an empty page
@@ -5779,7 +7171,7 @@ func (a *PetApi) ListPetPageNumbersPages(ctx context.Context, options *opts.List
 		func(cursor *int32) (*ApiResult[PetPageNumberPage], error) {
 			page := base
 			page.Page = cursor
-			return a.ListPetPageNumbersWithHTTPInfo(ctx, &page, callOptions...)
+			return a.ListPetPageNumbersWithHTTPInfo(ctx, &page, pageOptions(callOptions, cursor == base.Page)...)
 		},
 		func(body PetPageNumberPage) []Pet {
 			return pageItems[Pet](body.Items)
@@ -5791,7 +7183,7 @@ func (a *PetApi) ListPetPageNumbersPages(ctx context.Context, options *opts.List
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // GET /pet/after
 func (a *PetApi) ListPetsAfter(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (*PetAfterPage, error) {
@@ -5810,10 +7202,88 @@ func (a *PetApi) ListPetsAfter(ctx context.Context, options *opts.ListPetsAfterO
 
 // ListPetsAfterWithHTTPInfo Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
 func (a *PetApi) ListPetsAfterWithHTTPInfo(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (_ *ApiResult[PetAfterPage], callErr error) {
+	params, err := a.listPetsAfterParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	var data PetAfterPage
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *PetAfterPage
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[PetAfterPage]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", params.path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetsAfter: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[PetAfterPage]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* listPetsAfterParams checks the arguments of ListPetsAfter and describes its call. */
+func (a *PetApi) listPetsAfterParams(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -5845,12 +7315,11 @@ func (a *PetApi) ListPetsAfterWithHTTPInfo(ctx context.Context, options *opts.Li
 
 	var requestBody any
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "listPetsAfter",
 		urlTemplate:  "/pet/after",
-		call:         call,
 		order:        []string{"starting_after", "limit"},
 		method:       "GET",
 		path:         path,
@@ -5863,75 +7332,36 @@ func (a *PetApi) ListPetsAfterWithHTTPInfo(ctx context.Context, options *opts.Li
 		auth:         nil,
 		schemes:      []string{"petStoreBearer"},
 		schemeGroups: [][]string{{"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// ListPetsAfterAsRequest builds the request of ListPetsAfter and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) ListPetsAfterAsRequest(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.listPetsAfterParams(ctx, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
+	return a.buildRequest(params)
+}
 
-	var data PetAfterPage
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *PetAfterPage
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if isJSONNull([]byte(response.Body)) {
-				/* A bare JSON null is an absent body, not a value to decode: decoding
-				 * it would fabricate a default-valued model (or trip the model's
-				 * required-field check). Leave dataPtr nil so the convenience method
-				 * raises the empty-body ApiException like the other SDKs. */
-				return &ApiResult[PetAfterPage]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ListPetsAfter: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
-		}
-		dataPtr = &data
+// ListPetsAfterWithStreamingResponse performs the ListPetsAfter operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) ListPetsAfterWithStreamingResponse(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.listPetsAfterParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
 	}
-
-	return &ApiResult[PetAfterPage]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
 // ListPetsAfterPages Lists pets after the id of the last one; the has_more flag says when the list ends
@@ -5957,7 +7387,7 @@ func (a *PetApi) ListPetsAfterPages(ctx context.Context, options *opts.ListPetsA
 		func(cursor *string) (*ApiResult[PetAfterPage], error) {
 			page := base
 			page.StartingAfter = cursor
-			return a.ListPetsAfterWithHTTPInfo(ctx, &page, callOptions...)
+			return a.ListPetsAfterWithHTTPInfo(ctx, &page, pageOptions(callOptions, cursor == base.StartingAfter)...)
 		},
 		func(body PetAfterPage) []Pet {
 			return pageItems[Pet](body.Data)
@@ -5973,7 +7403,7 @@ func (a *PetApi) ListPetsAfterPages(ctx context.Context, options *opts.ListPetsA
 // PostNote Post a note in either JSON or XML
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // POST /notes
 func (a *PetApi) PostNote(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) error {
@@ -5987,10 +7417,30 @@ func (a *PetApi) PostNote(ctx context.Context, postNoteRequest PostNoteRequest, 
 
 // PostNoteWithHTTPInfo Post a note in either JSON or XML, with its status code, headers and body.
 func (a *PetApi) PostNoteWithHTTPInfo(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	params, err := a.postNoteParams(ctx, postNoteRequest, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* postNoteParams checks the arguments of PostNote and describes its call. */
+func (a *PetApi) postNoteParams(ctx context.Context, postNoteRequest PostNoteRequest, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -6004,12 +7454,11 @@ func (a *PetApi) PostNoteWithHTTPInfo(ctx context.Context, postNoteRequest PostN
 
 	var requestBody any = postNoteRequest
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "postNote",
 		urlTemplate:  "/notes",
-		call:         call,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -6022,23 +7471,24 @@ func (a *PetApi) PostNoteWithHTTPInfo(ctx context.Context, postNoteRequest PostN
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	})
+	}), nil
+}
+
+// PostNoteAsRequest builds the request of PostNote and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) PostNoteAsRequest(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.postNoteParams(ctx, postNoteRequest, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	return a.buildRequest(params)
 }
 
 // PostNoteXml Post a note in either JSON or XML
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // POST /notes
 func (a *PetApi) PostNoteXml(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) error {
@@ -6052,10 +7502,30 @@ func (a *PetApi) PostNoteXml(ctx context.Context, postNoteRequest PostNoteReques
 
 // PostNoteXmlWithHTTPInfo Post a note in either JSON or XML, with its status code, headers and body.
 func (a *PetApi) PostNoteXmlWithHTTPInfo(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	params, err := a.postNoteXmlParams(ctx, postNoteRequest, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* postNoteXmlParams checks the arguments of PostNoteXml and describes its call. */
+func (a *PetApi) postNoteXmlParams(ctx context.Context, postNoteRequest PostNoteRequest, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -6069,12 +7539,11 @@ func (a *PetApi) PostNoteXmlWithHTTPInfo(ctx context.Context, postNoteRequest Po
 
 	var requestBody any = postNoteRequest
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "postNote_xml",
 		urlTemplate:  "/notes",
-		call:         call,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -6087,17 +7556,18 @@ func (a *PetApi) PostNoteXmlWithHTTPInfo(ctx context.Context, postNoteRequest Po
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	})
+	}), nil
+}
+
+// PostNoteXmlAsRequest builds the request of PostNoteXml and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) PostNoteXmlAsRequest(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.postNoteXmlParams(ctx, postNoteRequest, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	return a.buildRequest(params)
 }
 
 // ReadPetAsMachine Reads a pet as a machine client
@@ -6106,7 +7576,7 @@ func (a *PetApi) PostNoteXmlWithHTTPInfo(ctx context.Context, postNoteRequest Po
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The operation has no query, header, form or cookie parameters, so pass nil.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -6128,57 +7598,16 @@ func (a *PetApi) ReadPetAsMachine(ctx context.Context, petId int64, options *opt
 
 // ReadPetAsMachineWithHTTPInfo Reads a pet as a machine client, with its status code, headers and body.
 func (a *PetApi) ReadPetAsMachineWithHTTPInfo(ctx context.Context, petId int64, options *opts.ReadPetAsMachineOptions, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
+	params, err := a.readPetAsMachineParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-	if err := requirePathParam("petId", petId); err != nil {
-		return nil, fmt.Errorf("%w when calling PetApi.ReadPetAsMachine", err)
-	}
-
-	path := "/pet/{petId}/machine-read"
-	/* Path params route through serializeStyled so OAS path styles
-	 * (simple/matrix/label) and arrays are applied, and each value is
-	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
-	 * preserves the OAS sub-delimiters). */
-	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
-		if styledErr != nil {
-			return nil, styledErr
-		}
-		path = replacePathParam(path, "petId", fmt.Sprintf("%v", styledValue))
-	}
-
-	queryParams := make(map[string]any)
-
-	headerParams := make(map[string]string)
-
-	var requestBody any
-
-	response, err := a.invokeApi(invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "readPetAsMachine",
-		urlTemplate:  "/pet/{petId}/machine-read",
-		call:         call,
-		order:        []string{},
-		method:       "GET",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "Pet",
-		auth:         nil,
-		schemes:      []string{"machineAuth"},
-		schemeGroups: [][]string{{"machineAuth"}},
-		scopes:       map[string][]string{"machineAuth": {"pets:read"}},
-	})
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -6208,7 +7637,7 @@ func (a *PetApi) ReadPetAsMachineWithHTTPInfo(ctx context.Context, petId int64, 
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
+				return nil, attachResponseContext(err, response, "GET", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -6216,7 +7645,7 @@ func (a *PetApi) ReadPetAsMachineWithHTTPInfo(ctx context.Context, petId int64, 
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -6230,13 +7659,13 @@ func (a *PetApi) ReadPetAsMachineWithHTTPInfo(ctx context.Context, petId int64, 
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ReadPetAsMachine: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.ReadPetAsMachine: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
 		}
 		dataPtr = &data
 	}
@@ -6249,10 +7678,89 @@ func (a *PetApi) ReadPetAsMachineWithHTTPInfo(ctx context.Context, petId int64, 
 	}, nil
 }
 
+/* readPetAsMachineParams checks the arguments of ReadPetAsMachine and describes its call. */
+func (a *PetApi) readPetAsMachineParams(ctx context.Context, petId int64, options *opts.ReadPetAsMachineOptions, callOptions []RequestOption) (*invokeApiParams, error) {
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+	if err := requirePathParam("petId", petId); err != nil {
+		return nil, fmt.Errorf("%w when calling PetApi.ReadPetAsMachine", err)
+	}
+
+	path := "/pet/{petId}/machine-read"
+	/* Path params route through serializeStyled so OAS path styles
+	 * (simple/matrix/label) and arrays are applied, and each value is
+	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
+	 * preserves the OAS sub-delimiters). */
+	{
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		path = replacePathParam(path, "petId", fmt.Sprintf("%v", styledValue))
+	}
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	return a.atRequestURL(&invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "readPetAsMachine",
+		urlTemplate:  "/pet/{petId}/machine-read",
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "Pet",
+		auth:         nil,
+		schemes:      []string{"machineAuth"},
+		schemeGroups: [][]string{{"machineAuth"}},
+		scopes:       map[string][]string{"machineAuth": {"pets:read"}},
+	}), nil
+}
+
+// ReadPetAsMachineAsRequest builds the request of ReadPetAsMachine and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) ReadPetAsMachineAsRequest(ctx context.Context, petId int64, options *opts.ReadPetAsMachineOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.readPetAsMachineParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// ReadPetAsMachineWithStreamingResponse performs the ReadPetAsMachine operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) ReadPetAsMachineWithStreamingResponse(ctx context.Context, petId int64, options *opts.ReadPetAsMachineOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.readPetAsMachineParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
+
 // RecordPetCatalogEntry Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // POST /pet/{petId}/catalog-entries
 func (a *PetApi) RecordPetCatalogEntry(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions ...RequestOption) error {
@@ -6266,10 +7774,30 @@ func (a *PetApi) RecordPetCatalogEntry(ctx context.Context, petId int64, petStor
 
 // RecordPetCatalogEntryWithHTTPInfo Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
 func (a *PetApi) RecordPetCatalogEntryWithHTTPInfo(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	params, err := a.recordPetCatalogEntryParams(ctx, petId, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* recordPetCatalogEntryParams checks the arguments of RecordPetCatalogEntry and describes its call. */
+func (a *PetApi) recordPetCatalogEntryParams(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -6297,12 +7825,11 @@ func (a *PetApi) RecordPetCatalogEntryWithHTTPInfo(ctx context.Context, petId in
 
 	var requestBody any = petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "recordPetCatalogEntry",
 		urlTemplate:  "/pet/{petId}/catalog-entries",
-		call:         call,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -6315,24 +7842,25 @@ func (a *PetApi) RecordPetCatalogEntryWithHTTPInfo(ctx context.Context, petId in
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// RecordPetCatalogEntryAsRequest builds the request of RecordPetCatalogEntry and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) RecordPetCatalogEntryAsRequest(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.recordPetCatalogEntryParams(ctx, petId, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	return a.buildRequest(params)
 }
 
 // RegisterPetWebhook Registers a callback for a pet, with a uri query parameter and a required uri form field
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // POST /pet/{petId}/webhooks
 func (a *PetApi) RegisterPetWebhook(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) error {
@@ -6346,10 +7874,30 @@ func (a *PetApi) RegisterPetWebhook(ctx context.Context, petId int64, options *o
 
 // RegisterPetWebhookWithHTTPInfo Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
 func (a *PetApi) RegisterPetWebhookWithHTTPInfo(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	params, err := a.registerPetWebhookParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* registerPetWebhookParams checks the arguments of RegisterPetWebhook and describes its call. */
+func (a *PetApi) registerPetWebhookParams(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -6408,12 +7956,11 @@ func (a *PetApi) RegisterPetWebhookWithHTTPInfo(ctx context.Context, petId int64
 	}
 	var requestBody any = formBody
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "registerPetWebhook",
 		urlTemplate:  "/pet/{petId}/webhooks",
-		call:         call,
 		order:        []string{"callbackUri", "filter", "Url"},
 		method:       "POST",
 		path:         path,
@@ -6426,24 +7973,25 @@ func (a *PetApi) RegisterPetWebhookWithHTTPInfo(ctx context.Context, petId int64
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// RegisterPetWebhookAsRequest builds the request of RegisterPetWebhook and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) RegisterPetWebhookAsRequest(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.registerPetWebhookParams(ctx, petId, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	return a.buildRequest(params)
 }
 
 // SchedulePetReminder Schedule a reminder for a pet
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -6460,10 +8008,30 @@ func (a *PetApi) SchedulePetReminder(ctx context.Context, petId int64, options *
 
 // SchedulePetReminderWithHTTPInfo Schedule a reminder for a pet, with its status code, headers and body.
 func (a *PetApi) SchedulePetReminderWithHTTPInfo(ctx context.Context, petId int64, options *opts.SchedulePetReminderOptions, petLabel *PetLabel, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	params, err := a.schedulePetReminderParams(ctx, petId, options, petLabel, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* schedulePetReminderParams checks the arguments of SchedulePetReminder and describes its call. */
+func (a *PetApi) schedulePetReminderParams(ctx context.Context, petId int64, options *opts.SchedulePetReminderOptions, petLabel *PetLabel, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -6515,12 +8083,11 @@ func (a *PetApi) SchedulePetReminderWithHTTPInfo(ctx context.Context, petId int6
 
 	var requestBody any = petLabel
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "schedulePetReminder",
 		urlTemplate:  "/pet/{petId}/reminder",
-		call:         call,
 		order:        []string{"snoozeMinutes", "channel"},
 		method:       "POST",
 		path:         path,
@@ -6533,24 +8100,25 @@ func (a *PetApi) SchedulePetReminderWithHTTPInfo(ctx context.Context, petId int6
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// SchedulePetReminderAsRequest builds the request of SchedulePetReminder and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) SchedulePetReminderAsRequest(ctx context.Context, petId int64, options *opts.SchedulePetReminderOptions, petLabel *PetLabel, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.schedulePetReminderParams(ctx, petId, options, petLabel, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	return a.buildRequest(params)
 }
 
 // SearchPetsByOwner Searches pets by owner; a required query sits beside optional array filters, and the list is paged
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // GET /pet/search
 func (a *PetApi) SearchPetsByOwner(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (*PetNotePage, error) {
@@ -6569,10 +8137,88 @@ func (a *PetApi) SearchPetsByOwner(ctx context.Context, options *opts.SearchPets
 
 // SearchPetsByOwnerWithHTTPInfo Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
 func (a *PetApi) SearchPetsByOwnerWithHTTPInfo(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (_ *ApiResult[PetNotePage], callErr error) {
+	params, err := a.searchPetsByOwnerParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	var data PetNotePage
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *PetNotePage
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[PetNotePage]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", params.path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.SearchPetsByOwner: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[PetNotePage]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* searchPetsByOwnerParams checks the arguments of SearchPetsByOwner and describes its call. */
+func (a *PetApi) searchPetsByOwnerParams(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -6637,12 +8283,11 @@ func (a *PetApi) SearchPetsByOwnerWithHTTPInfo(ctx context.Context, options *opt
 
 	var requestBody any
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "searchPetsByOwner",
 		urlTemplate:  "/pet/search",
-		call:         call,
 		order:        []string{"owner", "tags", "ids", "owners", "cursor"},
 		method:       "GET",
 		path:         path,
@@ -6655,75 +8300,36 @@ func (a *PetApi) SearchPetsByOwnerWithHTTPInfo(ctx context.Context, options *opt
 		auth:         nil,
 		schemes:      []string{"petStoreBearer"},
 		schemeGroups: [][]string{{"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// SearchPetsByOwnerAsRequest builds the request of SearchPetsByOwner and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) SearchPetsByOwnerAsRequest(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.searchPetsByOwnerParams(ctx, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
+	return a.buildRequest(params)
+}
 
-	var data PetNotePage
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *PetNotePage
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if isJSONNull([]byte(response.Body)) {
-				/* A bare JSON null is an absent body, not a value to decode: decoding
-				 * it would fabricate a default-valued model (or trip the model's
-				 * required-field check). Leave dataPtr nil so the convenience method
-				 * raises the empty-body ApiException like the other SDKs. */
-				return &ApiResult[PetNotePage]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.SearchPetsByOwner: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
-		}
-		dataPtr = &data
+// SearchPetsByOwnerWithStreamingResponse performs the SearchPetsByOwner operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) SearchPetsByOwnerWithStreamingResponse(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.searchPetsByOwnerParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
 	}
-
-	return &ApiResult[PetNotePage]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
 // SearchPetsByOwnerPages Searches pets by owner; a required query sits beside optional array filters, and the list is paged
@@ -6749,7 +8355,7 @@ func (a *PetApi) SearchPetsByOwnerPages(ctx context.Context, options *opts.Searc
 		func(cursor *string) (*ApiResult[PetNotePage], error) {
 			page := base
 			page.Cursor = cursor
-			return a.SearchPetsByOwnerWithHTTPInfo(ctx, &page, callOptions...)
+			return a.SearchPetsByOwnerWithHTTPInfo(ctx, &page, pageOptions(callOptions, cursor == base.Cursor)...)
 		},
 		func(body PetNotePage) []string {
 			return pageItems[string](body.Rows)
@@ -6763,7 +8369,7 @@ func (a *PetApi) SearchPetsByOwnerPages(ctx context.Context, options *opts.Searc
 // Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -6780,10 +8386,30 @@ func (a *PetApi) SetPetAvatar(ctx context.Context, petId int64, setPetAvatarRequ
 
 // SetPetAvatarWithHTTPInfo Set the pet's profile photo, with its status code, headers and body.
 func (a *PetApi) SetPetAvatarWithHTTPInfo(ctx context.Context, petId int64, setPetAvatarRequest SetPetAvatarRequest, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	params, err := a.setPetAvatarParams(ctx, petId, setPetAvatarRequest, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* setPetAvatarParams checks the arguments of SetPetAvatar and describes its call. */
+func (a *PetApi) setPetAvatarParams(ctx context.Context, petId int64, setPetAvatarRequest SetPetAvatarRequest, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -6811,12 +8437,11 @@ func (a *PetApi) SetPetAvatarWithHTTPInfo(ctx context.Context, petId int64, setP
 
 	var requestBody any = setPetAvatarRequest
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "setPetAvatar",
 		urlTemplate:  "/pet/{petId}/avatar",
-		call:         call,
 		order:        []string{},
 		method:       "PUT",
 		path:         path,
@@ -6829,24 +8454,25 @@ func (a *PetApi) SetPetAvatarWithHTTPInfo(ctx context.Context, petId int64, setP
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// SetPetAvatarAsRequest builds the request of SetPetAvatar and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) SetPetAvatarAsRequest(ctx context.Context, petId int64, setPetAvatarRequest SetPetAvatarRequest, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.setPetAvatarParams(ctx, petId, setPetAvatarRequest, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	return a.buildRequest(params)
 }
 
 // SetPetAvatarJpeg Set the pet's profile photo
 // Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -6863,10 +8489,30 @@ func (a *PetApi) SetPetAvatarJpeg(ctx context.Context, petId int64, body *BodySo
 
 // SetPetAvatarJpegWithHTTPInfo Set the pet's profile photo, with its status code, headers and body.
 func (a *PetApi) SetPetAvatarJpegWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	params, err := a.setPetAvatarJpegParams(ctx, petId, body, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* setPetAvatarJpegParams checks the arguments of SetPetAvatarJpeg and describes its call. */
+func (a *PetApi) setPetAvatarJpegParams(ctx context.Context, petId int64, body *BodySource, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -6894,12 +8540,11 @@ func (a *PetApi) SetPetAvatarJpegWithHTTPInfo(ctx context.Context, petId int64, 
 
 	var requestBody any = body
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "setPetAvatar_jpeg",
 		urlTemplate:  "/pet/{petId}/avatar",
-		call:         call,
 		order:        []string{},
 		method:       "PUT",
 		path:         path,
@@ -6913,24 +8558,25 @@ func (a *PetApi) SetPetAvatarJpegWithHTTPInfo(ctx context.Context, petId int64, 
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// SetPetAvatarJpegAsRequest builds the request of SetPetAvatarJpeg and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) SetPetAvatarJpegAsRequest(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.setPetAvatarJpegParams(ctx, petId, body, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	return a.buildRequest(params)
 }
 
 // SetPetAvatarPng Set the pet's profile photo
 // Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -6947,10 +8593,30 @@ func (a *PetApi) SetPetAvatarPng(ctx context.Context, petId int64, body *BodySou
 
 // SetPetAvatarPngWithHTTPInfo Set the pet's profile photo, with its status code, headers and body.
 func (a *PetApi) SetPetAvatarPngWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	params, err := a.setPetAvatarPngParams(ctx, petId, body, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* setPetAvatarPngParams checks the arguments of SetPetAvatarPng and describes its call. */
+func (a *PetApi) setPetAvatarPngParams(ctx context.Context, petId int64, body *BodySource, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -6978,12 +8644,11 @@ func (a *PetApi) SetPetAvatarPngWithHTTPInfo(ctx context.Context, petId int64, b
 
 	var requestBody any = body
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "setPetAvatar_png",
 		urlTemplate:  "/pet/{petId}/avatar",
-		call:         call,
 		order:        []string{},
 		method:       "PUT",
 		path:         path,
@@ -6997,24 +8662,25 @@ func (a *PetApi) SetPetAvatarPngWithHTTPInfo(ctx context.Context, petId int64, b
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// SetPetAvatarPngAsRequest builds the request of SetPetAvatarPng and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) SetPetAvatarPngAsRequest(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.setPetAvatarPngParams(ctx, petId, body, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	return a.buildRequest(params)
 }
 
 // SetPetAvatarThumbnail Set the pet's avatar thumbnail as base64
 // Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -7031,10 +8697,30 @@ func (a *PetApi) SetPetAvatarThumbnail(ctx context.Context, petId int64, setPetA
 
 // SetPetAvatarThumbnailWithHTTPInfo Set the pet's avatar thumbnail as base64, with its status code, headers and body.
 func (a *PetApi) SetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId int64, setPetAvatarThumbnailRequest SetPetAvatarThumbnailRequest, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	params, err := a.setPetAvatarThumbnailParams(ctx, petId, setPetAvatarThumbnailRequest, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* setPetAvatarThumbnailParams checks the arguments of SetPetAvatarThumbnail and describes its call. */
+func (a *PetApi) setPetAvatarThumbnailParams(ctx context.Context, petId int64, setPetAvatarThumbnailRequest SetPetAvatarThumbnailRequest, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -7062,12 +8748,11 @@ func (a *PetApi) SetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId in
 
 	var requestBody any = setPetAvatarThumbnailRequest
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "setPetAvatarThumbnail",
 		urlTemplate:  "/pet/{petId}/avatar/thumbnail",
-		call:         call,
 		order:        []string{},
 		method:       "PUT",
 		path:         path,
@@ -7080,17 +8765,18 @@ func (a *PetApi) SetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId in
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// SetPetAvatarThumbnailAsRequest builds the request of SetPetAvatarThumbnail and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) SetPetAvatarThumbnailAsRequest(ctx context.Context, petId int64, setPetAvatarThumbnailRequest SetPetAvatarThumbnailRequest, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.setPetAvatarThumbnailParams(ctx, petId, setPetAvatarThumbnailRequest, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	return a.buildRequest(params)
 }
 
 // SetPetPreferences Update a pet's notification preferences
@@ -7098,7 +8784,7 @@ func (a *PetApi) SetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId in
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -7120,10 +8806,88 @@ func (a *PetApi) SetPetPreferences(ctx context.Context, petId int64, options *op
 
 // SetPetPreferencesWithHTTPInfo Update a pet's notification preferences, with its status code, headers and body.
 func (a *PetApi) SetPetPreferencesWithHTTPInfo(ctx context.Context, petId int64, options *opts.SetPetPreferencesOptions, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
+	params, err := a.setPetPreferencesParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	var data ApiResponse
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *ApiResponse
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[ApiResponse]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "POST", params.path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.SetPetPreferences: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", params.path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[ApiResponse]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* setPetPreferencesParams checks the arguments of SetPetPreferences and describes its call. */
+func (a *PetApi) setPetPreferencesParams(ctx context.Context, petId int64, options *opts.SetPetPreferencesOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -7206,12 +8970,11 @@ func (a *PetApi) SetPetPreferencesWithHTTPInfo(ctx context.Context, petId int64,
 	}
 	var requestBody any = formBody
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "setPetPreferences",
 		urlTemplate:  "/pet/{petId}/preferences",
-		call:         call,
 		order:        []string{"nickname", "tags", "note", "renewalDate", "reminder", "intervalDays", "ratio", "urgent", "snooze", "route", "aliases", "limits", "labels"},
 		method:       "POST",
 		path:         path,
@@ -7224,75 +8987,36 @@ func (a *PetApi) SetPetPreferencesWithHTTPInfo(ctx context.Context, petId int64,
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// SetPetPreferencesAsRequest builds the request of SetPetPreferences and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) SetPetPreferencesAsRequest(ctx context.Context, petId int64, options *opts.SetPetPreferencesOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.setPetPreferencesParams(ctx, petId, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
+	return a.buildRequest(params)
+}
 
-	var data ApiResponse
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *ApiResponse
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if isJSONNull([]byte(response.Body)) {
-				/* A bare JSON null is an absent body, not a value to decode: decoding
-				 * it would fabricate a default-valued model (or trip the model's
-				 * required-field check). Leave dataPtr nil so the convenience method
-				 * raises the empty-body ApiException like the other SDKs. */
-				return &ApiResult[ApiResponse]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "POST", path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.SetPetPreferences: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
-		}
-		dataPtr = &data
+// SetPetPreferencesWithStreamingResponse performs the SetPetPreferences operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) SetPetPreferencesWithStreamingResponse(ctx context.Context, petId int64, options *opts.SetPetPreferencesOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.setPetPreferencesParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
 	}
-
-	return &ApiResult[ApiResponse]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
 // UpdatePet Update an existing pet
@@ -7300,7 +9024,7 @@ func (a *PetApi) SetPetPreferencesWithHTTPInfo(ctx context.Context, petId int64,
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param petId: ID of pet to update (required)
 // param pet: Pet object that needs to be updated (required)
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -7323,56 +9047,16 @@ func (a *PetApi) UpdatePet(ctx context.Context, petId int64, pet Pet, callOption
 
 // UpdatePetWithHTTPInfo Update an existing pet, with its status code, headers and body.
 func (a *PetApi) UpdatePetWithHTTPInfo(ctx context.Context, petId int64, pet Pet, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
+	params, err := a.updatePetParams(ctx, petId, pet, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-	if err := requirePathParam("petId", petId); err != nil {
-		return nil, fmt.Errorf("%w when calling PetApi.UpdatePet", err)
-	}
-
-	path := "/pet/{petId}"
-	/* Path params route through serializeStyled so OAS path styles
-	 * (simple/matrix/label) and arrays are applied, and each value is
-	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
-	 * preserves the OAS sub-delimiters). */
-	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
-		if styledErr != nil {
-			return nil, styledErr
-		}
-		path = replacePathParam(path, "petId", fmt.Sprintf("%v", styledValue))
-	}
-
-	queryParams := make(map[string]any)
-
-	headerParams := make(map[string]string)
-
-	var requestBody any = pet
-
-	response, err := a.invokeApi(invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "updatePet",
-		urlTemplate:  "/pet/{petId}",
-		call:         call,
-		order:        []string{},
-		method:       "PUT",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "Pet",
-		auth:         nil,
-		schemes:      []string{},
-		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -7402,7 +9086,7 @@ func (a *PetApi) UpdatePetWithHTTPInfo(ctx context.Context, petId int64, pet Pet
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "PUT", path)
+				return nil, attachResponseContext(err, response, "PUT", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -7410,7 +9094,7 @@ func (a *PetApi) UpdatePetWithHTTPInfo(ctx context.Context, petId int64, pet Pet
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "PUT", path)
+				return nil, attachResponseContext(decErr, response, "PUT", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -7424,13 +9108,13 @@ func (a *PetApi) UpdatePetWithHTTPInfo(ctx context.Context, petId int64, pet Pet
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "PUT", path)
+				return nil, attachResponseContext(decErr, response, "PUT", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.UpdatePet: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "PUT", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.UpdatePet: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "PUT", params.path)
 		}
 		dataPtr = &data
 	}
@@ -7443,12 +9127,90 @@ func (a *PetApi) UpdatePetWithHTTPInfo(ctx context.Context, petId int64, pet Pet
 	}, nil
 }
 
+/* updatePetParams checks the arguments of UpdatePet and describes its call. */
+func (a *PetApi) updatePetParams(ctx context.Context, petId int64, pet Pet, callOptions []RequestOption) (*invokeApiParams, error) {
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+	if err := requirePathParam("petId", petId); err != nil {
+		return nil, fmt.Errorf("%w when calling PetApi.UpdatePet", err)
+	}
+
+	path := "/pet/{petId}"
+	/* Path params route through serializeStyled so OAS path styles
+	 * (simple/matrix/label) and arrays are applied, and each value is
+	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
+	 * preserves the OAS sub-delimiters). */
+	{
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		path = replacePathParam(path, "petId", fmt.Sprintf("%v", styledValue))
+	}
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any = pet
+
+	return a.atRequestURL(&invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "updatePet",
+		urlTemplate:  "/pet/{petId}",
+		order:        []string{},
+		method:       "PUT",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "Pet",
+		auth:         nil,
+		schemes:      []string{},
+		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+	}), nil
+}
+
+// UpdatePetAsRequest builds the request of UpdatePet and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) UpdatePetAsRequest(ctx context.Context, petId int64, pet Pet, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.updatePetParams(ctx, petId, pet, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// UpdatePetWithStreamingResponse performs the UpdatePet operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) UpdatePetWithStreamingResponse(ctx context.Context, petId int64, pet Pet, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.updatePetParams(ctx, petId, pet, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
+
 // UpdatePetProfile Update a part of a pet's profile
 // A property that is left out keeps its value, and a property that is null is cleared.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param petId: ID of the pet to update (required)
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // PATCH /pet/{petId}/profile
 func (a *PetApi) UpdatePetProfile(ctx context.Context, petId int64, petProfileUpdate PetProfileUpdate, callOptions ...RequestOption) error {
@@ -7462,10 +9224,30 @@ func (a *PetApi) UpdatePetProfile(ctx context.Context, petId int64, petProfileUp
 
 // UpdatePetProfileWithHTTPInfo Update a part of a pet's profile, with its status code, headers and body.
 func (a *PetApi) UpdatePetProfileWithHTTPInfo(ctx context.Context, petId int64, petProfileUpdate PetProfileUpdate, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	params, err := a.updatePetProfileParams(ctx, petId, petProfileUpdate, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* updatePetProfileParams checks the arguments of UpdatePetProfile and describes its call. */
+func (a *PetApi) updatePetProfileParams(ctx context.Context, petId int64, petProfileUpdate PetProfileUpdate, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -7493,12 +9275,11 @@ func (a *PetApi) UpdatePetProfileWithHTTPInfo(ctx context.Context, petId int64, 
 
 	var requestBody any = petProfileUpdate
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "updatePetProfile",
 		urlTemplate:  "/pet/{petId}/profile",
-		call:         call,
 		order:        []string{},
 		method:       "PATCH",
 		path:         path,
@@ -7511,17 +9292,18 @@ func (a *PetApi) UpdatePetProfileWithHTTPInfo(ctx context.Context, petId int64, 
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// UpdatePetProfileAsRequest builds the request of UpdatePetProfile and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) UpdatePetProfileAsRequest(ctx context.Context, petId int64, petProfileUpdate PetProfileUpdate, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.updatePetProfileParams(ctx, petId, petProfileUpdate, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	return &ApiResult[any]{
-		StatusCode: response.StatusCode,
-		Data:       nil,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	return a.buildRequest(params)
 }
 
 // UploadPetCertificate Upload the pet's adoption certificate
@@ -7529,7 +9311,7 @@ func (a *PetApi) UpdatePetProfileWithHTTPInfo(ctx context.Context, petId int64, 
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -7551,10 +9333,88 @@ func (a *PetApi) UploadPetCertificate(ctx context.Context, petId int64, options 
 
 // UploadPetCertificateWithHTTPInfo Upload the pet's adoption certificate, with its status code, headers and body.
 func (a *PetApi) UploadPetCertificateWithHTTPInfo(ctx context.Context, petId int64, options *opts.UploadPetCertificateOptions, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
+	params, err := a.uploadPetCertificateParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	var data ApiResponse
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *ApiResponse
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[ApiResponse]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "POST", params.path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.UploadPetCertificate: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", params.path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[ApiResponse]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* uploadPetCertificateParams checks the arguments of UploadPetCertificate and describes its call. */
+func (a *PetApi) uploadPetCertificateParams(ctx context.Context, petId int64, options *opts.UploadPetCertificateOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -7592,12 +9452,11 @@ func (a *PetApi) UploadPetCertificateWithHTTPInfo(ctx context.Context, petId int
 	}
 	var requestBody any = formBody
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "uploadPetCertificate",
 		urlTemplate:  "/pet/{petId}/certificate",
-		call:         call,
 		order:        []string{"file"},
 		method:       "POST",
 		path:         path,
@@ -7610,7 +9469,75 @@ func (a *PetApi) UploadPetCertificateWithHTTPInfo(ctx context.Context, petId int
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// UploadPetCertificateAsRequest builds the request of UploadPetCertificate and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) UploadPetCertificateAsRequest(ctx context.Context, petId int64, options *opts.UploadPetCertificateOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.uploadPetCertificateParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// UploadPetCertificateWithStreamingResponse performs the UploadPetCertificate operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) UploadPetCertificateWithStreamingResponse(ctx context.Context, petId int64, options *opts.UploadPetCertificateOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.uploadPetCertificateParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
+
+// UploadPetDocument Attach a vet document or health record
+// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+//
+// Declared errors:
+//   - HTTP 404: *NotFoundException
+//
+// POST /pet/{petId}/documents
+func (a *PetApi) UploadPetDocument(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (*ApiResponse, error) {
+	result, err := a.UploadPetDocumentWithHTTPInfo(ctx, petId, options, callOptions...)
+	if err != nil {
+		return nil, err
+	}
+	/* A body-returning operation that receives no decodable body must surface
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
+	 * matching the throw-on-empty canonical of the other SDKs. */
+	if result.Data == nil {
+		return nil, newEmptyBodyError("UploadPetDocument", result.StatusCode, result.RawBody, result.Headers)
+	}
+	return result.Data, nil
+}
+
+// UploadPetDocumentWithHTTPInfo Attach a vet document or health record, with its status code, headers and body.
+func (a *PetApi) UploadPetDocumentWithHTTPInfo(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
+	params, err := a.uploadPetDocumentParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -7640,7 +9567,7 @@ func (a *PetApi) UploadPetCertificateWithHTTPInfo(ctx context.Context, petId int
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "POST", path)
+				return nil, attachResponseContext(err, response, "POST", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -7648,7 +9575,7 @@ func (a *PetApi) UploadPetCertificateWithHTTPInfo(ctx context.Context, petId int
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -7662,13 +9589,13 @@ func (a *PetApi) UploadPetCertificateWithHTTPInfo(ctx context.Context, petId int
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.UploadPetCertificate: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.UploadPetDocument: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", params.path)
 		}
 		dataPtr = &data
 	}
@@ -7681,37 +9608,8 @@ func (a *PetApi) UploadPetCertificateWithHTTPInfo(ctx context.Context, petId int
 	}, nil
 }
 
-// UploadPetDocument Attach a vet document or health record
-// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
-//
-// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
-//
-// Declared errors:
-//   - HTTP 404: *NotFoundException
-//
-// POST /pet/{petId}/documents
-func (a *PetApi) UploadPetDocument(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (*ApiResponse, error) {
-	result, err := a.UploadPetDocumentWithHTTPInfo(ctx, petId, options, callOptions...)
-	if err != nil {
-		return nil, err
-	}
-	/* A body-returning operation that receives no decodable body must surface
-	 * a typed ApiException rather than hand back a silent nil / zero-value,
-	 * matching the throw-on-empty canonical of the other SDKs. */
-	if result.Data == nil {
-		return nil, newEmptyBodyError("UploadPetDocument", result.StatusCode, result.RawBody, result.Headers)
-	}
-	return result.Data, nil
-}
-
-// UploadPetDocumentWithHTTPInfo Attach a vet document or health record, with its status code, headers and body.
-func (a *PetApi) UploadPetDocumentWithHTTPInfo(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
-	/* The call hook follows the call to its end, the decoding of the response
-	 * included: it is told how the call ended when this method returns. */
-	call := &callState{}
-	defer call.end(&callErr)
+/* uploadPetDocumentParams checks the arguments of UploadPetDocument and describes its call. */
+func (a *PetApi) uploadPetDocumentParams(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -7767,12 +9665,11 @@ func (a *PetApi) UploadPetDocumentWithHTTPInfo(ctx context.Context, petId int64,
 	}
 	var requestBody any = formBody
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "uploadPetDocument",
 		urlTemplate:  "/pet/{petId}/documents",
-		call:         call,
 		order:        []string{"file", "documentType", "notes", "isPrimary", "pageCount", "takenAt", "swatch"},
 		method:       "POST",
 		path:         path,
@@ -7785,7 +9682,74 @@ func (a *PetApi) UploadPetDocumentWithHTTPInfo(ctx context.Context, petId int64,
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// UploadPetDocumentAsRequest builds the request of UploadPetDocument and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) UploadPetDocumentAsRequest(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.uploadPetDocumentParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// UploadPetDocumentWithStreamingResponse performs the UploadPetDocument operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) UploadPetDocumentWithStreamingResponse(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.uploadPetDocumentParams(ctx, petId, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
+
+// UploadPetDocumentOctet Attach a vet document or health record
+// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
+//
+// Declared errors:
+//   - HTTP 404: *NotFoundException
+//
+// POST /pet/{petId}/documents
+func (a *PetApi) UploadPetDocumentOctet(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ApiResponse, error) {
+	result, err := a.UploadPetDocumentOctetWithHTTPInfo(ctx, petId, body, callOptions...)
+	if err != nil {
+		return nil, err
+	}
+	/* A body-returning operation that receives no decodable body must surface
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
+	 * matching the throw-on-empty canonical of the other SDKs. */
+	if result.Data == nil {
+		return nil, newEmptyBodyError("UploadPetDocumentOctet", result.StatusCode, result.RawBody, result.Headers)
+	}
+	return result.Data, nil
+}
+
+// UploadPetDocumentOctetWithHTTPInfo Attach a vet document or health record, with its status code, headers and body.
+func (a *PetApi) UploadPetDocumentOctetWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
+	params, err := a.uploadPetDocumentOctetParams(ctx, petId, body, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -7815,7 +9779,7 @@ func (a *PetApi) UploadPetDocumentWithHTTPInfo(ctx context.Context, petId int64,
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "POST", path)
+				return nil, attachResponseContext(err, response, "POST", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -7823,7 +9787,7 @@ func (a *PetApi) UploadPetDocumentWithHTTPInfo(ctx context.Context, petId int64,
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -7837,13 +9801,13 @@ func (a *PetApi) UploadPetDocumentWithHTTPInfo(ctx context.Context, petId int64,
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
+				return nil, attachResponseContext(decErr, response, "POST", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.UploadPetDocument: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.UploadPetDocumentOctet: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", params.path)
 		}
 		dataPtr = &data
 	}
@@ -7856,36 +9820,8 @@ func (a *PetApi) UploadPetDocumentWithHTTPInfo(ctx context.Context, petId int64,
 	}, nil
 }
 
-// UploadPetDocumentOctet Attach a vet document or health record
-// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
-//
-// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
-//
-// Declared errors:
-//   - HTTP 404: *NotFoundException
-//
-// POST /pet/{petId}/documents
-func (a *PetApi) UploadPetDocumentOctet(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ApiResponse, error) {
-	result, err := a.UploadPetDocumentOctetWithHTTPInfo(ctx, petId, body, callOptions...)
-	if err != nil {
-		return nil, err
-	}
-	/* A body-returning operation that receives no decodable body must surface
-	 * a typed ApiException rather than hand back a silent nil / zero-value,
-	 * matching the throw-on-empty canonical of the other SDKs. */
-	if result.Data == nil {
-		return nil, newEmptyBodyError("UploadPetDocumentOctet", result.StatusCode, result.RawBody, result.Headers)
-	}
-	return result.Data, nil
-}
-
-// UploadPetDocumentOctetWithHTTPInfo Attach a vet document or health record, with its status code, headers and body.
-func (a *PetApi) UploadPetDocumentOctetWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
-	/* The call hook follows the call to its end, the decoding of the response
-	 * included: it is told how the call ended when this method returns. */
-	call := &callState{}
-	defer call.end(&callErr)
+/* uploadPetDocumentOctetParams checks the arguments of UploadPetDocumentOctet and describes its call. */
+func (a *PetApi) uploadPetDocumentOctetParams(ctx context.Context, petId int64, body *BodySource, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -7913,12 +9849,11 @@ func (a *PetApi) UploadPetDocumentOctetWithHTTPInfo(ctx context.Context, petId i
 
 	var requestBody any = body
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "uploadPetDocument_octet",
 		urlTemplate:  "/pet/{petId}/documents",
-		call:         call,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -7932,75 +9867,36 @@ func (a *PetApi) UploadPetDocumentOctetWithHTTPInfo(ctx context.Context, petId i
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// UploadPetDocumentOctetAsRequest builds the request of UploadPetDocumentOctet and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) UploadPetDocumentOctetAsRequest(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.uploadPetDocumentOctetParams(ctx, petId, body, callOptions)
 	if err != nil {
 		return nil, err
 	}
+	return a.buildRequest(params)
+}
 
-	var data ApiResponse
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *ApiResponse
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if isJSONNull([]byte(response.Body)) {
-				/* A bare JSON null is an absent body, not a value to decode: decoding
-				 * it would fabricate a default-valued model (or trip the model's
-				 * required-field check). Leave dataPtr nil so the convenience method
-				 * raises the empty-body ApiException like the other SDKs. */
-				return &ApiResult[ApiResponse]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "POST", path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "POST", path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.UploadPetDocumentOctet: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
-		}
-		dataPtr = &data
+// UploadPetDocumentOctetWithStreamingResponse performs the UploadPetDocumentOctet operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *PetApi) UploadPetDocumentOctetWithStreamingResponse(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.uploadPetDocumentOctetParams(ctx, petId, body, callOptions)
+	if err != nil {
+		return nil, err
 	}
-
-	return &ApiResult[ApiResponse]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
 // UploadPetScan Upload a scan of the pet's paperwork
@@ -8008,7 +9904,7 @@ func (a *PetApi) UploadPetDocumentOctetWithHTTPInfo(ctx context.Context, petId i
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param body: The scanned paperwork (required)
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRequestContentType)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithRequestContentType)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -8033,10 +9929,33 @@ func (a *PetApi) UploadPetScan(ctx context.Context, petId int64, body *BodySourc
 
 // UploadPetScanWithHTTPInfo Upload a scan of the pet's paperwork, with its status code, headers and body.
 func (a *PetApi) UploadPetScanWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (_ *ApiResult[ByteStream], callErr error) {
+	params, err := a.uploadPetScanParams(ctx, petId, body, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	/* The success response is binary: the body is handed over unread, as a
+	 * ByteStream the caller reads and closes, never buffered here. */
+	data := NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body)
+	return &ApiResult[ByteStream]{
+		StatusCode: streamed.StatusCode,
+		Data:       data,
+		RawBody:    "",
+		Headers:    data.Headers(),
+	}, nil
+}
+
+/* uploadPetScanParams checks the arguments of UploadPetScan and describes its call. */
+func (a *PetApi) uploadPetScanParams(ctx context.Context, petId int64, body *BodySource, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -8109,12 +10028,11 @@ func (a *PetApi) UploadPetScanWithHTTPInfo(ctx context.Context, petId int64, bod
 		}
 	}
 
-	streamed, err := a.invokeApiForStream(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "uploadPetScan",
 		urlTemplate:  "/pet/{petId}/scan",
-		call:         call,
 		order:        []string{},
 		method:       "PUT",
 		path:         path,
@@ -8128,18 +10046,16 @@ func (a *PetApi) UploadPetScanWithHTTPInfo(ctx context.Context, petId int64, bod
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
-	})
+	}), nil
+}
+
+// UploadPetScanAsRequest builds the request of UploadPetScan and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *PetApi) UploadPetScanAsRequest(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.uploadPetScanParams(ctx, petId, body, callOptions)
 	if err != nil {
 		return nil, err
 	}
-
-	/* The success response is binary: the body is handed over unread, as a
-	 * ByteStream the caller reads and closes, never buffered here. */
-	data := NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body)
-	return &ApiResult[ByteStream]{
-		StatusCode: streamed.StatusCode,
-		Data:       data,
-		RawBody:    "",
-		Headers:    data.Headers(),
-	}, nil
+	return a.buildRequest(params)
 }

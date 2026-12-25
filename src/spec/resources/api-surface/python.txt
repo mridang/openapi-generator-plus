@@ -5891,6 +5891,7 @@ petstore_client.transport_options.TransportOptions.jitter: bool
 petstore_client.transport_options.TransportOptions.max_redirects: int | None
 petstore_client.transport_options.TransportOptions.max_response_bytes: int | None
 petstore_client.transport_options.TransportOptions.max_retries: int
+petstore_client.transport_options.TransportOptions.pool_manager: Any | None
 petstore_client.transport_options.TransportOptions.proxy: str | None
 petstore_client.transport_options.TransportOptions.timeout: int | None
 petstore_client.transport_options.TransportOptions.user_agent: str | None

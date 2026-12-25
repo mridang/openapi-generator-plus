@@ -12,7 +12,8 @@ package com.example.petstore.errors;
 
 /**
  * Thrown when the OAuth2 token endpoint returns a 2xx response that cannot be used: a body that is
- * not a JSON object, or one whose {@code access_token} field is missing or empty. Distinct from
+ * not a JSON object, or one whose {@code access_token} field is missing or empty. Also thrown, with
+ * no request sent, when the access token has expired and no refresh token is held. Distinct from
  * {@link OAuth2ServerException} (which represents any non-2xx answer) so callers can recover
  * differently — typically a malformed-server-response bug needs operator attention rather than a
  * client-side retry.

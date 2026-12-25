@@ -390,15 +390,11 @@ module {{moduleName}}
         raise ArgumentError, 'A custom connection must not follow redirects itself: the SDK follows them'
       end
 
-      conflicts = [] # : Array[String]
-      conflicts << 'proxy' if proxy
-      conflicts << 'ca_cert_path' if ca_cert_path
-      conflicts << 'verify_ssl(false)' unless verify_ssl
-      return if conflicts.empty?
+      return if proxy.nil? && ca_cert_path.nil? && verify_ssl
 
       raise ArgumentError,
-            "A custom connection conflicts with the SDK's own #{conflicts.join(', ')} setting; " \
-            'configure it on the connection instead'
+            'A supplied Faraday::Connection owns its proxy and TLS settings; ' \
+            'do not combine it with proxy, ca_cert_path or verify_ssl(false)'
     end
 
     # Whether +connection+ carries a Faraday middleware that follows redirects

@@ -44,13 +44,17 @@ type DocumentsApiInterface interface {
 	SearchDocuments(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*DocumentShapes, error)
 	// The SearchDocuments operation with its status code, headers and body.
 	SearchDocumentsWithHTTPInfo(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*ApiResult[DocumentShapes], error)
+	// The SearchDocuments operation as a finished request that is not sent.
+	SearchDocumentsAsRequest(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The SearchDocuments operation with its response body as an unread stream.
+	SearchDocumentsWithStreamingResponse(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*ByteStream, error)
 }
 
 var _ DocumentsApiInterface = (*DocumentsApi)(nil)
 
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
-// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL)
 //
 // GET /search/documents
 func (a *DocumentsApi) SearchDocuments(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*DocumentShapes, error) {
@@ -69,51 +73,16 @@ func (a *DocumentsApi) SearchDocuments(ctx context.Context, options *opts.Search
 
 // SearchDocumentsWithHTTPInfo The SearchDocuments operation, with its status code, headers and body.
 func (a *DocumentsApi) SearchDocumentsWithHTTPInfo(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (_ *ApiResult[DocumentShapes], callErr error) {
+	params, err := a.searchDocumentsParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
-	settings, err := newCallSettings(callOptions)
-	if err != nil {
-		return nil, err
-	}
-
-	path := "/search/documents"
-
-	queryParams := make(map[string]any)
-	if options != nil && options.ContentTypes != nil {
-		{
-			styledValue, styledErr := serializeStyledChecked("contentTypes", options.ContentTypes, "query", "array", "csv", "form", false)
-			if styledErr != nil {
-				return nil, styledErr
-			}
-			queryParams["contentTypes"] = maybeAllowReserved(styledValue, false)
-		}
-	}
-
-	headerParams := make(map[string]string)
-
-	var requestBody any
-
-	response, err := a.invokeApi(invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "searchDocuments",
-		urlTemplate:  "/search/documents",
-		call:         call,
-		order:        []string{"contentTypes"},
-		method:       "GET",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{"application/json"},
-		contentType:  "application/json",
-		returnType:   "DocumentShapes",
-		auth:         noAuth,
-		schemes:      []string{},
-		schemeGroups: [][]string{},
-	})
+	params.call = call
+	response, err := a.invokeApi(*params)
 	if err != nil {
 		return nil, err
 	}
@@ -143,7 +112,7 @@ func (a *DocumentsApi) SearchDocumentsWithHTTPInfo(ctx context.Context, options 
 					Headers:    response.Headers,
 				}, nil
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
+				return nil, attachResponseContext(err, response, "GET", params.path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
 			/* Binary return type: the transport base64-encoded the body so it
@@ -151,7 +120,7 @@ func (a *DocumentsApi) SearchDocumentsWithHTTPInfo(ctx context.Context, options 
 			 * to the original raw bytes for the caller. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*bytesPtr = decoded
 		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
@@ -165,13 +134,13 @@ func (a *DocumentsApi) SearchDocumentsWithHTTPInfo(ctx context.Context, options 
 			 * the caller gets the decoded body. */
 			decoded, decErr := decodeBinaryResponse(response.Body)
 			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
 			}
 			*strPtr = string(decoded)
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for DocumentsApi.SearchDocuments: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for DocumentsApi.SearchDocuments: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
 		}
 		dataPtr = &data
 	}
@@ -182,4 +151,77 @@ func (a *DocumentsApi) SearchDocumentsWithHTTPInfo(ctx context.Context, options 
 		RawBody:    response.Body,
 		Headers:    response.Headers,
 	}, nil
+}
+
+/* searchDocumentsParams checks the arguments of SearchDocuments and describes its call. */
+func (a *DocumentsApi) searchDocumentsParams(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions []RequestOption) (*invokeApiParams, error) {
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/search/documents"
+
+	queryParams := make(map[string]any)
+	if options != nil && options.ContentTypes != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("contentTypes", options.ContentTypes, "query", "array", "csv", "form", false)
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["contentTypes"] = maybeAllowReserved(styledValue, false)
+		}
+	}
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	return a.atRequestURL(&invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "searchDocuments",
+		urlTemplate:  "/search/documents",
+		order:        []string{"contentTypes"},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "DocumentShapes",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	}), nil
+}
+
+// SearchDocumentsAsRequest builds the request of SearchDocuments and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *DocumentsApi) SearchDocumentsAsRequest(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.searchDocumentsParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	return a.buildRequest(params)
+}
+
+// SearchDocumentsWithStreamingResponse performs the SearchDocuments operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *DocumentsApi) SearchDocumentsWithStreamingResponse(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.searchDocumentsParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }

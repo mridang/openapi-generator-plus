@@ -33,6 +33,8 @@ fn petstore::BodySource::from_factory<F, S>(F) -> Self where F: Fn() -> S + Send
 fn petstore::BodySource::once<S>(S) -> Self where S: futures_core::Stream<Item = Result<bytes::Bytes>> + Send + 'static | streaming bodies use the futures Stream and bytes Bytes types, the ecosystem's standard ones
 fn petstore::Client::with_http_client(Box<dyn petstore::Authenticator>, reqwest::Client, Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationException> | the caller may supply its own reqwest::Client as the transport
 fn petstore::DefaultApiClient::with_client(reqwest::Client, Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationException> | the caller may supply its own reqwest::Client as the transport
+fn petstore::TransportOptions::http_client(&self) -> Option<&reqwest::Client> | the caller may supply its own reqwest::Client as the transport
+fn petstore::TransportOptionsBuilder::http_client(self, reqwest::Client) -> Self | the caller may supply its own reqwest::Client as the transport
 fn petstore::JsonValue::from_json_str(&str) -> Result<Self, serde_json::Error> | JsonValue wraps a serde_json::Value and converts to and from it on request
 fn petstore::JsonValue::new(serde_json::Value) -> Self | JsonValue wraps a serde_json::Value and converts to and from it on request
 fn petstore::JsonValue::to_json_string(&self) -> Result<String, serde_json::Error> | JsonValue wraps a serde_json::Value and converts to and from it on request

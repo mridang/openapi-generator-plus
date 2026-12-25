@@ -9,6 +9,8 @@
 
 import '../api_result.dart';
 import '../auth/authenticator.dart';
+import '../built_request.dart';
+import '../byte_stream.dart';
 import 'base_api.dart';
 import '../object_serializer.dart';
 import '../value_serializer.dart';
@@ -17,14 +19,22 @@ import '../models/document_shapes.dart';
 import 'options/search_documents_options.dart';
 
 /// The contract of [DocumentsApi]: every operation of the Documents API group and its
-/// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
-/// your own tests.
+/// `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the
+/// class to substitute a hand-written fake in your own tests.
 abstract interface class DocumentsApiInterface {
   /// The `searchDocuments` operation.
   Future<DocumentShapes> searchDocuments(SearchDocumentsOptions? options);
 
   /// The `searchDocuments` operation with its status code, headers and body.
   Future<ApiResult<DocumentShapes>> searchDocumentsWithHttpInfo(
+    SearchDocumentsOptions? options,
+  );
+
+  Future<BuiltRequest> searchDocumentsAsRequest(
+    SearchDocumentsOptions? options,
+  );
+
+  Future<ByteStream> searchDocumentsWithStreamingResponse(
     SearchDocumentsOptions? options,
   );
 }
@@ -39,7 +49,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   });
 
   /// `contentTypes` The content types to match. (optional)
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
   @override
   Future<DocumentShapes> searchDocuments(
     SearchDocumentsOptions? options,
@@ -68,6 +78,26 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   Future<ApiResult<DocumentShapes>> searchDocumentsWithHttpInfo(
     SearchDocumentsOptions? options,
   ) async {
+    return invokeForResult<DocumentShapes>(
+      _searchDocumentsCall(options),
+      returnType: 'DocumentShapes',
+      deserialize: (body) =>
+          deserialize(body, DocumentShapes.fromJson) as DocumentShapes,
+    );
+  }
+
+  /// Builds the request of [searchDocuments] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> searchDocumentsAsRequest(
+    SearchDocumentsOptions? options,
+  ) async {
+    return invokeForRequest(_searchDocumentsCall(options));
+  }
+
+  /* Checks the arguments of searchDocuments and describes its call. */
+  OperationCall _searchDocumentsCall(SearchDocumentsOptions? options) {
     var path = '/search/documents';
 
     final queryParams = <String, Object?>{};
@@ -90,27 +120,38 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface {
 
     final Object? requestBody = null;
 
-    return invokeApiForResult<DocumentShapes>(
-      method: 'GET',
-      operation: 'DocumentsApi.searchDocuments',
-      operationId: 'searchDocuments',
-      urlTemplate: '/search/documents',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/json',
-      returnType: 'DocumentShapes',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) =>
-          deserialize(body, DocumentShapes.fromJson) as DocumentShapes,
+    return atRequestUrl(
+      OperationCall(
+        method: 'GET',
+        operation: 'DocumentsApi.searchDocuments',
+        operationId: 'searchDocuments',
+        urlTemplate: '/search/documents',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/json',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
+  }
+
+  /// Performs [searchDocuments] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> searchDocumentsWithStreamingResponse(
+    SearchDocumentsOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_searchDocumentsCall(options));
   }
 }

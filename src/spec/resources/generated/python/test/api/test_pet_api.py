@@ -2096,10 +2096,10 @@ class TestPetApiErrorHandling:
     def test_no_operation_options_object_offers_a_per_call_authenticator(self) -> None:
         import inspect
 
-        settings = "The per-call timeout, retry count, headers and raw query."
+        settings = "The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL."
         parameters = (
             "The query, header, form and cookie parameters,"
-            " and the per-call timeout, retry count, headers and raw query."
+            " and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL."
         )
         methods = [
             (PetApi.add_pet, settings),

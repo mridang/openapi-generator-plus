@@ -34,7 +34,8 @@ class TasksApi extends BaseApi implements TasksApiInterface
 {
     /**
      *
-     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -64,7 +65,8 @@ class TasksApi extends BaseApi implements TasksApiInterface
     /**
      * The getCurrentTask operation, with its status code, headers and body.
      *
-     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Task>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -84,7 +86,8 @@ class TasksApi extends BaseApi implements TasksApiInterface
     /**
      * Checks the arguments of getCurrentTask and describes its call.
      *
-     * @param GetCurrentTaskOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfGetCurrentTask(?GetCurrentTaskOptions $options = null): array
@@ -135,7 +138,8 @@ class TasksApi extends BaseApi implements TasksApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param GetCurrentTaskOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -148,7 +152,8 @@ class TasksApi extends BaseApi implements TasksApiInterface
      * Performs getCurrentTask and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param GetCurrentTaskOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's

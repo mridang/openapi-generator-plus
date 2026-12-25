@@ -30,8 +30,7 @@ public interface TasksApiInterface {
    * Calls getCurrentTask.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code Task}
    * @throws ApiException if fails to make API call
@@ -44,8 +43,7 @@ public interface TasksApiInterface {
    * Calls getCurrentTask.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code Task}
    * @throws ApiException if fails to make API call
@@ -57,7 +55,8 @@ public interface TasksApiInterface {
   /**
    * Calls getCurrentTask.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Task}
    * @throws ApiException if fails to make API call
    */
@@ -66,7 +65,8 @@ public interface TasksApiInterface {
   /**
    * Calls getCurrentTask, with its status code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Task}
    * @throws ApiException if fails to make API call
    */
@@ -79,7 +79,8 @@ public interface TasksApiInterface {
    * the headers with the credential, and the body. The arguments are those of the operation, and
    * the call hook is not called.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the request that the operation would send first
    * @throws ApiException if the credential cannot be obtained
    */
@@ -103,7 +104,8 @@ public interface TasksApiInterface {
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the open response body; close it when you are done
    * @throws ApiException if fails to make API call
    */

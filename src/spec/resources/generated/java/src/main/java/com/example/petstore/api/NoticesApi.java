@@ -83,8 +83,7 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * Acknowledge a notice
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code NoticeAcknowledgement}
    * @throws ApiException if fails to make API call
@@ -98,8 +97,7 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * Acknowledge a notice
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code NoticeAcknowledgement}
    * @throws ApiException if fails to make API call
@@ -116,7 +114,7 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * enforcement ladder][Mozilla CoC]"}}
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code NoticeAcknowledgement}
    * @throws ApiException if fails to make API call
    */
@@ -132,7 +130,7 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * enforcement ladder][Mozilla CoC]"}}
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code NoticeAcknowledgement}
    * @throws ApiException if fails to make API call
    */
@@ -200,8 +198,7 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * Attach an image to the notice board
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param body (required)
    * @throws ApiException if fails to make API call
@@ -215,8 +212,7 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * Attach an image to the notice board
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param body (required)
    * @return the API result wrapping no body
@@ -231,7 +227,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * Attach an image to the notice board
    *
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -248,7 +245,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * selector.
    *
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param requestContentType the request content-type to send, or {@code null} for the default
    * @throws ApiException if fails to make API call
    */
@@ -268,7 +266,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * Passing {@code null} defaults to the first declared type.
    *
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param requestContentType the request content-type to send, or {@code null} for the default
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
@@ -285,7 +284,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * Attach an image to the notice board, with its status code, headers and body.
    *
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */

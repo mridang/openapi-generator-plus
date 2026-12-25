@@ -2479,7 +2479,7 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
     expect(fakeTime(eager)).toEqual([]);
   });
 
-  // bhv: langnode193
+  // bhv: authoauthtwodevice707
   test("an expired device token with no refresh token fails locally and sends nothing", async () => {
     const sent: Sent[] = [];
     const auth = authenticator(

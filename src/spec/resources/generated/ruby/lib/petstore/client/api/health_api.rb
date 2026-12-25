@@ -21,7 +21,7 @@ module Petstore::Client
       end
 
       # Reports that the service is up, with a body that names no model
-      # @param options [PingHealthOptions] The per-call timeout, retry count, headers and raw query.
+      # @param options [PingHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
       #
       # Response 200 example: Example
       # pong
@@ -49,28 +49,65 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def ping_health_with_http_info(options = nil)
+        call = ping_health_call_description(options)
+        invoke_api_for_result(*call.arguments, 'String', call.auth, **call.settings)
+      end
+
+      # Performs the ping_health operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param options [PingHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def ping_health_with_streaming_response(options = nil)
+        call = ping_health_call_description(options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of ping_health and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param options [PingHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def ping_health_as_request(options = nil)
+        build_request(ping_health_call_description(options))
+      end
+
+      # Checks the arguments of ping_health and describes its call.
+      #
+      # @api private
+      def ping_health_call_description(options = nil)
         path = '/health/ping'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['text/plain'],
-          'application/json',
-          'String',
-          ::Petstore::Client::Api::BaseApi::NO_AUTH,
-          operation_id: 'HealthApi.ping_health',
-          spec_operation_id: 'pingHealth',
-          url_template: '/health/ping',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['text/plain'],
+              'application/json'
+            ],
+            ::Petstore::Client::Api::BaseApi::NO_AUTH,
+            {
+              operation_id: 'HealthApi.ping_health',
+              spec_operation_id: 'pingHealth',
+              url_template: '/health/ping',
+              request_options: options
+            }
+          )
         )
       end
+      private :ping_health_call_description
 
       # Probes one component, whose path parameter is an inline union with no schema name
       # @param probe [ProbeHealthProbeParameter] (required)
-      # @param options [ProbeHealthOptions] The per-call timeout, retry count, headers and raw query.
+      # @param options [ProbeHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
       #
       # Response 200 example: Example
       # ok
@@ -98,6 +135,39 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def probe_health_with_http_info(probe, options = nil)
+        call = probe_health_call_description(probe, options)
+        invoke_api_for_result(*call.arguments, 'String', call.auth, **call.settings)
+      end
+
+      # Performs the probe_health operation and returns once the response headers
+      # arrive, with the body unread and undecoded, so a very large response can be
+      # read as a stream. Close it when you are done.
+      #
+      # @param probe [ProbeHealthProbeParameter] (required)
+      # @param options [ProbeHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @return [ByteStream] the open stream
+      # @raise [ApiException] if fails to make API call
+      def probe_health_with_streaming_response(probe, options = nil)
+        call = probe_health_call_description(probe, options)
+        invoke_api_for_stream(*call.arguments, call.auth, **call.settings).data
+      end
+
+      # Builds the request of probe_health and returns it without sending it: the
+      # method, the URL, the headers with the credential, and the body. The arguments
+      # are those of the operation, and the call hook is not called.
+      #
+      # @param probe [ProbeHealthProbeParameter] (required)
+      # @param options [ProbeHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+      # @return [BuiltRequest] the finished request
+      # @raise [ArgumentError] if an argument is missing or not valid
+      def probe_health_as_request(probe, options = nil)
+        build_request(probe_health_call_description(probe, options))
+      end
+
+      # Checks the arguments of probe_health and describes its call.
+      #
+      # @api private
+      def probe_health_call_description(probe, options = nil)
         if probe.nil?
           raise ArgumentError,
                 "Missing the required parameter 'probe' when calling HealthApi.probe_health"
@@ -110,18 +180,24 @@ module Petstore::Client
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil
-        invoke_api_for_result(
-          :GET, path, query_params, header_params, request_body,
-          ['text/plain'],
-          'application/json',
-          'String',
-          ::Petstore::Client::Api::BaseApi::NO_AUTH,
-          operation_id: 'HealthApi.probe_health',
-          spec_operation_id: 'probeHealth',
-          url_template: '/health/probe/{probe}',
-          request_options: options
+        at_request_url(
+          CallDescription.new(
+            [
+              :GET, path, query_params, header_params, request_body,
+              ['text/plain'],
+              'application/json'
+            ],
+            ::Petstore::Client::Api::BaseApi::NO_AUTH,
+            {
+              operation_id: 'HealthApi.probe_health',
+              spec_operation_id: 'probeHealth',
+              url_template: '/health/probe/{probe}',
+              request_options: options
+            }
+          )
         )
       end
+      private :probe_health_call_description
     end
   end
 end

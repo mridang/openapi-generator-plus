@@ -14,6 +14,8 @@ package com.example.petstore.api
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiResult
 import com.example.petstore.BodySource
+import com.example.petstore.BuiltRequest
+import com.example.petstore.ByteStream
 import com.example.petstore.Configuration
 import com.example.petstore.api.options.AcknowledgeNoticeOptions
 import com.example.petstore.api.options.AttachNoticeImageOptions
@@ -46,7 +48,7 @@ class NoticesApi :
      *
      * Response 200 example: Example
      * `{"ok":true,"hosts":"see \[Mozilla's code of conduct enforcement ladder\]\[Mozilla CoC\]"}`
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return NoticeAcknowledgement
      * @throws ApiException if fails to make API call
      */
@@ -65,12 +67,16 @@ class NoticesApi :
     /**
      * Acknowledge a notice, with its status code, headers and body.
      */
-    override suspend fun acknowledgeNoticeWithHttpInfo(options: AcknowledgeNoticeOptions?): ApiResult<NoticeAcknowledgement> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    override suspend fun acknowledgeNoticeWithHttpInfo(options: AcknowledgeNoticeOptions?): ApiResult<NoticeAcknowledgement> =
+        invokeForResult<NoticeAcknowledgement>(
+            acknowledgeNoticeDescribed(options),
+        )
+
+    /** Builds the request of [acknowledgeNotice] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun acknowledgeNoticeAsRequest(options: AcknowledgeNoticeOptions?): BuiltRequest = buildRequest(acknowledgeNoticeDescribed(options))
+
+    // Checks the arguments of acknowledgeNotice and describes its call, for every method that sends or builds it.
+    private fun acknowledgeNoticeDescribed(options: AcknowledgeNoticeOptions?): DescribedCall {
         var path = "/notices/acknowledgement"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -79,27 +85,30 @@ class NoticesApi :
             formBody["reference"] = options!!.reference
         }
 
-        return invokeApiForResult<
-            NoticeAcknowledgement,
-        >(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             formBody,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/x-www-form-urlencoded",
             NoAuth,
-            "NoticesApi.acknowledgeNotice",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "NoticesApi.acknowledgeNotice",
             operationId = "acknowledgeNotice",
             urlTemplate = "/notices/acknowledgement",
         )
     }
+
+    /** Same as [acknowledgeNotice] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun acknowledgeNoticeWithStreamingResponse(options: AcknowledgeNoticeOptions?): ByteStream = openStream(acknowledgeNoticeDescribed(options))
 
     /**
      * Attach an image to the notice board
@@ -126,12 +135,24 @@ class NoticesApi :
         body: BodySource,
         options: AttachNoticeImageOptions?,
         requestContentType: String?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            attachNoticeImageDescribed(body, options, requestContentType),
+        )
+
+    /** Builds the request of [attachNoticeImage] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun attachNoticeImageAsRequest(
+        body: BodySource,
+        options: AttachNoticeImageOptions?,
+        requestContentType: String?,
+    ): BuiltRequest = buildRequest(attachNoticeImageDescribed(body, options, requestContentType))
+
+    // Checks the arguments of attachNoticeImage and describes its call, for every method that sends or builds it.
+    private fun attachNoticeImageDescribed(
+        body: BodySource,
+        options: AttachNoticeImageOptions?,
+        requestContentType: String?,
+    ): DescribedCall {
         requireNotNull(body) {
             "Missing the required parameter 'body' when calling NoticesApi.attachNoticeImage"
         }
@@ -162,21 +183,23 @@ class NoticesApi :
                     "Unsupported request content-type '$requestContentType' for attachNoticeImage; declared types are $declaredConsumes",
                 )
             }
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "PUT",
             path,
             queryParams,
             headerParams,
             body,
-            arrayOf(),
+            listOf(),
             effectiveRequestContentType,
             NoAuth,
-            "NoticesApi.attachNoticeImage",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "NoticesApi.attachNoticeImage",
             operationId = "attachNoticeImage",
             urlTemplate = "/notices/attachment",
         )

@@ -30,7 +30,8 @@ interface TasksApiInterface
 {
     /**
      *
-     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
@@ -39,7 +40,8 @@ interface TasksApiInterface
     /**
      * The getCurrentTask operation, with its status code, headers and body.
      *
-     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Task>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -50,7 +52,8 @@ interface TasksApiInterface
      * Builds the request of getCurrentTask and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
      *
-     * @param GetCurrentTaskOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      */
     public function getCurrentTaskAsRequest(?GetCurrentTaskOptions $options = null): BuiltRequest;
@@ -59,7 +62,8 @@ interface TasksApiInterface
      * Performs getCurrentTask and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
      *
-     * @param GetCurrentTaskOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */

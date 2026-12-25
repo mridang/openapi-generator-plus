@@ -35,7 +35,8 @@ interface ProblemsApiInterface
 {
     /**
      * Read a fallback, declaring a default response
-     * @param GetFallbackOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetFallbackOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -46,7 +47,8 @@ interface ProblemsApiInterface
     /**
      * Read a fallback, declaring a default response, with its status code, headers and body.
      *
-     * @param GetFallbackOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetFallbackOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Result>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -59,7 +61,8 @@ interface ProblemsApiInterface
      * Builds the request of getFallback and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
      *
-     * @param GetFallbackOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetFallbackOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      */
     public function getFallbackAsRequest(string $fallbackId, ?GetFallbackOptions $options = null): BuiltRequest;
@@ -68,7 +71,8 @@ interface ProblemsApiInterface
      * Performs getFallback and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
      *
-     * @param GetFallbackOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetFallbackOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -79,7 +83,8 @@ interface ProblemsApiInterface
 
     /**
      * Read a member, declaring a 404 with a different schema
-     * @param GetMemberOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetMemberOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -90,7 +95,8 @@ interface ProblemsApiInterface
     /**
      * Read a member, declaring a 404 with a different schema, with its status code, headers and body.
      *
-     * @param GetMemberOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetMemberOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Result>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -103,7 +109,8 @@ interface ProblemsApiInterface
      * Builds the request of getMember and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
      *
-     * @param GetMemberOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetMemberOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      */
     public function getMemberAsRequest(string $memberId, ?GetMemberOptions $options = null): BuiltRequest;
@@ -112,7 +119,8 @@ interface ProblemsApiInterface
      * Performs getMember and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
      *
-     * @param GetMemberOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetMemberOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -122,7 +130,8 @@ interface ProblemsApiInterface
 
     /**
      * Read a project, declaring a 404 with its own schema
-     * @param GetProjectOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetProjectOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -133,7 +142,8 @@ interface ProblemsApiInterface
     /**
      * Read a project, declaring a 404 with its own schema, with its status code, headers and body.
      *
-     * @param GetProjectOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetProjectOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Result>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -146,7 +156,8 @@ interface ProblemsApiInterface
      * Builds the request of getProject and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
      *
-     * @param GetProjectOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetProjectOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      */
     public function getProjectAsRequest(string $projectId, ?GetProjectOptions $options = null): BuiltRequest;
@@ -155,7 +166,8 @@ interface ProblemsApiInterface
      * Performs getProject and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
      *
-     * @param GetProjectOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetProjectOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -165,7 +177,8 @@ interface ProblemsApiInterface
 
     /**
      * Read a range, declaring one schema for every 4XX status
-     * @param GetRangeOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetRangeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -176,7 +189,8 @@ interface ProblemsApiInterface
     /**
      * Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
      *
-     * @param GetRangeOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetRangeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Result>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -189,7 +203,8 @@ interface ProblemsApiInterface
      * Builds the request of getRange and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
      *
-     * @param GetRangeOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetRangeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      */
     public function getRangeAsRequest(string $rangeId, ?GetRangeOptions $options = null): BuiltRequest;
@@ -198,7 +213,8 @@ interface ProblemsApiInterface
      * Performs getRange and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
      *
-     * @param GetRangeOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetRangeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -208,7 +224,8 @@ interface ProblemsApiInterface
 
     /**
      * Read an upstream, declaring one schema for every 5XX status
-     * @param GetUpstreamOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetUpstreamOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -219,7 +236,8 @@ interface ProblemsApiInterface
     /**
      * Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
      *
-     * @param GetUpstreamOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetUpstreamOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Result>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -232,7 +250,8 @@ interface ProblemsApiInterface
      * Builds the request of getUpstream and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
      *
-     * @param GetUpstreamOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetUpstreamOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      */
     public function getUpstreamAsRequest(string $upstreamId, ?GetUpstreamOptions $options = null): BuiltRequest;
@@ -241,7 +260,8 @@ interface ProblemsApiInterface
      * Performs getUpstream and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
      *
-     * @param GetUpstreamOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetUpstreamOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -252,7 +272,8 @@ interface ProblemsApiInterface
 
     /**
      * Take a lock, declaring one schema under two statuses
-     * @param TakeLockOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param TakeLockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -265,7 +286,8 @@ interface ProblemsApiInterface
     /**
      * Take a lock, declaring one schema under two statuses, with its status code, headers and body.
      *
-     * @param TakeLockOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param TakeLockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Result>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -280,7 +302,8 @@ interface ProblemsApiInterface
      * Builds the request of takeLock and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
      *
-     * @param TakeLockOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param TakeLockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      */
     public function takeLockAsRequest(string $lockId, ?TakeLockOptions $options = null): BuiltRequest;
@@ -289,7 +312,8 @@ interface ProblemsApiInterface
      * Performs takeLock and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
      *
-     * @param TakeLockOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param TakeLockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong

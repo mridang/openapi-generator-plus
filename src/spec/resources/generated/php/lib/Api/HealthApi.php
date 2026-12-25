@@ -40,7 +40,8 @@ class HealthApi extends BaseApi implements HealthApiInterface
      *
      * Response 200 example: Example
      * pong
-     * @param PingHealthOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param PingHealthOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -70,7 +71,8 @@ class HealthApi extends BaseApi implements HealthApiInterface
     /**
      * Reports that the service is up, with a body that names no model, with its status code, headers and body.
      *
-     * @param PingHealthOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param PingHealthOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<string>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -90,7 +92,8 @@ class HealthApi extends BaseApi implements HealthApiInterface
     /**
      * Checks the arguments of pingHealth and describes its call.
      *
-     * @param PingHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param PingHealthOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfPingHealth(?PingHealthOptions $options = null): array
@@ -141,7 +144,8 @@ class HealthApi extends BaseApi implements HealthApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param PingHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param PingHealthOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -154,7 +158,8 @@ class HealthApi extends BaseApi implements HealthApiInterface
      * Performs pingHealth and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param PingHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param PingHealthOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -172,7 +177,8 @@ class HealthApi extends BaseApi implements HealthApiInterface
      *
      * Response 200 example: Example
      * ok
-     * @param ProbeHealthOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ProbeHealthOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -203,7 +209,8 @@ class HealthApi extends BaseApi implements HealthApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
      *
-     * @param ProbeHealthOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ProbeHealthOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<string>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -224,7 +231,8 @@ class HealthApi extends BaseApi implements HealthApiInterface
     /**
      * Checks the arguments of probeHealth and describes its call.
      *
-     * @param ProbeHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ProbeHealthOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfProbeHealth(ProbeHealthProbeParameter $probe, ?ProbeHealthOptions $options = null): array
@@ -286,7 +294,8 @@ class HealthApi extends BaseApi implements HealthApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param ProbeHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ProbeHealthOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -300,7 +309,8 @@ class HealthApi extends BaseApi implements HealthApiInterface
      * Performs probeHealth and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param ProbeHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ProbeHealthOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's

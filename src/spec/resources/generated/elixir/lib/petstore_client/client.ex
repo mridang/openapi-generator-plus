@@ -357,7 +357,7 @@ defmodule PetstoreClient.Client do
       `application/json` unless `headers` names its own; `nil` sends no body.
     * `options` - A `#{inspect(PetstoreClient.RequestOptions)}`, or a keyword list with
       its keys (`:timeout`, `:max_retries`, `:cancellation_token`,
-      `:credential_origins`). May be `nil`.
+      `:credential_origins`, `:omit_headers`). May be `nil`.
 
   ## Returns
 

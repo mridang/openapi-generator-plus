@@ -81,8 +81,7 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
    * Calls getCurrentTask.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code Task}
    * @throws ApiException if fails to make API call
@@ -96,8 +95,7 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
    * Calls getCurrentTask.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code Task}
    * @throws ApiException if fails to make API call
@@ -110,7 +108,8 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
   /**
    * Calls getCurrentTask.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Task}
    * @throws ApiException if fails to make API call
    */
@@ -122,7 +121,8 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
   /**
    * Calls getCurrentTask, with its status code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Task}
    * @throws ApiException if fails to make API call
    */

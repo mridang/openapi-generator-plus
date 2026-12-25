@@ -10,12 +10,15 @@
 import type { ApiClient, RequestOptions } from "../api-client.js";
 import { ApiException } from "../errors/api-exception.js";
 import type { ApiResult } from "../api-result.js";
+import type { BuiltRequest } from "../built-request.js";
+import type { ByteStream } from "../byte-stream.js";
 import type { JsonLinesStream } from "../json-lines-stream.js";
 import type { SseStream } from "../sse-stream.js";
 import type { StreamOptions } from "../stream-options.js";
 import type { Authenticator } from "../auth/authenticator.js";
 import { NO_AUTH } from "../auth/authenticator.js";
 import { BaseApi } from "./base-api.js";
+import type { OperationCall } from "./base-api.js";
 import { Configuration } from "../configuration.js";
 import { ObjectSerializer } from "../object-serializer.js";
 import { ValueSerializer } from "../value-serializer.js";
@@ -80,7 +83,7 @@ export class GetMemoServerMemos extends GetMemoServer {
 }
 /**
  * The contract of {@link StoreApi}: every operation of the Store API group and its
- * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
+ * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to substitute a hand-written fake in
  * your own tests; the class has protected members, so a plain object cannot stand in for it.
  */
 export interface StoreApiInterface {
@@ -95,6 +98,16 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<AuditShelvesResponse>>;
   /**
+   * The `auditShelves` operation as a finished request that is not sent.
+   */
+  auditShelvesAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
+  /**
+   * The `auditShelves` operation with its response body as an unread stream.
+   */
+  auditShelvesWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `auditr153` operation.
    */
   auditr153(requestOptions?: RequestOptions): Promise<void>;
@@ -105,6 +118,10 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
   /**
+   * The `auditr153` operation as a finished request that is not sent.
+   */
+  auditr153AsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
+  /**
    * The `countShelves` operation.
    */
   countShelves(requestOptions?: RequestOptions): Promise<CountShelvesResponse>;
@@ -114,6 +131,16 @@ export interface StoreApiInterface {
   countShelvesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<CountShelvesResponse>>;
+  /**
+   * The `countShelves` operation as a finished request that is not sent.
+   */
+  countShelvesAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
+  /**
+   * The `countShelves` operation with its response body as an unread stream.
+   */
+  countShelvesWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   /**
    * The `createAccount` operation.
    */
@@ -129,6 +156,20 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Account>>;
   /**
+   * The `createAccount` operation as a finished request that is not sent.
+   */
+  createAccountAsRequest(
+    account: DeepInput<Account>,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `createAccount` operation with its response body as an unread stream.
+   */
+  createAccountWithStreamingResponse(
+    account: DeepInput<Account>,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `deleteOrder` operation.
    */
   deleteOrder(orderId: bigint, requestOptions?: RequestOptions): Promise<void>;
@@ -140,11 +181,24 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
   /**
+   * The `deleteOrder` operation as a finished request that is not sent.
+   */
+  deleteOrderAsRequest(
+    orderId: bigint,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
    * The `exportOrderLines` operation as a stream; it has no buffered form.
    */
   exportOrderLinesStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>>;
+  /**
+   * The `exportOrderLines` operation as a finished request that is not sent.
+   */
+  exportOrderLinesStreamAsRequest(
+    streamOptions?: StreamOptions,
+  ): Promise<BuiltRequest>;
   /**
    * The `exportOrderParts` operation as a stream; it has no buffered form.
    */
@@ -152,17 +206,35 @@ export interface StoreApiInterface {
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>>;
   /**
+   * The `exportOrderParts` operation as a finished request that is not sent.
+   */
+  exportOrderPartsStreamAsRequest(
+    streamOptions?: StreamOptions,
+  ): Promise<BuiltRequest>;
+  /**
    * The `exportOrders` operation as a stream; it has no buffered form.
    */
   exportOrdersStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>>;
   /**
+   * The `exportOrders` operation as a finished request that is not sent.
+   */
+  exportOrdersStreamAsRequest(
+    streamOptions?: StreamOptions,
+  ): Promise<BuiltRequest>;
+  /**
    * The `exportOrdersSequence` operation as a stream; it has no buffered form.
    */
   exportOrdersSequenceStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>>;
+  /**
+   * The `exportOrdersSequence` operation as a finished request that is not sent.
+   */
+  exportOrdersSequenceStreamAsRequest(
+    streamOptions?: StreamOptions,
+  ): Promise<BuiltRequest>;
   /**
    * The `exportShelves` operation.
    */
@@ -176,6 +248,18 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ExportShelvesResponse>>;
   /**
+   * The `exportShelves` operation as a finished request that is not sent.
+   */
+  exportShelvesAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `exportShelves` operation with its response body as an unread stream.
+   */
+  exportShelvesWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `followOrders` operation.
    */
   followOrders(requestOptions?: RequestOptions): Promise<Order>;
@@ -186,9 +270,25 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>>;
   /**
+   * The `followOrders` operation as a finished request that is not sent.
+   */
+  followOrdersAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
+  /**
+   * The `followOrders` operation with its response body as an unread stream.
+   */
+  followOrdersWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `followOrders` operation as a stream; it has no buffered form.
    */
   followOrdersStream(streamOptions?: StreamOptions): Promise<SseStream<Order>>;
+  /**
+   * The `followOrders` operation as a finished request that is not sent.
+   */
+  followOrdersStreamAsRequest(
+    streamOptions?: StreamOptions,
+  ): Promise<BuiltRequest>;
   /**
    * The `getAuditTrail` operation.
    */
@@ -199,6 +299,18 @@ export interface StoreApiInterface {
   getAuditTrailWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
+  /**
+   * The `getAuditTrail` operation as a finished request that is not sent.
+   */
+  getAuditTrailAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `getAuditTrail` operation with its response body as an unread stream.
+   */
+  getAuditTrailWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   /**
    * The `getBySwatch` operation.
    */
@@ -216,6 +328,22 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Category>>;
   /**
+   * The `getBySwatch` operation as a finished request that is not sent.
+   */
+  getBySwatchAsRequest(
+    pathSwatch: Swatch,
+    options?: GetBySwatchOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `getBySwatch` operation with its response body as an unread stream.
+   */
+  getBySwatchWithStreamingResponse(
+    pathSwatch: Swatch,
+    options?: GetBySwatchOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `getDefaults` operation.
    */
   getDefaults(requestOptions?: RequestOptions): Promise<Defaults>;
@@ -226,6 +354,16 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Defaults>>;
   /**
+   * The `getDefaults` operation as a finished request that is not sent.
+   */
+  getDefaultsAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
+  /**
+   * The `getDefaults` operation with its response body as an unread stream.
+   */
+  getDefaultsWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `getDepartment` operation.
    */
   getDepartment(requestOptions?: RequestOptions): Promise<Department>;
@@ -235,6 +373,18 @@ export interface StoreApiInterface {
   getDepartmentWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Department>>;
+  /**
+   * The `getDepartment` operation as a finished request that is not sent.
+   */
+  getDepartmentAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `getDepartment` operation with its response body as an unread stream.
+   */
+  getDepartmentWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   /**
    * The `getGroupedCategories` operation.
    */
@@ -248,6 +398,18 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<{ [key: string]: Category }>>>;
   /**
+   * The `getGroupedCategories` operation as a finished request that is not sent.
+   */
+  getGroupedCategoriesAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `getGroupedCategories` operation with its response body as an unread stream.
+   */
+  getGroupedCategoriesWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `getInventory` operation.
    */
   getInventory(
@@ -259,6 +421,16 @@ export interface StoreApiInterface {
   getInventoryWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<{ [key: string]: number }>>;
+  /**
+   * The `getInventory` operation as a finished request that is not sent.
+   */
+  getInventoryAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
+  /**
+   * The `getInventory` operation with its response body as an unread stream.
+   */
+  getInventoryWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   /**
    * The `getLedgerEntry` operation.
    */
@@ -278,6 +450,24 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
   /**
+   * The `getLedgerEntry` operation as a finished request that is not sent.
+   */
+  getLedgerEntryAsRequest(
+    accountId: string,
+    pathParam: string,
+    options?: GetLedgerEntryOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `getLedgerEntry` operation with its response body as an unread stream.
+   */
+  getLedgerEntryWithStreamingResponse(
+    accountId: string,
+    pathParam: string,
+    options?: GetLedgerEntryOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `getMatrix` operation.
    */
   getMatrix(requestOptions?: RequestOptions): Promise<Array<Array<number>>>;
@@ -287,6 +477,16 @@ export interface StoreApiInterface {
   getMatrixWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Array<number>>>>;
+  /**
+   * The `getMatrix` operation as a finished request that is not sent.
+   */
+  getMatrixAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
+  /**
+   * The `getMatrix` operation with its response body as an unread stream.
+   */
+  getMatrixWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   /**
    * The `getMemo` operation.
    */
@@ -304,6 +504,22 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Memo>>;
   /**
+   * The `getMemo` operation as a finished request that is not sent.
+   */
+  getMemoAsRequest(
+    memoId: string,
+    server?: GetMemoServer,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `getMemo` operation with its response body as an unread stream.
+   */
+  getMemoWithStreamingResponse(
+    memoId: string,
+    server?: GetMemoServer,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `getNativeAmount` operation.
    */
   getNativeAmount(requestOptions?: RequestOptions): Promise<Decimal>;
@@ -313,6 +529,18 @@ export interface StoreApiInterface {
   getNativeAmountWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Decimal>>;
+  /**
+   * The `getNativeAmount` operation as a finished request that is not sent.
+   */
+  getNativeAmountAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `getNativeAmount` operation with its response body as an unread stream.
+   */
+  getNativeAmountWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   /**
    * The `getNativeValues` operation.
    */
@@ -328,6 +556,20 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<NativeValues>>;
   /**
+   * The `getNativeValues` operation as a finished request that is not sent.
+   */
+  getNativeValuesAsRequest(
+    options?: GetNativeValuesOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `getNativeValues` operation with its response body as an unread stream.
+   */
+  getNativeValuesWithStreamingResponse(
+    options?: GetNativeValuesOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `getOrderById` operation.
    */
   getOrderById(
@@ -341,6 +583,20 @@ export interface StoreApiInterface {
     orderId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>>;
+  /**
+   * The `getOrderById` operation as a finished request that is not sent.
+   */
+  getOrderByIdAsRequest(
+    orderId: bigint,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `getOrderById` operation with its response body as an unread stream.
+   */
+  getOrderByIdWithStreamingResponse(
+    orderId: bigint,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   /**
    * The `getOrderByTrackingId` operation.
    */
@@ -358,6 +614,22 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>>;
   /**
+   * The `getOrderByTrackingId` operation as a finished request that is not sent.
+   */
+  getOrderByTrackingIdAsRequest(
+    trackingId: UUID,
+    options: GetOrderByTrackingIdOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `getOrderByTrackingId` operation with its response body as an unread stream.
+   */
+  getOrderByTrackingIdWithStreamingResponse(
+    trackingId: UUID,
+    options: GetOrderByTrackingIdOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `getStockItem` operation.
    */
   getStockItem(
@@ -372,6 +644,20 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<StockItem>>;
   /**
+   * The `getStockItem` operation as a finished request that is not sent.
+   */
+  getStockItemAsRequest(
+    options?: GetStockItemOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `getStockItem` operation with its response body as an unread stream.
+   */
+  getStockItemWithStreamingResponse(
+    options?: GetStockItemOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `getSwatch` operation.
    */
   getSwatch(requestOptions?: RequestOptions): Promise<Swatch>;
@@ -381,6 +667,16 @@ export interface StoreApiInterface {
   getSwatchWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Swatch>>;
+  /**
+   * The `getSwatch` operation as a finished request that is not sent.
+   */
+  getSwatchAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
+  /**
+   * The `getSwatch` operation with its response body as an unread stream.
+   */
+  getSwatchWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   /**
    * The `getSwatchGroups` operation.
    */
@@ -394,6 +690,18 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<{ [key: string]: Swatch }>>>;
   /**
+   * The `getSwatchGroups` operation as a finished request that is not sent.
+   */
+  getSwatchGroupsAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `getSwatchGroups` operation with its response body as an unread stream.
+   */
+  getSwatchGroupsWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `getTimestampGroups` operation.
    */
   getTimestampGroups(
@@ -406,6 +714,18 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<{ [key: string]: Date }>>>;
   /**
+   * The `getTimestampGroups` operation as a finished request that is not sent.
+   */
+  getTimestampGroupsAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `getTimestampGroups` operation with its response body as an unread stream.
+   */
+  getTimestampGroupsWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `getTree` operation.
    */
   getTree(requestOptions?: RequestOptions): Promise<TreeNode>;
@@ -415,6 +735,16 @@ export interface StoreApiInterface {
   getTreeWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<TreeNode>>;
+  /**
+   * The `getTree` operation as a finished request that is not sent.
+   */
+  getTreeAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
+  /**
+   * The `getTree` operation with its response body as an unread stream.
+   */
+  getTreeWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   /**
    * The `getWorkspace` operation.
    */
@@ -432,6 +762,22 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Workspace>>;
   /**
+   * The `getWorkspace` operation as a finished request that is not sent.
+   */
+  getWorkspaceAsRequest(
+    quote: string,
+    options: GetWorkspaceOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `getWorkspace` operation with its response body as an unread stream.
+   */
+  getWorkspaceWithStreamingResponse(
+    quote: string,
+    options: GetWorkspaceOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `headMemo` operation.
    */
   headMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>;
@@ -443,6 +789,13 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
   /**
+   * The `headMemo` operation as a finished request that is not sent.
+   */
+  headMemoAsRequest(
+    memoId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
    * The `listNativeAmounts` operation.
    */
   listNativeAmounts(requestOptions?: RequestOptions): Promise<Array<Decimal>>;
@@ -452,6 +805,18 @@ export interface StoreApiInterface {
   listNativeAmountsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Decimal>>>;
+  /**
+   * The `listNativeAmounts` operation as a finished request that is not sent.
+   */
+  listNativeAmountsAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `listNativeAmounts` operation with its response body as an unread stream.
+   */
+  listNativeAmountsWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   /**
    * The `lookupAccount` operation.
    */
@@ -467,6 +832,20 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Account>>;
   /**
+   * The `lookupAccount` operation as a finished request that is not sent.
+   */
+  lookupAccountAsRequest(
+    options: LookupAccountOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `lookupAccount` operation with its response body as an unread stream.
+   */
+  lookupAccountWithStreamingResponse(
+    options: LookupAccountOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `optionsMemo` operation.
    */
   optionsMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>;
@@ -477,6 +856,13 @@ export interface StoreApiInterface {
     memoId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `optionsMemo` operation as a finished request that is not sent.
+   */
+  optionsMemoAsRequest(
+    memoId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
   /**
    * The `patchMemo` operation.
    */
@@ -494,6 +880,22 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Memo>>;
   /**
+   * The `patchMemo` operation as a finished request that is not sent.
+   */
+  patchMemoAsRequest(
+    memoId: string,
+    memo: DeepInput<Memo>,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `patchMemo` operation with its response body as an unread stream.
+   */
+  patchMemoWithStreamingResponse(
+    memoId: string,
+    memo: DeepInput<Memo>,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `placeOrder` operation.
    */
   placeOrder(
@@ -507,6 +909,20 @@ export interface StoreApiInterface {
     order?: DeepInput<Order>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>>;
+  /**
+   * The `placeOrder` operation as a finished request that is not sent.
+   */
+  placeOrderAsRequest(
+    order?: DeepInput<Order>,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `placeOrder` operation with its response body as an unread stream.
+   */
+  placeOrderWithStreamingResponse(
+    order?: DeepInput<Order>,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   /**
    * The `planShelves` operation.
    */
@@ -522,6 +938,20 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<File2>>;
   /**
+   * The `planShelves` operation as a finished request that is not sent.
+   */
+  planShelvesAsRequest(
+    options: PlanShelvesOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `planShelves` operation with its response body as an unread stream.
+   */
+  planShelvesWithStreamingResponse(
+    options: PlanShelvesOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `reserveStock` operation.
    */
   reserveStock(requestOptions?: RequestOptions): Promise<ReserveStockResponse>;
@@ -531,6 +961,16 @@ export interface StoreApiInterface {
   reserveStockWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ReserveStockResponse>>;
+  /**
+   * The `reserveStock` operation as a finished request that is not sent.
+   */
+  reserveStockAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
+  /**
+   * The `reserveStock` operation with its response body as an unread stream.
+   */
+  reserveStockWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
   /**
    * The `searchStore` operation.
    */
@@ -546,6 +986,20 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Order>>>;
   /**
+   * The `searchStore` operation as a finished request that is not sent.
+   */
+  searchStoreAsRequest(
+    options?: SearchStoreOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `searchStore` operation with its response body as an unread stream.
+   */
+  searchStoreWithStreamingResponse(
+    options?: SearchStoreOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `submitAllowance` operation.
    */
   submitAllowance(
@@ -559,6 +1013,13 @@ export interface StoreApiInterface {
     allowance: DeepInput<Allowance>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `submitAllowance` operation as a finished request that is not sent.
+   */
+  submitAllowanceAsRequest(
+    allowance: DeepInput<Allowance>,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
   /**
    * The `submitTicket` operation.
    */
@@ -576,6 +1037,22 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<SubmitTicket>>;
   /**
+   * The `submitTicket` operation as a finished request that is not sent.
+   */
+  submitTicketAsRequest(
+    submitTicket: DeepInput<SubmitTicket>,
+    options?: SubmitTicketOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `submitTicket` operation with its response body as an unread stream.
+   */
+  submitTicketWithStreamingResponse(
+    submitTicket: DeepInput<SubmitTicket>,
+    options?: SubmitTicketOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `submitTicket_0` operation.
    */
   submitTicket_0(requestOptions?: RequestOptions): Promise<void>;
@@ -585,6 +1062,12 @@ export interface StoreApiInterface {
   submitTicket_0WithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `submitTicket_0` operation as a finished request that is not sent.
+   */
+  submitTicket_0AsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
   /**
    * The `ticketsSettings` operation.
    */
@@ -600,6 +1083,20 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<TicketSettings>>;
   /**
+   * The `ticketsSettings` operation as a finished request that is not sent.
+   */
+  ticketsSettingsAsRequest(
+    ticketCode: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `ticketsSettings` operation with its response body as an unread stream.
+   */
+  ticketsSettingsWithStreamingResponse(
+    ticketCode: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `traceMemo` operation.
    */
   traceMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>;
@@ -611,9 +1108,22 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
   /**
+   * The `traceMemo` operation as a finished request that is not sent.
+   */
+  traceMemoAsRequest(
+    memoId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
    * The `watchNotices` operation as a stream; it has no buffered form.
    */
   watchNoticesStream(streamOptions?: StreamOptions): Promise<SseStream<string>>;
+  /**
+   * The `watchNotices` operation as a finished request that is not sent.
+   */
+  watchNoticesStreamAsRequest(
+    streamOptions?: StreamOptions,
+  ): Promise<BuiltRequest>;
   /**
    * The `watchOrderEnvelopes` operation as a stream; it has no buffered form.
    */
@@ -621,12 +1131,25 @@ export interface StoreApiInterface {
     streamOptions?: StreamOptions,
   ): Promise<SseStream<Order>>;
   /**
+   * The `watchOrderEnvelopes` operation as a finished request that is not sent.
+   */
+  watchOrderEnvelopesStreamAsRequest(
+    streamOptions?: StreamOptions,
+  ): Promise<BuiltRequest>;
+  /**
    * The `watchOrders` operation as a stream; it has no buffered form.
    */
   watchOrdersStream(
     options?: WatchOrdersOptions,
     streamOptions?: StreamOptions,
   ): Promise<SseStream<Order>>;
+  /**
+   * The `watchOrders` operation as a finished request that is not sent.
+   */
+  watchOrdersStreamAsRequest(
+    options?: WatchOrdersOptions,
+    streamOptions?: StreamOptions,
+  ): Promise<BuiltRequest>;
 }
 
 /**
@@ -645,7 +1168,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Audit the shelves, answering with the slots or with a task that was accepted
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return AuditShelvesResponse
    * @throws {ApiException} if fails to make API call
    */
@@ -671,23 +1194,14 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async auditShelvesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<AuditShelvesResponse>> {
-    const path = "/store/shelf-audit";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["application/json"],
-      "application/json",
+    return await this.invokeForResult(
+      this.#auditShelvesCall(requestOptions),
       (json: unknown, statusCode: number): AuditShelvesResponse => {
         if (statusCode === 200) {
           return ObjectSerializer.deserializeArray(json, ShelfSlot);
@@ -720,20 +1234,65 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         throw lastError;
       },
 
-      NO_AUTH,
-      false,
       "union",
-      "auditShelves",
-      requestOptions,
-      undefined,
-      "auditShelves",
-      "/store/shelf-audit",
     );
   }
 
   /**
+   * Builds the request of `auditShelves` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async auditShelvesAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(this.#auditShelvesCall(requestOptions));
+  }
+
+  /* Checks the arguments of auditShelves and describes its call. */
+  #auditShelvesCall(requestOptions?: RequestOptions): OperationCall {
+    const path = "/store/shelf-audit";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "auditShelves",
+      requestOptions,
+      errorSchemas: undefined,
+      operationId: "auditShelves",
+      urlTemplate: "/store/shelf-audit",
+    });
+  }
+
+  /**
+   * Performs `auditShelves` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async auditShelvesWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#auditShelvesCall(requestOptions),
+    );
+    return result.data as ByteStream;
+  }
+
+  /**
    * Checks the ticket audit log
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async auditr153(requestOptions?: RequestOptions): Promise<void> {
@@ -742,38 +1301,58 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Checks the ticket audit log, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async auditr153WithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
-    const path = "/store/tickets/audits";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
+    return await this.invokeForResult(
+      this.#auditr153Call(requestOptions),
       null,
-      [],
-      "application/json",
-      null,
-      NO_AUTH,
-      false,
       undefined,
-      "auditr153",
-      requestOptions,
-      undefined,
-      "AUDIT_r153",
-      "/store/tickets/audits",
     );
   }
 
   /**
+   * Builds the request of `auditr153` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async auditr153AsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(this.#auditr153Call(requestOptions));
+  }
+
+  /* Checks the arguments of auditr153 and describes its call. */
+  #auditr153Call(requestOptions?: RequestOptions): OperationCall {
+    const path = "/store/tickets/audits";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: [],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "auditr153",
+      requestOptions,
+      errorSchemas: undefined,
+      operationId: "AUDIT_r153",
+      urlTemplate: "/store/tickets/audits",
+    });
+  }
+
+  /**
    * Count the shelves, answering with the counts or with a task that was accepted
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return CountShelvesResponse
    * @throws {ApiException} if fails to make API call
    */
@@ -799,23 +1378,14 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async countShelvesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<CountShelvesResponse>> {
-    const path = "/store/shelf-count";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["application/json"],
-      "application/json",
+    return await this.invokeForResult(
+      this.#countShelvesCall(requestOptions),
       (json: unknown, statusCode: number): CountShelvesResponse => {
         if (statusCode === 200) {
           return ObjectSerializer.deserialize(json, ShelfCounts)!;
@@ -840,21 +1410,66 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         throw lastError;
       },
 
-      NO_AUTH,
-      false,
       "union",
-      "countShelves",
-      requestOptions,
-      undefined,
-      "countShelves",
-      "/store/shelf-count",
     );
+  }
+
+  /**
+   * Builds the request of `countShelves` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async countShelvesAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(this.#countShelvesCall(requestOptions));
+  }
+
+  /* Checks the arguments of countShelves and describes its call. */
+  #countShelvesCall(requestOptions?: RequestOptions): OperationCall {
+    const path = "/store/shelf-count";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "countShelves",
+      requestOptions,
+      errorSchemas: undefined,
+      operationId: "countShelves",
+      urlTemplate: "/store/shelf-count",
+    });
+  }
+
+  /**
+   * Performs `countShelves` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async countShelvesWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#countShelvesCall(requestOptions),
+    );
+    return result.data as ByteStream;
   }
 
   /**
    * Create an account
    * @param account  (required)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Account
    * @throws {ApiException} if fails to make API call
    */
@@ -883,13 +1498,41 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Create an account, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async createAccountWithHttpInfo(
     account: DeepInput<Account>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Account>> {
+    return await this.invokeForResult(
+      this.#createAccountCall(account, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, Account)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `createAccount` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async createAccountAsRequest(
+    account: DeepInput<Account>,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#createAccountCall(account, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of createAccount and describes its call. */
+  #createAccountCall(
+    account: DeepInput<Account>,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (account == null) {
       throw new TypeError(
         "Missing the required parameter 'account' when calling StoreApi.createAccount",
@@ -898,31 +1541,46 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const path = "/store/account";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "POST",
+    return this.atRequestUrl({
+      method: "POST",
       path,
       queryParams,
       headerParams,
-      account,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, Account)!,
-      NO_AUTH,
-      false,
-      "model",
-      "createAccount",
+      body: account,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "createAccount",
       requestOptions,
-      undefined,
-      "createAccount",
-      "/store/account",
-      "Account",
+      errorSchemas: undefined,
+      operationId: "createAccount",
+      urlTemplate: "/store/account",
+      bodyType: "Account",
+    });
+  }
+
+  /**
+   * Performs `createAccount` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async createAccountWithStreamingResponse(
+    account: DeepInput<Account>,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#createAccountCall(account, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
    * Delete purchase order by ID
    * @param orderId ID of the order to delete (required)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @throws NotFoundException on HTTP 404
@@ -936,7 +1594,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Delete purchase order by ID, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @throws NotFoundException on HTTP 404
@@ -945,6 +1603,34 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     orderId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
+    return await this.invokeForResult(
+      this.#deleteOrderCall(orderId, requestOptions),
+      null,
+      undefined,
+    );
+  }
+
+  /**
+   * Builds the request of `deleteOrder` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async deleteOrderAsRequest(
+    orderId: bigint,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#deleteOrderCall(orderId, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of deleteOrder and describes its call. */
+  #deleteOrderCall(
+    orderId: bigint,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (orderId == null) {
       throw new TypeError(
         "Missing the required parameter 'orderId' when calling StoreApi.deleteOrder",
@@ -966,157 +1652,241 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "DELETE",
+    return this.atRequestUrl({
+      method: "DELETE",
       path,
       queryParams,
       headerParams,
-      null,
-      [],
-      "application/json",
-      null,
-      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      false,
-      undefined,
-      "deleteOrder",
+      body: null,
+      accepts: [],
+      contentType: "application/json",
+      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      rawBody: false,
+      operationName: "deleteOrder",
       requestOptions,
-      undefined,
-      "deleteOrder",
-      "/store/order/{orderId}",
-    );
+      errorSchemas: undefined,
+      operationId: "deleteOrder",
+      urlTemplate: "/store/order/{orderId}",
+    });
   }
 
   /**
    * Exports every order as JSON Lines, with an item schema beside the array schema
-   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
+   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return JsonLinesStream<Order> the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
   async exportOrderLinesStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>> {
-    const path = "/store/orders/lines";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForJsonLines<Order>(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["application/x-ndjson"],
-      "application/json",
-      NO_AUTH,
-      false,
+    return await this.invokeForJsonLines<Order>(
+      this.#exportOrderLinesCall(streamOptions),
       (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
       false,
-      streamOptions,
-      undefined,
-      "exportOrderLines",
-      "exportOrderLines",
-      "/store/orders/lines",
     );
   }
 
   /**
+   * Builds the request of `exportOrderLinesStream` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async exportOrderLinesStreamAsRequest(
+    streamOptions?: StreamOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#exportOrderLinesCall(streamOptions),
+    );
+  }
+
+  /* Checks the arguments of exportOrderLinesStream and describes its call. */
+  #exportOrderLinesCall(streamOptions?: StreamOptions): OperationCall {
+    const path = "/store/orders/lines";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["application/x-ndjson"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "exportOrderLines",
+      requestOptions: streamOptions,
+      errorSchemas: undefined,
+      operationId: "exportOrderLines",
+      urlTemplate: "/store/orders/lines",
+    });
+  }
+
+  /**
    * Exports every order as a multipart/mixed body, one order per part
-   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
+   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return JsonLinesStream<Order> the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
   async exportOrderPartsStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>> {
-    const path = "/store/orders/parts";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForJsonLines<Order>(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["multipart/mixed"],
-      "application/json",
-      NO_AUTH,
-      false,
+    return await this.invokeForJsonLines<Order>(
+      this.#exportOrderPartsCall(streamOptions),
       (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
       false,
-      streamOptions,
-      undefined,
-      "exportOrderParts",
-      "exportOrderParts",
-      "/store/orders/parts",
     );
   }
 
   /**
+   * Builds the request of `exportOrderPartsStream` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async exportOrderPartsStreamAsRequest(
+    streamOptions?: StreamOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#exportOrderPartsCall(streamOptions),
+    );
+  }
+
+  /* Checks the arguments of exportOrderPartsStream and describes its call. */
+  #exportOrderPartsCall(streamOptions?: StreamOptions): OperationCall {
+    const path = "/store/orders/parts";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["multipart/mixed"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "exportOrderParts",
+      requestOptions: streamOptions,
+      errorSchemas: undefined,
+      operationId: "exportOrderParts",
+      urlTemplate: "/store/orders/parts",
+    });
+  }
+
+  /**
    * Exports every order as JSON Lines
-   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
+   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return JsonLinesStream<Order> the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
   async exportOrdersStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>> {
-    const path = "/store/orders/export";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForJsonLines<Order>(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["application/x-ndjson"],
-      "application/json",
-      NO_AUTH,
-      false,
+    return await this.invokeForJsonLines<Order>(
+      this.#exportOrdersCall(streamOptions),
       (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
       false,
-      streamOptions,
-      undefined,
-      "exportOrders",
-      "exportOrders",
-      "/store/orders/export",
     );
   }
 
   /**
+   * Builds the request of `exportOrdersStream` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async exportOrdersStreamAsRequest(
+    streamOptions?: StreamOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(this.#exportOrdersCall(streamOptions));
+  }
+
+  /* Checks the arguments of exportOrdersStream and describes its call. */
+  #exportOrdersCall(streamOptions?: StreamOptions): OperationCall {
+    const path = "/store/orders/export";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["application/x-ndjson"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "exportOrders",
+      requestOptions: streamOptions,
+      errorSchemas: undefined,
+      operationId: "exportOrders",
+      urlTemplate: "/store/orders/export",
+    });
+  }
+
+  /**
    * Exports every order as a JSON text sequence
-   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
+   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return JsonLinesStream<Order> the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
   async exportOrdersSequenceStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>> {
-    const path = "/store/orders/sequence";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForJsonLines<Order>(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["application/json-seq"],
-      "application/json",
-      NO_AUTH,
-      false,
+    return await this.invokeForJsonLines<Order>(
+      this.#exportOrdersSequenceCall(streamOptions),
       (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
       true,
-      streamOptions,
-      undefined,
-      "exportOrdersSequence",
-      "exportOrdersSequence",
-      "/store/orders/sequence",
     );
   }
 
   /**
+   * Builds the request of `exportOrdersSequenceStream` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async exportOrdersSequenceStreamAsRequest(
+    streamOptions?: StreamOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#exportOrdersSequenceCall(streamOptions),
+    );
+  }
+
+  /* Checks the arguments of exportOrdersSequenceStream and describes its call. */
+  #exportOrdersSequenceCall(streamOptions?: StreamOptions): OperationCall {
+    const path = "/store/orders/sequence";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["application/json-seq"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "exportOrdersSequence",
+      requestOptions: streamOptions,
+      errorSchemas: undefined,
+      operationId: "exportOrdersSequence",
+      urlTemplate: "/store/orders/sequence",
+    });
+  }
+
+  /**
    * Export the shelves, answering with the file or with the receipt of an export that was accepted
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ExportShelvesResponse
    * @throws {ApiException} if fails to make API call
    */
@@ -1142,23 +1912,14 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async exportShelvesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ExportShelvesResponse>> {
-    const path = "/store/shelf-export";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["application/octet-stream", "application/json"],
-      "application/json",
+    return await this.invokeForResult(
+      this.#exportShelvesCall(requestOptions),
       (json: unknown, statusCode: number): ExportShelvesResponse => {
         if (statusCode === 200) {
           return ObjectSerializer.deserializeLeaf<Uint8Array>(json, "byte");
@@ -1185,20 +1946,65 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         throw lastError;
       },
 
-      NO_AUTH,
-      false,
       "union",
-      "exportShelves",
-      requestOptions,
-      undefined,
-      "exportShelves",
-      "/store/shelf-export",
     );
   }
 
   /**
+   * Builds the request of `exportShelves` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async exportShelvesAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(this.#exportShelvesCall(requestOptions));
+  }
+
+  /* Checks the arguments of exportShelves and describes its call. */
+  #exportShelvesCall(requestOptions?: RequestOptions): OperationCall {
+    const path = "/store/shelf-export";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["application/octet-stream", "application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "exportShelves",
+      requestOptions,
+      errorSchemas: undefined,
+      operationId: "exportShelves",
+      urlTemplate: "/store/shelf-export",
+    });
+  }
+
+  /**
+   * Performs `exportShelves` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async exportShelvesWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#exportShelvesCall(requestOptions),
+    );
+    return result.data as ByteStream;
+  }
+
+  /**
    * Returns the latest order change, or streams the changes as server-sent events
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Order
    * @throws {ApiException} if fails to make API call
    */
@@ -1222,71 +2028,129 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async followOrdersWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>> {
-    const path = "/store/orders/feed";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["application/json"],
-      "application/json",
+    return await this.invokeForResult(
+      this.#followOrdersCall(requestOptions),
       (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
-      NO_AUTH,
-      false,
       "model",
-      "followOrders",
-      requestOptions,
-      undefined,
-      "followOrders",
-      "/store/orders/feed",
     );
   }
 
   /**
+   * Builds the request of `followOrders` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async followOrdersAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(this.#followOrdersCall(requestOptions));
+  }
+
+  /* Checks the arguments of followOrders and describes its call. */
+  #followOrdersCall(requestOptions?: RequestOptions): OperationCall {
+    const path = "/store/orders/feed";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "followOrders",
+      requestOptions,
+      errorSchemas: undefined,
+      operationId: "followOrders",
+      urlTemplate: "/store/orders/feed",
+    });
+  }
+
+  /**
+   * Performs `followOrders` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async followOrdersWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#followOrdersCall(requestOptions),
+    );
+    return result.data as ByteStream;
+  }
+
+  /**
    * Returns the latest order change, or streams the changes as server-sent events
-   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
+   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return SseStream<Order> the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
   async followOrdersStream(
     streamOptions?: StreamOptions,
   ): Promise<SseStream<Order>> {
+    return await this.invokeForSse<Order>(
+      this.#followOrdersStreamCall(streamOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
+      null,
+    );
+  }
+
+  /**
+   * Builds the request of `followOrdersStream` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async followOrdersStreamAsRequest(
+    streamOptions?: StreamOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#followOrdersStreamCall(streamOptions),
+    );
+  }
+
+  /* Checks the arguments of followOrdersStream and describes its call. */
+  #followOrdersStreamCall(streamOptions?: StreamOptions): OperationCall {
     const path = "/store/orders/feed";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForSse<Order>(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["text/event-stream"],
-      "application/json",
-      NO_AUTH,
-      false,
-      (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
-      null,
-      streamOptions,
-      undefined,
-      "followOrders",
-      "followOrders",
-      "/store/orders/feed",
-    );
+      body: null,
+      accepts: ["text/event-stream"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "followOrders",
+      requestOptions: streamOptions,
+      errorSchemas: undefined,
+      operationId: "followOrders",
+      urlTemplate: "/store/orders/feed",
+    });
   }
 
   /**
    * Read the audit trail, which needs a bearer token and an API key together
    * One security requirement that names two schemes, so a request carries both credentials.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
    */
@@ -1310,33 +2174,69 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getAuditTrailWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>> {
+    return await this.invokeForResult(
+      this.#getAuditTrailCall(requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `getAuditTrail` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getAuditTrailAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(this.#getAuditTrailCall(requestOptions));
+  }
+
+  /* Checks the arguments of getAuditTrail and describes its call. */
+  #getAuditTrailCall(requestOptions?: RequestOptions): OperationCall {
     const path = "/store/audit";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
-      this.resolveRequirementAuth([["petStoreBearer", "apiKeyHeader"]]),
-      false,
-      "model",
-      "getAuditTrail",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: this.resolveRequirementAuth([["petStoreBearer", "apiKeyHeader"]]),
+      rawBody: false,
+      operationName: "getAuditTrail",
       requestOptions,
-      undefined,
-      "getAuditTrail",
-      "/store/audit",
+      errorSchemas: undefined,
+      operationId: "getAuditTrail",
+      urlTemplate: "/store/audit",
+    });
+  }
+
+  /**
+   * Performs `getAuditTrail` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async getAuditTrailWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getAuditTrailCall(requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
@@ -1345,7 +2245,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @param options The query, header, form and cookie parameters.
    * @param options.querySwatch  (optional)
    * @param options.preferredSwatch  (optional)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Category
    * @throws {ApiException} if fails to make API call
    */
@@ -1376,7 +2276,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getBySwatchWithHttpInfo(
@@ -1384,6 +2284,36 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     options?: GetBySwatchOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Category>> {
+    return await this.invokeForResult(
+      this.#getBySwatchCall(pathSwatch, options, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, Category)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `getBySwatch` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getBySwatchAsRequest(
+    pathSwatch: Swatch,
+    options?: GetBySwatchOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#getBySwatchCall(pathSwatch, options, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of getBySwatch and describes its call. */
+  #getBySwatchCall(
+    pathSwatch: Swatch,
+    options?: GetBySwatchOptions,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (pathSwatch == null) {
       throw new TypeError(
         "Missing the required parameter 'pathSwatch' when calling StoreApi.getBySwatch",
@@ -1430,29 +2360,45 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         false,
       ) as string;
     }
-    return await this.invokeApiForResult(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, Category)!,
-      NO_AUTH,
-      false,
-      "model",
-      "getBySwatch",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getBySwatch",
       requestOptions,
-      undefined,
-      "getBySwatch",
-      "/store/by-swatch/{pathSwatch}",
+      errorSchemas: undefined,
+      operationId: "getBySwatch",
+      urlTemplate: "/store/by-swatch/{pathSwatch}",
+    });
+  }
+
+  /**
+   * Performs `getBySwatch` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async getBySwatchWithStreamingResponse(
+    pathSwatch: Swatch,
+    options?: GetBySwatchOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getBySwatchCall(pathSwatch, options, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
    * Returns a model exercising schema defaults on deserialize.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Defaults
    * @throws {ApiException} if fails to make API call
    */
@@ -1476,38 +2422,74 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getDefaultsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Defaults>> {
-    const path = "/store/defaults";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["application/json"],
-      "application/json",
+    return await this.invokeForResult(
+      this.#getDefaultsCall(requestOptions),
       (json: unknown) => ObjectSerializer.deserialize(json, Defaults)!,
-      NO_AUTH,
-      false,
       "model",
-      "getDefaults",
-      requestOptions,
-      undefined,
-      "getDefaults",
-      "/store/defaults",
     );
   }
 
   /**
+   * Builds the request of `getDefaults` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getDefaultsAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(this.#getDefaultsCall(requestOptions));
+  }
+
+  /* Checks the arguments of getDefaults and describes its call. */
+  #getDefaultsCall(requestOptions?: RequestOptions): OperationCall {
+    const path = "/store/defaults";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getDefaults",
+      requestOptions,
+      errorSchemas: undefined,
+      operationId: "getDefaults",
+      urlTemplate: "/store/defaults",
+    });
+  }
+
+  /**
+   * Performs `getDefaults` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async getDefaultsWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getDefaultsCall(requestOptions),
+    );
+    return result.data as ByteStream;
+  }
+
+  /**
    * Returns a department (mutual-recursion codegen fixture).
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Department
    * @throws {ApiException} if fails to make API call
    */
@@ -1531,38 +2513,74 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getDepartmentWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Department>> {
-    const path = "/store/department";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["application/json"],
-      "application/json",
+    return await this.invokeForResult(
+      this.#getDepartmentCall(requestOptions),
       (json: unknown) => ObjectSerializer.deserialize(json, Department)!,
-      NO_AUTH,
-      false,
       "model",
-      "getDepartment",
-      requestOptions,
-      undefined,
-      "getDepartment",
-      "/store/department",
     );
   }
 
   /**
+   * Builds the request of `getDepartment` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getDepartmentAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(this.#getDepartmentCall(requestOptions));
+  }
+
+  /* Checks the arguments of getDepartment and describes its call. */
+  #getDepartmentCall(requestOptions?: RequestOptions): OperationCall {
+    const path = "/store/department";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getDepartment",
+      requestOptions,
+      errorSchemas: undefined,
+      operationId: "getDepartment",
+      urlTemplate: "/store/department",
+    });
+  }
+
+  /**
+   * Performs `getDepartment` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async getDepartmentWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getDepartmentCall(requestOptions),
+    );
+    return result.data as ByteStream;
+  }
+
+  /**
    * Returns categories grouped into an array of string-keyed maps.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<{ [key: string]: Category }>
    * @throws {ApiException} if fails to make API call
    */
@@ -1590,41 +2608,79 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getGroupedCategoriesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<{ [key: string]: Category }>>> {
-    const path = "/store/grouped-categories";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["application/json"],
-      "application/json",
+    return await this.invokeForResult(
+      this.#getGroupedCategoriesCall(requestOptions),
       (json: unknown) =>
         ObjectSerializer.deserializeArray(json, (x: unknown) =>
           ObjectSerializer.deserializeMap(x, Category),
         ),
-      NO_AUTH,
-      false,
       "model",
-      "getGroupedCategories",
-      requestOptions,
-      undefined,
-      "getGroupedCategories",
-      "/store/grouped-categories",
     );
   }
 
   /**
+   * Builds the request of `getGroupedCategories` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getGroupedCategoriesAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#getGroupedCategoriesCall(requestOptions),
+    );
+  }
+
+  /* Checks the arguments of getGroupedCategories and describes its call. */
+  #getGroupedCategoriesCall(requestOptions?: RequestOptions): OperationCall {
+    const path = "/store/grouped-categories";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getGroupedCategories",
+      requestOptions,
+      errorSchemas: undefined,
+      operationId: "getGroupedCategories",
+      urlTemplate: "/store/grouped-categories",
+    });
+  }
+
+  /**
+   * Performs `getGroupedCategories` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async getGroupedCategoriesWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getGroupedCategoriesCall(requestOptions),
+    );
+    return result.data as ByteStream;
+  }
+
+  /**
    * Returns pet inventories by status
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return { [key: string]: number }
    * @throws {ApiException} if fails to make API call
    */
@@ -1650,36 +2706,72 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns pet inventories by status, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getInventoryWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<{ [key: string]: number }>> {
-    const path = "/store/inventory";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["application/json"],
-      "application/json",
+    return await this.invokeForResult(
+      this.#getInventoryCall(requestOptions),
       (json: unknown) =>
         ObjectSerializer.deserializeMap(json, (x: unknown) =>
           ObjectSerializer.deserializeLeaf<number>(x, "int32"),
         ),
-      NO_AUTH,
-      false,
       "model",
-      "getInventory",
-      requestOptions,
-      undefined,
-      "getInventory",
-      "/store/inventory",
     );
+  }
+
+  /**
+   * Builds the request of `getInventory` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getInventoryAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(this.#getInventoryCall(requestOptions));
+  }
+
+  /* Checks the arguments of getInventory and describes its call. */
+  #getInventoryCall(requestOptions?: RequestOptions): OperationCall {
+    const path = "/store/inventory";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getInventory",
+      requestOptions,
+      errorSchemas: undefined,
+      operationId: "getInventory",
+      urlTemplate: "/store/inventory",
+    });
+  }
+
+  /**
+   * Performs `getInventory` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async getInventoryWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getInventoryCall(requestOptions),
+    );
+    return result.data as ByteStream;
   }
 
   /**
@@ -1689,7 +2781,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @param pathParam  (required)
    * @param options The query, header, form and cookie parameters.
    * @param options.accountId2  (optional)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
    */
@@ -1722,7 +2814,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getLedgerEntryWithHttpInfo(
@@ -1731,6 +2823,38 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     options?: GetLedgerEntryOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>> {
+    return await this.invokeForResult(
+      this.#getLedgerEntryCall(accountId, pathParam, options, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `getLedgerEntry` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getLedgerEntryAsRequest(
+    accountId: string,
+    pathParam: string,
+    options?: GetLedgerEntryOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#getLedgerEntryCall(accountId, pathParam, options, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of getLedgerEntry and describes its call. */
+  #getLedgerEntryCall(
+    accountId: string,
+    pathParam: string,
+    options?: GetLedgerEntryOptions,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (accountId == null || accountId === "") {
       throw new TypeError(
         "Missing the required parameter 'accountId' when calling StoreApi.getLedgerEntry",
@@ -1784,29 +2908,46 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
-      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      false,
-      "model",
-      "getLedgerEntry",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      rawBody: false,
+      operationName: "getLedgerEntry",
       requestOptions,
-      undefined,
-      "getLedgerEntry",
-      "/store/ledgers/{accountId}/{path}",
+      errorSchemas: undefined,
+      operationId: "getLedgerEntry",
+      urlTemplate: "/store/ledgers/{accountId}/{path}",
+    });
+  }
+
+  /**
+   * Performs `getLedgerEntry` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async getLedgerEntryWithStreamingResponse(
+    accountId: string,
+    pathParam: string,
+    options?: GetLedgerEntryOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getLedgerEntryCall(accountId, pathParam, options, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
    * Returns a matrix as an array of integer arrays.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<Array<number>>
    * @throws {ApiException} if fails to make API call
    */
@@ -1831,38 +2972,74 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a matrix as an array of integer arrays, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getMatrixWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Array<number>>>> {
-    const path = "/store/matrix";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["application/json"],
-      "application/json",
+    return await this.invokeForResult(
+      this.#getMatrixCall(requestOptions),
       (json: unknown) =>
         ObjectSerializer.deserializeArray(json, (x: unknown) =>
           ObjectSerializer.deserializeArray(x, (x: unknown) =>
             ObjectSerializer.deserializeLeaf<number>(x, "int32"),
           ),
         ),
-      NO_AUTH,
-      false,
       "model",
-      "getMatrix",
-      requestOptions,
-      undefined,
-      "getMatrix",
-      "/store/matrix",
     );
+  }
+
+  /**
+   * Builds the request of `getMatrix` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getMatrixAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(this.#getMatrixCall(requestOptions));
+  }
+
+  /* Checks the arguments of getMatrix and describes its call. */
+  #getMatrixCall(requestOptions?: RequestOptions): OperationCall {
+    const path = "/store/matrix";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getMatrix",
+      requestOptions,
+      errorSchemas: undefined,
+      operationId: "getMatrix",
+      urlTemplate: "/store/matrix",
+    });
+  }
+
+  /**
+   * Performs `getMatrix` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async getMatrixWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getMatrixCall(requestOptions),
+    );
+    return result.data as ByteStream;
   }
 
   /**
@@ -1875,7 +3052,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @param memoId The memo to address (required)
    * @example memoId: Example - m1
    * @param server The server to send the request to, or undefined for the default.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Memo
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -1908,7 +3085,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads a memo from the server its path declares, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    * @throws ServerException on HTTP 5XX
@@ -1918,6 +3095,36 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     server?: GetMemoServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Memo>> {
+    return await this.invokeForResult(
+      this.#getMemoCall(memoId, server, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, Memo)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `getMemo` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getMemoAsRequest(
+    memoId: string,
+    server?: GetMemoServer,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#getMemoCall(memoId, server, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of getMemo and describes its call. */
+  #getMemoCall(
+    memoId: string,
+    server?: GetMemoServer,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (memoId == null || memoId === "") {
       throw new TypeError(
         "Missing the required parameter 'memoId' when calling StoreApi.getMemo",
@@ -1940,32 +3147,51 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const serverUrl = server ? server.getUrl() : null;
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      serverUrl &&
+    return this.atRequestUrl({
+      method: "GET",
+      path:
+        serverUrl &&
         (serverUrl.startsWith("http://") || serverUrl.startsWith("https://"))
-        ? serverUrl + path
-        : path,
+          ? serverUrl + path
+          : path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, Memo)!,
-      NO_AUTH,
-      false,
-      "model",
-      "getMemo",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getMemo",
       requestOptions,
-      undefined,
-      "getMemo",
-      "/store/memos/{memoId}",
+      errorSchemas: undefined,
+      operationId: "getMemo",
+      urlTemplate: "/store/memos/{memoId}",
+    });
+  }
+
+  /**
+   * Performs `getMemo` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   * @throws NotFoundException on HTTP 404
+   * @throws ServerException on HTTP 5XX
+   */
+  async getMemoWithStreamingResponse(
+    memoId: string,
+    server?: GetMemoServer,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getMemoCall(memoId, server, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
    * Reads one exact decimal as the whole response body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Decimal
    * @throws {ApiException} if fails to make API call
    */
@@ -1989,33 +3215,71 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads one exact decimal as the whole response body, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getNativeAmountWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Decimal>> {
+    return await this.invokeForResult(
+      this.#getNativeAmountCall(requestOptions),
+      (json: unknown) => ObjectSerializer.deserializeDecimal(json, false)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `getNativeAmount` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getNativeAmountAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#getNativeAmountCall(requestOptions),
+    );
+  }
+
+  /* Checks the arguments of getNativeAmount and describes its call. */
+  #getNativeAmountCall(requestOptions?: RequestOptions): OperationCall {
     const path = "/store/native-values/amount";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserializeDecimal(json, false)!,
-      NO_AUTH,
-      false,
-      "model",
-      "getNativeAmount",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getNativeAmount",
       requestOptions,
-      undefined,
-      "getNativeAmount",
-      "/store/native-values/amount",
+      errorSchemas: undefined,
+      operationId: "getNativeAmount",
+      urlTemplate: "/store/native-values/amount",
+    });
+  }
+
+  /**
+   * Performs `getNativeAmount` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async getNativeAmountWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getNativeAmountCall(requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
@@ -2027,7 +3291,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @param options.wait  (optional)
    * @param options.toString  (optional)
    * @param options.xAddress6  (optional)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return NativeValues
    * @throws {ApiException} if fails to make API call
    */
@@ -2056,13 +3320,41 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads values of the formats the SDKs type natively, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getNativeValuesWithHttpInfo(
     options?: GetNativeValuesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<NativeValues>> {
+    return await this.invokeForResult(
+      this.#getNativeValuesCall(options, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, NativeValues)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `getNativeValues` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getNativeValuesAsRequest(
+    options?: GetNativeValuesOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#getNativeValuesCall(options, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of getNativeValues and describes its call. */
+  #getNativeValuesCall(
+    options?: GetNativeValuesOptions,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     const path = "/store/native-values";
     const queryParams: Record<string, unknown> = {};
     if (options?.address4 != null) {
@@ -2147,30 +3439,45 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         false,
       ) as string;
     }
-    return await this.invokeApiForResult(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, NativeValues)!,
-      NO_AUTH,
-      false,
-      "model",
-      "getNativeValues",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getNativeValues",
       requestOptions,
-      undefined,
-      "getNativeValues",
-      "/store/native-values",
+      errorSchemas: undefined,
+      operationId: "getNativeValues",
+      urlTemplate: "/store/native-values",
+    });
+  }
+
+  /**
+   * Performs `getNativeValues` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async getNativeValuesWithStreamingResponse(
+    options?: GetNativeValuesOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getNativeValuesCall(options, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
    * Find purchase order by ID
    * @param orderId ID of order to return (required)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Order
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
@@ -2201,7 +3508,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Find purchase order by ID, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @throws NotFoundException on HTTP 404
@@ -2210,6 +3517,34 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     orderId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>> {
+    return await this.invokeForResult(
+      this.#getOrderByIdCall(orderId, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `getOrderById` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getOrderByIdAsRequest(
+    orderId: bigint,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#getOrderByIdCall(orderId, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of getOrderById and describes its call. */
+  #getOrderByIdCall(
+    orderId: bigint,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (orderId == null) {
       throw new TypeError(
         "Missing the required parameter 'orderId' when calling StoreApi.getOrderById",
@@ -2231,24 +3566,41 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
-      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      false,
-      "model",
-      "getOrderById",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      rawBody: false,
+      operationName: "getOrderById",
       requestOptions,
-      undefined,
-      "getOrderById",
-      "/store/order/{orderId}",
+      errorSchemas: undefined,
+      operationId: "getOrderById",
+      urlTemplate: "/store/order/{orderId}",
+    });
+  }
+
+  /**
+   * Performs `getOrderById` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   * @throws BadRequestException on HTTP 400
+   * @throws NotFoundException on HTTP 404
+   */
+  async getOrderByIdWithStreamingResponse(
+    orderId: bigint,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getOrderByIdCall(orderId, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
@@ -2257,7 +3609,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @param options The query, header, form and cookie parameters.
    * @param options.sessionId  (required)
    * @param options.since  (required)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Order
    * @throws {ApiException} if fails to make API call
    */
@@ -2289,7 +3641,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Find purchase order by tracking id, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getOrderByTrackingIdWithHttpInfo(
@@ -2297,6 +3649,36 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     options: GetOrderByTrackingIdOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>> {
+    return await this.invokeForResult(
+      this.#getOrderByTrackingIdCall(trackingId, options, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `getOrderByTrackingId` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getOrderByTrackingIdAsRequest(
+    trackingId: UUID,
+    options: GetOrderByTrackingIdOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#getOrderByTrackingIdCall(trackingId, options, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of getOrderByTrackingId and describes its call. */
+  #getOrderByTrackingIdCall(
+    trackingId: UUID,
+    options: GetOrderByTrackingIdOptions,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (trackingId == null || trackingId === "") {
       throw new TypeError(
         "Missing the required parameter 'trackingId' when calling StoreApi.getOrderByTrackingId",
@@ -2356,31 +3738,47 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
-      NO_AUTH,
-      false,
-      "model",
-      "getOrderByTrackingId",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getOrderByTrackingId",
       requestOptions,
-      undefined,
-      "getOrderByTrackingId",
-      "/store/order/by-tracking/{trackingId}",
+      errorSchemas: undefined,
+      operationId: "getOrderByTrackingId",
+      urlTemplate: "/store/order/by-tracking/{trackingId}",
+    });
+  }
+
+  /**
+   * Performs `getOrderByTrackingId` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async getOrderByTrackingIdWithStreamingResponse(
+    trackingId: UUID,
+    options: GetOrderByTrackingIdOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getOrderByTrackingIdCall(trackingId, options, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
    * @param options The query, header, form and cookie parameters.
    * @param options.asOf Only consider stock as of this instant (optional)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return StockItem
    * @throws {ApiException} if fails to make API call
    */
@@ -2409,13 +3807,41 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getStockItemWithHttpInfo(
     options?: GetStockItemOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<StockItem>> {
+    return await this.invokeForResult(
+      this.#getStockItemCall(options, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, StockItem)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `getStockItem` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getStockItemAsRequest(
+    options?: GetStockItemOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#getStockItemCall(options, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of getStockItem and describes its call. */
+  #getStockItemCall(
+    options?: GetStockItemOptions,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     const path = "/store/stock-item";
     const queryParams: Record<string, unknown> = {};
     if (options?.asOf != null) {
@@ -2433,29 +3859,44 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, StockItem)!,
-      NO_AUTH,
-      false,
-      "model",
-      "getStockItem",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getStockItem",
       requestOptions,
-      undefined,
-      "getStockItem",
-      "/store/stock-item",
+      errorSchemas: undefined,
+      operationId: "getStockItem",
+      urlTemplate: "/store/stock-item",
+    });
+  }
+
+  /**
+   * Performs `getStockItem` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async getStockItemWithStreamingResponse(
+    options?: GetStockItemOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getStockItemCall(options, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
    * Returns a bare enum (value-type response codegen fixture).
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Swatch
    * @throws {ApiException} if fails to make API call
    */
@@ -2478,42 +3919,78 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getSwatchWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Swatch>> {
-    const path = "/store/swatch";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["application/json"],
-      "application/json",
+    return await this.invokeForResult(
+      this.#getSwatchCall(requestOptions),
       (json: unknown) =>
         ObjectSerializer.deserializeEnum<Swatch>(
           json,
           Swatch as unknown as Record<string, unknown>,
         ),
-      NO_AUTH,
-      false,
       "model",
-      "getSwatch",
-      requestOptions,
-      undefined,
-      "getSwatch",
-      "/store/swatch",
     );
   }
 
   /**
+   * Builds the request of `getSwatch` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getSwatchAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(this.#getSwatchCall(requestOptions));
+  }
+
+  /* Checks the arguments of getSwatch and describes its call. */
+  #getSwatchCall(requestOptions?: RequestOptions): OperationCall {
+    const path = "/store/swatch";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getSwatch",
+      requestOptions,
+      errorSchemas: undefined,
+      operationId: "getSwatch",
+      urlTemplate: "/store/swatch",
+    });
+  }
+
+  /**
+   * Performs `getSwatch` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async getSwatchWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getSwatchCall(requestOptions),
+    );
+    return result.data as ByteStream;
+  }
+
+  /**
    * Returns swatches grouped as an array of string-keyed enum maps.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<{ [key: string]: Swatch }>
    * @throws {ApiException} if fails to make API call
    */
@@ -2539,23 +4016,14 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getSwatchGroupsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<{ [key: string]: Swatch }>>> {
-    const path = "/store/swatch-groups";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["application/json"],
-      "application/json",
+    return await this.invokeForResult(
+      this.#getSwatchGroupsCall(requestOptions),
       (json: unknown) =>
         ObjectSerializer.deserializeArray(json, (x: unknown) =>
           ObjectSerializer.deserializeMap(x, (x: unknown) =>
@@ -2565,20 +4033,67 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
             ),
           ),
         ),
-      NO_AUTH,
-      false,
       "model",
-      "getSwatchGroups",
-      requestOptions,
-      undefined,
-      "getSwatchGroups",
-      "/store/swatch-groups",
     );
   }
 
   /**
+   * Builds the request of `getSwatchGroups` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getSwatchGroupsAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#getSwatchGroupsCall(requestOptions),
+    );
+  }
+
+  /* Checks the arguments of getSwatchGroups and describes its call. */
+  #getSwatchGroupsCall(requestOptions?: RequestOptions): OperationCall {
+    const path = "/store/swatch-groups";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getSwatchGroups",
+      requestOptions,
+      errorSchemas: undefined,
+      operationId: "getSwatchGroups",
+      urlTemplate: "/store/swatch-groups",
+    });
+  }
+
+  /**
+   * Performs `getSwatchGroups` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async getSwatchGroupsWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getSwatchGroupsCall(requestOptions),
+    );
+    return result.data as ByteStream;
+  }
+
+  /**
    * Returns timestamps grouped as an array of string-keyed maps.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<{ [key: string]: Date }>
    * @throws {ApiException} if fails to make API call
    */
@@ -2604,43 +4119,81 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getTimestampGroupsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<{ [key: string]: Date }>>> {
-    const path = "/store/timestamp-groups";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["application/json"],
-      "application/json",
+    return await this.invokeForResult(
+      this.#getTimestampGroupsCall(requestOptions),
       (json: unknown) =>
         ObjectSerializer.deserializeArray(json, (x: unknown) =>
           ObjectSerializer.deserializeMap(x, (x: unknown) =>
             ObjectSerializer.deserializeLeaf<Date | null>(x, "date"),
           ),
         ),
-      NO_AUTH,
-      false,
       "model",
-      "getTimestampGroups",
-      requestOptions,
-      undefined,
-      "getTimestampGroups",
-      "/store/timestamp-groups",
     );
   }
 
   /**
+   * Builds the request of `getTimestampGroups` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getTimestampGroupsAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#getTimestampGroupsCall(requestOptions),
+    );
+  }
+
+  /* Checks the arguments of getTimestampGroups and describes its call. */
+  #getTimestampGroupsCall(requestOptions?: RequestOptions): OperationCall {
+    const path = "/store/timestamp-groups";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getTimestampGroups",
+      requestOptions,
+      errorSchemas: undefined,
+      operationId: "getTimestampGroups",
+      urlTemplate: "/store/timestamp-groups",
+    });
+  }
+
+  /**
+   * Performs `getTimestampGroups` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async getTimestampGroupsWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getTimestampGroupsCall(requestOptions),
+    );
+    return result.data as ByteStream;
+  }
+
+  /**
    * Returns a self-referential tree (recursive-type codegen fixture)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return TreeNode
    * @throws {ApiException} if fails to make API call
    */
@@ -2663,33 +4216,69 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getTreeWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<TreeNode>> {
+    return await this.invokeForResult(
+      this.#getTreeCall(requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, TreeNode)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `getTree` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getTreeAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(this.#getTreeCall(requestOptions));
+  }
+
+  /* Checks the arguments of getTree and describes its call. */
+  #getTreeCall(requestOptions?: RequestOptions): OperationCall {
     const path = "/store/tree";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, TreeNode)!,
-      NO_AUTH,
-      false,
-      "model",
-      "getTree",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getTree",
       requestOptions,
-      undefined,
-      "getTree",
-      "/store/tree",
+      errorSchemas: undefined,
+      operationId: "getTree",
+      urlTemplate: "/store/tree",
+    });
+  }
+
+  /**
+   * Performs `getTree` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async getTreeWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getTreeCall(requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
@@ -2701,7 +4290,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @param options The query, header, form and cookie parameters.
    * @param options.window  (required)
    * @param options.expand  (optional)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Workspace
    * @throws {ApiException} if fails to make API call
    */
@@ -2732,7 +4321,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads a workspace, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getWorkspaceWithHttpInfo(
@@ -2740,6 +4329,36 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     options: GetWorkspaceOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Workspace>> {
+    return await this.invokeForResult(
+      this.#getWorkspaceCall(quote, options, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, Workspace)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `getWorkspace` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async getWorkspaceAsRequest(
+    quote: string,
+    options: GetWorkspaceOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#getWorkspaceCall(quote, options, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of getWorkspace and describes its call. */
+  #getWorkspaceCall(
+    quote: string,
+    options: GetWorkspaceOptions,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (quote == null || quote === "") {
       throw new TypeError(
         "Missing the required parameter 'quote' when calling StoreApi.getWorkspace",
@@ -2780,24 +4399,40 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       Object.assign(queryParams, deepObj);
     }
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, Workspace)!,
-      NO_AUTH,
-      false,
-      "model",
-      "getWorkspace",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "getWorkspace",
       requestOptions,
-      undefined,
-      "getWorkspace",
-      "/store/workspaces/{quote}",
+      errorSchemas: undefined,
+      operationId: "getWorkspace",
+      urlTemplate: "/store/workspaces/{quote}",
+    });
+  }
+
+  /**
+   * Performs `getWorkspace` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async getWorkspaceWithStreamingResponse(
+    quote: string,
+    options: GetWorkspaceOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#getWorkspaceCall(quote, options, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
@@ -2805,7 +4440,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Revisions of one memo, read and changed with the less common HTTP methods.
    * @param memoId The memo whose revisions are read or changed (required)
    * @example memoId: Example - m1
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async headMemo(
@@ -2817,13 +4452,41 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Checks that a memo exists with a HEAD request, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async headMemoWithHttpInfo(
     memoId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
+    return await this.invokeForResult(
+      this.#headMemoCall(memoId, requestOptions),
+      null,
+      undefined,
+    );
+  }
+
+  /**
+   * Builds the request of `headMemo` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async headMemoAsRequest(
+    memoId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#headMemoCall(memoId, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of headMemo and describes its call. */
+  #headMemoCall(
+    memoId: string,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (memoId == null || memoId === "") {
       throw new TypeError(
         "Missing the required parameter 'memoId' when calling StoreApi.headMemo",
@@ -2845,29 +4508,27 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "HEAD",
+    return this.atRequestUrl({
+      method: "HEAD",
       path,
       queryParams,
       headerParams,
-      null,
-      [],
-      "application/json",
-      null,
-      NO_AUTH,
-      false,
-      undefined,
-      "headMemo",
+      body: null,
+      accepts: [],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "headMemo",
       requestOptions,
-      undefined,
-      "headMemo",
-      "/store/memos/{memoId}/revisions",
-    );
+      errorSchemas: undefined,
+      operationId: "headMemo",
+      urlTemplate: "/store/memos/{memoId}/revisions",
+    });
   }
 
   /**
    * Reads a list of exact decimals as the whole response body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<Decimal>
    * @throws {ApiException} if fails to make API call
    */
@@ -2893,36 +4554,74 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads a list of exact decimals as the whole response body, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listNativeAmountsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Decimal>>> {
-    const path = "/store/native-values/amounts";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["application/json"],
-      "application/json",
+    return await this.invokeForResult(
+      this.#listNativeAmountsCall(requestOptions),
       (json: unknown) =>
         ObjectSerializer.deserializeArray(json, (x: unknown) =>
           ObjectSerializer.deserializeDecimal(x, false),
         ),
-      NO_AUTH,
-      false,
       "model",
-      "listNativeAmounts",
-      requestOptions,
-      undefined,
-      "listNativeAmounts",
-      "/store/native-values/amounts",
     );
+  }
+
+  /**
+   * Builds the request of `listNativeAmounts` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async listNativeAmountsAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#listNativeAmountsCall(requestOptions),
+    );
+  }
+
+  /* Checks the arguments of listNativeAmounts and describes its call. */
+  #listNativeAmountsCall(requestOptions?: RequestOptions): OperationCall {
+    const path = "/store/native-values/amounts";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "listNativeAmounts",
+      requestOptions,
+      errorSchemas: undefined,
+      operationId: "listNativeAmounts",
+      urlTemplate: "/store/native-values/amounts",
+    });
+  }
+
+  /**
+   * Performs `listNativeAmounts` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async listNativeAmountsWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#listNativeAmountsCall(requestOptions),
+    );
+    return result.data as ByteStream;
   }
 
   /**
@@ -2930,7 +4629,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @param options The query, header, form and cookie parameters.
    * @param options.passphrase  (required)
    * @param options.xAccountPin  (optional)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Account
    * @throws {ApiException} if fails to make API call
    */
@@ -2959,13 +4658,41 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Looks an account up by a password-formatted query and header value, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async lookupAccountWithHttpInfo(
     options: LookupAccountOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Account>> {
+    return await this.invokeForResult(
+      this.#lookupAccountCall(options, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, Account)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `lookupAccount` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async lookupAccountAsRequest(
+    options: LookupAccountOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#lookupAccountCall(options, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of lookupAccount and describes its call. */
+  #lookupAccountCall(
+    options: LookupAccountOptions,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (options?.passphrase == null) {
       throw new TypeError(
         "Missing the required parameter 'passphrase' when calling StoreApi.lookupAccount",
@@ -2999,24 +4726,39 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         false,
       ) as string;
     }
-    return await this.invokeApiForResult(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, Account)!,
-      NO_AUTH,
-      false,
-      "model",
-      "lookupAccount",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "lookupAccount",
       requestOptions,
-      undefined,
-      "lookupAccount",
-      "/store/account/lookup",
+      errorSchemas: undefined,
+      operationId: "lookupAccount",
+      urlTemplate: "/store/account/lookup",
+    });
+  }
+
+  /**
+   * Performs `lookupAccount` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async lookupAccountWithStreamingResponse(
+    options: LookupAccountOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#lookupAccountCall(options, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
@@ -3024,7 +4766,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Revisions of one memo, read and changed with the less common HTTP methods.
    * @param memoId The memo whose revisions are read or changed (required)
    * @example memoId: Example - m1
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async optionsMemo(
@@ -3036,13 +4778,41 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async optionsMemoWithHttpInfo(
     memoId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
+    return await this.invokeForResult(
+      this.#optionsMemoCall(memoId, requestOptions),
+      null,
+      undefined,
+    );
+  }
+
+  /**
+   * Builds the request of `optionsMemo` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async optionsMemoAsRequest(
+    memoId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#optionsMemoCall(memoId, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of optionsMemo and describes its call. */
+  #optionsMemoCall(
+    memoId: string,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (memoId == null || memoId === "") {
       throw new TypeError(
         "Missing the required parameter 'memoId' when calling StoreApi.optionsMemo",
@@ -3064,24 +4834,22 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "OPTIONS",
+    return this.atRequestUrl({
+      method: "OPTIONS",
       path,
       queryParams,
       headerParams,
-      null,
-      [],
-      "application/json",
-      null,
-      NO_AUTH,
-      false,
-      undefined,
-      "optionsMemo",
+      body: null,
+      accepts: [],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "optionsMemo",
       requestOptions,
-      undefined,
-      "optionsMemo",
-      "/store/memos/{memoId}/revisions",
-    );
+      errorSchemas: undefined,
+      operationId: "optionsMemo",
+      urlTemplate: "/store/memos/{memoId}/revisions",
+    });
   }
 
   /**
@@ -3099,7 +4867,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @param memoId The memo whose revisions are read or changed (required)
    * @example memoId: Example - m1
    * @param memo The fields of the memo to change (required)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Memo
    * @throws {ApiException} if fails to make API call
    */
@@ -3130,7 +4898,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Changes a memo with a PATCH request, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async patchMemoWithHttpInfo(
@@ -3138,6 +4906,36 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     memo: DeepInput<Memo>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Memo>> {
+    return await this.invokeForResult(
+      this.#patchMemoCall(memoId, memo, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, Memo)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `patchMemo` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async patchMemoAsRequest(
+    memoId: string,
+    memo: DeepInput<Memo>,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#patchMemoCall(memoId, memo, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of patchMemo and describes its call. */
+  #patchMemoCall(
+    memoId: string,
+    memo: DeepInput<Memo>,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (memoId == null || memoId === "") {
       throw new TypeError(
         "Missing the required parameter 'memoId' when calling StoreApi.patchMemo",
@@ -3164,31 +4962,47 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "PATCH",
+    return this.atRequestUrl({
+      method: "PATCH",
       path,
       queryParams,
       headerParams,
-      memo,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, Memo)!,
-      NO_AUTH,
-      false,
-      "model",
-      "patchMemo",
+      body: memo,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "patchMemo",
       requestOptions,
-      undefined,
-      "patchMemo",
-      "/store/memos/{memoId}/revisions",
-      "Memo",
+      errorSchemas: undefined,
+      operationId: "patchMemo",
+      urlTemplate: "/store/memos/{memoId}/revisions",
+      bodyType: "Memo",
+    });
+  }
+
+  /**
+   * Performs `patchMemo` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async patchMemoWithStreamingResponse(
+    memoId: string,
+    memo: DeepInput<Memo>,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#patchMemoCall(memoId, memo, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
    * Place an order for a pet
    * @param order  (optional)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Order
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
@@ -3218,7 +5032,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Place an order for a pet, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    */
@@ -3226,28 +5040,72 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     order?: DeepInput<Order>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>> {
+    return await this.invokeForResult(
+      this.#placeOrderCall(order, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `placeOrder` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async placeOrderAsRequest(
+    order?: DeepInput<Order>,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#placeOrderCall(order, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of placeOrder and describes its call. */
+  #placeOrderCall(
+    order?: DeepInput<Order>,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     const path = "/store/order";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "POST",
+    return this.atRequestUrl({
+      method: "POST",
       path,
       queryParams,
       headerParams,
-      order,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
-      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      false,
-      "model",
-      "placeOrder",
+      body: order,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      rawBody: false,
+      operationName: "placeOrder",
       requestOptions,
-      undefined,
-      "placeOrder",
-      "/store/order",
-      "Order",
+      errorSchemas: undefined,
+      operationId: "placeOrder",
+      urlTemplate: "/store/order",
+      bodyType: "Order",
+    });
+  }
+
+  /**
+   * Performs `placeOrder` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   * @throws BadRequestException on HTTP 400
+   */
+  async placeOrderWithStreamingResponse(
+    order?: DeepInput<Order>,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#placeOrderCall(order, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
@@ -3255,7 +5113,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @param options The query, header, form and cookie parameters.
    * @param options.labels  (optional)
    * @param options.slots  (required)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return File2
    * @throws {ApiException} if fails to make API call
    */
@@ -3284,13 +5142,41 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Plan the shelves, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async planShelvesWithHttpInfo(
     options: PlanShelvesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<File2>> {
+    return await this.invokeForResult(
+      this.#planShelvesCall(options, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, File2)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `planShelves` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async planShelvesAsRequest(
+    options: PlanShelvesOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#planShelvesCall(options, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of planShelves and describes its call. */
+  #planShelvesCall(
+    options: PlanShelvesOptions,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (options?.slots == null) {
       throw new TypeError(
         "Missing the required parameter 'slots' when calling StoreApi.planShelves",
@@ -3307,30 +5193,45 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       formBody["slots"] = options.slots;
     }
 
-    return await this.invokeApiForResult(
-      "POST",
+    return this.atRequestUrl({
+      method: "POST",
       path,
       queryParams,
       headerParams,
-      formBody,
-      ["application/json"],
-      "application/x-www-form-urlencoded",
-      (json: unknown) => ObjectSerializer.deserialize(json, File2)!,
-      NO_AUTH,
-      false,
-      "model",
-      "planShelves",
+      body: formBody,
+      accepts: ["application/json"],
+      contentType: "application/x-www-form-urlencoded",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "planShelves",
       requestOptions,
-      undefined,
-      "planShelves",
-      "/store/shelf-plan",
+      errorSchemas: undefined,
+      operationId: "planShelves",
+      urlTemplate: "/store/shelf-plan",
+    });
+  }
+
+  /**
+   * Performs `planShelves` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async planShelvesWithStreamingResponse(
+    options: PlanShelvesOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#planShelvesCall(options, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
    * Reserve stock, answering with the existing or a new reservation
    * Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ReserveStockResponse
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
@@ -3357,24 +5258,15 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    */
   async reserveStockWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ReserveStockResponse>> {
-    const path = "/store/reservation";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "POST",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["application/json"],
-      "application/json",
+    return await this.invokeForResult(
+      this.#reserveStockCall(requestOptions),
       (json: unknown, statusCode: number): ReserveStockResponse => {
         if (statusCode === 200) {
           return new ReserveStockResponse(
@@ -3409,15 +5301,61 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         throw lastError;
       },
 
-      NO_AUTH,
-      false,
       "union",
-      "reserveStock",
-      requestOptions,
-      undefined,
-      "reserveStock",
-      "/store/reservation",
     );
+  }
+
+  /**
+   * Builds the request of `reserveStock` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async reserveStockAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(this.#reserveStockCall(requestOptions));
+  }
+
+  /* Checks the arguments of reserveStock and describes its call. */
+  #reserveStockCall(requestOptions?: RequestOptions): OperationCall {
+    const path = "/store/reservation";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "POST",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "reserveStock",
+      requestOptions,
+      errorSchemas: undefined,
+      operationId: "reserveStock",
+      urlTemplate: "/store/reservation",
+    });
+  }
+
+  /**
+   * Performs `reserveStock` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   * @throws BadRequestException on HTTP 400
+   */
+  async reserveStockWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#reserveStockCall(requestOptions),
+    );
+    return result.data as ByteStream;
   }
 
   /**
@@ -3427,7 +5365,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @param options.labels  (optional)
    * @param options.at  (optional)
    * @param options.xFilter  (optional)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<Order>
    * @throws {ApiException} if fails to make API call
    */
@@ -3456,13 +5394,41 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async searchStoreWithHttpInfo(
     options?: SearchStoreOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Order>>> {
+    return await this.invokeForResult(
+      this.#searchStoreCall(options, requestOptions),
+      (json: unknown) => ObjectSerializer.deserializeArray(json, Order),
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `searchStore` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async searchStoreAsRequest(
+    options?: SearchStoreOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#searchStoreCall(options, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of searchStore and describes its call. */
+  #searchStoreCall(
+    options?: SearchStoreOptions,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     const path = "/store/search";
     const queryParams: Record<string, unknown> = {};
     if (options?.q != null) {
@@ -3500,30 +5466,45 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     if (options?.xFilter != null) {
       headerParams["X-Filter"] = ObjectSerializer.serialize(options.xFilter);
     }
-    return await this.invokeApiForResult(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserializeArray(json, Order),
-      NO_AUTH,
-      false,
-      "model",
-      "searchStore",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "searchStore",
       requestOptions,
-      undefined,
-      "searchStore",
-      "/store/search",
+      errorSchemas: undefined,
+      operationId: "searchStore",
+      urlTemplate: "/store/search",
+    });
+  }
+
+  /**
+   * Performs `searchStore` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async searchStoreWithStreamingResponse(
+    options?: SearchStoreOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#searchStoreCall(options, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
    * Submit an allowance whose schema uses every validation keyword
    * @param allowance  (required)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async submitAllowance(
@@ -3535,13 +5516,41 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async submitAllowanceWithHttpInfo(
     allowance: DeepInput<Allowance>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
+    return await this.invokeForResult(
+      this.#submitAllowanceCall(allowance, requestOptions),
+      null,
+      undefined,
+    );
+  }
+
+  /**
+   * Builds the request of `submitAllowance` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async submitAllowanceAsRequest(
+    allowance: DeepInput<Allowance>,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#submitAllowanceCall(allowance, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of submitAllowance and describes its call. */
+  #submitAllowanceCall(
+    allowance: DeepInput<Allowance>,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (allowance == null) {
       throw new TypeError(
         "Missing the required parameter 'allowance' when calling StoreApi.submitAllowance",
@@ -3550,25 +5559,23 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     const path = "/store/allowance";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "POST",
+    return this.atRequestUrl({
+      method: "POST",
       path,
       queryParams,
       headerParams,
-      allowance,
-      [],
-      "application/json",
-      null,
-      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
-      false,
-      undefined,
-      "submitAllowance",
+      body: allowance,
+      accepts: [],
+      contentType: "application/json",
+      auth: this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      rawBody: false,
+      operationName: "submitAllowance",
       requestOptions,
-      undefined,
-      "submitAllowance",
-      "/store/allowance",
-      "Allowance",
-    );
+      errorSchemas: undefined,
+      operationId: "submitAllowance",
+      urlTemplate: "/store/allowance",
+      bodyType: "Allowance",
+    });
   }
 
   /**
@@ -3580,7 +5587,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @param submitTicket  (required)
    * @param options The query, header, form and cookie parameters.
    * @param options.xTicketChannel  (optional)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return SubmitTicket
    * @throws {ApiException} if fails to make API call
    * @throws AccessRefusalException on HTTP 403 with a AccessRefusal body
@@ -3614,7 +5621,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Submits a support ticket, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws AccessRefusalException on HTTP 403 with a AccessRefusal body
    * @throws NotImplementedModelException on HTTP 501 with a NotImplemented body
@@ -3625,6 +5632,36 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     options?: SubmitTicketOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<SubmitTicket>> {
+    return await this.invokeForResult(
+      this.#submitTicketCall(submitTicket, options, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, SubmitTicket)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `submitTicket` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async submitTicketAsRequest(
+    submitTicket: DeepInput<SubmitTicket>,
+    options?: SubmitTicketOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#submitTicketCall(submitTicket, options, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of submitTicket and describes its call. */
+  #submitTicketCall(
+    submitTicket: DeepInput<SubmitTicket>,
+    options?: SubmitTicketOptions,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (submitTicket == null) {
       throw new TypeError(
         "Missing the required parameter 'submitTicket' when calling StoreApi.submitTicket",
@@ -3644,21 +5681,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         false,
       ) as string;
     }
-    return await this.invokeApiForResult(
-      "POST",
+    return this.atRequestUrl({
+      method: "POST",
       path,
       queryParams,
       headerParams,
-      submitTicket,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, SubmitTicket)!,
-      NO_AUTH,
-      false,
-      "model",
-      "submitTicket",
+      body: submitTicket,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "submitTicket",
       requestOptions,
-      {
+      errorSchemas: {
         "403": (statusCode, responseHeaders, responseBody, request) =>
           AccessRefusalException.fromErrorResponse(
             statusCode,
@@ -3681,15 +5716,36 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
             request,
           ),
       },
-      "submitTicket",
-      "/store/tickets",
-      "SubmitTicket",
+      operationId: "submitTicket",
+      urlTemplate: "/store/tickets",
+      bodyType: "SubmitTicket",
+    });
+  }
+
+  /**
+   * Performs `submitTicket` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   * @throws AccessRefusalException on HTTP 403 with a AccessRefusal body
+   * @throws NotImplementedModelException on HTTP 501 with a NotImplemented body
+   * @throws ResponseTooLargeModelException on HTTP 503 with a ResponseTooLarge body
+   */
+  async submitTicketWithStreamingResponse(
+    submitTicket: DeepInput<SubmitTicket>,
+    options?: SubmitTicketOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#submitTicketCall(submitTicket, options, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
    * Submits the last ticket again
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async submitTicket_0(requestOptions?: RequestOptions): Promise<void> {
@@ -3698,39 +5754,61 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Submits the last ticket again, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async submitTicket_0WithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
+    return await this.invokeForResult(
+      this.#submitTicket_0Call(requestOptions),
+      null,
+      undefined,
+    );
+  }
+
+  /**
+   * Builds the request of `submitTicket_0` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async submitTicket_0AsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#submitTicket_0Call(requestOptions),
+    );
+  }
+
+  /* Checks the arguments of submitTicket_0 and describes its call. */
+  #submitTicket_0Call(requestOptions?: RequestOptions): OperationCall {
     const path = "/store/tickets/resubmissions";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "POST",
+    return this.atRequestUrl({
+      method: "POST",
       path,
       queryParams,
       headerParams,
-      null,
-      [],
-      "application/json",
-      null,
-      NO_AUTH,
-      false,
-      undefined,
-      "submitTicket_0",
+      body: null,
+      accepts: [],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "submitTicket_0",
       requestOptions,
-      undefined,
-      "SubmitTicket",
-      "/store/tickets/resubmissions",
-    );
+      errorSchemas: undefined,
+      operationId: "SubmitTicket",
+      urlTemplate: "/store/tickets/resubmissions",
+    });
   }
 
   /**
    * Reads the settings of a ticket
    * @param ticketCode  (required)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return TicketSettings
    * @throws {ApiException} if fails to make API call
    */
@@ -3759,13 +5837,41 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads the settings of a ticket, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async ticketsSettingsWithHttpInfo(
     ticketCode: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<TicketSettings>> {
+    return await this.invokeForResult(
+      this.#ticketsSettingsCall(ticketCode, requestOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, TicketSettings)!,
+      "model",
+    );
+  }
+
+  /**
+   * Builds the request of `ticketsSettings` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async ticketsSettingsAsRequest(
+    ticketCode: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#ticketsSettingsCall(ticketCode, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of ticketsSettings and describes its call. */
+  #ticketsSettingsCall(
+    ticketCode: string,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (ticketCode == null || ticketCode === "") {
       throw new TypeError(
         "Missing the required parameter 'ticketCode' when calling StoreApi.ticketsSettings",
@@ -3787,24 +5893,39 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["application/json"],
-      "application/json",
-      (json: unknown) => ObjectSerializer.deserialize(json, TicketSettings)!,
-      NO_AUTH,
-      false,
-      "model",
-      "ticketsSettings",
+      body: null,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "ticketsSettings",
       requestOptions,
-      undefined,
-      "tickets/settings",
-      "/store/tickets/settings/{ticketCode}",
+      errorSchemas: undefined,
+      operationId: "tickets/settings",
+      urlTemplate: "/store/tickets/settings/{ticketCode}",
+    });
+  }
+
+  /**
+   * Performs `ticketsSettings` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async ticketsSettingsWithStreamingResponse(
+    ticketCode: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#ticketsSettingsCall(ticketCode, requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
@@ -3812,7 +5933,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Revisions of one memo, read and changed with the less common HTTP methods.
    * @param memoId The memo whose revisions are read or changed (required)
    * @example memoId: Example - m1
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async traceMemo(
@@ -3824,13 +5945,41 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Echoes a memo request with a TRACE request, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async traceMemoWithHttpInfo(
     memoId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
+    return await this.invokeForResult(
+      this.#traceMemoCall(memoId, requestOptions),
+      null,
+      undefined,
+    );
+  }
+
+  /**
+   * Builds the request of `traceMemo` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async traceMemoAsRequest(
+    memoId: string,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#traceMemoCall(memoId, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of traceMemo and describes its call. */
+  #traceMemoCall(
+    memoId: string,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (memoId == null || memoId === "") {
       throw new TypeError(
         "Missing the required parameter 'memoId' when calling StoreApi.traceMemo",
@@ -3852,95 +6001,135 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "TRACE",
+    return this.atRequestUrl({
+      method: "TRACE",
       path,
       queryParams,
       headerParams,
-      null,
-      [],
-      "application/json",
-      null,
-      NO_AUTH,
-      false,
-      undefined,
-      "traceMemo",
+      body: null,
+      accepts: [],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "traceMemo",
       requestOptions,
-      undefined,
-      "traceMemo",
-      "/store/memos/{memoId}/revisions",
-    );
+      errorSchemas: undefined,
+      operationId: "traceMemo",
+      urlTemplate: "/store/memos/{memoId}/revisions",
+    });
   }
 
   /**
    * Streams plain text notices as server-sent events
-   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
+   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return SseStream<string> the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
   async watchNoticesStream(
     streamOptions?: StreamOptions,
   ): Promise<SseStream<string>> {
-    const path = "/store/notices";
-    const queryParams: Record<string, unknown> = {};
-    const headerParams: Record<string, string> = {};
-    return await this.invokeApiForSse<string>(
-      "GET",
-      path,
-      queryParams,
-      headerParams,
-      null,
-      ["text/event-stream"],
-      "application/json",
-      NO_AUTH,
-      false,
+    return await this.invokeForSse<string>(
+      this.#watchNoticesCall(streamOptions),
       null,
       null,
-      streamOptions,
-      undefined,
-      "watchNotices",
-      "watchNotices",
-      "/store/notices",
     );
   }
 
   /**
+   * Builds the request of `watchNoticesStream` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async watchNoticesStreamAsRequest(
+    streamOptions?: StreamOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(this.#watchNoticesCall(streamOptions));
+  }
+
+  /* Checks the arguments of watchNoticesStream and describes its call. */
+  #watchNoticesCall(streamOptions?: StreamOptions): OperationCall {
+    const path = "/store/notices";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return this.atRequestUrl({
+      method: "GET",
+      path,
+      queryParams,
+      headerParams,
+      body: null,
+      accepts: ["text/event-stream"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "watchNotices",
+      requestOptions: streamOptions,
+      errorSchemas: undefined,
+      operationId: "watchNotices",
+      urlTemplate: "/store/notices",
+    });
+  }
+
+  /**
    * Streams order changes as server-sent events whose data is JSON
-   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
+   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return SseStream<Order> the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
   async watchOrderEnvelopesStream(
     streamOptions?: StreamOptions,
   ): Promise<SseStream<Order>> {
+    return await this.invokeForSse<Order>(
+      this.#watchOrderEnvelopesCall(streamOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
+      null,
+    );
+  }
+
+  /**
+   * Builds the request of `watchOrderEnvelopesStream` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async watchOrderEnvelopesStreamAsRequest(
+    streamOptions?: StreamOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#watchOrderEnvelopesCall(streamOptions),
+    );
+  }
+
+  /* Checks the arguments of watchOrderEnvelopesStream and describes its call. */
+  #watchOrderEnvelopesCall(streamOptions?: StreamOptions): OperationCall {
     const path = "/store/orders/envelopes";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForSse<Order>(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["text/event-stream"],
-      "application/json",
-      NO_AUTH,
-      false,
-      (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
-      null,
-      streamOptions,
-      undefined,
-      "watchOrderEnvelopes",
-      "watchOrderEnvelopes",
-      "/store/orders/envelopes",
-    );
+      body: null,
+      accepts: ["text/event-stream"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "watchOrderEnvelopes",
+      requestOptions: streamOptions,
+      errorSchemas: undefined,
+      operationId: "watchOrderEnvelopes",
+      urlTemplate: "/store/orders/envelopes",
+    });
   }
 
   /**
    * Streams order changes as server-sent events
    * @param options The query, header, form and cookie parameters.
    * @param options.status  (optional)
-   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
+   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody` and `requestUrl`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return SseStream<Order> the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
@@ -3948,6 +6137,34 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     options?: WatchOrdersOptions,
     streamOptions?: StreamOptions,
   ): Promise<SseStream<Order>> {
+    return await this.invokeForSse<Order>(
+      this.#watchOrdersCall(options, streamOptions),
+      (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
+      null,
+    );
+  }
+
+  /**
+   * Builds the request of `watchOrdersStream` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async watchOrdersStreamAsRequest(
+    options?: WatchOrdersOptions,
+    streamOptions?: StreamOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#watchOrdersCall(options, streamOptions),
+    );
+  }
+
+  /* Checks the arguments of watchOrdersStream and describes its call. */
+  #watchOrdersCall(
+    options?: WatchOrdersOptions,
+    streamOptions?: StreamOptions,
+  ): OperationCall {
     const path = "/store/orders/events";
     const queryParams: Record<string, unknown> = {};
     if (options?.status != null) {
@@ -3965,23 +6182,21 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       );
     }
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForSse<Order>(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["text/event-stream"],
-      "application/json",
-      NO_AUTH,
-      false,
-      (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
-      null,
-      streamOptions,
-      undefined,
-      "watchOrders",
-      "watchOrders",
-      "/store/orders/events",
-    );
+      body: null,
+      accepts: ["text/event-stream"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "watchOrders",
+      requestOptions: streamOptions,
+      errorSchemas: undefined,
+      operationId: "watchOrders",
+      urlTemplate: "/store/orders/events",
+    });
   }
 }

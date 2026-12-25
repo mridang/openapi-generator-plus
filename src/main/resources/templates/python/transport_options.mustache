@@ -191,6 +191,29 @@ def _assert_valid_max_redirects(max_redirects: Optional[int]) -> None:
         )
 
 
+def _assert_pool_manager_compatible(
+    pool_manager: Optional[Any],
+    proxy: Optional[str],
+    ca_cert_path: Optional[str],
+    verify_ssl: bool,
+) -> None:
+    """Reject a supplied pool manager combined with a proxy or TLS setting it owns (D421).
+
+    Shared by the options and by the ``pool_manager`` argument of the client,
+    which meets the options only when the client is made (D1000).
+
+    Raises:
+        ValueError: If a pool manager comes with a proxy, a CA bundle or
+            disabled TLS verification.
+    """
+    if pool_manager is None:
+        return
+    if proxy is not None or ca_cert_path is not None or not verify_ssl:
+        raise ValueError(
+            'A supplied PoolManager owns its proxy and TLS settings; '
+            'do not combine it with proxy, ca_cert_path or verify_ssl(False)'
+        )
+
 _CONTROL_CHARACTER = re.compile(r'[\x00-\x1f\x7f]')
 
 _RAW_QUERY = re.compile(r"(?:[A-Za-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9A-Fa-f]{2})*")
@@ -493,6 +516,15 @@ class TransportOptions:
     headers, is kept.
     """
 
+    pool_manager: Optional[Any] = field(default=None, compare=False)
+    """The ``urllib3.PoolManager`` you own that carries the requests, or ``None`` for the SDK's own (the default).
+
+    The SDK applies its timeout, redirect policy, user agent and default headers
+    on top of it and never closes it. It owns its proxy and TLS settings, so
+    combining it with :attr:`proxy`, :attr:`ca_cert_path` or a false
+    :attr:`verify_ssl` raises :class:`ValueError`.
+    """
+
     async_transport: bool = False
     """Whether calls are sent on the event loop with httpx instead of with urllib3 on worker threads.
 
@@ -521,8 +553,11 @@ class TransportOptions:
     """
 
     def __post_init__(self) -> None:
-        """Validate the proxy, the timeout, the retry count, the redirect budget, the body limit, the names of the idempotency and attempt headers and the content decoder names, and make default_headers and content_decoders immutable MappingProxyTypes."""
+        """Validate the proxy, the supplied pool manager, the timeout, the retry count, the redirect budget, the body limit, the names of the idempotency and attempt headers and the content decoder names, and make default_headers and content_decoders immutable MappingProxyTypes."""
         _assert_valid_proxy(self.proxy)
+        _assert_pool_manager_compatible(
+            self.pool_manager, self.proxy, self.ca_cert_path, self.verify_ssl
+        )
         _assert_valid_timeout(self.timeout)
         _assert_valid_max_retries(self.max_retries)
         _assert_valid_idle_timeout(self.idle_timeout)
@@ -616,6 +651,7 @@ class TransportOptionsBuilder:
         self._async_transport: bool = False
         self._cancellation_token: Optional[CancellationToken] = None
         self._idempotency_header: Optional[str] = None
+        self._pool_manager: Optional[Any] = None
         self._attempt_header: Optional[str] = None
         self._compress_requests: bool = False
 
@@ -862,6 +898,24 @@ class TransportOptionsBuilder:
         self._idempotency_header = idempotency_header
         return self
 
+    def pool_manager(self, pool_manager: Optional[Any]) -> 'TransportOptionsBuilder':
+        """Send every request through a ``urllib3.PoolManager`` you own.
+
+        The SDK applies its timeout, redirect policy, user agent and default
+        headers on top of it and never closes it: you own its lifecycle. Its
+        proxy and TLS settings are its own, so combining it with
+        :meth:`proxy`, :meth:`ca_cert_path` or ``verify_ssl(False)`` makes
+        :meth:`build` raise :class:`ValueError`.
+
+        Args:
+            pool_manager: The pool manager, or ``None`` for the SDK's own.
+
+        Returns:
+            This builder.
+        """
+        self._pool_manager = pool_manager
+        return self
+
     def async_transport(self, async_transport: bool) -> 'TransportOptionsBuilder':
         """Set whether calls are sent on the event loop with httpx.
 
@@ -912,6 +966,10 @@ class TransportOptionsBuilder:
 
         Returns:
             The configured transport options.
+
+        Raises:
+            ValueError: If a supplied pool manager is combined with a proxy, a
+                CA bundle or disabled TLS verification.
         """
         return TransportOptions(
             verify_ssl=self._verify_ssl,
@@ -930,6 +988,7 @@ class TransportOptionsBuilder:
             content_decoders=self._content_decoders,
             cancellation_token=self._cancellation_token,
             idempotency_header=self._idempotency_header,
+            pool_manager=self._pool_manager,
             async_transport=self._async_transport,
             attempt_header=self._attempt_header,
             compress_requests=self._compress_requests,

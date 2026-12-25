@@ -21,7 +21,9 @@ public protocol DocumentsApiProtocol: Sendable {
   func searchDocumentsWithHTTPInfo(options: SearchDocumentsOptions?) async throws -> ApiResult<
     DocumentShapes
   >
+  /// The request of the `searchDocuments` operation, built and not sent.
   func searchDocumentsAsRequest(options: SearchDocumentsOptions?) async throws -> BuiltRequest
+  /// The `searchDocuments` operation with its body unread and undecoded.
   func searchDocumentsWithStreamingResponse(options: SearchDocumentsOptions?) async throws
     -> ByteStream
 }

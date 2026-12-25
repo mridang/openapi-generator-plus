@@ -14,7 +14,8 @@ use std::future::Future;
 use std::sync::Arc;
 
 use crate::api::base_api::BaseApi;
-use crate::api::base_api::InvokeApiParams;
+use crate::api::base_api::CallAuth;
+use crate::api::base_api::OperationCall;
 use crate::api::options::*;
 use crate::api_client::ApiClient;
 use crate::api_client::MultipartValue;
@@ -77,7 +78,7 @@ impl AdoptionsApi {
 
     /// Create an adoption request
     /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn create_adoption(
         &self,
         adoption: Adoption,
@@ -113,22 +114,48 @@ impl AdoptionsApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.create_adoption_invoke(adoption, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.create_adoption_prepared_call(adoption, options, None)?;
+        Ok(self.create_adoption_invoke(call).await?)
     }
 
-    /// Shared implementation for the create_adoption operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn create_adoption_invoke(
+    /// Builds the request of create_adoption and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn create_adoption_as_request(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.create_adoption_prepared_call(adoption, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the create_adoption operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn create_adoption_with_streaming_response(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.create_adoption_prepared_call(adoption, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the create_adoption operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn create_adoption_prepared_call(
         &self,
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<Adoption>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -138,7 +165,6 @@ impl AdoptionsApi {
             &[&["adoptionAuth"]],
             &[("adoptionAuth", &["adoptions:write"])],
         );
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/adoptions".to_string();
 
@@ -151,10 +177,10 @@ impl AdoptionsApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "AdoptionsApi.create_adoption",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "createAdoption",
             url_template: "/adoptions",
             query_params,
@@ -164,17 +190,24 @@ impl AdoptionsApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "Adoption",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<Adoption>(params).await
+    /// Sends a prepared call of the create_adoption operation and reads its response.
+    async fn create_adoption_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<Adoption>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<Adoption>(call.params())
+            .await
     }
 
     /// Finds Pets by status
@@ -183,7 +216,7 @@ impl AdoptionsApi {
     /// * `filter`: Filter criteria as key-value pairs (optional)
     /// * `born_after`: Only return pets born on or after this date (optional)
     /// * `report_date`: Reference date for the report (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -226,21 +259,51 @@ impl AdoptionsApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.find_pets_by_status_invoke(options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.find_pets_by_status_prepared_call(options, None)?;
+        Ok(self.find_pets_by_status_invoke(call).await?)
     }
 
-    /// Shared implementation for the find_pets_by_status operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn find_pets_by_status_invoke(
+    /// Builds the request of find_pets_by_status and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
+    pub async fn find_pets_by_status_as_request(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.find_pets_by_status_prepared_call(options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the find_pets_by_status operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
+    pub async fn find_pets_by_status_with_streaming_response(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.find_pets_by_status_prepared_call(options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the find_pets_by_status operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn find_pets_by_status_prepared_call(
         &self,
         options: Option<&FindPetsByStatusOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<Vec<Pet>>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -249,7 +312,6 @@ impl AdoptionsApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/findByStatus".to_string();
 
@@ -363,10 +425,10 @@ impl AdoptionsApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "AdoptionsApi.find_pets_by_status",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "findPetsByStatus",
             url_template: "/pet/findByStatus",
             query_params,
@@ -376,23 +438,30 @@ impl AdoptionsApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "Vec<Pet>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<Vec<Pet>>(params).await
+    /// Sends a prepared call of the find_pets_by_status operation and reads its response.
+    async fn find_pets_by_status_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<Vec<Pet>>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<Vec<Pet>>(call.params())
+            .await
     }
 
     /// Fetch the decision on an adoption
     /// Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
     /// * `max_fee`: Highest fee in USD the caller will pay (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -432,22 +501,48 @@ impl AdoptionsApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_adoption_invoke(adoption_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_adoption_prepared_call(adoption_id, options, None)?;
+        Ok(self.get_adoption_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_adoption operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_adoption_invoke(
+    /// Builds the request of get_adoption and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_adoption_as_request(
+        &self,
+        adoption_id: uuid::Uuid,
+        options: Option<&GetAdoptionOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_adoption_prepared_call(adoption_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the get_adoption operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn get_adoption_with_streaming_response(
+        &self,
+        adoption_id: uuid::Uuid,
+        options: Option<&GetAdoptionOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.get_adoption_prepared_call(adoption_id, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the get_adoption operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_adoption_prepared_call(
         &self,
         adoption_id: uuid::Uuid,
         options: Option<&GetAdoptionOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<AdoptionResult>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -457,7 +552,6 @@ impl AdoptionsApi {
             &[&["adoptionClientAuth"]],
             &[("adoptionClientAuth", &["adoptions:read"])],
         );
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/adoptions/{adoptionId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -539,10 +633,10 @@ impl AdoptionsApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "AdoptionsApi.get_adoption",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getAdoption",
             url_template: "/adoptions/{adoptionId}",
             query_params,
@@ -552,23 +646,28 @@ impl AdoptionsApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "AdoptionResult",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
+    /// Sends a prepared call of the get_adoption operation and reads its response.
+    async fn get_adoption_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<AdoptionResult>, Box<dyn std::error::Error + Send + Sync>> {
         self.base
-            .invoke_api_for_result::<AdoptionResult>(params)
+            .invoke_api_for_result::<AdoptionResult>(call.params())
             .await
     }
 
     /// Upload the signed adoption contract
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -597,23 +696,35 @@ impl AdoptionsApi {
          * otherwise sends the default. The default request content-type,
          * application/octet-stream, is the default
          * and this operation declares no alternative to select. */
-        self.upload_adoption_contract_invoke(adoption_id, body, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.upload_adoption_contract_prepared_call(adoption_id, body, options, None)?;
+        Ok(self.upload_adoption_contract_invoke(call).await?)
     }
 
-    /// Shared implementation for the upload_adoption_contract operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn upload_adoption_contract_invoke(
+    /// Builds the request of upload_adoption_contract and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn upload_adoption_contract_as_request(
+        &self,
+        adoption_id: uuid::Uuid,
+        body: BodySource,
+        options: Option<&UploadAdoptionContractOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.upload_adoption_contract_prepared_call(adoption_id, body, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the upload_adoption_contract operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn upload_adoption_contract_prepared_call(
         &self,
         adoption_id: uuid::Uuid,
         body: BodySource,
         options: Option<&UploadAdoptionContractOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/octet-stream");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -622,7 +733,6 @@ impl AdoptionsApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/adoptions/{adoptionId}/contract".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -664,10 +774,10 @@ impl AdoptionsApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "AdoptionsApi.upload_adoption_contract",
             method: "PUT",
-            path: &path,
+            path,
             operation_id: "uploadAdoptionContract",
             url_template: "/adoptions/{adoptionId}/contract",
             query_params,
@@ -677,22 +787,27 @@ impl AdoptionsApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_empty_result(params).await
+    /// Sends a prepared call of the upload_adoption_contract operation and reads its response.
+    async fn upload_adoption_contract_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_empty_result(call.params()).await
     }
 }
 
 /// The contract of [`AdoptionsApi`]: every operation of the Adoptions API group and its
-/// `_with_http_info` variant. Depend on it (`fn f<A: AdoptionsApiTrait>(api: &A)`) to substitute a
+/// variants. Depend on it (`fn f<A: AdoptionsApiTrait>(api: &A)`) to substitute a
 /// hand-written fake in your own tests. The futures are not required to be `Send`, because the
 /// per-operation server traits are not.
 pub trait AdoptionsApiTrait {
@@ -708,6 +823,18 @@ pub trait AdoptionsApiTrait {
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<ApiResult<Adoption>, crate::Error>>;
+    /// The request of the `create_adoption` operation, built and not sent.
+    fn create_adoption_as_request(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `create_adoption` operation with its body unread and undecoded.
+    fn create_adoption_with_streaming_response(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `find_pets_by_status` operation.
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
@@ -724,6 +851,22 @@ pub trait AdoptionsApiTrait {
         &self,
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>>;
+    /// The request of the `find_pets_by_status` operation, built and not sent.
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
+    fn find_pets_by_status_as_request(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `find_pets_by_status` operation with its body unread and undecoded.
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
+    fn find_pets_by_status_with_streaming_response(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_adoption` operation.
     fn get_adoption(
         &self,
@@ -736,6 +879,18 @@ pub trait AdoptionsApiTrait {
         adoption_id: uuid::Uuid,
         options: Option<&GetAdoptionOptions>,
     ) -> impl Future<Output = Result<ApiResult<AdoptionResult>, crate::Error>>;
+    /// The request of the `get_adoption` operation, built and not sent.
+    fn get_adoption_as_request(
+        &self,
+        adoption_id: uuid::Uuid,
+        options: Option<&GetAdoptionOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `get_adoption` operation with its body unread and undecoded.
+    fn get_adoption_with_streaming_response(
+        &self,
+        adoption_id: uuid::Uuid,
+        options: Option<&GetAdoptionOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `upload_adoption_contract` operation.
     fn upload_adoption_contract(
         &self,
@@ -750,6 +905,13 @@ pub trait AdoptionsApiTrait {
         body: BodySource,
         options: Option<&UploadAdoptionContractOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The request of the `upload_adoption_contract` operation, built and not sent.
+    fn upload_adoption_contract_as_request(
+        &self,
+        adoption_id: uuid::Uuid,
+        body: BodySource,
+        options: Option<&UploadAdoptionContractOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
 }
 
 impl AdoptionsApiTrait for AdoptionsApi {
@@ -768,6 +930,22 @@ impl AdoptionsApiTrait for AdoptionsApi {
     ) -> impl Future<Output = Result<ApiResult<Adoption>, crate::Error>> {
         AdoptionsApi::create_adoption_with_http_info(self, adoption, options)
     }
+
+    fn create_adoption_as_request(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        AdoptionsApi::create_adoption_as_request(self, adoption, options)
+    }
+
+    fn create_adoption_with_streaming_response(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        AdoptionsApi::create_adoption_with_streaming_response(self, adoption, options)
+    }
     #[allow(deprecated)]
     fn find_pets_by_status(
         &self,
@@ -783,6 +961,22 @@ impl AdoptionsApiTrait for AdoptionsApi {
     ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>> {
         AdoptionsApi::find_pets_by_status_with_http_info(self, options)
     }
+
+    #[allow(deprecated)]
+    fn find_pets_by_status_as_request(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        AdoptionsApi::find_pets_by_status_as_request(self, options)
+    }
+
+    #[allow(deprecated)]
+    fn find_pets_by_status_with_streaming_response(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        AdoptionsApi::find_pets_by_status_with_streaming_response(self, options)
+    }
     fn get_adoption(
         &self,
         adoption_id: uuid::Uuid,
@@ -797,6 +991,22 @@ impl AdoptionsApiTrait for AdoptionsApi {
         options: Option<&GetAdoptionOptions>,
     ) -> impl Future<Output = Result<ApiResult<AdoptionResult>, crate::Error>> {
         AdoptionsApi::get_adoption_with_http_info(self, adoption_id, options)
+    }
+
+    fn get_adoption_as_request(
+        &self,
+        adoption_id: uuid::Uuid,
+        options: Option<&GetAdoptionOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        AdoptionsApi::get_adoption_as_request(self, adoption_id, options)
+    }
+
+    fn get_adoption_with_streaming_response(
+        &self,
+        adoption_id: uuid::Uuid,
+        options: Option<&GetAdoptionOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        AdoptionsApi::get_adoption_with_streaming_response(self, adoption_id, options)
     }
     fn upload_adoption_contract(
         &self,
@@ -814,5 +1024,14 @@ impl AdoptionsApiTrait for AdoptionsApi {
         options: Option<&UploadAdoptionContractOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         AdoptionsApi::upload_adoption_contract_with_http_info(self, adoption_id, body, options)
+    }
+
+    fn upload_adoption_contract_as_request(
+        &self,
+        adoption_id: uuid::Uuid,
+        body: BodySource,
+        options: Option<&UploadAdoptionContractOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        AdoptionsApi::upload_adoption_contract_as_request(self, adoption_id, body, options)
     }
 }

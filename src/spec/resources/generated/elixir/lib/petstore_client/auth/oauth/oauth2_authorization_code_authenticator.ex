@@ -72,13 +72,14 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator do
   @doc """
   Create a new authorization code authenticator.
 
-  `client_id` and `client_secret` may be `nil`; they are then read from the
-  environment variables `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID` and `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET`.
+  `client_id` and `client_secret` are required; nothing is read from the
+  environment (the authenticator of a security scheme reads its variables). The
+  only option is `:refresh_url` (default `token_url`).
   """
   @spec new(
           String.t(),
-          String.t() | nil,
-          String.t() | nil,
+          String.t(),
+          String.t(),
           String.t(),
           String.t(),
           String.t(),
@@ -96,10 +97,10 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator do
         scopes,
         opts \\ []
       ) do
-    client_id = PetstoreClient.Auth.BaseAuthenticator.credential(client_id, "CLIENT_ID")
+    client_id = PetstoreClient.Auth.BaseAuthenticator.required_argument(client_id, "client_id")
 
     client_secret =
-      PetstoreClient.Auth.BaseAuthenticator.credential(client_secret, "CLIENT_SECRET")
+      PetstoreClient.Auth.BaseAuthenticator.required_argument(client_secret, "client_secret")
 
     {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
 

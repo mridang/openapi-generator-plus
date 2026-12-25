@@ -14,7 +14,8 @@ use std::future::Future;
 use std::sync::Arc;
 
 use crate::api::base_api::BaseApi;
-use crate::api::base_api::InvokeApiParams;
+use crate::api::base_api::CallAuth;
+use crate::api::base_api::OperationCall;
 use crate::api::options::*;
 use crate::api_client::ApiClient;
 use crate::api_client::MultipartValue;
@@ -275,7 +276,7 @@ impl PetApi {
 
     /// Add a new pet to the store
     /// * `pet`: Create a new pet in the store (required)
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -313,22 +314,48 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.add_pet_invoke(pet, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.add_pet_prepared_call(pet, options, None)?;
+        Ok(self.add_pet_invoke(call).await?)
     }
 
-    /// Shared implementation for the add_pet operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn add_pet_invoke(
+    /// Builds the request of add_pet and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn add_pet_as_request(
+        &self,
+        pet: Pet,
+        options: Option<&AddPetOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.add_pet_prepared_call(pet, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the add_pet operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn add_pet_with_streaming_response(
+        &self,
+        pet: Pet,
+        options: Option<&AddPetOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.add_pet_prepared_call(pet, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the add_pet operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn add_pet_prepared_call(
         &self,
         pet: Pet,
         options: Option<&AddPetOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -337,7 +364,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["apiKeyHeader"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet".to_string();
 
@@ -350,10 +376,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.add_pet",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "addPet",
             url_template: "/pet",
             query_params,
@@ -363,22 +389,27 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<Pet>(params).await
+    /// Sends a prepared call of the add_pet operation and reads its response.
+    async fn add_pet_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_result::<Pet>(call.params()).await
     }
 
     /// Add a label to a pet
     /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -407,23 +438,35 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.add_pet_label_invoke(pet_id, pet_label, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.add_pet_label_prepared_call(pet_id, pet_label, options, None)?;
+        Ok(self.add_pet_label_invoke(call).await?)
     }
 
-    /// Shared implementation for the add_pet_label operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn add_pet_label_invoke(
+    /// Builds the request of add_pet_label and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn add_pet_label_as_request(
+        &self,
+        pet_id: i64,
+        pet_label: PetLabel,
+        options: Option<&AddPetLabelOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.add_pet_label_prepared_call(pet_id, pet_label, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the add_pet_label operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn add_pet_label_prepared_call(
         &self,
         pet_id: i64,
         pet_label: PetLabel,
         options: Option<&AddPetLabelOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -432,7 +475,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/label".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -464,10 +506,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.add_pet_label",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "addPetLabel",
             url_template: "/pet/{petId}/label",
             query_params,
@@ -477,23 +519,28 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_empty_result(params).await
+    /// Sends a prepared call of the add_pet_label operation and reads its response.
+    async fn add_pet_label_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_empty_result(call.params()).await
     }
 
     /// Add a label to a pet
     /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
     /// * `label`: The label text. (required)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -520,22 +567,33 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/x-www-form-urlencoded, is the default
          * and this operation declares no alternative to select. */
-        self.add_pet_label_form_invoke(pet_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.add_pet_label_form_prepared_call(pet_id, options, None)?;
+        Ok(self.add_pet_label_form_invoke(call).await?)
     }
 
-    /// Shared implementation for the add_pet_label_form operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn add_pet_label_form_invoke(
+    /// Builds the request of add_pet_label_form and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn add_pet_label_form_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetLabelFormOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.add_pet_label_form_prepared_call(pet_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the add_pet_label_form operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn add_pet_label_form_prepared_call(
         &self,
         pet_id: i64,
         options: Option<&AddPetLabelFormOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type =
             request_content_type.unwrap_or("application/x-www-form-urlencoded");
         /* The credential of the first security alternative this operation lists
@@ -545,7 +603,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/label".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -593,10 +650,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.add_pet_label_form",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "addPetLabel_form",
             url_template: "/pet/{petId}/label",
             query_params,
@@ -606,22 +663,27 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_empty_result(params).await
+    /// Sends a prepared call of the add_pet_label_form operation and reads its response.
+    async fn add_pet_label_form_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_empty_result(call.params()).await
     }
 
     /// Add photos to the pet's gallery
     /// Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -659,22 +721,48 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * multipart/form-data, is the default
          * and this operation declares no alternative to select. */
-        self.add_pet_photos_invoke(pet_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.add_pet_photos_prepared_call(pet_id, options, None)?;
+        Ok(self.add_pet_photos_invoke(call).await?)
     }
 
-    /// Shared implementation for the add_pet_photos operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn add_pet_photos_invoke(
+    /// Builds the request of add_pet_photos and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn add_pet_photos_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetPhotosOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.add_pet_photos_prepared_call(pet_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the add_pet_photos operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn add_pet_photos_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetPhotosOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.add_pet_photos_prepared_call(pet_id, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the add_pet_photos operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn add_pet_photos_prepared_call(
         &self,
         pet_id: i64,
         options: Option<&AddPetPhotosOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<Vec<Photo>>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("multipart/form-data");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -683,7 +771,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/photos".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -759,10 +846,10 @@ impl PetApi {
         let multipart = Some(multipart);
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.add_pet_photos",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "addPetPhotos",
             url_template: "/pet/{petId}/photos",
             query_params,
@@ -772,21 +859,28 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "Vec<Photo>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<Vec<Photo>>(params).await
+    /// Sends a prepared call of the add_pet_photos operation and reads its response.
+    async fn add_pet_photos_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<Vec<Photo>>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<Vec<Photo>>(call.params())
+            .await
     }
 
     /// Record a treatment for a pet
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn add_pet_treatment(
         &self,
         pet_id: i64,
@@ -824,23 +918,52 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.add_pet_treatment_invoke(pet_id, pet_treatment, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.add_pet_treatment_prepared_call(pet_id, pet_treatment, options, None)?;
+        Ok(self.add_pet_treatment_invoke(call).await?)
     }
 
-    /// Shared implementation for the add_pet_treatment operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn add_pet_treatment_invoke(
+    /// Builds the request of add_pet_treatment and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn add_pet_treatment_as_request(
+        &self,
+        pet_id: i64,
+        pet_treatment: PetTreatment,
+        options: Option<&AddPetTreatmentOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.add_pet_treatment_prepared_call(pet_id, pet_treatment, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the add_pet_treatment operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn add_pet_treatment_with_streaming_response(
+        &self,
+        pet_id: i64,
+        pet_treatment: PetTreatment,
+        options: Option<&AddPetTreatmentOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call =
+            self.add_pet_treatment_prepared_call(pet_id, pet_treatment, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the add_pet_treatment operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn add_pet_treatment_prepared_call(
         &self,
         pet_id: i64,
         pet_treatment: PetTreatment,
         options: Option<&AddPetTreatmentOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<PetTreatment>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/pet/{petId}/treatment".to_string();
@@ -873,10 +996,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.add_pet_treatment",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "addPetTreatment",
             url_template: "/pet/{petId}/treatment",
             query_params,
@@ -886,23 +1009,28 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "PetTreatment",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* This operation names no scheme the client can hold a credential
-             * for; pass None so BaseApi falls back to the client-level
-             * authenticator. */
-            auth: None,
-        };
+             * for, so BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::Inherit,
+        })
+    }
 
+    /// Sends a prepared call of the add_pet_treatment operation and reads its response.
+    async fn add_pet_treatment_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<PetTreatment>, Box<dyn std::error::Error + Send + Sync>> {
         self.base
-            .invoke_api_for_result::<PetTreatment>(params)
+            .invoke_api_for_result::<PetTreatment>(call.params())
             .await
     }
 
     /// Appends a note to a pet, where every option is optional and the body is a form
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn append_pet_note(
         &self,
         pet_id: i64,
@@ -923,22 +1051,33 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/x-www-form-urlencoded, is the default
          * and this operation declares no alternative to select. */
-        self.append_pet_note_invoke(pet_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.append_pet_note_prepared_call(pet_id, options, None)?;
+        Ok(self.append_pet_note_invoke(call).await?)
     }
 
-    /// Shared implementation for the append_pet_note operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn append_pet_note_invoke(
+    /// Builds the request of append_pet_note and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn append_pet_note_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&AppendPetNoteOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.append_pet_note_prepared_call(pet_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the append_pet_note operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn append_pet_note_prepared_call(
         &self,
         pet_id: i64,
         options: Option<&AppendPetNoteOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type =
             request_content_type.unwrap_or("application/x-www-form-urlencoded");
         /* The credential of the first security alternative this operation lists
@@ -948,7 +1087,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/notes/append".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -994,10 +1132,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.append_pet_note",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "appendPetNote",
             url_template: "/pet/{petId}/notes/append",
             query_params,
@@ -1007,22 +1145,27 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_empty_result(params).await
+    /// Sends a prepared call of the append_pet_note operation and reads its response.
+    async fn append_pet_note_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_empty_result(call.params()).await
     }
 
     /// Attach files in a multipart/mixed request
     /// Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn attach_pet_files(
         &self,
         pet_id: i64,
@@ -1058,22 +1201,48 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * multipart/mixed, is the default
          * and this operation declares no alternative to select. */
-        self.attach_pet_files_invoke(pet_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.attach_pet_files_prepared_call(pet_id, options, None)?;
+        Ok(self.attach_pet_files_invoke(call).await?)
     }
 
-    /// Shared implementation for the attach_pet_files operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn attach_pet_files_invoke(
+    /// Builds the request of attach_pet_files and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn attach_pet_files_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetFilesOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.attach_pet_files_prepared_call(pet_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the attach_pet_files operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn attach_pet_files_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetFilesOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.attach_pet_files_prepared_call(pet_id, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the attach_pet_files operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn attach_pet_files_prepared_call(
         &self,
         pet_id: i64,
         options: Option<&AttachPetFilesOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("multipart/mixed");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -1082,7 +1251,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/attachments".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -1152,10 +1320,10 @@ impl PetApi {
         let multipart = Some(multipart);
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.attach_pet_files",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "attachPetFiles",
             url_template: "/pet/{petId}/attachments",
             query_params,
@@ -1165,22 +1333,29 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<ApiResponse>(params).await
+    /// Sends a prepared call of the attach_pet_files operation and reads its response.
+    async fn attach_pet_files_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<ApiResponse>(call.params())
+            .await
     }
 
     /// Upload an image whose content type the caller chooses
     /// The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn attach_pet_image(
         &self,
         pet_id: i64,
@@ -1216,22 +1391,48 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * multipart/form-data, is the default
          * and this operation declares no alternative to select. */
-        self.attach_pet_image_invoke(pet_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.attach_pet_image_prepared_call(pet_id, options, None)?;
+        Ok(self.attach_pet_image_invoke(call).await?)
     }
 
-    /// Shared implementation for the attach_pet_image operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn attach_pet_image_invoke(
+    /// Builds the request of attach_pet_image and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn attach_pet_image_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetImageOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.attach_pet_image_prepared_call(pet_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the attach_pet_image operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn attach_pet_image_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetImageOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.attach_pet_image_prepared_call(pet_id, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the attach_pet_image operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn attach_pet_image_prepared_call(
         &self,
         pet_id: i64,
         options: Option<&AttachPetImageOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("multipart/form-data");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -1240,7 +1441,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/images".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -1325,10 +1525,10 @@ impl PetApi {
         let multipart = Some(multipart);
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.attach_pet_image",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "attachPetImage",
             url_template: "/pet/{petId}/images",
             query_params,
@@ -1338,22 +1538,29 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<ApiResponse>(params).await
+    /// Sends a prepared call of the attach_pet_image operation and reads its response.
+    async fn attach_pet_image_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<ApiResponse>(call.params())
+            .await
     }
 
     /// Create an adoption request
     /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn create_adoption(
         &self,
         adoption: Adoption,
@@ -1389,22 +1596,48 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.create_adoption_invoke(adoption, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.create_adoption_prepared_call(adoption, options, None)?;
+        Ok(self.create_adoption_invoke(call).await?)
     }
 
-    /// Shared implementation for the create_adoption operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn create_adoption_invoke(
+    /// Builds the request of create_adoption and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn create_adoption_as_request(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.create_adoption_prepared_call(adoption, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the create_adoption operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn create_adoption_with_streaming_response(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.create_adoption_prepared_call(adoption, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the create_adoption operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn create_adoption_prepared_call(
         &self,
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<Adoption>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -1414,7 +1647,6 @@ impl PetApi {
             &[&["adoptionAuth"]],
             &[("adoptionAuth", &["adoptions:write"])],
         );
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/adoptions".to_string();
 
@@ -1427,10 +1659,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.create_adoption",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "createAdoption",
             url_template: "/adoptions",
             query_params,
@@ -1440,24 +1672,31 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "Adoption",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<Adoption>(params).await
+    /// Sends a prepared call of the create_adoption operation and reads its response.
+    async fn create_adoption_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<Adoption>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<Adoption>(call.params())
+            .await
     }
 
     /// Deletes a pet
     /// Requires the OAuth scopes `pets:write` of `machineAuth`.
     /// * `pet_id`: Pet id to delete (required)
     /// * `api_key`: Session cookie used for authentication (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -1482,22 +1721,33 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.delete_pet_invoke(pet_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.delete_pet_prepared_call(pet_id, options, None)?;
+        Ok(self.delete_pet_invoke(call).await?)
     }
 
-    /// Shared implementation for the delete_pet operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn delete_pet_invoke(
+    /// Builds the request of delete_pet and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn delete_pet_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&DeletePetOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.delete_pet_prepared_call(pet_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the delete_pet operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn delete_pet_prepared_call(
         &self,
         pet_id: i64,
         options: Option<&DeletePetOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -1507,7 +1757,6 @@ impl PetApi {
             &[&["adminBasic"], &["machineAuth"]],
             &[("machineAuth", &["pets:write"])],
         );
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -1579,10 +1828,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.delete_pet",
             method: "DELETE",
-            path: &path,
+            path,
             operation_id: "deletePet",
             url_template: "/pet/{petId}",
             query_params,
@@ -1592,22 +1841,27 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_empty_result(params).await
+    /// Sends a prepared call of the delete_pet operation and reads its response.
+    async fn delete_pet_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_empty_result(call.params()).await
     }
 
     /// Download a vet document
     /// Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -1649,23 +1903,35 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.download_pet_document_invoke(pet_id, document_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.download_pet_document_prepared_call(pet_id, document_id, options, None)?;
+        Ok(self.download_pet_document_invoke(call).await?)
     }
 
-    /// Shared implementation for the download_pet_document operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn download_pet_document_invoke(
+    /// Builds the request of download_pet_document and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn download_pet_document_as_request(
+        &self,
+        pet_id: i64,
+        document_id: i64,
+        options: Option<&DownloadPetDocumentOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.download_pet_document_prepared_call(pet_id, document_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the download_pet_document operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn download_pet_document_prepared_call(
         &self,
         pet_id: i64,
         document_id: i64,
         options: Option<&DownloadPetDocumentOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -1674,7 +1940,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/documents/{documentId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -1727,10 +1992,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.download_pet_document",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "downloadPetDocument",
             url_template: "/pet/{petId}/documents/{documentId}",
             query_params,
@@ -1740,24 +2005,29 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/octet-stream"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "ByteStream",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
+    /// Sends a prepared call of the download_pet_document operation and reads its response.
+    async fn download_pet_document_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
         /* A binary response is returned as a stream, not read yet; the call
          * returns once the response headers have arrived. */
-        self.base.invoke_api_for_stream(params).await
+        self.base.invoke_api_for_stream(call.params()).await
     }
 
     /// List pets born on a given date
     /// * `born_on`: Date of birth to match (required)
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn find_pets_born_on(
         &self,
         born_on: chrono::NaiveDate,
@@ -1793,22 +2063,48 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.find_pets_born_on_invoke(born_on, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.find_pets_born_on_prepared_call(born_on, options, None)?;
+        Ok(self.find_pets_born_on_invoke(call).await?)
     }
 
-    /// Shared implementation for the find_pets_born_on operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn find_pets_born_on_invoke(
+    /// Builds the request of find_pets_born_on and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn find_pets_born_on_as_request(
+        &self,
+        born_on: chrono::NaiveDate,
+        options: Option<&FindPetsBornOnOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.find_pets_born_on_prepared_call(born_on, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the find_pets_born_on operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn find_pets_born_on_with_streaming_response(
+        &self,
+        born_on: chrono::NaiveDate,
+        options: Option<&FindPetsBornOnOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.find_pets_born_on_prepared_call(born_on, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the find_pets_born_on operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn find_pets_born_on_prepared_call(
         &self,
         born_on: chrono::NaiveDate,
         options: Option<&FindPetsBornOnOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<Vec<Pet>>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -1817,7 +2113,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/born-on/{bornOn}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -1848,10 +2143,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.find_pets_born_on",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "findPetsBornOn",
             url_template: "/pet/born-on/{bornOn}",
             query_params,
@@ -1861,17 +2156,24 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "Vec<Pet>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<Vec<Pet>>(params).await
+    /// Sends a prepared call of the find_pets_born_on operation and reads its response.
+    async fn find_pets_born_on_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<Vec<Pet>>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<Vec<Pet>>(call.params())
+            .await
     }
 
     /// Finds Pets by status
@@ -1880,7 +2182,7 @@ impl PetApi {
     /// * `filter`: Filter criteria as key-value pairs (optional)
     /// * `born_after`: Only return pets born on or after this date (optional)
     /// * `report_date`: Reference date for the report (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -1923,21 +2225,51 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.find_pets_by_status_invoke(options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.find_pets_by_status_prepared_call(options, None)?;
+        Ok(self.find_pets_by_status_invoke(call).await?)
     }
 
-    /// Shared implementation for the find_pets_by_status operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn find_pets_by_status_invoke(
+    /// Builds the request of find_pets_by_status and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
+    pub async fn find_pets_by_status_as_request(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.find_pets_by_status_prepared_call(options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the find_pets_by_status operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
+    pub async fn find_pets_by_status_with_streaming_response(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.find_pets_by_status_prepared_call(options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the find_pets_by_status operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn find_pets_by_status_prepared_call(
         &self,
         options: Option<&FindPetsByStatusOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<Vec<Pet>>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -1946,7 +2278,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/findByStatus".to_string();
 
@@ -2060,10 +2391,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.find_pets_by_status",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "findPetsByStatus",
             url_template: "/pet/findByStatus",
             query_params,
@@ -2073,22 +2404,29 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "Vec<Pet>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<Vec<Pet>>(params).await
+    /// Sends a prepared call of the find_pets_by_status operation and reads its response.
+    async fn find_pets_by_status_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<Vec<Pet>>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<Vec<Pet>>(call.params())
+            .await
     }
 
     /// Get external pet info
     /// * `server`: The server to send the request to, or `None` for the default.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn get_external_pet_info(
         &self,
         pet_id: i64,
@@ -2126,23 +2464,51 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_external_pet_info_invoke(pet_id, server, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_external_pet_info_prepared_call(pet_id, server, options, None)?;
+        Ok(self.get_external_pet_info_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_external_pet_info operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_external_pet_info_invoke(
+    /// Builds the request of get_external_pet_info and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_external_pet_info_as_request(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetExternalPetInfoServer>,
+        options: Option<&GetExternalPetInfoOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_external_pet_info_prepared_call(pet_id, server, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the get_external_pet_info operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn get_external_pet_info_with_streaming_response(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetExternalPetInfoServer>,
+        options: Option<&GetExternalPetInfoOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.get_external_pet_info_prepared_call(pet_id, server, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the get_external_pet_info operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_external_pet_info_prepared_call(
         &self,
         pet_id: i64,
         server: Option<&dyn GetExternalPetInfoServer>,
         options: Option<&GetExternalPetInfoOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -2151,7 +2517,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/external".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -2188,10 +2553,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.get_external_pet_info",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getExternalPetInfo",
             url_template: "/pet/{petId}/external",
             query_params,
@@ -2201,22 +2566,27 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<Pet>(params).await
+    /// Sends a prepared call of the get_external_pet_info operation and reads its response.
+    async fn get_external_pet_info_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_result::<Pet>(call.params()).await
     }
 
     /// Get multi-server pet info
     /// * `server`: The server to send the request to, or `None` for the default.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn get_multi_server_pet_info(
         &self,
         pet_id: i64,
@@ -2255,23 +2625,52 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_multi_server_pet_info_invoke(pet_id, server, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_multi_server_pet_info_prepared_call(pet_id, server, options, None)?;
+        Ok(self.get_multi_server_pet_info_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_multi_server_pet_info operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_multi_server_pet_info_invoke(
+    /// Builds the request of get_multi_server_pet_info and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_multi_server_pet_info_as_request(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetMultiServerPetInfoServer>,
+        options: Option<&GetMultiServerPetInfoOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_multi_server_pet_info_prepared_call(pet_id, server, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the get_multi_server_pet_info operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn get_multi_server_pet_info_with_streaming_response(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetMultiServerPetInfoServer>,
+        options: Option<&GetMultiServerPetInfoOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call =
+            self.get_multi_server_pet_info_prepared_call(pet_id, server, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the get_multi_server_pet_info operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_multi_server_pet_info_prepared_call(
         &self,
         pet_id: i64,
         server: Option<&dyn GetMultiServerPetInfoServer>,
         options: Option<&GetMultiServerPetInfoOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -2280,7 +2679,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/multi".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -2317,10 +2715,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.get_multi_server_pet_info",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getMultiServerPetInfo",
             url_template: "/pet/{petId}/multi",
             query_params,
@@ -2330,22 +2728,27 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<Pet>(params).await
+    /// Sends a prepared call of the get_multi_server_pet_info operation and reads its response.
+    async fn get_multi_server_pet_info_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_result::<Pet>(call.params()).await
     }
 
     /// Get the pet's profile photo
     /// Returns the raw image bytes of the pet's current avatar.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -2383,22 +2786,33 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_avatar_invoke(pet_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_pet_avatar_prepared_call(pet_id, options, None)?;
+        Ok(self.get_pet_avatar_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_pet_avatar operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_pet_avatar_invoke(
+    /// Builds the request of get_pet_avatar and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_pet_avatar_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetAvatarOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_pet_avatar_prepared_call(pet_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the get_pet_avatar operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_pet_avatar_prepared_call(
         &self,
         pet_id: i64,
         options: Option<&GetPetAvatarOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -2407,7 +2821,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/avatar".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -2438,10 +2851,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_avatar",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getPetAvatar",
             url_template: "/pet/{petId}/avatar",
             query_params,
@@ -2451,24 +2864,29 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["image/jpeg", "image/png"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "ByteStream",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
+    /// Sends a prepared call of the get_pet_avatar operation and reads its response.
+    async fn get_pet_avatar_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
         /* A binary response is returned as a stream, not read yet; the call
          * returns once the response headers have arrived. */
-        self.base.invoke_api_for_stream(params).await
+        self.base.invoke_api_for_stream(call.params()).await
     }
 
     /// Get the pet's avatar thumbnail as base64
     /// Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -2509,22 +2927,48 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_avatar_thumbnail_invoke(pet_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_pet_avatar_thumbnail_prepared_call(pet_id, options, None)?;
+        Ok(self.get_pet_avatar_thumbnail_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_pet_avatar_thumbnail operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_pet_avatar_thumbnail_invoke(
+    /// Builds the request of get_pet_avatar_thumbnail and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_pet_avatar_thumbnail_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetAvatarThumbnailOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_pet_avatar_thumbnail_prepared_call(pet_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the get_pet_avatar_thumbnail operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn get_pet_avatar_thumbnail_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetAvatarThumbnailOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.get_pet_avatar_thumbnail_prepared_call(pet_id, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the get_pet_avatar_thumbnail operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_pet_avatar_thumbnail_prepared_call(
         &self,
         pet_id: i64,
         options: Option<&GetPetAvatarThumbnailOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<Vec<u8>>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -2533,7 +2977,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/avatar/thumbnail".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -2564,10 +3007,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_avatar_thumbnail",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getPetAvatarThumbnail",
             url_template: "/pet/{petId}/avatar/thumbnail",
             query_params,
@@ -2577,24 +3020,31 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "Vec<u8>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<Vec<u8>>(params).await
+    /// Sends a prepared call of the get_pet_avatar_thumbnail operation and reads its response.
+    async fn get_pet_avatar_thumbnail_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<Vec<u8>>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<Vec<u8>>(call.params())
+            .await
     }
 
     /// Find pet by ID
     /// Returns a single pet
     /// * `pet_id`: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
     /// * `server`: The server to send the request to, or `None` for the default.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -2654,23 +3104,53 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_by_id_invoke(pet_id, server, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_pet_by_id_prepared_call(pet_id, server, options, None)?;
+        Ok(self.get_pet_by_id_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_pet_by_id operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_pet_by_id_invoke(
+    /// Builds the request of get_pet_by_id and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    #[deprecated(note = "This operation is deprecated.")]
+    pub async fn get_pet_by_id_as_request(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetPetByIdServer>,
+        options: Option<&GetPetByIdOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_pet_by_id_prepared_call(pet_id, server, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the get_pet_by_id operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    #[deprecated(note = "This operation is deprecated.")]
+    pub async fn get_pet_by_id_with_streaming_response(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetPetByIdServer>,
+        options: Option<&GetPetByIdOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.get_pet_by_id_prepared_call(pet_id, server, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the get_pet_by_id operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_pet_by_id_prepared_call(
         &self,
         pet_id: i64,
         server: Option<&dyn GetPetByIdServer>,
         options: Option<&GetPetByIdOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -2679,7 +3159,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -2716,10 +3195,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_by_id",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getPetById",
             url_template: "/pet/{petId}",
             query_params,
@@ -2729,21 +3208,26 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<Pet>(params).await
+    /// Sends a prepared call of the get_pet_by_id operation and reads its response.
+    async fn get_pet_by_id_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_result::<Pet>(call.params()).await
     }
 
     /// Look up a pet by name (simple string path param + required query)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn get_pet_by_name(
         &self,
         name: String,
@@ -2777,22 +3261,48 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_by_name_invoke(name, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_pet_by_name_prepared_call(name, options, None)?;
+        Ok(self.get_pet_by_name_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_pet_by_name operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_pet_by_name_invoke(
+    /// Builds the request of get_pet_by_name and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_pet_by_name_as_request(
+        &self,
+        name: String,
+        options: Option<&GetPetByNameOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_pet_by_name_prepared_call(name, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the get_pet_by_name operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn get_pet_by_name_with_streaming_response(
+        &self,
+        name: String,
+        options: Option<&GetPetByNameOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.get_pet_by_name_prepared_call(name, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the get_pet_by_name operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_pet_by_name_prepared_call(
         &self,
         name: String,
         options: Option<&GetPetByNameOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -2801,7 +3311,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
         if name.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
@@ -2931,10 +3440,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_by_name",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getPetByName",
             url_template: "/pet/byName/{name}",
             query_params,
@@ -2944,21 +3453,26 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<Pet>(params).await
+    /// Sends a prepared call of the get_pet_by_name operation and reads its response.
+    async fn get_pet_by_name_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_result::<Pet>(call.params()).await
     }
 
     /// Look up a pet by note (required query parameters whose value may be null)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn get_pet_by_note(
         &self,
         options: Option<&GetPetByNoteOptions>,
@@ -2990,21 +3504,45 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_by_note_invoke(options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_pet_by_note_prepared_call(options, None)?;
+        Ok(self.get_pet_by_note_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_pet_by_note operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_pet_by_note_invoke(
+    /// Builds the request of get_pet_by_note and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_pet_by_note_as_request(
+        &self,
+        options: Option<&GetPetByNoteOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_pet_by_note_prepared_call(options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the get_pet_by_note operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn get_pet_by_note_with_streaming_response(
+        &self,
+        options: Option<&GetPetByNoteOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.get_pet_by_note_prepared_call(options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the get_pet_by_note operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_pet_by_note_prepared_call(
         &self,
         options: Option<&GetPetByNoteOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -3013,7 +3551,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/byNote".to_string();
 
@@ -3115,10 +3652,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_by_note",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getPetByNote",
             url_template: "/pet/byNote",
             query_params,
@@ -3128,22 +3665,27 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<Pet>(params).await
+    /// Sends a prepared call of the get_pet_by_note operation and reads its response.
+    async fn get_pet_by_note_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_result::<Pet>(call.params()).await
     }
 
     /// Get the pet's passport
     /// Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3183,22 +3725,48 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_passport_invoke(pet_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_pet_passport_prepared_call(pet_id, options, None)?;
+        Ok(self.get_pet_passport_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_pet_passport operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_pet_passport_invoke(
+    /// Builds the request of get_pet_passport and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_pet_passport_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetPassportOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_pet_passport_prepared_call(pet_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the get_pet_passport operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn get_pet_passport_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetPassportOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.get_pet_passport_prepared_call(pet_id, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the get_pet_passport operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_pet_passport_prepared_call(
         &self,
         pet_id: i64,
         options: Option<&GetPetPassportOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<PetPassport>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -3207,7 +3775,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/passport".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -3238,10 +3805,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_passport",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getPetPassport",
             url_template: "/pet/{petId}/passport",
             query_params,
@@ -3251,22 +3818,29 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json", "application/vnd.petstore.passport+json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "PetPassport",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<PetPassport>(params).await
+    /// Sends a prepared call of the get_pet_passport operation and reads its response.
+    async fn get_pet_passport_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<PetPassport>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<PetPassport>(call.params())
+            .await
     }
 
     /// Get a photo or its metadata
     /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3308,23 +3882,35 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_photo_invoke(pet_id, photo_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_pet_photo_prepared_call(pet_id, photo_id, options, None)?;
+        Ok(self.get_pet_photo_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_pet_photo operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_pet_photo_invoke(
+    /// Builds the request of get_pet_photo and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_pet_photo_as_request(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_pet_photo_prepared_call(pet_id, photo_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the get_pet_photo operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_pet_photo_prepared_call(
         &self,
         pet_id: i64,
         photo_id: i64,
         options: Option<&GetPetPhotoOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -3333,7 +3919,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/photos/{photoId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -3383,10 +3968,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_photo",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getPetPhoto",
             url_template: "/pet/{petId}/photos/{photoId}",
             query_params,
@@ -3396,24 +3981,29 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["image/jpeg", "image/png", "application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "ByteStream",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
+    /// Sends a prepared call of the get_pet_photo operation and reads its response.
+    async fn get_pet_photo_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
         /* A binary response is returned as a stream, not read yet; the call
          * returns once the response headers have arrived. */
-        self.base.invoke_api_for_stream(params).await
+        self.base.invoke_api_for_stream(call.params()).await
     }
 
     /// Get a photo or its metadata
     /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3455,23 +4045,35 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_photo_jpeg_invoke(pet_id, photo_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_pet_photo_jpeg_prepared_call(pet_id, photo_id, options, None)?;
+        Ok(self.get_pet_photo_jpeg_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_pet_photo_jpeg operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_pet_photo_jpeg_invoke(
+    /// Builds the request of get_pet_photo_jpeg and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_pet_photo_jpeg_as_request(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoJpegOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_pet_photo_jpeg_prepared_call(pet_id, photo_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the get_pet_photo_jpeg operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_pet_photo_jpeg_prepared_call(
         &self,
         pet_id: i64,
         photo_id: i64,
         options: Option<&GetPetPhotoJpegOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -3480,7 +4082,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/photos/{photoId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -3530,10 +4131,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_photo_jpeg",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getPetPhoto_jpeg",
             url_template: "/pet/{petId}/photos/{photoId}",
             query_params,
@@ -3543,24 +4144,29 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["image/jpeg"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "ByteStream",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
+    /// Sends a prepared call of the get_pet_photo_jpeg operation and reads its response.
+    async fn get_pet_photo_jpeg_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
         /* A binary response is returned as a stream, not read yet; the call
          * returns once the response headers have arrived. */
-        self.base.invoke_api_for_stream(params).await
+        self.base.invoke_api_for_stream(call.params()).await
     }
 
     /// Get a photo or its metadata
     /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3602,23 +4208,35 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_photo_png_invoke(pet_id, photo_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_pet_photo_png_prepared_call(pet_id, photo_id, options, None)?;
+        Ok(self.get_pet_photo_png_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_pet_photo_png operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_pet_photo_png_invoke(
+    /// Builds the request of get_pet_photo_png and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_pet_photo_png_as_request(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoPngOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_pet_photo_png_prepared_call(pet_id, photo_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the get_pet_photo_png operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_pet_photo_png_prepared_call(
         &self,
         pet_id: i64,
         photo_id: i64,
         options: Option<&GetPetPhotoPngOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -3627,7 +4245,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/photos/{photoId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -3677,10 +4294,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_photo_png",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getPetPhoto_png",
             url_template: "/pet/{petId}/photos/{photoId}",
             query_params,
@@ -3690,19 +4307,24 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["image/png"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "ByteStream",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
+    /// Sends a prepared call of the get_pet_photo_png operation and reads its response.
+    async fn get_pet_photo_png_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
         /* A binary response is returned as a stream, not read yet; the call
          * returns once the response headers have arrived. */
-        self.base.invoke_api_for_stream(params).await
+        self.base.invoke_api_for_stream(call.params()).await
     }
 
     /// Get a \<plain\> "text" summary & it's short
@@ -3710,7 +4332,7 @@ impl PetApi {
     /// * `as_of`: Summary date, sent as a matrix-style path segment (required)
     /// * `session`: Session token: "a\<b\>" & it's required (required)
     /// * `days`: Extra dates to summarise (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3757,23 +4379,51 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_summary_invoke(pet_id, as_of, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_pet_summary_prepared_call(pet_id, as_of, options, None)?;
+        Ok(self.get_pet_summary_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_pet_summary operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_pet_summary_invoke(
+    /// Builds the request of get_pet_summary and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_pet_summary_as_request(
+        &self,
+        pet_id: i64,
+        as_of: chrono::NaiveDate,
+        options: Option<&GetPetSummaryOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_pet_summary_prepared_call(pet_id, as_of, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the get_pet_summary operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn get_pet_summary_with_streaming_response(
+        &self,
+        pet_id: i64,
+        as_of: chrono::NaiveDate,
+        options: Option<&GetPetSummaryOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.get_pet_summary_prepared_call(pet_id, as_of, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the get_pet_summary operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_pet_summary_prepared_call(
         &self,
         pet_id: i64,
         as_of: chrono::NaiveDate,
         options: Option<&GetPetSummaryOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<String>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -3782,7 +4432,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/summary/{asOf}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -3907,10 +4556,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_summary",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getPetSummary",
             url_template: "/pet/{petId}/summary/{asOf}",
             query_params,
@@ -3920,24 +4569,31 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["text/plain"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "String",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<String>(params).await
+    /// Sends a prepared call of the get_pet_summary operation and reads its response.
+    async fn get_pet_summary_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<String>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<String>(call.params())
+            .await
     }
 
     /// Get a tag for a pet
     /// * `revision`: Query value whose RFC 3986 reserved characters must be sent literally (OAS allowReserved), for example a version expression such as v1.0/beta:rc1 keeping the slash and colon. (optional)
     /// * `criteria`: Object-valued query parameter, form style exploded (the OAS default for query) (optional)
     /// * `fingerprint`: Opaque bytes, base64 on the wire (OAS format byte) (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn get_pet_tag(
         &self,
         pet_id: i64,
@@ -3975,23 +4631,51 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_tag_invoke(pet_id, tag_name, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_pet_tag_prepared_call(pet_id, tag_name, options, None)?;
+        Ok(self.get_pet_tag_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_pet_tag operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_pet_tag_invoke(
+    /// Builds the request of get_pet_tag and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_pet_tag_as_request(
+        &self,
+        pet_id: i64,
+        tag_name: String,
+        options: Option<&GetPetTagOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_pet_tag_prepared_call(pet_id, tag_name, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the get_pet_tag operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn get_pet_tag_with_streaming_response(
+        &self,
+        pet_id: i64,
+        tag_name: String,
+        options: Option<&GetPetTagOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.get_pet_tag_prepared_call(pet_id, tag_name, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the get_pet_tag operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_pet_tag_prepared_call(
         &self,
         pet_id: i64,
         tag_name: String,
         options: Option<&GetPetTagOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -4000,7 +4684,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
         if tag_name.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
@@ -4264,10 +4947,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_tag",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getPetTag",
             url_template: "/pet/{petId}/tag/{tagName}",
             query_params,
@@ -4277,22 +4960,27 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<Pet>(params).await
+    /// Sends a prepared call of the get_pet_tag operation and reads its response.
+    async fn get_pet_tag_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_result::<Pet>(call.params()).await
     }
 
     /// Get staging pet info
     /// * `server`: The server to send the request to, or `None` for the default.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn get_staging_pet_info(
         &self,
         pet_id: i64,
@@ -4330,23 +5018,51 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_staging_pet_info_invoke(pet_id, server, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.get_staging_pet_info_prepared_call(pet_id, server, options, None)?;
+        Ok(self.get_staging_pet_info_invoke(call).await?)
     }
 
-    /// Shared implementation for the get_staging_pet_info operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn get_staging_pet_info_invoke(
+    /// Builds the request of get_staging_pet_info and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn get_staging_pet_info_as_request(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetStagingPetInfoServer>,
+        options: Option<&GetStagingPetInfoOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.get_staging_pet_info_prepared_call(pet_id, server, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the get_staging_pet_info operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn get_staging_pet_info_with_streaming_response(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetStagingPetInfoServer>,
+        options: Option<&GetStagingPetInfoOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.get_staging_pet_info_prepared_call(pet_id, server, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the get_staging_pet_info operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn get_staging_pet_info_prepared_call(
         &self,
         pet_id: i64,
         server: Option<&dyn GetStagingPetInfoServer>,
         options: Option<&GetStagingPetInfoOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -4355,7 +5071,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/staging".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -4392,10 +5107,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.get_staging_pet_info",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "getStagingPetInfo",
             url_template: "/pet/{petId}/staging",
             query_params,
@@ -4405,21 +5120,26 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<Pet>(params).await
+    /// Sends a prepared call of the get_staging_pet_info operation and reads its response.
+    async fn get_staging_pet_info_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_result::<Pet>(call.params()).await
     }
 
     /// Lists archived pets; it looks paged, and the generator option says it is not
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn list_pet_archive(
         &self,
         options: Option<&ListPetArchiveOptions>,
@@ -4451,21 +5171,45 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pet_archive_invoke(options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.list_pet_archive_prepared_call(options, None)?;
+        Ok(self.list_pet_archive_invoke(call).await?)
     }
 
-    /// Shared implementation for the list_pet_archive operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn list_pet_archive_invoke(
+    /// Builds the request of list_pet_archive and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn list_pet_archive_as_request(
+        &self,
+        options: Option<&ListPetArchiveOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.list_pet_archive_prepared_call(options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the list_pet_archive operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn list_pet_archive_with_streaming_response(
+        &self,
+        options: Option<&ListPetArchiveOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.list_pet_archive_prepared_call(options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the list_pet_archive operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn list_pet_archive_prepared_call(
         &self,
         options: Option<&ListPetArchiveOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<PetArchivePage>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -4474,7 +5218,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/archive".to_string();
 
@@ -4510,10 +5253,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pet_archive",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "listPetArchive",
             url_template: "/pet/archive",
             query_params,
@@ -4523,18 +5266,23 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "PetArchivePage",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
+    /// Sends a prepared call of the list_pet_archive operation and reads its response.
+    async fn list_pet_archive_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<PetArchivePage>, Box<dyn std::error::Error + Send + Sync>> {
         self.base
-            .invoke_api_for_result::<PetArchivePage>(params)
+            .invoke_api_for_result::<PetArchivePage>(call.params())
             .await
     }
 
@@ -4542,7 +5290,7 @@ impl PetApi {
     /// * `bucket`: Bucket to filter the catalog by, an integer enum with non-contiguous values (optional)
     /// * `limit`: The number of pets on a page (optional)
     /// * `cursor`: Where to continue, as returned in next_cursor of the previous page (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn list_pet_catalog(
         &self,
         options: Option<&ListPetCatalogOptions>,
@@ -4574,21 +5322,45 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pet_catalog_invoke(options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.list_pet_catalog_prepared_call(options, None)?;
+        Ok(self.list_pet_catalog_invoke(call).await?)
     }
 
-    /// Shared implementation for the list_pet_catalog operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn list_pet_catalog_invoke(
+    /// Builds the request of list_pet_catalog and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn list_pet_catalog_as_request(
+        &self,
+        options: Option<&ListPetCatalogOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.list_pet_catalog_prepared_call(options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the list_pet_catalog operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn list_pet_catalog_with_streaming_response(
+        &self,
+        options: Option<&ListPetCatalogOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.list_pet_catalog_prepared_call(options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the list_pet_catalog operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn list_pet_catalog_prepared_call(
         &self,
         options: Option<&ListPetCatalogOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<PetCatalogPage>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -4597,7 +5369,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/catalog".to_string();
 
@@ -4681,10 +5452,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pet_catalog",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "listPetCatalog",
             url_template: "/pet/catalog",
             query_params,
@@ -4694,18 +5465,23 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "PetCatalogPage",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
+    /// Sends a prepared call of the list_pet_catalog operation and reads its response.
+    async fn list_pet_catalog_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<PetCatalogPage>, Box<dyn std::error::Error + Send + Sync>> {
         self.base
-            .invoke_api_for_result::<PetCatalogPage>(params)
+            .invoke_api_for_result::<PetCatalogPage>(call.params())
             .await
     }
 
@@ -4730,6 +5506,16 @@ impl PetApi {
             move |cursor: Option<String>| -> PageFuture<PetCatalogPage> {
                 let api = api.clone();
                 let mut page_options = base_options.clone();
+                if cursor
+                    != base_options
+                        .as_ref()
+                        .and_then(|options| options.cursor.clone())
+                {
+                    /* The URL of the options is the first page only (D966). */
+                    if let Some(page_options) = page_options.as_mut() {
+                        page_options.request_url = None;
+                    }
+                }
                 if page_options.is_some() || cursor.is_some() {
                     page_options
                         .get_or_insert_with(ListPetCatalogOptions::new)
@@ -4748,7 +5534,7 @@ impl PetApi {
     }
 
     /// Lists pet events; only the generator option says it is paged
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn list_pet_events(
         &self,
         options: Option<&ListPetEventsOptions>,
@@ -4780,21 +5566,45 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pet_events_invoke(options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.list_pet_events_prepared_call(options, None)?;
+        Ok(self.list_pet_events_invoke(call).await?)
     }
 
-    /// Shared implementation for the list_pet_events operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn list_pet_events_invoke(
+    /// Builds the request of list_pet_events and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn list_pet_events_as_request(
+        &self,
+        options: Option<&ListPetEventsOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.list_pet_events_prepared_call(options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the list_pet_events operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn list_pet_events_with_streaming_response(
+        &self,
+        options: Option<&ListPetEventsOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.list_pet_events_prepared_call(options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the list_pet_events operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn list_pet_events_prepared_call(
         &self,
         options: Option<&ListPetEventsOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<PetEventPage>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -4803,7 +5613,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/events".to_string();
 
@@ -4839,10 +5648,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pet_events",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "listPetEvents",
             url_template: "/pet/events",
             query_params,
@@ -4852,18 +5661,23 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "PetEventPage",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
+    /// Sends a prepared call of the list_pet_events operation and reads its response.
+    async fn list_pet_events_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<PetEventPage>, Box<dyn std::error::Error + Send + Sync>> {
         self.base
-            .invoke_api_for_result::<PetEventPage>(params)
+            .invoke_api_for_result::<PetEventPage>(call.params())
             .await
     }
 
@@ -4888,6 +5702,16 @@ impl PetApi {
             move |cursor: Option<String>| -> PageFuture<PetEventPage> {
                 let api = api.clone();
                 let mut page_options = base_options.clone();
+                if cursor
+                    != base_options
+                        .as_ref()
+                        .and_then(|options| options.since.clone())
+                {
+                    /* The URL of the options is the first page only (D966). */
+                    if let Some(page_options) = page_options.as_mut() {
+                        page_options.request_url = None;
+                    }
+                }
                 if page_options.is_some() || cursor.is_some() {
                     page_options
                         .get_or_insert_with(ListPetEventsOptions::new)
@@ -4907,7 +5731,7 @@ impl PetApi {
 
     /// Lists the pet feed one page at a time with a Link header
     /// * `limit`: The number of pets on a page (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn list_pet_feed(
         &self,
         options: Option<&ListPetFeedOptions>,
@@ -4939,22 +5763,45 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pet_feed_invoke(options, None, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.list_pet_feed_prepared_call(options, None)?;
+        Ok(self.list_pet_feed_invoke(call).await?)
     }
 
-    /// Shared implementation for the list_pet_feed operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn list_pet_feed_invoke(
+    /// Builds the request of list_pet_feed and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn list_pet_feed_as_request(
+        &self,
+        options: Option<&ListPetFeedOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.list_pet_feed_prepared_call(options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the list_pet_feed operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn list_pet_feed_with_streaming_response(
+        &self,
+        options: Option<&ListPetFeedOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.list_pet_feed_prepared_call(options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the list_pet_feed operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn list_pet_feed_prepared_call(
         &self,
         options: Option<&ListPetFeedOptions>,
 
         request_content_type: Option<&str>,
-        page_url: Option<&str>,
-    ) -> Result<ApiResult<Vec<Pet>>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -4963,7 +5810,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/feed".to_string();
 
@@ -4998,17 +5844,11 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
-        /* A page after the first is the URL the Link header or the body named: it replaces
-         * the path, and its own query replaces the query of the operation. */
-        if let Some(url) = page_url {
-            path = url.to_string();
-            query_params.clear();
-        }
         let ordered_multipart = None;
-        let mut params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pet_feed",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "listPetFeed",
             url_template: "/pet/feed",
             query_params,
@@ -5018,21 +5858,24 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "Vec<Pet>",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
-        /* The URL a Link header or a body named already holds the whole query. */
-        if page_url.is_some() {
-            params.call.raw_query = None;
-        }
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<Vec<Pet>>(params).await
+    /// Sends a prepared call of the list_pet_feed operation and reads its response.
+    async fn list_pet_feed_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<Vec<Pet>>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<Vec<Pet>>(call.params())
+            .await
     }
 
     /// Lists the items of list_pet_feed as a lazy [`Paginator`] instead of one page.
@@ -5053,11 +5896,21 @@ impl PetApi {
             self.base.base_url().to_string(),
             move |page_url: Option<String>| -> PageFuture<Vec<Pet>> {
                 let api = api.clone();
-                let page_options = base_options.clone();
+                let mut page_options = base_options.clone();
+                if page_url.is_some() {
+                    /* The URL of the options is the first page only (D966), and the URL a
+                     * Link header or a body named already holds the whole query. */
+                    if let Some(page_options) = page_options.as_mut() {
+                        page_options.request_url = None;
+                        page_options.raw_query = None;
+                    }
+                }
                 Box::pin(async move {
-                    api.list_pet_feed_invoke(page_options.as_ref(), None, page_url.as_deref())
-                        .await
-                        .map_err(crate::Error::from)
+                    let mut call = api.list_pet_feed_prepared_call(page_options.as_ref(), None)?;
+                    if let Some(url) = page_url.as_deref() {
+                        api.base.send_to(&mut call, url);
+                    }
+                    Ok(api.list_pet_feed_invoke(call).await?)
                 })
             },
             |page: &Vec<Pet>| page.items_of(),
@@ -5066,7 +5919,7 @@ impl PetApi {
     }
 
     /// Finds pets and their owners; two lists make it ambiguous, so it is not paged
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn list_pet_matches(
         &self,
         options: Option<&ListPetMatchesOptions>,
@@ -5098,21 +5951,45 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pet_matches_invoke(options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.list_pet_matches_prepared_call(options, None)?;
+        Ok(self.list_pet_matches_invoke(call).await?)
     }
 
-    /// Shared implementation for the list_pet_matches operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn list_pet_matches_invoke(
+    /// Builds the request of list_pet_matches and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn list_pet_matches_as_request(
+        &self,
+        options: Option<&ListPetMatchesOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.list_pet_matches_prepared_call(options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the list_pet_matches operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn list_pet_matches_with_streaming_response(
+        &self,
+        options: Option<&ListPetMatchesOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.list_pet_matches_prepared_call(options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the list_pet_matches operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn list_pet_matches_prepared_call(
         &self,
         options: Option<&ListPetMatchesOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<PetMatchPage>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -5121,7 +5998,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/matches".to_string();
 
@@ -5157,10 +6033,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pet_matches",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "listPetMatches",
             url_template: "/pet/matches",
             query_params,
@@ -5170,24 +6046,29 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "PetMatchPage",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
+    /// Sends a prepared call of the list_pet_matches operation and reads its response.
+    async fn list_pet_matches_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<PetMatchPage>, Box<dyn std::error::Error + Send + Sync>> {
         self.base
-            .invoke_api_for_result::<PetMatchPage>(params)
+            .invoke_api_for_result::<PetMatchPage>(call.params())
             .await
     }
 
     /// Lists pets with the URL of the next page in the body
     /// * `limit`: The number of pets on a page (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn list_pet_next_url(
         &self,
         options: Option<&ListPetNextUrlOptions>,
@@ -5219,22 +6100,45 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pet_next_url_invoke(options, None, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.list_pet_next_url_prepared_call(options, None)?;
+        Ok(self.list_pet_next_url_invoke(call).await?)
     }
 
-    /// Shared implementation for the list_pet_next_url operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn list_pet_next_url_invoke(
+    /// Builds the request of list_pet_next_url and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn list_pet_next_url_as_request(
+        &self,
+        options: Option<&ListPetNextUrlOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.list_pet_next_url_prepared_call(options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the list_pet_next_url operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn list_pet_next_url_with_streaming_response(
+        &self,
+        options: Option<&ListPetNextUrlOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.list_pet_next_url_prepared_call(options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the list_pet_next_url operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn list_pet_next_url_prepared_call(
         &self,
         options: Option<&ListPetNextUrlOptions>,
 
         request_content_type: Option<&str>,
-        page_url: Option<&str>,
-    ) -> Result<ApiResult<PetNextUrlPage>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -5243,7 +6147,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/next".to_string();
 
@@ -5278,17 +6181,11 @@ impl PetApi {
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
-        /* A page after the first is the URL the Link header or the body named: it replaces
-         * the path, and its own query replaces the query of the operation. */
-        if let Some(url) = page_url {
-            path = url.to_string();
-            query_params.clear();
-        }
         let ordered_multipart = None;
-        let mut params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pet_next_url",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "listPetNextUrl",
             url_template: "/pet/next",
             query_params,
@@ -5298,22 +6195,23 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "PetNextUrlPage",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
-        /* The URL a Link header or a body named already holds the whole query. */
-        if page_url.is_some() {
-            params.call.raw_query = None;
-        }
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
+    /// Sends a prepared call of the list_pet_next_url operation and reads its response.
+    async fn list_pet_next_url_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<PetNextUrlPage>, Box<dyn std::error::Error + Send + Sync>> {
         self.base
-            .invoke_api_for_result::<PetNextUrlPage>(params)
+            .invoke_api_for_result::<PetNextUrlPage>(call.params())
             .await
     }
 
@@ -5334,11 +6232,22 @@ impl PetApi {
             self.base.base_url().to_string(),
             move |page_url: Option<String>| -> PageFuture<PetNextUrlPage> {
                 let api = api.clone();
-                let page_options = base_options.clone();
+                let mut page_options = base_options.clone();
+                if page_url.is_some() {
+                    /* The URL of the options is the first page only (D966), and the URL a
+                     * Link header or a body named already holds the whole query. */
+                    if let Some(page_options) = page_options.as_mut() {
+                        page_options.request_url = None;
+                        page_options.raw_query = None;
+                    }
+                }
                 Box::pin(async move {
-                    api.list_pet_next_url_invoke(page_options.as_ref(), None, page_url.as_deref())
-                        .await
-                        .map_err(crate::Error::from)
+                    let mut call =
+                        api.list_pet_next_url_prepared_call(page_options.as_ref(), None)?;
+                    if let Some(url) = page_url.as_deref() {
+                        api.base.send_to(&mut call, url);
+                    }
+                    Ok(api.list_pet_next_url_invoke(call).await?)
                 })
             },
             |page: &PetNextUrlPage| page.items.items_of(),
@@ -5348,7 +6257,7 @@ impl PetApi {
     }
 
     /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn list_pet_notes(
         &self,
         options: Option<&ListPetNotesOptions>,
@@ -5380,21 +6289,45 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pet_notes_invoke(options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.list_pet_notes_prepared_call(options, None)?;
+        Ok(self.list_pet_notes_invoke(call).await?)
     }
 
-    /// Shared implementation for the list_pet_notes operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn list_pet_notes_invoke(
+    /// Builds the request of list_pet_notes and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn list_pet_notes_as_request(
+        &self,
+        options: Option<&ListPetNotesOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.list_pet_notes_prepared_call(options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the list_pet_notes operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn list_pet_notes_with_streaming_response(
+        &self,
+        options: Option<&ListPetNotesOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.list_pet_notes_prepared_call(options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the list_pet_notes operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn list_pet_notes_prepared_call(
         &self,
         options: Option<&ListPetNotesOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<PetNotePage>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -5403,7 +6336,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/notes".to_string();
 
@@ -5438,10 +6370,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pet_notes",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "listPetNotes",
             url_template: "/pet/notes",
             query_params,
@@ -5451,17 +6383,24 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "PetNotePage",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<PetNotePage>(params).await
+    /// Sends a prepared call of the list_pet_notes operation and reads its response.
+    async fn list_pet_notes_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<PetNotePage>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<PetNotePage>(call.params())
+            .await
     }
 
     /// Lists the items of list_pet_notes as a lazy [`Paginator`] instead of one page.
@@ -5485,6 +6424,16 @@ impl PetApi {
             move |cursor: Option<String>| -> PageFuture<PetNotePage> {
                 let api = api.clone();
                 let mut page_options = base_options.clone();
+                if cursor
+                    != base_options
+                        .as_ref()
+                        .and_then(|options| options.pos.clone())
+                {
+                    /* The URL of the options is the first page only (D966). */
+                    if let Some(page_options) = page_options.as_mut() {
+                        page_options.request_url = None;
+                    }
+                }
                 if page_options.is_some() || cursor.is_some() {
                     page_options
                         .get_or_insert_with(ListPetNotesOptions::new)
@@ -5505,7 +6454,7 @@ impl PetApi {
     /// Lists pets by offset and limit; the list ends on an empty page
     /// * `offset`: The offset of the first pet on the page (optional)
     /// * `limit`: The number of pets on a page (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn list_pet_offsets(
         &self,
         options: Option<&ListPetOffsetsOptions>,
@@ -5537,21 +6486,45 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pet_offsets_invoke(options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.list_pet_offsets_prepared_call(options, None)?;
+        Ok(self.list_pet_offsets_invoke(call).await?)
     }
 
-    /// Shared implementation for the list_pet_offsets operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn list_pet_offsets_invoke(
+    /// Builds the request of list_pet_offsets and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn list_pet_offsets_as_request(
+        &self,
+        options: Option<&ListPetOffsetsOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.list_pet_offsets_prepared_call(options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the list_pet_offsets operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn list_pet_offsets_with_streaming_response(
+        &self,
+        options: Option<&ListPetOffsetsOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.list_pet_offsets_prepared_call(options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the list_pet_offsets operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn list_pet_offsets_prepared_call(
         &self,
         options: Option<&ListPetOffsetsOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<PetOffsetPage>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -5560,7 +6533,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/offsets".to_string();
 
@@ -5620,10 +6592,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pet_offsets",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "listPetOffsets",
             url_template: "/pet/offsets",
             query_params,
@@ -5633,18 +6605,23 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "PetOffsetPage",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
+    /// Sends a prepared call of the list_pet_offsets operation and reads its response.
+    async fn list_pet_offsets_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<PetOffsetPage>, Box<dyn std::error::Error + Send + Sync>> {
         self.base
-            .invoke_api_for_result::<PetOffsetPage>(params)
+            .invoke_api_for_result::<PetOffsetPage>(call.params())
             .await
     }
 
@@ -5667,6 +6644,12 @@ impl PetApi {
             move |cursor: Option<i32>| -> PageFuture<PetOffsetPage> {
                 let api = api.clone();
                 let mut page_options = base_options.clone();
+                if cursor != base_options.as_ref().and_then(|options| options.offset) {
+                    /* The URL of the options is the first page only (D966). */
+                    if let Some(page_options) = page_options.as_mut() {
+                        page_options.request_url = None;
+                    }
+                }
                 if page_options.is_some() || cursor.is_some() {
                     page_options
                         .get_or_insert_with(ListPetOffsetsOptions::new)
@@ -5693,7 +6676,7 @@ impl PetApi {
     /// Lists pets one numbered page at a time; the list ends on an empty page
     /// * `page`: The number of the page, from 1 (optional)
     /// * `per_page`: The number of pets on a page (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn list_pet_page_numbers(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
@@ -5725,21 +6708,45 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pet_page_numbers_invoke(options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.list_pet_page_numbers_prepared_call(options, None)?;
+        Ok(self.list_pet_page_numbers_invoke(call).await?)
     }
 
-    /// Shared implementation for the list_pet_page_numbers operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn list_pet_page_numbers_invoke(
+    /// Builds the request of list_pet_page_numbers and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn list_pet_page_numbers_as_request(
+        &self,
+        options: Option<&ListPetPageNumbersOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.list_pet_page_numbers_prepared_call(options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the list_pet_page_numbers operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn list_pet_page_numbers_with_streaming_response(
+        &self,
+        options: Option<&ListPetPageNumbersOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.list_pet_page_numbers_prepared_call(options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the list_pet_page_numbers operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn list_pet_page_numbers_prepared_call(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<PetPageNumberPage>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -5748,7 +6755,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/pages".to_string();
 
@@ -5808,10 +6814,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pet_page_numbers",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "listPetPageNumbers",
             url_template: "/pet/pages",
             query_params,
@@ -5821,18 +6827,23 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "PetPageNumberPage",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
+    /// Sends a prepared call of the list_pet_page_numbers operation and reads its response.
+    async fn list_pet_page_numbers_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<PetPageNumberPage>, Box<dyn std::error::Error + Send + Sync>> {
         self.base
-            .invoke_api_for_result::<PetPageNumberPage>(params)
+            .invoke_api_for_result::<PetPageNumberPage>(call.params())
             .await
     }
 
@@ -5855,6 +6866,12 @@ impl PetApi {
             move |cursor: Option<i32>| -> PageFuture<PetPageNumberPage> {
                 let api = api.clone();
                 let mut page_options = base_options.clone();
+                if cursor != base_options.as_ref().and_then(|options| options.page) {
+                    /* The URL of the options is the first page only (D966). */
+                    if let Some(page_options) = page_options.as_mut() {
+                        page_options.request_url = None;
+                    }
+                }
                 if page_options.is_some() || cursor.is_some() {
                     page_options
                         .get_or_insert_with(ListPetPageNumbersOptions::new)
@@ -5881,7 +6898,7 @@ impl PetApi {
     /// Lists pets after the id of the last one; the has_more flag says when the list ends
     /// * `starting_after`: The id of the last pet of the previous page (optional)
     /// * `limit`: The number of pets on a page (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn list_pets_after(
         &self,
         options: Option<&ListPetsAfterOptions>,
@@ -5913,21 +6930,45 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pets_after_invoke(options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.list_pets_after_prepared_call(options, None)?;
+        Ok(self.list_pets_after_invoke(call).await?)
     }
 
-    /// Shared implementation for the list_pets_after operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn list_pets_after_invoke(
+    /// Builds the request of list_pets_after and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn list_pets_after_as_request(
+        &self,
+        options: Option<&ListPetsAfterOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.list_pets_after_prepared_call(options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the list_pets_after operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn list_pets_after_with_streaming_response(
+        &self,
+        options: Option<&ListPetsAfterOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.list_pets_after_prepared_call(options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the list_pets_after operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn list_pets_after_prepared_call(
         &self,
         options: Option<&ListPetsAfterOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<PetAfterPage>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -5936,7 +6977,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/after".to_string();
 
@@ -5999,10 +7039,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pets_after",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "listPetsAfter",
             url_template: "/pet/after",
             query_params,
@@ -6012,18 +7052,23 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "PetAfterPage",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
+    /// Sends a prepared call of the list_pets_after operation and reads its response.
+    async fn list_pets_after_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<PetAfterPage>, Box<dyn std::error::Error + Send + Sync>> {
         self.base
-            .invoke_api_for_result::<PetAfterPage>(params)
+            .invoke_api_for_result::<PetAfterPage>(call.params())
             .await
     }
 
@@ -6049,6 +7094,16 @@ impl PetApi {
             move |cursor: Option<String>| -> PageFuture<PetAfterPage> {
                 let api = api.clone();
                 let mut page_options = base_options.clone();
+                if cursor
+                    != base_options
+                        .as_ref()
+                        .and_then(|options| options.starting_after.clone())
+                {
+                    /* The URL of the options is the first page only (D966). */
+                    if let Some(page_options) = page_options.as_mut() {
+                        page_options.request_url = None;
+                    }
+                }
                 if page_options.is_some() || cursor.is_some() {
                     page_options
                         .get_or_insert_with(ListPetsAfterOptions::new)
@@ -6067,7 +7122,7 @@ impl PetApi {
     }
 
     /// Post a note in either JSON or XML
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn post_note(
         &self,
         post_note_request: PostNoteRequest,
@@ -6090,22 +7145,33 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.post_note_invoke(post_note_request, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.post_note_prepared_call(post_note_request, options, None)?;
+        Ok(self.post_note_invoke(call).await?)
     }
 
-    /// Shared implementation for the post_note operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn post_note_invoke(
+    /// Builds the request of post_note and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn post_note_as_request(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.post_note_prepared_call(post_note_request, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the post_note operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn post_note_prepared_call(
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/notes".to_string();
@@ -6119,10 +7185,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.post_note",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "postNote",
             url_template: "/notes",
             query_params,
@@ -6132,23 +7198,29 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). Pass the no-auth
-             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
-             * than falling back to the client-level authenticator, which would
-             * leak the client credential on reflect-style endpoints. */
-            auth: Some(crate::api::base_api::no_auth_sentinel()),
-        };
+             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
+             * suppress auth entirely rather than fall back to the client-level
+             * authenticator, which would leak the client credential on
+             * reflect-style endpoints. */
+            auth: CallAuth::NoAuth,
+        })
+    }
 
-        self.base.invoke_api_for_empty_result(params).await
+    /// Sends a prepared call of the post_note operation and reads its response.
+    async fn post_note_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_empty_result(call.params()).await
     }
 
     /// Post a note in either JSON or XML
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn post_note_xml(
         &self,
         post_note_request: PostNoteRequest,
@@ -6171,22 +7243,33 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/xml, is the default
          * and this operation declares no alternative to select. */
-        self.post_note_xml_invoke(post_note_request, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.post_note_xml_prepared_call(post_note_request, options, None)?;
+        Ok(self.post_note_xml_invoke(call).await?)
     }
 
-    /// Shared implementation for the post_note_xml operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn post_note_xml_invoke(
+    /// Builds the request of post_note_xml and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn post_note_xml_as_request(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteXmlOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.post_note_xml_prepared_call(post_note_request, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the post_note_xml operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn post_note_xml_prepared_call(
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteXmlOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/xml");
 
         let mut path = "/notes".to_string();
@@ -6200,10 +7283,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.post_note_xml",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "postNote_xml",
             url_template: "/notes",
             query_params,
@@ -6213,25 +7296,31 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). Pass the no-auth
-             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
-             * than falling back to the client-level authenticator, which would
-             * leak the client credential on reflect-style endpoints. */
-            auth: Some(crate::api::base_api::no_auth_sentinel()),
-        };
+             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
+             * suppress auth entirely rather than fall back to the client-level
+             * authenticator, which would leak the client credential on
+             * reflect-style endpoints. */
+            auth: CallAuth::NoAuth,
+        })
+    }
 
-        self.base.invoke_api_for_empty_result(params).await
+    /// Sends a prepared call of the post_note_xml operation and reads its response.
+    async fn post_note_xml_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_empty_result(call.params()).await
     }
 
     /// Reads a pet as a machine client
     /// Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
     /// Requires the OAuth scopes `pets:read` of `machineAuth`.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -6271,22 +7360,48 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.read_pet_as_machine_invoke(pet_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.read_pet_as_machine_prepared_call(pet_id, options, None)?;
+        Ok(self.read_pet_as_machine_invoke(call).await?)
     }
 
-    /// Shared implementation for the read_pet_as_machine operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn read_pet_as_machine_invoke(
+    /// Builds the request of read_pet_as_machine and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn read_pet_as_machine_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&ReadPetAsMachineOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.read_pet_as_machine_prepared_call(pet_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the read_pet_as_machine operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn read_pet_as_machine_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&ReadPetAsMachineOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.read_pet_as_machine_prepared_call(pet_id, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the read_pet_as_machine operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn read_pet_as_machine_prepared_call(
         &self,
         pet_id: i64,
         options: Option<&ReadPetAsMachineOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -6296,7 +7411,6 @@ impl PetApi {
             &[&["machineAuth"]],
             &[("machineAuth", &["pets:read"])],
         );
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/machine-read".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -6327,10 +7441,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.read_pet_as_machine",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "readPetAsMachine",
             url_template: "/pet/{petId}/machine-read",
             query_params,
@@ -6340,21 +7454,26 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<Pet>(params).await
+    /// Sends a prepared call of the read_pet_as_machine operation and reads its response.
+    async fn read_pet_as_machine_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_result::<Pet>(call.params()).await
     }
 
     /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn record_pet_catalog_entry(
         &self,
         pet_id: i64,
@@ -6382,29 +7501,49 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.record_pet_catalog_entry_invoke(
+        let call =
+self.record_pet_catalog_entry_prepared_call(
             pet_id,
             pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
             options,
 
             None,
-        )
-        .await
-        .map_err(crate::Error::from)
+        )?;
+        Ok(self.record_pet_catalog_entry_invoke(call).await?)
     }
 
-    /// Shared implementation for the record_pet_catalog_entry operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn record_pet_catalog_entry_invoke(
+    /// Builds the request of record_pet_catalog_entry and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn record_pet_catalog_entry_as_request(
+        &self,
+        pet_id: i64,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Option<&RecordPetCatalogEntryOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call =
+self.record_pet_catalog_entry_prepared_call(
+            pet_id,
+            pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+            options,
+
+            None,
+        )?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the record_pet_catalog_entry operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn record_pet_catalog_entry_prepared_call(
         &self,
         pet_id: i64,
         pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         options: Option<&RecordPetCatalogEntryOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -6413,7 +7552,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/catalog-entries".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -6445,10 +7583,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.record_pet_catalog_entry",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "recordPetCatalogEntry",
             url_template: "/pet/{petId}/catalog-entries",
             query_params,
@@ -6458,21 +7596,26 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_empty_result(params).await
+    /// Sends a prepared call of the record_pet_catalog_entry operation and reads its response.
+    async fn record_pet_catalog_entry_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_empty_result(call.params()).await
     }
 
     /// Registers a callback for a pet, with a uri query parameter and a required uri form field
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn register_pet_webhook(
         &self,
         pet_id: i64,
@@ -6495,22 +7638,33 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/x-www-form-urlencoded, is the default
          * and this operation declares no alternative to select. */
-        self.register_pet_webhook_invoke(pet_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.register_pet_webhook_prepared_call(pet_id, options, None)?;
+        Ok(self.register_pet_webhook_invoke(call).await?)
     }
 
-    /// Shared implementation for the register_pet_webhook operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn register_pet_webhook_invoke(
+    /// Builds the request of register_pet_webhook and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn register_pet_webhook_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&RegisterPetWebhookOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.register_pet_webhook_prepared_call(pet_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the register_pet_webhook operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn register_pet_webhook_prepared_call(
         &self,
         pet_id: i64,
         options: Option<&RegisterPetWebhookOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type =
             request_content_type.unwrap_or("application/x-www-form-urlencoded");
         /* The credential of the first security alternative this operation lists
@@ -6520,7 +7674,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/webhooks".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -6624,10 +7777,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.register_pet_webhook",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "registerPetWebhook",
             url_template: "/pet/{petId}/webhooks",
             query_params,
@@ -6637,21 +7790,26 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_empty_result(params).await
+    /// Sends a prepared call of the register_pet_webhook operation and reads its response.
+    async fn register_pet_webhook_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_empty_result(call.params()).await
     }
 
     /// Schedule a reminder for a pet
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -6680,23 +7838,35 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.schedule_pet_reminder_invoke(pet_id, pet_label, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.schedule_pet_reminder_prepared_call(pet_id, pet_label, options, None)?;
+        Ok(self.schedule_pet_reminder_invoke(call).await?)
     }
 
-    /// Shared implementation for the schedule_pet_reminder operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn schedule_pet_reminder_invoke(
+    /// Builds the request of schedule_pet_reminder and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn schedule_pet_reminder_as_request(
+        &self,
+        pet_id: i64,
+        pet_label: Option<PetLabel>,
+        options: Option<&SchedulePetReminderOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.schedule_pet_reminder_prepared_call(pet_id, pet_label, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the schedule_pet_reminder operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn schedule_pet_reminder_prepared_call(
         &self,
         pet_id: i64,
         pet_label: Option<PetLabel>,
         options: Option<&SchedulePetReminderOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -6705,7 +7875,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/reminder".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -6808,10 +7977,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.schedule_pet_reminder",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "schedulePetReminder",
             url_template: "/pet/{petId}/reminder",
             query_params,
@@ -6821,17 +7990,22 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_empty_result(params).await
+    /// Sends a prepared call of the schedule_pet_reminder operation and reads its response.
+    async fn schedule_pet_reminder_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_empty_result(call.params()).await
     }
 
     /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
@@ -6839,7 +8013,7 @@ impl PetApi {
     /// * `tags`: Tags the pets must carry. (optional)
     /// * `ids`: Pet ids to match. (optional)
     /// * `owners`: Tag objects the pets must match. (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn search_pets_by_owner(
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
@@ -6871,21 +8045,45 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.search_pets_by_owner_invoke(options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.search_pets_by_owner_prepared_call(options, None)?;
+        Ok(self.search_pets_by_owner_invoke(call).await?)
     }
 
-    /// Shared implementation for the search_pets_by_owner operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn search_pets_by_owner_invoke(
+    /// Builds the request of search_pets_by_owner and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn search_pets_by_owner_as_request(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.search_pets_by_owner_prepared_call(options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the search_pets_by_owner operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn search_pets_by_owner_with_streaming_response(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.search_pets_by_owner_prepared_call(options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the search_pets_by_owner operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn search_pets_by_owner_prepared_call(
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<PetNotePage>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -6894,7 +8092,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/search".to_string();
 
@@ -7011,10 +8208,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.search_pets_by_owner",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "searchPetsByOwner",
             url_template: "/pet/search",
             query_params,
@@ -7024,17 +8221,24 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "PetNotePage",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<PetNotePage>(params).await
+    /// Sends a prepared call of the search_pets_by_owner operation and reads its response.
+    async fn search_pets_by_owner_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<PetNotePage>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<PetNotePage>(call.params())
+            .await
     }
 
     /// Lists the items of search_pets_by_owner as a lazy [`Paginator`] instead of one page.
@@ -7058,6 +8262,16 @@ impl PetApi {
             move |cursor: Option<String>| -> PageFuture<PetNotePage> {
                 let api = api.clone();
                 let mut page_options = base_options.clone();
+                if cursor
+                    != base_options
+                        .as_ref()
+                        .and_then(|options| options.cursor.clone())
+                {
+                    /* The URL of the options is the first page only (D966). */
+                    if let Some(page_options) = page_options.as_mut() {
+                        page_options.request_url = None;
+                    }
+                }
                 if let Some(page_options) = page_options.as_mut() {
                     page_options.cursor = cursor;
                 }
@@ -7075,7 +8289,7 @@ impl PetApi {
 
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -7104,23 +8318,37 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.set_pet_avatar_invoke(pet_id, set_pet_avatar_request, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call =
+            self.set_pet_avatar_prepared_call(pet_id, set_pet_avatar_request, options, None)?;
+        Ok(self.set_pet_avatar_invoke(call).await?)
     }
 
-    /// Shared implementation for the set_pet_avatar operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn set_pet_avatar_invoke(
+    /// Builds the request of set_pet_avatar and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn set_pet_avatar_as_request(
+        &self,
+        pet_id: i64,
+        set_pet_avatar_request: SetPetAvatarRequest,
+        options: Option<&SetPetAvatarOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call =
+            self.set_pet_avatar_prepared_call(pet_id, set_pet_avatar_request, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the set_pet_avatar operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn set_pet_avatar_prepared_call(
         &self,
         pet_id: i64,
         set_pet_avatar_request: SetPetAvatarRequest,
         options: Option<&SetPetAvatarOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -7129,7 +8357,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/avatar".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -7162,10 +8389,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.set_pet_avatar",
             method: "PUT",
-            path: &path,
+            path,
             operation_id: "setPetAvatar",
             url_template: "/pet/{petId}/avatar",
             query_params,
@@ -7175,22 +8402,27 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_empty_result(params).await
+    /// Sends a prepared call of the set_pet_avatar operation and reads its response.
+    async fn set_pet_avatar_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_empty_result(call.params()).await
     }
 
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -7219,23 +8451,35 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * image/jpeg, is the default
          * and this operation declares no alternative to select. */
-        self.set_pet_avatar_jpeg_invoke(pet_id, body, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.set_pet_avatar_jpeg_prepared_call(pet_id, body, options, None)?;
+        Ok(self.set_pet_avatar_jpeg_invoke(call).await?)
     }
 
-    /// Shared implementation for the set_pet_avatar_jpeg operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn set_pet_avatar_jpeg_invoke(
+    /// Builds the request of set_pet_avatar_jpeg and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn set_pet_avatar_jpeg_as_request(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarJpegOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.set_pet_avatar_jpeg_prepared_call(pet_id, body, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the set_pet_avatar_jpeg operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn set_pet_avatar_jpeg_prepared_call(
         &self,
         pet_id: i64,
         body: BodySource,
         options: Option<&SetPetAvatarJpegOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("image/jpeg");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -7244,7 +8488,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/avatar".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -7283,10 +8526,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.set_pet_avatar_jpeg",
             method: "PUT",
-            path: &path,
+            path,
             operation_id: "setPetAvatar_jpeg",
             url_template: "/pet/{petId}/avatar",
             query_params,
@@ -7296,22 +8539,27 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_empty_result(params).await
+    /// Sends a prepared call of the set_pet_avatar_jpeg operation and reads its response.
+    async fn set_pet_avatar_jpeg_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_empty_result(call.params()).await
     }
 
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -7340,23 +8588,35 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * image/png, is the default
          * and this operation declares no alternative to select. */
-        self.set_pet_avatar_png_invoke(pet_id, body, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.set_pet_avatar_png_prepared_call(pet_id, body, options, None)?;
+        Ok(self.set_pet_avatar_png_invoke(call).await?)
     }
 
-    /// Shared implementation for the set_pet_avatar_png operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn set_pet_avatar_png_invoke(
+    /// Builds the request of set_pet_avatar_png and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn set_pet_avatar_png_as_request(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarPngOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.set_pet_avatar_png_prepared_call(pet_id, body, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the set_pet_avatar_png operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn set_pet_avatar_png_prepared_call(
         &self,
         pet_id: i64,
         body: BodySource,
         options: Option<&SetPetAvatarPngOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("image/png");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -7365,7 +8625,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/avatar".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -7404,10 +8663,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.set_pet_avatar_png",
             method: "PUT",
-            path: &path,
+            path,
             operation_id: "setPetAvatar_png",
             url_template: "/pet/{petId}/avatar",
             query_params,
@@ -7417,22 +8676,27 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_empty_result(params).await
+    /// Sends a prepared call of the set_pet_avatar_png operation and reads its response.
+    async fn set_pet_avatar_png_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_empty_result(call.params()).await
     }
 
     /// Set the pet's avatar thumbnail as base64
     /// Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -7465,28 +8729,45 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.set_pet_avatar_thumbnail_invoke(
+        let call = self.set_pet_avatar_thumbnail_prepared_call(
             pet_id,
             set_pet_avatar_thumbnail_request,
             options,
             None,
-        )
-        .await
-        .map_err(crate::Error::from)
+        )?;
+        Ok(self.set_pet_avatar_thumbnail_invoke(call).await?)
     }
 
-    /// Shared implementation for the set_pet_avatar_thumbnail operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn set_pet_avatar_thumbnail_invoke(
+    /// Builds the request of set_pet_avatar_thumbnail and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn set_pet_avatar_thumbnail_as_request(
+        &self,
+        pet_id: i64,
+        set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
+        options: Option<&SetPetAvatarThumbnailOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.set_pet_avatar_thumbnail_prepared_call(
+            pet_id,
+            set_pet_avatar_thumbnail_request,
+            options,
+            None,
+        )?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the set_pet_avatar_thumbnail operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn set_pet_avatar_thumbnail_prepared_call(
         &self,
         pet_id: i64,
         set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
         options: Option<&SetPetAvatarThumbnailOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -7495,7 +8776,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/avatar/thumbnail".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -7529,10 +8809,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.set_pet_avatar_thumbnail",
             method: "PUT",
-            path: &path,
+            path,
             operation_id: "setPetAvatarThumbnail",
             url_template: "/pet/{petId}/avatar/thumbnail",
             query_params,
@@ -7542,22 +8822,27 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_empty_result(params).await
+    /// Sends a prepared call of the set_pet_avatar_thumbnail operation and reads its response.
+    async fn set_pet_avatar_thumbnail_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_empty_result(call.params()).await
     }
 
     /// Update a pet's notification preferences
     /// Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -7597,22 +8882,48 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/x-www-form-urlencoded, is the default
          * and this operation declares no alternative to select. */
-        self.set_pet_preferences_invoke(pet_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.set_pet_preferences_prepared_call(pet_id, options, None)?;
+        Ok(self.set_pet_preferences_invoke(call).await?)
     }
 
-    /// Shared implementation for the set_pet_preferences operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn set_pet_preferences_invoke(
+    /// Builds the request of set_pet_preferences and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn set_pet_preferences_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&SetPetPreferencesOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.set_pet_preferences_prepared_call(pet_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the set_pet_preferences operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn set_pet_preferences_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&SetPetPreferencesOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.set_pet_preferences_prepared_call(pet_id, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the set_pet_preferences operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn set_pet_preferences_prepared_call(
         &self,
         pet_id: i64,
         options: Option<&SetPetPreferencesOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type =
             request_content_type.unwrap_or("application/x-www-form-urlencoded");
         /* The credential of the first security alternative this operation lists
@@ -7622,7 +8933,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/preferences".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -7725,10 +9035,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.set_pet_preferences",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "setPetPreferences",
             url_template: "/pet/{petId}/preferences",
             query_params,
@@ -7738,23 +9048,30 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<ApiResponse>(params).await
+    /// Sends a prepared call of the set_pet_preferences operation and reads its response.
+    async fn set_pet_preferences_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<ApiResponse>(call.params())
+            .await
     }
 
     /// Update an existing pet
     /// * `pet_id`: ID of pet to update (required)
     /// * `pet`: Pet object that needs to be updated (required)
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -7795,23 +9112,51 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.update_pet_invoke(pet_id, pet, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.update_pet_prepared_call(pet_id, pet, options, None)?;
+        Ok(self.update_pet_invoke(call).await?)
     }
 
-    /// Shared implementation for the update_pet operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn update_pet_invoke(
+    /// Builds the request of update_pet and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn update_pet_as_request(
+        &self,
+        pet_id: i64,
+        pet: Pet,
+        options: Option<&UpdatePetOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.update_pet_prepared_call(pet_id, pet, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the update_pet operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn update_pet_with_streaming_response(
+        &self,
+        pet_id: i64,
+        pet: Pet,
+        options: Option<&UpdatePetOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.update_pet_prepared_call(pet_id, pet, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the update_pet operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn update_pet_prepared_call(
         &self,
         pet_id: i64,
         pet: Pet,
         options: Option<&UpdatePetOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -7820,7 +9165,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -7852,10 +9196,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.update_pet",
             method: "PUT",
-            path: &path,
+            path,
             operation_id: "updatePet",
             url_template: "/pet/{petId}",
             query_params,
@@ -7865,23 +9209,28 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "Pet",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<Pet>(params).await
+    /// Sends a prepared call of the update_pet operation and reads its response.
+    async fn update_pet_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_result::<Pet>(call.params()).await
     }
 
     /// Update a part of a pet's profile
     /// A property that is left out keeps its value, and a property that is null is cleared.
     /// * `pet_id`: ID of the pet to update (required)
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn update_pet_profile(
         &self,
         pet_id: i64,
@@ -7906,23 +9255,37 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.update_pet_profile_invoke(pet_id, pet_profile_update, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call =
+            self.update_pet_profile_prepared_call(pet_id, pet_profile_update, options, None)?;
+        Ok(self.update_pet_profile_invoke(call).await?)
     }
 
-    /// Shared implementation for the update_pet_profile operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn update_pet_profile_invoke(
+    /// Builds the request of update_pet_profile and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn update_pet_profile_as_request(
+        &self,
+        pet_id: i64,
+        pet_profile_update: PetProfileUpdate,
+        options: Option<&UpdatePetProfileOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call =
+            self.update_pet_profile_prepared_call(pet_id, pet_profile_update, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the update_pet_profile operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn update_pet_profile_prepared_call(
         &self,
         pet_id: i64,
         pet_profile_update: PetProfileUpdate,
         options: Option<&UpdatePetProfileOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -7931,7 +9294,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/profile".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -7963,10 +9325,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.update_pet_profile",
             method: "PATCH",
-            path: &path,
+            path,
             operation_id: "updatePetProfile",
             url_template: "/pet/{petId}/profile",
             query_params,
@@ -7976,22 +9338,27 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec![],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_empty_result(params).await
+    /// Sends a prepared call of the update_pet_profile operation and reads its response.
+    async fn update_pet_profile_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base.invoke_api_for_empty_result(call.params()).await
     }
 
     /// Upload the pet's adoption certificate
     /// Attaches a single adoption certificate document. No metadata fields are required alongside the file.
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -8031,22 +9398,48 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * multipart/form-data, is the default
          * and this operation declares no alternative to select. */
-        self.upload_pet_certificate_invoke(pet_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.upload_pet_certificate_prepared_call(pet_id, options, None)?;
+        Ok(self.upload_pet_certificate_invoke(call).await?)
     }
 
-    /// Shared implementation for the upload_pet_certificate operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn upload_pet_certificate_invoke(
+    /// Builds the request of upload_pet_certificate and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn upload_pet_certificate_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&UploadPetCertificateOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.upload_pet_certificate_prepared_call(pet_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the upload_pet_certificate operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn upload_pet_certificate_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&UploadPetCertificateOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.upload_pet_certificate_prepared_call(pet_id, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the upload_pet_certificate operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn upload_pet_certificate_prepared_call(
         &self,
         pet_id: i64,
         options: Option<&UploadPetCertificateOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("multipart/form-data");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -8055,7 +9448,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/certificate".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -8108,10 +9500,10 @@ impl PetApi {
         let multipart = Some(multipart);
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.upload_pet_certificate",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "uploadPetCertificate",
             url_template: "/pet/{petId}/certificate",
             query_params,
@@ -8121,22 +9513,29 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<ApiResponse>(params).await
+    /// Sends a prepared call of the upload_pet_certificate operation and reads its response.
+    async fn upload_pet_certificate_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<ApiResponse>(call.params())
+            .await
     }
 
     /// Attach a vet document or health record
     /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -8176,22 +9575,48 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * multipart/form-data, is the default
          * and this operation declares no alternative to select. */
-        self.upload_pet_document_invoke(pet_id, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.upload_pet_document_prepared_call(pet_id, options, None)?;
+        Ok(self.upload_pet_document_invoke(call).await?)
     }
 
-    /// Shared implementation for the upload_pet_document operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn upload_pet_document_invoke(
+    /// Builds the request of upload_pet_document and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn upload_pet_document_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&UploadPetDocumentOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.upload_pet_document_prepared_call(pet_id, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the upload_pet_document operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn upload_pet_document_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&UploadPetDocumentOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.upload_pet_document_prepared_call(pet_id, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the upload_pet_document operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn upload_pet_document_prepared_call(
         &self,
         pet_id: i64,
         options: Option<&UploadPetDocumentOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("multipart/form-data");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -8200,7 +9625,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/documents".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -8289,10 +9713,10 @@ impl PetApi {
         let multipart = Some(multipart);
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.upload_pet_document",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "uploadPetDocument",
             url_template: "/pet/{petId}/documents",
             query_params,
@@ -8302,22 +9726,29 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<ApiResponse>(params).await
+    /// Sends a prepared call of the upload_pet_document operation and reads its response.
+    async fn upload_pet_document_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<ApiResponse>(call.params())
+            .await
     }
 
     /// Attach a vet document or health record
     /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -8360,23 +9791,51 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/octet-stream, is the default
          * and this operation declares no alternative to select. */
-        self.upload_pet_document_octet_invoke(pet_id, body, options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.upload_pet_document_octet_prepared_call(pet_id, body, options, None)?;
+        Ok(self.upload_pet_document_octet_invoke(call).await?)
     }
 
-    /// Shared implementation for the upload_pet_document_octet operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn upload_pet_document_octet_invoke(
+    /// Builds the request of upload_pet_document_octet and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn upload_pet_document_octet_as_request(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetDocumentOctetOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.upload_pet_document_octet_prepared_call(pet_id, body, options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the upload_pet_document_octet operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn upload_pet_document_octet_with_streaming_response(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetDocumentOctetOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.upload_pet_document_octet_prepared_call(pet_id, body, options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the upload_pet_document_octet operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn upload_pet_document_octet_prepared_call(
         &self,
         pet_id: i64,
         body: BodySource,
         options: Option<&UploadPetDocumentOctetOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/octet-stream");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -8385,7 +9844,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/documents".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -8424,10 +9882,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.upload_pet_document_octet",
             method: "POST",
-            path: &path,
+            path,
             operation_id: "uploadPetDocument_octet",
             url_template: "/pet/{petId}/documents",
             query_params,
@@ -8437,17 +9895,24 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "ApiResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
-        self.base.invoke_api_for_result::<ApiResponse>(params).await
+    /// Sends a prepared call of the upload_pet_document_octet operation and reads its response.
+    async fn upload_pet_document_octet_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+        self.base
+            .invoke_api_for_result::<ApiResponse>(call.params())
+            .await
     }
 
     /// Upload a scan of the pet's paperwork
@@ -8456,7 +9921,7 @@ impl PetApi {
     /// * `request_content_type`: the request Content-Type to send, one of
     ///   `image/*`; `None` sends the first declared one. Only the header changes:
     ///   the caller supplies a body the server accepts for the chosen type.
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -8502,23 +9967,39 @@ impl PetApi {
          * otherwise sends the default. The default request content-type,
          * application/octet-stream, is the default
          * when the caller passes no `request_content_type`. */
-        self.upload_pet_scan_invoke(pet_id, body, options, request_content_type)
-            .await
-            .map_err(crate::Error::from)
+        let call =
+            self.upload_pet_scan_prepared_call(pet_id, body, options, request_content_type)?;
+        Ok(self.upload_pet_scan_invoke(call).await?)
     }
 
-    /// Shared implementation for the upload_pet_scan operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn upload_pet_scan_invoke(
+    /// Builds the request of upload_pet_scan and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn upload_pet_scan_as_request(
         &self,
         pet_id: i64,
         body: BodySource,
         options: Option<&UploadPetScanOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call =
+            self.upload_pet_scan_prepared_call(pet_id, body, options, request_content_type)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Checks the arguments of the upload_pet_scan operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn upload_pet_scan_prepared_call(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         /* Reject an unrecognised request content-type client-side so a typo
          * never rides the wire as an undeclared Content-Type (matching
          * java/elixir and the other SDKs). Only an explicit selection is
@@ -8560,7 +10041,6 @@ impl PetApi {
         let credential = self
             .base
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
-        let auth: Option<&dyn Authenticator> = credential.as_deref();
 
         let mut path = "/pet/{petId}/scan".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -8599,10 +10079,10 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "PetApi.upload_pet_scan",
             method: "PUT",
-            path: &path,
+            path,
             operation_id: "uploadPetScan",
             url_template: "/pet/{petId}/scan",
             query_params,
@@ -8612,24 +10092,29 @@ impl PetApi {
             multipart,
             ordered_multipart,
             accepts: vec!["*/*"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "ByteStream",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
-            /* Secured operation: pass the resolved per-call authenticator (or
-             * None for no override, which lets BaseApi fall back to the
-             * client-level authenticator). */
-            auth,
-        };
+            /* Secured operation: pass the resolved credential; without one
+             * BaseApi falls back to the client-level authenticator. */
+            auth: CallAuth::held(credential),
+        })
+    }
 
+    /// Sends a prepared call of the upload_pet_scan operation and reads its response.
+    async fn upload_pet_scan_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
         /* A binary response is returned as a stream, not read yet; the call
          * returns once the response headers have arrived. */
-        self.base.invoke_api_for_stream(params).await
+        self.base.invoke_api_for_stream(call.params()).await
     }
 }
 
 /// The contract of [`PetApi`]: every operation of the Pet API group and its
-/// `_with_http_info` variant. Depend on it (`fn f<A: PetApiTrait>(api: &A)`) to substitute a
+/// variants. Depend on it (`fn f<A: PetApiTrait>(api: &A)`) to substitute a
 /// hand-written fake in your own tests. The futures are not required to be `Send`, because the
 /// per-operation server traits are not.
 pub trait PetApiTrait {
@@ -8645,6 +10130,18 @@ pub trait PetApiTrait {
         pet: Pet,
         options: Option<&AddPetOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The request of the `add_pet` operation, built and not sent.
+    fn add_pet_as_request(
+        &self,
+        pet: Pet,
+        options: Option<&AddPetOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `add_pet` operation with its body unread and undecoded.
+    fn add_pet_with_streaming_response(
+        &self,
+        pet: Pet,
+        options: Option<&AddPetOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `add_pet_label` operation.
     fn add_pet_label(
         &self,
@@ -8659,6 +10156,13 @@ pub trait PetApiTrait {
         pet_label: PetLabel,
         options: Option<&AddPetLabelOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The request of the `add_pet_label` operation, built and not sent.
+    fn add_pet_label_as_request(
+        &self,
+        pet_id: i64,
+        pet_label: PetLabel,
+        options: Option<&AddPetLabelOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `add_pet_label_form` operation.
     fn add_pet_label_form(
         &self,
@@ -8671,6 +10175,12 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&AddPetLabelFormOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The request of the `add_pet_label_form` operation, built and not sent.
+    fn add_pet_label_form_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetLabelFormOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `add_pet_photos` operation.
     fn add_pet_photos(
         &self,
@@ -8683,6 +10193,18 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&AddPetPhotosOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Photo>>, crate::Error>>;
+    /// The request of the `add_pet_photos` operation, built and not sent.
+    fn add_pet_photos_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetPhotosOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `add_pet_photos` operation with its body unread and undecoded.
+    fn add_pet_photos_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetPhotosOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `add_pet_treatment` operation.
     fn add_pet_treatment(
         &self,
@@ -8697,6 +10219,20 @@ pub trait PetApiTrait {
         pet_treatment: PetTreatment,
         options: Option<&AddPetTreatmentOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetTreatment>, crate::Error>>;
+    /// The request of the `add_pet_treatment` operation, built and not sent.
+    fn add_pet_treatment_as_request(
+        &self,
+        pet_id: i64,
+        pet_treatment: PetTreatment,
+        options: Option<&AddPetTreatmentOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `add_pet_treatment` operation with its body unread and undecoded.
+    fn add_pet_treatment_with_streaming_response(
+        &self,
+        pet_id: i64,
+        pet_treatment: PetTreatment,
+        options: Option<&AddPetTreatmentOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `append_pet_note` operation.
     fn append_pet_note(
         &self,
@@ -8709,6 +10245,12 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&AppendPetNoteOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The request of the `append_pet_note` operation, built and not sent.
+    fn append_pet_note_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&AppendPetNoteOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `attach_pet_files` operation.
     fn attach_pet_files(
         &self,
@@ -8721,6 +10263,18 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&AttachPetFilesOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    /// The request of the `attach_pet_files` operation, built and not sent.
+    fn attach_pet_files_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetFilesOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `attach_pet_files` operation with its body unread and undecoded.
+    fn attach_pet_files_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetFilesOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `attach_pet_image` operation.
     fn attach_pet_image(
         &self,
@@ -8733,6 +10287,18 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&AttachPetImageOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    /// The request of the `attach_pet_image` operation, built and not sent.
+    fn attach_pet_image_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetImageOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `attach_pet_image` operation with its body unread and undecoded.
+    fn attach_pet_image_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetImageOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `create_adoption` operation.
     fn create_adoption(
         &self,
@@ -8745,6 +10311,18 @@ pub trait PetApiTrait {
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<ApiResult<Adoption>, crate::Error>>;
+    /// The request of the `create_adoption` operation, built and not sent.
+    fn create_adoption_as_request(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `create_adoption` operation with its body unread and undecoded.
+    fn create_adoption_with_streaming_response(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `delete_pet` operation.
     fn delete_pet(
         &self,
@@ -8757,6 +10335,12 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&DeletePetOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The request of the `delete_pet` operation, built and not sent.
+    fn delete_pet_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&DeletePetOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `download_pet_document` operation.
     fn download_pet_document(
         &self,
@@ -8771,6 +10355,13 @@ pub trait PetApiTrait {
         document_id: i64,
         options: Option<&DownloadPetDocumentOptions>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
+    /// The request of the `download_pet_document` operation, built and not sent.
+    fn download_pet_document_as_request(
+        &self,
+        pet_id: i64,
+        document_id: i64,
+        options: Option<&DownloadPetDocumentOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `find_pets_born_on` operation.
     fn find_pets_born_on(
         &self,
@@ -8783,6 +10374,18 @@ pub trait PetApiTrait {
         born_on: chrono::NaiveDate,
         options: Option<&FindPetsBornOnOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>>;
+    /// The request of the `find_pets_born_on` operation, built and not sent.
+    fn find_pets_born_on_as_request(
+        &self,
+        born_on: chrono::NaiveDate,
+        options: Option<&FindPetsBornOnOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `find_pets_born_on` operation with its body unread and undecoded.
+    fn find_pets_born_on_with_streaming_response(
+        &self,
+        born_on: chrono::NaiveDate,
+        options: Option<&FindPetsBornOnOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `find_pets_by_status` operation.
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
@@ -8799,6 +10402,22 @@ pub trait PetApiTrait {
         &self,
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>>;
+    /// The request of the `find_pets_by_status` operation, built and not sent.
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
+    fn find_pets_by_status_as_request(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `find_pets_by_status` operation with its body unread and undecoded.
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
+    fn find_pets_by_status_with_streaming_response(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_external_pet_info` operation.
     fn get_external_pet_info(
         &self,
@@ -8813,6 +10432,20 @@ pub trait PetApiTrait {
         server: Option<&dyn GetExternalPetInfoServer>,
         options: Option<&GetExternalPetInfoOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The request of the `get_external_pet_info` operation, built and not sent.
+    fn get_external_pet_info_as_request(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetExternalPetInfoServer>,
+        options: Option<&GetExternalPetInfoOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `get_external_pet_info` operation with its body unread and undecoded.
+    fn get_external_pet_info_with_streaming_response(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetExternalPetInfoServer>,
+        options: Option<&GetExternalPetInfoOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_multi_server_pet_info` operation.
     fn get_multi_server_pet_info(
         &self,
@@ -8827,6 +10460,20 @@ pub trait PetApiTrait {
         server: Option<&dyn GetMultiServerPetInfoServer>,
         options: Option<&GetMultiServerPetInfoOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The request of the `get_multi_server_pet_info` operation, built and not sent.
+    fn get_multi_server_pet_info_as_request(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetMultiServerPetInfoServer>,
+        options: Option<&GetMultiServerPetInfoOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `get_multi_server_pet_info` operation with its body unread and undecoded.
+    fn get_multi_server_pet_info_with_streaming_response(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetMultiServerPetInfoServer>,
+        options: Option<&GetMultiServerPetInfoOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_pet_avatar` operation.
     fn get_pet_avatar(
         &self,
@@ -8839,6 +10486,12 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&GetPetAvatarOptions>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
+    /// The request of the `get_pet_avatar` operation, built and not sent.
+    fn get_pet_avatar_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetAvatarOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_pet_avatar_thumbnail` operation.
     fn get_pet_avatar_thumbnail(
         &self,
@@ -8851,6 +10504,18 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&GetPetAvatarThumbnailOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<u8>>, crate::Error>>;
+    /// The request of the `get_pet_avatar_thumbnail` operation, built and not sent.
+    fn get_pet_avatar_thumbnail_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetAvatarThumbnailOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `get_pet_avatar_thumbnail` operation with its body unread and undecoded.
+    fn get_pet_avatar_thumbnail_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetAvatarThumbnailOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_pet_by_id` operation.
     #[deprecated(note = "This operation is deprecated.")]
     fn get_pet_by_id(
@@ -8867,6 +10532,22 @@ pub trait PetApiTrait {
         server: Option<&dyn GetPetByIdServer>,
         options: Option<&GetPetByIdOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The request of the `get_pet_by_id` operation, built and not sent.
+    #[deprecated(note = "This operation is deprecated.")]
+    fn get_pet_by_id_as_request(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetPetByIdServer>,
+        options: Option<&GetPetByIdOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `get_pet_by_id` operation with its body unread and undecoded.
+    #[deprecated(note = "This operation is deprecated.")]
+    fn get_pet_by_id_with_streaming_response(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetPetByIdServer>,
+        options: Option<&GetPetByIdOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_pet_by_name` operation.
     fn get_pet_by_name(
         &self,
@@ -8879,6 +10560,18 @@ pub trait PetApiTrait {
         name: String,
         options: Option<&GetPetByNameOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The request of the `get_pet_by_name` operation, built and not sent.
+    fn get_pet_by_name_as_request(
+        &self,
+        name: String,
+        options: Option<&GetPetByNameOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `get_pet_by_name` operation with its body unread and undecoded.
+    fn get_pet_by_name_with_streaming_response(
+        &self,
+        name: String,
+        options: Option<&GetPetByNameOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_pet_by_note` operation.
     fn get_pet_by_note(
         &self,
@@ -8889,6 +10582,16 @@ pub trait PetApiTrait {
         &self,
         options: Option<&GetPetByNoteOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The request of the `get_pet_by_note` operation, built and not sent.
+    fn get_pet_by_note_as_request(
+        &self,
+        options: Option<&GetPetByNoteOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `get_pet_by_note` operation with its body unread and undecoded.
+    fn get_pet_by_note_with_streaming_response(
+        &self,
+        options: Option<&GetPetByNoteOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_pet_passport` operation.
     fn get_pet_passport(
         &self,
@@ -8901,6 +10604,18 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&GetPetPassportOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetPassport>, crate::Error>>;
+    /// The request of the `get_pet_passport` operation, built and not sent.
+    fn get_pet_passport_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetPassportOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `get_pet_passport` operation with its body unread and undecoded.
+    fn get_pet_passport_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetPassportOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_pet_photo` operation.
     fn get_pet_photo(
         &self,
@@ -8915,6 +10630,13 @@ pub trait PetApiTrait {
         photo_id: i64,
         options: Option<&GetPetPhotoOptions>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
+    /// The request of the `get_pet_photo` operation, built and not sent.
+    fn get_pet_photo_as_request(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_pet_photo_jpeg` operation.
     fn get_pet_photo_jpeg(
         &self,
@@ -8929,6 +10651,13 @@ pub trait PetApiTrait {
         photo_id: i64,
         options: Option<&GetPetPhotoJpegOptions>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
+    /// The request of the `get_pet_photo_jpeg` operation, built and not sent.
+    fn get_pet_photo_jpeg_as_request(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoJpegOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_pet_photo_png` operation.
     fn get_pet_photo_png(
         &self,
@@ -8943,6 +10672,13 @@ pub trait PetApiTrait {
         photo_id: i64,
         options: Option<&GetPetPhotoPngOptions>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
+    /// The request of the `get_pet_photo_png` operation, built and not sent.
+    fn get_pet_photo_png_as_request(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoPngOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_pet_summary` operation.
     fn get_pet_summary(
         &self,
@@ -8957,6 +10693,20 @@ pub trait PetApiTrait {
         as_of: chrono::NaiveDate,
         options: Option<&GetPetSummaryOptions>,
     ) -> impl Future<Output = Result<ApiResult<String>, crate::Error>>;
+    /// The request of the `get_pet_summary` operation, built and not sent.
+    fn get_pet_summary_as_request(
+        &self,
+        pet_id: i64,
+        as_of: chrono::NaiveDate,
+        options: Option<&GetPetSummaryOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `get_pet_summary` operation with its body unread and undecoded.
+    fn get_pet_summary_with_streaming_response(
+        &self,
+        pet_id: i64,
+        as_of: chrono::NaiveDate,
+        options: Option<&GetPetSummaryOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_pet_tag` operation.
     fn get_pet_tag(
         &self,
@@ -8971,6 +10721,20 @@ pub trait PetApiTrait {
         tag_name: String,
         options: Option<&GetPetTagOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The request of the `get_pet_tag` operation, built and not sent.
+    fn get_pet_tag_as_request(
+        &self,
+        pet_id: i64,
+        tag_name: String,
+        options: Option<&GetPetTagOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `get_pet_tag` operation with its body unread and undecoded.
+    fn get_pet_tag_with_streaming_response(
+        &self,
+        pet_id: i64,
+        tag_name: String,
+        options: Option<&GetPetTagOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_staging_pet_info` operation.
     fn get_staging_pet_info(
         &self,
@@ -8985,6 +10749,20 @@ pub trait PetApiTrait {
         server: Option<&dyn GetStagingPetInfoServer>,
         options: Option<&GetStagingPetInfoOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The request of the `get_staging_pet_info` operation, built and not sent.
+    fn get_staging_pet_info_as_request(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetStagingPetInfoServer>,
+        options: Option<&GetStagingPetInfoOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `get_staging_pet_info` operation with its body unread and undecoded.
+    fn get_staging_pet_info_with_streaming_response(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetStagingPetInfoServer>,
+        options: Option<&GetStagingPetInfoOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pet_archive` operation.
     fn list_pet_archive(
         &self,
@@ -8995,6 +10773,16 @@ pub trait PetApiTrait {
         &self,
         options: Option<&ListPetArchiveOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetArchivePage>, crate::Error>>;
+    /// The request of the `list_pet_archive` operation, built and not sent.
+    fn list_pet_archive_as_request(
+        &self,
+        options: Option<&ListPetArchiveOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `list_pet_archive` operation with its body unread and undecoded.
+    fn list_pet_archive_with_streaming_response(
+        &self,
+        options: Option<&ListPetArchiveOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pet_catalog` operation.
     fn list_pet_catalog(
         &self,
@@ -9010,6 +10798,16 @@ pub trait PetApiTrait {
         &self,
         options: Option<&ListPetCatalogOptions>,
     ) -> Paginator<Pet, String, PetCatalogPage>;
+    /// The request of the `list_pet_catalog` operation, built and not sent.
+    fn list_pet_catalog_as_request(
+        &self,
+        options: Option<&ListPetCatalogOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `list_pet_catalog` operation with its body unread and undecoded.
+    fn list_pet_catalog_with_streaming_response(
+        &self,
+        options: Option<&ListPetCatalogOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pet_events` operation.
     fn list_pet_events(
         &self,
@@ -9025,6 +10823,16 @@ pub trait PetApiTrait {
         &self,
         options: Option<&ListPetEventsOptions>,
     ) -> Paginator<String, String, PetEventPage>;
+    /// The request of the `list_pet_events` operation, built and not sent.
+    fn list_pet_events_as_request(
+        &self,
+        options: Option<&ListPetEventsOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `list_pet_events` operation with its body unread and undecoded.
+    fn list_pet_events_with_streaming_response(
+        &self,
+        options: Option<&ListPetEventsOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pet_feed` operation.
     fn list_pet_feed(
         &self,
@@ -9040,6 +10848,16 @@ pub trait PetApiTrait {
         &self,
         options: Option<&ListPetFeedOptions>,
     ) -> Paginator<Pet, (), Vec<Pet>>;
+    /// The request of the `list_pet_feed` operation, built and not sent.
+    fn list_pet_feed_as_request(
+        &self,
+        options: Option<&ListPetFeedOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `list_pet_feed` operation with its body unread and undecoded.
+    fn list_pet_feed_with_streaming_response(
+        &self,
+        options: Option<&ListPetFeedOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pet_matches` operation.
     fn list_pet_matches(
         &self,
@@ -9050,6 +10868,16 @@ pub trait PetApiTrait {
         &self,
         options: Option<&ListPetMatchesOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetMatchPage>, crate::Error>>;
+    /// The request of the `list_pet_matches` operation, built and not sent.
+    fn list_pet_matches_as_request(
+        &self,
+        options: Option<&ListPetMatchesOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `list_pet_matches` operation with its body unread and undecoded.
+    fn list_pet_matches_with_streaming_response(
+        &self,
+        options: Option<&ListPetMatchesOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pet_next_url` operation.
     fn list_pet_next_url(
         &self,
@@ -9065,6 +10893,16 @@ pub trait PetApiTrait {
         &self,
         options: Option<&ListPetNextUrlOptions>,
     ) -> Paginator<Pet, (), PetNextUrlPage>;
+    /// The request of the `list_pet_next_url` operation, built and not sent.
+    fn list_pet_next_url_as_request(
+        &self,
+        options: Option<&ListPetNextUrlOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `list_pet_next_url` operation with its body unread and undecoded.
+    fn list_pet_next_url_with_streaming_response(
+        &self,
+        options: Option<&ListPetNextUrlOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pet_notes` operation.
     fn list_pet_notes(
         &self,
@@ -9080,6 +10918,16 @@ pub trait PetApiTrait {
         &self,
         options: Option<&ListPetNotesOptions>,
     ) -> Paginator<String, String, PetNotePage>;
+    /// The request of the `list_pet_notes` operation, built and not sent.
+    fn list_pet_notes_as_request(
+        &self,
+        options: Option<&ListPetNotesOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `list_pet_notes` operation with its body unread and undecoded.
+    fn list_pet_notes_with_streaming_response(
+        &self,
+        options: Option<&ListPetNotesOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pet_offsets` operation.
     fn list_pet_offsets(
         &self,
@@ -9095,6 +10943,16 @@ pub trait PetApiTrait {
         &self,
         options: Option<&ListPetOffsetsOptions>,
     ) -> Paginator<Pet, i32, PetOffsetPage>;
+    /// The request of the `list_pet_offsets` operation, built and not sent.
+    fn list_pet_offsets_as_request(
+        &self,
+        options: Option<&ListPetOffsetsOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `list_pet_offsets` operation with its body unread and undecoded.
+    fn list_pet_offsets_with_streaming_response(
+        &self,
+        options: Option<&ListPetOffsetsOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pet_page_numbers` operation.
     fn list_pet_page_numbers(
         &self,
@@ -9110,6 +10968,16 @@ pub trait PetApiTrait {
         &self,
         options: Option<&ListPetPageNumbersOptions>,
     ) -> Paginator<Pet, i32, PetPageNumberPage>;
+    /// The request of the `list_pet_page_numbers` operation, built and not sent.
+    fn list_pet_page_numbers_as_request(
+        &self,
+        options: Option<&ListPetPageNumbersOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `list_pet_page_numbers` operation with its body unread and undecoded.
+    fn list_pet_page_numbers_with_streaming_response(
+        &self,
+        options: Option<&ListPetPageNumbersOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pets_after` operation.
     fn list_pets_after(
         &self,
@@ -9125,6 +10993,16 @@ pub trait PetApiTrait {
         &self,
         options: Option<&ListPetsAfterOptions>,
     ) -> Paginator<Pet, String, PetAfterPage>;
+    /// The request of the `list_pets_after` operation, built and not sent.
+    fn list_pets_after_as_request(
+        &self,
+        options: Option<&ListPetsAfterOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `list_pets_after` operation with its body unread and undecoded.
+    fn list_pets_after_with_streaming_response(
+        &self,
+        options: Option<&ListPetsAfterOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `post_note` operation.
     fn post_note(
         &self,
@@ -9137,6 +11015,12 @@ pub trait PetApiTrait {
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The request of the `post_note` operation, built and not sent.
+    fn post_note_as_request(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `post_note_xml` operation.
     fn post_note_xml(
         &self,
@@ -9149,6 +11033,12 @@ pub trait PetApiTrait {
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteXmlOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The request of the `post_note_xml` operation, built and not sent.
+    fn post_note_xml_as_request(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteXmlOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `read_pet_as_machine` operation.
     fn read_pet_as_machine(
         &self,
@@ -9161,6 +11051,18 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&ReadPetAsMachineOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The request of the `read_pet_as_machine` operation, built and not sent.
+    fn read_pet_as_machine_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&ReadPetAsMachineOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `read_pet_as_machine` operation with its body unread and undecoded.
+    fn read_pet_as_machine_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&ReadPetAsMachineOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `record_pet_catalog_entry` operation.
     fn record_pet_catalog_entry(
         &self,
@@ -9175,6 +11077,13 @@ pub trait PetApiTrait {
         pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         options: Option<&RecordPetCatalogEntryOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The request of the `record_pet_catalog_entry` operation, built and not sent.
+    fn record_pet_catalog_entry_as_request(
+        &self,
+        pet_id: i64,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Option<&RecordPetCatalogEntryOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `register_pet_webhook` operation.
     fn register_pet_webhook(
         &self,
@@ -9187,6 +11096,12 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&RegisterPetWebhookOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The request of the `register_pet_webhook` operation, built and not sent.
+    fn register_pet_webhook_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&RegisterPetWebhookOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `schedule_pet_reminder` operation.
     fn schedule_pet_reminder(
         &self,
@@ -9201,6 +11116,13 @@ pub trait PetApiTrait {
         pet_label: Option<PetLabel>,
         options: Option<&SchedulePetReminderOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The request of the `schedule_pet_reminder` operation, built and not sent.
+    fn schedule_pet_reminder_as_request(
+        &self,
+        pet_id: i64,
+        pet_label: Option<PetLabel>,
+        options: Option<&SchedulePetReminderOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `search_pets_by_owner` operation.
     fn search_pets_by_owner(
         &self,
@@ -9216,6 +11138,16 @@ pub trait PetApiTrait {
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
     ) -> Paginator<String, String, PetNotePage>;
+    /// The request of the `search_pets_by_owner` operation, built and not sent.
+    fn search_pets_by_owner_as_request(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `search_pets_by_owner` operation with its body unread and undecoded.
+    fn search_pets_by_owner_with_streaming_response(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `set_pet_avatar` operation.
     fn set_pet_avatar(
         &self,
@@ -9230,6 +11162,13 @@ pub trait PetApiTrait {
         set_pet_avatar_request: SetPetAvatarRequest,
         options: Option<&SetPetAvatarOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The request of the `set_pet_avatar` operation, built and not sent.
+    fn set_pet_avatar_as_request(
+        &self,
+        pet_id: i64,
+        set_pet_avatar_request: SetPetAvatarRequest,
+        options: Option<&SetPetAvatarOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `set_pet_avatar_jpeg` operation.
     fn set_pet_avatar_jpeg(
         &self,
@@ -9244,6 +11183,13 @@ pub trait PetApiTrait {
         body: BodySource,
         options: Option<&SetPetAvatarJpegOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The request of the `set_pet_avatar_jpeg` operation, built and not sent.
+    fn set_pet_avatar_jpeg_as_request(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarJpegOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `set_pet_avatar_png` operation.
     fn set_pet_avatar_png(
         &self,
@@ -9258,6 +11204,13 @@ pub trait PetApiTrait {
         body: BodySource,
         options: Option<&SetPetAvatarPngOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The request of the `set_pet_avatar_png` operation, built and not sent.
+    fn set_pet_avatar_png_as_request(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarPngOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `set_pet_avatar_thumbnail` operation.
     fn set_pet_avatar_thumbnail(
         &self,
@@ -9272,6 +11225,13 @@ pub trait PetApiTrait {
         set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
         options: Option<&SetPetAvatarThumbnailOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The request of the `set_pet_avatar_thumbnail` operation, built and not sent.
+    fn set_pet_avatar_thumbnail_as_request(
+        &self,
+        pet_id: i64,
+        set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
+        options: Option<&SetPetAvatarThumbnailOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `set_pet_preferences` operation.
     fn set_pet_preferences(
         &self,
@@ -9284,6 +11244,18 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&SetPetPreferencesOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    /// The request of the `set_pet_preferences` operation, built and not sent.
+    fn set_pet_preferences_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&SetPetPreferencesOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `set_pet_preferences` operation with its body unread and undecoded.
+    fn set_pet_preferences_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&SetPetPreferencesOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `update_pet` operation.
     fn update_pet(
         &self,
@@ -9298,6 +11270,20 @@ pub trait PetApiTrait {
         pet: Pet,
         options: Option<&UpdatePetOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    /// The request of the `update_pet` operation, built and not sent.
+    fn update_pet_as_request(
+        &self,
+        pet_id: i64,
+        pet: Pet,
+        options: Option<&UpdatePetOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `update_pet` operation with its body unread and undecoded.
+    fn update_pet_with_streaming_response(
+        &self,
+        pet_id: i64,
+        pet: Pet,
+        options: Option<&UpdatePetOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `update_pet_profile` operation.
     fn update_pet_profile(
         &self,
@@ -9312,6 +11298,13 @@ pub trait PetApiTrait {
         pet_profile_update: PetProfileUpdate,
         options: Option<&UpdatePetProfileOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The request of the `update_pet_profile` operation, built and not sent.
+    fn update_pet_profile_as_request(
+        &self,
+        pet_id: i64,
+        pet_profile_update: PetProfileUpdate,
+        options: Option<&UpdatePetProfileOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `upload_pet_certificate` operation.
     fn upload_pet_certificate(
         &self,
@@ -9324,6 +11317,18 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&UploadPetCertificateOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    /// The request of the `upload_pet_certificate` operation, built and not sent.
+    fn upload_pet_certificate_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&UploadPetCertificateOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `upload_pet_certificate` operation with its body unread and undecoded.
+    fn upload_pet_certificate_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&UploadPetCertificateOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `upload_pet_document` operation.
     fn upload_pet_document(
         &self,
@@ -9336,6 +11341,18 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&UploadPetDocumentOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    /// The request of the `upload_pet_document` operation, built and not sent.
+    fn upload_pet_document_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&UploadPetDocumentOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `upload_pet_document` operation with its body unread and undecoded.
+    fn upload_pet_document_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&UploadPetDocumentOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `upload_pet_document_octet` operation.
     fn upload_pet_document_octet(
         &self,
@@ -9350,6 +11367,20 @@ pub trait PetApiTrait {
         body: BodySource,
         options: Option<&UploadPetDocumentOctetOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    /// The request of the `upload_pet_document_octet` operation, built and not sent.
+    fn upload_pet_document_octet_as_request(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetDocumentOctetOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `upload_pet_document_octet` operation with its body unread and undecoded.
+    fn upload_pet_document_octet_with_streaming_response(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetDocumentOctetOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `upload_pet_scan` operation.
     fn upload_pet_scan(
         &self,
@@ -9368,6 +11399,15 @@ pub trait PetApiTrait {
 
         request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
+    /// The request of the `upload_pet_scan` operation, built and not sent.
+    fn upload_pet_scan_as_request(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
 }
 
 impl PetApiTrait for PetApi {
@@ -9386,6 +11426,22 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>> {
         PetApi::add_pet_with_http_info(self, pet, options)
     }
+
+    fn add_pet_as_request(
+        &self,
+        pet: Pet,
+        options: Option<&AddPetOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::add_pet_as_request(self, pet, options)
+    }
+
+    fn add_pet_with_streaming_response(
+        &self,
+        pet: Pet,
+        options: Option<&AddPetOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::add_pet_with_streaming_response(self, pet, options)
+    }
     fn add_pet_label(
         &self,
         pet_id: i64,
@@ -9403,6 +11459,15 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         PetApi::add_pet_label_with_http_info(self, pet_id, pet_label, options)
     }
+
+    fn add_pet_label_as_request(
+        &self,
+        pet_id: i64,
+        pet_label: PetLabel,
+        options: Option<&AddPetLabelOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::add_pet_label_as_request(self, pet_id, pet_label, options)
+    }
     fn add_pet_label_form(
         &self,
         pet_id: i64,
@@ -9418,6 +11483,14 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         PetApi::add_pet_label_form_with_http_info(self, pet_id, options)
     }
+
+    fn add_pet_label_form_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetLabelFormOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::add_pet_label_form_as_request(self, pet_id, options)
+    }
     fn add_pet_photos(
         &self,
         pet_id: i64,
@@ -9432,6 +11505,22 @@ impl PetApiTrait for PetApi {
         options: Option<&AddPetPhotosOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Photo>>, crate::Error>> {
         PetApi::add_pet_photos_with_http_info(self, pet_id, options)
+    }
+
+    fn add_pet_photos_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetPhotosOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::add_pet_photos_as_request(self, pet_id, options)
+    }
+
+    fn add_pet_photos_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetPhotosOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::add_pet_photos_with_streaming_response(self, pet_id, options)
     }
     fn add_pet_treatment(
         &self,
@@ -9450,6 +11539,24 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<PetTreatment>, crate::Error>> {
         PetApi::add_pet_treatment_with_http_info(self, pet_id, pet_treatment, options)
     }
+
+    fn add_pet_treatment_as_request(
+        &self,
+        pet_id: i64,
+        pet_treatment: PetTreatment,
+        options: Option<&AddPetTreatmentOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::add_pet_treatment_as_request(self, pet_id, pet_treatment, options)
+    }
+
+    fn add_pet_treatment_with_streaming_response(
+        &self,
+        pet_id: i64,
+        pet_treatment: PetTreatment,
+        options: Option<&AddPetTreatmentOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::add_pet_treatment_with_streaming_response(self, pet_id, pet_treatment, options)
+    }
     fn append_pet_note(
         &self,
         pet_id: i64,
@@ -9464,6 +11571,14 @@ impl PetApiTrait for PetApi {
         options: Option<&AppendPetNoteOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         PetApi::append_pet_note_with_http_info(self, pet_id, options)
+    }
+
+    fn append_pet_note_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&AppendPetNoteOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::append_pet_note_as_request(self, pet_id, options)
     }
     fn attach_pet_files(
         &self,
@@ -9480,6 +11595,22 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>> {
         PetApi::attach_pet_files_with_http_info(self, pet_id, options)
     }
+
+    fn attach_pet_files_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetFilesOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::attach_pet_files_as_request(self, pet_id, options)
+    }
+
+    fn attach_pet_files_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetFilesOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::attach_pet_files_with_streaming_response(self, pet_id, options)
+    }
     fn attach_pet_image(
         &self,
         pet_id: i64,
@@ -9494,6 +11625,22 @@ impl PetApiTrait for PetApi {
         options: Option<&AttachPetImageOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>> {
         PetApi::attach_pet_image_with_http_info(self, pet_id, options)
+    }
+
+    fn attach_pet_image_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetImageOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::attach_pet_image_as_request(self, pet_id, options)
+    }
+
+    fn attach_pet_image_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&AttachPetImageOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::attach_pet_image_with_streaming_response(self, pet_id, options)
     }
     fn create_adoption(
         &self,
@@ -9510,6 +11657,22 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<Adoption>, crate::Error>> {
         PetApi::create_adoption_with_http_info(self, adoption, options)
     }
+
+    fn create_adoption_as_request(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::create_adoption_as_request(self, adoption, options)
+    }
+
+    fn create_adoption_with_streaming_response(
+        &self,
+        adoption: Adoption,
+        options: Option<&CreateAdoptionOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::create_adoption_with_streaming_response(self, adoption, options)
+    }
     fn delete_pet(
         &self,
         pet_id: i64,
@@ -9524,6 +11687,14 @@ impl PetApiTrait for PetApi {
         options: Option<&DeletePetOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         PetApi::delete_pet_with_http_info(self, pet_id, options)
+    }
+
+    fn delete_pet_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&DeletePetOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::delete_pet_as_request(self, pet_id, options)
     }
     fn download_pet_document(
         &self,
@@ -9542,6 +11713,15 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>> {
         PetApi::download_pet_document_with_http_info(self, pet_id, document_id, options)
     }
+
+    fn download_pet_document_as_request(
+        &self,
+        pet_id: i64,
+        document_id: i64,
+        options: Option<&DownloadPetDocumentOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::download_pet_document_as_request(self, pet_id, document_id, options)
+    }
     fn find_pets_born_on(
         &self,
         born_on: chrono::NaiveDate,
@@ -9557,6 +11737,22 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>> {
         PetApi::find_pets_born_on_with_http_info(self, born_on, options)
     }
+
+    fn find_pets_born_on_as_request(
+        &self,
+        born_on: chrono::NaiveDate,
+        options: Option<&FindPetsBornOnOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::find_pets_born_on_as_request(self, born_on, options)
+    }
+
+    fn find_pets_born_on_with_streaming_response(
+        &self,
+        born_on: chrono::NaiveDate,
+        options: Option<&FindPetsBornOnOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::find_pets_born_on_with_streaming_response(self, born_on, options)
+    }
     #[allow(deprecated)]
     fn find_pets_by_status(
         &self,
@@ -9571,6 +11767,22 @@ impl PetApiTrait for PetApi {
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>> {
         PetApi::find_pets_by_status_with_http_info(self, options)
+    }
+
+    #[allow(deprecated)]
+    fn find_pets_by_status_as_request(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::find_pets_by_status_as_request(self, options)
+    }
+
+    #[allow(deprecated)]
+    fn find_pets_by_status_with_streaming_response(
+        &self,
+        options: Option<&FindPetsByStatusOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::find_pets_by_status_with_streaming_response(self, options)
     }
     fn get_external_pet_info(
         &self,
@@ -9589,6 +11801,24 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>> {
         PetApi::get_external_pet_info_with_http_info(self, pet_id, server, options)
     }
+
+    fn get_external_pet_info_as_request(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetExternalPetInfoServer>,
+        options: Option<&GetExternalPetInfoOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::get_external_pet_info_as_request(self, pet_id, server, options)
+    }
+
+    fn get_external_pet_info_with_streaming_response(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetExternalPetInfoServer>,
+        options: Option<&GetExternalPetInfoOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::get_external_pet_info_with_streaming_response(self, pet_id, server, options)
+    }
     fn get_multi_server_pet_info(
         &self,
         pet_id: i64,
@@ -9606,6 +11836,24 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>> {
         PetApi::get_multi_server_pet_info_with_http_info(self, pet_id, server, options)
     }
+
+    fn get_multi_server_pet_info_as_request(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetMultiServerPetInfoServer>,
+        options: Option<&GetMultiServerPetInfoOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::get_multi_server_pet_info_as_request(self, pet_id, server, options)
+    }
+
+    fn get_multi_server_pet_info_with_streaming_response(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetMultiServerPetInfoServer>,
+        options: Option<&GetMultiServerPetInfoOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::get_multi_server_pet_info_with_streaming_response(self, pet_id, server, options)
+    }
     fn get_pet_avatar(
         &self,
         pet_id: i64,
@@ -9621,6 +11869,14 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>> {
         PetApi::get_pet_avatar_with_http_info(self, pet_id, options)
     }
+
+    fn get_pet_avatar_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetAvatarOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::get_pet_avatar_as_request(self, pet_id, options)
+    }
     fn get_pet_avatar_thumbnail(
         &self,
         pet_id: i64,
@@ -9635,6 +11891,22 @@ impl PetApiTrait for PetApi {
         options: Option<&GetPetAvatarThumbnailOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<u8>>, crate::Error>> {
         PetApi::get_pet_avatar_thumbnail_with_http_info(self, pet_id, options)
+    }
+
+    fn get_pet_avatar_thumbnail_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetAvatarThumbnailOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::get_pet_avatar_thumbnail_as_request(self, pet_id, options)
+    }
+
+    fn get_pet_avatar_thumbnail_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetAvatarThumbnailOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::get_pet_avatar_thumbnail_with_streaming_response(self, pet_id, options)
     }
     #[allow(deprecated)]
     fn get_pet_by_id(
@@ -9655,6 +11927,26 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>> {
         PetApi::get_pet_by_id_with_http_info(self, pet_id, server, options)
     }
+
+    #[allow(deprecated)]
+    fn get_pet_by_id_as_request(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetPetByIdServer>,
+        options: Option<&GetPetByIdOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::get_pet_by_id_as_request(self, pet_id, server, options)
+    }
+
+    #[allow(deprecated)]
+    fn get_pet_by_id_with_streaming_response(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetPetByIdServer>,
+        options: Option<&GetPetByIdOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::get_pet_by_id_with_streaming_response(self, pet_id, server, options)
+    }
     fn get_pet_by_name(
         &self,
         name: String,
@@ -9670,6 +11962,22 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>> {
         PetApi::get_pet_by_name_with_http_info(self, name, options)
     }
+
+    fn get_pet_by_name_as_request(
+        &self,
+        name: String,
+        options: Option<&GetPetByNameOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::get_pet_by_name_as_request(self, name, options)
+    }
+
+    fn get_pet_by_name_with_streaming_response(
+        &self,
+        name: String,
+        options: Option<&GetPetByNameOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::get_pet_by_name_with_streaming_response(self, name, options)
+    }
     fn get_pet_by_note(
         &self,
         options: Option<&GetPetByNoteOptions>,
@@ -9682,6 +11990,20 @@ impl PetApiTrait for PetApi {
         options: Option<&GetPetByNoteOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>> {
         PetApi::get_pet_by_note_with_http_info(self, options)
+    }
+
+    fn get_pet_by_note_as_request(
+        &self,
+        options: Option<&GetPetByNoteOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::get_pet_by_note_as_request(self, options)
+    }
+
+    fn get_pet_by_note_with_streaming_response(
+        &self,
+        options: Option<&GetPetByNoteOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::get_pet_by_note_with_streaming_response(self, options)
     }
     fn get_pet_passport(
         &self,
@@ -9697,6 +12019,22 @@ impl PetApiTrait for PetApi {
         options: Option<&GetPetPassportOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetPassport>, crate::Error>> {
         PetApi::get_pet_passport_with_http_info(self, pet_id, options)
+    }
+
+    fn get_pet_passport_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetPassportOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::get_pet_passport_as_request(self, pet_id, options)
+    }
+
+    fn get_pet_passport_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&GetPetPassportOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::get_pet_passport_with_streaming_response(self, pet_id, options)
     }
     fn get_pet_photo(
         &self,
@@ -9715,6 +12053,15 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>> {
         PetApi::get_pet_photo_with_http_info(self, pet_id, photo_id, options)
     }
+
+    fn get_pet_photo_as_request(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::get_pet_photo_as_request(self, pet_id, photo_id, options)
+    }
     fn get_pet_photo_jpeg(
         &self,
         pet_id: i64,
@@ -9731,6 +12078,15 @@ impl PetApiTrait for PetApi {
         options: Option<&GetPetPhotoJpegOptions>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>> {
         PetApi::get_pet_photo_jpeg_with_http_info(self, pet_id, photo_id, options)
+    }
+
+    fn get_pet_photo_jpeg_as_request(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoJpegOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::get_pet_photo_jpeg_as_request(self, pet_id, photo_id, options)
     }
     fn get_pet_photo_png(
         &self,
@@ -9749,6 +12105,15 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>> {
         PetApi::get_pet_photo_png_with_http_info(self, pet_id, photo_id, options)
     }
+
+    fn get_pet_photo_png_as_request(
+        &self,
+        pet_id: i64,
+        photo_id: i64,
+        options: Option<&GetPetPhotoPngOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::get_pet_photo_png_as_request(self, pet_id, photo_id, options)
+    }
     fn get_pet_summary(
         &self,
         pet_id: i64,
@@ -9765,6 +12130,24 @@ impl PetApiTrait for PetApi {
         options: Option<&GetPetSummaryOptions>,
     ) -> impl Future<Output = Result<ApiResult<String>, crate::Error>> {
         PetApi::get_pet_summary_with_http_info(self, pet_id, as_of, options)
+    }
+
+    fn get_pet_summary_as_request(
+        &self,
+        pet_id: i64,
+        as_of: chrono::NaiveDate,
+        options: Option<&GetPetSummaryOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::get_pet_summary_as_request(self, pet_id, as_of, options)
+    }
+
+    fn get_pet_summary_with_streaming_response(
+        &self,
+        pet_id: i64,
+        as_of: chrono::NaiveDate,
+        options: Option<&GetPetSummaryOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::get_pet_summary_with_streaming_response(self, pet_id, as_of, options)
     }
     fn get_pet_tag(
         &self,
@@ -9783,6 +12166,24 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>> {
         PetApi::get_pet_tag_with_http_info(self, pet_id, tag_name, options)
     }
+
+    fn get_pet_tag_as_request(
+        &self,
+        pet_id: i64,
+        tag_name: String,
+        options: Option<&GetPetTagOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::get_pet_tag_as_request(self, pet_id, tag_name, options)
+    }
+
+    fn get_pet_tag_with_streaming_response(
+        &self,
+        pet_id: i64,
+        tag_name: String,
+        options: Option<&GetPetTagOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::get_pet_tag_with_streaming_response(self, pet_id, tag_name, options)
+    }
     fn get_staging_pet_info(
         &self,
         pet_id: i64,
@@ -9800,6 +12201,24 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>> {
         PetApi::get_staging_pet_info_with_http_info(self, pet_id, server, options)
     }
+
+    fn get_staging_pet_info_as_request(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetStagingPetInfoServer>,
+        options: Option<&GetStagingPetInfoOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::get_staging_pet_info_as_request(self, pet_id, server, options)
+    }
+
+    fn get_staging_pet_info_with_streaming_response(
+        &self,
+        pet_id: i64,
+        server: Option<&dyn GetStagingPetInfoServer>,
+        options: Option<&GetStagingPetInfoOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::get_staging_pet_info_with_streaming_response(self, pet_id, server, options)
+    }
     fn list_pet_archive(
         &self,
         options: Option<&ListPetArchiveOptions>,
@@ -9812,6 +12231,20 @@ impl PetApiTrait for PetApi {
         options: Option<&ListPetArchiveOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetArchivePage>, crate::Error>> {
         PetApi::list_pet_archive_with_http_info(self, options)
+    }
+
+    fn list_pet_archive_as_request(
+        &self,
+        options: Option<&ListPetArchiveOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::list_pet_archive_as_request(self, options)
+    }
+
+    fn list_pet_archive_with_streaming_response(
+        &self,
+        options: Option<&ListPetArchiveOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::list_pet_archive_with_streaming_response(self, options)
     }
     fn list_pet_catalog(
         &self,
@@ -9833,6 +12266,20 @@ impl PetApiTrait for PetApi {
     ) -> Paginator<Pet, String, PetCatalogPage> {
         PetApi::list_pet_catalog_pages(self, options)
     }
+
+    fn list_pet_catalog_as_request(
+        &self,
+        options: Option<&ListPetCatalogOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::list_pet_catalog_as_request(self, options)
+    }
+
+    fn list_pet_catalog_with_streaming_response(
+        &self,
+        options: Option<&ListPetCatalogOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::list_pet_catalog_with_streaming_response(self, options)
+    }
     fn list_pet_events(
         &self,
         options: Option<&ListPetEventsOptions>,
@@ -9852,6 +12299,20 @@ impl PetApiTrait for PetApi {
         options: Option<&ListPetEventsOptions>,
     ) -> Paginator<String, String, PetEventPage> {
         PetApi::list_pet_events_pages(self, options)
+    }
+
+    fn list_pet_events_as_request(
+        &self,
+        options: Option<&ListPetEventsOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::list_pet_events_as_request(self, options)
+    }
+
+    fn list_pet_events_with_streaming_response(
+        &self,
+        options: Option<&ListPetEventsOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::list_pet_events_with_streaming_response(self, options)
     }
     fn list_pet_feed(
         &self,
@@ -9873,6 +12334,20 @@ impl PetApiTrait for PetApi {
     ) -> Paginator<Pet, (), Vec<Pet>> {
         PetApi::list_pet_feed_pages(self, options)
     }
+
+    fn list_pet_feed_as_request(
+        &self,
+        options: Option<&ListPetFeedOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::list_pet_feed_as_request(self, options)
+    }
+
+    fn list_pet_feed_with_streaming_response(
+        &self,
+        options: Option<&ListPetFeedOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::list_pet_feed_with_streaming_response(self, options)
+    }
     fn list_pet_matches(
         &self,
         options: Option<&ListPetMatchesOptions>,
@@ -9885,6 +12360,20 @@ impl PetApiTrait for PetApi {
         options: Option<&ListPetMatchesOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetMatchPage>, crate::Error>> {
         PetApi::list_pet_matches_with_http_info(self, options)
+    }
+
+    fn list_pet_matches_as_request(
+        &self,
+        options: Option<&ListPetMatchesOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::list_pet_matches_as_request(self, options)
+    }
+
+    fn list_pet_matches_with_streaming_response(
+        &self,
+        options: Option<&ListPetMatchesOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::list_pet_matches_with_streaming_response(self, options)
     }
     fn list_pet_next_url(
         &self,
@@ -9906,6 +12395,20 @@ impl PetApiTrait for PetApi {
     ) -> Paginator<Pet, (), PetNextUrlPage> {
         PetApi::list_pet_next_url_pages(self, options)
     }
+
+    fn list_pet_next_url_as_request(
+        &self,
+        options: Option<&ListPetNextUrlOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::list_pet_next_url_as_request(self, options)
+    }
+
+    fn list_pet_next_url_with_streaming_response(
+        &self,
+        options: Option<&ListPetNextUrlOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::list_pet_next_url_with_streaming_response(self, options)
+    }
     fn list_pet_notes(
         &self,
         options: Option<&ListPetNotesOptions>,
@@ -9925,6 +12428,20 @@ impl PetApiTrait for PetApi {
         options: Option<&ListPetNotesOptions>,
     ) -> Paginator<String, String, PetNotePage> {
         PetApi::list_pet_notes_pages(self, options)
+    }
+
+    fn list_pet_notes_as_request(
+        &self,
+        options: Option<&ListPetNotesOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::list_pet_notes_as_request(self, options)
+    }
+
+    fn list_pet_notes_with_streaming_response(
+        &self,
+        options: Option<&ListPetNotesOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::list_pet_notes_with_streaming_response(self, options)
     }
     fn list_pet_offsets(
         &self,
@@ -9946,6 +12463,20 @@ impl PetApiTrait for PetApi {
     ) -> Paginator<Pet, i32, PetOffsetPage> {
         PetApi::list_pet_offsets_pages(self, options)
     }
+
+    fn list_pet_offsets_as_request(
+        &self,
+        options: Option<&ListPetOffsetsOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::list_pet_offsets_as_request(self, options)
+    }
+
+    fn list_pet_offsets_with_streaming_response(
+        &self,
+        options: Option<&ListPetOffsetsOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::list_pet_offsets_with_streaming_response(self, options)
+    }
     fn list_pet_page_numbers(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
@@ -9965,6 +12496,20 @@ impl PetApiTrait for PetApi {
         options: Option<&ListPetPageNumbersOptions>,
     ) -> Paginator<Pet, i32, PetPageNumberPage> {
         PetApi::list_pet_page_numbers_pages(self, options)
+    }
+
+    fn list_pet_page_numbers_as_request(
+        &self,
+        options: Option<&ListPetPageNumbersOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::list_pet_page_numbers_as_request(self, options)
+    }
+
+    fn list_pet_page_numbers_with_streaming_response(
+        &self,
+        options: Option<&ListPetPageNumbersOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::list_pet_page_numbers_with_streaming_response(self, options)
     }
     fn list_pets_after(
         &self,
@@ -9986,6 +12531,20 @@ impl PetApiTrait for PetApi {
     ) -> Paginator<Pet, String, PetAfterPage> {
         PetApi::list_pets_after_pages(self, options)
     }
+
+    fn list_pets_after_as_request(
+        &self,
+        options: Option<&ListPetsAfterOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::list_pets_after_as_request(self, options)
+    }
+
+    fn list_pets_after_with_streaming_response(
+        &self,
+        options: Option<&ListPetsAfterOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::list_pets_after_with_streaming_response(self, options)
+    }
     fn post_note(
         &self,
         post_note_request: PostNoteRequest,
@@ -10000,6 +12559,14 @@ impl PetApiTrait for PetApi {
         options: Option<&PostNoteOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         PetApi::post_note_with_http_info(self, post_note_request, options)
+    }
+
+    fn post_note_as_request(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::post_note_as_request(self, post_note_request, options)
     }
     fn post_note_xml(
         &self,
@@ -10016,6 +12583,14 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         PetApi::post_note_xml_with_http_info(self, post_note_request, options)
     }
+
+    fn post_note_xml_as_request(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteXmlOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::post_note_xml_as_request(self, post_note_request, options)
+    }
     fn read_pet_as_machine(
         &self,
         pet_id: i64,
@@ -10030,6 +12605,22 @@ impl PetApiTrait for PetApi {
         options: Option<&ReadPetAsMachineOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>> {
         PetApi::read_pet_as_machine_with_http_info(self, pet_id, options)
+    }
+
+    fn read_pet_as_machine_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&ReadPetAsMachineOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::read_pet_as_machine_as_request(self, pet_id, options)
+    }
+
+    fn read_pet_as_machine_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&ReadPetAsMachineOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::read_pet_as_machine_with_streaming_response(self, pet_id, options)
     }
     fn record_pet_catalog_entry(
         &self,
@@ -10060,6 +12651,21 @@ impl PetApiTrait for PetApi {
 
         )
     }
+
+    fn record_pet_catalog_entry_as_request(
+        &self,
+        pet_id: i64,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Option<&RecordPetCatalogEntryOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::record_pet_catalog_entry_as_request(
+            self,
+            pet_id,
+            pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+            options,
+
+        )
+    }
     fn register_pet_webhook(
         &self,
         pet_id: i64,
@@ -10074,6 +12680,14 @@ impl PetApiTrait for PetApi {
         options: Option<&RegisterPetWebhookOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         PetApi::register_pet_webhook_with_http_info(self, pet_id, options)
+    }
+
+    fn register_pet_webhook_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&RegisterPetWebhookOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::register_pet_webhook_as_request(self, pet_id, options)
     }
     fn schedule_pet_reminder(
         &self,
@@ -10091,6 +12705,15 @@ impl PetApiTrait for PetApi {
         options: Option<&SchedulePetReminderOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         PetApi::schedule_pet_reminder_with_http_info(self, pet_id, pet_label, options)
+    }
+
+    fn schedule_pet_reminder_as_request(
+        &self,
+        pet_id: i64,
+        pet_label: Option<PetLabel>,
+        options: Option<&SchedulePetReminderOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::schedule_pet_reminder_as_request(self, pet_id, pet_label, options)
     }
     fn search_pets_by_owner(
         &self,
@@ -10112,6 +12735,20 @@ impl PetApiTrait for PetApi {
     ) -> Paginator<String, String, PetNotePage> {
         PetApi::search_pets_by_owner_pages(self, options)
     }
+
+    fn search_pets_by_owner_as_request(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::search_pets_by_owner_as_request(self, options)
+    }
+
+    fn search_pets_by_owner_with_streaming_response(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::search_pets_by_owner_with_streaming_response(self, options)
+    }
     fn set_pet_avatar(
         &self,
         pet_id: i64,
@@ -10128,6 +12765,15 @@ impl PetApiTrait for PetApi {
         options: Option<&SetPetAvatarOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         PetApi::set_pet_avatar_with_http_info(self, pet_id, set_pet_avatar_request, options)
+    }
+
+    fn set_pet_avatar_as_request(
+        &self,
+        pet_id: i64,
+        set_pet_avatar_request: SetPetAvatarRequest,
+        options: Option<&SetPetAvatarOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::set_pet_avatar_as_request(self, pet_id, set_pet_avatar_request, options)
     }
     fn set_pet_avatar_jpeg(
         &self,
@@ -10146,6 +12792,15 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         PetApi::set_pet_avatar_jpeg_with_http_info(self, pet_id, body, options)
     }
+
+    fn set_pet_avatar_jpeg_as_request(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarJpegOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::set_pet_avatar_jpeg_as_request(self, pet_id, body, options)
+    }
     fn set_pet_avatar_png(
         &self,
         pet_id: i64,
@@ -10162,6 +12817,15 @@ impl PetApiTrait for PetApi {
         options: Option<&SetPetAvatarPngOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         PetApi::set_pet_avatar_png_with_http_info(self, pet_id, body, options)
+    }
+
+    fn set_pet_avatar_png_as_request(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarPngOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::set_pet_avatar_png_as_request(self, pet_id, body, options)
     }
     fn set_pet_avatar_thumbnail(
         &self,
@@ -10185,6 +12849,20 @@ impl PetApiTrait for PetApi {
             options,
         )
     }
+
+    fn set_pet_avatar_thumbnail_as_request(
+        &self,
+        pet_id: i64,
+        set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
+        options: Option<&SetPetAvatarThumbnailOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::set_pet_avatar_thumbnail_as_request(
+            self,
+            pet_id,
+            set_pet_avatar_thumbnail_request,
+            options,
+        )
+    }
     fn set_pet_preferences(
         &self,
         pet_id: i64,
@@ -10199,6 +12877,22 @@ impl PetApiTrait for PetApi {
         options: Option<&SetPetPreferencesOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>> {
         PetApi::set_pet_preferences_with_http_info(self, pet_id, options)
+    }
+
+    fn set_pet_preferences_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&SetPetPreferencesOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::set_pet_preferences_as_request(self, pet_id, options)
+    }
+
+    fn set_pet_preferences_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&SetPetPreferencesOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::set_pet_preferences_with_streaming_response(self, pet_id, options)
     }
     fn update_pet(
         &self,
@@ -10217,6 +12911,24 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>> {
         PetApi::update_pet_with_http_info(self, pet_id, pet, options)
     }
+
+    fn update_pet_as_request(
+        &self,
+        pet_id: i64,
+        pet: Pet,
+        options: Option<&UpdatePetOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::update_pet_as_request(self, pet_id, pet, options)
+    }
+
+    fn update_pet_with_streaming_response(
+        &self,
+        pet_id: i64,
+        pet: Pet,
+        options: Option<&UpdatePetOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::update_pet_with_streaming_response(self, pet_id, pet, options)
+    }
     fn update_pet_profile(
         &self,
         pet_id: i64,
@@ -10234,6 +12946,15 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         PetApi::update_pet_profile_with_http_info(self, pet_id, pet_profile_update, options)
     }
+
+    fn update_pet_profile_as_request(
+        &self,
+        pet_id: i64,
+        pet_profile_update: PetProfileUpdate,
+        options: Option<&UpdatePetProfileOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::update_pet_profile_as_request(self, pet_id, pet_profile_update, options)
+    }
     fn upload_pet_certificate(
         &self,
         pet_id: i64,
@@ -10249,6 +12970,22 @@ impl PetApiTrait for PetApi {
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>> {
         PetApi::upload_pet_certificate_with_http_info(self, pet_id, options)
     }
+
+    fn upload_pet_certificate_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&UploadPetCertificateOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::upload_pet_certificate_as_request(self, pet_id, options)
+    }
+
+    fn upload_pet_certificate_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&UploadPetCertificateOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::upload_pet_certificate_with_streaming_response(self, pet_id, options)
+    }
     fn upload_pet_document(
         &self,
         pet_id: i64,
@@ -10263,6 +13000,22 @@ impl PetApiTrait for PetApi {
         options: Option<&UploadPetDocumentOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>> {
         PetApi::upload_pet_document_with_http_info(self, pet_id, options)
+    }
+
+    fn upload_pet_document_as_request(
+        &self,
+        pet_id: i64,
+        options: Option<&UploadPetDocumentOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::upload_pet_document_as_request(self, pet_id, options)
+    }
+
+    fn upload_pet_document_with_streaming_response(
+        &self,
+        pet_id: i64,
+        options: Option<&UploadPetDocumentOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::upload_pet_document_with_streaming_response(self, pet_id, options)
     }
     fn upload_pet_document_octet(
         &self,
@@ -10280,6 +13033,24 @@ impl PetApiTrait for PetApi {
         options: Option<&UploadPetDocumentOctetOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>> {
         PetApi::upload_pet_document_octet_with_http_info(self, pet_id, body, options)
+    }
+
+    fn upload_pet_document_octet_as_request(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetDocumentOctetOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::upload_pet_document_octet_as_request(self, pet_id, body, options)
+    }
+
+    fn upload_pet_document_octet_with_streaming_response(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetDocumentOctetOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        PetApi::upload_pet_document_octet_with_streaming_response(self, pet_id, body, options)
     }
     fn upload_pet_scan(
         &self,
@@ -10301,5 +13072,16 @@ impl PetApiTrait for PetApi {
         request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>> {
         PetApi::upload_pet_scan_with_http_info(self, pet_id, body, options, request_content_type)
+    }
+
+    fn upload_pet_scan_as_request(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        PetApi::upload_pet_scan_as_request(self, pet_id, body, options, request_content_type)
     }
 }

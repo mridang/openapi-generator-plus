@@ -587,8 +587,8 @@ async fn second_exchange_code_sends_the_new_code() {
 }
 
 /// An exchange whose response carries no refresh token leaves none behind:
-/// once its token expires the refresh is sent with an empty refresh token,
-/// never the previous session's.
+/// once its token expires the call fails, and neither an empty refresh token nor
+/// the previous session's is sent.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwoauthcode022 */
 async fn second_exchange_without_refresh_token_drops_the_old_refresh_token() {
@@ -598,7 +598,6 @@ async fn second_exchange_without_refresh_token_drops_the_old_refresh_token() {
         200,
     );
     client.enqueue(r#"{"access_token":"tok2","expires_in":0}"#, 200);
-    client.enqueue(r#"{"access_token":"tok3","expires_in":3600}"#, 200);
     let mut auth = create_authenticator();
     auth.set_api_client(client.clone());
 
@@ -608,9 +607,13 @@ async fn second_exchange_without_refresh_token_drops_the_old_refresh_token() {
     auth.exchange_code("code-b")
         .await
         .expect("second exchange succeeds");
-    assert!(
-        auth.try_auth_headers().await.is_err(),
-        "an expired token with no refresh token must not be served"
+    let err = auth
+        .try_auth_headers()
+        .await
+        .expect_err("an expired token with no refresh token must not be served");
+    assert_eq!(
+        "The access token has expired and no refresh token is held",
+        err.to_string()
     );
 
     let body = client.last_body().expect("should have body");

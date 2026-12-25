@@ -67,14 +67,18 @@ public interface IAdoptionsApi
     );
 
     /// <summary>The request of the <c>FindPetsByStatus</c> operation, built and not sent.</summary>
-    [Obsolete("This operation is deprecated.")]
+    [Obsolete(
+        "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     global::System.Threading.Tasks.Task<BuiltRequest> FindPetsByStatusAsRequestAsync(
         FindPetsByStatusOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>FindPetsByStatus</c> operation with its response body unread and undecoded.</summary>
-    [Obsolete("This operation is deprecated.")]
+    [Obsolete(
+        "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     global::System.Threading.Tasks.Task<ByteStream> FindPetsByStatusWithStreamingResponseAsync(
         FindPetsByStatusOptions? options = null,
         CancellationToken cancellationToken = default

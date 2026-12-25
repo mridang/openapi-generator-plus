@@ -497,27 +497,23 @@ impl BaseApi {
         self.config.base_url()
     }
 
-    /// Whether an undocumented call may send the credential of the client to
-    /// `path`: always for a path under the base URL, and for an absolute URL only
-    /// when its origin is that of the base URL or one of `origins`. A URL that
-    /// holds user information or a backslash before its path is refused, because
-    /// two URL parsers can read a different host from it.
+    /// Whether the credential of the client may be sent to `path`: always for a path
+    /// under the base URL, and for an absolute URL only when its origin is that of the
+    /// base URL or one of `origins`. A URL that holds user information or a backslash
+    /// before its path is refused, because two URL parsers can read a different host
+    /// from it.
     pub(crate) fn credential_allowed(&self, path: &str, origins: &[String]) -> bool {
-        if path.starts_with('/') {
+        let Some(authority) = written_authority(path).filter(|_| !path.starts_with('/')) else {
             return true;
-        }
-        let rest = path.split_once("://").map_or("", |(_, rest)| rest);
-        let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+        };
         let Ok(target) = reqwest::Url::parse(path) else {
             return false;
         };
-        if authority.contains(['@', '\\']) {
-            return false;
-        }
-        std::iter::once(self.config.base_url())
-            .chain(origins.iter().map(String::as_str))
-            .filter_map(|origin| reqwest::Url::parse(origin).ok())
-            .any(|origin| crate::default_api_client::same_origin(&origin, &target))
+        !authority.contains(['@', '\\'])
+            && std::iter::once(self.config.base_url())
+                .chain(origins.iter().map(String::as_str))
+                .filter_map(|origin| reqwest::Url::parse(origin).ok())
+                .any(|origin| crate::default_api_client::same_origin(&origin, &target))
     }
 
     /// Creates an API instance with a custom API client, configuration, and
@@ -655,7 +651,7 @@ impl BaseApi {
         /* A fragment is never sent, and a query appended after it would be lost. */
         call.path = url.split('#').next().unwrap_or(url).to_string();
         call.query_params.clear();
-        if !credential_allowed(url, self.base_url(), &[]) {
+        if !self.credential_allowed(url, &[]) {
             call.auth = CallAuth::NoAuth;
         }
     }
@@ -1132,16 +1128,9 @@ impl BaseApi {
          * A single-use body source, or a multipart body with a single-use file
          * part, is never sent twice: the first error, or the first response, is
          * the one that is reported. */
-        let replayable = match &serialized_body {
-            Some(RequestBody::Multipart(fields)) => {
-                fields.iter().all(|(_, value)| value.is_replayable())
-            }
-            Some(RequestBody::OrderedMultipart(parts)) => {
-                parts.iter().all(|value| value.is_replayable())
-            }
-            Some(RequestBody::Source(source)) => source.is_replayable(),
-            _ => true,
-        };
+        let replayable = serialized_body
+            .as_ref()
+            .is_none_or(RequestBody::is_replayable);
         let max_retries = if replayable {
             params
                 .call
@@ -1155,7 +1144,9 @@ impl BaseApi {
             .timeout
             .or_else(|| self.api_client.request_timeout())
             .map(|budget| clock.instant() + budget);
+        /* The retries of an operation call are made here, so the transport makes none. */
         let mut send_options = RequestOptions::new()
+            .max_retries(Some(0))
             .deadline(deadline)
             .idle_timeout(params.call.idle_timeout)
             .cancellation_token(params.call.cancellation_token.clone());
@@ -1242,7 +1233,7 @@ impl BaseApi {
                     params.method,
                     &request_url,
                 )
-                .await
+                .await?
                 {
                     continue;
                 }
@@ -1310,16 +1301,7 @@ impl BaseApi {
                     response.headers().get("x-should-retry").as_deref(),
                 )
             {
-                let retry_after = response
-                    .headers()
-                    .get("retry-after-ms")
-                    .and_then(|value| parse_retry_after_ms(&value))
-                    .or_else(|| {
-                        response
-                            .headers()
-                            .get("retry-after")
-                            .and_then(|value| parse_retry_after(&value, clock.now()))
-                    });
+                let retry_after = retry_after_of(response.headers(), clock.now());
                 let delay = retry_delay(
                     attempt,
                     retry_after,
@@ -2084,9 +2066,24 @@ pub(crate) fn retry_delay(
     }
 }
 
+/// The wait a response asks for: its `Retry-After-Ms` header, else its `Retry-After` header.
+pub(crate) fn retry_after_of(
+    headers: &ResponseHeaders,
+    now: std::time::SystemTime,
+) -> Option<std::time::Duration> {
+    headers
+        .get("retry-after-ms")
+        .and_then(|value| parse_retry_after_ms(&value))
+        .or_else(|| {
+            headers
+                .get("retry-after")
+                .and_then(|value| parse_retry_after(&value, now))
+        })
+}
+
 /// Whether a wait of `delay` leaves time in the end-to-end budget for another
 /// request, read on `clock`. Without a deadline there is no budget to protect.
-fn fits_budget(
+pub(crate) fn fits_budget(
     clock: &dyn Clock,
     deadline: Option<std::time::Instant>,
     delay: std::time::Duration,
@@ -2234,25 +2231,6 @@ fn is_absolute_http_url(text: &str) -> bool {
         && !text.contains(|c: char| c.is_control())
         && written_authority(text).is_some_and(|authority| !authority.is_empty())
         && reqwest::Url::parse(text).is_ok_and(|parsed| parsed.has_host())
-}
-
-/// Whether the credential of the client may be sent to `path`: always for a path
-/// under the base URL, and for an absolute URL only when its origin is that of the
-/// base URL or one of `origins`. A URL that holds user information or a backslash
-/// before its path is refused, because two URL parsers can read a different host
-/// from it.
-fn credential_allowed(path: &str, base_url: &str, origins: &[&str]) -> bool {
-    let Some(authority) = written_authority(path).filter(|_| !path.starts_with('/')) else {
-        return true;
-    };
-    let Ok(target) = reqwest::Url::parse(path) else {
-        return false;
-    };
-    !authority.contains(['@', '\\'])
-        && std::iter::once(base_url)
-            .chain(origins.iter().copied())
-            .filter_map(|origin| reqwest::Url::parse(origin).ok())
-            .any(|origin| crate::default_api_client::same_origin(&origin, &target))
 }
 
 /// Whether every character of `text` is an RFC 3986 query character
@@ -4366,6 +4344,34 @@ mod tests {
     ) {
         let query = super::build_query_string(&[("a&b=c".to_string(), "x&y z".to_string(), false)]);
         assert_eq!(query, "a%26b%3Dc=x%26y%20z");
+    }
+
+    #[test]
+    /* bhv: serializationwire514 */
+    fn an_exploded_object_field_named_like_another_query_parameter_leaves_both_pairs_in_declaration_order(
+    ) {
+        let criteria = serde_json::json!({"breed": "pug", "limit": 1});
+        let mut pairs: Vec<(String, String, bool)> =
+            crate::object_serializer::object_query_pairs("criteria", &criteria, "form", true)
+                .expect("the fields serialize")
+                .expect("an exploded object")
+                .into_iter()
+                .map(|(name, value)| (name, value, false))
+                .collect();
+        crate::value_serializer::push_styled_query(
+            &mut pairs,
+            "limit",
+            Some("2"),
+            None,
+            "",
+            "form",
+            true,
+            false,
+        );
+        assert_eq!(
+            "breed=pug&limit=1&limit=2",
+            super::build_query_string(&pairs)
+        );
     }
 
     #[test]

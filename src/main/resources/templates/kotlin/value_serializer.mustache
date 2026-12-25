@@ -135,6 +135,29 @@ internal object ValueSerializer {
     data class AllowReservedValue(val value: Any)
 
     /**
+     * The fields of an object-valued parameter that explodes into one pair per
+     * field. [putQuery] stores it under the parameter's own name, so a field
+     * that is named like another parameter never replaces it, and [wireEntries]
+     * spreads it where the parameter stands (D403).
+     *
+     * @property fields the field values by wire name, in wire order
+     */
+    internal data class ExplodedFields(val fields: Map<String, Any?>)
+
+    /**
+     * The name and value pairs of a query or form map in wire order: the fields
+     * of an [ExplodedFields] under their own names, every other value under its
+     * key. A name may appear more than once.
+     *
+     * @param params the parameters by name
+     * @return the pairs to write
+     */
+    internal fun wireEntries(params: Map<String, Any?>): List<Pair<String, Any?>> =
+        params.flatMap { (name, value) ->
+            if (value is ExplodedFields) value.fields.toList() else listOf(name to value)
+        }
+
+    /**
      * Wraps [value] in an [AllowReservedValue] when the parameter declares
      * `allowReserved: true`; otherwise returns it unchanged.
      *
@@ -509,7 +532,7 @@ internal object ValueSerializer {
      * style and explode flag (OAS 3 style table). A path value has each key and
      * value segment-encoded before the structural separators are applied. A
      * query value whose style explodes into separate parameters comes back as a
-     * [Map] of one entry per field, which [putQuery] spreads into the query.
+     * [Map] of one entry per field, which [putQuery] stores as [ExplodedFields].
      */
     private fun serializeFields(
         paramName: String,
@@ -545,8 +568,8 @@ internal object ValueSerializer {
 
     /**
      * Stores a styled query value: a [Map] (an object-valued parameter that
-     * explodes into separate parameters) is spread into one entry per key, any
-     * other value is stored under [name], and `null` omits the parameter.
+     * explodes into separate parameters) is stored as [ExplodedFields], any
+     * other value as it is, both under [name], and `null` omits the parameter.
      *
      * @param queryParams the query parameters being built
      * @param name the parameter name
@@ -561,9 +584,10 @@ internal object ValueSerializer {
         allowReserved: Boolean,
     ) {
         if (styled is Map<*, *>) {
-            for ((key, field) in styled) {
-                queryParams[key.toString()] = maybeAllowReserved(field, allowReserved)
-            }
+            queryParams[name] =
+                ExplodedFields(
+                    styled.entries.associate { (key, field) -> key.toString() to maybeAllowReserved(field, allowReserved) },
+                )
         } else if (styled != null) {
             queryParams[name] = maybeAllowReserved(styled, allowReserved)
         }

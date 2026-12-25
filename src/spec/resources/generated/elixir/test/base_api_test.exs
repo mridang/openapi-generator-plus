@@ -1452,7 +1452,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert length(attempts()) == 2
   end
 
-  @tag bhv: "langelixir111"
+  @tag bhv: "serializationwire514"
   test "a field of an exploded object query parameter named like another query parameter is sent as well" do
     {:ok, name} = CapturingApiClient.start()
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
@@ -7757,6 +7757,274 @@ defmodule PetstoreClient.Api.BaseApiTest do
            "the quiet stretches were shorter than the idle timeout"
 
     assert RawServer.hits(server) == 1
+  end
+
+  # ---------------------------------------------------------------------------
+  # The attempt number and the compressed request body
+  # ---------------------------------------------------------------------------
+
+  # The value of one header in each attempt made so far, or nil for an attempt that has none.
+  defp sent_values(name),
+    do: Enum.map(attempts(), &(&1 |> Req.Request.get_header(name) |> List.first()))
+
+  defp numbered(script, transport_options \\ [], authenticator \\ nil) do
+    options = [attempt_header: "X-Attempt-Number", clock: RecordingClock, jitter: false]
+    retry_state(script, options ++ transport_options, authenticator)
+  end
+
+  @tag bhv: "retries960"
+  test "with an attempt header every send carries the number of its attempt which the retry notification reports" do
+    name = "X-Attempt-Number"
+    state = hooked(numbered([503, 503, 200]), recording())
+
+    assert {:ok, _} = send_thing(state, :get)
+    assert sent_values(name) == ["1", "2", "3"]
+    assert Enum.map(retries(), fn {info, _waits, _name} -> info.attempt end) == [1, 2]
+    assert [{_info, seen}] = starts()
+    assert seen[name] == "1"
+
+    # The replay after a 401 starts at 1 again, and a retry after it counts on from there.
+    {:ok, tokens} = Agent.start_link(fn -> 1 end)
+
+    assert {:ok, _} =
+             send_thing(
+               numbered([503, 401, 503, 200], [], %DroppingAuthenticator{agent: tokens}),
+               :get
+             )
+
+    assert sent_values(name) == ["1", "2", "1", "2"]
+
+    # The number belongs on every hop, whatever the header is called.
+    elsewhere = {307, [{"location", "https://other.example.com/things"}]}
+    secretly = retry_state([elsewhere, 200], attempt_header: "X-Attempt-Key")
+    assert {:ok, _} = send_thing(secretly, :get)
+    assert sent_values("x-attempt-key") == ["1", "1"]
+
+    server = exchange_server([503])
+    streamed = raw_state(server, attempt_header: name)
+    assert {:ok, %{data: stream}} = stream_call(streamed)
+    PetstoreClient.ByteStream.close(stream)
+    assert Enum.map(exchanges(), & &1.headers[String.downcase(name)]) == ["1", "2"]
+  end
+
+  @tag bhv: "retries961"
+  test "without an attempt header no number is sent and a header of that name that the caller sends is kept" do
+    name = "X-Attempt-Number"
+    assert {:ok, _} = send_thing(retry_state([503, 200], clock: RecordingClock), :get)
+    assert sent_values(name) == [nil, nil]
+
+    mine = %{String.upcase(name) => "mine"}
+    script = [503, 200]
+
+    configured =
+      PetstoreClient.Configuration.new(base_url: "http://retry.invalid", default_headers: mine)
+
+    for {state, call} <- [
+          {numbered(script, default_headers: mine), []},
+          {%{numbered(script) | config: configured}, []},
+          {numbered(script), [headers: mine]}
+        ] do
+      assert {:ok, _} = send_thing(state, :get, %{}, call)
+      assert sent_values(name) == ["mine", "mine"]
+    end
+
+    # A default header that the call leaves out holds the number back no longer.
+    assert {:ok, _} =
+             send_thing(numbered(script, default_headers: mine), :get, %{}, omit_headers: [name])
+
+    assert sent_values(name) == ["1", "2"]
+  end
+
+  # A server that answers from `script` (a status or a `{status, header lines}` pair), then with 200,
+  # and sends the head and the body of each request to the test process.
+  defp exchange_server(script \\ []) do
+    RawServer.start(fn server, socket, hit, head ->
+      send(
+        server.owner,
+        {:exchange,
+         %{
+           line: head |> String.split("\r\n") |> hd(),
+           headers: request_headers(head),
+           body: RawServer.read_body(socket, head)
+         }}
+      )
+
+      {status, lines} =
+        case Enum.at(script, hit - 1, 200) do
+          {status, lines} -> {status, lines}
+          status -> {status, ["Retry-After-Ms: 0"]}
+        end
+
+      RawServer.head(socket, status, [
+        "Content-Type: application/json",
+        "Content-Length: 2" | lines
+      ])
+
+      RawServer.body(socket, "{}")
+    end)
+  end
+
+  defp exchanges(acc \\ []) do
+    receive do
+      {:exchange, exchange} -> exchanges(acc ++ [exchange])
+    after
+      0 -> acc
+    end
+  end
+
+  defp send_note(state, method, body, call \\ [], content_type \\ "application/json") do
+    PetstoreClient.Api.BaseApi.invoke_api(
+      state,
+      method,
+      "/things",
+      %{},
+      %{},
+      body,
+      ["application/json"],
+      content_type,
+      nil,
+      nil,
+      call
+    )
+  end
+
+  defp encodings(sent), do: Enum.map(sent, & &1.headers["content-encoding"])
+
+  @tag bhv: "transport960"
+  test "with compress requests on a serialised body is sent gzipped and without the option or a body nothing is" do
+    note = %{"note" => String.duplicate("gzip ", 200)}
+    plain = Jason.encode!(note)
+
+    state = [503] |> exchange_server() |> raw_state(compress_requests: true)
+    assert {:ok, _} = send_note(state, :put, note)
+    assert [first, second] = sent = exchanges()
+    assert encodings(sent) == ["gzip", "gzip"]
+    assert first.body == second.body
+    assert :zlib.gunzip(first.body) == plain
+    assert byte_size(first.body) < byte_size(plain)
+    assert first.headers["content-length"] == Integer.to_string(byte_size(first.body))
+    assert first.headers["content-type"] == "application/json"
+
+    for {content_type, body, text} <- [
+          {"application/x-www-form-urlencoded", [{"a", "b c"}], "a=b+c"},
+          {"text/plain", "hello", "hello"}
+        ] do
+      assert {:ok, _} =
+               send_note(
+                 raw_state(exchange_server(), compress_requests: true),
+                 :post,
+                 body,
+                 [],
+                 content_type
+               )
+
+      assert [%{body: bytes}] = exchanges()
+      assert :zlib.gunzip(bytes) == text
+    end
+
+    # The finished request of a call holds the same bytes.
+    assert {:ok, built} =
+             PetstoreClient.Api.BaseApi.as_request(state, %{
+               method: :put,
+               path: "/things",
+               query_params: [],
+               header_params: %{},
+               body: note,
+               accepts: ["application/json"],
+               content_type: "application/json",
+               return_type: nil,
+               auth: nil,
+               call: [],
+               errors: %{}
+             })
+
+    assert built.body == first.body
+    assert built.headers["Content-Encoding"] == "gzip"
+
+    assert {:ok, _} = send_note(raw_state(exchange_server()), :put, note)
+    assert {:ok, _} = send_note(raw_state(exchange_server(), compress_requests: true), :get, nil)
+    assert encodings(exchanges()) == [nil, nil]
+
+    # The body does not cross a 303, so its encoding does not either.
+    moved = exchange_server([{303, ["Location: /other"]}])
+    assert {:ok, _} = send_note(raw_state(moved, compress_requests: true), :post, note)
+    assert encodings(exchanges()) == ["gzip", nil]
+  end
+
+  @tag bhv: "transport961"
+  test "a 415 on a compressed body is answered by one more send of the plain body and one on the plain body is the error" do
+    options = [compress_requests: true, attempt_header: "X-Attempt-Number", max_retries: 0]
+    note = %{"name" => "rex"}
+
+    state = [415] |> exchange_server() |> raw_state(options) |> hooked(recording())
+    assert {:ok, _} = send_note(state, :post, note)
+    assert [_compressed, plain] = sent = exchanges()
+    assert encodings(sent) == ["gzip", nil]
+    assert plain.body == ~s({"name":"rex"})
+    assert Enum.map(sent, & &1.headers[String.downcase("X-Attempt-Number")]) == ["1", "1"]
+    assert retries() == []
+
+    refused = [415, 415] |> exchange_server() |> raw_state(options)
+
+    assert {:error, %PetstoreClient.Errors.UnsupportedMediaTypeException{status_code: 415}} =
+             send_note(refused, :post, note)
+
+    assert length(exchanges()) == 2
+
+    # A stream is opened with the plain body in the same way, and a later retry keeps it plain.
+    streamed = [415, 503] |> exchange_server() |> raw_state(Keyword.put(options, :max_retries, 1))
+    assert {:ok, stream} = send_note(streamed, :put, note, stream: true)
+    PetstoreClient.ByteStream.close(stream)
+    assert encodings(exchanges()) == ["gzip", nil, nil]
+  end
+
+  @tag bhv: "transport962"
+  test "a body source a multipart body and a call that carries its own content encoding are not compressed" do
+    text = String.duplicate("plain ", 200)
+    source = PetstoreClient.BodySource.of(text)
+    compressing = [compress_requests: true]
+
+    assert {:ok, _} =
+             send_note(
+               raw_state(exchange_server(), compressing),
+               :put,
+               {:raw_body, source},
+               [],
+               "application/octet-stream"
+             )
+
+    assert [%{body: ^text}] = sent = exchanges()
+    assert encodings(sent) == [nil]
+
+    parts = [{"note", text}, {"file", {:raw, source}}]
+
+    assert {:ok, _} =
+             send_note(
+               raw_state(exchange_server(), compressing),
+               :post,
+               parts,
+               [],
+               "multipart/form-data"
+             )
+
+    assert [%{body: body}] = sent = exchanges()
+    assert encodings(sent) == [nil]
+    assert body =~ text
+
+    mine = %{"content-encoding" => "x-mine"}
+    by_transport = raw_state(exchange_server(), [default_headers: mine] ++ compressing)
+    by_configuration = raw_state(exchange_server(), compressing)
+    configured = %{by_configuration.config | default_headers: mine}
+
+    for {state, call} <- [
+          {by_transport, []},
+          {%{by_configuration | config: configured}, []},
+          {raw_state(exchange_server(), compressing), [headers: mine]}
+        ] do
+      assert {:ok, _} = send_note(state, :put, %{"name" => "rex"}, call)
+      assert [%{body: ~s({"name":"rex"})}] = sent = exchanges()
+      assert encodings(sent) == ["x-mine"]
+    end
   end
 
   defp raw_pet_api(server, transport) do

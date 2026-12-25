@@ -57,11 +57,11 @@ class _FakeApiClient implements ApiClient {
 
 OAuth2ClientCredentialsAuthenticator _createAuthenticator() {
   return OAuth2ClientCredentialsAuthenticator(
-    host: 'https://api.example.com',
-    clientId: 'my-client-id',
-    clientSecret: 'my-client-secret',
-    tokenUrl: 'https://auth.example.com/token',
-    scopes: ['read', 'write'],
+    'https://api.example.com',
+    'my-client-id',
+    'my-client-secret',
+    'https://auth.example.com/token',
+    ['read', 'write'],
   );
 }
 
@@ -275,11 +275,11 @@ void main() {
           client.enqueue('{"access_token":"$token","expires_in":3600}');
         }
         final auth = OAuth2ClientCredentialsAuthenticator(
-          host: 'https://api.example.com',
-          clientId: 'my-client',
-          clientSecret: 'cs',
-          tokenUrl: 'https://auth.example.com/token',
-          scopes: ['base'],
+          'https://api.example.com',
+          'my-client',
+          'cs',
+          'https://auth.example.com/token',
+          ['base'],
         );
         auth.setApiClient(client);
 
@@ -321,11 +321,11 @@ void main() {
         client.enqueue('{"access_token":"at","expires_in":3600}');
 
         final auth = OAuth2ClientCredentialsAuthenticator(
-          host: 'https://api.example.com',
-          clientId: 'id+with/special',
-          clientSecret: 'secret&with=stuff',
-          tokenUrl: 'https://auth.example.com/token',
-          scopes: ['read'],
+          'https://api.example.com',
+          'id+with/special',
+          'secret&with=stuff',
+          'https://auth.example.com/token',
+          ['read'],
           clientAuthMethod: ClientAuthMethod.basic,
         );
         auth.setApiClient(client);
@@ -462,10 +462,11 @@ void main() {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
         final auth = OAuth2ClientCredentialsAuthenticator(
-          host: 'https://api.example.com',
-          clientId: 'a~b*c',
-          clientSecret: "!'()",
-          tokenUrl: 'https://auth.example.com/token',
+          'https://api.example.com',
+          'a~b*c',
+          "!'()",
+          'https://auth.example.com/token',
+          const [],
         );
         auth.setApiClient(client);
 
@@ -487,10 +488,11 @@ void main() {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
         final auth = OAuth2ClientCredentialsAuthenticator(
-          host: 'https://api.example.com',
-          clientId: 'a~b*c',
-          clientSecret: "!'()",
-          tokenUrl: 'https://auth.example.com/token',
+          'https://api.example.com',
+          'a~b*c',
+          "!'()",
+          'https://auth.example.com/token',
+          const [],
           clientAuthMethod: ClientAuthMethod.basic,
         );
         auth.setApiClient(client);
@@ -578,10 +580,11 @@ void main() {
         final saved = <String>[];
         final auth =
             OAuth2ClientCredentialsAuthenticator(
-                host: 'https://api.example.com',
-                clientId: 'my-client-id',
-                clientSecret: 'my-client-secret',
-                tokenUrl: 'https://auth.example.com/token',
+                'https://api.example.com',
+                'my-client-id',
+                'my-client-secret',
+                'https://auth.example.com/token',
+                const [],
                 clientAuthMethod: ClientAuthMethod.basic,
               )
               ..setApiClient(client)
@@ -617,10 +620,11 @@ void main() {
         var tokens = 0;
         final auth =
             OAuth2ClientCredentialsAuthenticator(
-              host: 'https://api.example.com',
-              clientId: 'id',
-              clientSecret: 'sec',
-              tokenUrl: 'https://auth.example.com/token',
+              'https://api.example.com',
+              'id',
+              'sec',
+              'https://auth.example.com/token',
+              const [],
             )..setTokenListener((token) {
               if (token.accessToken.expose() == 'tok2') throw failure;
             });

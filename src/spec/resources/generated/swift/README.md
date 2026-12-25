@@ -220,9 +220,9 @@ The generator finds a paged operation by its names and shape. The operation must
 `TransportOptionsBuilder.session(_:)` sends every request through your own `URLSession`
 you supply. The timeout, `User-Agent`, default headers and request id still
 apply on top. You own the session: `close()` never invalidates it. A session
-cannot be combined with the SDK's own `proxy`, `caCertPath`, `verifySsl(false)`,
-`followRedirects(false)` or `maxRedirects`, because those are properties of the
-session itself; `build()` throws a `ConfigurationException` naming the conflict.
+cannot be combined with the SDK's own `proxy`, `caCertPath` or `verifySsl(false)`,
+because those are properties of the session itself; `build()` throws a
+`ConfigurationException`. The SDK's redirect settings apply to a session you supply.
 
 ### Testing your code
 

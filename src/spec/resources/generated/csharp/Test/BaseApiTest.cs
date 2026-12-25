@@ -4457,6 +4457,84 @@ public class BaseApiTest
         );
     }
 
+    [Fact(
+        DisplayName = "an exploded object field named like another query parameter leaves both pairs in declaration order"
+    )]
+    [Trait("bhv", "serializationwire514")]
+    public async global::System.Threading.Tasks.Task AnExplodedObjectFieldNamedLikeAnotherQueryParameterLeavesBothPairsInDeclarationOrder()
+    {
+        var client = new CapturingApiClient();
+        var testApi = new TestableApi(client, "http://localhost");
+        var criteria = new Dictionary<string, object?> { ["breed"] = "pug", ["limit"] = 1 };
+        await testApi.CallAsync<object>(
+            "GET",
+            "/test/echo",
+            new Dictionary<string, object?>
+            {
+                ["criteria"] = ValueSerializer.SerializeStyled(
+                    "criteria",
+                    criteria,
+                    "query",
+                    "object",
+                    null,
+                    "form",
+                    true
+                ),
+                ["limit"] = ValueSerializer.SerializeStyled(
+                    "limit",
+                    2,
+                    "query",
+                    "integer",
+                    null,
+                    "form",
+                    true
+                ),
+            },
+            new Dictionary<string, string>(),
+            null,
+            ["application/json"],
+            "application/json"
+        );
+        Assert.EndsWith(
+            "/test/echo?breed=pug&limit=1&limit=2",
+            client.CapturedUrl!.ToString(),
+            StringComparison.Ordinal
+        );
+    }
+
+    [Theory(
+        DisplayName = "a success body of only white space is decoded and fails and only an empty body is no data"
+    )]
+    [Trait("bhv", "serializationwire515")]
+    [InlineData("\n")]
+    [InlineData(" \t\r\n")]
+    [InlineData("")]
+    public async global::System.Threading.Tasks.Task ASuccessBodyOfOnlyWhiteSpaceIsDecodedAndFailsAndOnlyAnEmptyBodyIsNoData(
+        string body
+    )
+    {
+        var client = new BinaryResponseApiClient { ContentType = "application/json", Body = body };
+        var testApi = new TestableApi(client, "http://localhost");
+        global::System.Threading.Tasks.Task<Dictionary<string, string>?> Call() =>
+            testApi.CallAsync<Dictionary<string, string>>(
+                "GET",
+                "/test/echo",
+                new Dictionary<string, object?>(),
+                new Dictionary<string, string>(),
+                null,
+                ["application/json"],
+                "application/json"
+            );
+        if (body.Length == 0)
+        {
+            Assert.Null(await Call());
+        }
+        else
+        {
+            await Assert.ThrowsAsync<SerializationException>(Call);
+        }
+    }
+
     [Fact(DisplayName = "a text plain body is serialized as text")]
     [Trait("bhv", "serializationwire024")]
     public async global::System.Threading.Tasks.Task ATextPlainBodyIsSerializedAsText()
@@ -5943,45 +6021,5 @@ public class BaseApiTest
             );
             Assert.Equal(2, server.Seen.Count);
         }
-    }
-
-    [Fact(
-        DisplayName = "a request url is the first page only and the next pages are found as the document says"
-    )]
-    [Trait("bhv", "pagination960")]
-    public async global::System.Threading.Tasks.Task ARequestURLIsTheFirstPageOnlyAndTheNextPagesAreFoundAsTheDocumentSays()
-    {
-        using PagedServer server = CatalogServer(3, 1);
-        Paginator<Pet, string?> pages = PetApiFor(server)
-            .ListPetCatalogPagesAsync(
-                new ListPetCatalogOptions { RequestUrl = server.Url + "/saved/list?cursor=c1" }
-            );
-        /* Every read starts again from the URL. */
-        for (int read = 0; read < 2; read++)
-        {
-            Assert.Equal(["p1-0", "p2-0"], await NamesAsync(pages));
-        }
-        Assert.Equal(new List<string?> { "c1", "c2", "c1", "c2" }, ParamsSeen(server, "cursor"));
-        Assert.Equal(
-            ["/saved/list", "/pet/catalog", "/saved/list", "/pet/catalog"],
-            server.Seen.Select(request => request.Path)
-        );
-
-        using PagedServer links = NextUrlServer(3);
-        Assert.Equal(
-            ["f1", "f2"],
-            await NamesAsync(
-                PetApiFor(links)
-                    .ListPetNextUrlPagesAsync(
-                        new ListPetNextUrlOptions
-                        {
-                            RequestUrl = links.Url + "/saved/feed?p=1",
-                            RawQuery = "extra=1",
-                        }
-                    )
-            )
-        );
-        Assert.Equal(["/saved/feed", "/pet/next"], links.Seen.Select(request => request.Path));
-        Assert.Equal(new List<string?> { "1", null }, ParamsSeen(links, "extra"));
     }
 }

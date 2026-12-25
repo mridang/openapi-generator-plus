@@ -16,10 +16,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Api;
 
-use PetstoreClient\AbstractApiClient;
 use PetstoreClient\ApiResult;
 use PetstoreClient\Auth\NoAuth;
-use PetstoreClient\BodySource;
 use PetstoreClient\Errors\SerializationException;
 use PetstoreClient\RequestOptions;
 
@@ -40,8 +38,8 @@ final class RequestApi extends BaseApi
      * @param array<string, mixed>|null $query   the query: a string, number or boolean value, or a list of them
      * @param array<string, string>|null $headers the headers of this call, which win over the default headers
      * @param mixed                     $body    any JSON value, or null for no body
-     * @param RequestOptions|null       $options the timeout, the retries, the cancellation and the
-     *                                           credential origins of this call
+     * @param RequestOptions|null       $options the timeout, the retries, the cancellation, the credential
+     *                                           origins and the omitted default headers of this call
      *
      * @return ApiResult<mixed>
      *
@@ -68,49 +66,26 @@ final class RequestApi extends BaseApi
             $path,
             $query ?? [],
             [],
-            $body === null ? null : BodySource::of(self::untypedJson($body)),
+            $body === null ? null : self::untypedJson($body),
             ['application/json', '*/*'],
             'application/json',
             null,
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            $this->credentialAllowed($path, $options->credentialOrigins ?? []) ? $this->authenticator : NoAuth::instance(),
+            self::credentialAllowed($path, $this->config->baseUrl, $options->credentialOrigins ?? [])
+                ? $this->authenticator
+                : NoAuth::instance(),
+            rawBody: true,
             timeout: $options?->timeout,
             headers: $headers,
             maxRetries: $options?->maxRetries,
             operationId: 'request',
             urlTemplate: $path,
-            cancellationToken: $options?->cancellationToken
+            cancellationToken: $options?->cancellationToken,
+            omitHeaders: $options->omitHeaders ?? []
         );
 
         $data = $this->decoded($verb, $path, $result);
 
         return new ApiResult($result->statusCode, $data, $result->rawBody, $result->headers);
-    }
-
-    /**
-     * Whether the credential of the client may go to $path: always for a path under the base URL, and for an
-     * absolute URL only when its origin is that of the base URL or one of $origins. A URL that holds user
-     * information or a backslash before its path is refused, because two URL parsers can read a different host
-     * from it.
-     *
-     * @param array<array-key, string> $origins the origins the call allows
-     */
-    private function credentialAllowed(string $path, array $origins): bool
-    {
-        if (str_starts_with($path, '/')) {
-            return true;
-        }
-        $rest = substr($path, (int) strpos($path, '://') + 3);
-        if (strpbrk(substr($rest, 0, strcspn($rest, '/?#')), '@\\') !== false) {
-            return false;
-        }
-        foreach ([$this->config->baseUrl, ...array_values($origins)] as $origin) {
-            if (AbstractApiClient::sameOrigin($origin, $path)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**

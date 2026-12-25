@@ -897,7 +897,7 @@ public final class TransportOptions {
             if (httpClient != null) {
                 if (proxy != null || caCertPath != null || !verifySsl) {
                     throw new IllegalArgumentException(
-                            "A caller-supplied HttpClient owns its own proxy and TLS settings; "
+                            "A supplied HttpClient owns its proxy and TLS settings; "
                                     + "do not combine it with proxy, caCertPath or verifySsl(false)");
                 }
                 if (httpClient.followRedirects() != java.net.http.HttpClient.Redirect.NEVER) {

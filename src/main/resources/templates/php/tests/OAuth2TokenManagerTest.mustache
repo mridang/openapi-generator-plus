@@ -1761,6 +1761,18 @@ test('before polling completes the authenticator refuses and afterwards sends th
     expect(print_r($authenticator, true))->not->toContain('device-token');
 })->group('authoauthtwodevice705');
 
+test('an expired device token with no refresh token fails locally and sends nothing', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(deviceAnswer(200, '{"access_token":"device-token","expires_in":0}'));
+    $authenticator = deviceAuthenticator($client);
+    deviceFakeTime($authenticator);
+    $authenticator->pollForToken(deviceAuthorization(5));
+
+    expect(fn () => $authenticator->getAuthHeaders())
+        ->toThrow(new OAuth2TokenException('The access token has expired and no refresh token is held'));
+    expect($client->capturedRequests)->toHaveCount(1);
+})->group('authoauthtwodevice707');
+
 test('a restored token needs no poll and a revoked one needs a new approval', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(deviceAnswer(200, ''));

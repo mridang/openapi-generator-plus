@@ -10,16 +10,19 @@
 import type { ApiClient, RequestOptions } from "../api-client.js";
 import { ApiException } from "../errors/api-exception.js";
 import type { ApiResult } from "../api-result.js";
+import type { BuiltRequest } from "../built-request.js";
+import type { ByteStream } from "../byte-stream.js";
 import type { Authenticator } from "../auth/authenticator.js";
 import { NO_AUTH } from "../auth/authenticator.js";
 import { BaseApi } from "./base-api.js";
+import type { OperationCall } from "./base-api.js";
 import { Configuration } from "../configuration.js";
 import { ValueSerializer } from "../value-serializer.js";
 import { ProbeHealthProbeParameter } from "../models/index.js";
 
 /**
  * The contract of {@link HealthApi}: every operation of the Health API group and its
- * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
+ * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to substitute a hand-written fake in
  * your own tests; the class has protected members, so a plain object cannot stand in for it.
  */
 export interface HealthApiInterface {
@@ -34,6 +37,16 @@ export interface HealthApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<string>>;
   /**
+   * The `pingHealth` operation as a finished request that is not sent.
+   */
+  pingHealthAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
+  /**
+   * The `pingHealth` operation with its response body as an unread stream.
+   */
+  pingHealthWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  /**
    * The `probeHealth` operation.
    */
   probeHealth(
@@ -47,6 +60,20 @@ export interface HealthApiInterface {
     probe: ProbeHealthProbeParameter,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<string>>;
+  /**
+   * The `probeHealth` operation as a finished request that is not sent.
+   */
+  probeHealthAsRequest(
+    probe: ProbeHealthProbeParameter,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest>;
+  /**
+   * The `probeHealth` operation with its response body as an unread stream.
+   */
+  probeHealthWithStreamingResponse(
+    probe: ProbeHealthProbeParameter,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
 }
 
 /**
@@ -68,7 +95,7 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
    *
    * Response 200 example: Example
    * pong
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return string
    * @throws {ApiException} if fails to make API call
    */
@@ -91,33 +118,69 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
 
   /**
    * Reports that the service is up, with a body that names no model, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async pingHealthWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<string>> {
+    return await this.invokeForResult(
+      this.#pingHealthCall(requestOptions),
+      (json: unknown) => json as string,
+      "string",
+    );
+  }
+
+  /**
+   * Builds the request of `pingHealth` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async pingHealthAsRequest(
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(this.#pingHealthCall(requestOptions));
+  }
+
+  /* Checks the arguments of pingHealth and describes its call. */
+  #pingHealthCall(requestOptions?: RequestOptions): OperationCall {
     const path = "/health/ping";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["text/plain"],
-      "application/json",
-      (json: unknown) => json as string,
-      NO_AUTH,
-      false,
-      "string",
-      "pingHealth",
+      body: null,
+      accepts: ["text/plain"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "pingHealth",
       requestOptions,
-      undefined,
-      "pingHealth",
-      "/health/ping",
+      errorSchemas: undefined,
+      operationId: "pingHealth",
+      urlTemplate: "/health/ping",
+    });
+  }
+
+  /**
+   * Performs `pingHealth` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async pingHealthWithStreamingResponse(
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#pingHealthCall(requestOptions),
     );
+    return result.data as ByteStream;
   }
 
   /**
@@ -126,7 +189,7 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
    * Response 200 example: Example
    * ok
    * @param probe  (required)
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return string
    * @throws {ApiException} if fails to make API call
    */
@@ -155,13 +218,41 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
 
   /**
    * Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
-   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async probeHealthWithHttpInfo(
     probe: ProbeHealthProbeParameter,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<string>> {
+    return await this.invokeForResult(
+      this.#probeHealthCall(probe, requestOptions),
+      (json: unknown) => json as string,
+      "string",
+    );
+  }
+
+  /**
+   * Builds the request of `probeHealth` and returns it without sending it: the
+   * method, the URL, the headers with the credential, and the body. The arguments are those of the
+   * operation, and the call hook is not called.
+   *
+   * @returns the finished request
+   */
+  async probeHealthAsRequest(
+    probe: ProbeHealthProbeParameter,
+    requestOptions?: RequestOptions,
+  ): Promise<BuiltRequest> {
+    return await this.invokeForRequest(
+      this.#probeHealthCall(probe, requestOptions),
+    );
+  }
+
+  /* Checks the arguments of probeHealth and describes its call. */
+  #probeHealthCall(
+    probe: ProbeHealthProbeParameter,
+    requestOptions?: RequestOptions,
+  ): OperationCall {
     if (probe == null) {
       throw new TypeError(
         "Missing the required parameter 'probe' when calling HealthApi.probeHealth",
@@ -183,23 +274,38 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    return await this.invokeApiForResult(
-      "GET",
+    return this.atRequestUrl({
+      method: "GET",
       path,
       queryParams,
       headerParams,
-      null,
-      ["text/plain"],
-      "application/json",
-      (json: unknown) => json as string,
-      NO_AUTH,
-      false,
-      "string",
-      "probeHealth",
+      body: null,
+      accepts: ["text/plain"],
+      contentType: "application/json",
+      auth: NO_AUTH,
+      rawBody: false,
+      operationName: "probeHealth",
       requestOptions,
-      undefined,
-      "probeHealth",
-      "/health/probe/{probe}",
+      errorSchemas: undefined,
+      operationId: "probeHealth",
+      urlTemplate: "/health/probe/{probe}",
+    });
+  }
+
+  /**
+   * Performs `probeHealth` and returns once the response headers arrive, with the
+   * body unread and undecoded, so a very large response can be read as a stream.
+   *
+   * @returns the open stream; close it when you stop early
+   * @throws {ApiException} if fails to make API call
+   */
+  async probeHealthWithStreamingResponse(
+    probe: ProbeHealthProbeParameter,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const result = await this.invokeForStream(
+      this.#probeHealthCall(probe, requestOptions),
     );
+    return result.data as ByteStream;
   }
 }

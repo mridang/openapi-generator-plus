@@ -2023,6 +2023,23 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
+    @Tag("authoauthtwodevice707")
+    @DisplayName("an expired device token with no refresh token fails locally and sends nothing")
+    void expiredDeviceTokenWithNoRefreshTokenFailsLocallyAndSendsNothing() {
+        java.util.List<String> bodies = new java.util.ArrayList<>();
+        OAuth2DeviceAuthorizationAuthenticator auth = deviceAuthenticator(
+                sequenceClient(new java.util.ArrayList<>(), bodies,
+                        answer(200, "{\"access_token\":\"device-token\",\"expires_in\":0}")),
+                new java.util.ArrayList<>());
+        auth.pollForToken(deviceCode(600, 5));
+
+        OAuth2TokenException expired = assertThrowsExactly(OAuth2TokenException.class, auth::getAuthHeaders);
+
+        assertEquals("The access token has expired and no refresh token is held", expired.getMessage());
+        assertEquals(1, bodies.size());
+    }
+
+    @Test
     @Tag("authoauthtwodevice950")
     @DisplayName("a restored token needs no poll and a revoked one needs a new approval")
     void restoredTokenNeedsNoPollAndARevokedOneNeedsANewApproval() {

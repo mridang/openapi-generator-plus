@@ -563,11 +563,21 @@ describe Petstore::Client::TransportOptions do
     end
 
     # bhv: lifecycle041
-    it 'supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict' do
+    it 'supplying your own HTTP client with SDK proxy or TLS settings is a conflict' do
       conn = Faraday.new('http://localhost')
-      _(-> { Petstore::Client::TransportOptions.builder.connection(conn).proxy('http://proxy:3128').build }).must_raise ArgumentError
-      _(-> { Petstore::Client::TransportOptions.builder.connection(conn).verify_ssl(false).build }).must_raise ArgumentError
-      _(-> { Petstore::Client::TransportOptions.builder.connection(conn).ca_cert_path('/tmp/ca.pem').build }).must_raise ArgumentError
+      [
+        Petstore::Client::TransportOptions.builder.proxy('http://proxy:3128'),
+        Petstore::Client::TransportOptions.builder.verify_ssl(false),
+        Petstore::Client::TransportOptions.builder.ca_cert_path('/tmp/ca.pem')
+      ].each do |builder|
+        error = assert_raises(ArgumentError) { builder.connection(conn).build }
+        _(error.message).must_equal(
+          'A supplied Faraday::Connection owns its proxy and TLS settings; ' \
+          'do not combine it with proxy, ca_cert_path or verify_ssl(false)'
+        )
+      end
+      options = Petstore::Client::TransportOptions.builder.connection(conn).follow_redirects(false).max_redirects(3).build
+      _(options.max_redirects).must_equal 3
     end
 
     # bhv: lifecycle024

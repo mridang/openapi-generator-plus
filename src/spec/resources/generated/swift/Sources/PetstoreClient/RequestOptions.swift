@@ -24,11 +24,20 @@ public struct RequestOptions: Sendable {
   /// the base URL. An origin is the scheme, the host and the port. A request to
   /// any other origin goes out without the credential.
   public let credentialOrigins: [String]
+  /// The names, in any case, of default headers to leave out of this call: it
+  /// is sent as if neither the configuration nor the transport options held
+  /// them. A header the call sets itself, and the credential of the client,
+  /// are still sent. A name that no default header has does nothing.
+  public let omitHeaders: [String]?
 
   /// Creates options that keep every setting that is not named.
-  public init(timeout: Int? = nil, maxRetries: Int? = nil, credentialOrigins: [String] = []) {
+  public init(
+    timeout: Int? = nil, maxRetries: Int? = nil, credentialOrigins: [String] = [],
+    omitHeaders: [String]? = nil
+  ) {
     self.timeout = timeout
     self.maxRetries = maxRetries
     self.credentialOrigins = credentialOrigins
+    self.omitHeaders = omitHeaders
   }
 }

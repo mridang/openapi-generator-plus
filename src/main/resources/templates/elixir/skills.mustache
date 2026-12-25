@@ -188,7 +188,7 @@ end
 ```
 
 {{/decided.clientWhen.hasClientSchemes}}
-Pass `nil` for a credential (or leave it out of a security scheme's authenticator) and the authenticator reads it once, when it is built, from an environment variable. A value you pass wins, an empty variable counts as unset, and a missing required credential raises `ArgumentError` when the client is built. A bearer token or an API key may be a zero-argument function that returns it, called for every request.
+Leave a credential out of a security scheme's authenticator and the authenticator reads it once, when it is built, from an environment variable. A value you pass wins, an empty variable counts as unset, and a missing required credential raises `ArgumentError` when the client is built. A bearer token or an API key may be a zero-argument function that returns it, called for every request.
 {{#decided.clientWhen.hasSecuritySchemeEnvVars}}
 
 Each security scheme reads its own variables, named `{{envVarPrefix}}_<FIELD>`, or `{{envVarPrefix}}_<SCHEME>_<FIELD>` for every scheme that shares a field name with another:

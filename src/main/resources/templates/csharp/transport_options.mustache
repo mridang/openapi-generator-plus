@@ -697,8 +697,9 @@ public sealed class TransportOptionsBuilder
     /// <summary>Build and return an immutable <see cref="TransportOptions"/> instance.</summary>
     /// <returns>The configured transport options.</returns>
     /// <exception cref="ArgumentException">
-    /// Thrown when the proxy URL is not valid, or when a supplied client or
-    /// handler conflicts with the SDK's own proxy, TLS or redirect settings.
+    /// Thrown when the proxy URL is not valid, when a supplied client or
+    /// handler is combined with the SDK's own proxy or TLS settings, or when a
+    /// supplied handler follows redirects itself.
     /// </exception>
     public TransportOptions Build()
     {
@@ -710,15 +711,10 @@ public sealed class TransportOptionsBuilder
         if (_httpClient != null || _httpMessageHandler != null)
         {
             string supplied = _httpClient != null ? "HttpClient" : "HttpMessageHandler";
-            if (_proxy != null)
+            if (_proxy != null || _caCertPath != null || !_verifySsl)
             {
                 throw new ArgumentException(
-                    $"A supplied {supplied} owns its proxy settings and conflicts with Proxy; configure the proxy on the {supplied}.");
-            }
-            if (_caCertPath != null || !_verifySsl)
-            {
-                throw new ArgumentException(
-                    $"A supplied {supplied} owns its TLS settings and conflicts with CaCertPath/VerifySsl; configure TLS on the {supplied}.");
+                    $"A supplied {supplied} owns its proxy and TLS settings; do not combine it with Proxy, CaCertPath or VerifySsl(false)");
             }
             /* The browser follows redirects itself, so a supplied handler's setting is not read there. */
             bool autoRedirects = !OperatingSystem.IsBrowser() && _httpMessageHandler switch

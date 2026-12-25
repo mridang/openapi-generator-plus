@@ -2923,9 +2923,7 @@ fn no_operation_options_object_offers_a_per_call_authenticator() {
         .map(str::trim)
         .collect();
     assert!(
-        doc_block.contains(
-            &"/// * `options`: The per-call timeout, retry count, headers and raw query."
-        ),
+        doc_block.contains(&"/// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL."),
         "add_pet must document options without an authenticator"
     );
     assert!(

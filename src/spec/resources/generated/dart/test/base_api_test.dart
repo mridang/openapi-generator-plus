@@ -1559,6 +1559,35 @@ void main() {
     );
 
     test(
+      'a success body of only white space is decoded and fails and only an empty body is no data',
+      tags: ['serializationwire515'],
+      () async {
+        Future<ApiResult<Object>> call(String body) =>
+            _RecordingApi(
+              _ScriptedApiClient([
+                ApiHttpResponse(
+                  statusCode: 200,
+                  body: body,
+                  headers: ResponseHeaders.fromMap({
+                    'content-type': 'application/json',
+                  }),
+                ),
+              ]),
+            ).invokeApiForResult<Object>(
+              method: 'GET',
+              path: '/x',
+              returnType: 'Object',
+              deserialize: (text) => deserializeRaw(text) as Object,
+            );
+
+        expect((await call('')).data, isNull);
+        for (final body in ['\n', ' \t\r\n']) {
+          await expectLater(call(body), throwsA(isA<SerializationException>()));
+        }
+      },
+    );
+
+    test(
       'a white space body is decoded a string is JSON decoded and binary is never parsed',
       tags: ['langdart116'],
       () async {
@@ -1619,7 +1648,7 @@ void main() {
 
     test(
       'an exploded object field named like another query parameter leaves both pairs',
-      tags: ['langdart117'],
+      tags: ['serializationwire514'],
       () async {
         final client = _CapturingApiClient();
         await _RecordingApi(client).invokeApi(
@@ -7029,10 +7058,11 @@ void main() {
               .build(),
         );
         final auth = OAuth2ClientCredentialsAuthenticator(
-          host: apiServer.url(''),
-          clientId: 'client-013',
-          clientSecret: 'secret-013',
-          tokenUrl: tokenEndpoint.url('/token'),
+          apiServer.url(''),
+          'client-013',
+          'secret-013',
+          tokenEndpoint.url('/token'),
+          const [],
         )..setApiClient(transport);
         final api = BaseApi(
           apiClient: transport,

@@ -1663,7 +1663,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 **Decision.** The set is the proxy, a CA path and `verifySsl(false)`: eight SDKs refuse exactly these, and they are the settings the native client owns and the SDK cannot apply to it afterwards. A redirect setting is not refused: the SDK applies its own redirect policy to a supplied client (Dart, Node) or the setting is a no-op for the caller and the redirect settings of the supplied client stay with it. The refusal is raised when the options are built. The sentence is `A supplied <NativeClient> owns its proxy and TLS settings; do not combine it with proxy, caCertPath or verifySsl(false)`, where `<NativeClient>` is the name of the native client type (`HttpClient`, `HttpClient`, `fetch`, `Net::HTTP`, `URLSession`, `reqwest::Client`, ...) and the setting names are those of the language.
 
-**Consequences.** Swift and Rust drop the redirect refusal; Python and Rust move their refusal from the client constructor to the options build; every SDK words the refusal as above. Not yet implemented in the templates: the issue stays open.
+**Consequences.** Swift and Rust drop the redirect refusal; Python and Rust move their refusal from the client constructor to the options build; every SDK words the refusal as above. Built (#764); D1000 names the native client types and the SDKs where the client and the options meet later than the options build. Test: `lifecycle041`.
 
 ## D422: The generic OAuth 2 authenticators take the client id as an argument and read no environment
 
@@ -1671,7 +1671,7 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 **Decision.** The generic OAuth 2 authenticators (password, client credentials, authorization code, device) require the client id and read nothing from the environment, as ten SDKs do. The environment fallback stays where a generated scheme class builds its authenticator from the scheme name (F862). Optional values (client secret, refresh URL, scopes) are optional in every language with the idiom of the language: Go and Rust take the refresh URL as a string where the empty string means none. Dart takes the positional shape of D191.
 
-**Consequences.** Dart and Elixir remove the environment fallback from the generic authenticators. Not yet implemented in the templates: the issue stays open.
+**Consequences.** Dart and Elixir remove the environment fallback from the generic authenticators. Built (#756); D1001 says how the rule covers the implicit and OpenID Connect authenticators.
 
 ## D430: Three-state optional and nullable properties are an opt-in of PATCH request bodies (built as D460)
 
@@ -1967,6 +1967,38 @@ On a `<operation>Pages` method the URL is the first page, which is how a delta l
 
 **Consequences.** Tests: `options962` to `options964` and `pagination960`.
 
+## D1000: The options carry the supplied HTTP client in Python and Rust too, and the refusal of D421 also runs where the client is passed apart
+
+**Context.** D421 refuses a proxy, a CA path and `verifySsl(false)` next to a supplied HTTP client when the options are built ([#764](https://github.com/mridang/kaminoid/issues/764)). In Python, Rust and PHP the client was an argument of the client constructor and not part of the options, so the options build could not see it. A PSR-18 client also needs a request factory and a stream factory, which are not options.
+
+**Options.** (1) Leave the refusal in the constructor of the three. (2) Move the client into the options and remove the constructor argument. (3) Let the options carry the client in Python and Rust, and keep the constructor argument, which runs the same check.
+
+**Decision.** Option 3. Python has `TransportOptions.builder().pool_manager(pool)` and Rust has `TransportOptionsBuilder::http_client(client)`, and `build()` refuses the conflict as in the other nine. The `pool_manager` argument of the Python client and the `with_client` and `with_http_client` constructors of Rust stay; the client and the options first meet there, so they run the same check with the same sentence, and a client passed that way is used in place of the one in the options. PHP refuses in `Client::withHttpClient`, the only place that has the client.
+
+The native type in the sentence is `HttpClient` (Java, Kotlin, C#), `HttpMessageHandler` (C#, when a handler is supplied), `HttpClient` or `RoundTripper` (Go, after the text of `ErrTransportConflict`), `fetch` (Node), `http.Client` (Dart), `Faraday::Connection` (Ruby), `PoolManager` (Python), `ClientInterface` (PHP), `reqwest::Client` (Rust), `URLSession` (Swift) and `Req connection` (Elixir, where only `:connect_options` and `:finch` supply a connection).
+
+**Consequences.** A redirect setting next to a supplied client is accepted everywhere, so it has to work: Swift now applies `followRedirects` and `maxRedirects` to the requests of a supplied `URLSession`, where it used fixed defaults. Tests: `lifecycle041`, `langpython261`, `langrust114`, `langswift119`.
+
+## D1001: No generic OAuth 2 or OpenID Connect authenticator reads the environment
+
+**Context.** D422 names the password, client credentials, authorization code and device authenticators ([#756](https://github.com/mridang/kaminoid/issues/756)). The implicit and OpenID Connect authenticators of Dart and Elixir had the same fallback, and the same ones of the other ten SDKs have none.
+
+**Decision.** The rule of D422 covers all six generic authenticators. The authenticator generated for a security scheme reads the variables of that scheme and passes the values on (F862). Dart takes the required values in the order of D191 as positional parameters, the scopes included, and `refreshUrl` and `clientAuthMethod` as named ones, as Elixir takes them in its options list. In Elixir, whose arguments have no static type, a `nil` credential raises `ArgumentError` with `Missing the credential 'client_id': pass it as an argument`.
+
+**Consequences.** Calls of the generic Dart authenticators change from named to positional arguments. Tests: `langelixir130`, `BetterDartCodegenTest.anOAuthWrapperReadsItsVariablesAndPassesTheCredentialsInOrder`.
+
+## D1002: The cases of D403 and the retried discovery request are one behaviour in all twelve SDKs
+
+**Context.** D403 decided the blank success body, the expired token without a refresh token and the colliding query names, but not every SDK followed it ([#719](https://github.com/mridang/kaminoid/issues/719), [#735](https://github.com/mridang/kaminoid/issues/735), [#749](https://github.com/mridang/kaminoid/issues/749)), and the Rust transport sent an OpenID Connect discovery request once where the others retried it ([#690](https://github.com/mridang/kaminoid/issues/690)).
+
+**Decision.**
+
+- The error for an expired token with no refresh token is `OAuth2TokenException` in every SDK. In Swift it is the case `noRefreshToken`. Rust drops `OAuth2AuthorizationCodeException::NoRefreshToken`, which had its own text, and no longer reports the device flow as not polled.
+- Java, Kotlin, Python, Ruby and PHP keep the fields of an exploded object under the name of their parameter until the query or form text is written, as the other seven do. A field therefore stands where its parameter is declared, and one that shares a name with another parameter is a second pair.
+- The Rust transport retries a request of an idempotent method itself, under `TransportOptions::max_retries` and within the one timeout. `RequestOptions::max_retries` replaces the count for one request; an operation call sets it to zero, because `BaseApi` makes its retries, and so does a token request, which is sent once. A plain `send_request` is sent once too, because `BaseApi` calls it through a client that wraps the transport, and two retry loops would multiply (`langrust115`).
+
+**Consequences.** Shared tests: `authoidc055`, `authoauthtwodevice707`, `authoauthtwoauthcode022`, `serializationwire514` and `serializationwire515`.
+
 ## D970: A reference page with a call of every operation, and its export as `x-codeSamples`
 
 **Context.** An SDK shipped one quickstart and a table of its operations, and four of the six generators we compared commit a page with a ready call per operation ([#939](https://github.com/mridang/openapi-generator-plus/issues/939)).
@@ -2213,4 +2245,4 @@ On a `<operation>Pages` method the URL is the first page, which is how a delta l
 
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work), D1060 to D1089, which are held for the third review of the older issues, D970 to D972, which are the reference page, the deprecation text and the pre-release note (D973 to D979 are held for the same work), and D1030 to D1034, which are those of the second review of the older issues (D1035 to D1059 are held for it), and D980 to D982, which are the platform gaps (D983 to D989 are held for that work), and D950 to D953, which are the credential and token decisions, and D960 to D966, which are the request controls (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work), D1060 to D1089, which are held for the third review of the older issues, D970 to D972, which are the reference page, the deprecation text and the pre-release note (D973 to D979 are held for the same work), and D1030 to D1034, which are those of the second review of the older issues (D1035 to D1059 are held for it), and D980 to D982, which are the platform gaps (D983 to D989 are held for that work), and D950 to D953, which are the credential and token decisions, and D1000 to D1002, which are the review findings of #690 to #764 (D1003 to D1029 are held for that work), and D960 to D966, which are the request controls of the competitor research (D967 to D969 are held for that work) (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

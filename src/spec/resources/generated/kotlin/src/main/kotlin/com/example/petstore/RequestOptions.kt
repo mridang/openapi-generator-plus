@@ -21,11 +21,15 @@ package com.example.petstore
  *   absolute URL may send the credential of the client to, besides the origin of the base URL. An
  *   origin is the scheme, the host and the port. A call to any other origin goes out without the
  *   credential.
+ * @property omitHeaders the names of default headers to leave out of this call: it is sent as if
+ *   neither the configuration nor the transport options held a header of these names, in any case. A
+ *   header the call sets itself, and the credential of the client, are still sent
  */
 class RequestOptions(
     val timeout: Long? = null,
     val maxRetries: Int? = null,
     val credentialOrigins: List<String>? = null,
+    val omitHeaders: List<String>? = null,
 ) {
-    override fun toString(): String = "RequestOptions(timeout=$timeout, maxRetries=$maxRetries, credentialOrigins=$credentialOrigins)"
+    override fun toString(): String = "RequestOptions(timeout=$timeout, maxRetries=$maxRetries, credentialOrigins=$credentialOrigins, omitHeaders=$omitHeaders)"
 }

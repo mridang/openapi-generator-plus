@@ -88,14 +88,14 @@ class AdoptionsApiProtocol(Protocol):
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``find_pets_by_status`` operation, not sent. This operation is deprecated."""
+        """The finished request of the ``find_pets_by_status`` operation, not sent. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."""
         ...
 
     async def find_pets_by_status_with_streaming_response(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> ByteStream:
-        """The ``find_pets_by_status`` operation with its unread response body. This operation is deprecated."""
+        """The ``find_pets_by_status`` operation with its unread response body. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."""
         ...
 
     async def get_adoption(
@@ -180,7 +180,7 @@ class AdoptionsApi(BaseApi):
         """Create an adoption request
         Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
         :param adoption:  (required)
-        :param options: The per-call timeout, retry count, headers and raw query.
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
         :return: Adoption
         :raises ApiException: if fails to make API call
         """
@@ -210,7 +210,7 @@ class AdoptionsApi(BaseApi):
         """Create an adoption request, with its status code, headers and body.
         Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
         :param adoption:  (required)
-        :param options: The per-call timeout, retry count, headers and raw query.
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -299,7 +299,7 @@ class AdoptionsApi(BaseApi):
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> List[Pet]:
         """Finds Pets by status
-        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
         :return: List[Pet]
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
@@ -332,7 +332,7 @@ class AdoptionsApi(BaseApi):
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> "ApiResult[List[Pet]]":
         """Finds Pets by status, with its status code, headers and body.
-        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
@@ -456,7 +456,7 @@ class AdoptionsApi(BaseApi):
         :raises ValueError: if an argument is refused
 
         .. deprecated::
-            This operation is deprecated.
+            This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
         """
         call = self._find_pets_by_status_call(
             options=options,
@@ -476,7 +476,7 @@ class AdoptionsApi(BaseApi):
         :raises ApiException: if fails to make API call
 
         .. deprecated::
-            This operation is deprecated.
+            This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
         """
         call = self._find_pets_by_status_call(
             options=options,
@@ -491,7 +491,7 @@ class AdoptionsApi(BaseApi):
         """Fetch the decision on an adoption
         Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
         :param adoption_id:  (required)
-        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
         :return: AdoptionResult
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -522,7 +522,7 @@ class AdoptionsApi(BaseApi):
         """Fetch the decision on an adoption, with its status code, headers and body.
         Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
         :param adoption_id:  (required)
-        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -660,7 +660,7 @@ class AdoptionsApi(BaseApi):
         """Upload the signed adoption contract
         :param adoption_id:  (required)
         :param body:  (required)
-        :param options: The per-call timeout, retry count, headers and raw query.
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
@@ -681,7 +681,7 @@ class AdoptionsApi(BaseApi):
         """Upload the signed adoption contract, with its status code, headers and body.
         :param adoption_id:  (required)
         :param body:  (required)
-        :param options: The per-call timeout, retry count, headers and raw query.
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404

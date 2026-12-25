@@ -19,11 +19,13 @@ from petstore_client.models.pet import Pet
 from petstore_client.models.pet_catalog_page import PetCatalogPage
 from petstore_client.api.options.list_pet_catalog_options import ListPetCatalogOptions
 from petstore_client.api.options.list_pet_feed_options import ListPetFeedOptions
+from petstore_client.api.options.list_pet_next_url_options import ListPetNextUrlOptions
 from petstore_client.api.pet_api import PetApi
 from petstore_client.api.store_api import StoreApi
 from petstore_client.api_http_response import ResponseHeaders
 from petstore_client.api_result import ApiResult
 from petstore_client.auth.authenticator import Authenticator
+from petstore_client.auth.bearer_authenticator import BearerAuthenticator
 from petstore_client.configuration import Configuration
 from petstore_client.default_api_client import DefaultApiClient
 from petstore_client.errors import ApiException, NetworkException, OpenAPIException
@@ -279,6 +281,51 @@ def _next_url_server(raw_server: Any, pages: int) -> _PagedServer:
 
 
 class TestPagedLists:
+    @pytest.mark.bhv("pagination960")
+    async def test_a_request_url_is_the_first_page_only_and_the_next_page_is_requested_as_the_document_says(
+        self, raw_server: Any
+    ) -> None:
+        server = _catalog_server(raw_server, 3, 1)
+        paginator = _pet_api(server).list_pet_catalog_pages(
+            ListPetCatalogOptions(request_url=server.url + "/saved/list?cursor=c1")
+        )
+        # Every read starts again from the URL.
+        for _ in range(2):
+            assert await _names(paginator) == ["p1-0", "p2-0"]
+        assert _params_seen(server, "cursor") == ["c1", "c2", "c1", "c2"]
+        assert [request.path == "/saved/list" for request in server.seen] == [
+            True,
+            False,
+            True,
+            False,
+        ]
+
+        links = _next_url_server(raw_server, 3)
+        following = _pet_api(links).list_pet_next_url_pages(
+            ListPetNextUrlOptions(
+                request_url=links.url + "/saved/feed?p=1", raw_query="extra=1"
+            )
+        )
+        assert await _names(following) == ["f1", "f2"]
+        assert [request.path for request in links.seen] == ["/saved/feed", "/pet/next"]
+        assert _params_seen(links, "extra") == ["1", None], (
+            "the next URL holds the whole query"
+        )
+
+        # A next link relative to a base URL with user information is no foreign URL.
+        base = "https://user:pass@api.example.com/v1"
+        api = PetApi(
+            None, Configuration(base_url=base), BearerAuthenticator(base, "t0")
+        )
+        for url, sent in (
+            (base + "/pet/feed?page=1", "Bearer t0"),
+            ("https://user:other@api.example.com/v1", None),
+        ):
+            built = await api.list_pet_feed_as_request(
+                ListPetFeedOptions(request_url=url)
+            )
+            assert built.headers.get("Authorization") == sent
+
     @pytest.mark.bhv("pagination001")
     async def test_a_paged_operation_reads_no_page_until_the_first_item_or_page_is_requested(
         self, raw_server: Any

@@ -2120,6 +2120,20 @@ private final class FakeAdoptionsApi: AdoptionsApiProtocol, @unchecked Sendable 
     throw NotFoundException(message: "missing")
   }
 
+  public func createAdoptionAsRequest(adoption: Adoption, options: CreateAdoptionOptions?)
+    async throws -> BuiltRequest
+  {
+    record("createAdoptionAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func createAdoptionWithStreamingResponse(
+    adoption: Adoption, options: CreateAdoptionOptions?
+  ) async throws -> ByteStream {
+    record("createAdoptionWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   @available(
     *, deprecated,
     message:
@@ -2148,6 +2162,30 @@ private final class FakeAdoptionsApi: AdoptionsApiProtocol, @unchecked Sendable 
     throw NotFoundException(message: "missing")
   }
 
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
+  public func findPetsByStatusAsRequest(options: FindPetsByStatusOptions?) async throws
+    -> BuiltRequest
+  {
+    record("findPetsByStatusAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
+  public func findPetsByStatusWithStreamingResponse(options: FindPetsByStatusOptions?) async throws
+    -> ByteStream
+  {
+    record("findPetsByStatusWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getAdoption(adoptionId: UUID, options: GetAdoptionOptions?) async throws
     -> AdoptionResult
   {
@@ -2172,6 +2210,20 @@ private final class FakeAdoptionsApi: AdoptionsApiProtocol, @unchecked Sendable 
     throw NotFoundException(message: "missing")
   }
 
+  public func getAdoptionAsRequest(adoptionId: UUID, options: GetAdoptionOptions?) async throws
+    -> BuiltRequest
+  {
+    record("getAdoptionAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getAdoptionWithStreamingResponse(adoptionId: UUID, options: GetAdoptionOptions?)
+    async throws -> ByteStream
+  {
+    record("getAdoptionWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func uploadAdoptionContract(
     adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions?
   ) async throws {
@@ -2193,6 +2245,13 @@ private final class FakeAdoptionsApi: AdoptionsApiProtocol, @unchecked Sendable 
     var call = "uploadAdoptionContractWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func uploadAdoptionContractAsRequest(
+    adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions?
+  ) async throws -> BuiltRequest {
+    record("uploadAdoptionContractAsRequest")
     throw NotFoundException(message: "missing")
   }
 }
@@ -2232,6 +2291,20 @@ private final class FakeDocumentsApi: DocumentsApiProtocol, @unchecked Sendable 
     record(call)
     throw NotFoundException(message: "missing")
   }
+
+  public func searchDocumentsAsRequest(options: SearchDocumentsOptions?) async throws
+    -> BuiltRequest
+  {
+    record("searchDocumentsAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func searchDocumentsWithStreamingResponse(options: SearchDocumentsOptions?) async throws
+    -> ByteStream
+  {
+    record("searchDocumentsWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
 }
 
 /* A hand-written fake of the HealthApi group: it implements every operation, records each
@@ -2269,6 +2342,18 @@ private final class FakeHealthApi: HealthApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func pingHealthAsRequest(options: PingHealthOptions?) async throws -> BuiltRequest {
+    record("pingHealthAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func pingHealthWithStreamingResponse(options: PingHealthOptions?) async throws
+    -> ByteStream
+  {
+    record("pingHealthWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func probeHealth(probe: ProbeHealthProbeParameter, options: ProbeHealthOptions?)
     async throws -> String
   {
@@ -2290,6 +2375,20 @@ private final class FakeHealthApi: HealthApiProtocol, @unchecked Sendable {
     var call = "probeHealthWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func probeHealthAsRequest(probe: ProbeHealthProbeParameter, options: ProbeHealthOptions?)
+    async throws -> BuiltRequest
+  {
+    record("probeHealthAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func probeHealthWithStreamingResponse(
+    probe: ProbeHealthProbeParameter, options: ProbeHealthOptions?
+  ) async throws -> ByteStream {
+    record("probeHealthWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 }
@@ -2332,6 +2431,20 @@ private final class FakeNoticesApi: NoticesApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func acknowledgeNoticeAsRequest(options: AcknowledgeNoticeOptions?) async throws
+    -> BuiltRequest
+  {
+    record("acknowledgeNoticeAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func acknowledgeNoticeWithStreamingResponse(options: AcknowledgeNoticeOptions?)
+    async throws -> ByteStream
+  {
+    record("acknowledgeNoticeWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func attachNoticeImage(
     body: BodySource, options: AttachNoticeImageOptions?, requestContentType: String?
   ) async throws {
@@ -2349,6 +2462,13 @@ private final class FakeNoticesApi: NoticesApiProtocol, @unchecked Sendable {
     var call = "attachNoticeImageWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func attachNoticeImageAsRequest(
+    body: BodySource, options: AttachNoticeImageOptions?, requestContentType: String?
+  ) async throws -> BuiltRequest {
+    record("attachNoticeImageAsRequest")
     throw NotFoundException(message: "missing")
   }
 }
@@ -2387,6 +2507,18 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func addPetAsRequest(pet: Pet, options: AddPetOptions?) async throws -> BuiltRequest {
+    record("addPetAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func addPetWithStreamingResponse(pet: Pet, options: AddPetOptions?) async throws
+    -> ByteStream
+  {
+    record("addPetWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func addPetLabel(petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions?)
     async throws
   {
@@ -2408,6 +2540,13 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "addPetLabelWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func addPetLabelAsRequest(petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions?)
+    async throws -> BuiltRequest
+  {
+    record("addPetLabelAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -2433,6 +2572,13 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func addPetLabelFormAsRequest(petId: Int64, options: AddPetLabelFormOptions) async throws
+    -> BuiltRequest
+  {
+    record("addPetLabelFormAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
   public func addPetPhotos(petId: Int64, options: AddPetPhotosOptions) async throws -> [Photo] {
     let parts: [String] = [
       String(describing: petId)
@@ -2452,6 +2598,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "addPetPhotosWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func addPetPhotosAsRequest(petId: Int64, options: AddPetPhotosOptions) async throws
+    -> BuiltRequest
+  {
+    record("addPetPhotosAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func addPetPhotosWithStreamingResponse(petId: Int64, options: AddPetPhotosOptions)
+    async throws -> ByteStream
+  {
+    record("addPetPhotosWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -2479,6 +2639,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func addPetTreatmentAsRequest(
+    petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions?
+  ) async throws -> BuiltRequest {
+    record("addPetTreatmentAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func addPetTreatmentWithStreamingResponse(
+    petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions?
+  ) async throws -> ByteStream {
+    record("addPetTreatmentWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func appendPetNote(petId: Int64, options: AppendPetNoteOptions?) async throws {
     let parts: [String] = [
       String(describing: petId)
@@ -2498,6 +2672,13 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "appendPetNoteWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func appendPetNoteAsRequest(petId: Int64, options: AppendPetNoteOptions?) async throws
+    -> BuiltRequest
+  {
+    record("appendPetNoteAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -2525,6 +2706,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func attachPetFilesAsRequest(petId: Int64, options: AttachPetFilesOptions) async throws
+    -> BuiltRequest
+  {
+    record("attachPetFilesAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func attachPetFilesWithStreamingResponse(petId: Int64, options: AttachPetFilesOptions)
+    async throws -> ByteStream
+  {
+    record("attachPetFilesWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func attachPetImage(petId: Int64, options: AttachPetImageOptions) async throws
     -> ApiResponse
   {
@@ -2549,6 +2744,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func attachPetImageAsRequest(petId: Int64, options: AttachPetImageOptions) async throws
+    -> BuiltRequest
+  {
+    record("attachPetImageAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func attachPetImageWithStreamingResponse(petId: Int64, options: AttachPetImageOptions)
+    async throws -> ByteStream
+  {
+    record("attachPetImageWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws
     -> Adoption
   {
@@ -2566,6 +2775,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "createAdoptionWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func createAdoptionAsRequest(adoption: Adoption, options: CreateAdoptionOptions?)
+    async throws -> BuiltRequest
+  {
+    record("createAdoptionAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func createAdoptionWithStreamingResponse(
+    adoption: Adoption, options: CreateAdoptionOptions?
+  ) async throws -> ByteStream {
+    record("createAdoptionWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -2588,6 +2811,13 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "deletePetWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func deletePetAsRequest(petId: Int64, options: DeletePetOptions?) async throws
+    -> BuiltRequest
+  {
+    record("deletePetAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -2617,6 +2847,13 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func downloadPetDocumentAsRequest(
+    petId: Int64, documentId: Int64, options: DownloadPetDocumentOptions?
+  ) async throws -> BuiltRequest {
+    record("downloadPetDocumentAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
   public func findPetsBornOn(bornOn: DateComponents, options: FindPetsBornOnOptions?) async throws
     -> [Pet]
   {
@@ -2638,6 +2875,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "findPetsBornOnWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func findPetsBornOnAsRequest(bornOn: DateComponents, options: FindPetsBornOnOptions?)
+    async throws -> BuiltRequest
+  {
+    record("findPetsBornOnAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func findPetsBornOnWithStreamingResponse(
+    bornOn: DateComponents, options: FindPetsBornOnOptions?
+  ) async throws -> ByteStream {
+    record("findPetsBornOnWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -2669,6 +2920,30 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
+  public func findPetsByStatusAsRequest(options: FindPetsByStatusOptions?) async throws
+    -> BuiltRequest
+  {
+    record("findPetsByStatusAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
+  public func findPetsByStatusWithStreamingResponse(options: FindPetsByStatusOptions?) async throws
+    -> ByteStream
+  {
+    record("findPetsByStatusWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getExternalPetInfo(
     petId: Int64, server: (any GetExternalPetInfoServer)?, options: GetExternalPetInfoOptions?
   ) async throws -> Pet {
@@ -2690,6 +2965,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getExternalPetInfoWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getExternalPetInfoAsRequest(
+    petId: Int64, server: (any GetExternalPetInfoServer)?, options: GetExternalPetInfoOptions?
+  ) async throws -> BuiltRequest {
+    record("getExternalPetInfoAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getExternalPetInfoWithStreamingResponse(
+    petId: Int64, server: (any GetExternalPetInfoServer)?, options: GetExternalPetInfoOptions?
+  ) async throws -> ByteStream {
+    record("getExternalPetInfoWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -2717,6 +3006,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getMultiServerPetInfoAsRequest(
+    petId: Int64, server: (any GetMultiServerPetInfoServer)?, options: GetMultiServerPetInfoOptions?
+  ) async throws -> BuiltRequest {
+    record("getMultiServerPetInfoAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getMultiServerPetInfoWithStreamingResponse(
+    petId: Int64, server: (any GetMultiServerPetInfoServer)?, options: GetMultiServerPetInfoOptions?
+  ) async throws -> ByteStream {
+    record("getMultiServerPetInfoWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getPetAvatar(petId: Int64, options: GetPetAvatarOptions?) async throws -> ByteStream {
     let parts: [String] = [
       String(describing: petId)
@@ -2736,6 +3039,13 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetAvatarWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetAvatarAsRequest(petId: Int64, options: GetPetAvatarOptions?) async throws
+    -> BuiltRequest
+  {
+    record("getPetAvatarAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -2760,6 +3070,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetAvatarThumbnailWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetAvatarThumbnailAsRequest(petId: Int64, options: GetPetAvatarThumbnailOptions?)
+    async throws -> BuiltRequest
+  {
+    record("getPetAvatarThumbnailAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetAvatarThumbnailWithStreamingResponse(
+    petId: Int64, options: GetPetAvatarThumbnailOptions?
+  ) async throws -> ByteStream {
+    record("getPetAvatarThumbnailWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -2789,6 +3113,22 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  @available(*, deprecated, message: "This operation is deprecated.")
+  public func getPetByIdAsRequest(
+    petId: Int64, server: (any GetPetByIdServer)?, options: GetPetByIdOptions?
+  ) async throws -> BuiltRequest {
+    record("getPetByIdAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  @available(*, deprecated, message: "This operation is deprecated.")
+  public func getPetByIdWithStreamingResponse(
+    petId: Int64, server: (any GetPetByIdServer)?, options: GetPetByIdOptions?
+  ) async throws -> ByteStream {
+    record("getPetByIdWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getPetByName(name: String, options: GetPetByNameOptions) async throws -> Pet {
     let parts: [String] = [
       String(describing: name)
@@ -2811,6 +3151,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getPetByNameAsRequest(name: String, options: GetPetByNameOptions) async throws
+    -> BuiltRequest
+  {
+    record("getPetByNameAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetByNameWithStreamingResponse(name: String, options: GetPetByNameOptions)
+    async throws -> ByteStream
+  {
+    record("getPetByNameWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getPetByNote(options: GetPetByNoteOptions) async throws -> Pet {
     let parts: [String] = []
     var call = "getPetByNote(" + parts.joined(separator: ",") + ")"
@@ -2825,6 +3179,18 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetByNoteWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetByNoteAsRequest(options: GetPetByNoteOptions) async throws -> BuiltRequest {
+    record("getPetByNoteAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetByNoteWithStreamingResponse(options: GetPetByNoteOptions) async throws
+    -> ByteStream
+  {
+    record("getPetByNoteWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -2849,6 +3215,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetPassportWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetPassportAsRequest(petId: Int64, options: GetPetPassportOptions?) async throws
+    -> BuiltRequest
+  {
+    record("getPetPassportAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetPassportWithStreamingResponse(petId: Int64, options: GetPetPassportOptions?)
+    async throws -> ByteStream
+  {
+    record("getPetPassportWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -2878,6 +3258,13 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getPetPhotoAsRequest(petId: Int64, photoId: Int64, options: GetPetPhotoOptions?)
+    async throws -> BuiltRequest
+  {
+    record("getPetPhotoAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getPetPhotoJpeg(petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions?)
     async throws -> ByteStream
   {
@@ -2901,6 +3288,13 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetPhotoJpegWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetPhotoJpegAsRequest(
+    petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions?
+  ) async throws -> BuiltRequest {
+    record("getPetPhotoJpegAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -2930,6 +3324,13 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getPetPhotoPngAsRequest(petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions?)
+    async throws -> BuiltRequest
+  {
+    record("getPetPhotoPngAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getPetSummary(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions)
     async throws -> String
   {
@@ -2953,6 +3354,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetSummaryWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetSummaryAsRequest(
+    petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
+  ) async throws -> BuiltRequest {
+    record("getPetSummaryAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetSummaryWithStreamingResponse(
+    petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
+  ) async throws -> ByteStream {
+    record("getPetSummaryWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -2982,6 +3397,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getPetTagAsRequest(petId: Int64, tagName: String, options: GetPetTagOptions?)
+    async throws -> BuiltRequest
+  {
+    record("getPetTagAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getPetTagWithStreamingResponse(
+    petId: Int64, tagName: String, options: GetPetTagOptions?
+  ) async throws -> ByteStream {
+    record("getPetTagWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getStagingPetInfo(
     petId: Int64, server: (any GetStagingPetInfoServer)?, options: GetStagingPetInfoOptions?
   ) async throws -> Pet {
@@ -3006,6 +3435,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getStagingPetInfoAsRequest(
+    petId: Int64, server: (any GetStagingPetInfoServer)?, options: GetStagingPetInfoOptions?
+  ) async throws -> BuiltRequest {
+    record("getStagingPetInfoAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getStagingPetInfoWithStreamingResponse(
+    petId: Int64, server: (any GetStagingPetInfoServer)?, options: GetStagingPetInfoOptions?
+  ) async throws -> ByteStream {
+    record("getStagingPetInfoWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func listPetArchive(options: ListPetArchiveOptions?) async throws -> PetArchivePage {
     let parts: [String] = []
     var call = "listPetArchive(" + parts.joined(separator: ",") + ")"
@@ -3021,6 +3464,19 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetArchiveWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func listPetArchiveAsRequest(options: ListPetArchiveOptions?) async throws -> BuiltRequest
+  {
+    record("listPetArchiveAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func listPetArchiveWithStreamingResponse(options: ListPetArchiveOptions?) async throws
+    -> ByteStream
+  {
+    record("listPetArchiveWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -3052,6 +3508,19 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       items: { _ in nil }, next: { _ in nil })
   }
 
+  public func listPetCatalogAsRequest(options: ListPetCatalogOptions?) async throws -> BuiltRequest
+  {
+    record("listPetCatalogAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func listPetCatalogWithStreamingResponse(options: ListPetCatalogOptions?) async throws
+    -> ByteStream
+  {
+    record("listPetCatalogWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func listPetEvents(options: ListPetEventsOptions?) async throws -> PetEventPage {
     let parts: [String] = []
     var call = "listPetEvents(" + parts.joined(separator: ",") + ")"
@@ -3078,6 +3547,18 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
         throw NotFoundException(message: "missing")
       },
       items: { _ in nil }, next: { _ in nil })
+  }
+
+  public func listPetEventsAsRequest(options: ListPetEventsOptions?) async throws -> BuiltRequest {
+    record("listPetEventsAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func listPetEventsWithStreamingResponse(options: ListPetEventsOptions?) async throws
+    -> ByteStream
+  {
+    record("listPetEventsWithStreamingResponse")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetFeed(options: ListPetFeedOptions?) async throws -> [Pet] {
@@ -3107,6 +3588,18 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       items: { _ in nil })
   }
 
+  public func listPetFeedAsRequest(options: ListPetFeedOptions?) async throws -> BuiltRequest {
+    record("listPetFeedAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func listPetFeedWithStreamingResponse(options: ListPetFeedOptions?) async throws
+    -> ByteStream
+  {
+    record("listPetFeedWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func listPetMatches(options: ListPetMatchesOptions?) async throws -> PetMatchPage {
     let parts: [String] = []
     var call = "listPetMatches(" + parts.joined(separator: ",") + ")"
@@ -3122,6 +3615,19 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetMatchesWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func listPetMatchesAsRequest(options: ListPetMatchesOptions?) async throws -> BuiltRequest
+  {
+    record("listPetMatchesAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func listPetMatchesWithStreamingResponse(options: ListPetMatchesOptions?) async throws
+    -> ByteStream
+  {
+    record("listPetMatchesWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -3153,6 +3659,19 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       items: { _ in nil }, next: { _ in nil })
   }
 
+  public func listPetNextUrlAsRequest(options: ListPetNextUrlOptions?) async throws -> BuiltRequest
+  {
+    record("listPetNextUrlAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func listPetNextUrlWithStreamingResponse(options: ListPetNextUrlOptions?) async throws
+    -> ByteStream
+  {
+    record("listPetNextUrlWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func listPetNotes(options: ListPetNotesOptions?) async throws -> PetNotePage {
     let parts: [String] = []
     var call = "listPetNotes(" + parts.joined(separator: ",") + ")"
@@ -3181,6 +3700,18 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       items: { _ in nil }, next: { _ in nil })
   }
 
+  public func listPetNotesAsRequest(options: ListPetNotesOptions?) async throws -> BuiltRequest {
+    record("listPetNotesAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func listPetNotesWithStreamingResponse(options: ListPetNotesOptions?) async throws
+    -> ByteStream
+  {
+    record("listPetNotesWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func listPetOffsets(options: ListPetOffsetsOptions?) async throws -> PetOffsetPage {
     let parts: [String] = []
     var call = "listPetOffsets(" + parts.joined(separator: ",") + ")"
@@ -3207,6 +3738,19 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
         throw NotFoundException(message: "missing")
       },
       items: { _ in nil })
+  }
+
+  public func listPetOffsetsAsRequest(options: ListPetOffsetsOptions?) async throws -> BuiltRequest
+  {
+    record("listPetOffsetsAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func listPetOffsetsWithStreamingResponse(options: ListPetOffsetsOptions?) async throws
+    -> ByteStream
+  {
+    record("listPetOffsetsWithStreamingResponse")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetPageNumbers(options: ListPetPageNumbersOptions?) async throws
@@ -3239,6 +3783,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       items: { _ in nil })
   }
 
+  public func listPetPageNumbersAsRequest(options: ListPetPageNumbersOptions?) async throws
+    -> BuiltRequest
+  {
+    record("listPetPageNumbersAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func listPetPageNumbersWithStreamingResponse(options: ListPetPageNumbersOptions?)
+    async throws -> ByteStream
+  {
+    record("listPetPageNumbersWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func listPetsAfter(options: ListPetsAfterOptions?) async throws -> PetAfterPage {
     let parts: [String] = []
     var call = "listPetsAfter(" + parts.joined(separator: ",") + ")"
@@ -3267,6 +3825,18 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       items: { _ in nil }, next: { _ in nil }, hasMore: { _ in nil })
   }
 
+  public func listPetsAfterAsRequest(options: ListPetsAfterOptions?) async throws -> BuiltRequest {
+    record("listPetsAfterAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func listPetsAfterWithStreamingResponse(options: ListPetsAfterOptions?) async throws
+    -> ByteStream
+  {
+    record("listPetsAfterWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func postNote(postNoteRequest: PostNoteRequest, options: PostNoteOptions?) async throws {
     let parts: [String] = []
     var call = "postNote(" + parts.joined(separator: ",") + ")"
@@ -3282,6 +3852,13 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "postNoteWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func postNoteAsRequest(postNoteRequest: PostNoteRequest, options: PostNoteOptions?)
+    async throws -> BuiltRequest
+  {
+    record("postNoteAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -3305,6 +3882,13 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func postNoteXmlAsRequest(postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions?)
+    async throws -> BuiltRequest
+  {
+    record("postNoteXmlAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
   public func readPetAsMachine(petId: Int64, options: ReadPetAsMachineOptions?) async throws -> Pet
   {
     let parts: [String] = [
@@ -3325,6 +3909,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "readPetAsMachineWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func readPetAsMachineAsRequest(petId: Int64, options: ReadPetAsMachineOptions?)
+    async throws -> BuiltRequest
+  {
+    record("readPetAsMachineAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func readPetAsMachineWithStreamingResponse(petId: Int64, options: ReadPetAsMachineOptions?)
+    async throws -> ByteStream
+  {
+    record("readPetAsMachineWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -3358,6 +3956,16 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func recordPetCatalogEntryAsRequest(
+    petId: Int64,
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+    options: RecordPetCatalogEntryOptions?
+  ) async throws -> BuiltRequest {
+    record("recordPetCatalogEntryAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
   public func registerPetWebhook(petId: Int64, options: RegisterPetWebhookOptions) async throws {
     let parts: [String] = [
       String(describing: petId)
@@ -3377,6 +3985,13 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "registerPetWebhookWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func registerPetWebhookAsRequest(petId: Int64, options: RegisterPetWebhookOptions)
+    async throws -> BuiltRequest
+  {
+    record("registerPetWebhookAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -3401,6 +4016,13 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "schedulePetReminderWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func schedulePetReminderAsRequest(
+    petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel?
+  ) async throws -> BuiltRequest {
+    record("schedulePetReminderAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -3433,6 +4055,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       items: { _ in nil }, next: { _ in nil })
   }
 
+  public func searchPetsByOwnerAsRequest(options: SearchPetsByOwnerOptions) async throws
+    -> BuiltRequest
+  {
+    record("searchPetsByOwnerAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func searchPetsByOwnerWithStreamingResponse(options: SearchPetsByOwnerOptions) async throws
+    -> ByteStream
+  {
+    record("searchPetsByOwnerWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func setPetAvatar(
     petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions?
   ) async throws {
@@ -3454,6 +4090,13 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "setPetAvatarWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func setPetAvatarAsRequest(
+    petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions?
+  ) async throws -> BuiltRequest {
+    record("setPetAvatarAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -3481,6 +4124,13 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func setPetAvatarJpegAsRequest(
+    petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions?
+  ) async throws -> BuiltRequest {
+    record("setPetAvatarJpegAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
   public func setPetAvatarPng(petId: Int64, body: BodySource, options: SetPetAvatarPngOptions?)
     async throws
   {
@@ -3502,6 +4152,13 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "setPetAvatarPngWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func setPetAvatarPngAsRequest(
+    petId: Int64, body: BodySource, options: SetPetAvatarPngOptions?
+  ) async throws -> BuiltRequest {
+    record("setPetAvatarPngAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -3531,6 +4188,14 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func setPetAvatarThumbnailAsRequest(
+    petId: Int64, setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
+    options: SetPetAvatarThumbnailOptions?
+  ) async throws -> BuiltRequest {
+    record("setPetAvatarThumbnailAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
   public func setPetPreferences(petId: Int64, options: SetPetPreferencesOptions) async throws
     -> ApiResponse
   {
@@ -3555,6 +4220,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func setPetPreferencesAsRequest(petId: Int64, options: SetPetPreferencesOptions)
+    async throws -> BuiltRequest
+  {
+    record("setPetPreferencesAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func setPetPreferencesWithStreamingResponse(
+    petId: Int64, options: SetPetPreferencesOptions
+  ) async throws -> ByteStream {
+    record("setPetPreferencesWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func updatePet(petId: Int64, pet: Pet, options: UpdatePetOptions?) async throws -> Pet {
     let parts: [String] = [
       String(describing: petId)
@@ -3574,6 +4253,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "updatePetWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func updatePetAsRequest(petId: Int64, pet: Pet, options: UpdatePetOptions?) async throws
+    -> BuiltRequest
+  {
+    record("updatePetAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func updatePetWithStreamingResponse(petId: Int64, pet: Pet, options: UpdatePetOptions?)
+    async throws -> ByteStream
+  {
+    record("updatePetWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -3601,6 +4294,13 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func updatePetProfileAsRequest(
+    petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions?
+  ) async throws -> BuiltRequest {
+    record("updatePetProfileAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
   public func uploadPetCertificate(petId: Int64, options: UploadPetCertificateOptions) async throws
     -> ApiResponse
   {
@@ -3622,6 +4322,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "uploadPetCertificateWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func uploadPetCertificateAsRequest(petId: Int64, options: UploadPetCertificateOptions)
+    async throws -> BuiltRequest
+  {
+    record("uploadPetCertificateAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func uploadPetCertificateWithStreamingResponse(
+    petId: Int64, options: UploadPetCertificateOptions
+  ) async throws -> ByteStream {
+    record("uploadPetCertificateWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -3649,6 +4363,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func uploadPetDocumentAsRequest(petId: Int64, options: UploadPetDocumentOptions)
+    async throws -> BuiltRequest
+  {
+    record("uploadPetDocumentAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func uploadPetDocumentWithStreamingResponse(
+    petId: Int64, options: UploadPetDocumentOptions
+  ) async throws -> ByteStream {
+    record("uploadPetDocumentWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func uploadPetDocumentOctet(
     petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions?
   ) async throws -> ApiResponse {
@@ -3673,6 +4401,20 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func uploadPetDocumentOctetAsRequest(
+    petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions?
+  ) async throws -> BuiltRequest {
+    record("uploadPetDocumentOctetAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func uploadPetDocumentOctetWithStreamingResponse(
+    petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions?
+  ) async throws -> ByteStream {
+    record("uploadPetDocumentOctetWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func uploadPetScan(
     petId: Int64, body: BodySource, options: UploadPetScanOptions?, requestContentType: String?
   ) async throws -> ByteStream {
@@ -3694,6 +4436,13 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "uploadPetScanWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func uploadPetScanAsRequest(
+    petId: Int64, body: BodySource, options: UploadPetScanOptions?, requestContentType: String?
+  ) async throws -> BuiltRequest {
+    record("uploadPetScanAsRequest")
     throw NotFoundException(message: "missing")
   }
 }
@@ -3740,6 +4489,20 @@ private final class FakeProblemsApi: ProblemsApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getFallbackAsRequest(fallbackId: String, options: GetFallbackOptions?) async throws
+    -> BuiltRequest
+  {
+    record("getFallbackAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getFallbackWithStreamingResponse(fallbackId: String, options: GetFallbackOptions?)
+    async throws -> ByteStream
+  {
+    record("getFallbackWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getMember(memberId: String, options: GetMemberOptions?) async throws -> ModelResult {
     let parts: [String] = [
       String(describing: memberId)
@@ -3759,6 +4522,20 @@ private final class FakeProblemsApi: ProblemsApiProtocol, @unchecked Sendable {
     var call = "getMemberWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getMemberAsRequest(memberId: String, options: GetMemberOptions?) async throws
+    -> BuiltRequest
+  {
+    record("getMemberAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getMemberWithStreamingResponse(memberId: String, options: GetMemberOptions?)
+    async throws -> ByteStream
+  {
+    record("getMemberWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -3785,6 +4562,20 @@ private final class FakeProblemsApi: ProblemsApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getProjectAsRequest(projectId: String, options: GetProjectOptions?) async throws
+    -> BuiltRequest
+  {
+    record("getProjectAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getProjectWithStreamingResponse(projectId: String, options: GetProjectOptions?)
+    async throws -> ByteStream
+  {
+    record("getProjectWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getRange(rangeId: String, options: GetRangeOptions?) async throws -> ModelResult {
     let parts: [String] = [
       String(describing: rangeId)
@@ -3804,6 +4595,20 @@ private final class FakeProblemsApi: ProblemsApiProtocol, @unchecked Sendable {
     var call = "getRangeWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getRangeAsRequest(rangeId: String, options: GetRangeOptions?) async throws
+    -> BuiltRequest
+  {
+    record("getRangeAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getRangeWithStreamingResponse(rangeId: String, options: GetRangeOptions?) async throws
+    -> ByteStream
+  {
+    record("getRangeWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -3831,6 +4636,20 @@ private final class FakeProblemsApi: ProblemsApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getUpstreamAsRequest(upstreamId: String, options: GetUpstreamOptions?) async throws
+    -> BuiltRequest
+  {
+    record("getUpstreamAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getUpstreamWithStreamingResponse(upstreamId: String, options: GetUpstreamOptions?)
+    async throws -> ByteStream
+  {
+    record("getUpstreamWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func takeLock(lockId: String, options: TakeLockOptions?) async throws -> ModelResult {
     let parts: [String] = [
       String(describing: lockId)
@@ -3850,6 +4669,20 @@ private final class FakeProblemsApi: ProblemsApiProtocol, @unchecked Sendable {
     var call = "takeLockWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func takeLockAsRequest(lockId: String, options: TakeLockOptions?) async throws
+    -> BuiltRequest
+  {
+    record("takeLockAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func takeLockWithStreamingResponse(lockId: String, options: TakeLockOptions?) async throws
+    -> ByteStream
+  {
+    record("takeLockWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 }
@@ -3890,6 +4723,18 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func auditShelvesAsRequest(options: AuditShelvesOptions?) async throws -> BuiltRequest {
+    record("auditShelvesAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func auditShelvesWithStreamingResponse(options: AuditShelvesOptions?) async throws
+    -> ByteStream
+  {
+    record("auditShelvesWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func auditr153(options: AUDITR153Options?) async throws {
     let parts: [String] = []
     var call = "auditr153(" + parts.joined(separator: ",") + ")"
@@ -3903,6 +4748,11 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "auditr153WithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func auditr153AsRequest(options: AUDITR153Options?) async throws -> BuiltRequest {
+    record("auditr153AsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -3924,6 +4774,18 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func countShelvesAsRequest(options: CountShelvesOptions?) async throws -> BuiltRequest {
+    record("countShelvesAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func countShelvesWithStreamingResponse(options: CountShelvesOptions?) async throws
+    -> ByteStream
+  {
+    record("countShelvesWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func createAccount(account: Account, options: CreateAccountOptions?) async throws
     -> Account
   {
@@ -3941,6 +4803,20 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "createAccountWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func createAccountAsRequest(account: Account, options: CreateAccountOptions?) async throws
+    -> BuiltRequest
+  {
+    record("createAccountAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func createAccountWithStreamingResponse(account: Account, options: CreateAccountOptions?)
+    async throws -> ByteStream
+  {
+    record("createAccountWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -3966,6 +4842,13 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func deleteOrderAsRequest(orderId: Int64, options: DeleteOrderOptions?) async throws
+    -> BuiltRequest
+  {
+    record("deleteOrderAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
   public func exportOrderLinesStream(
     options: ExportOrderLinesOptions?, streamOptions: StreamOptions?
   ) async throws -> JsonLinesStream<Order> {
@@ -3973,6 +4856,13 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "exportOrderLinesStream(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func exportOrderLinesStreamAsRequest(
+    options: ExportOrderLinesOptions?, streamOptions: StreamOptions?
+  ) async throws -> BuiltRequest {
+    record("exportOrderLinesStreamAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -3986,6 +4876,13 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func exportOrderPartsStreamAsRequest(
+    options: ExportOrderPartsOptions?, streamOptions: StreamOptions?
+  ) async throws -> BuiltRequest {
+    record("exportOrderPartsStreamAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
   public func exportOrdersStream(options: ExportOrdersOptions?, streamOptions: StreamOptions?)
     async throws -> JsonLinesStream<Order>
   {
@@ -3996,6 +4893,13 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func exportOrdersStreamAsRequest(
+    options: ExportOrdersOptions?, streamOptions: StreamOptions?
+  ) async throws -> BuiltRequest {
+    record("exportOrdersStreamAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
   public func exportOrdersSequenceStream(
     options: ExportOrdersSequenceOptions?, streamOptions: StreamOptions?
   ) async throws -> JsonLinesStream<Order> {
@@ -4003,6 +4907,13 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "exportOrdersSequenceStream(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func exportOrdersSequenceStreamAsRequest(
+    options: ExportOrdersSequenceOptions?, streamOptions: StreamOptions?
+  ) async throws -> BuiltRequest {
+    record("exportOrdersSequenceStreamAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -4024,6 +4935,18 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func exportShelvesAsRequest(options: ExportShelvesOptions?) async throws -> BuiltRequest {
+    record("exportShelvesAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func exportShelvesWithStreamingResponse(options: ExportShelvesOptions?) async throws
+    -> ByteStream
+  {
+    record("exportShelvesWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func followOrders(options: FollowOrdersOptions?) async throws -> Order {
     let parts: [String] = []
     var call = "followOrders(" + parts.joined(separator: ",") + ")"
@@ -4042,6 +4965,18 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func followOrdersAsRequest(options: FollowOrdersOptions?) async throws -> BuiltRequest {
+    record("followOrdersAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func followOrdersWithStreamingResponse(options: FollowOrdersOptions?) async throws
+    -> ByteStream
+  {
+    record("followOrdersWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func followOrdersStream(options: FollowOrdersOptions?, streamOptions: StreamOptions?)
     async throws -> SseStream<Order>
   {
@@ -4049,6 +4984,13 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "followOrdersStream(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func followOrdersStreamAsRequest(
+    options: FollowOrdersOptions?, streamOptions: StreamOptions?
+  ) async throws -> BuiltRequest {
+    record("followOrdersStreamAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -4067,6 +5009,18 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "getAuditTrailWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getAuditTrailAsRequest(options: GetAuditTrailOptions?) async throws -> BuiltRequest {
+    record("getAuditTrailAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getAuditTrailWithStreamingResponse(options: GetAuditTrailOptions?) async throws
+    -> ByteStream
+  {
+    record("getAuditTrailWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -4093,6 +5047,20 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getBySwatchAsRequest(pathSwatch: Swatch, options: GetBySwatchOptions?) async throws
+    -> BuiltRequest
+  {
+    record("getBySwatchAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getBySwatchWithStreamingResponse(pathSwatch: Swatch, options: GetBySwatchOptions?)
+    async throws -> ByteStream
+  {
+    record("getBySwatchWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getDefaults(options: GetDefaultsOptions?) async throws -> Defaults {
     let parts: [String] = []
     var call = "getDefaults(" + parts.joined(separator: ",") + ")"
@@ -4111,6 +5079,18 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getDefaultsAsRequest(options: GetDefaultsOptions?) async throws -> BuiltRequest {
+    record("getDefaultsAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getDefaultsWithStreamingResponse(options: GetDefaultsOptions?) async throws
+    -> ByteStream
+  {
+    record("getDefaultsWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getDepartment(options: GetDepartmentOptions?) async throws -> Department {
     let parts: [String] = []
     var call = "getDepartment(" + parts.joined(separator: ",") + ")"
@@ -4126,6 +5106,18 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "getDepartmentWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getDepartmentAsRequest(options: GetDepartmentOptions?) async throws -> BuiltRequest {
+    record("getDepartmentAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getDepartmentWithStreamingResponse(options: GetDepartmentOptions?) async throws
+    -> ByteStream
+  {
+    record("getDepartmentWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -4149,6 +5141,20 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getGroupedCategoriesAsRequest(options: GetGroupedCategoriesOptions?) async throws
+    -> BuiltRequest
+  {
+    record("getGroupedCategoriesAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getGroupedCategoriesWithStreamingResponse(options: GetGroupedCategoriesOptions?)
+    async throws -> ByteStream
+  {
+    record("getGroupedCategoriesWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getInventory(options: GetInventoryOptions?) async throws -> [String: Int] {
     let parts: [String] = []
     var call = "getInventory(" + parts.joined(separator: ",") + ")"
@@ -4164,6 +5170,18 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "getInventoryWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getInventoryAsRequest(options: GetInventoryOptions?) async throws -> BuiltRequest {
+    record("getInventoryAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getInventoryWithStreamingResponse(options: GetInventoryOptions?) async throws
+    -> ByteStream
+  {
+    record("getInventoryWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -4193,6 +5211,20 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getLedgerEntryAsRequest(
+    accountId: String, pathParam: String, options: GetLedgerEntryOptions?
+  ) async throws -> BuiltRequest {
+    record("getLedgerEntryAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getLedgerEntryWithStreamingResponse(
+    accountId: String, pathParam: String, options: GetLedgerEntryOptions?
+  ) async throws -> ByteStream {
+    record("getLedgerEntryWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getMatrix(options: GetMatrixOptions?) async throws -> [[Int]] {
     let parts: [String] = []
     var call = "getMatrix(" + parts.joined(separator: ",") + ")"
@@ -4206,6 +5238,17 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "getMatrixWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getMatrixAsRequest(options: GetMatrixOptions?) async throws -> BuiltRequest {
+    record("getMatrixAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getMatrixWithStreamingResponse(options: GetMatrixOptions?) async throws -> ByteStream
+  {
+    record("getMatrixWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -4233,6 +5276,20 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getMemoAsRequest(
+    memoId: String, server: (any GetMemoServer)?, options: GetMemoOptions?
+  ) async throws -> BuiltRequest {
+    record("getMemoAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getMemoWithStreamingResponse(
+    memoId: String, server: (any GetMemoServer)?, options: GetMemoOptions?
+  ) async throws -> ByteStream {
+    record("getMemoWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getNativeAmount(options: GetNativeAmountOptions?) async throws -> ExactDecimal {
     let parts: [String] = []
     var call = "getNativeAmount(" + parts.joined(separator: ",") + ")"
@@ -4251,6 +5308,20 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getNativeAmountAsRequest(options: GetNativeAmountOptions?) async throws
+    -> BuiltRequest
+  {
+    record("getNativeAmountAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getNativeAmountWithStreamingResponse(options: GetNativeAmountOptions?) async throws
+    -> ByteStream
+  {
+    record("getNativeAmountWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getNativeValues(options: GetNativeValuesOptions?) async throws -> NativeValues {
     let parts: [String] = []
     var call = "getNativeValues(" + parts.joined(separator: ",") + ")"
@@ -4266,6 +5337,20 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "getNativeValuesWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getNativeValuesAsRequest(options: GetNativeValuesOptions?) async throws
+    -> BuiltRequest
+  {
+    record("getNativeValuesAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getNativeValuesWithStreamingResponse(options: GetNativeValuesOptions?) async throws
+    -> ByteStream
+  {
+    record("getNativeValuesWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -4288,6 +5373,20 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "getOrderByIdWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getOrderByIdAsRequest(orderId: Int64, options: GetOrderByIdOptions?) async throws
+    -> BuiltRequest
+  {
+    record("getOrderByIdAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getOrderByIdWithStreamingResponse(orderId: Int64, options: GetOrderByIdOptions?)
+    async throws -> ByteStream
+  {
+    record("getOrderByIdWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -4315,6 +5414,20 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getOrderByTrackingIdAsRequest(trackingId: UUID, options: GetOrderByTrackingIdOptions)
+    async throws -> BuiltRequest
+  {
+    record("getOrderByTrackingIdAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getOrderByTrackingIdWithStreamingResponse(
+    trackingId: UUID, options: GetOrderByTrackingIdOptions
+  ) async throws -> ByteStream {
+    record("getOrderByTrackingIdWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getStockItem(options: GetStockItemOptions?) async throws -> StockItem {
     let parts: [String] = []
     var call = "getStockItem(" + parts.joined(separator: ",") + ")"
@@ -4330,6 +5443,18 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "getStockItemWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getStockItemAsRequest(options: GetStockItemOptions?) async throws -> BuiltRequest {
+    record("getStockItemAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getStockItemWithStreamingResponse(options: GetStockItemOptions?) async throws
+    -> ByteStream
+  {
+    record("getStockItemWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -4349,6 +5474,17 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getSwatchAsRequest(options: GetSwatchOptions?) async throws -> BuiltRequest {
+    record("getSwatchAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getSwatchWithStreamingResponse(options: GetSwatchOptions?) async throws -> ByteStream
+  {
+    record("getSwatchWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getSwatchGroups(options: GetSwatchGroupsOptions?) async throws -> [[String: Swatch]] {
     let parts: [String] = []
     var call = "getSwatchGroups(" + parts.joined(separator: ",") + ")"
@@ -4364,6 +5500,20 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "getSwatchGroupsWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getSwatchGroupsAsRequest(options: GetSwatchGroupsOptions?) async throws
+    -> BuiltRequest
+  {
+    record("getSwatchGroupsAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getSwatchGroupsWithStreamingResponse(options: GetSwatchGroupsOptions?) async throws
+    -> ByteStream
+  {
+    record("getSwatchGroupsWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -4387,6 +5537,20 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getTimestampGroupsAsRequest(options: GetTimestampGroupsOptions?) async throws
+    -> BuiltRequest
+  {
+    record("getTimestampGroupsAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getTimestampGroupsWithStreamingResponse(options: GetTimestampGroupsOptions?)
+    async throws -> ByteStream
+  {
+    record("getTimestampGroupsWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func getTree(options: GetTreeOptions?) async throws -> TreeNode {
     let parts: [String] = []
     var call = "getTree(" + parts.joined(separator: ",") + ")"
@@ -4400,6 +5564,16 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "getTreeWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getTreeAsRequest(options: GetTreeOptions?) async throws -> BuiltRequest {
+    record("getTreeAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getTreeWithStreamingResponse(options: GetTreeOptions?) async throws -> ByteStream {
+    record("getTreeWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -4425,6 +5599,20 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getWorkspaceAsRequest(quote: String, options: GetWorkspaceOptions) async throws
+    -> BuiltRequest
+  {
+    record("getWorkspaceAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getWorkspaceWithStreamingResponse(quote: String, options: GetWorkspaceOptions)
+    async throws -> ByteStream
+  {
+    record("getWorkspaceWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func headMemo(memoId: String, options: HeadMemoOptions?) async throws {
     let parts: [String] = [
       String(describing: memoId)
@@ -4447,6 +5635,13 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func headMemoAsRequest(memoId: String, options: HeadMemoOptions?) async throws
+    -> BuiltRequest
+  {
+    record("headMemoAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
   public func listNativeAmounts(options: ListNativeAmountsOptions?) async throws -> [ExactDecimal] {
     let parts: [String] = []
     var call = "listNativeAmounts(" + parts.joined(separator: ",") + ")"
@@ -4465,6 +5660,20 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func listNativeAmountsAsRequest(options: ListNativeAmountsOptions?) async throws
+    -> BuiltRequest
+  {
+    record("listNativeAmountsAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func listNativeAmountsWithStreamingResponse(options: ListNativeAmountsOptions?)
+    async throws -> ByteStream
+  {
+    record("listNativeAmountsWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func lookupAccount(options: LookupAccountOptions) async throws -> Account {
     let parts: [String] = []
     var call = "lookupAccount(" + parts.joined(separator: ",") + ")"
@@ -4480,6 +5689,18 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "lookupAccountWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func lookupAccountAsRequest(options: LookupAccountOptions) async throws -> BuiltRequest {
+    record("lookupAccountAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func lookupAccountWithStreamingResponse(options: LookupAccountOptions) async throws
+    -> ByteStream
+  {
+    record("lookupAccountWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -4502,6 +5723,13 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "optionsMemoWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func optionsMemoAsRequest(memoId: String, options: OptionsMemoOptions?) async throws
+    -> BuiltRequest
+  {
+    record("optionsMemoAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -4528,6 +5756,20 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func patchMemoAsRequest(memoId: String, memo: Memo, options: PatchMemoOptions?)
+    async throws -> BuiltRequest
+  {
+    record("patchMemoAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func patchMemoWithStreamingResponse(memoId: String, memo: Memo, options: PatchMemoOptions?)
+    async throws -> ByteStream
+  {
+    record("patchMemoWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func placeOrder(order: Order?, options: PlaceOrderOptions?) async throws -> Order {
     let parts: [String] = []
     var call = "placeOrder(" + parts.joined(separator: ",") + ")"
@@ -4546,6 +5788,20 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func placeOrderAsRequest(order: Order?, options: PlaceOrderOptions?) async throws
+    -> BuiltRequest
+  {
+    record("placeOrderAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func placeOrderWithStreamingResponse(order: Order?, options: PlaceOrderOptions?)
+    async throws -> ByteStream
+  {
+    record("placeOrderWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func planShelves(options: PlanShelvesOptions) async throws -> File2 {
     let parts: [String] = []
     var call = "planShelves(" + parts.joined(separator: ",") + ")"
@@ -4560,6 +5816,18 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "planShelvesWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func planShelvesAsRequest(options: PlanShelvesOptions) async throws -> BuiltRequest {
+    record("planShelvesAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func planShelvesWithStreamingResponse(options: PlanShelvesOptions) async throws
+    -> ByteStream
+  {
+    record("planShelvesWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 
@@ -4581,6 +5849,18 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func reserveStockAsRequest(options: ReserveStockOptions?) async throws -> BuiltRequest {
+    record("reserveStockAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func reserveStockWithStreamingResponse(options: ReserveStockOptions?) async throws
+    -> ByteStream
+  {
+    record("reserveStockWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func searchStore(options: SearchStoreOptions?) async throws -> [Order] {
     let parts: [String] = []
     var call = "searchStore(" + parts.joined(separator: ",") + ")"
@@ -4599,6 +5879,18 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func searchStoreAsRequest(options: SearchStoreOptions?) async throws -> BuiltRequest {
+    record("searchStoreAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func searchStoreWithStreamingResponse(options: SearchStoreOptions?) async throws
+    -> ByteStream
+  {
+    record("searchStoreWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func submitAllowance(allowance: Allowance, options: SubmitAllowanceOptions?) async throws {
     let parts: [String] = []
     var call = "submitAllowance(" + parts.joined(separator: ",") + ")"
@@ -4614,6 +5906,13 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "submitAllowanceWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func submitAllowanceAsRequest(allowance: Allowance, options: SubmitAllowanceOptions?)
+    async throws -> BuiltRequest
+  {
+    record("submitAllowanceAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -4637,6 +5936,20 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func submitTicketAsRequest(submitTicket: SubmitTicket, options: SubmitTicketOptions?)
+    async throws -> BuiltRequest
+  {
+    record("submitTicketAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func submitTicketWithStreamingResponse(
+    submitTicket: SubmitTicket, options: SubmitTicketOptions?
+  ) async throws -> ByteStream {
+    record("submitTicketWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func submitTicket_0(options: SubmitTicket0Options?) async throws {
     let parts: [String] = []
     var call = "submitTicket_0(" + parts.joined(separator: ",") + ")"
@@ -4652,6 +5965,11 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "submitTicket_0WithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func submitTicket_0AsRequest(options: SubmitTicket0Options?) async throws -> BuiltRequest {
+    record("submitTicket_0AsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -4679,6 +5997,20 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func ticketsSettingsAsRequest(ticketCode: String, options: TicketsSettingsOptions?)
+    async throws -> BuiltRequest
+  {
+    record("ticketsSettingsAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func ticketsSettingsWithStreamingResponse(
+    ticketCode: String, options: TicketsSettingsOptions?
+  ) async throws -> ByteStream {
+    record("ticketsSettingsWithStreamingResponse")
+    throw NotFoundException(message: "missing")
+  }
+
   public func traceMemo(memoId: String, options: TraceMemoOptions?) async throws {
     let parts: [String] = [
       String(describing: memoId)
@@ -4701,6 +6033,13 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func traceMemoAsRequest(memoId: String, options: TraceMemoOptions?) async throws
+    -> BuiltRequest
+  {
+    record("traceMemoAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
   public func watchNoticesStream(options: WatchNoticesOptions?, streamOptions: StreamOptions?)
     async throws -> SseStream<String>
   {
@@ -4708,6 +6047,13 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "watchNoticesStream(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func watchNoticesStreamAsRequest(
+    options: WatchNoticesOptions?, streamOptions: StreamOptions?
+  ) async throws -> BuiltRequest {
+    record("watchNoticesStreamAsRequest")
     throw NotFoundException(message: "missing")
   }
 
@@ -4721,6 +6067,13 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func watchOrderEnvelopesStreamAsRequest(
+    options: WatchOrderEnvelopesOptions?, streamOptions: StreamOptions?
+  ) async throws -> BuiltRequest {
+    record("watchOrderEnvelopesStreamAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
   public func watchOrdersStream(options: WatchOrdersOptions?, streamOptions: StreamOptions?)
     async throws -> SseStream<Order>
   {
@@ -4728,6 +6081,13 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     var call = "watchOrdersStream(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func watchOrdersStreamAsRequest(
+    options: WatchOrdersOptions?, streamOptions: StreamOptions?
+  ) async throws -> BuiltRequest {
+    record("watchOrdersStreamAsRequest")
     throw NotFoundException(message: "missing")
   }
 }
@@ -4765,6 +6125,19 @@ private final class FakeTasksApi: TasksApiProtocol, @unchecked Sendable {
     var call = "getCurrentTaskWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getCurrentTaskAsRequest(options: GetCurrentTaskOptions?) async throws -> BuiltRequest
+  {
+    record("getCurrentTaskAsRequest")
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getCurrentTaskWithStreamingResponse(options: GetCurrentTaskOptions?) async throws
+    -> ByteStream
+  {
+    record("getCurrentTaskWithStreamingResponse")
     throw NotFoundException(message: "missing")
   }
 }

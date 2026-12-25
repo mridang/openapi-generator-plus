@@ -81,8 +81,7 @@ public class DocumentsApi extends BaseApi implements DocumentsApiInterface {
    * Calls searchDocuments.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code DocumentShapes}
    * @throws ApiException if fails to make API call
@@ -96,8 +95,7 @@ public class DocumentsApi extends BaseApi implements DocumentsApiInterface {
    * Calls searchDocuments.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code DocumentShapes}
    * @throws ApiException if fails to make API call
@@ -111,7 +109,7 @@ public class DocumentsApi extends BaseApi implements DocumentsApiInterface {
    * Calls searchDocuments.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code DocumentShapes}
    * @throws ApiException if fails to make API call
    */
@@ -124,7 +122,7 @@ public class DocumentsApi extends BaseApi implements DocumentsApiInterface {
    * Calls searchDocuments, with its status code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code DocumentShapes}
    * @throws ApiException if fails to make API call
    */

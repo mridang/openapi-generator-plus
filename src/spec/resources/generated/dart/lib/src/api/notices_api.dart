@@ -10,6 +10,8 @@
 import '../api_result.dart';
 import '../auth/authenticator.dart';
 import '../body_source.dart';
+import '../built_request.dart';
+import '../byte_stream.dart';
 import 'base_api.dart';
 import '../object_serializer.dart';
 import '../errors/api_exception.dart';
@@ -18,8 +20,8 @@ import 'options/acknowledge_notice_options.dart';
 import 'options/attach_notice_image_options.dart';
 
 /// The contract of [NoticesApi]: every operation of the Notices API group and its
-/// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
-/// your own tests.
+/// `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the
+/// class to substitute a hand-written fake in your own tests.
 abstract interface class NoticesApiInterface {
   /// The `acknowledgeNotice` operation.
   Future<NoticeAcknowledgement> acknowledgeNotice(
@@ -28,6 +30,14 @@ abstract interface class NoticesApiInterface {
 
   /// The `acknowledgeNotice` operation with its status code, headers and body.
   Future<ApiResult<NoticeAcknowledgement>> acknowledgeNoticeWithHttpInfo(
+    AcknowledgeNoticeOptions? options,
+  );
+
+  Future<BuiltRequest> acknowledgeNoticeAsRequest(
+    AcknowledgeNoticeOptions? options,
+  );
+
+  Future<ByteStream> acknowledgeNoticeWithStreamingResponse(
     AcknowledgeNoticeOptions? options,
   );
 
@@ -44,6 +54,12 @@ abstract interface class NoticesApiInterface {
     AttachNoticeImageOptions? options, [
     String? requestContentType,
   ]);
+
+  Future<BuiltRequest> attachNoticeImageAsRequest(
+    BodySource body,
+    AttachNoticeImageOptions? options, [
+    String? requestContentType,
+  ]);
 }
 
 /// NoticesApi provides methods for the Notices API group.
@@ -56,7 +72,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
   });
 
   /// Acknowledge a notice
-  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -90,6 +106,27 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
   Future<ApiResult<NoticeAcknowledgement>> acknowledgeNoticeWithHttpInfo(
     AcknowledgeNoticeOptions? options,
   ) async {
+    return invokeForResult<NoticeAcknowledgement>(
+      _acknowledgeNoticeCall(options),
+      returnType: 'NoticeAcknowledgement',
+      deserialize: (body) =>
+          deserialize(body, NoticeAcknowledgement.fromJson)
+              as NoticeAcknowledgement,
+    );
+  }
+
+  /// Builds the request of [acknowledgeNotice] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> acknowledgeNoticeAsRequest(
+    AcknowledgeNoticeOptions? options,
+  ) async {
+    return invokeForRequest(_acknowledgeNoticeCall(options));
+  }
+
+  /* Checks the arguments of acknowledgeNotice and describes its call. */
+  OperationCall _acknowledgeNoticeCall(AcknowledgeNoticeOptions? options) {
     var path = '/notices/acknowledgement';
 
     final queryParams = <String, Object?>{};
@@ -116,33 +153,43 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
     }
     final Object requestBody = formBody;
 
-    return invokeApiForResult<NoticeAcknowledgement>(
-      method: 'POST',
-      operation: 'NoticesApi.acknowledgeNotice',
-      operationId: 'acknowledgeNotice',
-      urlTemplate: '/notices/acknowledgement',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ['application/json'],
-      contentType: 'application/x-www-form-urlencoded',
-      returnType: 'NoticeAcknowledgement',
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
-      deserialize: (body) =>
-          deserialize(body, NoticeAcknowledgement.fromJson)
-              as NoticeAcknowledgement,
+    return atRequestUrl(
+      OperationCall(
+        method: 'POST',
+        operation: 'NoticesApi.acknowledgeNotice',
+        operationId: 'acknowledgeNotice',
+        urlTemplate: '/notices/acknowledgement',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ['application/json'],
+        contentType: 'application/x-www-form-urlencoded',
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 
+  /// Performs [acknowledgeNotice] and returns once the response headers arrive, with the
+  /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
+  /// when you stop early.
+  @override
+  Future<ByteStream> acknowledgeNoticeWithStreamingResponse(
+    AcknowledgeNoticeOptions? options,
+  ) async {
+    return invokeForStreamingResponse(_acknowledgeNoticeCall(options));
+  }
+
   /// Attach an image to the notice board
-  /// `options` The per-call timeout, retry count, headers and raw query.
+  /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
   @override
   Future<void> attachNoticeImage(
     BodySource body,
@@ -159,6 +206,32 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
     AttachNoticeImageOptions? options, [
     String? requestContentType,
   ]) async {
+    return invokeForResult<void>(
+      _attachNoticeImageCall(body, options, requestContentType),
+      returnType: '',
+    );
+  }
+
+  /// Builds the request of [attachNoticeImage] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+  @override
+  Future<BuiltRequest> attachNoticeImageAsRequest(
+    BodySource body,
+    AttachNoticeImageOptions? options, [
+    String? requestContentType,
+  ]) async {
+    return invokeForRequest(
+      _attachNoticeImageCall(body, options, requestContentType),
+    );
+  }
+
+  /* Checks the arguments of attachNoticeImage and describes its call. */
+  OperationCall _attachNoticeImageCall(
+    BodySource body,
+    AttachNoticeImageOptions? options,
+    String? requestContentType,
+  ) {
     var path = '/notices/attachment';
 
     final queryParams = <String, Object?>{};
@@ -194,26 +267,29 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
       );
     }
 
-    return invokeApiForResult<void>(
-      method: 'PUT',
-      operation: 'NoticesApi.attachNoticeImage',
-      operationId: 'attachNoticeImage',
-      urlTemplate: '/notices/attachment',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [],
-      contentType: requestContentType ?? 'application/octet-stream',
-      returnType: '',
-      rawBody: true,
-      auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      extraBody: options?.rawBody,
-      cancellationToken: options?.cancellationToken,
+    return atRequestUrl(
+      OperationCall(
+        method: 'PUT',
+        operation: 'NoticesApi.attachNoticeImage',
+        operationId: 'attachNoticeImage',
+        urlTemplate: '/notices/attachment',
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: [],
+        contentType: requestContentType ?? 'application/octet-stream',
+        rawBody: true,
+        auth: noAuth,
+        timeout: options?.timeout,
+        callHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        rawQuery: options?.rawQuery,
+        extraBody: options?.rawBody,
+        requestUrl: options?.requestUrl,
+        cancellationToken: options?.cancellationToken,
+      ),
     );
   }
 }

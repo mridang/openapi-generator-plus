@@ -3397,6 +3397,49 @@ public class BaseApiTest {
     }
 
     @Test
+    @Tag("serializationwire515")
+    @DisplayName(
+        "a success body of only white space is decoded and fails and only an empty body is no data")
+    void successBodyOfOnlyWhiteSpaceIsDecodedAndFailsAndOnlyAnEmptyBodyIsNoData()
+        throws ApiException {
+      for (String body : List.of("\n", " \t\r\n", "")) {
+        var client =
+            new CapturingApiClient() {
+              @Override
+              public ApiHttpResponse sendRequest(
+                  String method,
+                  String url,
+                  Map<String, String> headers,
+                  @Nullable Object ignored) {
+                return new ApiHttpResponse(
+                    200,
+                    body,
+                    ApiHttpResponse.ResponseHeaders.of(
+                        Map.of("Content-Type", java.util.List.of("application/json"))));
+              }
+            };
+        var testApi = new TestableApi(client, "http://localhost");
+        org.junit.jupiter.api.function.ThrowingSupplier<Object> call =
+            () ->
+                testApi.call(
+                    "GET",
+                    "/test/echo",
+                    new HashMap<>(),
+                    new HashMap<>(),
+                    null,
+                    new String[] {"application/json"},
+                    "application/json",
+                    Object.class,
+                    null);
+        if (body.isEmpty()) {
+          assertNull(org.junit.jupiter.api.Assertions.assertDoesNotThrow(call));
+        } else {
+          assertThrows(SerializationException.class, call::get);
+        }
+      }
+    }
+
+    @Test
     @Tag("serializationwire006")
     @DisplayName("an empty binary response body yields no value")
     void emptyBinaryBodyYieldsNull() throws ApiException {
@@ -4596,6 +4639,7 @@ public class BaseApiTest {
   static final class ScriptedServer implements AutoCloseable {
     final List<com.sun.net.httpserver.Headers> requests =
         new java.util.concurrent.CopyOnWriteArrayList<>();
+    final List<byte[]> bodies = new java.util.concurrent.CopyOnWriteArrayList<>();
     private final com.sun.net.httpserver.HttpServer server;
     private final String url;
 
@@ -4607,7 +4651,7 @@ public class BaseApiTest {
       server.createContext(
           "/",
           exchange -> {
-            exchange.getRequestBody().readAllBytes();
+            bodies.add(exchange.getRequestBody().readAllBytes());
             requests.add(exchange.getRequestHeaders());
             int status = statuses[Math.min(requests.size(), statuses.length) - 1];
             if (status != 0) {
@@ -4800,6 +4844,308 @@ public class BaseApiTest {
 
   private static CallHook retryRecorder(List<RetryInfo> retries) {
     return retryRecorder("", new java.util.ArrayList<>(), retries, new java.util.ArrayList<>());
+  }
+
+  @Nested
+  @DisplayName("request controls")
+  class RequestControls {
+
+    private static final String ATTEMPT = "X-Attempt-Number";
+
+    private static TransportOptions.Builder numbered() {
+      return instantRetries().attemptHeader(ATTEMPT);
+    }
+
+    private static TransportOptions.Builder compressing() {
+      return instantRetries().compressRequests(true);
+    }
+
+    /** One call of {@code /items/7} with these headers and this body. */
+    private static void send(
+        TransportOptions options,
+        Configuration config,
+        String method,
+        Map<String, String> perCall,
+        @Nullable Object body,
+        String contentType) {
+      try (var client = new DefaultApiClient(options)) {
+        new TestableApi(client, config)
+            .callForResult(
+                method,
+                "/items/7",
+                new HashMap<>(),
+                new HashMap<>(perCall),
+                body,
+                new String[] {"application/json"},
+                contentType,
+                JSON_NODE_TYPE,
+                null);
+      }
+    }
+
+    private static void put(TransportOptions options, String baseUrl, @Nullable Object body) {
+      send(
+          options, new Configuration(baseUrl, Map.of()), "PUT", Map.of(), body, "application/json");
+    }
+
+    /** The text of a gzipped body. */
+    private static String gunzip(byte[] body) throws java.io.IOException {
+      try (var in = new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(body))) {
+        return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+      }
+    }
+
+    @Test
+    @Tag("retries960")
+    @DisplayName(
+        "With attemptHeader set every send carries the number of its attempt, 1 for the first, and"
+            + " it equals the number that the retry notification reports")
+    void everySendCarriesTheNumberOfItsAttemptWhichTheRetryNotificationReports() throws Exception {
+      for (boolean stream : new boolean[] {false, true}) {
+        List<RetryInfo> retries = new java.util.ArrayList<>();
+        List<String> seen = new java.util.ArrayList<>();
+        CallHook recorder = retryRecorder(retries);
+        CallHook hook =
+            (info, headers) -> {
+              seen.add(headers.get(ATTEMPT));
+              return recorder.start(info, headers);
+            };
+        try (var server = new ScriptedServer(Map.of(), 503, 503, 200);
+            var client = new DefaultApiClient(numbered().build())) {
+          var api = new TestableApi(client, new Configuration(server.url, Map.of(), hook));
+          if (stream) {
+            api.stream("GET", "/items/7").data().close();
+          } else {
+            api.hooked("GET", "/items/7", "/items/{id}", new HashMap<>(), null, null);
+          }
+          assertEquals(List.of("1", "2", "3"), server.received(ATTEMPT));
+          assertEquals(List.of(1, 2), retries.stream().map(RetryInfo::attempt).toList());
+          assertEquals(List.of("1"), seen, "the hook sees the first number");
+        }
+      }
+      /* The replay after a 401 starts at 1 again, and a redirect hop has the number of its attempt. */
+      try (var target = new ScriptedServer(Map.of(), 200);
+          var server =
+              new ScriptedServer(Map.of("Location", target.url + "/moved"), 503, 401, 503, 307);
+          var client = new DefaultApiClient(numbered().build())) {
+        new TestableApi(client, new Configuration(server.url, Map.of()))
+            .hooked(
+                "GET",
+                "/items/7",
+                "/items/{id}",
+                new HashMap<>(),
+                null,
+                new RotatingTokenAuthenticator(true));
+        assertEquals(List.of("1", "2", "1", "2"), server.received(ATTEMPT));
+        assertEquals(List.of("2"), target.received(ATTEMPT));
+      }
+      /* The number belongs on every hop, whatever the header is called. */
+      try (var target = new ScriptedServer(Map.of(), 200);
+          var server = new ScriptedServer(Map.of("Location", target.url + "/moved"), 307)) {
+        put(instantRetries().attemptHeader("X-Attempt-Key").build(), server.url, null);
+        assertEquals(List.of("1"), target.received("X-Attempt-Key"));
+      }
+    }
+
+    @Test
+    @Tag("retries961")
+    @DisplayName(
+        "Without attemptHeader no attempt number is sent, and a header of that name that the caller"
+            + " sends is kept on every attempt")
+    void noAttemptNumberIsSentByDefaultAndAHeaderOfTheCallerIsKept() throws Exception {
+      try (var server = new ScriptedServer(Map.of(), 503, 200)) {
+        put(instantRetries().build(), server.url, null);
+        assertEquals(2, server.requests.size());
+        assertEquals(List.of(), server.received(ATTEMPT));
+      }
+      Map<String, String> mine = Map.of(ATTEMPT.toUpperCase(java.util.Locale.ROOT), "mine");
+      try (var server = new ScriptedServer(Map.of(), 503, 200, 503, 200, 503, 200)) {
+        var plain = new Configuration(server.url, Map.of());
+        send(
+            numbered().defaultHeaders(mine).build(),
+            plain,
+            "GET",
+            Map.of(),
+            null,
+            "application/json");
+        send(
+            numbered().build(),
+            new Configuration(server.url, mine),
+            "GET",
+            Map.of(),
+            null,
+            "application/json");
+        send(numbered().build(), plain, "GET", mine, null, "application/json");
+        assertEquals(java.util.Collections.nCopies(6, "mine"), server.received(ATTEMPT));
+      }
+    }
+
+    @Test
+    @Tag("transport960")
+    @DisplayName(
+        "With compressRequests on a serialised body is sent gzipped with Content-Encoding gzip and"
+            + " holds the same text, and without the option or without a body nothing is"
+            + " compressed")
+    void serialisedBodyIsSentGzippedOnlyWithTheOptionAndOnlyWhenThereIsOne() throws Exception {
+      Map<String, Object> body = Map.of("note", "gzip ".repeat(200));
+      String plain = "{\"note\":\"" + "gzip ".repeat(200) + "\"}";
+      try (var server = new ScriptedServer(Map.of(), 503, 200)) {
+        put(compressing().build(), server.url, body);
+        assertEquals(List.of("gzip", "gzip"), server.received("Content-Encoding"));
+        assertEquals(plain, gunzip(server.bodies.get(0)));
+        assertArrayEquals(server.bodies.get(0), server.bodies.get(1));
+        assertTrue(server.bodies.get(0).length < plain.length(), "the body is shorter");
+        assertEquals(
+            String.valueOf(server.bodies.get(0).length), server.received("Content-Length").get(0));
+      }
+      try (var server = new ScriptedServer(Map.of(), 200)) {
+        put(instantRetries().build(), server.url, body);
+        put(compressing().build(), server.url, null);
+        assertEquals(2, server.requests.size());
+        assertEquals(List.of(), server.received("Content-Encoding"));
+
+        send(
+            compressing().build(),
+            new Configuration(server.url, Map.of()),
+            "POST",
+            Map.of(),
+            new LinkedHashMap<>(body),
+            "application/x-www-form-urlencoded");
+        assertTrue(
+            gunzip(server.bodies.get(2)).startsWith("note=gzip+gzip+"), "a form is compressed too");
+      }
+      /* The body does not cross a 303, so its encoding does not either. */
+      try (var server = new ScriptedServer(Map.of("Location", "/other"), 303, 200)) {
+        send(
+            compressing().build(),
+            new Configuration(server.url, Map.of()),
+            "POST",
+            Map.of(),
+            body,
+            "application/json");
+        assertEquals(2, server.requests.size());
+        assertEquals(List.of("gzip"), server.received("Content-Encoding"));
+      }
+    }
+
+    @Test
+    @Tag("transport961")
+    @DisplayName(
+        "A 415 on a compressed body is answered by one more send of the plain body whatever the"
+            + " method and the retry limit, and a 415 on the plain body is the error of the call")
+    void refusedCompressedBodyIsAnsweredByOneSendOfThePlainBody() throws Exception {
+      Map<String, Object> body = Map.of("name", "rex");
+      for (boolean hooked : new boolean[] {false, true}) {
+        List<RetryInfo> retries = new java.util.ArrayList<>();
+        try (var server = new ScriptedServer(Map.of(), 415, 200)) {
+          send(
+              compressing().attemptHeader(ATTEMPT).maxRetries(0).build(),
+              new Configuration(server.url, Map.of(), hooked ? retryRecorder(retries) : null),
+              "POST",
+              Map.of(),
+              body,
+              "application/json");
+          assertEquals(2, server.requests.size());
+          assertEquals(List.of("gzip"), server.received("Content-Encoding"));
+          assertEquals(
+              "{\"name\":\"rex\"}",
+              new String(server.bodies.get(1), java.nio.charset.StandardCharsets.UTF_8));
+          assertEquals(List.of("1", "1"), server.received(ATTEMPT), "no retry is counted");
+          assertEquals(List.of(), retries);
+        }
+      }
+      try (var server = new ScriptedServer(Map.of(), 415)) {
+        assertThrowsExactly(
+            com.example.petstore.errors.UnsupportedMediaTypeException.class,
+            () -> put(compressing().build(), server.url, body));
+        assertEquals(
+            2, server.requests.size(), "a refusal of the plain body is the error of the call");
+      }
+      /* The rest of the call sends the plain body: its retry, and the replay after a 401. */
+      try (var server = new ScriptedServer(Map.of(), 415, 503, 401, 200);
+          var client = new DefaultApiClient(compressing().attemptHeader(ATTEMPT).build())) {
+        new TestableApi(client, new Configuration(server.url, Map.of()))
+            .hooked(
+                "PUT",
+                "/items/7",
+                "/items/{id}",
+                new HashMap<>(),
+                body,
+                new RotatingTokenAuthenticator(true));
+        assertEquals(List.of("gzip"), server.received("Content-Encoding"));
+        assertEquals(List.of("1", "1", "2", "1"), server.received(ATTEMPT));
+      }
+      /* A streamed call is answered the same way. */
+      try (var server = new ScriptedServer(Map.of(), 415, 200);
+          var client = new DefaultApiClient(compressing().build())) {
+        new PetApi(client, new Configuration(server.url, Map.of()))
+            .addPetWithStreamingResponse(
+                com.example.petstore.models.Pet.builder()
+                    .name("rex")
+                    .photoUrls(java.util.Set.of())
+                    .build())
+            .close();
+        assertEquals(List.of("gzip"), server.received("Content-Encoding"));
+        assertEquals(2, server.requests.size());
+      }
+    }
+
+    @Test
+    @Tag("transport962")
+    @DisplayName(
+        "A BodySource, a multipart body and a call that carries its own Content-Encoding are not"
+            + " compressed")
+    void streamedBodyAndACallWithItsOwnContentEncodingAreNotCompressed() throws Exception {
+      String text = "plain ".repeat(200);
+      byte[] bytes = text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+      try (var server = new ScriptedServer(Map.of(), 200)) {
+        var config = new Configuration(server.url, Map.of());
+        send(
+            compressing().build(),
+            config,
+            "PUT",
+            Map.of(),
+            BodySource.of(bytes),
+            "application/octet-stream");
+        assertArrayEquals(bytes, server.bodies.get(0));
+        send(
+            compressing().build(),
+            config,
+            "POST",
+            Map.of(),
+            Map.of("note", text, "file", BodySource.of(bytes)),
+            "multipart/form-data");
+        assertTrue(
+            new String(server.bodies.get(1), java.nio.charset.StandardCharsets.UTF_8)
+                .contains(text));
+        assertEquals(List.of(), server.received("Content-Encoding"));
+      }
+      Map<String, String> mine = Map.of("content-encoding", "x-mine");
+      Map<String, Object> body = Map.of("name", "rex");
+      try (var server = new ScriptedServer(Map.of(), 200)) {
+        var plain = new Configuration(server.url, Map.of());
+        send(
+            compressing().defaultHeaders(mine).build(),
+            plain,
+            "PUT",
+            Map.of(),
+            body,
+            "application/json");
+        send(
+            compressing().build(),
+            new Configuration(server.url, mine),
+            "PUT",
+            Map.of(),
+            body,
+            "application/json");
+        send(compressing().build(), plain, "PUT", mine, body, "application/json");
+        assertEquals(List.of("x-mine", "x-mine", "x-mine"), server.received("Content-Encoding"));
+        for (byte[] sent : server.bodies) {
+          assertEquals(
+              "{\"name\":\"rex\"}", new String(sent, java.nio.charset.StandardCharsets.UTF_8));
+        }
+      }
+    }
   }
 
   @Nested

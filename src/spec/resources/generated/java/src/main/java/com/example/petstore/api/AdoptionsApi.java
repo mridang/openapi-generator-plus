@@ -97,8 +97,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Create an adoption request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param adoption (required)
    * @return {@code Adoption}
@@ -113,8 +112,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Create an adoption request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param adoption (required)
    * @return the API result wrapping {@code Adoption}
@@ -129,7 +127,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Create an adoption request Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
    *
    * @param adoption (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Adoption}
    * @throws ApiException if fails to make API call
    */
@@ -142,7 +141,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Create an adoption request, with its status code, headers and body.
    *
    * @param adoption (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Adoption}
    * @throws ApiException if fails to make API call
    */
@@ -212,8 +212,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Finds Pets by status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
@@ -229,8 +228,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Finds Pets by status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
@@ -246,7 +244,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Finds Pets by status
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -265,7 +263,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Finds Pets by status, with its status code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -370,8 +368,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Fetch the decision on an adoption
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param adoptionId (required)
    * @return {@code AdoptionResult}
@@ -387,8 +384,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Fetch the decision on an adoption
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param adoptionId (required)
    * @return the API result wrapping {@code AdoptionResult}
@@ -406,7 +402,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    *
    * @param adoptionId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code AdoptionResult}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -421,7 +417,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    *
    * @param adoptionId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code AdoptionResult}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -514,8 +510,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Upload the signed adoption contract
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param adoptionId (required)
    * @param body (required)
@@ -531,8 +526,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Upload the signed adoption contract
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param adoptionId (required)
    * @param body (required)
@@ -550,7 +544,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    *
    * @param adoptionId (required)
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
@@ -565,7 +560,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    *
    * @param adoptionId (required)
    * @param body (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404

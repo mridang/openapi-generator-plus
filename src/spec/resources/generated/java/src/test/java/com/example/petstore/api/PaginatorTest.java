@@ -359,6 +359,40 @@ class PaginatorTest {
   }
 
   @Test
+  @Tag("pagination960")
+  @DisplayName(
+      "A requestUrl on a Pages method is the first page only, and the next page is requested as the"
+          + " document says")
+  void requestUrlIsTheFirstPageOnlyAndTheNextPagesAreFoundAsTheDocumentSays() {
+    try (PagedServer server = catalogServer(3, 1)) {
+      var paginator =
+          petApi(server)
+              .listPetCatalogPages(
+                  new com.example.petstore.api.options.ListPetCatalogOptions()
+                      .requestUrl(server.url() + "/saved/list?cursor=c1"));
+      /* Every read starts again from the URL. */
+      assertEquals(List.of("p1-0", "p2-0"), names(paginator));
+      assertEquals(List.of("p1-0", "p2-0"), names(paginator));
+      assertEquals(List.of("c1", "c2", "c1", "c2"), paramsSeen(server, "cursor"));
+      List<String> paths = server.seen.stream().map(SeenRequest::path).toList();
+      assertEquals("/saved/list", paths.get(0));
+      assertFalse(paths.get(1).equals("/saved/list"), "the second page is the documented URL");
+      assertEquals("/saved/list", paths.get(2));
+    }
+    try (PagedServer server = nextUrlServer(3)) {
+      assertEquals(
+          List.of("f1", "f2"),
+          names(
+              petApi(server)
+                  .listPetNextUrlPages(
+                      new com.example.petstore.api.options.ListPetNextUrlOptions()
+                          .requestUrl(server.url() + "/saved/feed?p=1"))));
+      assertEquals("/saved/feed", server.seen.get(0).path());
+      assertEquals("/pet/next", server.seen.get(1).path(), "the next link is followed");
+    }
+  }
+
+  @Test
   @Tag("pagination007")
   @DisplayName("a Link-header operation follows rel=next and ends when it is absent")
   void linkHeaderOperationFollowsRelNextAndEndsWhenItIsAbsent() {

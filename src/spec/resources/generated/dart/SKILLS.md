@@ -96,10 +96,11 @@ import 'package:petstore_client/petstore_client.dart';
 
 Client newClient() {
   final authenticator = OAuth2ClientCredentialsAuthenticator(
-    host: 'https://api.example.com',
-    clientId: 'client-id',
-    clientSecret: 'client-secret',
-    tokenUrl: 'https://auth.example.com/token',
+    'https://api.example.com',
+    'client-id',
+    'client-secret',
+    'https://auth.example.com/token',
+    const [],
   );
   return Client(authenticator: authenticator);
 }
@@ -112,13 +113,13 @@ import 'package:petstore_client/petstore_client.dart';
 
 Client newClient() {
   final authenticator = OAuth2AuthorizationCodeAuthenticator(
-    host: 'https://api.example.com',
-    clientId: 'client-id',
-    clientSecret: 'client-secret',
-    authorizationUrl: 'https://auth.example.com/authorize',
-    tokenUrl: 'https://auth.example.com/token',
-    redirectUri: 'https://app.example.com/callback',
-    scopes: ['read'],
+    'https://api.example.com',
+    'client-id',
+    'client-secret',
+    'https://auth.example.com/authorize',
+    'https://auth.example.com/token',
+    'https://app.example.com/callback',
+    ['read'],
   );
   return Client(authenticator: authenticator);
 }
@@ -131,12 +132,13 @@ import 'package:petstore_client/petstore_client.dart';
 
 Client newClient() {
   final authenticator = OAuth2PasswordAuthenticator(
-    host: 'https://api.example.com',
-    clientId: 'client-id',
-    clientSecret: 'client-secret',
-    tokenUrl: 'https://auth.example.com/token',
-    username: 'username',
-    password: 'password',
+    'https://api.example.com',
+    'client-id',
+    'client-secret',
+    'https://auth.example.com/token',
+    'username',
+    'password',
+    const [],
   );
   return Client(authenticator: authenticator);
 }
@@ -151,10 +153,10 @@ import 'package:petstore_client/petstore_client.dart';
 
 Client newClient() {
   final authenticator = OAuth2ImplicitAuthenticator(
-    host: 'https://api.example.com',
-    clientId: 'client-id',
-    authorizationUrl: 'https://auth.example.com/authorize',
-    scopes: ['read'],
+    'https://api.example.com',
+    'client-id',
+    'https://auth.example.com/authorize',
+    ['read'],
   );
   authenticator.setAccessToken('your-access-token');
   return Client(authenticator: authenticator);
@@ -168,12 +170,12 @@ import 'package:petstore_client/petstore_client.dart';
 
 Client newClient() {
   final authenticator = OpenIdConnectAuthenticator(
-    host: 'https://api.example.com',
-    openIdConnectUrl: 'https://auth.example.com/.well-known/openid-configuration',
-    clientId: 'client-id',
-    clientSecret: 'client-secret',
-    redirectUri: 'https://app.example.com/callback',
-    scopes: ['openid'],
+    'https://api.example.com',
+    'https://auth.example.com/.well-known/openid-configuration',
+    'client-id',
+    'client-secret',
+    'https://app.example.com/callback',
+    ['openid'],
   );
   return Client(authenticator: authenticator);
 }
@@ -185,7 +187,7 @@ Client takes one optional credential for each security scheme of the API, named 
 
 ### Credentials from the environment
 
-An authenticator reads a credential you do not pass from an environment variable, once, when it is built. An empty value counts as unset, an explicit argument wins, and a credential found nowhere fails the build of the authenticator with `ArgumentError`. Pass `environment:` a map where there is no process environment, such as the browser.
+The authenticator generated for a security scheme reads a credential you do not pass from an environment variable, once, when it is built. An empty value counts as unset, an explicit argument wins, and a credential found nowhere fails the build of the authenticator with `ArgumentError`. Pass `environment:` a map where there is no process environment, such as the browser.
 
 | Security scheme | Credential | Environment variable |
 |---|---|---|
@@ -267,10 +269,11 @@ import 'package:petstore_client/petstore_client.dart';
 
 OAuth2ClientCredentialsAuthenticator newAuthenticator() {
   return OAuth2ClientCredentialsAuthenticator(
-    host: 'https://api.example.com',
-    clientId: 'client-id',
-    clientSecret: 'client-secret',
-    tokenUrl: 'https://auth.example.com/token',
+    'https://api.example.com',
+    'client-id',
+    'client-secret',
+    'https://auth.example.com/token',
+    const [],
     clientAuthMethod: ClientAuthMethod.basic,
   );
 }

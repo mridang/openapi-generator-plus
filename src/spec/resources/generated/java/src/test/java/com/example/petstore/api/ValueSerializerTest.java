@@ -1242,8 +1242,9 @@ class ValueSerializerTest {
           "c",
           ValueSerializer.serializeStyled("c", fields(), "query", "object", null, "form", true),
           false);
-      assertEquals(List.of("breed", "min_age"), List.copyOf(query.keySet()));
-      assertEquals("3", query.get("min_age"));
+      assertEquals(
+          List.of(Map.entry("breed", "lab"), Map.entry("min_age", "3")),
+          ValueSerializer.wireEntries(query));
     }
 
     @Test
@@ -1652,6 +1653,30 @@ class ValueSerializerTest {
   @DisplayName("separate query parameters encode a space as %20")
   void separateQueryParametersEncodeASpaceAs20() throws Exception {
     assertTrue(wireQuery("q", "a b", false).endsWith("?q=a%20b"));
+  }
+
+  @Test
+  @Tag("serializationwire514")
+  @DisplayName(
+      "an exploded object field named like another query parameter leaves both pairs in declaration"
+          + " order")
+  void explodedObjectFieldNamedLikeAnotherQueryParameterLeavesBothPairsInDeclarationOrder() {
+    Map<String, Object> criteria = new java.util.TreeMap<>(Map.of("breed", "pug", "limit", 1));
+    Map<String, Object> query = new java.util.LinkedHashMap<>();
+    ValueSerializer.putQuery(
+        query,
+        "criteria",
+        ValueSerializer.serializeStyled(
+            "criteria", criteria, "query", "object", null, "form", true),
+        false);
+    ValueSerializer.putQuery(
+        query,
+        "limit",
+        ValueSerializer.serializeStyled("limit", 2, "query", "integer", null, "form", true),
+        false);
+    UrlRecorder client = new UrlRecorder();
+    new QueryApi(client).send(query);
+    assertTrue(client.url.endsWith("?breed=pug&limit=1&limit=2"), client.url);
   }
 
   @Test

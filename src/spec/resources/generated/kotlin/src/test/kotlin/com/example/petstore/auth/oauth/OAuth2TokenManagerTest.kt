@@ -2234,6 +2234,24 @@ class OAuth2TokenManagerTest {
         }
 
     @Test
+    @Tag("authoauthtwodevice707")
+    @DisplayName("an expired device token with no refresh token fails locally and sends nothing")
+    fun anExpiredDeviceTokenWithNoRefreshTokenFailsLocallyAndSendsNothing() {
+        val client = FakeApiClient()
+        client.enqueue("""{"access_token":"device-token","expires_in":0}""")
+        val auth = deviceAuthenticator(client)
+        runBlocking { auth.pollForToken(deviceCode(600, 5)) }
+
+        val expired =
+            assertThrowsExactly(OAuth2TokenException::class.java) {
+                runBlocking { auth.getAuthHeaders() }
+            }
+
+        assertEquals("The access token has expired and no refresh token is held", expired.message)
+        assertEquals(1, client.urls.size)
+    }
+
+    @Test
     @Tag("authoauthtwodevice950")
     @DisplayName("a restored token lets the device authorization authenticator authenticate without a poll, and a revoked one needs a new approval")
     fun aRestoredTokenNeedsNoPollAndARevokedOneNeedsANewApproval() =

@@ -83,7 +83,7 @@ public sealed class ListPetNotesOptions
 
     /// <summary>
     /// Returns a copy of these options that starts at another cursor: the same value for every
-    /// other parameter, the same timeout, retry count, headers, omitted headers, raw query and raw body.
+    /// other parameter, the same timeout, retry count, headers, raw query, raw body and omitted headers.
     /// A paged list uses it to send each page with its own cursor.
     /// </summary>
     /// <param name="cursor">The cursor of the copy.</param>

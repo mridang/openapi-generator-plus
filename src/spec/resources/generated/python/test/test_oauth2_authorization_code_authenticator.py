@@ -600,6 +600,7 @@ class TestAuthorizationCodeSession:
     def test_second_exchange_without_refresh_token_drops_the_old_refresh_token(
         self,
     ) -> None:
+
         auth = _create_authenticator()
         api_client = _ScriptedApiClient(
             _code_reply(access_token="t1", refresh_token="r1", expires_in=3600),

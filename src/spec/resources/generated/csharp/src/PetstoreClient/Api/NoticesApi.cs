@@ -50,7 +50,7 @@ public class NoticesApi : BaseApi, INoticesApi
     /// <summary>
     /// Acknowledge a notice
     /// </summary>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -94,7 +94,7 @@ public class NoticesApi : BaseApi, INoticesApi
     /// <summary>
     /// Acknowledge a notice, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -110,6 +110,17 @@ public class NoticesApi : BaseApi, INoticesApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<NoticeAcknowledgement>(
+                AcknowledgeNoticeCall(options),
+                typeof(NoticeAcknowledgement),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of AcknowledgeNotice and describes its call. */
+    private ApiOperationCall AcknowledgeNoticeCall(AcknowledgeNoticeOptions? options)
+    {
         string path = "/notices/acknowledgement";
 
         Dictionary<string, object?> queryParams = [];
@@ -119,34 +130,70 @@ public class NoticesApi : BaseApi, INoticesApi
         {
             formBody["reference"] = options.Reference;
         }
-        return await InvokeApiForResultAsync<NoticeAcknowledgement>(
-                "POST",
-                path,
-                queryParams,
-                headerParams,
-                formBody,
-                AcknowledgeNoticeAccepts,
-                "application/x-www-form-urlencoded",
-                typeof(NoticeAcknowledgement),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "NoticesApi.AcknowledgeNotice",
-                operationId: "acknowledgeNotice",
-                urlTemplate: "/notices/acknowledgement",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "POST",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = formBody,
+                Accepts = AcknowledgeNoticeAccepts,
+                ContentType = "application/x-www-form-urlencoded",
+                Auth = NoAuth.Instance,
+                OperationName = "NoticesApi.AcknowledgeNotice",
+                OperationId = "acknowledgeNotice",
+                UrlTemplate = "/notices/acknowledgement",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>AcknowledgeNotice</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> AcknowledgeNoticeAsRequestAsync(
+        AcknowledgeNoticeOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(AcknowledgeNoticeCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>AcknowledgeNotice</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> AcknowledgeNoticeWithStreamingResponseAsync(
+        AcknowledgeNoticeOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                AcknowledgeNoticeCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 
     /// <summary>
     /// Attach an image to the notice board
     /// </summary>
     /// <param name="body"> (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
     /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (image/*). Defaults to the first declared type when null.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -171,7 +218,7 @@ public class NoticesApi : BaseApi, INoticesApi
     /// Attach an image to the notice board, with its status code, headers and body.
     /// </summary>
     /// <param name="body"> (required)</param>
-    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.</param>
     /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (image/*). Defaults to the first declared type when null.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
@@ -183,6 +230,21 @@ public class NoticesApi : BaseApi, INoticesApi
         AttachNoticeImageOptions? options = null,
         string? requestContentType = null,
         CancellationToken cancellationToken = default
+    )
+    {
+        return await InvokeForResultAsync<object?>(
+                AttachNoticeImageCall(body, options, requestContentType),
+                null,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of AttachNoticeImage and describes its call. */
+    private ApiOperationCall AttachNoticeImageCall(
+        BodySource body,
+        AttachNoticeImageOptions? options,
+        string? requestContentType = null
     )
     {
         string path = "/notices/attachment";
@@ -228,26 +290,49 @@ public class NoticesApi : BaseApi, INoticesApi
             }
             effectiveRequestContentType = requestContentType;
         }
-        return await InvokeApiForResultAsync<object?>(
-                "PUT",
-                path,
-                queryParams,
-                headerParams,
-                body,
-                [],
-                effectiveRequestContentType,
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "PUT",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = body,
+                Accepts = [],
+                ContentType = effectiveRequestContentType,
+                Auth = NoAuth.Instance,
+                RawBody = true,
+                OperationName = "NoticesApi.AttachNoticeImage",
+                OperationId = "attachNoticeImage",
+                UrlTemplate = "/notices/attachment",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>AttachNoticeImage</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> AttachNoticeImageAsRequestAsync(
+        BodySource body,
+        AttachNoticeImageOptions? options = null,
+        string? requestContentType = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(
+                AttachNoticeImageCall(body, options, requestContentType),
                 null,
-                NoAuth.Instance,
-                rawBody: true,
-                cancellationToken: cancellationToken,
-                operationName: "NoticesApi.AttachNoticeImage",
-                operationId: "attachNoticeImage",
-                urlTemplate: "/notices/attachment",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+                cancellationToken
             )
             .ConfigureAwait(false);
     }

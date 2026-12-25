@@ -1508,7 +1508,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
         final List<String> imports = DartSchemeArguments.IMPORTS.of(spec);
         final String constructorSig = DartSchemeArguments.SIGNATURE.joined(spec);
-        final String superCall = DartSchemeArguments.SUPER.joined(spec);
         /* D191: authoauthtwodevice706 builds the first device authorization wrapper. */
         if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION && claimFirstScheme("device", spec)) {
             final Map<String, Object> entry = new HashMap<>();
@@ -1532,6 +1531,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 metadataUrlSchemes.add(entry);
             }
         }
+        final String superCall = DartSchemeArguments.SUPER.joined(spec, environmentNames(ctx.get("envVars")));
         ctx.put("envVars", environmentArguments(spec.baseClass(), ctx.get("envVars")));
         ctx.put("imports", imports);
         ctx.put("constructorSignature", constructorSig);
@@ -1543,8 +1543,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     /**
      * Names, for each environment variable a scheme's credential field reads (F862), the
      * constructor argument of the base authenticator that takes the variable name, so the
-     * per-scheme template can pass {@code usernameVariable: 'NAME'}. The basic, bearer and API
-     * key authenticators and the OAuth2 and OpenID Connect ones (#119) read the environment.
+     * per-scheme template can pass {@code usernameVariable: 'NAME'}. Only the basic, digest,
+     * bearer and API key authenticators read the environment; the wrapper of an OAuth 2 or OpenID
+     * Connect scheme reads it itself, in {@link DartSchemeArguments#SUPER} (D422).
      *
      * @param baseClass the base authenticator class of the scheme
      * @param shared the scheme's entries from the shared generator ({@code field}, {@code envName})
@@ -1570,8 +1571,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             } else if (("BearerAuthenticator".equals(baseClass) && "token".equals(field))
                     || ("ApiKeyAuthenticator".equals(baseClass) && "apiKey".equals(field))) {
                 arg = "environmentVariable";
-            } else if (isOAuthBase(baseClass) && oauthVariableArgument(field) != null) {
-                arg = oauthVariableArgument(field);
             } else {
                 continue;
             }
@@ -1582,22 +1581,22 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return out;
     }
 
-    /** Reports whether {@code baseClass} is an OAuth2 or OpenID Connect authenticator. */
-    private static boolean isOAuthBase(final String baseClass) {
-        return baseClass.startsWith("OAuth2") || "OpenIdConnectAuthenticator".equals(baseClass);
-    }
-
-    /** The base authenticator argument that names the variable of an OAuth credential field. */
-    @Nullable
-    private static String oauthVariableArgument(final String field) {
-        return switch (field) {
-            case "clientId" -> "clientIdVariable";
-            case "clientSecret" -> "clientSecretVariable";
-            case "username" -> "usernameVariable";
-            case "password" -> "passwordVariable";
-            case "redirectUri" -> "redirectUriVariable";
-            default -> null;
-        };
+    /**
+     * The environment variable of each credential field of a scheme.
+     *
+     * @param shared the scheme's entries from the shared generator ({@code field}, {@code envName})
+     * @return the variable by field name; empty for a scheme that reads none
+     */
+    static Map<String, String> environmentNames(@Nullable final Object shared) {
+        final Map<String, String> names = new HashMap<>();
+        if (shared instanceof final List<?> entries) {
+            for (final Object item : entries) {
+                if (item instanceof final Map<?, ?> entry) {
+                    names.put(String.valueOf(entry.get("field")), String.valueOf(entry.get("envName")));
+                }
+            }
+        }
+        return names;
     }
 
     static String formatDartScopes(@Nullable Map<String, String> scopes) {

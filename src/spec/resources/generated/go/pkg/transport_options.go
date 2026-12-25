@@ -674,15 +674,15 @@ func (b *TransportOptionsBuilder) Build() (*TransportOptions, error) {
 		return nil, fmt.Errorf("%w: must be a non-negative integer (got %d)", ErrInvalidMaxRedirects, *b.maxRedirects)
 	}
 	if b.httpClient != nil || b.roundTripper != nil {
-		switch {
-		case b.httpClient != nil && b.roundTripper != nil:
+		if b.httpClient != nil && b.roundTripper != nil {
 			return nil, fmt.Errorf("%w: supply either an HttpClient or a RoundTripper, not both", ErrTransportConflict)
-		case b.proxy != nil:
-			return nil, fmt.Errorf("%w: Proxy cannot be combined with a supplied transport; configure the proxy on it", ErrTransportConflict)
-		case b.caCertPath != "":
-			return nil, fmt.Errorf("%w: CACertPath cannot be combined with a supplied transport; configure TLS on it", ErrTransportConflict)
-		case !b.verifySsl:
-			return nil, fmt.Errorf("%w: VerifySsl(false) cannot be combined with a supplied transport; configure TLS on it", ErrTransportConflict)
+		}
+		if b.proxy != nil || b.caCertPath != "" || !b.verifySsl {
+			supplied := "HttpClient"
+			if b.roundTripper != nil {
+				supplied = "RoundTripper"
+			}
+			return nil, fmt.Errorf("%w: A supplied %s owns its proxy and TLS settings; do not combine it with Proxy, CACertPath or VerifySsl(false)", ErrTransportConflict, supplied)
 		}
 	}
 	var caCertPool *x509.CertPool

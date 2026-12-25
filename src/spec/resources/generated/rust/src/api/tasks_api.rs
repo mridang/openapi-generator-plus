@@ -71,7 +71,7 @@ impl TasksApi {
         self
     }
 
-    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn get_current_task(
         &self,
         options: Option<&GetCurrentTaskOptions>,
@@ -204,10 +204,12 @@ pub trait TasksApiTrait {
         &self,
         options: Option<&GetCurrentTaskOptions>,
     ) -> impl Future<Output = Result<ApiResult<Task>, crate::Error>>;
+    /// The request of the `get_current_task` operation, built and not sent.
     fn get_current_task_as_request(
         &self,
         options: Option<&GetCurrentTaskOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `get_current_task` operation with its body unread and undecoded.
     fn get_current_task_with_streaming_response(
         &self,
         options: Option<&GetCurrentTaskOptions>,

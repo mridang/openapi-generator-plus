@@ -19,7 +19,9 @@ public protocol TasksApiProtocol: Sendable {
   func getCurrentTask(options: GetCurrentTaskOptions?) async throws -> Task
   /// The `getCurrentTask` operation with its status code, headers and body.
   func getCurrentTaskWithHTTPInfo(options: GetCurrentTaskOptions?) async throws -> ApiResult<Task>
+  /// The request of the `getCurrentTask` operation, built and not sent.
   func getCurrentTaskAsRequest(options: GetCurrentTaskOptions?) async throws -> BuiltRequest
+  /// The `getCurrentTask` operation with its body unread and undecoded.
   func getCurrentTaskWithStreamingResponse(options: GetCurrentTaskOptions?) async throws
     -> ByteStream
 }

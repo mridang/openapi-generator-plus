@@ -207,6 +207,34 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
+    @Tag("authoidc055")
+    @DisplayName("a discovery request answered with 503 is sent again under the retry settings of the transport")
+    fun aDiscoveryRequestAnsweredWith503IsSentAgainUnderTheRetrySettingsOfTheTransport() {
+        var sent = 0
+        val engine =
+            FakeEngine {
+                sent++
+                if (sent == 1) {
+                    respond("busy", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "0"))
+                } else {
+                    respond(
+                        """{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",
+                        HttpStatusCode.OK,
+                        headersOf("Content-Type", "application/json"),
+                    )
+                }
+            }
+        val auth = createAuthenticator()
+        val transport = TransportOptions.builder().maxRetries(1).build()
+        auth.setApiClient(DefaultApiClient(HttpClient(engine) { followRedirects = false }, transport))
+
+        val url = runBlocking { auth.buildAuthorizationUrl("my-state") }
+
+        assertTrue(url.startsWith("https://auth.example.com/authorize?"), url)
+        assertEquals(2, sent)
+    }
+
+    @Test
     @Tag("authoidc033")
     @DisplayName("a failed discovery request reports its method and path in the error")
     fun aFailedDiscoveryRequestReportsItsMethodAndPathInTheError() {

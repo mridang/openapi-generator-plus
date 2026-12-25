@@ -2673,6 +2673,25 @@ async fn before_polling_completes_the_authenticator_refuses_and_afterwards_sends
     );
 }
 
+/// An expired token with no refresh token to renew it fails locally: no refresh
+/// grant is sent.
+#[tokio::test(start_paused = true)]
+/* bhv: authoauthtwodevice707 */
+async fn an_expired_device_token_with_no_refresh_token_fails_locally_and_sends_nothing() {
+    let client = Arc::new(FakeApiClient::new());
+    client.enqueue(r#"{"access_token":"device-token","expires_in":0}"#, 200);
+    let authenticator = device_authenticator(client.clone(), vec![]);
+    authenticator
+        .poll_for_token(&device_authorization(600, 5))
+        .await
+        .expect("the poll is approved");
+
+    let err = authenticator.try_auth_headers().await.expect_err("the token has expired");
+    assert!(err.downcast_ref::<OAuth2TokenException>().is_some(), "got: {}", err);
+    assert_eq!("The access token has expired and no refresh token is held", err.to_string());
+    assert_eq!(1, client.requests().len());
+}
+
 /// A restored token lets the device flow authenticate without a poll, and a
 /// revoked one needs a new approval.
 #[tokio::test(flavor = "multi_thread")]

@@ -10,7 +10,7 @@
 import datetime
 import re
 import uuid
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Mapping, Optional, Tuple, Union
 from urllib.parse import quote
 
 from pydantic import BaseModel
@@ -39,6 +39,15 @@ class AllowReservedValue:
 
     def __init__(self, value: Union[str, List[str]]) -> None:
         self.value = value
+
+
+class ExplodedFields(Dict[str, Any]):
+    """The fields of an object-valued parameter that explodes into one pair per field.
+
+    :meth:`ValueSerializer.query_entries` stores it under the parameter's own
+    name, so a field that is named like another parameter never replaces it, and
+    :meth:`ValueSerializer.wire_entries` spreads it where the parameter stands (D403).
+    """
 
 
 class PartEncoding:
@@ -416,8 +425,8 @@ class ValueSerializer:
         name: str,
         value: Union[str, List[str], Dict[str, Any], "AllowReservedValue", None],
     ) -> Dict[str, Any]:
-        """The query-string entries one parameter contributes: ``{name: value}``,
-        or one entry per property for an exploded object (form style).
+        """The entry one parameter contributes to the query: ``{name: value}``, with
+        the properties of an exploded object (form style) as :class:`ExplodedFields`.
 
         Args:
             name: The parameter name.
@@ -429,8 +438,27 @@ class ValueSerializer:
         if value is None:
             return {}
         if isinstance(value, dict):
-            return dict(value)
+            return {name: ExplodedFields(value)}
         return {name: value}
+
+    @staticmethod
+    def wire_entries(params: Mapping[str, Any]) -> List[Tuple[str, Any]]:
+        """The name and value pairs of a query or form mapping in wire order.
+
+        Args:
+            params: The parameters by name.
+
+        Returns:
+            The fields of an :class:`ExplodedFields` under their own names and every
+            other value under its key; a name may appear more than once.
+        """
+        entries: List[Tuple[str, Any]] = []
+        for name, value in params.items():
+            if isinstance(value, ExplodedFields):
+                entries.extend(value.items())
+            else:
+                entries.append((name, value))
+        return entries
 
     @staticmethod
     def encode_query_allowing_reserved(value: str) -> str:

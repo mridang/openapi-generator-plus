@@ -65,11 +65,11 @@ interface AdoptionsApiInterface {
     suspend fun findPetsByStatusWithHttpInfo(options: FindPetsByStatusOptions? = null): ApiResult<List<Pet>>
 
     /** The request that `findPetsByStatus` would send first, built and not sent. */
-    @Deprecated("This operation is deprecated.")
+    @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
     suspend fun findPetsByStatusAsRequest(options: FindPetsByStatusOptions? = null): BuiltRequest
 
     /** The `findPetsByStatus` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
-    @Deprecated("This operation is deprecated.")
+    @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
     suspend fun findPetsByStatusWithStreamingResponse(options: FindPetsByStatusOptions? = null): ByteStream
 
     /** The `getAdoption` operation. */

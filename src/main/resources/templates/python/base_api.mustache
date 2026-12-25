@@ -675,7 +675,7 @@ class BaseApi:
             query_params.update(effective_auth.get_query_params())
 
         if query_params:
-            filtered = {k: v for k, v in query_params.items() if v is not None}
+            filtered = [(k, v) for k, v in ValueSerializer.wire_entries(query_params) if v is not None]
             if filtered:
                 # OAS allowReserved: a value wrapped in AllowReservedValue keeps
                 # RFC 3986 reserved characters literal instead of percent-encoding
@@ -683,7 +683,7 @@ class BaseApi:
                 # the parameters were declared (the dict keeps insertion order),
                 # so a reserved-preserving parameter never moves after the rest.
                 parts: list[str] = []
-                for k, v in filtered.items():
+                for k, v in filtered:
                     allow_reserved = isinstance(v, AllowReservedValue)
                     if isinstance(v, AllowReservedValue):
                         v = v.value
@@ -955,7 +955,7 @@ class BaseApi:
             # characters literal, like an allowReserved query value; its
             # key and every other field are encoded as above.
             form_pairs: List[tuple[str, str, bool]] = []
-            for form_key, form_value in body.items():
+            for form_key, form_value in ValueSerializer.wire_entries(body):
                 form_json = isinstance(form_value, EncodedPart) and 'json' in (
                     form_value.content_type or ''
                 ).lower()

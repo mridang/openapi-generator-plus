@@ -23,6 +23,7 @@ public final class RequestOptions {
   @Nullable private Integer timeout;
   @Nullable private Integer maxRetries;
   private List<String> credentialOrigins = List.of();
+  @Nullable private List<String> omitHeaders;
 
   /** Creates options that keep the settings of the client. */
   public RequestOptions() {}
@@ -102,5 +103,28 @@ public final class RequestOptions {
    */
   public List<String> credentialOrigins() {
     return credentialOrigins;
+  }
+
+  /**
+   * Leaves default headers out of this call: it is sent as if neither the configuration nor the
+   * transport options held a header of these names, in any case. A header the call sets itself, and
+   * the credential of the client, are still sent. A name that no default header has does nothing.
+   *
+   * @param omitHeaders the names of the headers, or {@code null} for none
+   * @return this options instance for chaining
+   */
+  public RequestOptions omitHeaders(@Nullable List<String> omitHeaders) {
+    this.omitHeaders = omitHeaders == null ? null : List.copyOf(omitHeaders);
+    return this;
+  }
+
+  /**
+   * Returns the names of the default headers this call leaves out.
+   *
+   * @return the names, or {@code null} when none were set
+   */
+  @Nullable
+  public List<String> omitHeaders() {
+    return omitHeaders;
   }
 }

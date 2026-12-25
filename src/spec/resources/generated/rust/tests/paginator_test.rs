@@ -1196,6 +1196,77 @@ async fn a_next_url_in_the_body_is_followed_and_a_next_url_on_another_origin_is_
     assert_eq!(0, elsewhere.hits(), "nothing is sent to the other origin");
 }
 
+fn authorizations(server: &RawServer) -> Vec<Option<String>> {
+    server
+        .heads()
+        .iter()
+        .map(|head| header_names_of(head).get("authorization").cloned())
+        .collect()
+}
+
+#[tokio::test]
+/* bhv: pagination960 */
+async fn a_request_url_is_the_first_page_only_and_the_next_pages_are_found_as_the_document_says() {
+    let server = catalog_server(3, 1);
+    let options = ListPetCatalogOptions::new().request_url(&server.url("/saved/list?cursor=c1"));
+    let paginator = paged_api(&server, 0).list_pet_catalog_pages(Some(&options));
+    /* Every read starts again from the URL. */
+    for _ in 0..2 {
+        assert_eq!(vec!["p1-0", "p2-0"], names_of(paginator.items()).await);
+    }
+    let expected: Vec<Option<String>> = ["c1", "c2", "c1", "c2"]
+        .iter()
+        .map(|cursor| Some(cursor.to_string()))
+        .collect();
+    assert_eq!(expected, cursors_seen(&server));
+    let from_the_url: Vec<bool> = server
+        .heads()
+        .iter()
+        .map(|head| request_target(head).starts_with("/saved/list"))
+        .collect();
+    assert_eq!(vec![true, false, true, false], from_the_url);
+
+    /* The first page may be on another origin; the credential then goes only with the next ones. */
+    let links = next_url_server(3);
+    let next = links.url("/pet/next?p=1");
+    let elsewhere = RawServer::serve(move |conn| {
+        reply(
+            conn,
+            200,
+            &format!(r#"{{"items":[{}],"next_url":"{next}"}}"#, pet_json("f0")),
+            &[],
+        );
+    });
+    let config = ConfigurationBuilder::new().base_url(&links.url("")).build();
+    let bearer = petstore::auth::BearerAuthenticator::new(&links.url(""), "gen0").expect("a token");
+    let api = PetApi::new(
+        Arc::new(DefaultApiClient::new(None)),
+        config,
+        Some(Arc::new(bearer)),
+    );
+    let options = ListPetNextUrlOptions::new()
+        .request_url(&elsewhere.url("/saved/feed"))
+        .raw_query("extra=1");
+    assert_eq!(
+        vec!["f0", "f1", "f2"],
+        names_of(api.list_pet_next_url_pages(Some(&options)).items()).await
+    );
+    assert_eq!("/saved/feed?extra=1", request_target(&elsewhere.heads()[0]));
+    assert_eq!(
+        vec!["/pet/next?p=1", "/pet/next?p=2"],
+        links
+            .heads()
+            .iter()
+            .map(|head| request_target(head))
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(vec![None], authorizations(&elsewhere));
+    assert_eq!(
+        vec![Some("Bearer gen0".to_string()); 2],
+        authorizations(&links)
+    );
+}
+
 #[tokio::test]
 /* bhv: pagination030 */
 async fn a_vendor_extension_on_an_operation_is_read_as_a_hint_and_the_override_option_wins_over_it()

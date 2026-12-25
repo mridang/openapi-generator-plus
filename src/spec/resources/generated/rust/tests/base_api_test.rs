@@ -2146,6 +2146,33 @@ impl petstore::api_client::ApiClient for HeaderCapturingApiClient {
 }
 
 #[tokio::test]
+/* bhv: serializationwire515 */
+async fn a_success_body_of_only_white_space_is_decoded_and_fails_and_only_an_empty_body_is_no_data()
+{
+    for body in ["\n", " \t\r\n", ""] {
+        let client = Arc::new(BinaryResponseApiClient {
+            body: body.to_string(),
+            content_type: "application/json".to_string(),
+        });
+        let config = ConfigurationBuilder::new()
+            .base_url("http://localhost")
+            .build();
+        let result = PetApi::new(client, config, None)
+            .get_pet_by_id_with_http_info(1, None, None)
+            .await;
+        if body.is_empty() {
+            assert!(result.expect("an empty body is no error").data().is_none());
+        } else {
+            let err = result.expect_err("a body of white space is not JSON");
+            assert!(
+                err.downcast_ref::<SerializationException>().is_some(),
+                "{body:?}: {err}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
 /* bhv: serializationwire006 */
 async fn an_empty_binary_response_body_yields_no_value() {
     let client = Arc::new(BinaryResponseApiClient {
@@ -7810,6 +7837,18 @@ async fn an_sse_comment_line_such_as_a_heartbeat_is_skipped_but_counts_as_idle_t
 
 // -- Request controls (D960 to D966) --
 
+fn reply(conn: &mut raw_server::Conn, status: u16, body: &str, extra: &[&str]) {
+    let length = format!("Content-Length: {}", body.len());
+    let mut headers = vec!["Content-Type: application/json", length.as_str()];
+    headers.extend_from_slice(extra);
+    let _ = conn.head(status, &headers);
+    let _ = conn.write(body.as_bytes());
+}
+
+fn pet_json(name: &str) -> String {
+    format!(r#"{{"id":1,"name":"{name}","photoUrls":[]}}"#)
+}
+
 /// One request a recorder saw.
 struct Exchange {
     /// The method and the request target.
@@ -8464,68 +8503,6 @@ async fn the_with_streaming_response_method_raises_the_typed_error_of_a_status_o
         "got: {err}"
     );
     assert_eq!(1, server.hits());
-}
-
-#[tokio::test]
-/* bhv: pagination960 */
-async fn a_request_url_is_the_first_page_only_and_the_next_pages_are_found_as_the_document_says() {
-    let server = catalog_server(3, 1);
-    let options = ListPetCatalogOptions::new().request_url(&server.url("/saved/list?cursor=c1"));
-    let paginator = paged_api(&server, 0).list_pet_catalog_pages(Some(&options));
-    /* Every read starts again from the URL. */
-    for _ in 0..2 {
-        assert_eq!(vec!["p1-0", "p2-0"], names_of(paginator.items()).await);
-    }
-    let expected: Vec<Option<String>> = ["c1", "c2", "c1", "c2"]
-        .iter()
-        .map(|cursor| Some(cursor.to_string()))
-        .collect();
-    assert_eq!(expected, cursors_seen(&server));
-    let from_the_url: Vec<bool> = server
-        .heads()
-        .iter()
-        .map(|head| request_target(head).starts_with("/saved/list"))
-        .collect();
-    assert_eq!(vec![true, false, true, false], from_the_url);
-
-    /* The first page may be on another origin; the credential then goes only with the next ones. */
-    let links = next_url_server(3);
-    let next = links.url("/pet/next?p=1");
-    let elsewhere = RawServer::serve(move |conn| {
-        reply(
-            conn,
-            200,
-            &format!(r#"{{"items":[{}],"next_url":"{next}"}}"#, pet_json("f0")),
-            &[],
-        );
-    });
-    let config = ConfigurationBuilder::new().base_url(&links.url("")).build();
-    let api = PetApi::new(
-        Arc::new(DefaultApiClient::new(None)),
-        config,
-        Some(Arc::new(RenewableAuthenticator::new())),
-    );
-    let options = ListPetNextUrlOptions::new()
-        .request_url(&elsewhere.url("/saved/feed"))
-        .raw_query("extra=1");
-    assert_eq!(
-        vec!["f0", "f1", "f2"],
-        names_of(api.list_pet_next_url_pages(Some(&options)).items()).await
-    );
-    assert_eq!("/saved/feed?extra=1", request_target(&elsewhere.heads()[0]));
-    assert_eq!(
-        vec!["/pet/next?p=1", "/pet/next?p=2"],
-        links
-            .heads()
-            .iter()
-            .map(|head| request_target(head))
-            .collect::<Vec<_>>()
-    );
-    assert_eq!(vec![None], sent_header(&elsewhere, "Authorization"));
-    assert_eq!(
-        vec![Some("Bearer gen0".to_string()); 2],
-        sent_header(&links, "Authorization")
-    );
 }
 
 fn numbered() -> TransportOptionsBuilder {

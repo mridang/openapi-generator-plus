@@ -9,7 +9,6 @@
 
 import '../../api_client.dart';
 import '../../cancellation_token.dart';
-import '../../environment.dart';
 import '../authenticator.dart';
 import '../base_authenticator.dart';
 import '../http_aware_authenticator.dart';
@@ -38,33 +37,19 @@ class OAuth2ClientCredentialsAuthenticator extends BaseAuthenticator
 
   /// Creates a new client credentials authenticator.
   ///
-  /// [clientId] and [clientSecret] are read from [clientIdVariable] and
-  /// [clientSecretVariable] (default `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID` and
-  /// `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET`) when not passed; an empty variable counts
-  /// as unset. [environment] replaces the process environment.
-  OAuth2ClientCredentialsAuthenticator({
-    required String host,
-    String? clientId,
-    String? clientSecret,
-    String? clientIdVariable,
-    String? clientSecretVariable,
-    required String tokenUrl,
-    List<String> scopes = const [],
+  /// [clientId] and [clientSecret] are always passed: this authenticator reads
+  /// no environment variable. The authenticator of a security scheme reads
+  /// its own ones and passes them here.
+  OAuth2ClientCredentialsAuthenticator(
+    String host,
+    String clientId,
+    String clientSecret,
+    String tokenUrl,
+    List<String> scopes, {
     ClientAuthMethod clientAuthMethod = ClientAuthMethod.body,
-    Map<String, String>? environment,
   }) : _host = host,
-       _clientId = requireCredential(
-         clientId,
-         clientIdVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID',
-         'clientId',
-         environment,
-       ),
-       _clientSecret = requireCredential(
-         clientSecret,
-         clientSecretVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET',
-         'clientSecret',
-         environment,
-       ),
+       _clientId = clientId,
+       _clientSecret = clientSecret,
        _tokenUrl = tokenUrl,
        _scopes = scopes,
        _clientAuthMethod = clientAuthMethod,

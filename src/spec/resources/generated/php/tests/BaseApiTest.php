@@ -26,6 +26,7 @@ use PetstoreClient\CallInfo;
 use PetstoreClient\CallObserver;
 use PetstoreClient\CallOutcome;
 use PetstoreClient\SystemClock;
+use PetstoreClient\ValueSerializer;
 use PetstoreClient\OpenTelemetryCallHook;
 use PetstoreClient\Errors\ClientException;
 use PetstoreClient\Errors\ServerException;
@@ -1207,6 +1208,25 @@ test('serializes number query params', function (): void {
     expect($client->capturedUrl)->not->toContain('limit=10.0');
 })->group('serializationwire023');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('an exploded object field named like another query parameter leaves both pairs in declaration order', function (): void {
+    $client = new CapturingApiClient();
+    $testApi = new TestableApi($client, new Configuration('http://localhost'));
+    $query = ValueSerializer::putQueryParam(
+        [],
+        'criteria',
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        ValueSerializer::serializeStyled('criteria', ['breed' => 'pug', 'limit' => 1], 'query', 'object', null, 'form', true)
+    );
+    $query = ValueSerializer::putQueryParam(
+        $query,
+        'limit',
+        ValueSerializer::serializeStyled('limit', 2, 'query', 'integer', null, 'form', true)
+    );
+    $testApi->call('GET', '/test/echo', $query, [], null, ['application/json'], 'application/json');
+    expect($client->capturedUrl)->toBe('http://localhost/test/echo?breed=pug&limit=1&limit=2');
+})->group('serializationwire514');
+
 test('a call with no query parameters sends no query string', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
@@ -2197,6 +2217,46 @@ test('an empty binary response body yields no value', function (): void {
     );
     expect($result)->toBeNull();
 })->group('serializationwire006');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a success body of only white space is decoded and fails and only an empty body is no data', function (string $body): void {
+    $client = new readonly class ($body) implements ApiClient {
+        public function __construct(private string $body)
+        {
+        }
+
+        public function close(): void
+        {
+        }
+
+        public function sendRequest(
+            string $method,
+            string $url,
+            array $headers,
+            mixed $body,
+            bool $noRedirect = false,
+            bool $noDefaultHeaders = false,
+        ): ApiHttpResponse {
+            return new ApiHttpResponse(200, $this->body, new ResponseHeaders(['Content-Type' => 'application/json']));
+        }
+    };
+    $testApi = new TestableApi($client, new Configuration('http://localhost'));
+    $call = static fn (): mixed => $testApi->call(
+        'GET',
+        '/test/echo',
+        [],
+        [],
+        null,
+        ['application/json'],
+        null,
+        \PetstoreClient\Models\Pet::class
+    );
+    if ($body === '') {
+        expect($call())->toBeNull();
+    } else {
+        expect($call)->toThrow(SerializationException::class);
+    }
+})->group('serializationwire515')->with(["\n", " \t\r\n", '']);
 
 test('an application json response is parsed to an object', function (): void {
     $client = new class implements ApiClient {

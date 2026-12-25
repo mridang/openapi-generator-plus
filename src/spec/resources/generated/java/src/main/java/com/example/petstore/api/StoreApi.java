@@ -290,8 +290,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Audit the shelves, answering with the slots or with a task that was accepted
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code AuditShelvesResponse}
    * @throws ApiException if fails to make API call
@@ -305,8 +304,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Audit the shelves, answering with the slots or with a task that was accepted
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code AuditShelvesResponse}
    * @throws ApiException if fails to make API call
@@ -319,7 +317,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Audit the shelves, answering with the slots or with a task that was accepted
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code AuditShelvesResponse}
    * @throws ApiException if fails to make API call
    */
@@ -332,7 +331,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Audit the shelves, answering with the slots or with a task that was accepted, with its status
    * code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code AuditShelvesResponse}
    * @throws ApiException if fails to make API call
    */
@@ -413,8 +413,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Checks the ticket audit log
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @throws ApiException if fails to make API call
    */
@@ -427,8 +426,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Checks the ticket audit log
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
@@ -441,7 +439,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Checks the ticket audit log
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -452,7 +451,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Checks the ticket audit log, with its status code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -507,8 +507,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Count the shelves, answering with the counts or with a task that was accepted
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code CountShelvesResponse}
    * @throws ApiException if fails to make API call
@@ -522,8 +521,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Count the shelves, answering with the counts or with a task that was accepted
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code CountShelvesResponse}
    * @throws ApiException if fails to make API call
@@ -536,7 +534,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Count the shelves, answering with the counts or with a task that was accepted
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code CountShelvesResponse}
    * @throws ApiException if fails to make API call
    */
@@ -549,7 +548,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Count the shelves, answering with the counts or with a task that was accepted, with its status
    * code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code CountShelvesResponse}
    * @throws ApiException if fails to make API call
    */
@@ -630,8 +630,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Create an account
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param account (required)
    * @return {@code Account}
@@ -646,8 +645,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Create an account
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param account (required)
    * @return the API result wrapping {@code Account}
@@ -662,7 +660,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Create an account
    *
    * @param account (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Account}
    * @throws ApiException if fails to make API call
    */
@@ -675,7 +674,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Create an account, with its status code, headers and body.
    *
    * @param account (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Account}
    * @throws ApiException if fails to make API call
    */
@@ -744,8 +744,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Delete purchase order by ID
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param orderId ID of the order to delete (required)
    * @throws ApiException if fails to make API call
@@ -761,8 +760,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Delete purchase order by ID
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param orderId ID of the order to delete (required)
    * @return the API result wrapping no body
@@ -779,7 +777,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Delete purchase order by ID
    *
    * @param orderId ID of the order to delete (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -793,7 +792,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Delete purchase order by ID, with its status code, headers and body.
    *
    * @param orderId ID of the order to delete (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -860,7 +860,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Exports every order as JSON Lines, with an item schema beside the array schema
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -917,7 +918,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Exports every order as a multipart/mixed body, one order per part
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -974,7 +976,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Exports every order as JSON Lines
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -1031,7 +1034,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Exports every order as a JSON text sequence
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -1090,8 +1094,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Export the shelves, answering with the file or with the receipt of an export that was accepted
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code ExportShelvesResponse}
    * @throws ApiException if fails to make API call
@@ -1105,8 +1108,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Export the shelves, answering with the file or with the receipt of an export that was accepted
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code ExportShelvesResponse}
    * @throws ApiException if fails to make API call
@@ -1119,7 +1121,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Export the shelves, answering with the file or with the receipt of an export that was accepted
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code ExportShelvesResponse}
    * @throws ApiException if fails to make API call
    */
@@ -1132,24 +1135,14 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Export the shelves, answering with the file or with the receipt of an export that was accepted,
    * with its status code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code ExportShelvesResponse}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<ExportShelvesResponse> exportShelvesWithHttpInfo(
       @Nullable ExportShelvesOptions options) {
-    String path = "/store/shelf-export";
-    Map<String, Object> queryParams = new LinkedHashMap<>();
-    Map<String, String> headerParams = new HashMap<>();
-    Integer callTimeout = options != null ? options.timeout() : null;
-    Integer callMaxRetries = options != null ? options.maxRetries() : null;
-    Map<String, String> callHeaders = options != null ? options.headers() : null;
-    String callRawQuery = options != null ? options.rawQuery() : null;
-    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
-    if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
-    }
     /* More than one 2xx response is declared with its own schema, so the body is
      * decoded as the schema of the status that arrived and wrapped in the union. */
     java.util.function.BiFunction<Integer, String, ExportShelvesResponse> successDecoder =
@@ -1168,33 +1161,62 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
           return objectSerializer.deserialize(
               successBody, new TypeReference<ExportShelvesResponse>() {}.getType());
         };
-    return invokeApiForResult(
+    DescribedCall call = exportShelvesDescribed(options);
+    return invokeForResult(call, exportShelvesTypeRef, successDecoder);
+  }
+
+  @Override
+  public BuiltRequest exportShelvesAsRequest(@Nullable ExportShelvesOptions options) {
+    return buildRequest(exportShelvesDescribed(options), null);
+  }
+
+  /* Checks the arguments of exportShelves and describes its call, for every method that sends or builds it. */
+  private DescribedCall exportShelvesDescribed(@Nullable ExportShelvesOptions options) {
+    String path = "/store/shelf-export";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return new DescribedCall(
         "exportShelves",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/octet-stream", "application/json"},
+        List.of("application/octet-stream", "application/json"),
         "application/json",
-        exportShelvesTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        successDecoder,
         null,
         "exportShelves",
         "/store/shelf-export",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl);
+  }
+
+  @Override
+  public ByteStream exportShelvesWithStreamingResponse(@Nullable ExportShelvesOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(exportShelvesDescribed(options)).data());
   }
 
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code Order}
    * @throws ApiException if fails to make API call
@@ -1208,8 +1230,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns the latest order change, or streams the changes as server-sent events
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
@@ -1222,7 +1243,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    */
@@ -1235,7 +1257,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns the latest order change, or streams the changes as server-sent events, with its status
    * code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    */
@@ -1294,7 +1317,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -1352,8 +1376,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Read the audit trail, which needs a bearer token and an API key together
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
@@ -1367,8 +1390,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Read the audit trail, which needs a bearer token and an API key together
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
@@ -1382,7 +1404,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Read the audit trail, which needs a bearer token and an API key together One security
    * requirement that names two schemes, so a request carries both credentials.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
@@ -1396,7 +1419,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * headers and body. One security requirement that names two schemes, so a request carries both
    * credentials.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
@@ -1457,8 +1481,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Echoes a swatch supplied via path, query and header parameters.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param pathSwatch (required)
    * @return {@code Category}
@@ -1473,8 +1496,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Echoes a swatch supplied via path, query and header parameters.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param pathSwatch (required)
    * @return the API result wrapping {@code Category}
@@ -1490,7 +1512,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param pathSwatch (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code Category}
    * @throws ApiException if fails to make API call
    */
@@ -1505,7 +1527,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param pathSwatch (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code Category}
    * @throws ApiException if fails to make API call
    */
@@ -1601,8 +1623,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a model exercising schema defaults on deserialize.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code Defaults}
    * @throws ApiException if fails to make API call
@@ -1616,8 +1637,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a model exercising schema defaults on deserialize.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code Defaults}
    * @throws ApiException if fails to make API call
@@ -1630,7 +1650,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns a model exercising schema defaults on deserialize.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Defaults}
    * @throws ApiException if fails to make API call
    */
@@ -1643,7 +1664,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a model exercising schema defaults on deserialize, with its status code, headers and
    * body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Defaults}
    * @throws ApiException if fails to make API call
    */
@@ -1703,8 +1725,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a department (mutual-recursion codegen fixture).
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code Department}
    * @throws ApiException if fails to make API call
@@ -1718,8 +1739,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a department (mutual-recursion codegen fixture).
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code Department}
    * @throws ApiException if fails to make API call
@@ -1732,7 +1752,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns a department (mutual-recursion codegen fixture).
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Department}
    * @throws ApiException if fails to make API call
    */
@@ -1745,7 +1766,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a department (mutual-recursion codegen fixture), with its status code, headers and
    * body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Department}
    * @throws ApiException if fails to make API call
    */
@@ -1806,8 +1828,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns categories grouped into an array of string-keyed maps.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code List<Map<String, Category>>}
    * @throws ApiException if fails to make API call
@@ -1821,8 +1842,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns categories grouped into an array of string-keyed maps.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code List<Map<String, Category>>}
    * @throws ApiException if fails to make API call
@@ -1835,7 +1855,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns categories grouped into an array of string-keyed maps.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code List<Map<String, Category>>}
    * @throws ApiException if fails to make API call
    */
@@ -1849,7 +1870,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns categories grouped into an array of string-keyed maps, with its status code, headers
    * and body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code List<Map<String, Category>>}
    * @throws ApiException if fails to make API call
    */
@@ -1913,8 +1935,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns pet inventories by status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code Map<String, Integer>}
    * @throws ApiException if fails to make API call
@@ -1928,8 +1949,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns pet inventories by status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code Map<String, Integer>}
    * @throws ApiException if fails to make API call
@@ -1942,7 +1962,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns pet inventories by status
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Map<String, Integer>}
    * @throws ApiException if fails to make API call
    */
@@ -1954,7 +1975,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns pet inventories by status, with its status code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Map<String, Integer>}
    * @throws ApiException if fails to make API call
    */
@@ -2015,8 +2037,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Read a ledger entry, whose path parameter is named like a local of the generated method
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param accountId (required)
    * @param pathParam (required)
@@ -2032,8 +2053,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Read a ledger entry, whose path parameter is named like a local of the generated method
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param accountId (required)
    * @param pathParam (required)
@@ -2052,7 +2072,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * @param accountId (required)
    * @param pathParam (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
@@ -2070,7 +2090,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * @param accountId (required)
    * @param pathParam (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
@@ -2162,8 +2182,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a matrix as an array of integer arrays.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code List<List<Integer>>}
    * @throws ApiException if fails to make API call
@@ -2177,8 +2196,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a matrix as an array of integer arrays.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code List<List<Integer>>}
    * @throws ApiException if fails to make API call
@@ -2191,7 +2209,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns a matrix as an array of integer arrays.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code List<List<Integer>>}
    * @throws ApiException if fails to make API call
    */
@@ -2203,7 +2222,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns a matrix as an array of integer arrays, with its status code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code List<List<Integer>>}
    * @throws ApiException if fails to make API call
    */
@@ -2267,7 +2287,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2286,7 +2307,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2301,8 +2323,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads a memo from the server its path declares
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
    * @return {@code Memo}
@@ -2319,8 +2340,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads a memo from the server its path declares
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
    * @return the API result wrapping {@code Memo}
@@ -2341,7 +2361,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param server The server to send the request to, or {@code null} for the default.
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
@@ -2362,7 +2383,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param server The server to send the request to, or {@code null} for the default.
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
@@ -2446,8 +2468,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads one exact decimal as the whole response body.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code BigDecimal}
    * @throws ApiException if fails to make API call
@@ -2461,8 +2482,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads one exact decimal as the whole response body.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code BigDecimal}
    * @throws ApiException if fails to make API call
@@ -2475,7 +2495,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Reads one exact decimal as the whole response body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code BigDecimal}
    * @throws ApiException if fails to make API call
    */
@@ -2487,7 +2508,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Reads one exact decimal as the whole response body, with its status code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code BigDecimal}
    * @throws ApiException if fails to make API call
    */
@@ -2549,8 +2571,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads values of the formats the SDKs type natively.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code NativeValues}
    * @throws ApiException if fails to make API call
@@ -2564,8 +2585,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads values of the formats the SDKs type natively.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code NativeValues}
    * @throws ApiException if fails to make API call
@@ -2579,7 +2599,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads values of the formats the SDKs type natively.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code NativeValues}
    * @throws ApiException if fails to make API call
    */
@@ -2592,7 +2612,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads values of the formats the SDKs type natively, with its status code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code NativeValues}
    * @throws ApiException if fails to make API call
    */
@@ -2701,8 +2721,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Find purchase order by ID
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param orderId ID of order to return (required)
    * @return {@code Order}
@@ -2719,8 +2738,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Find purchase order by ID
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param orderId ID of order to return (required)
    * @return the API result wrapping {@code Order}
@@ -2737,7 +2755,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Find purchase order by ID
    *
    * @param orderId ID of order to return (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2752,7 +2771,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Find purchase order by ID, with its status code, headers and body.
    *
    * @param orderId ID of order to return (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2828,7 +2848,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param trackingId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    */
@@ -2843,7 +2863,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param trackingId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    */
@@ -2942,8 +2962,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code StockItem}
    * @throws ApiException if fails to make API call
@@ -2957,8 +2976,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code StockItem}
    * @throws ApiException if fails to make API call
@@ -2972,7 +2990,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code StockItem}
    * @throws ApiException if fails to make API call
    */
@@ -2986,7 +3004,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * its status code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code StockItem}
    * @throws ApiException if fails to make API call
    */
@@ -3054,8 +3072,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a bare enum (value-type response codegen fixture).
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code Swatch}
    * @throws ApiException if fails to make API call
@@ -3069,8 +3086,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a bare enum (value-type response codegen fixture).
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code Swatch}
    * @throws ApiException if fails to make API call
@@ -3083,7 +3099,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns a bare enum (value-type response codegen fixture).
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Swatch}
    * @throws ApiException if fails to make API call
    */
@@ -3096,7 +3113,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a bare enum (value-type response codegen fixture), with its status code, headers and
    * body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Swatch}
    * @throws ApiException if fails to make API call
    */
@@ -3156,8 +3174,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns swatches grouped as an array of string-keyed enum maps.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code List<Map<String, Swatch>>}
    * @throws ApiException if fails to make API call
@@ -3171,8 +3188,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns swatches grouped as an array of string-keyed enum maps.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code List<Map<String, Swatch>>}
    * @throws ApiException if fails to make API call
@@ -3185,7 +3201,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns swatches grouped as an array of string-keyed enum maps.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code List<Map<String, Swatch>>}
    * @throws ApiException if fails to make API call
    */
@@ -3198,7 +3215,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers
    * and body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code List<Map<String, Swatch>>}
    * @throws ApiException if fails to make API call
    */
@@ -3260,8 +3278,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns timestamps grouped as an array of string-keyed maps.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code List<Map<String, OffsetDateTime>>}
    * @throws ApiException if fails to make API call
@@ -3275,8 +3292,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns timestamps grouped as an array of string-keyed maps.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code List<Map<String, OffsetDateTime>>}
    * @throws ApiException if fails to make API call
@@ -3289,7 +3305,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns timestamps grouped as an array of string-keyed maps.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code List<Map<String, OffsetDateTime>>}
    * @throws ApiException if fails to make API call
    */
@@ -3303,7 +3320,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and
    * body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code List<Map<String, OffsetDateTime>>}
    * @throws ApiException if fails to make API call
    */
@@ -3366,8 +3384,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a self-referential tree (recursive-type codegen fixture)
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code TreeNode}
    * @throws ApiException if fails to make API call
@@ -3381,8 +3398,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a self-referential tree (recursive-type codegen fixture)
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code TreeNode}
    * @throws ApiException if fails to make API call
@@ -3395,7 +3411,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns a self-referential tree (recursive-type codegen fixture)
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code TreeNode}
    * @throws ApiException if fails to make API call
    */
@@ -3408,7 +3425,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers
    * and body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code TreeNode}
    * @throws ApiException if fails to make API call
    */
@@ -3471,7 +3489,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param quote (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code Workspace}
    * @throws ApiException if fails to make API call
    */
@@ -3487,7 +3505,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param quote (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code Workspace}
    * @throws ApiException if fails to make API call
    */
@@ -3568,8 +3586,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Checks that a memo exists with a HEAD request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -3584,8 +3601,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Checks that a memo exists with a HEAD request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -3603,7 +3619,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -3617,7 +3634,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -3682,8 +3700,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads a list of exact decimals as the whole response body.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code List<BigDecimal>}
    * @throws ApiException if fails to make API call
@@ -3697,8 +3714,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads a list of exact decimals as the whole response body.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code List<BigDecimal>}
    * @throws ApiException if fails to make API call
@@ -3711,7 +3727,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Reads a list of exact decimals as the whole response body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code List<BigDecimal>}
    * @throws ApiException if fails to make API call
    */
@@ -3724,7 +3741,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads a list of exact decimals as the whole response body, with its status code, headers and
    * body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code List<BigDecimal>}
    * @throws ApiException if fails to make API call
    */
@@ -3787,7 +3805,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Looks an account up by a password-formatted query and header value
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code Account}
    * @throws ApiException if fails to make API call
    */
@@ -3801,7 +3819,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code Account}
    * @throws ApiException if fails to make API call
    */
@@ -3887,8 +3905,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Lists the methods a memo accepts with an OPTIONS request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -3903,8 +3920,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Lists the methods a memo accepts with an OPTIONS request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -3922,7 +3938,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -3936,7 +3953,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -4002,8 +4020,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Changes a memo with a PATCH request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -4020,8 +4037,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Changes a memo with a PATCH request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -4047,7 +4063,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
    * @param memo The fields of the memo to change (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
    */
@@ -4069,7 +4086,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
    * @param memo The fields of the memo to change (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
    */
@@ -4148,8 +4166,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Place an order for a pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param order (optional)
    * @return {@code Order}
@@ -4165,8 +4182,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Place an order for a pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param order (optional)
    * @return the API result wrapping {@code Order}
@@ -4210,7 +4226,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Place an order for a pet
    *
    * @param order (optional)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -4224,7 +4241,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Place an order for a pet, with its status code, headers and body.
    *
    * @param order (optional)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -4290,7 +4308,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Plan the shelves
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code File2}
    * @throws ApiException if fails to make API call
    */
@@ -4303,7 +4321,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Plan the shelves, with its status code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code File2}
    * @throws ApiException if fails to make API call
    */
@@ -4373,8 +4391,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reserve stock, answering with the existing or a new reservation
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code ReserveStockResponse}
    * @throws ApiException if fails to make API call
@@ -4389,8 +4406,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reserve stock, answering with the existing or a new reservation
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code ReserveStockResponse}
    * @throws ApiException if fails to make API call
@@ -4406,7 +4422,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies
    * have different schemas.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code ReserveStockResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -4421,7 +4438,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * and body. Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a
    * newly created one; the two success bodies have different schemas.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code ReserveStockResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -4503,8 +4521,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code List<Order>}
    * @throws ApiException if fails to make API call
@@ -4518,8 +4535,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code List<Order>}
    * @throws ApiException if fails to make API call
@@ -4533,7 +4549,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code List<Order>}
    * @throws ApiException if fails to make API call
    */
@@ -4547,7 +4563,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * code, headers and body.
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code List<Order>}
    * @throws ApiException if fails to make API call
    */
@@ -4628,8 +4644,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Submit an allowance whose schema uses every validation keyword
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param allowance (required)
    * @throws ApiException if fails to make API call
@@ -4643,8 +4658,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Submit an allowance whose schema uses every validation keyword
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param allowance (required)
    * @return the API result wrapping no body
@@ -4659,7 +4673,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Submit an allowance whose schema uses every validation keyword
    *
    * @param allowance (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -4672,7 +4687,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * and body.
    *
    * @param allowance (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -4734,8 +4750,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Submits a support ticket
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param submitTicket (required)
    * @return {@code SubmitTicket}
@@ -4756,8 +4771,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Submits a support ticket
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param submitTicket (required)
    * @return the API result wrapping {@code SubmitTicket}
@@ -4782,7 +4796,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param submitTicket (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return {@code SubmitTicket}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
@@ -4806,7 +4820,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param submitTicket (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @return the API result wrapping {@code SubmitTicket}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
@@ -4906,8 +4920,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Submits the last ticket again
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @throws ApiException if fails to make API call
    */
@@ -4920,8 +4933,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Submits the last ticket again
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
@@ -4934,7 +4946,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Submits the last ticket again
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -4945,7 +4958,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Submits the last ticket again, with its status code, headers and body.
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -5000,8 +5014,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads the settings of a ticket
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param ticketCode (required)
    * @return {@code TicketSettings}
@@ -5016,8 +5029,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads the settings of a ticket
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param ticketCode (required)
    * @return the API result wrapping {@code TicketSettings}
@@ -5032,7 +5044,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads the settings of a ticket
    *
    * @param ticketCode (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return {@code TicketSettings}
    * @throws ApiException if fails to make API call
    */
@@ -5046,7 +5059,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads the settings of a ticket, with its status code, headers and body.
    *
    * @param ticketCode (required)
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping {@code TicketSettings}
    * @throws ApiException if fails to make API call
    */
@@ -5121,8 +5135,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Echoes a memo request with a TRACE request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -5137,8 +5150,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Echoes a memo request with a TRACE request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -5156,7 +5168,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -5170,7 +5183,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -5234,7 +5248,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Streams plain text notices as server-sent events
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -5290,7 +5305,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Streams order changes as server-sent events whose data is JSON
    *
-   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted headers
+   *     and request URL.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -5348,7 +5364,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Streams order changes as server-sent events
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
-   *     count, headers and raw query.
+   *     count, headers, raw query, raw body, omitted headers and request URL.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call

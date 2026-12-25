@@ -3,7 +3,9 @@ import Foundation
 
 /// Thrown when the OAuth2 token endpoint returns a 2xx response that cannot
 /// be used: a body that is not a JSON object, or one whose `access_token`
-/// field is missing or empty. Distinct from ``OAuth2ServerException`` (which
+/// field is missing or empty.
+/// Also thrown, with no request sent, when the access token has expired and
+/// no refresh token is held. Distinct from ``OAuth2ServerException`` (which
 /// represents any non-2xx answer) so callers can recover differently —
 /// typically a malformed-server-response bug needs operator attention rather
 /// than a client-side retry.
@@ -12,6 +14,8 @@ public enum OAuth2TokenException: {{rootErrorClassName}}, Equatable {
     case missingAccessToken(String)
     /// The token endpoint's 2xx body is not UTF-8 or not a token JSON object.
     case invalidResponse(String)
+    /// The access token has expired and the session holds no refresh token.
+    case noRefreshToken
     /// A token was requested after ``OAuth2TokenManager/stop()``.
     case stopped
 }
@@ -23,6 +27,8 @@ extension OAuth2TokenException: LocalizedError {
         switch self {
         case .missingAccessToken(let message), .invalidResponse(let message):
             return message
+        case .noRefreshToken:
+            return "The access token has expired and no refresh token is held"
         case .stopped:
             return "The token manager has been stopped."
         }

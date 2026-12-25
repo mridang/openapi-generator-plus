@@ -22,6 +22,8 @@ defmodule PetstoreClient.RequestOptions do
     request with an absolute URL may send the credential of the client to, besides the
     origin of the base URL. An origin is the scheme, the host and the port. A request to
     any other origin goes out without the credential.
+  * `omit_headers` - Names of default headers that this call leaves out, in any case. A header
+    passed to the call itself, and the credential, are still sent.
 
   A field that is `nil` keeps the setting of the client. `request/7` also takes a keyword list
   with the same keys.
@@ -35,8 +37,13 @@ defmodule PetstoreClient.RequestOptions do
           timeout: pos_integer() | nil,
           max_retries: non_neg_integer() | nil,
           cancellation_token: PetstoreClient.CancellationToken.t() | nil,
-          credential_origins: [String.t()] | nil
+          credential_origins: [String.t()] | nil,
+          omit_headers: [String.t()] | nil
         }
 
-  defstruct timeout: nil, max_retries: nil, cancellation_token: nil, credential_origins: nil
+  defstruct timeout: nil,
+            max_retries: nil,
+            cancellation_token: nil,
+            credential_origins: nil,
+            omit_headers: nil
 end

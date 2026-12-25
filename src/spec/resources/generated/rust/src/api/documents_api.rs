@@ -74,7 +74,7 @@ impl DocumentsApi {
     }
 
     /// * `content_types`: The content types to match. (optional)
-    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
     pub async fn search_documents(
         &self,
         options: Option<&SearchDocumentsOptions>,
@@ -224,10 +224,12 @@ pub trait DocumentsApiTrait {
         &self,
         options: Option<&SearchDocumentsOptions>,
     ) -> impl Future<Output = Result<ApiResult<DocumentShapes>, crate::Error>>;
+    /// The request of the `search_documents` operation, built and not sent.
     fn search_documents_as_request(
         &self,
         options: Option<&SearchDocumentsOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `search_documents` operation with its body unread and undecoded.
     fn search_documents_with_streaming_response(
         &self,
         options: Option<&SearchDocumentsOptions>,

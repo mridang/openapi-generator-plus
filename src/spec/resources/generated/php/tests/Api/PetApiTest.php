@@ -104,16 +104,18 @@ test('data methods declare the languages native return type rather than a generi
 
 test('no operation options object offers a per call authenticator', function (): void {
     $rows = [
-        ['addPet', '$options The per-call timeout, retry count, headers and raw query.'],
-        ['addPetWithHttpInfo', '$options The per-call timeout, retry count, headers and raw query.'],
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        ['deletePet', '$options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.'],
+        ['addPet', '$options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.'],
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        ['deletePetWithHttpInfo', '$options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.'],
+        ['addPetWithHttpInfo', '$options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.'],
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        ['getPetByName', '$options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.'],
+        ['deletePet', '$options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.'],
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        ['getPetByNameWithHttpInfo', '$options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.'],
+        ['deletePetWithHttpInfo', '$options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.'],
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        ['getPetByName', '$options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.'],
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        ['getPetByNameWithHttpInfo', '$options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.'],
     ];
 
     foreach ($rows as [$method, $expected]) {

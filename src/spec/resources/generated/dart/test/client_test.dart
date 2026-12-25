@@ -635,16 +635,33 @@ void main() {
     });
 
     test(
-      'supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict',
+      'supplying your own HTTP client with SDK proxy or TLS settings is a conflict',
       tags: ['lifecycle041'],
       () {
-        expect(
-          () => TransportOptionsBuilder()
-              .httpClient(MockClient((_) async => http.Response('', 200)))
-              .proxy('http://proxy.example.com:3128')
-              .build(),
-          throwsArgumentError,
-        );
+        final custom = MockClient((_) async => http.Response('', 200));
+        for (final builder in [
+          TransportOptionsBuilder().proxy('http://proxy.example.com:3128'),
+          TransportOptionsBuilder().caCertPath('/tmp/ca.pem'),
+          TransportOptionsBuilder().verifySsl(false),
+        ]) {
+          expect(
+            () => builder.httpClient(custom).build(),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.message,
+                'message',
+                'A supplied http.Client owns its proxy and TLS settings; '
+                    'do not combine it with proxy, caCertPath or verifySsl(false)',
+              ),
+            ),
+          );
+        }
+        final options = TransportOptionsBuilder()
+            .httpClient(custom)
+            .followRedirects(false)
+            .maxRedirects(3)
+            .build();
+        expect(options.maxRedirects, equals(3));
       },
     );
 
@@ -968,12 +985,31 @@ void main() {
           ),
           adoptionsSource.indexOf('class AdoptionsApi extends BaseApi'),
         );
+        expect(adoptionsInterface, contains(' createAdoptionAsRequest('));
+        expect(
+          adoptionsInterface,
+          contains(' createAdoptionWithStreamingResponse('),
+        );
         expect(adoptionsInterface, contains(' createAdoption('));
         expect(adoptionsInterface, contains(' createAdoptionWithHttpInfo('));
+        expect(adoptionsInterface, contains(' findPetsByStatusAsRequest('));
+        expect(
+          adoptionsInterface,
+          contains(' findPetsByStatusWithStreamingResponse('),
+        );
         expect(adoptionsInterface, contains(' findPetsByStatus('));
         expect(adoptionsInterface, contains(' findPetsByStatusWithHttpInfo('));
+        expect(adoptionsInterface, contains(' getAdoptionAsRequest('));
+        expect(
+          adoptionsInterface,
+          contains(' getAdoptionWithStreamingResponse('),
+        );
         expect(adoptionsInterface, contains(' getAdoption('));
         expect(adoptionsInterface, contains(' getAdoptionWithHttpInfo('));
+        expect(
+          adoptionsInterface,
+          contains(' uploadAdoptionContractAsRequest('),
+        );
         expect(adoptionsInterface, contains(' uploadAdoptionContract('));
         expect(
           adoptionsInterface,
@@ -990,6 +1026,11 @@ void main() {
           ),
           documentsSource.indexOf('class DocumentsApi extends BaseApi'),
         );
+        expect(documentsInterface, contains(' searchDocumentsAsRequest('));
+        expect(
+          documentsInterface,
+          contains(' searchDocumentsWithStreamingResponse('),
+        );
         expect(documentsInterface, contains(' searchDocuments('));
         expect(documentsInterface, contains(' searchDocumentsWithHttpInfo('));
         final healthGroup = client.health as HealthApiInterface;
@@ -1001,8 +1042,12 @@ void main() {
           healthSource.indexOf('abstract interface class HealthApiInterface {'),
           healthSource.indexOf('class HealthApi extends BaseApi'),
         );
+        expect(healthInterface, contains(' pingHealthAsRequest('));
+        expect(healthInterface, contains(' pingHealthWithStreamingResponse('));
         expect(healthInterface, contains(' pingHealth('));
         expect(healthInterface, contains(' pingHealthWithHttpInfo('));
+        expect(healthInterface, contains(' probeHealthAsRequest('));
+        expect(healthInterface, contains(' probeHealthWithStreamingResponse('));
         expect(healthInterface, contains(' probeHealth('));
         expect(healthInterface, contains(' probeHealthWithHttpInfo('));
         final noticesGroup = client.notices as NoticesApiInterface;
@@ -1016,8 +1061,14 @@ void main() {
           ),
           noticesSource.indexOf('class NoticesApi extends BaseApi'),
         );
+        expect(noticesInterface, contains(' acknowledgeNoticeAsRequest('));
+        expect(
+          noticesInterface,
+          contains(' acknowledgeNoticeWithStreamingResponse('),
+        );
         expect(noticesInterface, contains(' acknowledgeNotice('));
         expect(noticesInterface, contains(' acknowledgeNoticeWithHttpInfo('));
+        expect(noticesInterface, contains(' attachNoticeImageAsRequest('));
         expect(noticesInterface, contains(' attachNoticeImage('));
         expect(noticesInterface, contains(' attachNoticeImageWithHttpInfo('));
         final petGroup = client.pet as PetApiInterface;
@@ -1029,114 +1080,243 @@ void main() {
           petSource.indexOf('abstract interface class PetApiInterface {'),
           petSource.indexOf('class PetApi extends BaseApi'),
         );
+        expect(petInterface, contains(' addPetAsRequest('));
+        expect(petInterface, contains(' addPetWithStreamingResponse('));
         expect(petInterface, contains(' addPet('));
         expect(petInterface, contains(' addPetWithHttpInfo('));
+        expect(petInterface, contains(' addPetLabelAsRequest('));
         expect(petInterface, contains(' addPetLabel('));
         expect(petInterface, contains(' addPetLabelWithHttpInfo('));
+        expect(petInterface, contains(' addPetLabelFormAsRequest('));
         expect(petInterface, contains(' addPetLabelForm('));
         expect(petInterface, contains(' addPetLabelFormWithHttpInfo('));
+        expect(petInterface, contains(' addPetPhotosAsRequest('));
+        expect(petInterface, contains(' addPetPhotosWithStreamingResponse('));
         expect(petInterface, contains(' addPetPhotos('));
         expect(petInterface, contains(' addPetPhotosWithHttpInfo('));
+        expect(petInterface, contains(' addPetTreatmentAsRequest('));
+        expect(
+          petInterface,
+          contains(' addPetTreatmentWithStreamingResponse('),
+        );
         expect(petInterface, contains(' addPetTreatment('));
         expect(petInterface, contains(' addPetTreatmentWithHttpInfo('));
+        expect(petInterface, contains(' appendPetNoteAsRequest('));
         expect(petInterface, contains(' appendPetNote('));
         expect(petInterface, contains(' appendPetNoteWithHttpInfo('));
+        expect(petInterface, contains(' attachPetFilesAsRequest('));
+        expect(petInterface, contains(' attachPetFilesWithStreamingResponse('));
         expect(petInterface, contains(' attachPetFiles('));
         expect(petInterface, contains(' attachPetFilesWithHttpInfo('));
+        expect(petInterface, contains(' attachPetImageAsRequest('));
+        expect(petInterface, contains(' attachPetImageWithStreamingResponse('));
         expect(petInterface, contains(' attachPetImage('));
         expect(petInterface, contains(' attachPetImageWithHttpInfo('));
+        expect(petInterface, contains(' createAdoptionAsRequest('));
+        expect(petInterface, contains(' createAdoptionWithStreamingResponse('));
         expect(petInterface, contains(' createAdoption('));
         expect(petInterface, contains(' createAdoptionWithHttpInfo('));
+        expect(petInterface, contains(' deletePetAsRequest('));
         expect(petInterface, contains(' deletePet('));
         expect(petInterface, contains(' deletePetWithHttpInfo('));
+        expect(petInterface, contains(' downloadPetDocumentAsRequest('));
         expect(petInterface, contains(' downloadPetDocument('));
         expect(petInterface, contains(' downloadPetDocumentWithHttpInfo('));
+        expect(petInterface, contains(' findPetsBornOnAsRequest('));
+        expect(petInterface, contains(' findPetsBornOnWithStreamingResponse('));
         expect(petInterface, contains(' findPetsBornOn('));
         expect(petInterface, contains(' findPetsBornOnWithHttpInfo('));
+        expect(petInterface, contains(' findPetsByStatusAsRequest('));
+        expect(
+          petInterface,
+          contains(' findPetsByStatusWithStreamingResponse('),
+        );
         expect(petInterface, contains(' findPetsByStatus('));
         expect(petInterface, contains(' findPetsByStatusWithHttpInfo('));
+        expect(petInterface, contains(' getExternalPetInfoAsRequest('));
+        expect(
+          petInterface,
+          contains(' getExternalPetInfoWithStreamingResponse('),
+        );
         expect(petInterface, contains(' getExternalPetInfo('));
         expect(petInterface, contains(' getExternalPetInfoWithHttpInfo('));
+        expect(petInterface, contains(' getMultiServerPetInfoAsRequest('));
+        expect(
+          petInterface,
+          contains(' getMultiServerPetInfoWithStreamingResponse('),
+        );
         expect(petInterface, contains(' getMultiServerPetInfo('));
         expect(petInterface, contains(' getMultiServerPetInfoWithHttpInfo('));
+        expect(petInterface, contains(' getPetAvatarAsRequest('));
         expect(petInterface, contains(' getPetAvatar('));
         expect(petInterface, contains(' getPetAvatarWithHttpInfo('));
+        expect(petInterface, contains(' getPetAvatarThumbnailAsRequest('));
+        expect(
+          petInterface,
+          contains(' getPetAvatarThumbnailWithStreamingResponse('),
+        );
         expect(petInterface, contains(' getPetAvatarThumbnail('));
         expect(petInterface, contains(' getPetAvatarThumbnailWithHttpInfo('));
+        expect(petInterface, contains(' getPetByIdAsRequest('));
+        expect(petInterface, contains(' getPetByIdWithStreamingResponse('));
         expect(petInterface, contains(' getPetById('));
         expect(petInterface, contains(' getPetByIdWithHttpInfo('));
+        expect(petInterface, contains(' getPetByNameAsRequest('));
+        expect(petInterface, contains(' getPetByNameWithStreamingResponse('));
         expect(petInterface, contains(' getPetByName('));
         expect(petInterface, contains(' getPetByNameWithHttpInfo('));
+        expect(petInterface, contains(' getPetByNoteAsRequest('));
+        expect(petInterface, contains(' getPetByNoteWithStreamingResponse('));
         expect(petInterface, contains(' getPetByNote('));
         expect(petInterface, contains(' getPetByNoteWithHttpInfo('));
+        expect(petInterface, contains(' getPetPassportAsRequest('));
+        expect(petInterface, contains(' getPetPassportWithStreamingResponse('));
         expect(petInterface, contains(' getPetPassport('));
         expect(petInterface, contains(' getPetPassportWithHttpInfo('));
+        expect(petInterface, contains(' getPetPhotoAsRequest('));
         expect(petInterface, contains(' getPetPhoto('));
         expect(petInterface, contains(' getPetPhotoWithHttpInfo('));
+        expect(petInterface, contains(' getPetPhotoJpegAsRequest('));
         expect(petInterface, contains(' getPetPhotoJpeg('));
         expect(petInterface, contains(' getPetPhotoJpegWithHttpInfo('));
+        expect(petInterface, contains(' getPetPhotoPngAsRequest('));
         expect(petInterface, contains(' getPetPhotoPng('));
         expect(petInterface, contains(' getPetPhotoPngWithHttpInfo('));
+        expect(petInterface, contains(' getPetSummaryAsRequest('));
+        expect(petInterface, contains(' getPetSummaryWithStreamingResponse('));
         expect(petInterface, contains(' getPetSummary('));
         expect(petInterface, contains(' getPetSummaryWithHttpInfo('));
+        expect(petInterface, contains(' getPetTagAsRequest('));
+        expect(petInterface, contains(' getPetTagWithStreamingResponse('));
         expect(petInterface, contains(' getPetTag('));
         expect(petInterface, contains(' getPetTagWithHttpInfo('));
+        expect(petInterface, contains(' getStagingPetInfoAsRequest('));
+        expect(
+          petInterface,
+          contains(' getStagingPetInfoWithStreamingResponse('),
+        );
         expect(petInterface, contains(' getStagingPetInfo('));
         expect(petInterface, contains(' getStagingPetInfoWithHttpInfo('));
+        expect(petInterface, contains(' listPetArchiveAsRequest('));
+        expect(petInterface, contains(' listPetArchiveWithStreamingResponse('));
         expect(petInterface, contains(' listPetArchive('));
         expect(petInterface, contains(' listPetArchiveWithHttpInfo('));
+        expect(petInterface, contains(' listPetCatalogAsRequest('));
+        expect(petInterface, contains(' listPetCatalogWithStreamingResponse('));
         expect(petInterface, contains(' listPetCatalog('));
         expect(petInterface, contains(' listPetCatalogWithHttpInfo('));
+        expect(petInterface, contains(' listPetEventsAsRequest('));
+        expect(petInterface, contains(' listPetEventsWithStreamingResponse('));
         expect(petInterface, contains(' listPetEvents('));
         expect(petInterface, contains(' listPetEventsWithHttpInfo('));
+        expect(petInterface, contains(' listPetFeedAsRequest('));
+        expect(petInterface, contains(' listPetFeedWithStreamingResponse('));
         expect(petInterface, contains(' listPetFeed('));
         expect(petInterface, contains(' listPetFeedWithHttpInfo('));
+        expect(petInterface, contains(' listPetMatchesAsRequest('));
+        expect(petInterface, contains(' listPetMatchesWithStreamingResponse('));
         expect(petInterface, contains(' listPetMatches('));
         expect(petInterface, contains(' listPetMatchesWithHttpInfo('));
+        expect(petInterface, contains(' listPetNextUrlAsRequest('));
+        expect(petInterface, contains(' listPetNextUrlWithStreamingResponse('));
         expect(petInterface, contains(' listPetNextUrl('));
         expect(petInterface, contains(' listPetNextUrlWithHttpInfo('));
+        expect(petInterface, contains(' listPetNotesAsRequest('));
+        expect(petInterface, contains(' listPetNotesWithStreamingResponse('));
         expect(petInterface, contains(' listPetNotes('));
         expect(petInterface, contains(' listPetNotesWithHttpInfo('));
+        expect(petInterface, contains(' listPetOffsetsAsRequest('));
+        expect(petInterface, contains(' listPetOffsetsWithStreamingResponse('));
         expect(petInterface, contains(' listPetOffsets('));
         expect(petInterface, contains(' listPetOffsetsWithHttpInfo('));
+        expect(petInterface, contains(' listPetPageNumbersAsRequest('));
+        expect(
+          petInterface,
+          contains(' listPetPageNumbersWithStreamingResponse('),
+        );
         expect(petInterface, contains(' listPetPageNumbers('));
         expect(petInterface, contains(' listPetPageNumbersWithHttpInfo('));
+        expect(petInterface, contains(' listPetsAfterAsRequest('));
+        expect(petInterface, contains(' listPetsAfterWithStreamingResponse('));
         expect(petInterface, contains(' listPetsAfter('));
         expect(petInterface, contains(' listPetsAfterWithHttpInfo('));
+        expect(petInterface, contains(' postNoteAsRequest('));
         expect(petInterface, contains(' postNote('));
         expect(petInterface, contains(' postNoteWithHttpInfo('));
+        expect(petInterface, contains(' postNoteXmlAsRequest('));
         expect(petInterface, contains(' postNoteXml('));
         expect(petInterface, contains(' postNoteXmlWithHttpInfo('));
+        expect(petInterface, contains(' readPetAsMachineAsRequest('));
+        expect(
+          petInterface,
+          contains(' readPetAsMachineWithStreamingResponse('),
+        );
         expect(petInterface, contains(' readPetAsMachine('));
         expect(petInterface, contains(' readPetAsMachineWithHttpInfo('));
+        expect(petInterface, contains(' recordPetCatalogEntryAsRequest('));
         expect(petInterface, contains(' recordPetCatalogEntry('));
         expect(petInterface, contains(' recordPetCatalogEntryWithHttpInfo('));
+        expect(petInterface, contains(' registerPetWebhookAsRequest('));
         expect(petInterface, contains(' registerPetWebhook('));
         expect(petInterface, contains(' registerPetWebhookWithHttpInfo('));
+        expect(petInterface, contains(' schedulePetReminderAsRequest('));
         expect(petInterface, contains(' schedulePetReminder('));
         expect(petInterface, contains(' schedulePetReminderWithHttpInfo('));
+        expect(petInterface, contains(' searchPetsByOwnerAsRequest('));
+        expect(
+          petInterface,
+          contains(' searchPetsByOwnerWithStreamingResponse('),
+        );
         expect(petInterface, contains(' searchPetsByOwner('));
         expect(petInterface, contains(' searchPetsByOwnerWithHttpInfo('));
+        expect(petInterface, contains(' setPetAvatarAsRequest('));
         expect(petInterface, contains(' setPetAvatar('));
         expect(petInterface, contains(' setPetAvatarWithHttpInfo('));
+        expect(petInterface, contains(' setPetAvatarJpegAsRequest('));
         expect(petInterface, contains(' setPetAvatarJpeg('));
         expect(petInterface, contains(' setPetAvatarJpegWithHttpInfo('));
+        expect(petInterface, contains(' setPetAvatarPngAsRequest('));
         expect(petInterface, contains(' setPetAvatarPng('));
         expect(petInterface, contains(' setPetAvatarPngWithHttpInfo('));
+        expect(petInterface, contains(' setPetAvatarThumbnailAsRequest('));
         expect(petInterface, contains(' setPetAvatarThumbnail('));
         expect(petInterface, contains(' setPetAvatarThumbnailWithHttpInfo('));
+        expect(petInterface, contains(' setPetPreferencesAsRequest('));
+        expect(
+          petInterface,
+          contains(' setPetPreferencesWithStreamingResponse('),
+        );
         expect(petInterface, contains(' setPetPreferences('));
         expect(petInterface, contains(' setPetPreferencesWithHttpInfo('));
+        expect(petInterface, contains(' updatePetAsRequest('));
+        expect(petInterface, contains(' updatePetWithStreamingResponse('));
         expect(petInterface, contains(' updatePet('));
         expect(petInterface, contains(' updatePetWithHttpInfo('));
+        expect(petInterface, contains(' updatePetProfileAsRequest('));
         expect(petInterface, contains(' updatePetProfile('));
         expect(petInterface, contains(' updatePetProfileWithHttpInfo('));
+        expect(petInterface, contains(' uploadPetCertificateAsRequest('));
+        expect(
+          petInterface,
+          contains(' uploadPetCertificateWithStreamingResponse('),
+        );
         expect(petInterface, contains(' uploadPetCertificate('));
         expect(petInterface, contains(' uploadPetCertificateWithHttpInfo('));
+        expect(petInterface, contains(' uploadPetDocumentAsRequest('));
+        expect(
+          petInterface,
+          contains(' uploadPetDocumentWithStreamingResponse('),
+        );
         expect(petInterface, contains(' uploadPetDocument('));
         expect(petInterface, contains(' uploadPetDocumentWithHttpInfo('));
+        expect(petInterface, contains(' uploadPetDocumentOctetAsRequest('));
+        expect(
+          petInterface,
+          contains(' uploadPetDocumentOctetWithStreamingResponse('),
+        );
         expect(petInterface, contains(' uploadPetDocumentOctet('));
         expect(petInterface, contains(' uploadPetDocumentOctetWithHttpInfo('));
+        expect(petInterface, contains(' uploadPetScanAsRequest('));
         expect(petInterface, contains(' uploadPetScan('));
         expect(petInterface, contains(' uploadPetScanWithHttpInfo('));
         final problemsGroup = client.problems as ProblemsApiInterface;
@@ -1150,16 +1330,37 @@ void main() {
           ),
           problemsSource.indexOf('class ProblemsApi extends BaseApi'),
         );
+        expect(problemsInterface, contains(' getFallbackAsRequest('));
+        expect(
+          problemsInterface,
+          contains(' getFallbackWithStreamingResponse('),
+        );
         expect(problemsInterface, contains(' getFallback('));
         expect(problemsInterface, contains(' getFallbackWithHttpInfo('));
+        expect(problemsInterface, contains(' getMemberAsRequest('));
+        expect(problemsInterface, contains(' getMemberWithStreamingResponse('));
         expect(problemsInterface, contains(' getMember('));
         expect(problemsInterface, contains(' getMemberWithHttpInfo('));
+        expect(problemsInterface, contains(' getProjectAsRequest('));
+        expect(
+          problemsInterface,
+          contains(' getProjectWithStreamingResponse('),
+        );
         expect(problemsInterface, contains(' getProject('));
         expect(problemsInterface, contains(' getProjectWithHttpInfo('));
+        expect(problemsInterface, contains(' getRangeAsRequest('));
+        expect(problemsInterface, contains(' getRangeWithStreamingResponse('));
         expect(problemsInterface, contains(' getRange('));
         expect(problemsInterface, contains(' getRangeWithHttpInfo('));
+        expect(problemsInterface, contains(' getUpstreamAsRequest('));
+        expect(
+          problemsInterface,
+          contains(' getUpstreamWithStreamingResponse('),
+        );
         expect(problemsInterface, contains(' getUpstream('));
         expect(problemsInterface, contains(' getUpstreamWithHttpInfo('));
+        expect(problemsInterface, contains(' takeLockAsRequest('));
+        expect(problemsInterface, contains(' takeLockWithStreamingResponse('));
         expect(problemsInterface, contains(' takeLock('));
         expect(problemsInterface, contains(' takeLockWithHttpInfo('));
         final storeGroup = client.store as StoreApiInterface;
@@ -1171,94 +1372,223 @@ void main() {
           storeSource.indexOf('abstract interface class StoreApiInterface {'),
           storeSource.indexOf('class StoreApi extends BaseApi'),
         );
+        expect(storeInterface, contains(' auditShelvesAsRequest('));
+        expect(storeInterface, contains(' auditShelvesWithStreamingResponse('));
         expect(storeInterface, contains(' auditShelves('));
         expect(storeInterface, contains(' auditShelvesWithHttpInfo('));
+        expect(storeInterface, contains(' auditr153AsRequest('));
         expect(storeInterface, contains(' auditr153('));
         expect(storeInterface, contains(' auditr153WithHttpInfo('));
+        expect(storeInterface, contains(' countShelvesAsRequest('));
+        expect(storeInterface, contains(' countShelvesWithStreamingResponse('));
         expect(storeInterface, contains(' countShelves('));
         expect(storeInterface, contains(' countShelvesWithHttpInfo('));
+        expect(storeInterface, contains(' createAccountAsRequest('));
+        expect(
+          storeInterface,
+          contains(' createAccountWithStreamingResponse('),
+        );
         expect(storeInterface, contains(' createAccount('));
         expect(storeInterface, contains(' createAccountWithHttpInfo('));
+        expect(storeInterface, contains(' deleteOrderAsRequest('));
         expect(storeInterface, contains(' deleteOrder('));
         expect(storeInterface, contains(' deleteOrderWithHttpInfo('));
         expect(storeInterface, contains(' exportOrderLinesStream('));
+        expect(storeInterface, contains(' exportOrderLinesStreamAsRequest('));
         expect(storeInterface, contains(' exportOrderPartsStream('));
+        expect(storeInterface, contains(' exportOrderPartsStreamAsRequest('));
         expect(storeInterface, contains(' exportOrdersStream('));
+        expect(storeInterface, contains(' exportOrdersStreamAsRequest('));
         expect(storeInterface, contains(' exportOrdersSequenceStream('));
+        expect(
+          storeInterface,
+          contains(' exportOrdersSequenceStreamAsRequest('),
+        );
+        expect(storeInterface, contains(' exportShelvesAsRequest('));
+        expect(
+          storeInterface,
+          contains(' exportShelvesWithStreamingResponse('),
+        );
         expect(storeInterface, contains(' exportShelves('));
         expect(storeInterface, contains(' exportShelvesWithHttpInfo('));
+        expect(storeInterface, contains(' followOrdersAsRequest('));
+        expect(storeInterface, contains(' followOrdersWithStreamingResponse('));
         expect(storeInterface, contains(' followOrders('));
         expect(storeInterface, contains(' followOrdersWithHttpInfo('));
         expect(storeInterface, contains(' followOrdersStream('));
+        expect(storeInterface, contains(' followOrdersStreamAsRequest('));
+        expect(storeInterface, contains(' getAuditTrailAsRequest('));
+        expect(
+          storeInterface,
+          contains(' getAuditTrailWithStreamingResponse('),
+        );
         expect(storeInterface, contains(' getAuditTrail('));
         expect(storeInterface, contains(' getAuditTrailWithHttpInfo('));
+        expect(storeInterface, contains(' getBySwatchAsRequest('));
+        expect(storeInterface, contains(' getBySwatchWithStreamingResponse('));
         expect(storeInterface, contains(' getBySwatch('));
         expect(storeInterface, contains(' getBySwatchWithHttpInfo('));
+        expect(storeInterface, contains(' getDefaultsAsRequest('));
+        expect(storeInterface, contains(' getDefaultsWithStreamingResponse('));
         expect(storeInterface, contains(' getDefaults('));
         expect(storeInterface, contains(' getDefaultsWithHttpInfo('));
+        expect(storeInterface, contains(' getDepartmentAsRequest('));
+        expect(
+          storeInterface,
+          contains(' getDepartmentWithStreamingResponse('),
+        );
         expect(storeInterface, contains(' getDepartment('));
         expect(storeInterface, contains(' getDepartmentWithHttpInfo('));
+        expect(storeInterface, contains(' getGroupedCategoriesAsRequest('));
+        expect(
+          storeInterface,
+          contains(' getGroupedCategoriesWithStreamingResponse('),
+        );
         expect(storeInterface, contains(' getGroupedCategories('));
         expect(storeInterface, contains(' getGroupedCategoriesWithHttpInfo('));
+        expect(storeInterface, contains(' getInventoryAsRequest('));
+        expect(storeInterface, contains(' getInventoryWithStreamingResponse('));
         expect(storeInterface, contains(' getInventory('));
         expect(storeInterface, contains(' getInventoryWithHttpInfo('));
+        expect(storeInterface, contains(' getLedgerEntryAsRequest('));
+        expect(
+          storeInterface,
+          contains(' getLedgerEntryWithStreamingResponse('),
+        );
         expect(storeInterface, contains(' getLedgerEntry('));
         expect(storeInterface, contains(' getLedgerEntryWithHttpInfo('));
+        expect(storeInterface, contains(' getMatrixAsRequest('));
+        expect(storeInterface, contains(' getMatrixWithStreamingResponse('));
         expect(storeInterface, contains(' getMatrix('));
         expect(storeInterface, contains(' getMatrixWithHttpInfo('));
+        expect(storeInterface, contains(' getMemoAsRequest('));
+        expect(storeInterface, contains(' getMemoWithStreamingResponse('));
         expect(storeInterface, contains(' getMemo('));
         expect(storeInterface, contains(' getMemoWithHttpInfo('));
+        expect(storeInterface, contains(' getNativeAmountAsRequest('));
+        expect(
+          storeInterface,
+          contains(' getNativeAmountWithStreamingResponse('),
+        );
         expect(storeInterface, contains(' getNativeAmount('));
         expect(storeInterface, contains(' getNativeAmountWithHttpInfo('));
+        expect(storeInterface, contains(' getNativeValuesAsRequest('));
+        expect(
+          storeInterface,
+          contains(' getNativeValuesWithStreamingResponse('),
+        );
         expect(storeInterface, contains(' getNativeValues('));
         expect(storeInterface, contains(' getNativeValuesWithHttpInfo('));
+        expect(storeInterface, contains(' getOrderByIdAsRequest('));
+        expect(storeInterface, contains(' getOrderByIdWithStreamingResponse('));
         expect(storeInterface, contains(' getOrderById('));
         expect(storeInterface, contains(' getOrderByIdWithHttpInfo('));
+        expect(storeInterface, contains(' getOrderByTrackingIdAsRequest('));
+        expect(
+          storeInterface,
+          contains(' getOrderByTrackingIdWithStreamingResponse('),
+        );
         expect(storeInterface, contains(' getOrderByTrackingId('));
         expect(storeInterface, contains(' getOrderByTrackingIdWithHttpInfo('));
+        expect(storeInterface, contains(' getStockItemAsRequest('));
+        expect(storeInterface, contains(' getStockItemWithStreamingResponse('));
         expect(storeInterface, contains(' getStockItem('));
         expect(storeInterface, contains(' getStockItemWithHttpInfo('));
+        expect(storeInterface, contains(' getSwatchAsRequest('));
+        expect(storeInterface, contains(' getSwatchWithStreamingResponse('));
         expect(storeInterface, contains(' getSwatch('));
         expect(storeInterface, contains(' getSwatchWithHttpInfo('));
+        expect(storeInterface, contains(' getSwatchGroupsAsRequest('));
+        expect(
+          storeInterface,
+          contains(' getSwatchGroupsWithStreamingResponse('),
+        );
         expect(storeInterface, contains(' getSwatchGroups('));
         expect(storeInterface, contains(' getSwatchGroupsWithHttpInfo('));
+        expect(storeInterface, contains(' getTimestampGroupsAsRequest('));
+        expect(
+          storeInterface,
+          contains(' getTimestampGroupsWithStreamingResponse('),
+        );
         expect(storeInterface, contains(' getTimestampGroups('));
         expect(storeInterface, contains(' getTimestampGroupsWithHttpInfo('));
+        expect(storeInterface, contains(' getTreeAsRequest('));
+        expect(storeInterface, contains(' getTreeWithStreamingResponse('));
         expect(storeInterface, contains(' getTree('));
         expect(storeInterface, contains(' getTreeWithHttpInfo('));
+        expect(storeInterface, contains(' getWorkspaceAsRequest('));
+        expect(storeInterface, contains(' getWorkspaceWithStreamingResponse('));
         expect(storeInterface, contains(' getWorkspace('));
         expect(storeInterface, contains(' getWorkspaceWithHttpInfo('));
+        expect(storeInterface, contains(' headMemoAsRequest('));
         expect(storeInterface, contains(' headMemo('));
         expect(storeInterface, contains(' headMemoWithHttpInfo('));
+        expect(storeInterface, contains(' listNativeAmountsAsRequest('));
+        expect(
+          storeInterface,
+          contains(' listNativeAmountsWithStreamingResponse('),
+        );
         expect(storeInterface, contains(' listNativeAmounts('));
         expect(storeInterface, contains(' listNativeAmountsWithHttpInfo('));
+        expect(storeInterface, contains(' lookupAccountAsRequest('));
+        expect(
+          storeInterface,
+          contains(' lookupAccountWithStreamingResponse('),
+        );
         expect(storeInterface, contains(' lookupAccount('));
         expect(storeInterface, contains(' lookupAccountWithHttpInfo('));
+        expect(storeInterface, contains(' optionsMemoAsRequest('));
         expect(storeInterface, contains(' optionsMemo('));
         expect(storeInterface, contains(' optionsMemoWithHttpInfo('));
+        expect(storeInterface, contains(' patchMemoAsRequest('));
+        expect(storeInterface, contains(' patchMemoWithStreamingResponse('));
         expect(storeInterface, contains(' patchMemo('));
         expect(storeInterface, contains(' patchMemoWithHttpInfo('));
+        expect(storeInterface, contains(' placeOrderAsRequest('));
+        expect(storeInterface, contains(' placeOrderWithStreamingResponse('));
         expect(storeInterface, contains(' placeOrder('));
         expect(storeInterface, contains(' placeOrderWithHttpInfo('));
+        expect(storeInterface, contains(' planShelvesAsRequest('));
+        expect(storeInterface, contains(' planShelvesWithStreamingResponse('));
         expect(storeInterface, contains(' planShelves('));
         expect(storeInterface, contains(' planShelvesWithHttpInfo('));
+        expect(storeInterface, contains(' reserveStockAsRequest('));
+        expect(storeInterface, contains(' reserveStockWithStreamingResponse('));
         expect(storeInterface, contains(' reserveStock('));
         expect(storeInterface, contains(' reserveStockWithHttpInfo('));
+        expect(storeInterface, contains(' searchStoreAsRequest('));
+        expect(storeInterface, contains(' searchStoreWithStreamingResponse('));
         expect(storeInterface, contains(' searchStore('));
         expect(storeInterface, contains(' searchStoreWithHttpInfo('));
+        expect(storeInterface, contains(' submitAllowanceAsRequest('));
         expect(storeInterface, contains(' submitAllowance('));
         expect(storeInterface, contains(' submitAllowanceWithHttpInfo('));
+        expect(storeInterface, contains(' submitTicketAsRequest('));
+        expect(storeInterface, contains(' submitTicketWithStreamingResponse('));
         expect(storeInterface, contains(' submitTicket('));
         expect(storeInterface, contains(' submitTicketWithHttpInfo('));
+        expect(storeInterface, contains(' submitTicket_0AsRequest('));
         expect(storeInterface, contains(' submitTicket_0('));
         expect(storeInterface, contains(' submitTicket_0WithHttpInfo('));
+        expect(storeInterface, contains(' ticketsSettingsAsRequest('));
+        expect(
+          storeInterface,
+          contains(' ticketsSettingsWithStreamingResponse('),
+        );
         expect(storeInterface, contains(' ticketsSettings('));
         expect(storeInterface, contains(' ticketsSettingsWithHttpInfo('));
+        expect(storeInterface, contains(' traceMemoAsRequest('));
         expect(storeInterface, contains(' traceMemo('));
         expect(storeInterface, contains(' traceMemoWithHttpInfo('));
         expect(storeInterface, contains(' watchNoticesStream('));
+        expect(storeInterface, contains(' watchNoticesStreamAsRequest('));
         expect(storeInterface, contains(' watchOrderEnvelopesStream('));
+        expect(
+          storeInterface,
+          contains(' watchOrderEnvelopesStreamAsRequest('),
+        );
         expect(storeInterface, contains(' watchOrdersStream('));
+        expect(storeInterface, contains(' watchOrdersStreamAsRequest('));
         final tasksGroup = client.tasks as TasksApiInterface;
         expect(tasksGroup, isA<TasksApi>());
         final tasksSource = io.File(
@@ -1267,6 +1597,11 @@ void main() {
         final tasksInterface = tasksSource.substring(
           tasksSource.indexOf('abstract interface class TasksApiInterface {'),
           tasksSource.indexOf('class TasksApi extends BaseApi'),
+        );
+        expect(tasksInterface, contains(' getCurrentTaskAsRequest('));
+        expect(
+          tasksInterface,
+          contains(' getCurrentTaskWithStreamingResponse('),
         );
         expect(tasksInterface, contains(' getCurrentTask('));
         expect(tasksInterface, contains(' getCurrentTaskWithHttpInfo('));

@@ -14,6 +14,8 @@ package com.example.petstore.api
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiResult
 import com.example.petstore.BodySource
+import com.example.petstore.BuiltRequest
+import com.example.petstore.ByteStream
 import com.example.petstore.Configuration
 import com.example.petstore.ValueSerializer
 import com.example.petstore.api.options.CreateAdoptionOptions
@@ -77,43 +79,59 @@ class AdoptionsApi :
     override suspend fun createAdoptionWithHttpInfo(
         adoption: Adoption,
         options: CreateAdoptionOptions?,
-    ): ApiResult<Adoption> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Adoption> =
+        invokeForResult<Adoption>(
+            createAdoptionDescribed(adoption, options),
+        )
+
+    /** Builds the request of [createAdoption] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun createAdoptionAsRequest(
+        adoption: Adoption,
+        options: CreateAdoptionOptions?,
+    ): BuiltRequest = buildRequest(createAdoptionDescribed(adoption, options))
+
+    // Checks the arguments of createAdoption and describes its call, for every method that sends or builds it.
+    private fun createAdoptionDescribed(
+        adoption: Adoption,
+        options: CreateAdoptionOptions?,
+    ): DescribedCall {
         requireNotNull(adoption) {
             "Missing the required parameter 'adoption' when calling AdoptionsApi.createAdoption"
         }
         var path = "/adoptions"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Adoption,
-        >(
+        return DescribedCall(
             "POST",
             path,
             queryParams,
             headerParams,
             adoption,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("adoptionAuth", scopes = mapOf("adoptionAuth" to listOf("adoptions:write"))),
-            "AdoptionsApi.createAdoption",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "AdoptionsApi.createAdoption",
             operationId = "createAdoption",
             urlTemplate = "/adoptions",
         )
     }
 
+    /** Same as [createAdoption] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun createAdoptionWithStreamingResponse(
+        adoption: Adoption,
+        options: CreateAdoptionOptions?,
+    ): ByteStream = openStream(createAdoptionDescribed(adoption, options))
+
     /**
      * Finds Pets by status
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -138,12 +156,17 @@ class AdoptionsApi :
      * @see <a href="https://example.com/docs/filtering">Find out more about filtering</a>
      */
     @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
-    override suspend fun findPetsByStatusWithHttpInfo(options: FindPetsByStatusOptions?): ApiResult<List<Pet>> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    override suspend fun findPetsByStatusWithHttpInfo(options: FindPetsByStatusOptions?): ApiResult<List<Pet>> =
+        invokeForResult<List<Pet>>(
+            findPetsByStatusDescribed(options),
+        )
+
+    /** Builds the request of [findPetsByStatus] without sending it: the method, the URL, the headers with the credential and the body. */
+    @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
+    override suspend fun findPetsByStatusAsRequest(options: FindPetsByStatusOptions?): BuiltRequest = buildRequest(findPetsByStatusDescribed(options))
+
+    // Checks the arguments of findPetsByStatus and describes its call, for every method that sends or builds it.
+    private fun findPetsByStatusDescribed(options: FindPetsByStatusOptions?): DescribedCall {
         var path = "/pet/findByStatus"
         val queryParams = mutableMapOf<String, Any?>()
         if (options != null) {
@@ -163,33 +186,37 @@ class AdoptionsApi :
         if (options?.reportDate != null) {
             headerParams["Report-Date"] = ValueSerializer.serializeStyled("Report-Date", options!!.reportDate, "header", "date", null, "simple", false) as String
         }
-        return invokeApiForResult<
-            List<Pet>,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "AdoptionsApi.findPetsByStatus",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "AdoptionsApi.findPetsByStatus",
             operationId = "findPetsByStatus",
             urlTemplate = "/pet/findByStatus",
         )
     }
 
+    /** Same as [findPetsByStatus] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
+    override suspend fun findPetsByStatusWithStreamingResponse(options: FindPetsByStatusOptions?): ByteStream = openStream(findPetsByStatusDescribed(options))
+
     /**
      * Fetch the decision on an adoption
      * Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
      * @param adoptionId  (required)
-     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return AdoptionResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -216,12 +243,22 @@ class AdoptionsApi :
     override suspend fun getAdoptionWithHttpInfo(
         adoptionId: Uuid,
         options: GetAdoptionOptions?,
-    ): ApiResult<AdoptionResult> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<AdoptionResult> =
+        invokeForResult<AdoptionResult>(
+            getAdoptionDescribed(adoptionId, options),
+        )
+
+    /** Builds the request of [getAdoption] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getAdoptionAsRequest(
+        adoptionId: Uuid,
+        options: GetAdoptionOptions?,
+    ): BuiltRequest = buildRequest(getAdoptionDescribed(adoptionId, options))
+
+    // Checks the arguments of getAdoption and describes its call, for every method that sends or builds it.
+    private fun getAdoptionDescribed(
+        adoptionId: Uuid,
+        options: GetAdoptionOptions?,
+    ): DescribedCall {
         requireNotNull(adoptionId) {
             "Missing the required parameter 'adoptionId' when calling AdoptionsApi.getAdoption"
         }
@@ -239,27 +276,33 @@ class AdoptionsApi :
             ValueSerializer.putQuery(queryParams, "minFee", ValueSerializer.serializeStyled("minFee", options!!.minFee, "query", "number", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            AdoptionResult,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             schemeAuthenticator("adoptionClientAuth", scopes = mapOf("adoptionClientAuth" to listOf("adoptions:read"))),
-            "AdoptionsApi.getAdoption",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "AdoptionsApi.getAdoption",
             operationId = "getAdoption",
             urlTemplate = "/adoptions/{adoptionId}",
         )
     }
+
+    /** Same as [getAdoption] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getAdoptionWithStreamingResponse(
+        adoptionId: Uuid,
+        options: GetAdoptionOptions?,
+    ): ByteStream = openStream(getAdoptionDescribed(adoptionId, options))
 
     /**
      * Upload the signed adoption contract
@@ -287,12 +330,24 @@ class AdoptionsApi :
         adoptionId: Uuid,
         body: BodySource,
         options: UploadAdoptionContractOptions?,
-    ): ApiResult<Unit> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    ): ApiResult<Unit> =
+        invokeForResult<Unit>(
+            uploadAdoptionContractDescribed(adoptionId, body, options),
+        )
+
+    /** Builds the request of [uploadAdoptionContract] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun uploadAdoptionContractAsRequest(
+        adoptionId: Uuid,
+        body: BodySource,
+        options: UploadAdoptionContractOptions?,
+    ): BuiltRequest = buildRequest(uploadAdoptionContractDescribed(adoptionId, body, options))
+
+    // Checks the arguments of uploadAdoptionContract and describes its call, for every method that sends or builds it.
+    private fun uploadAdoptionContractDescribed(
+        adoptionId: Uuid,
+        body: BodySource,
+        options: UploadAdoptionContractOptions?,
+    ): DescribedCall {
         requireNotNull(adoptionId) {
             "Missing the required parameter 'adoptionId' when calling AdoptionsApi.uploadAdoptionContract"
         }
@@ -307,21 +362,23 @@ class AdoptionsApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Unit>(
+        return DescribedCall(
             "PUT",
             path,
             queryParams,
             headerParams,
             body,
-            arrayOf(),
+            listOf(),
             "application/octet-stream",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
-            "AdoptionsApi.uploadAdoptionContract",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "AdoptionsApi.uploadAdoptionContract",
             operationId = "uploadAdoptionContract",
             urlTemplate = "/adoptions/{adoptionId}/contract",
         )

@@ -106,7 +106,7 @@ class NoticesApi(BaseApi):
         options: Optional[AcknowledgeNoticeOptions] = None,
     ) -> NoticeAcknowledgement:
         """Acknowledge a notice
-        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
         :return: NoticeAcknowledgement
         :raises ApiException: if fails to make API call
 
@@ -135,7 +135,7 @@ class NoticesApi(BaseApi):
         options: Optional[AcknowledgeNoticeOptions] = None,
     ) -> "ApiResult[NoticeAcknowledgement]":
         """Acknowledge a notice, with its status code, headers and body.
-        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -213,7 +213,7 @@ class NoticesApi(BaseApi):
     ) -> None:
         """Attach an image to the notice board
         :param body:  (required)
-        :param options: The per-call timeout, retry count, headers and raw query.
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
         :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``image/*``); defaults to the first declared type when omitted.
         :raises ApiException: if fails to make API call
         """
@@ -233,7 +233,7 @@ class NoticesApi(BaseApi):
     ) -> "ApiResult[None]":
         """Attach an image to the notice board, with its status code, headers and body.
         :param body:  (required)
-        :param options: The per-call timeout, retry count, headers and raw query.
+        :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
         :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``image/*``); defaults to the first declared type when omitted.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call

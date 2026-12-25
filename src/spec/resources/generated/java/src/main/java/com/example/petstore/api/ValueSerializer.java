@@ -359,6 +359,40 @@ final class ValueSerializer {
   record AllowReservedValue(Object value) {}
 
   /**
+   * The fields of an object-valued parameter that explodes into one pair per field. {@link
+   * #putQuery} stores it under the parameter's own name, so a field that is named like another
+   * parameter never replaces it, and {@link #wireEntries} spreads it where the parameter stands
+   * (D403).
+   *
+   * @param fields the field values by wire name, in wire order
+   */
+  record ExplodedFields(Map<String, Object> fields) {}
+
+  /**
+   * The name and value pairs of a query or form map in wire order: the fields of an {@link
+   * ExplodedFields} under their own names, every other value under its key.
+   *
+   * @param params the parameters by name
+   * @return the pairs to write; a name may appear more than once
+   */
+  static List<Map.Entry<String, Object>> wireEntries(Map<?, ?> params) {
+    List<Map.Entry<String, Object>> entries = new ArrayList<>();
+    params.forEach(
+        (name, value) -> {
+          if (value instanceof ExplodedFields exploded) {
+            exploded
+                .fields()
+                .forEach(
+                    (key, field) ->
+                        entries.add(new java.util.AbstractMap.SimpleEntry<>(key, field)));
+          } else {
+            entries.add(new java.util.AbstractMap.SimpleEntry<>(String.valueOf(name), value));
+          }
+        });
+    return entries;
+  }
+
+  /**
    * Wraps {@code value} in an {@link AllowReservedValue} when the parameter declares {@code
    * allowReserved: true}; otherwise returns it unchanged.
    *
@@ -750,7 +784,8 @@ final class ValueSerializer {
    * Expands the wire-keyed fields of an object-valued parameter per its style and explode flag (OAS
    * 3 style table). A path value has each key and value segment-encoded before the structural
    * separators are applied. A query value whose style explodes into separate parameters comes back
-   * as a {@link Map} of one entry per field, which {@link #putQuery} spreads into the query.
+   * as a {@link Map} of one entry per field, which {@link #putQuery} stores as {@link
+   * ExplodedFields}.
    */
   private static Object serializeFields(
       String paramName,
@@ -813,8 +848,8 @@ final class ValueSerializer {
 
   /**
    * Stores a styled query value: a {@link Map} (an object-valued parameter that explodes into
-   * separate parameters) is spread into one entry per key, any other value is stored under {@code
-   * name}, and {@code null} omits the parameter.
+   * separate parameters) is stored as {@link ExplodedFields}, any other value as it is, both under
+   * {@code name}, and {@code null} omits the parameter.
    *
    * @param queryParams the query parameters being built
    * @param name the parameter name
@@ -827,10 +862,12 @@ final class ValueSerializer {
       @Nullable Object styled,
       boolean allowReserved) {
     if (styled instanceof Map<?, ?> fields) {
+      Map<String, Object> exploded = new LinkedHashMap<>();
       for (Map.Entry<?, ?> field : fields.entrySet()) {
-        queryParams.put(
+        exploded.put(
             String.valueOf(field.getKey()), maybeAllowReserved(field.getValue(), allowReserved));
       }
+      queryParams.put(name, new ExplodedFields(exploded));
     } else if (styled != null) {
       queryParams.put(name, maybeAllowReserved(styled, allowReserved));
     }

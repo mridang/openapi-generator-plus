@@ -84,7 +84,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 {
     /**
      * Audit the shelves, answering with the slots or with a task that was accepted
-     * @param AuditShelvesOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param AuditShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -115,7 +116,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
      *
-     * @param AuditShelvesOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param AuditShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\AuditShelvesResponse>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -139,7 +141,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of auditShelves and describes its call.
      *
-     * @param AuditShelvesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param AuditShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfAuditShelves(?AuditShelvesOptions $options = null): array
@@ -190,7 +193,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param AuditShelvesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param AuditShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -203,7 +207,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs auditShelves and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param AuditShelvesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param AuditShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -218,7 +223,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Checks the ticket audit log
-     * @param AUDITR153Options|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param AUDITR153Options|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -232,7 +238,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the ticket audit log, with its status code, headers and body.
      *
-     * @param AUDITR153Options|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param AUDITR153Options|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -252,7 +259,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of auditr153 and describes its call.
      *
-     * @param AUDITR153Options|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param AUDITR153Options|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfAuditr153(?AUDITR153Options $options = null): array
@@ -303,7 +311,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param AUDITR153Options|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param AUDITR153Options|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -314,7 +323,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Count the shelves, answering with the counts or with a task that was accepted
-     * @param CountShelvesOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param CountShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -345,7 +355,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
      *
-     * @param CountShelvesOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param CountShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\CountShelvesResponse>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -369,7 +380,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of countShelves and describes its call.
      *
-     * @param CountShelvesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param CountShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfCountShelves(?CountShelvesOptions $options = null): array
@@ -420,7 +432,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param CountShelvesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param CountShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -433,7 +446,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs countShelves and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param CountShelvesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param CountShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -448,7 +462,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Create an account
-     * @param CreateAccountOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param CreateAccountOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -479,7 +494,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Create an account, with its status code, headers and body.
      *
-     * @param CreateAccountOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param CreateAccountOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Account>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -500,7 +516,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of createAccount and describes its call.
      *
-     * @param CreateAccountOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param CreateAccountOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -552,7 +569,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param CreateAccountOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param CreateAccountOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -566,7 +584,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs createAccount and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param CreateAccountOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param CreateAccountOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -584,7 +603,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Delete purchase order by ID
      * @param int $orderId ID of the order to delete (required)
-     * @param DeleteOrderOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param DeleteOrderOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -601,7 +621,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Delete purchase order by ID, with its status code, headers and body.
      *
      * @param int $orderId ID of the order to delete (required)
-     * @param DeleteOrderOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param DeleteOrderOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -623,8 +644,9 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of deleteOrder and describes its call.
      *
-     * @param int $orderId ID of the order to delete
-     * @param DeleteOrderOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param int $orderId ID of the order to delete (required)
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param DeleteOrderOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfDeleteOrder(int $orderId, ?DeleteOrderOptions $options = null): array
@@ -685,8 +707,9 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param int $orderId ID of the order to delete
-     * @param DeleteOrderOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param int $orderId ID of the order to delete (required)
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param DeleteOrderOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -697,7 +720,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Exports every order as JSON Lines, with an item schema beside the array schema
-     * @param ExportOrderLinesOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ExportOrderLinesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
      * @return \Generator<int, \PetstoreClient\Models\Order>
@@ -722,7 +746,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of exportOrderLines and describes its call.
      *
-     * @param ExportOrderLinesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ExportOrderLinesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfExportOrderLines(?ExportOrderLinesOptions $options = null): array
@@ -773,7 +798,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param ExportOrderLinesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ExportOrderLinesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings, or null for the defaults; the request carries the last event id
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
@@ -787,7 +813,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Exports every order as a multipart/mixed body, one order per part
-     * @param ExportOrderPartsOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ExportOrderPartsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
      * @return \Generator<int, \PetstoreClient\Models\Order>
@@ -812,7 +839,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of exportOrderParts and describes its call.
      *
-     * @param ExportOrderPartsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ExportOrderPartsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfExportOrderParts(?ExportOrderPartsOptions $options = null): array
@@ -863,7 +891,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param ExportOrderPartsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ExportOrderPartsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings, or null for the defaults; the request carries the last event id
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
@@ -877,7 +906,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Exports every order as JSON Lines
-     * @param ExportOrdersOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ExportOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
      * @return \Generator<int, \PetstoreClient\Models\Order>
@@ -902,7 +932,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of exportOrders and describes its call.
      *
-     * @param ExportOrdersOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ExportOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfExportOrders(?ExportOrdersOptions $options = null): array
@@ -953,7 +984,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param ExportOrdersOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ExportOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings, or null for the defaults; the request carries the last event id
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
@@ -967,7 +999,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Exports every order as a JSON text sequence
-     * @param ExportOrdersSequenceOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ExportOrdersSequenceOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
      * @return \Generator<int, \PetstoreClient\Models\Order>
@@ -993,7 +1026,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of exportOrdersSequence and describes its call.
      *
-     * @param ExportOrdersSequenceOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ExportOrdersSequenceOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfExportOrdersSequence(?ExportOrdersSequenceOptions $options = null): array
@@ -1044,7 +1078,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param ExportOrdersSequenceOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ExportOrdersSequenceOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings, or null for the defaults; the request carries the last event id
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
@@ -1058,7 +1093,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Export the shelves, answering with the file or with the receipt of an export that was accepted
-     * @param ExportShelvesOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ExportShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -1089,7 +1125,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
      *
-     * @param ExportShelvesOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ExportShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\ExportShelvesResponse>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1097,6 +1134,27 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     public function exportShelvesWithHttpInfo(?ExportShelvesOptions $options = null): ApiResult
+    {
+        /** @var ApiResult<\PetstoreClient\Models\ExportShelvesResponse> $result */
+        $result = $this->invokeApiForResult(
+            ...self::invokeApiArguments($this->callOfExportShelves($options)),
+            returnType: \PetstoreClient\Models\ExportShelvesResponse::class,
+            successTypes: [
+                '200' => 'byte',
+                '202' => \PetstoreClient\Models\ReservationReceipt::class,
+            ],
+        );
+        return $result;
+    }
+
+    /**
+     * Checks the arguments of exportShelves and describes its call.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ExportShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @return array<string, mixed>
+     */
+    private function callOfExportShelves(?ExportShelvesOptions $options = null): array
     {
         $path = '/store/shelf-export';
         $queryParams = [];
@@ -1110,41 +1168,72 @@ class StoreApi extends BaseApi implements StoreApiInterface
         $headerParams = [];
         $requestBody = null;
 
-        /** @var ApiResult<\PetstoreClient\Models\ExportShelvesResponse> $result */
-        $result = $this->invokeApiForResult(
-            'GET',
-            $path,
-            $queryParams,
-            $headerParams,
-            $requestBody,
-            ['application/octet-stream', 'application/json'],
-            'application/json',
-            \PetstoreClient\Models\ExportShelvesResponse::class,
+        return [
+            'method' => 'GET',
+            'path' => $path,
+            'queryParams' => $queryParams,
+            'headerParams' => $headerParams,
+            'body' => $requestBody,
+            'accepts' => ['application/octet-stream', 'application/json'],
+            'contentType' => 'application/json',
             /* security:[] — explicitly unauthenticated; pass the NoAuth
              * sentinel so BaseApi suppresses the client credential instead
              * of falling back to it. */
-            NoAuth::instance(),
-            $allowReservedKeys,
-            timeout: $options?->timeout,
-            headers: $options?->headers,
-            maxRetries: $options?->maxRetries,
-            rawQuery: $options?->rawQuery,
-            extraBody: $options?->rawBody,
-            successTypes: [
-                '200' => 'byte',
-                '202' => \PetstoreClient\Models\ReservationReceipt::class,
-            ],
-            securityRequirements: [],
-            operationId: 'exportShelves',
-            urlTemplate: '/store/shelf-export',
-            cancellationToken: $options?->cancellationToken,
-        );
-        return $result;
+            'auth' => NoAuth::instance(),
+            'allowReservedKeys' => $allowReservedKeys,
+            'rawBody' => false,
+            'timeout' => $options?->timeout,
+            'headers' => $options?->headers,
+            'maxRetries' => $options?->maxRetries,
+            'rawQuery' => $options?->rawQuery,
+            'extraBody' => $options?->rawBody,
+            'securityRequirements' => [],
+            'errorSchemas' => [],
+            'operationId' => 'exportShelves',
+            'urlTemplate' => '/store/shelf-export',
+            'cancellationToken' => $options?->cancellationToken,
+            'omitHeaders' => $options->omitHeaders ?? [],
+            'requestUrl' => $options?->requestUrl,
+        ];
+    }
+
+    /**
+     * Builds the request of exportShelves and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body. The arguments are those of the operation, and the
+     * call hook is not called.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ExportShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     */
+    public function exportShelvesAsRequest(?ExportShelvesOptions $options = null): BuiltRequest
+    {
+        return $this->invokeApiForRequest($this->callOfExportShelves($options));
+    }
+
+    /**
+     * Performs exportShelves and returns once the response headers arrive, with the body unread and
+     * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ExportShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function exportShelvesWithStreamingResponse(?ExportShelvesOptions $options = null): ByteStream
+    {
+        $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfExportShelves($options)))->data;
+        assert($stream instanceof ByteStream);
+
+        return $stream;
     }
 
     /**
      * Returns the latest order change, or streams the changes as server-sent events
-     * @param FollowOrdersOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param FollowOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -1175,7 +1264,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
      *
-     * @param FollowOrdersOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param FollowOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1195,7 +1285,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of followOrders and describes its call.
      *
-     * @param FollowOrdersOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param FollowOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfFollowOrders(?FollowOrdersOptions $options = null): array
@@ -1246,7 +1337,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param FollowOrdersOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param FollowOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -1259,7 +1351,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs followOrders and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param FollowOrdersOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param FollowOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -1274,7 +1367,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Returns the latest order change, or streams the changes as server-sent events
-     * @param FollowOrdersOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param FollowOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
      * @return SseStream<\PetstoreClient\Models\Order>
@@ -1300,7 +1394,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of followOrders and describes its call.
      *
-     * @param FollowOrdersOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param FollowOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfFollowOrdersStream(?FollowOrdersOptions $options = null): array
@@ -1351,7 +1446,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param FollowOrdersOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param FollowOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings, or null for the defaults; the request carries the last event id
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
@@ -1366,7 +1462,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Read the audit trail, which needs a bearer token and an API key together
      * One security requirement that names two schemes, so a request carries both credentials.
-     * @param GetAuditTrailOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetAuditTrailOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -1396,7 +1493,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
      *
-     * @param GetAuditTrailOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetAuditTrailOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\ApiResponse>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1416,7 +1514,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getAuditTrail and describes its call.
      *
-     * @param GetAuditTrailOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetAuditTrailOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfGetAuditTrail(?GetAuditTrailOptions $options = null): array
@@ -1466,7 +1565,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param GetAuditTrailOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetAuditTrailOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -1479,7 +1579,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getAuditTrail and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param GetAuditTrailOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetAuditTrailOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -1495,7 +1596,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Echoes a swatch supplied via path, query and header parameters.
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param GetBySwatchOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param GetBySwatchOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -1527,7 +1628,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param GetBySwatchOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param GetBySwatchOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Category>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1547,7 +1648,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getBySwatch and describes its call.
      *
-     * @param GetBySwatchOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetBySwatchOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfGetBySwatch(Swatch $pathSwatch, ?GetBySwatchOptions $options = null): array
@@ -1582,7 +1684,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -1635,7 +1737,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param GetBySwatchOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetBySwatchOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -1648,7 +1751,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getBySwatch and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param GetBySwatchOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetBySwatchOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -1665,7 +1769,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Returns a model exercising schema defaults on deserialize.
-     * @param GetDefaultsOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetDefaultsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -1695,7 +1800,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
      *
-     * @param GetDefaultsOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetDefaultsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Defaults>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1715,7 +1821,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getDefaults and describes its call.
      *
-     * @param GetDefaultsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetDefaultsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfGetDefaults(?GetDefaultsOptions $options = null): array
@@ -1766,7 +1873,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param GetDefaultsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetDefaultsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -1779,7 +1887,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getDefaults and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param GetDefaultsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetDefaultsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -1794,7 +1903,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Returns a department (mutual-recursion codegen fixture).
-     * @param GetDepartmentOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetDepartmentOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -1824,7 +1934,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
      *
-     * @param GetDepartmentOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetDepartmentOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Department>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1844,7 +1955,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getDepartment and describes its call.
      *
-     * @param GetDepartmentOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetDepartmentOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfGetDepartment(?GetDepartmentOptions $options = null): array
@@ -1895,7 +2007,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param GetDepartmentOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetDepartmentOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -1908,7 +2021,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getDepartment and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param GetDepartmentOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetDepartmentOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -1923,7 +2037,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Returns categories grouped into an array of string-keyed maps.
-     * @param GetGroupedCategoriesOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetGroupedCategoriesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return \Ds\Vector<\Ds\Map<string, \PetstoreClient\Models\Category>>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1954,7 +2069,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
      *
-     * @param GetGroupedCategoriesOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetGroupedCategoriesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\Ds\Vector<\Ds\Map<string, \PetstoreClient\Models\Category>>>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1974,7 +2090,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getGroupedCategories and describes its call.
      *
-     * @param GetGroupedCategoriesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetGroupedCategoriesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfGetGroupedCategories(?GetGroupedCategoriesOptions $options = null): array
@@ -2025,7 +2142,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param GetGroupedCategoriesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetGroupedCategoriesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -2038,7 +2156,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getGroupedCategories and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param GetGroupedCategoriesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetGroupedCategoriesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -2054,7 +2173,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Returns pet inventories by status
-     * @param GetInventoryOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetInventoryOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return \Ds\Map<string, int>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -2085,7 +2205,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Returns pet inventories by status, with its status code, headers and body.
      *
-     * @param GetInventoryOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetInventoryOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\Ds\Map<string, int>>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -2105,7 +2226,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getInventory and describes its call.
      *
-     * @param GetInventoryOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetInventoryOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfGetInventory(?GetInventoryOptions $options = null): array
@@ -2156,7 +2278,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param GetInventoryOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetInventoryOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -2169,7 +2292,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getInventory and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param GetInventoryOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetInventoryOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -2186,7 +2310,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Read a ledger entry, whose path parameter is named like a local of the generated method
      * The query parameter has the wire name of a path parameter, and the path parameter is named path.
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param GetLedgerEntryOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param GetLedgerEntryOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -2219,7 +2343,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param GetLedgerEntryOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param GetLedgerEntryOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\ApiResponse>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -2240,7 +2364,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getLedgerEntry and describes its call.
      *
-     * @param GetLedgerEntryOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetLedgerEntryOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -2294,7 +2419,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         $requestBody = null;
@@ -2332,7 +2457,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param GetLedgerEntryOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetLedgerEntryOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -2346,7 +2472,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getLedgerEntry and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param GetLedgerEntryOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetLedgerEntryOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -2363,7 +2490,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Returns a matrix as an array of integer arrays.
-     * @param GetMatrixOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetMatrixOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return \Ds\Vector<\Ds\Vector<int>>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -2394,7 +2522,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Returns a matrix as an array of integer arrays, with its status code, headers and body.
      *
-     * @param GetMatrixOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetMatrixOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\Ds\Vector<\Ds\Vector<int>>>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -2414,7 +2543,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getMatrix and describes its call.
      *
-     * @param GetMatrixOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetMatrixOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfGetMatrix(?GetMatrixOptions $options = null): array
@@ -2465,7 +2595,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param GetMatrixOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetMatrixOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -2478,7 +2609,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getMatrix and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param GetMatrixOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetMatrixOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -2501,7 +2633,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param string $memoId The memo to address (required)
      * @example m1 Example
      * @param GetMemoServer|null $server The server to send the request to, or null for the default.
-     * @param GetMemoOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -2536,7 +2669,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      *
      * @param string $memoId The memo to address (required)
      * @param GetMemoServer|null $server The server to send the request to, or null for the default.
-     * @param GetMemoOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Memo>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -2559,8 +2693,10 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getMemo and describes its call.
      *
-     * @param string $memoId The memo to address
-     * @param GetMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string $memoId The memo to address (required)
+     * @param GetMemoServer|null $server The server to send the request to, or null for the default.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -2633,8 +2769,10 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param string $memoId The memo to address
-     * @param GetMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string $memoId The memo to address (required)
+     * @param GetMemoServer|null $server The server to send the request to, or null for the default.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -2648,8 +2786,10 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getMemo and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param string $memoId The memo to address
-     * @param GetMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string $memoId The memo to address (required)
+     * @param GetMemoServer|null $server The server to send the request to, or null for the default.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -2668,7 +2808,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Reads one exact decimal as the whole response body.
-     * @param GetNativeAmountOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetNativeAmountOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -2698,7 +2839,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Reads one exact decimal as the whole response body, with its status code, headers and body.
      *
-     * @param GetNativeAmountOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetNativeAmountOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\Brick\Math\BigDecimal>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -2718,7 +2860,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getNativeAmount and describes its call.
      *
-     * @param GetNativeAmountOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetNativeAmountOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfGetNativeAmount(?GetNativeAmountOptions $options = null): array
@@ -2769,7 +2912,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param GetNativeAmountOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetNativeAmountOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -2782,7 +2926,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getNativeAmount and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param GetNativeAmountOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetNativeAmountOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -2798,7 +2943,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Reads values of the formats the SDKs type natively.
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param GetNativeValuesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param GetNativeValuesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -2829,7 +2974,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Reads values of the formats the SDKs type natively, with its status code, headers and body.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param GetNativeValuesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param GetNativeValuesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\NativeValues>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -2849,7 +2994,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getNativeValues and describes its call.
      *
-     * @param GetNativeValuesOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetNativeValuesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfGetNativeValues(?GetNativeValuesOptions $options = null): array
@@ -2872,7 +3018,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         if ($options instanceof \PetstoreClient\Api\Options\GetNativeValuesOptions && $options->delay instanceof \DateInterval) {
@@ -2884,7 +3030,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         if ($options instanceof \PetstoreClient\Api\Options\GetNativeValuesOptions && $options->amount instanceof \Brick\Math\BigDecimal) {
@@ -2896,7 +3042,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         if ($options instanceof \PetstoreClient\Api\Options\GetNativeValuesOptions && $options->wait !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'wait', ValueSerializer::serializeStyled(
@@ -2907,7 +3053,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         if ($options instanceof \PetstoreClient\Api\Options\GetNativeValuesOptions && $options->toString !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'toString', ValueSerializer::serializeStyled(
@@ -2918,7 +3064,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         if ($options instanceof \PetstoreClient\Api\Options\GetNativeValuesOptions && $options->xAddress6 !== null) {
@@ -2970,7 +3116,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param GetNativeValuesOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetNativeValuesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -2983,7 +3130,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getNativeValues and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param GetNativeValuesOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetNativeValuesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -2999,7 +3147,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Find purchase order by ID
      * @param int $orderId ID of order to return (required)
-     * @param GetOrderByIdOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetOrderByIdOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -3032,7 +3181,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Find purchase order by ID, with its status code, headers and body.
      *
      * @param int $orderId ID of order to return (required)
-     * @param GetOrderByIdOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetOrderByIdOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -3054,8 +3204,9 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getOrderById and describes its call.
      *
-     * @param int $orderId ID of order to return
-     * @param GetOrderByIdOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param int $orderId ID of order to return (required)
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetOrderByIdOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfGetOrderById(int $orderId, ?GetOrderByIdOptions $options = null): array
@@ -3116,8 +3267,9 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param int $orderId ID of order to return
-     * @param GetOrderByIdOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param int $orderId ID of order to return (required)
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetOrderByIdOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -3130,8 +3282,9 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getOrderById and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param int $orderId ID of order to return
-     * @param GetOrderByIdOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param int $orderId ID of order to return (required)
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetOrderByIdOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -3150,7 +3303,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Find purchase order by tracking id
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param GetOrderByTrackingIdOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param GetOrderByTrackingIdOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -3182,7 +3335,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Find purchase order by tracking id, with its status code, headers and body.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param GetOrderByTrackingIdOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param GetOrderByTrackingIdOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -3203,7 +3356,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getOrderByTrackingId and describes its call.
      *
-     * @param GetOrderByTrackingIdOptions $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetOrderByTrackingIdOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -3234,12 +3388,12 @@ class StoreApi extends BaseApi implements StoreApiInterface
          * object), so it is emitted unconditionally. An empty string is a
          * legitimate value and is sent as-is. */
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        $queryParams = ValueSerializer::putQueryParam($queryParams, 'sessionId', ValueSerializer::serializeStyled('sessionId', $options->sessionId, 'query', 'uuid', null, 'form', true), $allowReservedKeys);
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'sessionId', ValueSerializer::serializeStyled('sessionId', $options->sessionId, 'query', 'uuid', null, 'form', true));
         /* Required query param: always present (non-nullable on the Options
          * object), so it is emitted unconditionally. An empty string is a
          * legitimate value and is sent as-is. */
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        $queryParams = ValueSerializer::putQueryParam($queryParams, 'since', ValueSerializer::serializeStyled('since', $options->since, 'query', 'string', null, 'form', true), $allowReservedKeys);
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'since', ValueSerializer::serializeStyled('since', $options->since, 'query', 'string', null, 'form', true));
         $headerParams = [];
         $requestBody = null;
 
@@ -3277,7 +3431,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param GetOrderByTrackingIdOptions $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetOrderByTrackingIdOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -3291,7 +3446,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getOrderByTrackingId and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param GetOrderByTrackingIdOptions $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetOrderByTrackingIdOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -3309,7 +3465,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param GetStockItemOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param GetStockItemOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -3341,7 +3497,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param GetStockItemOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param GetStockItemOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\StockItem>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -3361,7 +3517,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getStockItem and describes its call.
      *
-     * @param GetStockItemOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetStockItemOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfGetStockItem(?GetStockItemOptions $options = null): array
@@ -3385,7 +3542,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         $requestBody = null;
@@ -3424,7 +3581,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param GetStockItemOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetStockItemOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -3437,7 +3595,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getStockItem and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param GetStockItemOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetStockItemOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -3452,7 +3611,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Returns a bare enum (value-type response codegen fixture).
-     * @param GetSwatchOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetSwatchOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -3482,7 +3642,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
      *
-     * @param GetSwatchOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetSwatchOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Swatch>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -3502,7 +3663,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getSwatch and describes its call.
      *
-     * @param GetSwatchOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetSwatchOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfGetSwatch(?GetSwatchOptions $options = null): array
@@ -3553,7 +3715,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param GetSwatchOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetSwatchOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -3566,7 +3729,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getSwatch and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param GetSwatchOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetSwatchOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -3581,7 +3745,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Returns swatches grouped as an array of string-keyed enum maps.
-     * @param GetSwatchGroupsOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetSwatchGroupsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return \Ds\Vector<\Ds\Map<string, \PetstoreClient\Models\Swatch>>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -3612,7 +3777,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
      *
-     * @param GetSwatchGroupsOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetSwatchGroupsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\Ds\Vector<\Ds\Map<string, \PetstoreClient\Models\Swatch>>>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -3632,7 +3798,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getSwatchGroups and describes its call.
      *
-     * @param GetSwatchGroupsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetSwatchGroupsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfGetSwatchGroups(?GetSwatchGroupsOptions $options = null): array
@@ -3683,7 +3850,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param GetSwatchGroupsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetSwatchGroupsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -3696,7 +3864,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getSwatchGroups and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param GetSwatchGroupsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetSwatchGroupsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -3711,7 +3880,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Returns timestamps grouped as an array of string-keyed maps.
-     * @param GetTimestampGroupsOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetTimestampGroupsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return \Ds\Vector<\Ds\Map<string, \DateTime>>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -3742,7 +3912,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
      *
-     * @param GetTimestampGroupsOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetTimestampGroupsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\Ds\Vector<\Ds\Map<string, \DateTime>>>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -3762,7 +3933,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getTimestampGroups and describes its call.
      *
-     * @param GetTimestampGroupsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetTimestampGroupsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfGetTimestampGroups(?GetTimestampGroupsOptions $options = null): array
@@ -3813,7 +3985,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param GetTimestampGroupsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetTimestampGroupsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -3826,7 +3999,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getTimestampGroups and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param GetTimestampGroupsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetTimestampGroupsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -3842,7 +4016,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Returns a self-referential tree (recursive-type codegen fixture)
-     * @param GetTreeOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetTreeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -3872,7 +4047,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
      *
-     * @param GetTreeOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetTreeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\TreeNode>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -3892,7 +4068,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getTree and describes its call.
      *
-     * @param GetTreeOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetTreeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfGetTree(?GetTreeOptions $options = null): array
@@ -3943,7 +4120,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param GetTreeOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetTreeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -3956,7 +4134,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getTree and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param GetTreeOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetTreeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -3975,7 +4154,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Response 200 example: Example
      * {"accept":"*_/*"}
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param GetWorkspaceOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param GetWorkspaceOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -4006,7 +4185,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Reads a workspace, with its status code, headers and body.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param GetWorkspaceOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param GetWorkspaceOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Workspace>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -4026,7 +4205,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of getWorkspace and describes its call.
      *
-     * @param GetWorkspaceOptions $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetWorkspaceOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfGetWorkspace(string $quote, GetWorkspaceOptions $options): array
@@ -4097,7 +4277,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param GetWorkspaceOptions $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetWorkspaceOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -4110,7 +4291,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs getWorkspace and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param GetWorkspaceOptions $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetWorkspaceOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -4129,7 +4311,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Revisions of one memo, read and changed with the less common HTTP methods.
      * @param string $memoId The memo whose revisions are read or changed (required)
      * @example m1 Example
-     * @param HeadMemoOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param HeadMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -4144,7 +4327,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Checks that a memo exists with a HEAD request, with its status code, headers and body.
      *
      * @param string $memoId The memo whose revisions are read or changed (required)
-     * @param HeadMemoOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param HeadMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -4164,8 +4348,9 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of headMemo and describes its call.
      *
-     * @param string $memoId The memo whose revisions are read or changed
-     * @param HeadMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string $memoId The memo whose revisions are read or changed (required)
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param HeadMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfHeadMemo(string $memoId, ?HeadMemoOptions $options = null): array
@@ -4231,8 +4416,9 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param string $memoId The memo whose revisions are read or changed
-     * @param HeadMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string $memoId The memo whose revisions are read or changed (required)
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param HeadMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -4243,7 +4429,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Reads a list of exact decimals as the whole response body.
-     * @param ListNativeAmountsOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ListNativeAmountsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return \Ds\Vector<\Brick\Math\BigDecimal>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -4274,7 +4461,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Reads a list of exact decimals as the whole response body, with its status code, headers and body.
      *
-     * @param ListNativeAmountsOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ListNativeAmountsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\Ds\Vector<\Brick\Math\BigDecimal>>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -4294,7 +4482,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of listNativeAmounts and describes its call.
      *
-     * @param ListNativeAmountsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ListNativeAmountsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfListNativeAmounts(?ListNativeAmountsOptions $options = null): array
@@ -4345,7 +4534,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param ListNativeAmountsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ListNativeAmountsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -4358,7 +4548,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs listNativeAmounts and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param ListNativeAmountsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ListNativeAmountsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -4375,7 +4566,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Looks an account up by a password-formatted query and header value
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param LookupAccountOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param LookupAccountOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -4406,7 +4597,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Looks an account up by a password-formatted query and header value, with its status code, headers and body.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param LookupAccountOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param LookupAccountOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Account>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -4426,7 +4617,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of lookupAccount and describes its call.
      *
-     * @param LookupAccountOptions $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param LookupAccountOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfLookupAccount(LookupAccountOptions $options): array
@@ -4445,7 +4637,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
          * object), so it is emitted unconditionally. An empty string is a
          * legitimate value and is sent as-is. */
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        $queryParams = ValueSerializer::putQueryParam($queryParams, 'passphrase', ValueSerializer::serializeStyled('passphrase', $options->passphrase, 'query', 'string', null, 'form', true), $allowReservedKeys);
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'passphrase', ValueSerializer::serializeStyled('passphrase', $options->passphrase, 'query', 'string', null, 'form', true));
         $headerParams = [];
         if ($options->xAccountPin instanceof \PetstoreClient\SecretString) {
             /** @var string $headerValue */
@@ -4496,7 +4688,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param LookupAccountOptions $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param LookupAccountOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -4509,7 +4702,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs lookupAccount and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param LookupAccountOptions $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param LookupAccountOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -4527,7 +4721,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Revisions of one memo, read and changed with the less common HTTP methods.
      * @param string $memoId The memo whose revisions are read or changed (required)
      * @example m1 Example
-     * @param OptionsMemoOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param OptionsMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -4542,7 +4737,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
      *
      * @param string $memoId The memo whose revisions are read or changed (required)
-     * @param OptionsMemoOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param OptionsMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -4562,8 +4758,9 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of optionsMemo and describes its call.
      *
-     * @param string $memoId The memo whose revisions are read or changed
-     * @param OptionsMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string $memoId The memo whose revisions are read or changed (required)
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param OptionsMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfOptionsMemo(string $memoId, ?OptionsMemoOptions $options = null): array
@@ -4629,8 +4826,9 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param string $memoId The memo whose revisions are read or changed
-     * @param OptionsMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string $memoId The memo whose revisions are read or changed (required)
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param OptionsMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -4654,7 +4852,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param string $memoId The memo whose revisions are read or changed (required)
      * @example m1 Example
      * @param \PetstoreClient\Models\Memo $memo The fields of the memo to change (required)
-     * @param PatchMemoOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param PatchMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -4687,7 +4886,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      *
      * @param string $memoId The memo whose revisions are read or changed (required)
      * @param \PetstoreClient\Models\Memo $memo The fields of the memo to change (required)
-     * @param PatchMemoOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param PatchMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Memo>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -4708,9 +4908,10 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of patchMemo and describes its call.
      *
-     * @param string $memoId The memo whose revisions are read or changed
-     * @param \PetstoreClient\Models\Memo $memo The fields of the memo to change
-     * @param PatchMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string $memoId The memo whose revisions are read or changed (required)
+     * @param \PetstoreClient\Models\Memo $memo The fields of the memo to change (required)
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param PatchMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -4777,9 +4978,10 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param string $memoId The memo whose revisions are read or changed
-     * @param \PetstoreClient\Models\Memo $memo The fields of the memo to change
-     * @param PatchMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string $memoId The memo whose revisions are read or changed (required)
+     * @param \PetstoreClient\Models\Memo $memo The fields of the memo to change (required)
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param PatchMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -4793,9 +4995,10 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs patchMemo and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param string $memoId The memo whose revisions are read or changed
-     * @param \PetstoreClient\Models\Memo $memo The fields of the memo to change
-     * @param PatchMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string $memoId The memo whose revisions are read or changed (required)
+     * @param \PetstoreClient\Models\Memo $memo The fields of the memo to change (required)
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param PatchMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -4812,7 +5015,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Place an order for a pet
-     * @param PlaceOrderOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param PlaceOrderOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -4844,7 +5048,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Place an order for a pet, with its status code, headers and body.
      *
-     * @param PlaceOrderOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param PlaceOrderOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -4866,7 +5071,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of placeOrder and describes its call.
      *
-     * @param PlaceOrderOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param PlaceOrderOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -4917,7 +5123,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param PlaceOrderOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param PlaceOrderOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -4931,7 +5138,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs placeOrder and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param PlaceOrderOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param PlaceOrderOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -4950,7 +5158,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Plan the shelves
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param PlanShelvesOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param PlanShelvesOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -4981,7 +5189,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Plan the shelves, with its status code, headers and body.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param PlanShelvesOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param PlanShelvesOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\File2>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -5001,7 +5209,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of planShelves and describes its call.
      *
-     * @param PlanShelvesOptions $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param PlanShelvesOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfPlanShelves(PlanShelvesOptions $options): array
@@ -5057,7 +5266,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param PlanShelvesOptions $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param PlanShelvesOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -5070,7 +5280,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs planShelves and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param PlanShelvesOptions $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param PlanShelvesOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -5087,7 +5298,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Reserve stock, answering with the existing or a new reservation
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
-     * @param ReserveStockOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ReserveStockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -5118,7 +5330,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
      *
-     * @param ReserveStockOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ReserveStockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\ReserveStockResponse>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -5143,7 +5356,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of reserveStock and describes its call.
      *
-     * @param ReserveStockOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ReserveStockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfReserveStock(?ReserveStockOptions $options = null): array
@@ -5194,7 +5408,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param ReserveStockOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ReserveStockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -5207,7 +5422,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs reserveStock and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param ReserveStockOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param ReserveStockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -5224,7 +5440,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Searches the store; exercises content-encoded, Set and time-of-day parameters.
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param SearchStoreOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param SearchStoreOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return \Ds\Vector<\PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -5257,7 +5473,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param SearchStoreOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param SearchStoreOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\Ds\Vector<\PetstoreClient\Models\Order>>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -5277,7 +5493,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of searchStore and describes its call.
      *
-     * @param SearchStoreOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param SearchStoreOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfSearchStore(?SearchStoreOptions $options = null): array
@@ -5304,7 +5521,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 'multi',
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         if ($options instanceof \PetstoreClient\Api\Options\SearchStoreOptions && $options->at instanceof \DateTimeImmutable) {
@@ -5316,7 +5533,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         if ($options instanceof \PetstoreClient\Api\Options\SearchStoreOptions && $options->xFilter !== null) {
@@ -5359,7 +5576,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param SearchStoreOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param SearchStoreOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -5372,7 +5590,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs searchStore and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param SearchStoreOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param SearchStoreOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -5387,7 +5606,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Submit an allowance whose schema uses every validation keyword
-     * @param SubmitAllowanceOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param SubmitAllowanceOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -5402,7 +5622,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
      *
-     * @param SubmitAllowanceOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param SubmitAllowanceOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -5423,7 +5644,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of submitAllowance and describes its call.
      *
-     * @param SubmitAllowanceOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param SubmitAllowanceOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -5474,7 +5696,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param SubmitAllowanceOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param SubmitAllowanceOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -5491,7 +5714,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * The first line of the description and its second line.
      * {}
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param SubmitTicketOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param SubmitTicketOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -5529,7 +5752,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Submits a support ticket, with its status code, headers and body.
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param SubmitTicketOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param SubmitTicketOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\SubmitTicket>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -5556,7 +5779,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of submitTicket and describes its call.
      *
-     * @param SubmitTicketOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param SubmitTicketOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -5626,7 +5850,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param SubmitTicketOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param SubmitTicketOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -5640,7 +5865,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs submitTicket and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param SubmitTicketOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param SubmitTicketOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -5663,7 +5889,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Submits the last ticket again
-     * @param SubmitTicket0Options|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param SubmitTicket0Options|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -5677,7 +5904,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Submits the last ticket again, with its status code, headers and body.
      *
-     * @param SubmitTicket0Options|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param SubmitTicket0Options|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -5697,7 +5925,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of submitTicket_0 and describes its call.
      *
-     * @param SubmitTicket0Options|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param SubmitTicket0Options|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfSubmitTicket_0(?SubmitTicket0Options $options = null): array
@@ -5748,7 +5977,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param SubmitTicket0Options|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param SubmitTicket0Options|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -5759,7 +5989,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Reads the settings of a ticket
-     * @param TicketsSettingsOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param TicketsSettingsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -5790,7 +6021,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Reads the settings of a ticket, with its status code, headers and body.
      *
-     * @param TicketsSettingsOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param TicketsSettingsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<\PetstoreClient\Models\TicketSettings>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -5810,7 +6042,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of ticketsSettings and describes its call.
      *
-     * @param TicketsSettingsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param TicketsSettingsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfTicketsSettings(string $ticketCode, ?TicketsSettingsOptions $options = null): array
@@ -5876,7 +6109,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param TicketsSettingsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param TicketsSettingsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -5889,7 +6123,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Performs ticketsSettings and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
      *
-     * @param TicketsSettingsOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param TicketsSettingsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
@@ -5909,7 +6144,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Revisions of one memo, read and changed with the less common HTTP methods.
      * @param string $memoId The memo whose revisions are read or changed (required)
      * @example m1 Example
-     * @param TraceMemoOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param TraceMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -5924,7 +6160,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * Echoes a memo request with a TRACE request, with its status code, headers and body.
      *
      * @param string $memoId The memo whose revisions are read or changed (required)
-     * @param TraceMemoOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param TraceMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -5944,8 +6181,9 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of traceMemo and describes its call.
      *
-     * @param string $memoId The memo whose revisions are read or changed
-     * @param TraceMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string $memoId The memo whose revisions are read or changed (required)
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param TraceMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfTraceMemo(string $memoId, ?TraceMemoOptions $options = null): array
@@ -6011,8 +6249,9 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param string $memoId The memo whose revisions are read or changed
-     * @param TraceMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string $memoId The memo whose revisions are read or changed (required)
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param TraceMemoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
@@ -6023,7 +6262,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Streams plain text notices as server-sent events
-     * @param WatchNoticesOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param WatchNoticesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
      * @return SseStream<string>
@@ -6049,7 +6289,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of watchNotices and describes its call.
      *
-     * @param WatchNoticesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param WatchNoticesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfWatchNotices(?WatchNoticesOptions $options = null): array
@@ -6100,7 +6341,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param WatchNoticesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param WatchNoticesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings, or null for the defaults; the request carries the last event id
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
@@ -6114,7 +6356,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Streams order changes as server-sent events whose data is JSON
-     * @param WatchOrderEnvelopesOptions|null $options The per-call timeout, retry count, headers and raw query.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param WatchOrderEnvelopesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
      * @return SseStream<\PetstoreClient\Models\Order>
@@ -6140,7 +6383,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of watchOrderEnvelopes and describes its call.
      *
-     * @param WatchOrderEnvelopesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param WatchOrderEnvelopesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfWatchOrderEnvelopes(?WatchOrderEnvelopesOptions $options = null): array
@@ -6191,7 +6435,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param WatchOrderEnvelopesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param WatchOrderEnvelopesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings, or null for the defaults; the request carries the last event id
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
@@ -6206,7 +6451,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Streams order changes as server-sent events
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @param WatchOrdersOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
+     * @param WatchOrdersOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
      * @return SseStream<\PetstoreClient\Models\Order>
@@ -6232,7 +6477,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
     /**
      * Checks the arguments of watchOrders and describes its call.
      *
-     * @param WatchOrdersOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param WatchOrdersOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * @return array<string, mixed>
      */
     private function callOfWatchOrders(?WatchOrdersOptions $options = null): array
@@ -6255,7 +6501,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ), $allowReservedKeys);
+            ));
         }
         $headerParams = [];
         $requestBody = null;
@@ -6294,7 +6540,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
      *
-     * @param WatchOrdersOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param WatchOrdersOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and request URL.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param StreamOptions|null $streamOptions The stream settings, or null for the defaults; the request carries the last event id
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token

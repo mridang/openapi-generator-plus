@@ -475,9 +475,11 @@ public sealed class OAuth2TokenManager
     /// client_id/client_secret copied from the parameters, plus the same extra
     /// headers). On any failure it re-runs the original grant at
     /// <paramref name="tokenUrl"/>. When the parameters already are a
-    /// refresh_token grant exactly one POST is made.
+    /// refresh_token grant exactly one POST is made, or none when it carries no
+    /// refresh token.
     /// </remarks>
     /// <exception cref="InvalidOperationException">If no API client has been injected or token fetch fails.</exception>
+    /// <exception cref="OAuth2TokenException">If the access token has expired and no refresh token is held.</exception>
     public global::System.Threading.Tasks.Task<string> GetAccessTokenAsync(
         Uri tokenUrl,
         Dictionary<string, string> parameters,

@@ -1083,7 +1083,7 @@ test('a discovery request is retried after a 503 and the token request is sent o
         'GET https://auth.example.com/.well-known/openid-configuration',
         'POST https://auth.example.com/token',
     ]);
-})->group('langphp087');
+})->group('authoidc055');
 
 test('a discovery document that is not a JSON object raises a serialization error without the body', function (): void {
     $client = new MockTokenApiClient();

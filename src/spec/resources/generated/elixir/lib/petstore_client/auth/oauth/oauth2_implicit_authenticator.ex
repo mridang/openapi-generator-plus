@@ -53,15 +53,14 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator do
   ## Parameters
 
     * `host` - API base URL.
-    * `client_id` - OAuth2 client ID. `nil` reads it from the environment variable
-      `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID`.
+    * `client_id` - OAuth2 client ID.
     * `authorization_url` - Authorization endpoint URL.
     * `scopes` - Requested scopes.
 
   """
-  @spec new(String.t(), String.t() | nil, String.t(), [String.t()]) :: t()
+  @spec new(String.t(), String.t(), String.t(), [String.t()]) :: t()
   def new(host, client_id, authorization_url, scopes) do
-    client_id = PetstoreClient.Auth.BaseAuthenticator.credential(client_id, "CLIENT_ID")
+    client_id = PetstoreClient.Auth.BaseAuthenticator.required_argument(client_id, "client_id")
 
     %__MODULE__{
       host: host,

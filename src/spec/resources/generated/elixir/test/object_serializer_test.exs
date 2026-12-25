@@ -990,7 +990,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
       assert err.message == "Unexpected value 'bogus' for enum status"
     end
 
-    @tag bhv: "langelixir107"
+    @tag bhv: "serializationwire515"
     test "a body of only white space is decoded and refused as a body, not read as no data" do
       for body <- ["\n", " \t\r\n"] do
         assert_raise PetstoreClient.Errors.SerializationException, fn ->

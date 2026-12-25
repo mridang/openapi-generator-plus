@@ -319,26 +319,17 @@ impl Authenticator for OAuth2DeviceAuthorizationAuthenticator {
                         as Box<dyn Error + Send + Sync>,
                 );
             }
+            /* With no refresh token held, the manager serves the cached token while it
+             * is valid and otherwise fails without sending a request. */
             let refresh_token = self.token_manager.refresh_token().await;
-            let token = if refresh_token.is_empty() {
-                /* Nothing to refresh with: serve the cached token while it is
-                 * valid, and otherwise the device has to be authorized again. */
-                self.token_manager
-                    .cached_access_token()
-                    .await
-                    .ok_or_else(|| {
-                        Box::new(OAuth2AuthorizationCodeException::DeviceTokenNotPolled)
-                            as Box<dyn Error + Send + Sync>
-                    })?
-            } else {
-                let mut params = HashMap::new();
-                params.insert("grant_type".to_string(), "refresh_token".to_string());
-                params.insert("refresh_token".to_string(), refresh_token);
-                params.insert("client_id".to_string(), self.client_id.clone());
-                self.token_manager
-                    .get_access_token(&self.refresh_url, &params)
-                    .await?
-            };
+            let mut params = HashMap::new();
+            params.insert("grant_type".to_string(), "refresh_token".to_string());
+            params.insert("refresh_token".to_string(), refresh_token);
+            params.insert("client_id".to_string(), self.client_id.clone());
+            let token = self
+                .token_manager
+                .get_access_token(&self.refresh_url, &params)
+                .await?;
             let mut headers = HashMap::new();
             headers.insert("Authorization".to_string(), format!("Bearer {}", token));
             Ok(headers)

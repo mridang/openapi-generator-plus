@@ -397,8 +397,8 @@ class Client implements \PetstoreClient\ClientInterface
      * @param array<string, string>|null $headers the headers of this call, which win over the default headers
      * @param mixed                      $body    any JSON value, sent as `application/json` unless the headers name
      *                                            another content type; null sends no body
-     * @param RequestOptions|null        $options the timeout, the retries, the cancellation and the
-     *                                            credential origins of this call
+     * @param RequestOptions|null        $options the timeout, the retries, the cancellation, the
+     *                                            credential origins and the omitted default headers of this call
      *
      * @return ApiResult<mixed> the result, whose data is the decoded JSON of a JSON response, else null
      *
@@ -579,8 +579,8 @@ class Client implements \PetstoreClient\ClientInterface
             || !$transportOptions->verifySsl;
         if ($conflicts) {
             throw new \InvalidArgumentException(
-                'TransportOptions proxy, caCertPath and verifySsl conflict with a supplied PSR-18 client: '
-                . 'configure proxy and TLS on the client you pass in, not on TransportOptions.'
+                'A supplied ClientInterface owns its proxy and TLS settings; '
+                . 'do not combine it with proxy, caCertPath or verifySsl(false)'
             );
         }
 
