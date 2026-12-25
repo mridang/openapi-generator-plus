@@ -232,7 +232,7 @@ fn the_error_text_cuts_a_long_response_body_at_1_kib_and_counts_the_bytes_left_o
 /* bhv: errors046 */
 fn an_oauth2_server_exception_message_takes_one_of_three_forms_by_which_fields_the_response_carries() {
     let raw = OAuth2ServerException::new(503, None, None, None, "upstream down".to_string());
-    assert_eq!("Token request failed with status 503: upstream down", raw.to_string());
+    assert_eq!("upstream down", raw.to_string());
 
     let code = OAuth2ServerException::new(
         400,
@@ -241,7 +241,7 @@ fn an_oauth2_server_exception_message_takes_one_of_three_forms_by_which_fields_t
         None,
         r#"{"error":"invalid_grant"}"#.to_string(),
     );
-    assert_eq!("Token request failed with status 400: invalid_grant", code.to_string());
+    assert_eq!("invalid_grant", code.to_string());
 
     let described = OAuth2ServerException::new(
         401,
@@ -251,15 +251,15 @@ fn an_oauth2_server_exception_message_takes_one_of_three_forms_by_which_fields_t
         String::new(),
     );
     assert_eq!(
-        "Token request failed with status 401: invalid_client -- unknown client",
+        "unknown client",
         described.to_string()
     );
 }
 
-/// A token server error names the status and the error code.
+/// A token server error with no description has the error code as its message.
 #[test]
 /* bhv: errors049 */
-fn an_oauth2_server_error_message_names_the_status_and_the_error_code() {
+fn an_oauth2_server_error_with_no_description_takes_the_error_code_as_its_message() {
     let code = OAuth2ServerException::new(
         400,
         Some("invalid_grant".to_string()),
@@ -267,7 +267,7 @@ fn an_oauth2_server_error_message_names_the_status_and_the_error_code() {
         None,
         r#"{"error":"invalid_grant"}"#.to_string(),
     );
-    assert_eq!("Token request failed with status 400: invalid_grant", code.to_string());
+    assert_eq!("invalid_grant", code.to_string());
 }
 
 /// A JSON body that is a scalar rather than an object is still a parsed body.
@@ -997,7 +997,7 @@ fn the_request_method_and_path_appear_on_their_own_line_and_never_carry_the_quer
         Some("/items?token=secret"),
     );
     assert_eq!(
-        "API returned status code 404\nHTTP status code: 404\nRequest: GET /items\nResponse headers: {\"x-trace\":\"abc\"}\nResponse body: gone",
+        "gone\nHTTP status code: 404\nRequest: GET /items\nResponse headers: {\"x-trace\":\"abc\"}\nResponse body: gone",
         err.to_string()
     );
 }
@@ -1571,6 +1571,75 @@ fn a_ca_certificate_path_that_does_not_exist_fails_construction_naming_the_certi
     }
 }
 
+/* The message alone of the error a response raises. */
+fn message_of_response(status: u16, body: &str) -> String {
+    let err = Error::from(ApiException::from_response(status, &{{packageName}}::ResponseHeaders::default(), body, None, None));
+    err.api_error().expect("an ApiException").message().to_string()
+}
+
+#[test]
+/* bhv: errors209 */
+fn the_message_of_an_api_error_is_the_words_of_the_server_read_in_one_fixed_order() {
+    for (body, expected) in [
+        ("{\"message\":\"first\",\"error_description\":\"second\",\"error\":\"third\",\"detail\":\"fourth\",\"title\":\"fifth\"}", "first"),
+        ("{\"title\":\"fifth\",\"detail\":\"fourth\",\"error\":\"third\",\"error_description\":\"second\"}", "second"),
+        ("{\"title\":\"fifth\",\"detail\":\"fourth\",\"error\":\"third\"}", "third"),
+        ("{\"error\":{\"code\":\"denied\",\"message\":\"nested words\"}}", "nested words"),
+        ("{\"title\":\"fifth\",\"detail\":\"fourth\"}", "fourth"),
+        ("{\"title\":\"fifth\"}", "fifth"),
+        ("{\"message\":\" \",\"title\":\"fifth\"}", "fifth"),
+        ("{\"message\":7,\"errors\":[]}", "API returned status code 400"),
+        ("\"just words\"", "just words"),
+        ("[\"words\"]", "API returned status code 400"),
+    ] {
+        assert_eq!(message_of_response(400, body), expected, "{}", body);
+    }
+}
+
+#[test]
+/* bhv: errors210 */
+fn a_short_line_of_plain_text_is_the_message_of_its_error_and_markup_is_not() {
+    for (body, expected) in [
+        ("gone\n", "gone"),
+        ("<html>gone</html>", "API returned status code 400"),
+        ("{\"message\":", "API returned status code 400"),
+        ("one\ntwo", "API returned status code 400"),
+        ("null", "API returned status code 400"),
+        ("", "API returned status code 400"),
+    ] {
+        assert_eq!(message_of_response(400, body), expected, "{}", body);
+    }
+    assert_eq!(message_of_response(400, &"a".repeat(513)), "API returned status code 400");
+}
+
+#[test]
+/* bhv: errors211 */
+fn a_message_taken_from_a_response_is_one_line_and_is_cut_at_a_fixed_size() {
+    let message_of = |words: &str| message_of_response(400, &["{\"message\":\"", words, "\"}"].concat());
+
+    assert_eq!(message_of("a\\n\\t b"), "a b");
+    assert_eq!(message_of(&"a".repeat(512)), "a".repeat(512));
+    assert_eq!(message_of(&"a".repeat(600)), format!("{}...", "a".repeat(512)));
+    assert_eq!(message_of(&format!("{}\u{e9}", "a".repeat(511))), format!("{}...", "a".repeat(511)));
+}
+{{#markedErrorSchemas}}
+
+#[test]
+/* bhv: errors212 */
+fn the_member_a_declared_error_schema_marks_as_its_message_is_read_first() {
+    for title in ["\"other\"", "7"] {
+        let body = ["{\"title\":", title, ",\"{{messageField}}\":\"marked words\"}"].concat();
+        let err = Error::from({{packageName}}::errors::{{className}}::from_error_response(
+            {{sampleStatus}},
+            &{{packageName}}::ResponseHeaders::default(),
+            &body,
+            None,
+            None,
+        ));
+        assert_eq!(err.api_error().expect("an ApiException").message(), "marked words");
+    }
+}
+{{/markedErrorSchemas}}
 {{#rustClient.firstErrorSchemas}}
 
 #[test]
@@ -1660,9 +1729,8 @@ fn the_packages_root_module_re_exports_every_error_type_in_the_error_tree() {
 
 #[test]
 /* bhv: misc286 */
-fn an_oauth_server_error_message_names_both_its_http_status_and_its_oauth_error_code() {
+fn an_oauth_server_error_keeps_both_its_http_status_and_its_oauth_error_code() {
     let err = OAuth2ServerException::new(401, Some("invalid_client".to_string()), None, None, "{}".to_string());
-    let text = err.to_string();
-    assert!(text.contains("401"), "{}", text);
-    assert!(text.contains("invalid_client"), "{}", text);
+    assert_eq!(err.status_code(), 401);
+    assert_eq!(err.code(), Some("invalid_client"));
 }

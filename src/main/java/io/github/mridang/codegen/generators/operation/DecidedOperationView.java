@@ -352,10 +352,10 @@ public final class DecidedOperationView {
         return decided.apply("hasContentTypeSelector");
     }
 
-    /** The decided {@code hasErrorSchemaResponses} of the operation. */
+    /** The decided {@code hasErrorBuilders} of the operation. */
     @Nullable
-    public Object opHasErrorSchemaResponses() {
-        return decided.apply("hasErrorSchemaResponses");
+    public Object opHasErrorBuilders() {
+        return decided.apply("hasErrorBuilders");
     }
 
     /** The decided {@code hasErrorResponses} of the operation. */
@@ -424,10 +424,10 @@ public final class DecidedOperationView {
         return decided.apply("errorResponses");
     }
 
-    /** The decided {@code errorSchemaResponses} of the operation. */
+    /** The decided {@code errorBuilders} of the operation. */
     @Nullable
-    public Object opErrorSchemaResponses() {
-        return decided.apply("errorSchemaResponses");
+    public Object opErrorBuilders() {
+        return decided.apply("errorBuilders");
     }
 
     /** The decided {@code successResponses} of the operation. */
@@ -742,15 +742,15 @@ public final class DecidedOperationView {
         return decided.apply("errorResponses");
     }
 
-    /** Whether a declared error response has a schema of its own. */
-    public boolean callTypedErrors() {
-        return flag("hasErrorSchemaResponses");
+    /** Whether a declared error response has a schema or a description to build its error with. */
+    public boolean callErrorsBuilt() {
+        return flag("hasErrorBuilders");
     }
 
-    /** The declared error responses that have a schema. */
+    /** The declared error responses that have a schema or a description, each with what builds its error. */
     @Nullable
-    public Object callErrorSchemaResponses() {
-        return decided.apply("errorSchemaResponses");
+    public Object callErrorBuilders() {
+        return decided.apply("errorBuilders");
     }
 
     /** The examples shown for the operation. */

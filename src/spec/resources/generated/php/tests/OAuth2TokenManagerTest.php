@@ -778,7 +778,7 @@ test('non string refresh token is ignored', function (mixed $refreshToken): void
 ]);
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-test('a token server error names the status and any error code and description', function (int $status, string $body, string $expected): void {
+test('a token server error shows the words of the server as its message', function (int $status, string $body, string $expected): void {
     $client = new MockTokenApiClient();
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse($status, $body, new ResponseHeaders(['Content-Type' => 'application/json'])));
@@ -796,17 +796,17 @@ test('a token server error names the status and any error code and description',
     'code and description' => [
         400,
         '{"error":"invalid_grant","error_description":"refresh token expired"}',
-        'Token request failed with status 400: invalid_grant -- refresh token expired',
+        'refresh token expired',
     ],
     'code only' => [
         401,
         '{"error":"invalid_client"}',
-        'Token request failed with status 401: invalid_client',
+        'invalid_client',
     ],
     'raw body when no error code' => [
         502,
         '<html>bad gateway</html>',
-        'Token request failed with status 502: <html>bad gateway</html>',
+        'API returned status code 502',
     ],
 ]);
 
@@ -943,10 +943,10 @@ test('refresh grant carries the refresh token and the client credentials only', 
         ->toBe('grant_type=refresh_token&refresh_token=old_refresh&client_id=cid&client_secret=sec');
 })->group('authoauthtwotokenmgr022');
 
-test('an OAuth2 server error without an error code names the status and the raw body', function (): void {
+test('an OAuth2 server error without an error code takes its message from the raw body', function (): void {
     $client = new MockTokenApiClient();
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    $client->enqueueResponse(new ApiHttpResponse(502, '<html>bad gateway</html>', new ResponseHeaders(['Content-Type' => 'text/html'])));
+    $client->enqueueResponse(new ApiHttpResponse(502, 'Bad Gateway', new ResponseHeaders(['Content-Type' => 'text/plain'])));
 
     $manager = new OAuth2TokenManager();
     $manager->setApiClient($client);
@@ -957,8 +957,8 @@ test('an OAuth2 server error without an error code names the status and the raw 
     } catch (OAuth2ServerException $error) {
         expect($error->statusCode)->toBe(502);
         expect($error->errorCode)->toBeNull();
-        expect($error->rawBody)->toBe('<html>bad gateway</html>');
-        expect($error->getMessage())->toBe('Token request failed with status 502: <html>bad gateway</html>');
+        expect($error->rawBody)->toBe('Bad Gateway');
+        expect($error->getMessage())->toBe('Bad Gateway');
     }
 })->group('authoauthtwotokenmgr047');
 
@@ -1058,7 +1058,7 @@ test('a non success token response surfaces as an OAuth2 server error with statu
     $manager->setApiClient($client);
 
     expect(fn () => $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']))
-        ->toThrow(OAuth2ServerException::class, 'Token request failed with status 401: token endpoint refused');
+        ->toThrow(OAuth2ServerException::class, 'token endpoint refused');
 })->group('auth054');
 
 test('a network failure during a token request reaches the caller unchanged', function (): void {
@@ -1187,7 +1187,7 @@ test('a token response with an empty or non string access token or a non object 
 })->group('misc069');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-test('an OAuth server error message names both its HTTP status and its OAuth error code', function (int $status, string $body, string $expected): void {
+test('an OAuth server error keeps both its HTTP status and its OAuth error code', function (int $status, string $body, string $expected): void {
     $client = new MockTokenApiClient();
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse($status, $body, new ResponseHeaders(['Content-Type' => 'application/json'])));
@@ -1199,23 +1199,25 @@ test('an OAuth server error message names both its HTTP status and its OAuth err
         $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']);
         test()->fail('Expected OAuth2ServerException');
     } catch (OAuth2ServerException $error) {
+        expect($error->statusCode)->toBe($status);
+        expect($error->errorCode)->toBe(json_decode($body, true)['error'] ?? null);
         expect($error->getMessage())->toBe($expected);
     }
 })->group('misc286')->with([
     'code and description' => [
         400,
         '{"error":"invalid_grant","error_description":"refresh token expired"}',
-        'Token request failed with status 400: invalid_grant -- refresh token expired',
+        'refresh token expired',
     ],
     'code only' => [
         401,
         '{"error":"invalid_client"}',
-        'Token request failed with status 401: invalid_client',
+        'invalid_client',
     ],
     'raw body when no error code' => [
         502,
         '<html>bad gateway</html>',
-        'Token request failed with status 502: <html>bad gateway</html>',
+        'API returned status code 502',
     ],
 ]);
 
@@ -1742,7 +1744,7 @@ test('a non-2xx device authorization answer fails with the OAuth2 server error',
 
     expect($caught)->toBeInstanceOf(OAuth2ServerException::class);
     expect($caught?->errorCode)->toBe('invalid_client');
-    expect($caught?->getMessage())->toBe('Token request failed with status 400: invalid_client');
+    expect($caught?->getMessage())->toBe('invalid_client');
 })->group('authoauthtwodevice701');
 
 test('polling posts the device code grant and keeps polling while authorization is pending', function (): void {

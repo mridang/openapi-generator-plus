@@ -720,8 +720,8 @@ A cookie parameter is sent exactly as you give it when every character is a lega
 
 `ApiException` and every subclass carry `requestMethod` and `requestPath` (the
 path only, never the query string). `toString` writes them on a `Request:` line
-after the HTTP status code, as `Request: GET /items/7`, and the message stays
-`API returned status code 404`. `NetworkException` and
+after the HTTP status code, as `Request: GET /items/7`, and the message is
+what the server sent, or `API returned status code 404` when it sent no words. `NetworkException` and
 `NetworkTimeoutException` carry them too.
 
 When a body fails to decode inside a nested value, the error text ends with the path of the property, such as `items[2].price`.

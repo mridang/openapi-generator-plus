@@ -433,9 +433,11 @@ loop vendorExtensions.dartQueryLeads
 loop vendorExtensions.dartRequiredChecks
 loop vendorExtensions.dartStyledCookies
 loop vendorExtensions.dartUnguarded
-loop vendorExtensions.decided.opErrorSchemaResponses
+loop vendorExtensions.decided.opErrorBuilders
 loop writeOnlyNotes
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 loop idempotency.safeMethods

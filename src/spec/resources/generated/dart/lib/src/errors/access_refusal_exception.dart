@@ -16,6 +16,10 @@ import 'forbidden_exception.dart';
 /// Exception for a response whose body is a [AccessRefusal], declared under HTTP
 /// 403.
 class AccessRefusalException extends ForbiddenException {
+  /// The member of the body the document marks as the message, or null when it
+  /// marks none.
+  static const String? _messageField = null;
+
   const AccessRefusalException({
     super.message = '',
     super.responseBody,
@@ -33,13 +37,15 @@ class AccessRefusalException extends ForbiddenException {
 
   /// Builds the exception for a response, decoding the body as
   /// [AccessRefusal]. A body that does not match the schema yields the status
-  /// exception with the raw body and the decoding failure as its cause.
+  /// exception with the raw body and the decoding failure as its cause. The
+  /// [description] of the response is the message when the server sent no words.
   static ApiException fromErrorResponse({
     required int statusCode,
     ResponseHeaders? responseHeaders,
     String? responseBody,
     String? requestMethod,
     String? requestPath,
+    String? description,
   }) {
     final status = ApiException.fromResponse(
       statusCode,
@@ -47,6 +53,8 @@ class AccessRefusalException extends ForbiddenException {
       responseBody,
       requestMethod: requestMethod,
       requestPath: requestPath,
+      messageField: _messageField,
+      description: description,
     );
     if (responseBody == null || responseBody.isEmpty) {
       return status;
@@ -72,7 +80,27 @@ class AccessRefusalException extends ForbiddenException {
         requestMethod: requestMethod,
         requestPath: requestPath,
         cause: e,
+        messageField: _messageField,
+        description: description,
       );
     }
   }
+
+  /// The factory of a response declared with this schema, with the
+  /// [description] the document gives it.
+  static ErrorFactory describedFactory(String? description) =>
+      ({
+        required int statusCode,
+        ResponseHeaders? responseHeaders,
+        String? responseBody,
+        String? requestMethod,
+        String? requestPath,
+      }) => fromErrorResponse(
+        statusCode: statusCode,
+        responseHeaders: responseHeaders,
+        responseBody: responseBody,
+        requestMethod: requestMethod,
+        requestPath: requestPath,
+        description: description,
+      );
 }

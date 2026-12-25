@@ -18,6 +18,9 @@ import javax.annotation.Nullable;
 public class StateConflictException extends ClientException {
   @java.io.Serial private static final long serialVersionUID = 1L;
 
+  /** The member of the body the document marks as the message, or null when it marks none. */
+  @Nullable private static final String MESSAGE_FIELD = null;
+
   /**
    * Creates a new exception.
    *
@@ -79,21 +82,43 @@ public class StateConflictException extends ClientException {
       int statusCode,
       @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody) {
-    ApiException status =
-        ApiException.fromResponse(
-            requestMethod, requestPath, statusCode, responseHeaders, responseBody);
+    return build(requestMethod, requestPath, statusCode, responseHeaders, responseBody, null);
+  }
+
+  /**
+   * The factory of a response declared with this schema. The message of its exception is the
+   * description when the server sent no words.
+   *
+   * @param description the description of the response, or null when it has none
+   * @return the factory of the response
+   */
+  public static ErrorFactory describedFactory(@Nullable String description) {
+    return (method, path, status, headers, body) ->
+        build(method, path, status, headers, body, description);
+  }
+
+  private static ApiException build(
+      String requestMethod,
+      String requestPath,
+      int statusCode,
+      @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
+      @Nullable String responseBody,
+      @Nullable String description) {
     if (responseBody == null || responseBody.isEmpty()) {
-      return status;
-    }
-    String message = status.getMessage();
-    if (message == null) {
-      message = "API returned status code " + statusCode;
+      return ApiException.build(
+          requestMethod,
+          requestPath,
+          statusCode,
+          responseHeaders,
+          responseBody,
+          MESSAGE_FIELD,
+          description);
     }
     try {
       StateConflict decoded = ApiException.decodeErrorBody(responseBody, StateConflict.class);
       return new StateConflictException(
           statusCode,
-          message,
+          ApiException.messageOf(statusCode, responseBody, MESSAGE_FIELD, description),
           responseHeaders,
           responseBody,
           decoded,
@@ -102,7 +127,14 @@ public class StateConflictException extends ClientException {
           requestPath);
     } catch (SerializationException e) {
       return ApiException.statusFallback(
-          requestMethod, requestPath, statusCode, responseHeaders, responseBody, e);
+          requestMethod,
+          requestPath,
+          statusCode,
+          responseHeaders,
+          responseBody,
+          MESSAGE_FIELD,
+          description,
+          e);
     }
   }
 }

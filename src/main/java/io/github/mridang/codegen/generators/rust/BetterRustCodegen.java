@@ -105,6 +105,12 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         + " 3000 models, into crates of about 2600)."));
     }
 
+    /** Rust writes a text the document may not have as an {@code Option}. */
+    @Override
+    protected String errorTextLiteral(@Nullable String text) {
+        return text == null ? "None" : "Some(" + modelDescriptor().stringLiteral(text) + ")";
+    }
+
     /** One entry per per-scheme authenticator, for the generated environment-variable tests. */
     private final List<Map<String, Object>> perSchemeAuthEntries = new ArrayList<>();
     /* Base classes whose catalogue-id test has been emitted once (see the per-scheme entries). */

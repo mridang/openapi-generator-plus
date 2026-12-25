@@ -57,6 +57,11 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     /** A line break. */
     private static final Pattern LINE_BREAK = Pattern.compile("\\r?\\n");
 
+    @Override
+    protected String errorTextLiteral(@Nullable String text) {
+        return text == null ? "nil" : modelDescriptor().stringLiteral(text);
+    }
+
     /** A run of white space. */
     private static final Pattern WHITE_SPACE = Pattern.compile("\\s+");
 

@@ -267,6 +267,9 @@ module Petstore::Client
             ],
             scheme_authenticator('apiKeyHeader', 'petStoreBearer'),
             {
+              error_schemas: {
+                '400' => [::Petstore::Client::Errors::ApiException, 'Invalid input']
+              },
               operation_id: 'PetApi.add_pet',
               spec_operation_id: 'addPet',
               url_template: '/pet',
@@ -347,6 +350,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.add_pet_label',
               spec_operation_id: 'addPetLabel',
               url_template: '/pet/{petId}/label',
@@ -426,6 +432,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.add_pet_label_form',
               spec_operation_id: 'addPetLabel_form',
               url_template: '/pet/{petId}/label',
@@ -534,6 +543,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.add_pet_photos',
               spec_operation_id: 'addPetPhotos',
               url_template: '/pet/{petId}/photos',
@@ -1083,6 +1095,9 @@ module Petstore::Client
             ],
             scheme_authenticator('adminBasic', 'machineAuth', scopes: { 'machineAuth' => ['pets:write'] }),
             {
+              error_schemas: {
+                '400' => [::Petstore::Client::Errors::ApiException, 'Invalid pet value']
+              },
               operation_id: 'PetApi.delete_pet',
               spec_operation_id: 'deletePet',
               url_template: '/pet/{petId}',
@@ -1172,6 +1187,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Document not found']
+              },
               operation_id: 'PetApi.download_pet_document',
               spec_operation_id: 'downloadPetDocument',
               url_template: '/pet/{petId}/documents/{documentId}',
@@ -1380,6 +1398,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '400' => [::Petstore::Client::Errors::ApiException, 'Invalid status value']
+              },
               operation_id: 'PetApi.find_pets_by_status',
               spec_operation_id: 'findPetsByStatus',
               url_template: '/pet/findByStatus',
@@ -1657,6 +1678,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.get_pet_avatar',
               spec_operation_id: 'getPetAvatar',
               url_template: '/pet/{petId}/avatar',
@@ -1752,6 +1776,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.get_pet_avatar_thumbnail',
               spec_operation_id: 'getPetAvatarThumbnail',
               url_template: '/pet/{petId}/avatar/thumbnail',
@@ -1870,6 +1897,10 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '400' => [::Petstore::Client::Errors::ApiException, 'Invalid ID supplied'],
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.get_pet_by_id',
               spec_operation_id: 'getPetById',
               url_template: '/pet/{petId}',
@@ -2207,6 +2238,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.get_pet_passport',
               spec_operation_id: 'getPetPassport',
               url_template: '/pet/{petId}/passport',
@@ -2296,6 +2330,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Photo not found']
+              },
               operation_id: 'PetApi.get_pet_photo',
               spec_operation_id: 'getPetPhoto',
               url_template: '/pet/{petId}/photos/{photoId}',
@@ -2385,6 +2422,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Photo not found']
+              },
               operation_id: 'PetApi.get_pet_photo_jpeg',
               spec_operation_id: 'getPetPhoto_jpeg',
               url_template: '/pet/{petId}/photos/{photoId}',
@@ -2474,6 +2514,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Photo not found']
+              },
               operation_id: 'PetApi.get_pet_photo_png',
               spec_operation_id: 'getPetPhoto_png',
               url_template: '/pet/{petId}/photos/{photoId}',
@@ -2612,6 +2655,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.get_pet_summary',
               spec_operation_id: 'getPetSummary',
               url_template: '/pet/{petId}/summary/{asOf}',
@@ -4226,6 +4272,9 @@ module Petstore::Client
             ],
             scheme_authenticator('machineAuth', scopes: { 'machineAuth' => ['pets:read'] }),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.read_pet_as_machine',
               spec_operation_id: 'readPetAsMachine',
               url_template: '/pet/{petId}/machine-read',
@@ -4505,6 +4554,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.schedule_pet_reminder',
               spec_operation_id: 'schedulePetReminder',
               url_template: '/pet/{petId}/reminder',
@@ -4737,6 +4789,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.set_pet_avatar',
               spec_operation_id: 'setPetAvatar',
               url_template: '/pet/{petId}/avatar',
@@ -4818,6 +4873,9 @@ module Petstore::Client
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
               raw_body: true,
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.set_pet_avatar_jpeg',
               spec_operation_id: 'setPetAvatar_jpeg',
               url_template: '/pet/{petId}/avatar',
@@ -4899,6 +4957,9 @@ module Petstore::Client
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
               raw_body: true,
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.set_pet_avatar_png',
               spec_operation_id: 'setPetAvatar_png',
               url_template: '/pet/{petId}/avatar',
@@ -4979,6 +5040,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.set_pet_avatar_thumbnail',
               spec_operation_id: 'setPetAvatarThumbnail',
               url_template: '/pet/{petId}/avatar/thumbnail',
@@ -5107,6 +5171,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.set_pet_preferences',
               spec_operation_id: 'setPetPreferences',
               url_template: '/pet/{petId}/preferences',
@@ -5218,6 +5285,10 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '400' => [::Petstore::Client::Errors::ApiException, 'Invalid ID supplied'],
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.update_pet',
               spec_operation_id: 'updatePet',
               url_template: '/pet/{petId}',
@@ -5398,6 +5469,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.upload_pet_certificate',
               spec_operation_id: 'uploadPetCertificate',
               url_template: '/pet/{petId}/certificate',
@@ -5506,6 +5580,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.upload_pet_document',
               spec_operation_id: 'uploadPetDocument',
               url_template: '/pet/{petId}/documents',
@@ -5616,6 +5693,9 @@ module Petstore::Client
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
               raw_body: true,
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.upload_pet_document_octet',
               spec_operation_id: 'uploadPetDocument_octet',
               url_template: '/pet/{petId}/documents',
@@ -5739,6 +5819,9 @@ module Petstore::Client
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
               raw_body: true,
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'Pet not found']
+              },
               operation_id: 'PetApi.upload_pet_scan',
               spec_operation_id: 'uploadPetScan',
               url_template: '/pet/{petId}/scan',

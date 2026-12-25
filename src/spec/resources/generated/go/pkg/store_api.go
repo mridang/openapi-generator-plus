@@ -1136,6 +1136,10 @@ func (a *StoreApi) deleteOrderParams(ctx context.Context, orderId int64, callOpt
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"400": describedApiException("Invalid ID supplied"),
+			"404": describedApiException("Order not found"),
+		},
 	}), nil
 }
 
@@ -3422,6 +3426,10 @@ func (a *StoreApi) getMemoParams(ctx context.Context, memoId string, server GetM
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("The memo does not exist"),
+			"5XX": describedApiException("The server failed"),
+		},
 	}), nil
 }
 
@@ -3994,6 +4002,10 @@ func (a *StoreApi) getOrderByIdParams(ctx context.Context, orderId int64, callOp
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"400": describedApiException("Invalid ID supplied"),
+			"404": describedApiException("Order not found"),
+		},
 	}), nil
 }
 
@@ -6164,6 +6176,9 @@ func (a *StoreApi) placeOrderParams(ctx context.Context, order *Order, callOptio
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"400": describedApiException("Invalid Order"),
+		},
 	}), nil
 }
 
@@ -6547,6 +6562,9 @@ func (a *StoreApi) reserveStockParams(ctx context.Context, callOptions []Request
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
+		errorFactories: map[string]errorFactory{
+			"400": describedApiException("Invalid reservation"),
+		},
 	}), nil
 }
 
@@ -7021,9 +7039,9 @@ func (a *StoreApi) submitTicketParams(ctx context.Context, submitTicket SubmitTi
 		schemes:      []string{},
 		schemeGroups: [][]string{},
 		errorFactories: map[string]errorFactory{
-			"403": NewAccessRefusalExceptionFromResponse,
-			"501": NewNotImplementedModelExceptionFromResponse,
-			"503": NewResponseTooLargeModelExceptionFromResponse,
+			"403": describedAccessRefusalException("The caller may not submit tickets"),
+			"501": describedNotImplementedModelException("Tickets are not supported here"),
+			"503": describedResponseTooLargeModelException("The answer of the ticket system is too large"),
 		},
 	}), nil
 }

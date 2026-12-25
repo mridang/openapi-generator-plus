@@ -323,7 +323,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       call: Keyword.put(call, :operation, {"{{{vendorExtensions.decided.opIdLiteral}}}", "{{{vendorExtensions.decided.opUrlTemplate}}}"}),
       errors: {{#vendorExtensions.ex.emptyErrorMaps}}{{{.}}}{{/vendorExtensions.ex.emptyErrorMaps}}{{#vendorExtensions.ex.errorModules}}%{
 {{#exRows}}
-        "{{{status}}}" => {{moduleName}}.Errors.{{{schemaClassName}}}{{sep}}
+        "{{{status}}}" => { {{moduleName}}.Errors.{{{builderClassName}}}, {{{descriptionLiteral}}} }{{sep}}
 {{/exRows}}
       }{{/vendorExtensions.ex.errorModules}}
     })

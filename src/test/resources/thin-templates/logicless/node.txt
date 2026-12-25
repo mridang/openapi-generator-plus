@@ -538,6 +538,8 @@ loop gapBlocks
 loop links
 loop secretBlocks
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 loop idempotency.safeMethods

@@ -11,8 +11,6 @@
 
 package errors
 
-import "fmt"
-
 // OAuth2ServerException is returned when the OAuth2 token endpoint answers with a
 // non-2xx status, including a 3xx redirect, which the token POST never follows.
 // Typed representation of an RFC 6749 §5.2 OAuth2 error response. The code field
@@ -71,13 +69,12 @@ func (e *OAuth2ServerException) RawBody() string {
 // isOpenAPIException brands OAuth2ServerException as a OpenAPIException.
 func (e *OAuth2ServerException) isOpenAPIException() {}
 
-// Error implements the error interface.
+// Error implements the error interface: the server's own words, such as the
+// description, by the rule of ApiException.
 func (e *OAuth2ServerException) Error() string {
-	if e.code == "" {
-		return fmt.Sprintf("Token request failed with status %d: %s", e.statusCode, e.rawBody)
+	fallback := e.description
+	if fallback == "" {
+		fallback = e.code
 	}
-	if e.description != "" {
-		return fmt.Sprintf("Token request failed with status %d: %s -- %s", e.statusCode, e.code, e.description)
-	}
-	return fmt.Sprintf("Token request failed with status %d: %s", e.statusCode, e.code)
+	return messageOf(e.statusCode, e.rawBody, "", fallback)
 }

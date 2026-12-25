@@ -22,6 +22,7 @@ import { ValueSerializer } from "../value-serializer.js";
 import type { DeepInput } from "../deep-input.js";
 import type { UUID } from "../brand.js";
 import { Adoption, AdoptionResult, Pet } from "../models/index.js";
+import { ApiException } from "../errors/index.js";
 import type { FindPetsByStatusOptions } from "./options/find-pets-by-status-options.js";
 import type { GetAdoptionOptions } from "./options/get-adoption-options.js";
 
@@ -431,7 +432,9 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       rawBody: false,
       operationName: "findPetsByStatus",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "400": ApiException.describedFactory("Invalid status value"),
+      },
       operationId: "findPetsByStatus",
       urlTemplate: "/pet/findByStatus",
     });
@@ -597,7 +600,9 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       rawBody: false,
       operationName: "getAdoption",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Adoption not found"),
+      },
       operationId: "getAdoption",
       urlTemplate: "/adoptions/{adoptionId}",
     });
@@ -721,7 +726,9 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       rawBody: true,
       operationName: "uploadAdoptionContract",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Adoption not found"),
+      },
       operationId: "uploadAdoptionContract",
       urlTemplate: "/adoptions/{adoptionId}/contract",
     });

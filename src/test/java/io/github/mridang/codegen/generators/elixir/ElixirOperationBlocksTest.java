@@ -237,14 +237,14 @@ class ElixirOperationBlocksTest {
     }
 
     @Test
-    void theErrorModulesAreTheResponsesWithASchema() {
-        assertThat(blocks().when().getOrDefault("opHasErrorSchemaResponses", List.of())).isEmpty();
+    void theErrorModulesAreTheResponsesWithASchemaOrADescription() {
+        assertThat(blocks().when().getOrDefault("opHasErrorBuilders", List.of())).isEmpty();
         assertThat(blocks().errorModules()).isEmpty();
-        decided.put("hasErrorSchemaResponses", true);
-        decided.put("errorSchemaResponses", List.of(Map.of("status", "400", "schemaClassName", "Bad", "isLast", true)));
-        assertThat(blocks().when().getOrDefault("opHasErrorSchemaResponses", List.of())).containsExactly(true);
+        decided.put("hasErrorBuilders", true);
+        decided.put("errorBuilders", List.of(Map.of("status", "400", "builderClassName", "Bad", "descriptionLiteral", "nil", "isLast", true)));
+        assertThat(blocks().when().getOrDefault("opHasErrorBuilders", List.of())).containsExactly(true);
         assertThat(blocks().errorModules()).containsExactly(Map.of(
-                "exRows", List.of(Map.of("status", "400", "schemaClassName", "Bad", "sep", ""))));
+                "exRows", List.of(Map.of("status", "400", "builderClassName", "Bad", "descriptionLiteral", "nil", "sep", ""))));
     }
 
     @Test
@@ -539,16 +539,16 @@ class ElixirOperationBlocksTest {
     }
 
     @Test
-    void theErrorMapIsEmptyOnlyWhenNoStatusHasASchema() {
+    void theErrorMapIsEmptyOnlyWhenNoStatusHasASchemaOrADescription() {
         assertThat(blocks().emptyErrorMaps()).containsExactly("%{}");
-        decided.put("hasErrorSchemaResponses", true);
-        decided.put("errorSchemaResponses", List.of(
-                Map.of("status", "400", "schemaClassName", "Bad", "isLast", false),
-                Map.of("status", "500", "schemaClassName", "Boom", "isLast", true)));
+        decided.put("hasErrorBuilders", true);
+        decided.put("errorBuilders", List.of(
+                Map.of("status", "400", "builderClassName", "Bad", "descriptionLiteral", "nil", "isLast", false),
+                Map.of("status", "500", "builderClassName", "Boom", "descriptionLiteral", "nil", "isLast", true)));
         assertThat(blocks().emptyErrorMaps()).isEmpty();
         assertThat(blocks().errorModules()).containsExactly(Map.of("exRows", List.of(
-                Map.of("status", "400", "schemaClassName", "Bad", "sep", ","),
-                Map.of("status", "500", "schemaClassName", "Boom", "sep", ""))));
+                Map.of("status", "400", "builderClassName", "Bad", "descriptionLiteral", "nil", "sep", ","),
+                Map.of("status", "500", "builderClassName", "Boom", "descriptionLiteral", "nil", "sep", ""))));
     }
 
     @Test

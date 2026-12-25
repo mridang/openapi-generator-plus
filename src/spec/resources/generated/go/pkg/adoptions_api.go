@@ -449,6 +449,9 @@ func (a *AdoptionsApi) findPetsByStatusParams(ctx context.Context, options *opts
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"400": describedApiException("Invalid status value"),
+		},
 	}), nil
 }
 
@@ -657,6 +660,9 @@ func (a *AdoptionsApi) getAdoptionParams(ctx context.Context, adoptionId uuid.UU
 		schemes:      []string{"adoptionClientAuth"},
 		schemeGroups: [][]string{{"adoptionClientAuth"}},
 		scopes:       map[string][]string{"adoptionClientAuth": {"adoptions:read"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Adoption not found"),
+		},
 	}), nil
 }
 
@@ -778,6 +784,9 @@ func (a *AdoptionsApi) uploadAdoptionContractParams(ctx context.Context, adoptio
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+		errorFactories: map[string]errorFactory{
+			"404": describedApiException("Adoption not found"),
+		},
 	}), nil
 }
 

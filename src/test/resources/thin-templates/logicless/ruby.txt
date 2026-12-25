@@ -459,6 +459,8 @@ loop threeStateNames
 loop threeStateSections
 loop calls
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template ruby/secret_string.mustache

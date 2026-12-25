@@ -672,12 +672,12 @@ import Testing
   /* The OAuth2 errors sit under the branded root, not under ApiException: they are
    * not HTTP errors of the API, so an ApiException catch never sees them. */
   // bhv: errors049
-  @Test("an OAuth2 server error message names the status and the error code")
-  func testAnOAuth2ServerErrorMessageNamesTheStatusAndTheErrorCode() {
+  @Test("an OAuth2 server error with no description takes the error code as its message")
+  func testAnOAuth2ServerErrorWithNoDescriptionTakesTheErrorCodeAsItsMessage() {
     let error = OAuth2ServerException(
       statusCode: 400, code: "invalid_grant", description: nil, uri: nil, rawBody: "{}")
 
-    #expect(error.localizedDescription == "Token request failed with status 400: invalid_grant")
+    #expect(error.localizedDescription == "invalid_grant")
   }
 
   // bhv: errors045
@@ -1026,6 +1026,96 @@ import Testing
     #expect(without is NotFoundException)
   }
 
+  // bhv: errors209
+  @Test("the message of an API error is the words of the server read in one fixed order")
+  func testTheMessageOfAnAPIErrorIsTheWordsOfTheServerReadInOneFixedOrder() {
+    for (body, expected) in [
+      (
+        "{\"message\":\"first\",\"error_description\":\"second\",\"error\":\"third\",\"detail\":\"fourth\",\"title\":\"fifth\"}",
+        "first"
+      ),
+      (
+        "{\"title\":\"fifth\",\"detail\":\"fourth\",\"error\":\"third\",\"error_description\":\"second\"}",
+        "second"
+      ),
+      ("{\"title\":\"fifth\",\"detail\":\"fourth\",\"error\":\"third\"}", "third"),
+      ("{\"error\":{\"code\":\"denied\",\"message\":\"nested words\"}}", "nested words"),
+      ("{\"title\":\"fifth\",\"detail\":\"fourth\"}", "fourth"),
+      ("{\"title\":\"fifth\"}", "fifth"),
+      ("{\"message\":\" \",\"title\":\"fifth\"}", "fifth"),
+      ("{\"message\":7,\"errors\":[]}", "API returned status code 400"),
+      ("\"just words\"", "just words"),
+      ("[\"words\"]", "API returned status code 400"),
+    ] {
+      #expect(
+        ApiException.fromResponse(statusCode: 400, headers: nil, body: body).message == expected)
+    }
+  }
+
+  // bhv: errors210
+  @Test("a short line of plain text is the message of its error and markup is not")
+  func testAShortLineOfPlainTextIsTheMessageOfItsErrorAndMarkupIsNot() {
+    for (body, expected) in [
+      ("gone\n", "gone"),
+      ("<html>gone</html>", "API returned status code 400"),
+      ("{\"message\":", "API returned status code 400"),
+      ("one\ntwo", "API returned status code 400"),
+      ("null", "API returned status code 400"),
+      ("", "API returned status code 400"),
+    ] {
+      #expect(
+        ApiException.fromResponse(statusCode: 400, headers: nil, body: body).message == expected)
+    }
+    let longText = String(repeating: "a", count: 513)
+    #expect(
+      ApiException.fromResponse(statusCode: 400, headers: nil, body: longText).message
+        == "API returned status code 400")
+  }
+
+  // bhv: errors211
+  @Test("a message taken from a response is one line and is cut at a fixed size")
+  func testAMessageTakenFromAResponseIsOneLineAndIsCutAtAFixedSize() {
+    func messageOf(_ words: String) -> String {
+      return ApiException.fromResponse(
+        statusCode: 400, headers: nil, body: "{\"message\":\"\(words)\"}"
+      ).message
+    }
+    func text(_ count: Int) -> String { return String(repeating: "a", count: count) }
+
+    #expect(messageOf("a\\n\\t b") == "a b")
+    #expect(messageOf(text(512)) == text(512))
+    #expect(messageOf(text(600)) == text(512) + "...")
+    #expect(messageOf(text(511) + "\u{e9}") == text(511) + "...")
+  }
+
+  // bhv: errors213
+  @Test("an error with no words from the server takes the description of its response")
+  func testAnErrorWithNoWordsFromTheServerTakesTheDescriptionOfItsResponse() {
+    let schemas = ["404": ApiException.describedFactory("The thing does not exist")]
+
+    for body in ["", "{}", "<html></html>"] {
+      let error = ApiException.fromResponse(
+        statusCode: 404, headers: nil, body: body, errorSchemas: schemas)
+      #expect(error.message == "The thing does not exist")
+      #expect(error is NotFoundException)
+    }
+    let sent = ApiException.fromResponse(
+      statusCode: 404, headers: nil, body: "{\"message\":\"server words\"}", errorSchemas: schemas)
+    #expect(sent.message == "server words")
+  }
+
+  // bhv: errors212
+  @Test("the member a declared error schema marks as its message is read first")
+  func testTheMemberADeclaredErrorSchemaMarksAsItsMessageIsReadFirst() {
+    for title in ["\"other\"", "7"] {
+      let error = NotImplementedModelException.fromErrorResponse(
+        statusCode: 501, headers: nil,
+        body: "{\"title\":\(title),\"reason\":\"marked words\"}",
+        requestMethod: nil, requestPath: nil)
+      #expect(error.message == "marked words")
+    }
+  }
+
   /* A body that does not match the declared schema never hides the real error. */
   // bhv: errors204
   @Test("a body that does not match its declared error schema keeps the raw body and a cause")
@@ -1092,8 +1182,7 @@ import Testing
       requestPath: ApiException.pathOfRequestURL(url))
     #expect(
       error.errorDescription
-        == "API returned status code 404\nHTTP status code: 404\nRequest: GET \(path)\nResponse body: gone"
-    )
+        == "gone\nHTTP status code: 404\nRequest: GET \(path)\nResponse body: gone")
   }
 
   // bhv: errors005
@@ -1382,15 +1471,15 @@ import Testing
     )
   }
 
-  /* An OAuth server error's message names both its HTTP status and its OAuth error code. */
+  /* An OAuth server error keeps both its HTTP status and its OAuth error code. */
   // bhv: misc286
-  @Test("an OAuth server error message names both its HTTP status and its OAuth error code")
-  func testAnOAuthServerErrorMessageNamesBothItsHTTPStatusAndItsOAuthErrorCode() {
+  @Test("an OAuth server error keeps both its HTTP status and its OAuth error code")
+  func testAnOAuthServerErrorKeepsBothItsHTTPStatusAndItsOAuthErrorCode() {
     let error = OAuth2ServerException(
       statusCode: 401, code: "invalid_client", description: nil, uri: nil, rawBody: "{}")
 
-    #expect(error.localizedDescription.contains("401"))
-    #expect(error.localizedDescription.contains("invalid_client"))
+    #expect(error.statusCode == 401)
+    #expect(error.code == "invalid_client")
   }
 }
 

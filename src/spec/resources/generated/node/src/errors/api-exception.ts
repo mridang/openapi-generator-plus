@@ -65,6 +65,127 @@ export interface ApiErrorOptions {
   readonly clock?: Clock;
 }
 
+/** The members of a JSON error body that hold a message, in the order they are read. */
+const MESSAGE_FIELDS: readonly string[] = [
+  "message",
+  "error_description",
+  "error",
+  "detail",
+  "title",
+];
+
+/** The most UTF-8 bytes of a message taken from a response. */
+const MAX_MESSAGE_BYTES = 512;
+
+// eslint-disable-next-line no-control-regex -- control characters are what it removes
+const BLANKS = /[\x00-\x20\x7f]+/g;
+
+/** One printable line that is not markup and not broken JSON, with the white space around it left out. */
+const PLAIN_LINE =
+  // eslint-disable-next-line no-control-regex -- control characters are what it refuses
+  /^[ \t\r\n]*([^\x00-\x20\x7f\uFFFD<{[][^\x00-\x1f\x7f\uFFFD]*?)[ \t\r\n]*$/;
+
+/** The `name` member of a JSON object, or undefined when the value is no object or has none. */
+function memberOf(value: unknown, name: string): unknown {
+  return typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.hasOwn(value, name)
+    ? (value as Record<string, unknown>)[name]
+    : undefined;
+}
+
+/**
+ * A text, or the `message` of an object, on one line and cut at {@link MAX_MESSAGE_BYTES} bytes, never
+ * inside a character; null for any other value and for a blank text.
+ */
+function words(value: unknown): string | null {
+  const text = typeof value === "string" ? value : memberOf(value, "message");
+  if (typeof text !== "string") {
+    return null;
+  }
+  const line = text.replace(BLANKS, " ").replace(/^ | $/g, "");
+  const bytes = utf8Bytes(line);
+  if (bytes.length <= MAX_MESSAGE_BYTES) {
+    return line === "" ? null : line;
+  }
+  let end = MAX_MESSAGE_BYTES;
+  while (end > 0 && ((bytes[end] ?? 0) & 0xc0) === 0x80) {
+    end--;
+  }
+  return `${utf8Text(bytes.subarray(0, end))}...`;
+}
+
+/** The body itself when it is one short line of plain text; a page of markup or broken JSON is not. */
+function plainText(body: string | null): string | null {
+  if (body === null || utf8Bytes(body).length > MAX_MESSAGE_BYTES) {
+    return null;
+  }
+  const line = PLAIN_LINE.exec(body.replace(/^\uFEFF/, ""))?.[1];
+  return line === undefined || line === "null" ? null : line;
+}
+
+/** The JSON value of an error body, or null for an empty body and one that is not JSON. */
+function decodeJson(responseBody: string | null): unknown {
+  if (!responseBody) {
+    return null;
+  }
+  try {
+    /* F5: depth-cap JSON parsing to refuse 100k-deep error payloads
+     * before V8 stack-overflows. */
+    return ObjectSerializer.parseJson(responseBody);
+  } catch {
+    return null;
+  }
+}
+
+/** The words the server sent: a member of a JSON object, a JSON string or a short plain text body. */
+function serverMessage(
+  responseBody: string | null,
+  markedField: string | null,
+): string | null {
+  const decoded = decodeJson(responseBody);
+  if (decoded == null) {
+    return plainText(responseBody);
+  }
+  if (typeof decoded !== "object") {
+    return words(decoded);
+  }
+  for (const name of markedField === null
+    ? MESSAGE_FIELDS
+    : [markedField, ...MESSAGE_FIELDS]) {
+    const found = words(memberOf(decoded, name));
+    if (found !== null) {
+      return found;
+    }
+  }
+  return null;
+}
+
+/**
+ * The message of an error the API returned: the words the server sent, then the description of the
+ * declared response, then the default text.
+ *
+ * @internal
+ * @param statusCode the HTTP status code of the response
+ * @param responseBody the raw response body, if any
+ * @param markedField the member of the body the document marks as the message, if any
+ * @param description the description of the declared response, if any
+ * @returns the message, never empty
+ */
+export function messageOf(
+  statusCode: number,
+  responseBody: string | null,
+  markedField: string | null = null,
+  description: string | null = null,
+): string {
+  return (
+    serverMessage(responseBody, markedField) ??
+    description ??
+    `API returned status code ${statusCode}`
+  );
+}
+
 /*
  * The status-specific errors extend ApiException, so this module cannot import
  * them without a load cycle: each one registers itself here as its module
@@ -195,6 +316,8 @@ export class ApiException<T = unknown> extends OpenAPIException {
    * @param responseHeaders the response headers
    * @param responseBody the raw response body
    * @param request the method and path (without query string) of the request, if known
+   * @param markedField the member of the body the document marks as the message, if any
+   * @param description the description of the declared response, if any
    * @param cause why the body could not be decoded
    * @returns the status error, carrying the raw body and the cause
    */
@@ -209,6 +332,8 @@ export class ApiException<T = unknown> extends OpenAPIException {
           readonly clock?: Clock;
         }
       | undefined,
+    markedField: string | null,
+    description: string | null,
     cause: unknown,
   ): ApiException {
     return ApiException.statusError(
@@ -216,8 +341,30 @@ export class ApiException<T = unknown> extends OpenAPIException {
       responseHeaders,
       responseBody,
       request,
+      markedField,
+      description,
       cause,
     );
+  }
+
+  /**
+   * The factory of an error response the document describes without a schema of its own: it builds
+   * the status error, whose message is the description when the server sent no words.
+   *
+   * @internal
+   * @param description the description of the response, or null when it has none
+   * @returns the factory of the response
+   */
+  static describedFactory(description: string | null): ErrorSchemaFactory {
+    return (statusCode, responseHeaders, responseBody, request) =>
+      ApiException.statusError(
+        statusCode,
+        responseHeaders,
+        responseBody,
+        request,
+        null,
+        description,
+      );
   }
 
   private static statusError(
@@ -231,6 +378,8 @@ export class ApiException<T = unknown> extends OpenAPIException {
           readonly clock?: Clock;
         }
       | undefined,
+    markedField: string | null = null,
+    description: string | null = null,
     cause?: unknown,
   ): ApiException {
     const options: ApiErrorOptions | undefined =
@@ -248,17 +397,13 @@ export class ApiException<T = unknown> extends OpenAPIException {
               : {}),
           }
         : undefined;
-    const message = `API returned status code ${statusCode}`;
-    let errorBody: unknown = null;
-    if (responseBody) {
-      try {
-        /* F5: depth-cap JSON parsing to refuse 100k-deep error payloads
-         * before V8 stack-overflows. */
-        errorBody = ObjectSerializer.parseJson(responseBody);
-      } catch {
-        /* non-JSON or over-deep body, errorBody stays null */
-      }
-    }
+    const message = messageOf(
+      statusCode,
+      responseBody,
+      markedField,
+      description,
+    );
+    const errorBody = decodeJson(responseBody);
     const factory =
       byStatus.get(statusCode) ??
       byStatusClass.get(Math.floor(statusCode / 100));

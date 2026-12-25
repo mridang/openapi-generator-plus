@@ -16,6 +16,7 @@ import 'base_api.dart';
 import '../object_serializer.dart';
 import '../value_serializer.dart';
 import '../errors/api_exception.dart';
+import '../errors/api_exception.dart';
 import '../models/adoption.dart';
 import '../models/adoption_result.dart';
 import '../models/pet.dart';
@@ -394,6 +395,9 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {
+          '400': ApiException.describedFactory('Invalid status value'),
+        },
       ),
     );
   }
@@ -557,6 +561,9 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {
+          '404': ApiException.describedFactory('Adoption not found'),
+        },
       ),
     );
   }
@@ -676,6 +683,9 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {
+          '404': ApiException.describedFactory('Adoption not found'),
+        },
       ),
     );
   }

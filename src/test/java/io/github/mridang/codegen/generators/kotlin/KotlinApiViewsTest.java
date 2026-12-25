@@ -103,7 +103,7 @@ class KotlinApiViewsTest {
     void aFlagOpensItsBlock() {
         for (final List<String> row : List.of(
                 List.of("hasMultiple2xx", "multipleSuccesses"),
-                List.of("hasErrorSchemaResponses", "typedErrors"),
+                List.of("hasErrorBuilders", "typedErrors"),
                 List.of("hasPagesMethod", "paged"))) {
             final String flag = row.get(0);
             final String block = row.get(1);
@@ -301,7 +301,7 @@ class KotlinApiViewsTest {
 
     @Test
     void errorSchemasAreCommaSeparatedUpToTheLast() {
-        final Map<String, Object> view = view(Map.of("errorSchemaResponses", List.of(
+        final Map<String, Object> view = view(Map.of("errorBuilders", List.of(
                 Map.of("isLast", false), Map.of("isLast", true))));
         assertEquals(",", items(view, "errorSchemas").get(0).get("separator"));
         assertEquals("", items(view, "errorSchemas").get(1).get("separator"));

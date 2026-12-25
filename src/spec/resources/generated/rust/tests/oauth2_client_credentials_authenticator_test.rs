@@ -658,7 +658,7 @@ async fn an_oauth_authenticator_with_no_token_refuses_to_produce_headers() {
     assert!(auth.try_auth_headers().await.is_err());
 }
 
-/// A non-success token response is an OAuth2 server error that names the status and carries the response body.
+/// A non-success token response is an OAuth2 server error that carries the status and the response body.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: auth054 */
 async fn a_non_success_token_response_surfaces_as_an_oauth2_server_error_with_status_and_body() {

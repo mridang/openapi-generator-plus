@@ -114,10 +114,10 @@
             shouldRetry: {{{optionsMember}}}shouldRetry,
             rawQuery: {{{rawQuery}}},
             rawBodyFields: {{{optionsMember}}}rawBody,
-            requestUrl: {{{requestUrl}}}{{/vendorExtensions.swiftView.optionsArguments}}{{#vendorExtensions.swiftView.when.hasErrorSchemaResponses}},
+            requestUrl: {{{requestUrl}}}{{/vendorExtensions.swiftView.optionsArguments}}{{#vendorExtensions.swiftView.when.hasErrorBuilders}},
             errorSchemas: [
 {{#vendorExtensions.swiftView.errorSchemas}}
-                "{{status}}": {{{schemaClassName}}}.fromErrorResponse{{lineSeparator}}
+                "{{status}}": {{{builderClassName}}}.describedFactory({{{descriptionLiteral}}}){{lineSeparator}}
 {{/vendorExtensions.swiftView.errorSchemas}}
-            ]{{/vendorExtensions.swiftView.when.hasErrorSchemaResponses}}
+            ]{{/vendorExtensions.swiftView.when.hasErrorBuilders}}
         ))

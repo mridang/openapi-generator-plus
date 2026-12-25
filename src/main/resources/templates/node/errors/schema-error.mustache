@@ -1,14 +1,17 @@
 {{>api_info}}
 
 import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
-import { ApiException } from './api-exception{{importFileExtension}}';
-import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
+import { ApiException, messageOf } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions, ErrorSchemaFactory } from './api-exception{{importFileExtension}}';
 {{#parentImportBlocks}}
 import { {{parentClassName}} } from './{{parentKebabFilename}}{{importFileExtension}}';
 {{/parentImportBlocks}}
 import { ObjectSerializer } from '../object-serializer{{importFileExtension}}';
 import type { Clock } from '../clock{{importFileExtension}}';
 import { {{schemaName}} } from '../models/index{{importFileExtension}}';
+
+/** The member of the body the document marks as the message, or null when it marks none. */
+const MESSAGE_FIELD: string | null = {{{messageFieldLiteral}}};
 
 /**
  * Error for a response whose body is a {@link {{schemaName}}}, declared under HTTP
@@ -39,16 +42,18 @@ export class {{className}} extends {{parentClassName}}<{{schemaName}}> {
    * @param responseHeaders the response headers
    * @param responseBody the raw response body, if any
    * @param request the method and path (without query string) of the request, if known
+   * @param description the description of the response, the message when the server sent no words
    * @returns the error to throw
    */
   static fromErrorResponse(
     statusCode: number,
     responseHeaders: ResponseHeaders | null,
     responseBody: string | null,
-    request?: { readonly method: string; readonly path: string; readonly clock?: Clock }
+    request?: { readonly method: string; readonly path: string; readonly clock?: Clock },
+    description: string | null = null
   ): ApiException {
     if (responseBody == null || responseBody === '') {
-      return ApiException.fromResponse(statusCode, responseHeaders, responseBody, request);
+      return ApiException.describedFactory(description)(statusCode, responseHeaders, responseBody, request);
     }
     try {
       const decoded = ObjectSerializer.deserialize(ObjectSerializer.parseJson(responseBody), {{schemaName}});
@@ -59,7 +64,7 @@ export class {{className}} extends {{parentClassName}}<{{schemaName}}> {
 {{#familyParents}}
         statusCode,
 {{/familyParents}}
-        `API returned status code ${statusCode}`,
+        messageOf(statusCode, responseBody, MESSAGE_FIELD, description),
         responseHeaders,
         responseBody,
         decoded,
@@ -72,7 +77,28 @@ export class {{className}} extends {{parentClassName}}<{{schemaName}}> {
           : undefined
       );
     } catch (cause) {
-      return ApiException.statusFallback(statusCode, responseHeaders, responseBody, request, cause);
+      return ApiException.statusFallback(
+        statusCode,
+        responseHeaders,
+        responseBody,
+        request,
+        MESSAGE_FIELD,
+        description,
+        cause
+      );
     }
+  }
+
+  /**
+   * The factory of a response declared with this schema. The message of its error is the
+   * description when the server sent no words.
+   *
+   * @internal
+   * @param description the description of the response, or null when it has none
+   * @returns the factory of the response
+   */
+  static override describedFactory(description: string | null): ErrorSchemaFactory {
+    return (statusCode, responseHeaders, responseBody, request) =>
+      {{className}}.fromErrorResponse(statusCode, responseHeaders, responseBody, request, description);
   }
 }

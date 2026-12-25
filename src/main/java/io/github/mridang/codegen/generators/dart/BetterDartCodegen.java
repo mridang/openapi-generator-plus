@@ -1110,10 +1110,10 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     opDeco.put("optionsSafeAccess",
                             Boolean.TRUE.equals(opDeco.get("optionsParamRequired")) ? "" : "?");
                     op.vendorExtensions.put("op", opDeco);
-                    final Object declared = opDeco.get("errorSchemaResponses");
+                    final Object declared = opDeco.get("errorBuilders");
                     if (declared instanceof List) {
                         for (final Object row : (List<Object>) declared) {
-                            final String className = (String) ((Map<String, Object>) row).get("schemaClassName");
+                            final String className = (String) ((Map<String, Object>) row).get("builderClassName");
                             errorImports.computeIfAbsent(className, name -> {
                                 final Map<String, String> entry = new HashMap<>();
                                 entry.put("className", name);

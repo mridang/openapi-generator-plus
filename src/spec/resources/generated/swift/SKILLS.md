@@ -342,7 +342,7 @@ func createAdoptionOrReport(client: Client, adoption: Adoption, options: CreateA
 }
 ```
 
-Every `ApiException` has `requestMethod` and `requestPath` (no query string), and its message reads `API returned status code 404`, while its `errorDescription` shows the request on a `Request:` line, such as `Request: GET /items/7`.
+Every `ApiException` has `requestMethod` and `requestPath` (no query string), and its message is what the server sent, or `API returned status code 404` when it sent no words, while its `errorDescription` shows the request on a `Request:` line, such as `Request: GET /items/7`.
 
 A mistake in how the SDK is configured or called (a bad proxy URL, a missing required parameter, a closed client) is a `ConfigurationException`, which is not part of this hierarchy.
 

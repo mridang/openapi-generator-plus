@@ -225,7 +225,7 @@ loop textScalarLines
 loop texts
 loop threeStateSections
 loop variants
-loop vendorExtensions.decided.opErrorSchemaResponses
+loop vendorExtensions.decided.opErrorBuilders
 loop vendorExtensions.decided.opExposedExtensions
 loop vendorExtensions.decided.opSignatureArgs
 loop vendorExtensions.go.absentBodyLines
@@ -427,6 +427,8 @@ loop vendorExtensions.go.fixedContentTypes
 loop vendorExtensions.op.scopedCalls
 loop scopes
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 loop vendorExtensions.go.secretFields

@@ -25,8 +25,9 @@ module {{moduleName}}
       # @param body [String, nil] the raw response body
       # @param request_method [String, nil] the HTTP method of the request
       # @param request_path [String, nil] the path of the request; a query string is dropped
-      # @param error_schemas [Hash{String => Class}, nil] the error classes the operation
-      #   declares, by declared status (+'404'+, +'4XX'+, +'5XX'+ or +'default'+). The class
+      # @param error_schemas [Hash{String => Class, Array(Class, String)}, nil] the error classes
+      #   the operation declares, each alone or with the description of its response,
+      #   by declared status (+'404'+, +'4XX'+, +'5XX'+ or +'default'+). The class
       #   for the status is chosen by the exact status first, then the range, then
       #   +default+, and builds the error through its +from_error_response+.
       # @return [ApiException] the declared schema error where the operation has one for the
@@ -34,15 +35,41 @@ module {{moduleName}}
       #   example NotFoundException for 404), else ClientException for any other 4xx,
       #   ServerException for any other 5xx, and ApiException for everything else
       def self.from_response(status_code, headers, body, request_method: nil, request_path: nil, error_schemas: nil)
-        factory = declared_error_class(error_schemas, status_code)
-        if factory
-          return factory.from_error_response(
-            status_code, headers, body, request_method: request_method, request_path: request_path
-          )
-        end
+        error_class, description = Array(declared_error_class(error_schemas, status_code))
+        request = { request_method: request_method, request_path: request_path }
+        return status_error(status_code, headers, body, **request) if error_class.nil?
+        return error_class.from_error_response(status_code, headers, body, **request) if description.nil?
 
+        error_class.from_error_response(status_code, headers, body, description: description, **request)
+      end
+
+      # Builds the error of a response the document describes without a schema of its own: the
+      # status error, whose message is the description when the server sent no words.
+      #
+      # @param status_code [Integer] the HTTP status code of the response
+      # @param headers [ResponseHeaders, Hash{String => String}, nil] the response headers
+      # @param body [String, nil] the raw response body
+      # @param request_method [String, nil] the HTTP method of the request
+      # @param request_path [String, nil] the path of the request; a query string is dropped
+      # @param description [String, nil] the description of the declared response
+      # @return [ApiException] the status error
+      def self.from_error_response(status_code, headers, body, request_method: nil, request_path: nil, description: nil)
+        status_error(
+          status_code, headers, body,
+          request_method: request_method, request_path: request_path, description: description
+        )
+      end
+
+      # The error of a status, with the message of {message_of}.
+      #
+      # @api private
+      # @param marked_field [String, nil] the member of the body the document marks as the message
+      # @param description [String, nil] the description of the declared response
+      # @return [ApiException] the status error
+      def self.status_error(status_code, headers, body, request_method: nil, request_path: nil, marked_field: nil,
+                            description: nil)
         opts = {
-          message: "API returned status code #{status_code}",
+          message: message_of(status_code, body, marked_field: marked_field, description: description),
           response_body: body,
           response_headers: headers,
           error_body: parse_error_body(body),
@@ -102,15 +129,82 @@ module {{moduleName}}
       # @param cause [Exception] why the body could not be decoded
       # @param request_method [String, nil] the HTTP method of the request
       # @param request_path [String, nil] the path of the request; a query string is dropped
+      # @param marked_field [String, nil] the member of the body the document marks as the message
+      # @param description [String, nil] the description of the declared response
       # @return [ApiException] the status error, with +cause+ set
-      def self.status_fallback(status_code, headers, body, cause, request_method: nil, request_path: nil)
-        status = from_response(status_code, headers, body, request_method: request_method, request_path: request_path)
+      def self.status_fallback(status_code, headers, body, cause, request_method: nil, request_path: nil,
+                               marked_field: nil, description: nil)
+        status = status_error(
+          status_code, headers, body,
+          request_method: request_method, request_path: request_path,
+          marked_field: marked_field, description: description
+        )
         begin
           raise status, cause: cause
         rescue ApiException => e
           e
         end
       end
+
+      # The message of an error the API returned: the words the server sent, then the
+      # description of the declared response, then the default text.
+      #
+      # @api private
+      # @param status_code [Integer] the HTTP status code of the response
+      # @param body [String, nil] the raw response body
+      # @param marked_field [String, nil] the member of the body the document marks as the message
+      # @param description [String, nil] the description of the declared response
+      # @return [String] the message
+      def self.message_of(status_code, body, marked_field: nil, description: nil)
+        server_message(body, marked_field) || description || "API returned status code #{status_code}"
+      end
+
+      # The words the server sent: a member of a JSON object, a JSON string or a short
+      # plain text body.
+      #
+      # @return [String, nil] the words, or nil when there are none that can be shown
+      def self.server_message(body, marked_field)
+        decoded = parse_error_body(body)
+        return plain_text(body) if decoded.nil?
+        return words(decoded) unless decoded.is_a?(Hash)
+
+        [marked_field, *MESSAGE_FIELDS].compact.each do |name|
+          found = words(decoded[name])
+          return found if found
+        end
+        nil
+      end
+      private_class_method :server_message
+
+      # A text, or the +message+ of an object, on one line and cut at {MAX_MESSAGE_BYTES}
+      # bytes, never inside a character.
+      #
+      # @return [String, nil] the text, or nil for any other value and for a blank text
+      def self.words(value)
+        text = value.is_a?(Hash) ? value['message'] : value
+        return nil unless text.is_a?(String)
+
+        line = text.scrub.gsub(/[\x00-\x20\x7f]+/, ' ').delete_prefix(' ').delete_suffix(' ')
+        return "#{line.byteslice(0, MAX_MESSAGE_BYTES).to_s.scrub('')}..." if line.bytesize > MAX_MESSAGE_BYTES
+
+        line.empty? ? nil : line
+      end
+      private_class_method :words
+
+      # The body itself when it is one short line of plain text; a page of markup or broken
+      # JSON is not.
+      #
+      # @return [String, nil] the line, or nil when the body is something else
+      def self.plain_text(body)
+        return nil if body.nil? || body.bytesize > MAX_MESSAGE_BYTES
+
+        text = body.dup.force_encoding(Encoding::UTF_8)
+        return nil unless text.valid_encoding?
+
+        line = text.delete_prefix("\uFEFF")[PLAIN_LINE, 1]
+        line == 'null' ? nil : line
+      end
+      private_class_method :plain_text
 
       # Parses a JSON error body so structured error data (e.g. from a
       # +default+ response schema) is available via #error_body.
@@ -198,6 +292,15 @@ module {{moduleName}}
 
         detail
       end
+
+      # The members of a JSON error body that hold a message, in the order they are read.
+      MESSAGE_FIELDS = %w[{{#errorMessageFields}}{{name}}{{space}}{{/errorMessageFields}}].freeze
+      # Most bytes of a message taken from a response.
+      MAX_MESSAGE_BYTES = {{errorMessageMaxBytes}}
+      # One printable line that is not markup and not broken JSON, with the white space
+      # around it left out.
+      PLAIN_LINE = /\A[ \t\r\n]*([^\x00-\x20\x7f\uFFFD<{\[][^\x00-\x1f\x7f\uFFFD]*?)[ \t\r\n]*\z/
+      private_constant :MESSAGE_FIELDS, :MAX_MESSAGE_BYTES, :PLAIN_LINE
 
       # Most bytes of the response body that #message renders.
       MAX_RENDERED_BODY_BYTES = 1024
