@@ -1,0 +1,23 @@
+enum {{typeName}} {
+{{#members}}
+  /// {{{doc}}}
+  {{name}}({{{literal}}}),
+{{/members}}
+  ;
+
+  final {{{rawType}}} value;
+  const {{typeName}}(this.value);
+
+  /// Returns the enum value matching the given [value], or throws.
+  static {{typeName}} fromJson({{{rawType}}} value) {
+    return {{typeName}}.values.firstWhere(
+      (e) => e.value == value,
+      orElse: () => throw ArgumentError("Unexpected value '$value' for enum {{typeName}}"),
+    );
+  }
+
+  {{{rawType}}} toJson() => value;
+
+  @override
+  String toString() => {{{toStringExpression}}};
+}

@@ -1,0 +1,735 @@
+# {{{appNameBaseMarkdown}}} SDK
+
+Auto-generated PHP SDK client for the {{{appNameMarkdown}}} API.
+
+{{#phpDocs.hasInfoBlock}}
+## API information
+
+{{#phpDocs.appSummary}}
+{{{appSummary}}}
+
+{{/phpDocs.appSummary}}
+{{#phpDocs.infoContactName}}
+- **Contact:** {{{infoContactName}}}
+{{/phpDocs.infoContactName}}
+{{#phpDocs.infoContactEmail}}
+- **Contact email:** {{{infoContactEmail}}}
+{{/phpDocs.infoContactEmail}}
+{{#phpDocs.infoContactUrl}}
+- **Contact URL:** {{{infoContactUrl}}}
+{{/phpDocs.infoContactUrl}}
+{{#phpDocs.licenseName}}
+- **License:** {{{licenseName}}}{{#phpDocs.licenseUrl}} ({{{licenseUrl}}}){{/phpDocs.licenseUrl}}
+{{/phpDocs.licenseName}}
+{{#phpDocs.infoTermsOfService}}
+- **Terms of service:** {{{infoTermsOfService}}}
+{{/phpDocs.infoTermsOfService}}
+
+{{/phpDocs.hasInfoBlock}}
+## Requirements
+
+- PHP 8.3 or newer
+- Composer 2.x
+- PHP extensions: `ext-curl`, `ext-json`, `ext-mbstring`, `ext-zlib`
+- Optional: PECL `ext-ds` (auto-replaces the `php-ds/php-ds` userland
+  `\Ds\Vector` / `\Ds\Set` / `\Ds\Map` classes with their native C
+  implementations for ~5–10x throughput on container-heavy payloads)
+
+## Installation
+
+```bash
+composer require {{phpDocs.packageLabel}}
+```
+
+## Usage
+
+```php statements
+use {{invokerPackage}}\{{clientClassName}};
+
+{{>usage_statements}}
+```
+
+Errors derive from `{{rootErrorClassName}}`; `NetworkException` and `NetworkTimeoutException` mean no HTTP response arrived, and `TooManyRequestsException` is HTTP 429. See [SKILLS.md](SKILLS.md) for authentication, servers and error handling.
+
+### Raw responses
+
+Every operation has a `...WithHttpInfo` variant returning an `ApiResult` with the public properties `statusCode`, `data`, `rawBody` and `headers`, a `ResponseHeaders` whose names are lower-cased. It is the way to read a response header: `$result->headers->getFirstHeader('x-revision')` returns the first line of the header, or `null` when it is absent, and `$result->headers->getHeader('set-cookie')` returns every `Set-Cookie` line in order. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` class in `Api\Options`; `<Operation>ResponseHeaders::from($result->headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), `Client` for 4XX, `Server` for 5XX or `Default`, read the same way from the error's response headers.
+
+### Timeouts
+
+`TransportOptions::builder()->timeout(5000)` sets one end-to-end budget in milliseconds for the whole call: the connection, every redirect, every retry and the response body. A call that exceeds it fails with `NetworkTimeoutException`. The default is 60000 ms, and `null` waits indefinitely.
+
+`TransportOptions::builder()->maxResponseBytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
+
+### Automatic retries
+
+A request that fails with a transient error is retried by the SDK. `TransportOptions::builder()->maxRetries()` sets how many times (default 2, so up to three attempts); `maxRetries(0)` disables retrying.
+
+```php statements
+use {{invokerPackage}}\TransportOptions;
+
+$transport = TransportOptions::builder()->maxRetries(4)->build();
+```
+
+A request is retried after a network error that happened before a response arrived, and after a 408, 409, 429 or 5xx response (not 501). The wait starts at 0.5 s, doubles up to 8 s and is shortened by up to 25% at random; a `Retry-After` header (seconds or an HTTP date, at most 60 s) replaces it. A `Retry-After-Ms` header (milliseconds, at most 60 seconds) is read before it, and an `X-Should-Retry` header of `true` or `false` overrides the status list for a status of 400 or more. Retries never extend the request timeout: when the next wait would outlast what is left of it, the last failure is reported. A single-use `BodySource`, or a multipart body with a single-use file part, is never retried, and every retry is a new request with freshly built authentication headers.
+
+`TransportOptions::builder()->clock($clock)` injects the clock the SDK reads time from: a PSR-20 `ClockInterface` (by default `null`, which uses `SystemClock`) that supplies the time for token expiry, `Retry-After` dates and call deadlines. A test passes a clock whose time it controls. `TransportOptions::builder()->jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
+
+### Idempotency key
+
+Name an idempotency header in the transport options and the SDK adds one generated key to every call whose method is not {{idempotency.safeMethodsText}}. The key is made once per call and every retry sends the same value. A key you send yourself, in the default or the per-call headers, is kept and repeated the same way.
+
+```php statements
+use {{invokerPackage}}\TransportOptions;
+
+$transport = TransportOptions::builder()->idempotencyHeader('{{idempotency.exampleHeader}}')->build();
+```
+
+### Expired tokens
+
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+
+### Request id
+
+The SDK sends no request id by default. `TransportOptions::builder()->injectRequestId(true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
+
+### Cancellation
+
+Every operation's options object takes a `cancellationToken` (a `CancellationToken`, with `cancel()` and `isCancelled()`). A client-level token goes in `TransportOptions::builder()->cancellationToken($token)` and is linked with the per-call one; either one cancels the call. A cancelled call raises `CancelledException` (message `The call was cancelled`), never `NetworkTimeoutException`, and it is not an `{{rootErrorClassName}}`, so a catch of SDK errors never swallows it. A call whose token is already cancelled is refused before any request is sent, a token request included. With the bundled Symfony transport a request in flight is aborted (the token is checked while the client waits and reads, at least about once a second), which also ends a stream at its next read, for as long as its body is open, or a paged iteration; with a PSR-18 client the token is checked before each request is sent, with a custom `ApiClient` when the call starts, and a request already handed to either runs to its end. An authenticator receives the token of the call it authenticates as the argument of `getAuthHeaders()`. PHP runs one call at a time, so a token is cancelled from a signal handler or from code that runs during the call (an authenticator, a hook, a fiber).
+
+{{#phpDocs.exampleOperations}}
+{{#phpDocs.exampleOperations}}
+```php file
+use {{invokerPackage}}\{{clientClassName}};
+use {{invokerPackage}}\CancellationToken;
+use {{invokerPackage}}\Errors\CancelledException;
+use {{apiPackage}}\Options\{{vendorExtensions.op.optionsClassName}};
+
+function {{operationId}}Cancelled({{clientClassName}} $client): bool
+{
+    $token = new CancellationToken();
+    $token->cancel();
+    try {
+        $client->{{phpDocs.exampleGroup}}->{{operationId}}(new {{vendorExtensions.op.optionsClassName}}(cancellationToken: $token));
+    } catch (CancelledException) {
+        return false;
+    }
+
+    return true;
+}
+```
+{{/phpDocs.exampleOperations}}
+{{/phpDocs.exampleOperations}}
+
+### Streaming
+
+An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the lower-cased headers and an idempotent `close()` that aborts the connection instead of draining it, so close it when you stop early (try/finally). `readAll()` reads the rest into memory and leaves the stream closed.
+{{#phpDocs.binaryOperations}}
+
+```php file
+use {{invokerPackage}}\{{clientClassName}};
+{{#phpDocs.binaryOperations}}
+{{#phpDocs.binarySignature}}
+{{#imports}}
+use {{apiPackage}}\Options\{{{.}}};
+{{/imports}}
+{{/phpDocs.binarySignature}}
+
+function saveTo({{clientClassName}} $client{{#phpDocs.binarySignature}}, {{{declaration}}}{{/phpDocs.binarySignature}}, string $target): void
+{
+    $stream = $client->{{phpDocs.binaryGroup}}->{{operationId}}({{#phpDocs.binarySignature}}{{separator}}${{paramName}}{{/phpDocs.binarySignature}});
+    try {
+        $file = new \SplFileObject($target, 'wb');
+        echo $stream->statusCode . "\n";
+        while (!$stream->eof()) {
+            $file->fwrite($stream->read(8192));
+        }
+    } finally {
+        $stream->close();
+    }
+}
+{{/phpDocs.binaryOperations}}
+```
+{{/phpDocs.binaryOperations}}
+
+The call `timeout` covers the wait for the response headers and stops there. `idleTimeout` (in `TransportOptions`, default 60 seconds, `0` or `null` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutException`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamException`, a `NetworkException` with status 0. `client.close()` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `sendStreaming` (the `StreamingApiClient` interface) fails a stream call with `BadMethodCallException` naming it, and its buffered calls keep working.
+
+An operation whose request body is raw binary (`type: string, format: binary`) takes a `BodySource` instead of buffering the bytes, so a large upload never has to fit in memory. A `BodySource` is replayable, made with `BodySource::of($bytes)`, `BodySource::ofFile($path)` or `BodySource::fromFactory($factory)` (a factory that opens a fresh stream each time), or single use, made with `BodySource::once($stream)`. The body is sent as it is read: a known length (bytes, a file, or a length you pass) goes out as `Content-Length` and an unknown length is sent chunked. A replayable body is read again for a retry after a 5xx, a 429 or a network error and for a 307 or 308 redirect. A single-use body is never retried, so the original error is raised unchanged, and a 307 or 308 is refused with `Refusing to replay a streamed request body`; it is never buffered to make a replay possible. The SDK never closes a stream you pass to `BodySource::once` and closes the streams it opens itself from a file or a factory. A 401 that refreshes the token follows the same rule, and an event stream request with a single-use body is never reconnected. A multipart file part is a `BodySource` too, and it is streamed: the parts are sent in order and each file part is read from its source as the body is sent, never held whole in memory, with `Content-Length` when every part's length is known and chunked otherwise. A multipart body is sent again for a retry, a redirect or a token refresh only when every file part is replayable.
+
+An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>Stream` method that takes the operation's parameters, its options object and a trailing `StreamOptions`, and returns a `\Generator` of the schema type or an `SseStream<T>` of `ServerSentEvent<T>` (`id`, `event`, `data`, `retry` and the raw `data` text; `T` is the schema of the `data`, or a string). Iterate it, and close it when you stop early (leave the `foreach`; an `SseStream` also has `close()`, and a stream that is dropped releases its connection). A JSON Lines line or JSON sequence record that does not decode or is `null`, and a line or event longer than `maxEventBytes` (1 MiB), raise `SerializationException` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
+{{#phpDocs.jsonLinesOperations}}
+
+```php file
+use {{invokerPackage}}\{{clientClassName}};
+{{#phpDocs.jsonLinesOperations}}
+{{#phpDocs.jsonLinesSignature}}
+{{#imports}}
+use {{apiPackage}}\Options\{{{.}}};
+{{/imports}}
+{{/phpDocs.jsonLinesSignature}}
+
+function readFeed({{clientClassName}} $client{{#phpDocs.jsonLinesSignature}}, {{{declaration}}}{{/phpDocs.jsonLinesSignature}}): void
+{
+    foreach ($client->{{phpDocs.jsonLinesGroup}}->{{vendorExtensions.op.streamMethodName}}({{#phpDocs.jsonLinesSignature}}{{separator}}${{paramName}}{{/phpDocs.jsonLinesSignature}}) as $item) {
+        print_r($item);
+    }
+}
+{{/phpDocs.jsonLinesOperations}}
+```
+{{/phpDocs.jsonLinesOperations}}
+{{#phpDocs.sseOperations}}
+
+```php file
+use {{invokerPackage}}\{{clientClassName}};
+{{#phpDocs.sseOperations}}
+{{#phpDocs.sseSignature}}
+{{#imports}}
+use {{apiPackage}}\Options\{{{.}}};
+{{/imports}}
+{{/phpDocs.sseSignature}}
+
+function followEvents({{clientClassName}} $client{{#phpDocs.sseSignature}}, {{{declaration}}}{{/phpDocs.sseSignature}}): void
+{
+    $feed = $client->{{phpDocs.sseGroup}}->{{vendorExtensions.op.streamMethodName}}({{#phpDocs.sseSignature}}{{separator}}${{paramName}}{{/phpDocs.sseSignature}});
+    try {
+        foreach ($feed as $event) {
+            echo $event->raw . "\n";
+        }
+    } finally {
+        $feed->close();
+    }
+}
+{{/phpDocs.sseOperations}}
+```
+{{/phpDocs.sseOperations}}
+
+An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnectDelay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `maxReconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close()`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idleTimeout` and `lastEventId`.
+
+### Pagination
+
+An operation that returns a list one page at a time has a `<operation>Pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator<T, C>`, where `T` is the item type and `C` is the type of the cursor parameter. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Iterate the paginator for the items, call `items()` for the same items as a generator, or call `pages()` for `Page<T, C>` values with `items`, `nextCursor` and `result`, the same `ApiResult` that the `WithHttpInfo` variant returns, so the status and headers stay reachable. Iterating again starts again from the starting position.
+{{#phpDocs.hasPagedOperation}}
+
+```php file
+use {{invokerPackage}}\{{clientClassName}};
+{{#phpDocs.pagedOperations}}
+{{#phpDocs.pagedSignature}}
+{{#imports}}
+use {{apiPackage}}\Options\{{{.}}};
+{{/imports}}
+{{/phpDocs.pagedSignature}}
+
+function listEverything({{clientClassName}} $client{{#phpDocs.pagedSignature}}, {{{declaration}}}{{/phpDocs.pagedSignature}}): void
+{
+    $list = $client->{{phpDocs.pagedGroup}}->{{vendorExtensions.op.pagesMethodName}}({{#phpDocs.pagedSignature}}{{separator}}${{paramName}}{{/phpDocs.pagedSignature}});
+    foreach ($list as $item) {
+        print_r($item);
+    }
+    foreach ($list->pages() as $page) {
+        echo count($page->items) . ' items, status ' . $page->result->statusCode . "\n";
+    }
+}
+{{/phpDocs.pagedOperations}}
+```
+{{/phpDocs.hasPagedOperation}}
+
+The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `null` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `{{rootErrorClassName}}`, after its items were delivered, instead of looping. There is no total limit and no collect-all: stop the loop when you have enough.
+
+How each style ends and resumes: an id list passes the `last_id` or `next_cursor` of each page as the starting cursor of the next request and ends when a declared `has_more` is false. An offset list starts at the offset you pass, sends the offset past the items it received on each next request, and ends on an empty page or when a declared `has_more` is false. A page-number list sends the page you pass, or none, and then asks for the page after each one, and ends on an empty page or when a declared `has_more` is false. A next URL list takes the URL in the body of each page, follows it only within the origin of the client, and ends when the property is absent, `null` or empty. A cursor, offset or page that does not advance raises `PaginationException` as a token cursor does.
+
+A list that is followed by a `Link` header (`rel="next"`, RFC 8288) takes the next URL from the header of each response. A next URL that leaves the scheme, host or port of the client is refused with `PaginationException` and nothing, no credentials either, is sent to it; such a method has no starting cursor, so it cannot resume.
+
+A list whose page body carries the next URL in a property (a next URL list) is followed in the same way as a `Link` list: the URL is taken from the body of each response, a next URL that leaves the scheme, host or port of the client is refused with `PaginationException`, nothing is sent to it, and such a method cannot resume from a saved position.
+
+{{{decided.clientPagingDetection}}}
+
+### Custom HTTP client
+
+By default the SDK sends requests through `DefaultApiClient`, which is backed by
+the Symfony HTTP client and needs no configuration. To drive the SDK with your
+own framework-managed HTTP stack instead — Guzzle, Symfony's PSR-18 adapter,
+Laravel's client, or a test double — wrap any [PSR-18](https://www.php-fig.org/psr/psr-18/)
+`ClientInterface` in `Psr18ApiClient` and pass it to the client facade:
+
+```php file
+use {{invokerPackage}}\{{clientClassName}};
+use {{invokerPackage}}\Psr18ApiClient;
+use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestFactoryInterface;
+use Psr\Http\Message\StreamFactoryInterface;
+
+/* $httpClient is any PSR-18 client; $psr17 is any PSR-17 request/stream factory. */
+function clientWithHttpClient(
+    ClientInterface $httpClient,
+    RequestFactoryInterface&StreamFactoryInterface $psr17,
+    string $token
+): {{clientClassName}} {
+    $apiClient = new Psr18ApiClient($httpClient, $psr17, $psr17);
+
+    return {{clientClassName}}::withToken('https://api.example.com', $token, null, $apiClient);
+}
+```
+
+The facade also offers a shortcut that builds the adapter for you:
+`{{clientClassName}}::withHttpClient($authenticator, $httpClient, $psr17, $psr17, $transportOptions)`.
+The SDK never closes or manages your client; you own its lifecycle. Setting a
+proxy, a CA bundle or `verifySsl(false)` on `TransportOptions` together with a
+supplied client is rejected with an `InvalidArgumentException`, because those
+settings belong on your client.
+
+Redirect handling, response decompression, charset decoding, and User-Agent /
+X-Request-ID injection are applied uniformly regardless of the transport, so the
+injected client gets the same behaviour as the bundled one. Two consequences
+follow from PSR-18 being a deliberately minimal, send-only contract:
+
+- **Disable redirects on your client.** The SDK runs its own security-aware
+  redirect loop (cross-origin header stripping, HTTPS→HTTP body-replay refusal).
+  A transport that also auto-follows would double-follow and defeat those
+  protections — e.g. configure Guzzle with `['allow_redirects' => false]`.
+- **Transport settings live on your client.** PSR-18 carries no transport
+  configuration, so `TransportOptions`' TLS-verification, custom-CA, proxy, and
+  timeout settings are not applied to an injected client; configure those when
+  you build it. The options still honoured are the request-data ones: default
+  headers, User-Agent, and X-Request-ID.
+
+### Testing your code
+
+Every API group has an interface (`{{#phpSupport.firstGroups}}{{apiInterfaceName}}{{/phpSupport.firstGroups}}`) and the client has one (`{{clientInterfaceName}}`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+
+```php file
+use {{apiPackage}}\{{#phpSupport.firstGroups}}{{apiInterfaceName}}{{/phpSupport.firstGroups}};
+use {{invokerPackage}}\{{clientInterfaceName}};
+
+// Code under test takes the group interface, never the generated class.
+function useGroup({{#phpSupport.firstGroups}}{{apiInterfaceName}}{{/phpSupport.firstGroups}} $api): void
+{
+}
+
+// A fake is any class that implements the interface; this one is generated once for every
+// group and records each call it receives.
+/**
+ * @template T of object
+ * @param class-string<T> $interface
+ * @return T
+ */
+function fake(string $interface): object
+{
+    $methods = '';
+    foreach ((new \ReflectionClass($interface))->getMethods() as $method) {
+        $params = [];
+        foreach ($method->getParameters() as $param) {
+            $default = $param->isDefaultValueAvailable() ? ' = ' . var_export($param->getDefaultValue(), true) : '';
+            $params[] = ($param->getType() === null ? '' : $param->getType() . ' ') . '$' . $param->getName() . $default;
+        }
+        $returnType = $method->hasReturnType() ? ': ' . $method->getReturnType() : '';
+        $stub = (string) $method->getReturnType() === 'void' ? '$this->calls[] = __FUNCTION__;' : 'throw new \\LogicException();';
+        $methods .= 'public function ' . $method->getName() . '(' . implode(', ', $params) . ')' . $returnType . ' { ' . $stub . ' }';
+    }
+
+    return eval('return new class implements \\' . ltrim($interface, '\\') . ' { public array $calls = []; ' . $methods . ' };');
+}
+
+useGroup(fake({{#phpSupport.firstGroups}}{{apiInterfaceName}}{{/phpSupport.firstGroups}}::class));
+```
+
+A new operation in the API adds a method to the interface, so a fake that implements the whole interface stops compiling after you regenerate; generate the fake from the interface as above, or extend a base fake, so only the operation you fake is written.
+
+### Per-call options
+
+Every operation takes an options object as its last argument, even one with no query, header, form or cookie parameter and no security scheme (`$api->operation()` with no argument still works). It accepts five fields for that one call: `timeout` (milliseconds, positive), `headers` (a name to value map that wins over a configured header of the same name), `maxRetries` (0 or more), `rawQuery` and `rawBody`. They replace the transport settings for that call only. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+
+{{#phpDocs.exampleOperations}}
+{{#phpDocs.exampleOperations}}
+```php file
+use {{invokerPackage}}\{{clientClassName}};
+use {{apiPackage}}\Options\{{vendorExtensions.op.optionsClassName}};
+
+function {{operationId}}WithinTwoSeconds({{clientClassName}} $client): void
+{
+    $client->{{phpDocs.exampleGroup}}->{{operationId}}(new {{vendorExtensions.op.optionsClassName}}(timeout: 2000, headers: ['X-Tenant' => 'acme'], maxRetries: 0));
+}
+```
+{{/phpDocs.exampleOperations}}
+{{/phpDocs.exampleOperations}}
+
+`timeout` and `maxRetries` need the bundled transport or a subclass of `AbstractApiClient`; a transport you wrote yourself against `ApiClient` sends the headers and ignores the other two.
+
+### Undocumented fields and endpoints
+
+Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+
+{{#phpDocs.exampleOperations}}
+{{#phpDocs.exampleOperations}}
+```php file
+use {{invokerPackage}}\{{clientClassName}};
+use {{apiPackage}}\Options\{{vendorExtensions.op.optionsClassName}};
+
+function {{operationId}}WithAnExtraField({{clientClassName}} $client): void
+{
+    $client->{{phpDocs.exampleGroup}}->{{operationId}}(new {{vendorExtensions.op.optionsClassName}}(rawBody: ['experimental' => true]));
+}
+```
+{{/phpDocs.exampleOperations}}
+{{/phpDocs.exampleOperations}}
+
+```php file
+use {{invokerPackage}}\{{clientClassName}};
+use {{invokerPackage}}\RequestOptions;
+
+function sendUndocumentedRequest({{clientClassName}} $client): mixed
+{
+    $result = $client->request('POST', '/preview/items', ['dryRun' => true], null, ['name' => 'sample'], new RequestOptions(timeout: 2000));
+
+    return $result->data;
+}
+```
+
+### Hooks and telemetry
+
+One optional hook runs around every operation call. It can edit the request headers before the send and observe the status or the error afterwards, and it does nothing when none is set. It runs once per call, however many sends happen inside it (retries, the one replay after a `401`), once for the plain and the `WithHttpInfo` variant alike, and also when you supply your own transport.
+
+```php file
+use {{invokerPackage}}\CallHook;
+use {{invokerPackage}}\CallInfo;
+use {{invokerPackage}}\CallObserver;
+use {{invokerPackage}}\CallOutcome;
+use {{invokerPackage}}\{{clientClassName}};
+
+final class TimingHook implements CallHook
+{
+    public function start(CallInfo $info, array &$headers): CallObserver
+    {
+        $headers['X-Caller'] = 'billing';
+
+        return new class ($info) implements CallObserver {
+            public function __construct(private CallInfo $info)
+            {
+            }
+
+            public function finish(CallOutcome $outcome): void
+            {
+                $seconds = $outcome->duration->s + $outcome->duration->f;
+                printf("%s %d %.1f ms\n", $this->info->operationId, $outcome->statusCode, $seconds * 1000);
+            }
+        };
+    }
+}
+
+$client = {{clientClassName}}::withToken('https://api.example.com', 'your-token', callHook: new TimingHook());
+```
+
+`start($info, $headers)` runs after the headers are final (defaults, operation headers, per-call headers, authentication, cookies and the propagated trace context), so it can read and replace any of them; reuse the spelling a header already has. A header it sets is on every send of the call. `$info` carries `operationId` (as written in the spec), `method`, `urlTemplate`, `url` (without query string and fragment), `serverAddress` and `clock` (the clock the client was built with). It returns the observer to call when the call ends, or `null`. `finish($outcome)` runs exactly once on every way the call can end, with `statusCode` (`0` when no response arrived), the lower-cased response `headers` (`null` when no response arrived), the `error` the caller receives (`null` on success) and `duration` (the time from the start of the call to its end, on the client's clock). An error thrown by `start` reaches the caller unchanged, nothing is sent and `finish` is not called; an error thrown by `finish` is swallowed. The hook never changes the result or the error of the call. Combine several hooks with `CallHookChain::chain($first, $second)`: they start in the order given and finish in the reverse order. `start` and `finish` run inline and must not block.
+
+`OpenTelemetryCallHook` is the hook that records one span, one request count and one duration histogram per call with the OpenTelemetry API. The histogram records the `duration` of the call's outcome, measured on the client's clock, so the hook has no clock of its own. Add `open-telemetry/api` to your `composer.json` (the SDK itself does not need it) and configure the OpenTelemetry SDK in your application, then pass `OpenTelemetryCallHook::create()` for the global providers or `OpenTelemetryCallHook::create($tracerProvider, $meterProvider)` for your own. A PHP process runs one request at a time, so a metric only reaches a backend when your application flushes its meter provider.
+
+```php statements
+use {{invokerPackage}}\{{clientClassName}};
+use {{invokerPackage}}\OpenTelemetryCallHook;
+
+$client = {{clientClassName}}::withToken('https://api.example.com', 'your-token', callHook: OpenTelemetryCallHook::create());
+```
+
+The span is named with the operation id, has kind client and carries `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (only on failure: the status code for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). The counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`) carry the same attributes; the histogram's own count equals the request count. The instrumentation scope is the published package name and the SDK version. The hook writes `traceparent` itself, so it names the client span as its parent. No attribute carries a query string, a header value or a credential.
+
+#### Retry notifications
+
+The observer a hook returns can also take a retry notification. It is called before each wait with the number of the attempt that failed, the wait, the status code (0 when no response arrived) and the error. The number of attempts of a call is one more than the number of notifications.
+
+```php file
+use {{invokerPackage}}\CallHook;
+use {{invokerPackage}}\CallInfo;
+use {{invokerPackage}}\CallOutcome;
+use {{invokerPackage}}\RetryInfo;
+use {{invokerPackage}}\RetryObserver;
+
+final class RetryLoggingHook implements CallHook
+{
+    public function start(CallInfo $info, array &$headers): RetryObserver
+    {
+        return new class () implements RetryObserver {
+            public function retry(RetryInfo $info): void
+            {
+                $seconds = $info->delay->s + $info->delay->f;
+                printf("attempt %d failed with %d, next in %.1f s\n", $info->attempt, $info->statusCode, $seconds);
+            }
+
+            public function finish(CallOutcome $outcome): void
+            {
+            }
+        };
+    }
+}
+```
+
+### Operations and OAuth scopes
+
+Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
+
+| Operation | Method and path | OAuth scopes |
+| --- | --- | --- |
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+{{#operation}}
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{vendorExtensions.phpView.scopeCell}}} |
+{{/operation}}
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+
+{{#phpDocs.hasSecuritySchemeDescriptions}}
+### Security schemes
+
+{{#phpDocs.schemeDescriptions}}
+- `{{schemeId}}`: {{{line}}}
+{{/phpDocs.schemeDescriptions}}
+
+{{/phpDocs.hasSecuritySchemeDescriptions}}
+### Credentials
+
+The authenticator of a basic, bearer, API key, OAuth 2 or OpenID Connect security scheme takes its credentials as arguments, or reads each one from an environment variable when you pass `null`. Every variable is named `{{envVarPrefix}}_` followed by the field (`TOKEN`, `USERNAME`, `PASSWORD`, `API_KEY`, `CLIENT_ID`, `CLIENT_SECRET`, `REDIRECT_URI`); when two schemes have a field of the same name, the scheme id sits between the two so that no scheme reads another's secret. Set the prefix with the `envVarPrefix` generator option.
+
+{{#credentialSchemeEnvVars}}
+- `{{className}}` reads `{{envName}}` for `{{field}}`.
+{{/credentialSchemeEnvVars}}
+{{#phpDocs.unreadVariableLines}}
+{{{.}}}
+{{/phpDocs.unreadVariableLines}}
+
+An argument always wins over the environment, an empty variable counts as unset, and the variable is read once, when the authenticator is built. A credential that is neither passed nor in the environment throws `InvalidArgumentException` at that point, so a missing credential never waits for the first request. Pass a `\Closure` token provider (`new BearerAuthenticator($host, null, fn (): string => $vault->token())`) to supply a rotating credential; it is called for every request. The base classes `BearerAuthenticator`, `BasicAuthenticator`, `ApiKeyAuthenticator`, the OAuth 2 authenticators and `OpenIdConnectAuthenticator` read no variable: only the generated authenticator of a scheme knows its name.
+{{#phpDocs.deviceAuthorizationLines}}
+
+{{{.}}}
+{{/phpDocs.deviceAuthorizationLines}}
+{{#phpDocs.digestAuthLines}}
+
+{{{.}}}
+{{/phpDocs.digestAuthLines}}
+
+{{#phpDocs.hasSchemeCredentials}}
+### Credentials per security scheme
+
+The client takes one optional credential per security scheme, named after the scheme (`new {{clientClassName}}({{#phpSupport.firstSchemeCredentials}}{{param}}: $credential{{/phpSupport.firstSchemeCredentials}})`): {{#phpDocs.schemeParams}}`{{param}}`{{separator}}{{/phpDocs.schemeParams}}. Each operation uses the scheme its security requirement names (the first alternative whose schemes are all configured; the schemes of one alternative are sent together) and sends no credential of another scheme. An operation has no per-call authenticator. The authenticator given first (`{{clientClassName}}::withToken()`) is used for a secured operation only when no scheme credential is configured.
+
+{{/phpDocs.hasSchemeCredentials}}
+### Cookie parameters
+
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `\InvalidArgumentException` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
+
+### Errors
+
+An `ApiException` and each of its subclasses carries the request that failed: `getRequestMethod()` and `getRequestPath()` (the path without its query string, so a secret in a query parameter never reaches a log). The string form prints them as `Request: GET /items/7` after the status code.
+
+When a body fails to decode inside a nested value, the error text ends with the path of the property, such as `items[2].price`.
+
+### Operations with several success responses
+
+When an operation declares several 2xx responses with different schemas, it returns a union, and the body is decoded as the schema of the status code the server answered with, never by guessing from its shape. `isVariant()` tells which schema it holds and `asVariant()` reads it.
+
+### Models
+
+Models are immutable: every property is `readonly`, and each has a `withX()` method that returns a changed copy (`$model->withName('example')`), leaving the original as it was. A model with `additionalProperties` also has `withAdditionalProperties()`. A `oneOf` or `anyOf` wrapper has `fromX()`, `isX()` and `asX()` for each variant (`Result::fromVariant($variant)`, `$union->asVariant()`), where `asX()` returns `null` for another variant. An operation with several 2xx responses of different schemas returns such a wrapper, decoded by the status code that arrived, never by trial.
+
+### Closing the client
+
+`$client->close()` closes the client, and closing it twice does nothing more. The client is marked closed at once, so a call that starts afterwards fails with `\LogicException`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes a PSR-18 client you supplied.
+
+### Response compression
+
+The SDK sends `Accept-Encoding` for the encodings it can decode and decompresses the body before it reaches you: `gzip` and `deflate` always, `br` with `ext-brotli` and `zstd` with `ext-zstd`. A response in an encoding whose extension is missing fails with a clear error instead of returning compressed bytes.
+
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions::builder()->contentDecoder('zstd', fn (string $encoded): string => zstd_uncompress($encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
+
+### Logging
+
+The SDK does not log. To log requests and responses, wrap your own PSR-18 client with a logging decorator (PSR-3) and pass it as described under Custom HTTP client.
+
+### Configuration and transport options
+
+`Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
+
+### Versioning
+
+The version of this package is `{{packageVersion}}`. It is the version the generator was given and is not derived from the API document, so raise it when you generate from a changed document. The package follows semantic versioning: the clients, the options, the models and the errors are its public API. The oldest supported runtime is under Requirements, and it moves up when that release reaches its end of life.
+
+## Development
+
+The package has a `Makefile` with a target for each step below.
+
+### Build
+
+```bash
+composer install
+```
+
+### Test
+
+```bash
+vendor/bin/pest
+```
+
+### Format and lint
+
+The generated project ships with a complete formatter, linter, static
+analyser, and Rector configuration. Run any of them via Composer's
+`vendor/bin`:
+
+```bash
+# Formatter — PHP-CS-Fixer (@PSR12 ruleset)
+vendor/bin/php-cs-fixer fix
+
+# Linter — PHP_CodeSniffer (PSR-12)
+vendor/bin/phpcs
+
+# Static analyser — PHPStan at level 9 (max)
+vendor/bin/phpstan analyse
+
+# Automated upgrades — Rector (UP_TO_PHP_83 + DEAD_CODE + CODE_QUALITY + EARLY_RETURN + TYPE_DECLARATION)
+vendor/bin/rector
+```
+
+### Dependency audit
+
+```bash
+composer audit
+```
+
+Fails when a locked dependency has a known vulnerability.
+
+### Package
+
+- Name: `{{phpDocs.packageLabel}}`
+- Namespace: `{{invokerPackage}}`
+- Version: `{{packageVersion}}`
+- License: {{{licenseIdMarkdown}}}
+{{#phpDocs.authorsText}}
+- Authors: {{{authorsText}}}
+{{/phpDocs.authorsText}}
+{{#phpDocs.repositoryUrl}}
+- Repository: {{{repositoryUrl}}}
+{{/phpDocs.repositoryUrl}}
+{{#phpDocs.homepageUrl}}
+- Homepage: {{{homepageUrl}}}
+{{/phpDocs.homepageUrl}}
+{{#phpDocs.documentationUrl}}
+- Documentation: {{{documentationUrl}}}
+{{/phpDocs.documentationUrl}}
+{{#phpDocs.issueTrackerUrl}}
+- Issues: {{{issueTrackerUrl}}}
+{{/phpDocs.issueTrackerUrl}}
+
+## Platform notes
+
+**URI formats are strings.** A property or parameter of `format: uri` is a PHP `string`: the native URI type needs PHP 8.5 and the SDK supports PHP 8.3.
+
+**Enum string form.** A generated enum is a PHP enum, which cannot be interpolated into a string. Read the wire value of a string or integer enum with `->value` (`$case->value`), and of a number or boolean enum with `->value()`. Use `::tryFrom($value)` to map a wire value back to a case.
+
+## Caveats
+
+### Decimal precision
+
+Symfony's serializer (used internally for JSON deserialization)
+downgrades `format: int64` values through PHP `float` before assigning
+them to model fields. On 64-bit PHP this means values larger than
+2^53 silently lose precision — the same IEEE-754 ceiling that bites
+JavaScript and Dart. Snowflake / Twitter / Discord-style IDs above
+9 007 199 254 740 991 are rounded.
+
+`format: decimal` fields are `Brick\Math\BigDecimal` from
+`brick/math`, an exact decimal. The digits of a decimal are read from
+the JSON text itself, never through a PHP `float`, so
+`12.345678901234567890123` keeps every digit, and the decimal is
+written back with the same digits in plain notation, never with an
+exponent. A `type: number` decimal travels as a bare JSON number and a
+`type: string` decimal as a JSON string; a string decimal is read only
+from a JSON string. `BigDecimal` keeps the scale it was written with,
+so `12.50` is written back as `12.50`, and two decimals compare equal
+by value (`1.5` equals `1.50`).
+
+A bare `type: number` with no format is still a PHP `float`, so
+`0.1 + 0.2` is `0.30000000000000004` there. Do not do arithmetic on
+prices, balances, or other money-typed fields that the spec types as a
+plain number or as `format: float` or `double`; type them as
+`format: decimal` instead.
+
+### Optional and nullable
+
+A property that is optional and a property that is nullable are both `null`, so a missing key and an explicit `null` read the same once decoded, and neither is written back. A property that is required and nullable must be present when decoding and is always written, as `null` when it has no value. A required nullable query parameter is kept the same way: when its value is `null` the key is still sent, with an empty value (`?key=`).
+{{#threeStateSections}}
+
+A JSON `PATCH` body keeps an absent key, a null and a value apart, so a partial update can leave a property as it is or clear it. A property that is optional and nullable is left out of such a body until it is set, and a null one is written as `null`. No schema default is sent for the caller. Such a property is a constructor argument: `{{threeStateType}}::Absent` is its default, `null` clears it and a value sets it, and `isAbsent()` tells an absent one from `null`.
+{{/threeStateSections}}
+
+### Unknown enum values and discriminators
+
+An enum value the document does not list, and a discriminator value that maps to no schema, fail loudly with `SerializationException` when a response is decoded. They are never replaced by a default or kept as a raw value, so generate the SDK again when the API adds a value.
+
+### Response headers
+
+Every line of a header the server repeats is kept as its own value, in the order received, and nothing is joined. Names match without regard to case. `getFirstHeader($name)` returns the first value and `getHeader($name)` returns every value, so a `Set-Cookie` whose `Expires` contains a comma comes back intact.
+
+### Schema constraints
+
+The constraint keywords `pattern`, `minLength`, `maxLength`, `minimum`,
+`maximum`, `multipleOf`, `minItems` and `maxItems` are validated by the server.
+The generated PHP models do not enforce them: the model layer only checks the
+declared types, required properties and `format: byte` base64 on decode, so a
+value that violates a constraint is sent as given and a response that violates
+one is decoded as given.
+
+A `uniqueItems` array is held in a `\Ds\Set` and written in a defined order,
+whatever order its members were added in: strings in code point order and
+numbers in numeric order, so equal sets always give the same bytes. Do not
+rely on the order of any other kind of member.
+
+Constraint validation can be turned on with the `validateConstraints` configuration option, which is off by default. The SDK then checks every request body against the `minLength`, `maxLength`, `pattern`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minItems`, `maxItems`, `minProperties` and `maxProperties` keywords of its schema and of the models it holds before the request is sent, and refuses a body that breaks one with an argument error such as `Invalid request body: label must be at least 2 characters long`. Responses are never checked, and a pattern the regular expression engine cannot compile is not enforced.
+
+## Not supported
+
+### Webhooks and callbacks
+
+This SDK is **client → server** only. Spec entries describing
+server-initiated calls — OAS 3.1 top-level `webhooks` and OAS 3.0
+per-operation `callbacks` — are intentionally skipped during code
+generation. If you need to receive webhook deliveries, write the
+handler yourself and use this SDK only to deserialize the incoming
+payload (e.g. by reusing the relevant request-body model).
+
+### XML bodies and `nodeType`
+
+Request and response bodies in `application/xml` and the `xml` keywords of a schema (`name`, `attribute`, `wrapped`, `nodeType`) are not generated. An operation that declares only XML has no usable body in this SDK, so encode and decode the XML yourself.
+
+### Link Objects
+
+OpenAPI Link Objects are ignored. Make the follow-up call yourself.
+
+### Mutual TLS security schemes
+
+`mutualTLS` security schemes produce no authenticator. Configure the client certificate on your own PSR-18 client and pass it as described under Custom HTTP client.
+
+### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
+
+JSON Schema 2019-09 keywords for "if field X is present, field Y is
+also required" are **not enforced** by this SDK. No mainstream
+OpenAPI client codegen implements them. The server is the authoritative
+validator; if you want client-side checking, plug in a JSON Schema
+validator library for your language.
+
+### SOCKS proxies
+
+`TransportOptions::builder()->proxy()` accepts only `http://` and `https://` URLs.
+Passing a `socks://`, `socks4://`, or `socks5://` scheme is rejected
+at construction time with a clear error. SOCKS support would
+require enabling extra dependencies / feature flags on the underlying
+HTTP library in every one of the 12 SDKs we generate, with non-trivial
+API divergence; we explicitly chose not to. If you need SOCKS, route
+through a local HTTP-CONNECT bridge or configure it at the OS level.
+
+### `LICENSE` file is not auto-emitted
+
+The package manifest declares {{{licenseIdMarkdown}}}, but no `LICENSE` / `LICENSE.md` file
+is generated alongside the sources. Drop the appropriate license text
+into the generated tree as part of your release pipeline before
+publishing to a registry — most registries warn or block on a missing
+file, and the GitHub license auto-detect cannot pick up a manifest-only
+declaration.

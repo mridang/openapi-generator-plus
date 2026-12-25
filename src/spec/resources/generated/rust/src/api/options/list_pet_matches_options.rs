@@ -1,0 +1,95 @@
+use std::collections::HashMap;
+use std::time::Duration;
+
+/// Options for the list_pet_matches operation.
+#[derive(Debug, Clone, Default)]
+pub struct ListPetMatchesOptions {
+    pub cursor: Option<String>,
+    /// Replaces the client's end-to-end timeout for this call. Zero is refused
+    /// with `ConfigurationException::InvalidTimeout` before anything is sent.
+    pub timeout: Option<Duration>,
+    /// Replaces the client's retry budget for this call; `Some(0)` turns the
+    /// retries off.
+    pub max_retries: Option<u32>,
+    /// Headers added to this call. They win over the client's default headers
+    /// and the operation's header parameters; the authentication headers are
+    /// applied after them.
+    pub headers: HashMap<String, String>,
+    /// Query text appended after the encoded query parameters exactly as
+    /// written, for a parameter the specification does not declare. It may hold
+    /// only URL query characters and complete percent-encodings.
+    pub raw_query: Option<String>,
+    /// Fields added to the top level of the JSON object body after the documented
+    /// properties, in the order given, for a field the specification does not
+    /// declare. A name equal to the wire name of a documented property replaces its
+    /// value where it stands. On an operation with no request body the fields are
+    /// the whole body, sent as `application/json`; an empty list adds nothing.
+    pub raw_body: Option<Vec<(String, crate::json_value::JsonValue)>>,
+}
+
+impl ListPetMatchesOptions {
+    /// Creates a new ListPetMatchesOptions with default values.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Sets the cursor field.
+    pub fn cursor(mut self, cursor: String) -> Self {
+        self.cursor = Some(cursor);
+        self
+    }
+
+    /// Sets the end-to-end timeout of this call, replacing the client's.
+    pub fn timeout(mut self, timeout: Duration) -> Self {
+        self.timeout = Some(timeout);
+        self
+    }
+
+    /// Sets the retry budget of this call, replacing the client's.
+    pub fn max_retries(mut self, max_retries: u32) -> Self {
+        self.max_retries = Some(max_retries);
+        self
+    }
+
+    /// Adds one header to this call, replacing an earlier one of the same name.
+    pub fn header(mut self, name: &str, value: &str) -> Self {
+        self.headers.insert(name.to_string(), value.to_string());
+        self
+    }
+
+    /// Sets query text appended after the encoded query parameters exactly as
+    /// written, for a parameter the specification does not declare. It may hold
+    /// only URL query characters and complete percent-encodings; anything else is
+    /// refused with `ConfigurationException::InvalidRawQuery` before the request is
+    /// sent. An empty value adds nothing.
+    pub fn raw_query(mut self, raw_query: &str) -> Self {
+        self.raw_query = Some(raw_query.to_string());
+        self
+    }
+
+    /// Sets fields added to the top level of the JSON object body after the
+    /// documented properties, in the order given, for a field the specification does
+    /// not declare. A name equal to the wire name of a documented property replaces
+    /// its value where it stands; a `null` value is sent as JSON `null`. On an
+    /// operation with no request body the fields are the whole body, sent as
+    /// `application/json`; an empty list adds nothing. A body that is not a JSON
+    /// object (a form, multipart, binary, array or scalar body) is refused with
+    /// `ConfigurationException::InvalidRawBody` before the request is sent.
+    pub fn raw_body(mut self, raw_body: Vec<(String, crate::json_value::JsonValue)>) -> Self {
+        self.raw_body = Some(raw_body);
+        self
+    }
+
+    /// The per-call settings the transport layer applies.
+    pub(crate) fn call_options(&self) -> crate::api::base_api::CallOptions {
+        crate::api::base_api::CallOptions {
+            timeout: self.timeout,
+            max_retries: self.max_retries,
+            headers: self.headers.clone(),
+            raw_query: self.raw_query.clone(),
+            raw_body: self.raw_body.clone(),
+            idle_timeout: None,
+            cancellation_token: None,
+        }
+    }
+}

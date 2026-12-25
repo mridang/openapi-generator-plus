@@ -1,0 +1,28 @@
+{{>api_info}}
+
+import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
+import { ApiException } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
+import { ClientException } from './client-exception{{importFileExtension}}';
+
+/**
+ * Exception for HTTP 410 Gone.
+ */
+export class GoneException<T = unknown> extends ClientException<T> {
+  constructor(
+    message: string = '',
+    responseHeaders: ResponseHeaders | null = null,
+    responseBody: string | null = null,
+    errorBody: T | null = null,
+    options?: ApiErrorOptions
+  ) {
+    super(410, message, responseHeaders, responseBody, errorBody, options);
+    this.name = 'GoneException';
+  }
+}
+
+ApiException.registerStatusError(
+  410,
+  (_statusCode, message, headers, body, errorBody, options) =>
+    new GoneException(message, headers, body, errorBody, options)
+);

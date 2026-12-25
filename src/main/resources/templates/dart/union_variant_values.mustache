@@ -1,0 +1,12 @@
+{{#accessors}}
+
+  /// Wraps a [{{{typeText}}}] as this union.
+  {{classname}}.{{{constructorName}}}({{{typeText}}} value) : _values = [value];
+
+  /// Whether a retained variant of this union is a [{{{typeText}}}].
+  bool get is{{{accessorName}}} => valueOf<{{{typeText}}}>() != null;
+
+  /// The retained [{{{typeText}}}], or null when no variant is one.
+  {{{typeText}}}? get as{{{accessorName}}} => valueOf<{{{typeText}}}>();
+{{/accessors}}
+

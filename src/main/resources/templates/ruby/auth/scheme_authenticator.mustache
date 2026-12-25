@@ -1,0 +1,67 @@
+# frozen_string_literal: true
+
+{{>api_info}}
+
+{{#imports}}
+require_relative '{{.}}'
+{{/imports}}
+
+module {{moduleName}}
+  module Auth
+{{#rubyOAuthSchemes}}
+    module OAuth
+      # Scheme-specific authenticator for the {{schemeName}} security scheme.
+{{#rubyDeprecatedSchemes}}
+      # Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
+{{/rubyDeprecatedSchemes}}
+      class {{className}} < {{baseClass}}
+{{#rubyMetadataUrls}}
+        # The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
+        METADATA_URL = {{{metadataUrlLiteral}}}
+
+{{/rubyMetadataUrls}}
+        # Every credential not given here is read, once, from the environment
+        # variable of this scheme; an empty variable counts as unset, and a
+        # credential still missing fails here with an ArgumentError.
+        def initialize({{{constructorSignature}}})
+{{#resolutions}}
+          {{{.}}}
+{{/resolutions}}
+{{#rubyResolutionBreaks}}
+
+{{/rubyResolutionBreaks}}
+          super(
+            {{#rubySuperArguments}}
+            {{{text}}}{{separator}}
+            {{/rubySuperArguments}}
+          )
+        end
+      end
+    end
+{{/rubyOAuthSchemes}}
+{{#rubyPlainSchemes}}
+    # Scheme-specific authenticator for the {{schemeName}} security scheme.
+{{#rubyDeprecatedSchemes}}
+    # Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
+{{/rubyDeprecatedSchemes}}
+    class {{className}} < {{baseClass}}
+{{#rubyMetadataUrls}}
+      # The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
+      METADATA_URL = {{{metadataUrlLiteral}}}
+
+{{/rubyMetadataUrls}}
+      # A credential not given here is read, once, from the environment variable
+      # of this scheme (an empty variable counts as unset), then from the token
+      # provider where the scheme has one; one still missing fails here with an
+      # ArgumentError.
+      def initialize({{{constructorSignature}}})
+        super(
+          {{#rubySuperArguments}}
+          {{{text}}}{{separator}}
+          {{/rubySuperArguments}}
+        )
+      end
+    end
+{{/rubyPlainSchemes}}
+  end
+end

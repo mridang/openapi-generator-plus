@@ -1,0 +1,38 @@
+openapi: 3.0.3
+info: { title: "Special Text", version: 1.0.0 }
+servers:
+  - url: "https://api.example/$v/{re$gion}/o'k"
+    variables: { "re$gion": { default: "e'u" } }
+paths:
+  "/users/$count/o'k/{id}":
+    get:
+      operationId: countUsers
+      tags: [users]
+      servers:
+        - url: "https://alt.example/$x/{zone}/o'k?a=1&b=2"
+          variables: { "zone": { default: "a" } }
+        - url: "https://fixed.example/$x/o'k?a=1&b=2"
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: ok
+          headers:
+            "X-R&D'$x": { schema: { type: integer, format: int32 } }
+            "X-T&D'$x": { schema: { type: string } }
+            "X-L&D'$x": { schema: { type: array, items: { type: integer, format: int32 } } }
+          content: { application/json: { schema: { $ref: "#/components/schemas/Thing" } } }
+components:
+  securitySchemes:
+    special: { type: apiKey, in: header, name: "X-K&Y'$x" }
+  schemas:
+    Left: { type: object, required: ["@type"], properties: { "@type": { type: string }, a: { type: string } } }
+    Right: { type: object, required: ["@type"], properties: { "@type": { type: string }, b: { type: string } } }
+    Thing:
+      oneOf: [{ $ref: "#/components/schemas/Left" }, { $ref: "#/components/schemas/Right" }]
+      discriminator: { propertyName: "@type", mapping: { "l'e$f\"t&": "#/components/schemas/Left", right: "#/components/schemas/Right" } }
+    Base:
+      type: object
+      required: ["k$i'n\"d&{}"]
+      properties: { "k$i'n\"d&{}": { type: string }, c: { type: string } }
+      discriminator: { propertyName: "k$i'n\"d&{}", mapping: { "s'u$b\"&": "#/components/schemas/Sub" } }
+    Sub: { allOf: [{ $ref: "#/components/schemas/Base" }, { type: object, properties: { d: { type: string } } }] }

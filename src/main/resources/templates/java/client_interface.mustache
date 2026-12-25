@@ -1,0 +1,29 @@
+{{>api_info}}
+
+package {{invokerPackage}};
+
+{{#javaFiles.groups}}
+import {{apiPackage}}.{{apiInterfaceName}};
+{{/javaFiles.groups}}
+
+/**
+ * {{clientInterfaceName}} is the contract of {@link {{clientClassName}}}: every API group
+ * typed as its group interface, plus {@link #close()}. Depend on it instead of the class to
+ * substitute a hand-written fake client in your own tests; a fake client built from fake groups
+ * opens no connection, and closing it does nothing.
+ */
+public interface {{clientInterfaceName}} extends AutoCloseable {
+{{#javaFiles.groups}}
+
+    /**
+     * Returns the API operations of the {{classname}} group.
+     *
+     * @return the group
+     */
+    {{apiInterfaceName}} get{{clientAccessorSuffix}}();
+{{/javaFiles.groups}}
+
+    /** Closes the client; a fake client has nothing to release. */
+    @Override
+    void close();
+}

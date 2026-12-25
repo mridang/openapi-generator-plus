@@ -1,0 +1,247 @@
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+{{#pathParams}}
+	if err := requirePathParam("{{{vendorExtensions.missingName}}}", {{paramName}}); err != nil {
+		return nil, fmt.Errorf("%w when calling {{operations.classname}}.{{operationId}}", err)
+	}
+{{/pathParams}}
+{{! query/header/form/cookie params live on
+    the Options object. A required one is a non-pointer field, so a nil options
+    (or, for strings, an empty value) means the caller omitted it. Guard here so
+    the caller gets a clear error instead of silently sending the zero value.
+
+    The `options == nil` guard is emitted once for the whole operation (driven by
+    hasRequiredOptionsParam, set in BetterGoCodegen). Emitting it per required
+    param produced duplicate, unreachable guards when an operation had two or
+    more required non-string params of the same kind. The per-field presence
+    checks below run after it, so they can safely dereference `options`. }}
+{{#vendorExtensions.go.when.requiredOptionsFlag}}
+	if options == nil {
+		return nil, fmt.Errorf("%w: options are required when calling {{operations.classname}}.{{operationId}}", ErrMissingRequiredParameter)
+	}
+{{/vendorExtensions.go.when.requiredOptionsFlag}}
+{{#vendorExtensions.go.requiredGuards}}
+{{#nullableTexts}}
+	if options.{{{field}}} != nil && *options.{{{field}}} == "" {
+{{/nullableTexts}}
+{{#texts}}
+	if options.{{{field}}} == "" {
+{{/texts}}
+{{#files}}
+	if options.{{{field}}} == nil {
+{{/files}}
+{{#arrays}}
+	if len(options.{{{field}}}) == 0 {
+{{/arrays}}
+		return nil, fmt.Errorf("%w '%s' when calling {{{operations.classname}}}.{{{operationId}}}", ErrMissingRequiredParameter, "{{{missingName}}}")
+	}
+{{/vendorExtensions.go.requiredGuards}}
+
+	path := "{{{vendorExtensions.decided.opUrlTemplate}}}"
+{{#pathParams}}
+{{#vendorExtensions.go.when.contentValuesFlag}}
+	/* A parameter declared with content (not schema) is encoded through the
+	 * SDK's own object serializer, exactly like a request body. */
+	{
+		contentBytes, err := serialize({{paramName}})
+		if err != nil {
+			return nil, err
+		}
+		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", encodePathSegment(string(contentBytes)))
+	}
+{{/vendorExtensions.go.when.contentValuesFlag}}
+{{#vendorExtensions.go.when.datePaths}}
+	/* A date is formatted as YYYY-MM-DD first and then styled like any other
+	 * path value, so a matrix or label style on a date parameter applies too. */
+	{
+		styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", stringifyDate({{paramName}}), "path", "string", "", "{{style}}", {{isExplode}})
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.go.pathOpen}}}fmt.Sprintf("%v", styledValue){{{vendorExtensions.go.pathClose}}})
+	}
+{{/vendorExtensions.go.when.datePaths}}
+{{#vendorExtensions.go.when.styledPathsFlag}}
+	/* Path params route through serializeStyled so OAS path styles
+	 * (simple/matrix/label) and arrays are applied, and each value is
+	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
+	 * preserves the OAS sub-delimiters). */
+	{
+		styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", {{paramName}}, "path", "{{{vendorExtensions.decided.schemaTag}}}", "", "{{style}}", {{isExplode}})
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.go.pathOpen}}}fmt.Sprintf("%v", styledValue){{{vendorExtensions.go.pathClose}}})
+	}
+{{/vendorExtensions.go.when.styledPathsFlag}}
+{{/pathParams}}
+{{#vendorExtensions.go.when.serverOverridesFlag}}
+	if server != nil {
+		serverUrl := server.GetUrl()
+		if strings.HasPrefix(serverUrl, "http://") || strings.HasPrefix(serverUrl, "https://") {
+			path = serverUrl + path
+		}
+	}
+{{/vendorExtensions.go.when.serverOverridesFlag}}
+
+	queryParams := make(map[string]any)
+{{#queryParams}}
+{{#vendorExtensions.decided.when.queryStyledAllowEmpty}}
+	/* allowEmptyValue means the server tolerates an empty value WHEN the client
+	 * sends the key; it does not require the SDK to always send the key. When the
+	 * caller omits the optional value, the key is omitted entirely (matching the
+	 * other optional query params above). An explicit empty value supplied by the
+	 * caller still flows through serializeStyled and emits the bare "key=". */
+	if options != nil && options.{{nameInPascalCase}} != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{vendorExtensions.decided.schemaTag}}}", "{{#vendorExtensions.go.collectionFormats}}{{.}}{{/vendorExtensions.go.collectionFormats}}", "{{style}}", {{isExplode}})
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{vendorExtensions.goAllowReserved}})
+		}
+	}
+{{/vendorExtensions.decided.when.queryStyledAllowEmpty}}
+{{#vendorExtensions.decided.when.queryDeepObject}}
+	{{{vendorExtensions.go.nilGuard}}}{
+		deepParams, err := serializeDeepObject("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}})
+		if err != nil {
+			return nil, err
+		}
+		if len(deepParams) > 0 {
+			queryParams["{{{vendorExtensions.wireLiteral}}}"] = deepParams
+		}
+	}
+{{/vendorExtensions.decided.when.queryDeepObject}}
+{{#vendorExtensions.decided.queryStrings}}
+	{{{vendorExtensions.go.nilGuard}}}{
+		entries, err := serializeQueryString("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, map[string]string{ {{#forms}}"{{{name}}}": "{{{form}}}"{{{separator}}}{{/forms}} }, map[string]bool{ {{#reserved}}"{{{name}}}": true{{{separator}}}{{/reserved}} })
+		if err != nil {
+			return nil, err
+		}
+		for k, v := range entries {
+			queryParams[k] = v
+		}
+	}
+{{/vendorExtensions.decided.queryStrings}}
+{{#vendorExtensions.decided.when.queryContent}}
+	if options != nil && options.{{nameInPascalCase}} != nil {
+		/* The same serializer as request bodies (no HTML escaping, canonical
+		 * date-times, wire names); a failure is returned as a
+		 * *SerializationException before any request is sent. */
+		jsonBytes, err := serialize(options.{{nameInPascalCase}})
+		if err != nil {
+			return nil, err
+		}
+		queryParams["{{{vendorExtensions.wireLiteral}}}"] = string(jsonBytes)
+	}
+{{/vendorExtensions.decided.when.queryContent}}
+{{#vendorExtensions.decided.when.queryRequiredNullable}}
+	/* Required nullable query param: the Options field is a pointer. A nil
+	 * pointer is sent as the key with an empty value; a typed nil pointer must
+	 * not reach serializeStyled inside an any, so it is tested here. */
+	if options.{{nameInPascalCase}} == nil {
+		queryParams["{{{vendorExtensions.wireLiteral}}}"] = ""
+	} else {
+		{
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{vendorExtensions.decided.schemaTag}}}", "{{#vendorExtensions.go.collectionFormats}}{{.}}{{/vendorExtensions.go.collectionFormats}}", "{{style}}", {{isExplode}})
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{vendorExtensions.goAllowReserved}})
+		}
+	}
+{{/vendorExtensions.decided.when.queryRequiredNullable}}
+{{#vendorExtensions.go.when.requiredStyledQueries}}
+	/* Required query param: the Options field is a non-pointer value, so it is
+	 * always present (validated above) and serialized directly. */
+	{
+		styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{vendorExtensions.decided.schemaTag}}}", "{{#vendorExtensions.go.collectionFormats}}{{.}}{{/vendorExtensions.go.collectionFormats}}", "{{style}}", {{isExplode}})
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{vendorExtensions.goAllowReserved}})
+	}
+{{/vendorExtensions.go.when.requiredStyledQueries}}
+{{#vendorExtensions.go.when.optionalStyledQueries}}
+	if options != nil && options.{{nameInPascalCase}} != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{vendorExtensions.decided.schemaTag}}}", "{{#vendorExtensions.go.collectionFormats}}{{.}}{{/vendorExtensions.go.collectionFormats}}", "{{style}}", {{isExplode}})
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{vendorExtensions.goAllowReserved}})
+		}
+	}
+{{/vendorExtensions.go.when.optionalStyledQueries}}
+{{/queryParams}}
+
+	headerParams := make(map[string]string)
+{{#headerParams}}
+{{#vendorExtensions.go.when.requiredContentValues}}
+	/* Required content header param: encoded by the SDK's own serializer. */
+	{
+		contentBytes, err := serialize(options.{{nameInPascalCase}})
+		if err != nil {
+			return nil, err
+		}
+		headerParams["{{{vendorExtensions.wireLiteral}}}"] = string(contentBytes)
+	}
+{{/vendorExtensions.go.when.requiredContentValues}}
+{{#vendorExtensions.go.when.optionalContentValues}}
+	if options != nil && options.{{nameInPascalCase}} != nil {
+		contentBytes, err := serialize(options.{{nameInPascalCase}})
+		if err != nil {
+			return nil, err
+		}
+		headerParams["{{{vendorExtensions.wireLiteral}}}"] = string(contentBytes)
+	}
+{{/vendorExtensions.go.when.optionalContentValues}}
+{{#vendorExtensions.go.when.requiredStyledValues}}
+	/* Required header param: non-pointer Options field, always present. */
+	{
+		styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "header", "{{{vendorExtensions.decided.schemaTag}}}", "", "{{style}}", {{isExplode}})
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		headerParams["{{{vendorExtensions.wireLiteral}}}"] = fmt.Sprintf("%v", styledValue)
+	}
+{{/vendorExtensions.go.when.requiredStyledValues}}
+{{#vendorExtensions.go.when.optionalStyledValues}}
+	if options != nil && options.{{nameInPascalCase}} != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "header", "{{{vendorExtensions.decided.schemaTag}}}", "", "{{style}}", {{isExplode}})
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			headerParams["{{{vendorExtensions.wireLiteral}}}"] = fmt.Sprintf("%v", styledValue)
+		}
+	}
+{{/vendorExtensions.go.when.optionalStyledValues}}
+{{/headerParams}}
+{{#vendorExtensions.go.when.cookiesFlag}}
+{{>api/operation_prelude_cookies_flag}}
+{{/vendorExtensions.go.when.cookiesFlag}}
+
+{{#vendorExtensions.decided.when.opFormFields}}
+{{>api/operation_prelude_op_form_fields}}
+{{/vendorExtensions.decided.when.opFormFields}}
+{{#vendorExtensions.go.absentBodyLines}}
+	var requestBody any
+{{/vendorExtensions.go.absentBodyLines}}
+{{#vendorExtensions.go.opt.argumentBodies}}
+	var requestBody any = {{{.}}}
+{{/vendorExtensions.go.opt.argumentBodies}}
+{{#vendorExtensions.go.orderedTable}}
+	var requestBody any = pairOrderedParts({{argName}}, []partEncoding{ {{{prefixText}}} }, {{{itemText}}})
+{{/vendorExtensions.go.orderedTable}}
+{{#vendorExtensions.go.when.contentTypeSelections}}
+{{>api/operation_prelude_content_type_selections}}
+{{/vendorExtensions.go.when.contentTypeSelections}}
+

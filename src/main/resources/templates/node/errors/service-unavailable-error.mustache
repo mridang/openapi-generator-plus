@@ -1,0 +1,28 @@
+{{>api_info}}
+
+import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
+import { ApiException } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
+import { ServerException } from './server-exception{{importFileExtension}}';
+
+/**
+ * Exception for HTTP 503 Service Unavailable.
+ */
+export class ServiceUnavailableException<T = unknown> extends ServerException<T> {
+  constructor(
+    message: string = '',
+    responseHeaders: ResponseHeaders | null = null,
+    responseBody: string | null = null,
+    errorBody: T | null = null,
+    options?: ApiErrorOptions
+  ) {
+    super(503, message, responseHeaders, responseBody, errorBody, options);
+    this.name = 'ServiceUnavailableException';
+  }
+}
+
+ApiException.registerStatusError(
+  503,
+  (_statusCode, message, headers, body, errorBody, options) =>
+    new ServiceUnavailableException(message, headers, body, errorBody, options)
+);

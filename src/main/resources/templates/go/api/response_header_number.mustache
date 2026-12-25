@@ -1,0 +1,5 @@
+	value, err := strconv.ParseFloat(raw, {{parser}})
+	if err != nil || strings.ContainsAny(raw, "xXnNiI_") {
+		return 0, {{{invalidValueError}}}
+	}
+	return {{itemType}}(value), nil

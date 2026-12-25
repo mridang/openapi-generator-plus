@@ -1,0 +1,13 @@
+# The strings with a line break or an indentation that a generator class may write: file, literal, reason.
+kotlin/BetterKotlinCodegen.java	\" +\n                        \"	a long text of the document is split into string literals, one a line (line length of a data class)
+kotlin/BetterKotlinCodegen.java	  	the line guard measures the indentation of generated text after the formatter ran
+kotlin/BetterKotlinCodegen.java	      	the line guard wraps a line of generated text after the formatter ran
+kotlin/KotlinModelDescriptor.java	listOf(\n        {0},\n    )	a default value is one expression printed inside a line; ktlint keeps the line breaks it is given
+kotlin/KotlinModelDescriptor.java	setOf(\n        {0},\n    )	a default value is one expression printed inside a line; ktlint keeps the line breaks it is given
+model/SchemaDefaults.java	,\n        	the elements of the default value above, one a line
+ruby/BetterRubyCodegen.java	  	the depth of the nested modules is the number of parts of the moduleName option
+ruby/BetterRubyCodegen.java	\nend\n\n	the enclosing modules of the moduleName option, one declaration for each part
+swift/BetterSwiftCodegen.java	\n    /// 	continues a description inside a comment that stands one level deep
+elixir/ElixirModelDescriptor.java	  	the indentation of a doc line inside a module attribute
+DockerFormatter.java	*	the messages of the formatter runner, no text of a template
+OptionalBlock.java	*	the check that refuses a form with a line break or an indentation

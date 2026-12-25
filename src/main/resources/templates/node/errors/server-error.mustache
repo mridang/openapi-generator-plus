@@ -1,0 +1,29 @@
+{{>api_info}}
+
+import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
+import { ApiException } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
+
+/**
+ * Exception for HTTP 5xx server errors.
+ */
+export class ServerException<T = unknown> extends ApiException<T> {
+  constructor(
+    statusCode: number,
+    message: string,
+    responseHeaders: ResponseHeaders | null = null,
+    responseBody: string | null = null,
+    errorBody: T | null = null,
+    options?: ApiErrorOptions
+  ) {
+    super(statusCode, message, responseHeaders, responseBody, errorBody, options);
+    this.name = 'ServerException';
+  }
+}
+
+ApiException.registerStatusError(
+  5,
+  (statusCode, message, headers, body, errorBody, options) =>
+    new ServerException(statusCode, message, headers, body, errorBody, options),
+  true
+);

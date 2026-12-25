@@ -1,0 +1,50 @@
+    {{#vendorExtensions.cs.descriptionTexts}}
+    /// <summary>
+    /// {{{open}}}{{{first}}}{{{close}}}
+    /// </summary>
+    {{/vendorExtensions.cs.descriptionTexts}}
+{{#vendorExtensions.cs.exampleTexts}}
+    /// <example>{{{open}}}{{{first}}}{{{close}}}</example>
+{{/vendorExtensions.cs.exampleTexts}}
+{{#vendorExtensions.cs.pluralExampleTexts}}
+    /// <example>{{{open}}}{{{first}}}: {{{second}}}{{{close}}}</example>
+{{/vendorExtensions.cs.pluralExampleTexts}}
+{{#vendorExtensions.cs.readOnlyLines}}
+    {{{.}}}
+{{/vendorExtensions.cs.readOnlyLines}}
+{{#vendorExtensions.cs.writeOnlyLines}}
+    {{{.}}}
+{{/vendorExtensions.cs.writeOnlyLines}}
+{{#vendorExtensions.cs.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.cs.deprecationLines}}
+{{#vendorExtensions.cs.obsoleteLines}}
+    {{{.}}}
+{{/vendorExtensions.cs.obsoleteLines}}
+{{#vendorExtensions.cs.annotationLines}}
+    {{{.}}}
+{{/vendorExtensions.cs.annotationLines}}
+{{#vendorExtensions.cs.jsonRequiredLines}}
+    {{{.}}}
+{{/vendorExtensions.cs.jsonRequiredLines}}
+{{#vendorExtensions.cs.neverIgnoreLines}}
+    {{{.}}}
+{{/vendorExtensions.cs.neverIgnoreLines}}
+    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
+{{#vendorExtensions.cs.opt.defaultValues}}
+    public {{{vendorExtensions.cs.typeText}}} {{{vendorExtensions.cs.name}}} { get; init; } = {{{.}}};
+{{/vendorExtensions.cs.opt.defaultValues}}
+{{#vendorExtensions.cs.when.guardedBodies}}
+    public required {{{vendorExtensions.cs.typeText}}} {{{vendorExtensions.cs.name}}}
+    {
+        get => _{{{vendorExtensions.cs.camelName}}};
+        init => _{{{vendorExtensions.cs.camelName}}} = value;
+    }
+
+    private readonly {{{vendorExtensions.cs.typeText}}} _{{{vendorExtensions.cs.camelName}}} = null!;
+{{/vendorExtensions.cs.when.guardedBodies}}
+{{#vendorExtensions.cs.plainBodyLines}}
+    {{{.}}}
+{{/vendorExtensions.cs.plainBodyLines}}
+{{#vendorExtensions.cs.separatorLines}}{{! keeps the line break }}
+{{/vendorExtensions.cs.separatorLines}}

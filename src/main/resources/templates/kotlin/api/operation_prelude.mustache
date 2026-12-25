@@ -1,0 +1,67 @@
+        val callTimeout: Long? = options{{{vendorExtensions.kotlinOptionsAccess}}}timeout
+        val callHeaders: Map<String, String>? = options{{{vendorExtensions.kotlinOptionsAccess}}}headers
+        val callMaxRetries: Int? = options{{{vendorExtensions.kotlinOptionsAccess}}}maxRetries
+        val callRawQuery: String? = options{{{vendorExtensions.kotlinOptionsAccess}}}rawQuery
+        val callRawBody: Map<String, Any?>? = options{{{vendorExtensions.kotlinOptionsAccess}}}rawBody
+{{! Query, header, form and cookie params live in options. A required one fails loud when
+    absent rather than being silently dropped by the null guards below. }}
+{{#vendorExtensions.ktRequest.checks}}
+{{#present}}
+        requireNotNull({{owner}}{{name}}) {
+            "{{{missingMessage}}}"
+        }
+{{/present}}
+{{#nonEmpty}}
+        require({{owner}}{{name}}.isNotEmpty()) {
+            "{{{missingMessage}}}"
+        }
+{{/nonEmpty}}
+{{#nonEmptyIfSet}}
+        require(options.{{name}}?.isNotEmpty() != false) {
+            "{{{missingMessage}}}"
+        }
+{{/nonEmptyIfSet}}
+{{/vendorExtensions.ktRequest.checks}}
+        var path{{#vendorExtensions.ktRequest.fixedPaths}} = "{{{vendorExtensions.decided.opUrlTemplate}}}"{{/vendorExtensions.ktRequest.fixedPaths}}{{#vendorExtensions.ktRequest.templatedPaths}} =
+                "{{{vendorExtensions.decided.opUrlTemplate}}}"{{/vendorExtensions.ktRequest.templatedPaths}}{{#vendorExtensions.ktRequest.paths}}
+                        .replace(
+                                "{" + "{{{wire}}}" + "}",
+                                {{{reservedOpen}}}{{{valueExpression}}}{{{reservedClose}}}){{/vendorExtensions.ktRequest.paths}}
+{{#vendorExtensions.kt.serverOverrides}}
+        if (server != null) {
+            val serverUrl = server.getUrl()
+            if (serverUrl.startsWith("http://") || serverUrl.startsWith("https://")) {
+                path = serverUrl + path
+            }
+        }
+{{/vendorExtensions.kt.serverOverrides}}
+        val queryParams = mutableMapOf<String, Any?>()
+{{#vendorExtensions.ktRequest.queries}}
+{{>api/query_write}}
+{{/vendorExtensions.ktRequest.queries}}
+        val headerParams = mutableMapOf<String, String>()
+{{#vendorExtensions.ktRequest.headers}}
+{{>api/header_write}}
+{{/vendorExtensions.ktRequest.headers}}
+{{#vendorExtensions.kt.cookieHeader}}
+        val cookieParts = mutableListOf<String>()
+{{#vendorExtensions.ktRequest.cookies}}
+{{>api/cookie_write}}
+{{/vendorExtensions.ktRequest.cookies}}
+        if (cookieParts.isNotEmpty()) {
+            headerParams["Cookie"] = cookieParts.joinToString("; ")
+        }
+{{/vendorExtensions.kt.cookieHeader}}
+{{#vendorExtensions.kotlinOrdered}}
+        val {{argName}}Ordered = ValueSerializer.orderedParts({{argName}}, listOf<ValueSerializer.PartEncoding>({{{prefixText}}}), {{{itemText}}})
+{{/vendorExtensions.kotlinOrdered}}
+{{#vendorExtensions.kt.form}}
+        val formBody = mutableMapOf<String, Any?>()
+{{#vendorExtensions.ktRequest.forms}}
+{{>api/form_write}}
+{{/vendorExtensions.ktRequest.forms}}
+
+{{/vendorExtensions.kt.form}}
+{{#vendorExtensions.kt.selects}}
+{{>api/content_type_selection}}
+{{/vendorExtensions.kt.selects}}

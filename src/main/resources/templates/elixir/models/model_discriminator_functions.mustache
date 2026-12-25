@@ -1,0 +1,14 @@
+  @doc "Discriminator property name."
+  def openapi_discriminator_name, do: {{{.}}}
+
+  {{#when.exMappingBlocks}}
+  @doc "Discriminator mapping."
+  def openapi_discriminator_mapping do
+    %{
+  {{#exMappings}}
+      "{{{valueLiteral}}}" => {{{atom}}}{{comma}}
+  {{/exMappings}}
+    }
+  end
+
+  {{/when.exMappingBlocks}}

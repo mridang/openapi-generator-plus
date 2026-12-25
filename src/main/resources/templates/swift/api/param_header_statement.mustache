@@ -1,0 +1,6 @@
+{{#contentHeaderLines}}
+        {{{.}}}
+{{/contentHeaderLines}}
+{{#styledValues}}
+        headerParams["{{{wire}}}"] = try ValueSerializer.headerValue({{>api/styled_header_value}})
+{{/styledValues}}

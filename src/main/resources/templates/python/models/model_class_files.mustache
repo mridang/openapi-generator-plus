@@ -1,0 +1,15 @@
+{{#vendorExtensions.py.when.exclusiveUnions}}
+{{>models/model_exclusive_unions}}
+{{/vendorExtensions.py.when.exclusiveUnions}}
+{{#vendorExtensions.py.when.inclusiveUnions}}
+{{>models/model_inclusive_unions}}
+{{/vendorExtensions.py.when.inclusiveUnions}}
+{{#vendorExtensions.py.when.objects}}
+{{>models/model_objects}}
+{{/vendorExtensions.py.when.objects}}
+
+{{#model.imports}}
+{{{.}}}
+{{/model.imports}}
+
+{{classname}}.model_rebuild(raise_errors=False)

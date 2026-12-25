@@ -1,0 +1,319 @@
+{{>api_info}}
+namespace {{invokerPackage}};
+
+/**
+ * The opt-in check of a request body against the validation keywords of its
+ * schema, run when {@see Configuration::$validateConstraints} is on.
+ *
+ * @internal This class is part of the SDK's internal request plumbing and is
+ *           not part of the public API. It may change or be removed in any
+ *           release without notice.
+ *
+ * @category Class
+ * @package  {{invokerPackage}}
+ */
+final class ConstraintValidator
+{
+{{#phpSupport.constrained}}
+    /** The method that checks each model with a check, by class name. */
+    private const CHECKS = [
+{{#constraintModels}}
+        \{{modelPackage}}\{{{classname}}}::class => 'check{{{classname}}}',
+{{/constraintModels}}
+    ];
+
+{{/phpSupport.constrained}}
+    /**
+     * Check a request body before it is serialized. A body that is not one of
+     * the models with a check, or a list of them, passes unchecked.
+     *
+     * @param mixed $body the request body as the operation was given it
+     * @throws \InvalidArgumentException naming the path and the rule of the first violation
+     */
+    public static function validate(mixed $body): void
+    {
+        if ($body instanceof \Ds\Vector || $body instanceof \Ds\Set || (is_array($body) && array_is_list($body))) {
+            $index = 0;
+            foreach ($body as $item) {
+                self::checkModel($item, '[' . $index . ']');
+                ++$index;
+            }
+            return;
+        }
+        self::checkModel($body, '');
+    }
+
+    /**
+     * Check a value that may be one of the models with a check.
+     *
+     * @param mixed  $value  the value
+     * @param string $prefix the path of the value in the body, empty at the root
+{{#phpSupport.constrained}}
+     * @throws \InvalidArgumentException naming the path and the rule of the first violation
+{{/phpSupport.constrained}}
+     */
+    public static function checkModel(mixed $value, string $prefix): void
+    {
+{{#phpSupport.unconstrained}}
+        /* The SDK declares no model with a check. The guard reads both parameters, so the
+         * formatter keeps them and the call from validate() still matches the signature. */
+        if ($value === null || $prefix === '') {
+            return;
+        }
+{{/phpSupport.unconstrained}}
+{{#phpSupport.constrained}}
+        if (!is_object($value)) {
+            return;
+        }
+        /* The model itself, else its nearest parent with a check. */
+        foreach ([$value::class, ...class_parents($value)] as $class) {
+            if (isset(self::CHECKS[$class])) {
+                $method = self::CHECKS[$class];
+                self::$method($value, $prefix);
+                return;
+            }
+        }
+{{/phpSupport.constrained}}
+    }
+
+    /**
+     * Raise the argument error for a violation.
+     *
+     * @param string $path the path of the value in the body
+     * @param string $rule the rule the value breaks
+     * @throws \InvalidArgumentException always
+     */
+    public static function refuse(string $path, string $rule): never
+    {
+        throw new \InvalidArgumentException('Invalid request body: ' . $path . ' ' . $rule);
+    }
+
+    /**
+     * The path of a property below a prefix.
+     *
+     * @param string $prefix the path of the model holding the property, empty at the root
+     * @param string $name   the wire name of the property
+     * @return string the joined path
+     */
+    public static function join(string $prefix, string $name): string
+    {
+        return $prefix === '' ? $name : $prefix . '.' . $name;
+    }
+
+    /**
+     * Whether a number is a multiple of a limit, within 1e-9 of a whole quotient.
+     *
+     * @param int|float $value the number
+     * @param int|float $limit the positive divisor
+     * @return bool whether the quotient is whole
+     */
+    public static function isMultipleOf(int|float $value, int|float $limit): bool
+    {
+        $quotient = $value / $limit;
+        return abs($quotient - round($quotient)) < 1e-9;
+    }
+
+    /**
+     * Whether a string contains a match of a pattern. A pattern PCRE cannot
+     * compile is not enforced, so it always matches.
+     *
+     * @param string $value the string
+     * @param string $regex the delimited pattern
+     * @return bool whether the value matches or the pattern is not enforced
+     */
+    public static function matches(string $value, string $regex): bool
+    {
+        return @preg_match($regex, $value) !== 0;
+    }
+    /**
+     * Refuse a string shorter than a limit.
+     *
+     * @param string|null $value the value, not checked when null
+     * @param int         $limit the least length, in characters
+     * @param string      $path  the path of the value in the body
+     * @param string      $rule  the rule the value breaks
+     * @throws \InvalidArgumentException when the value is too short
+     */
+    public static function minLength(?string $value, int $limit, string $path, string $rule): void
+    {
+        if ($value !== null && mb_strlen($value, 'UTF-8') < $limit) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a string longer than a limit; the arguments are those of {@see minLength()}. */
+    public static function maxLength(?string $value, int $limit, string $path, string $rule): void
+    {
+        if ($value !== null && mb_strlen($value, 'UTF-8') > $limit) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a string that does not match a pattern; the arguments are those of {@see minLength()}. */
+    public static function pattern(?string $value, string $limit, string $path, string $rule): void
+    {
+        if ($value !== null && !self::matches($value, $limit)) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a number that is not a multiple of a limit; the arguments are those of {@see minLength()}. */
+    public static function multipleOf(int|float|null $value, int|float $limit, string $path, string $rule): void
+    {
+        if ($value !== null && !self::isMultipleOf($value, $limit)) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /**
+     * Refuse a list or map with fewer entries than a limit.
+     *
+     * @param array<mixed>|\Countable|null $value the value, not checked when null
+     * @param int                         $limit the least number of entries
+     * @param string                      $path  the path of the value in the body
+     * @param string                      $rule  the rule the value breaks
+     * @throws \InvalidArgumentException when the value has too few entries
+     */
+    public static function minCount(array|\Countable|null $value, int $limit, string $path, string $rule): void
+    {
+        if ($value !== null && count($value) < $limit) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /**
+     * Refuse a list or map with more entries than a limit.
+     *
+     * @param array<mixed>|\Countable|null $value the value, not checked when null
+     * @param int                         $limit the most entries
+     * @param string                      $path  the path of the value in the body
+     * @param string                      $rule  the rule the value breaks
+     * @throws \InvalidArgumentException when the value has too many entries
+     */
+    public static function maxCount(array|\Countable|null $value, int $limit, string $path, string $rule): void
+    {
+        if ($value !== null && count($value) > $limit) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a number below a limit; the arguments are those of {@see multipleOf()}. */
+    public static function minimum(int|float|null $value, int|float $limit, string $path, string $rule): void
+    {
+        if ($value !== null && $value < $limit) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a number above a limit; the arguments are those of {@see multipleOf()}. */
+    public static function maximum(int|float|null $value, int|float $limit, string $path, string $rule): void
+    {
+        if ($value !== null && $value > $limit) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a number at or below a limit; the arguments are those of {@see multipleOf()}. */
+    public static function exclusiveMinimum(int|float|null $value, int|float $limit, string $path, string $rule): void
+    {
+        if ($value !== null && $value <= $limit) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a number at or above a limit; the arguments are those of {@see multipleOf()}. */
+    public static function exclusiveMaximum(int|float|null $value, int|float $limit, string $path, string $rule): void
+    {
+        if ($value !== null && $value >= $limit) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /**
+     * Refuse a decimal below a limit.
+     *
+     * @param \Brick\Math\BigDecimal|null $value the value, not checked when null
+     * @param string                       $limit the limit, as its decimal text
+     * @param string                       $path  the path of the value in the body
+     * @param string                       $rule  the rule the value breaks
+     * @throws \InvalidArgumentException when the value is below the limit
+     */
+    public static function decimalMinimum(?\Brick\Math\BigDecimal $value, string $limit, string $path, string $rule): void
+    {
+        if ($value !== null && $value->isLessThan(\Brick\Math\BigDecimal::of($limit))) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a decimal above a limit; the arguments are those of {@see decimalMinimum()}. */
+    public static function decimalMaximum(?\Brick\Math\BigDecimal $value, string $limit, string $path, string $rule): void
+    {
+        if ($value !== null && $value->isGreaterThan(\Brick\Math\BigDecimal::of($limit))) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a decimal at or below a limit; the arguments are those of {@see decimalMinimum()}. */
+    public static function decimalExclusiveMinimum(?\Brick\Math\BigDecimal $value, string $limit, string $path, string $rule): void
+    {
+        if ($value !== null && $value->isLessThanOrEqualTo(\Brick\Math\BigDecimal::of($limit))) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /** Refuse a decimal at or above a limit; the arguments are those of {@see decimalMinimum()}. */
+    public static function decimalExclusiveMaximum(?\Brick\Math\BigDecimal $value, string $limit, string $path, string $rule): void
+    {
+        if ($value !== null && $value->isGreaterThanOrEqualTo(\Brick\Math\BigDecimal::of($limit))) {
+            self::refuse($path, $rule);
+        }
+    }
+
+    /**
+     * Check the models of a list, each with its index in the path.
+     *
+     * @param iterable<mixed> $items the models
+     * @param string          $path  the path of the list in the body
+     * @throws \InvalidArgumentException naming the path and the rule of the first violation
+     */
+    public static function checkItems(iterable $items, string $path): void
+    {
+        $index = 0;
+        foreach ($items as $item) {
+            self::checkModel($item, $path . '[' . $index . ']');
+            ++$index;
+        }
+    }
+
+{{#constraintModels}}
+
+    /** Check a value of the {{{classname}}} model; the arguments are those of {@see checkModel()}. */
+    public static function check{{{classname}}}(object $value, string $prefix): void
+    {
+        if (!$value instanceof \{{modelPackage}}\{{{classname}}}) {
+            return;
+        }
+{{#vendorExtensions.constraintProps}}
+{{#checks}}
+        self::{{{phpHelper}}}($value->{{{name}}}, {{{phpLimit}}}, self::join($prefix, '{{{vendorExtensions.wireLiteral}}}'), '{{{phpMessage}}}');
+{{/checks}}
+{{#phpHeld}}
+        $property = $value->{{{name}}};
+{{#phpNullables}}
+        if ($property !== null) {
+{{/phpNullables}}
+            $path = self::join($prefix, '{{{vendorExtensions.wireLiteral}}}');
+{{#phpNestedModels}}
+            self::check{{{.}}}($property, $path);
+{{/phpNestedModels}}
+{{#phpNestedItems}}
+            self::checkItems($property, $path);
+{{/phpNestedItems}}
+{{#phpNullables}}
+        }
+{{/phpNullables}}
+{{/phpHeld}}
+{{/vendorExtensions.constraintProps}}
+    }
+{{/constraintModels}}
+}

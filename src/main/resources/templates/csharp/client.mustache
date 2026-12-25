@@ -1,0 +1,489 @@
+{{>api_info}}
+
+using System.Text.Json;
+using {{packageName}}.{{apiPackage}};
+using {{packageName}}.Auth;
+using {{packageName}}.Errors;
+
+namespace {{packageName}};
+
+/// <summary>
+/// Unified entry point for all API services.
+///
+/// Takes an <see cref="IAuthenticator"/> (or one optional credential per security scheme,
+/// named after the scheme) and optionally <see cref="TransportOptions"/>,
+/// then exposes each API group as a typed property. If the authenticator
+/// implements <see cref="IHttpAwareAuthenticator"/>, the shared <see cref="IApiClient"/>
+/// is injected so that authentication HTTP calls (token exchange, discovery)
+/// use the same transport configuration as regular API calls.
+///
+/// Usage:
+/// <code>
+/// // Default transport
+/// var client = new {{clientClassName}}(authenticator);
+///
+/// // Custom transport (proxy, timeouts, etc.)
+/// var transport = TransportOptions.Builder()
+///     .Proxy("http://proxy:3128")
+///     .Timeout(5000)
+///     .Build();
+/// var client = new {{clientClassName}}(authenticator, transport);
+/// </code>
+/// </summary>
+public sealed class {{clientClassName}} : {{clientInterfaceName}}
+{
+    private readonly DefaultApiClient _apiClient;
+    private readonly RequestApi _requestApi;
+
+{{#csApiGroups}}
+    /// <summary>API operations for the {{classname}} group.</summary>
+    public {{classname}} {{clientPropertyName}} { get; }
+
+    /// <inheritdoc/>
+    {{apiInterfaceName}} {{clientInterfaceName}}.{{clientPropertyName}} => {{clientPropertyName}};
+
+{{/csApiGroups}}
+    /// <summary>
+    /// Creates a new client with the given authenticator and default transport settings.
+    /// </summary>
+    /// <param name="authenticator">Provides host URL and auth headers.</param>
+    public {{clientClassName}}(IAuthenticator authenticator)
+        : this(authenticator, TransportOptions.Builder().Build(), null) { }
+
+    /// <summary>
+    /// Creates a new client with the given authenticator and transport options.
+    ///
+    /// The authenticator is the credential for every operation. If it implements
+    /// <see cref="IHttpAwareAuthenticator"/>, the shared <see cref="IApiClient"/>
+    /// is injected so that token exchange and discovery requests use the same
+    /// proxy, TLS, and timeout settings.
+    /// </summary>
+    /// <param name="authenticator">Provides host URL and auth headers.</param>
+    /// <param name="transportOptions">HTTP transport configuration (proxy, TLS, timeouts, etc.).</param>
+    /// <param name="callHook">The hook that runs around every operation call, or null for none.</param>
+    public {{clientClassName}}(IAuthenticator authenticator, TransportOptions? transportOptions, ICallHook? callHook = null)
+        : this(HostOf(authenticator), authenticator, NoSchemeAuthenticators, transportOptions, callHook) { }
+
+    /// <summary>
+    /// Creates a new client that holds one optional credential per security scheme the spec
+    /// declares, each named after its scheme. An operation uses the credential of the scheme its
+    /// spec requires; a call cannot pick another scheme. An operation whose scheme has no
+    /// credential here is sent without one.
+    /// </summary>
+    /// <param name="host">API base URL.</param>
+{{#csClientSchemes}}
+    /// <param name="{{argName}}">Credential for the <c>{{schemeName}}</c> security scheme, or null for none.</param>
+{{/csClientSchemes}}
+    /// <param name="transportOptions">Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).</param>
+    /// <param name="callHook">The hook that runs around every operation call, or null for none.</param>
+    public {{clientClassName}}(
+        string host,
+{{#csClientSchemes}}
+        {{packageName}}.{{authNamespace}}.{{className}}? {{argName}} = null,
+{{/csClientSchemes}}
+        TransportOptions? transportOptions = null,
+        ICallHook? callHook = null)
+        : this(
+            host,
+            null,
+            SchemeAuthenticatorMap(
+{{#csClientSchemes}}
+                ("{{schemeName}}", {{argName}}){{{separatorText}}}
+{{/csClientSchemes}}
+            ),
+            transportOptions,
+            callHook) { }
+
+    private {{clientClassName}}(
+        string host,
+        IAuthenticator? authenticator,
+        IReadOnlyDictionary<string, IAuthenticator> schemeAuthenticators,
+        TransportOptions? transportOptions,
+        ICallHook? callHook)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        transportOptions ??= TransportOptions.Builder().Build();
+
+        _apiClient = new DefaultApiClient(transportOptions);
+
+        if (authenticator is IHttpAwareAuthenticator httpAware)
+        {
+            httpAware.SetApiClient(_apiClient);
+        }
+        foreach (IAuthenticator scheme in schemeAuthenticators.Values)
+        {
+            if (scheme is IHttpAwareAuthenticator schemeHttpAware)
+            {
+                schemeHttpAware.SetApiClient(_apiClient);
+            }
+        }
+
+        Configuration config = Configuration
+            .Builder()
+            .BaseUrl(host)
+            .CallHook(callHook)
+            .Build();
+{{#csApiGroups}}
+        {{clientPropertyName}} = new {{classname}}(_apiClient, config, authenticator, schemeAuthenticators);
+{{/csApiGroups}}
+        _requestApi = new RequestApi(_apiClient, config, authenticator, schemeAuthenticators);
+    }
+
+    private static readonly IReadOnlyDictionary<string, IAuthenticator> NoSchemeAuthenticators =
+        new Dictionary<string, IAuthenticator>();
+
+    private static string HostOf(IAuthenticator authenticator)
+    {
+        ArgumentNullException.ThrowIfNull(authenticator);
+        return authenticator.GetHost();
+    }
+
+    private static Dictionary<string, IAuthenticator> SchemeAuthenticatorMap(
+        params (string Scheme, IAuthenticator? Authenticator)[] entries)
+    {
+        var map = new Dictionary<string, IAuthenticator>();
+        foreach ((string scheme, IAuthenticator? authenticator) in entries)
+        {
+            if (authenticator is not null)
+            {
+                map[scheme] = authenticator;
+            }
+        }
+        return map;
+    }
+
+    /// <summary>
+    /// Creates a client authenticated with a static Bearer token.
+    /// </summary>
+    /// <param name="host">API base URL.</param>
+    /// <param name="accessToken">Bearer token.</param>
+    /// <param name="transportOptions">Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).</param>
+    /// <param name="callHook">The hook that runs around every operation call, or null for none.</param>
+    /// <returns>Configured client instance.</returns>
+    public static {{clientClassName}} WithToken(string host, string accessToken, TransportOptions? transportOptions = null, ICallHook? callHook = null)
+    {
+        return new {{clientClassName}}(new BearerAuthenticator(host, accessToken), transportOptions ?? TransportOptions.Builder().Build(), callHook);
+    }
+
+    /// <summary>
+    /// Creates a client from explicit options first and the environment second.
+    /// The host is the <paramref name="host"/> argument, else the environment
+    /// variable <c>{{envBaseUrlVariable}}</c>; the credential is the
+    /// <paramref name="token"/> argument, else the <paramref name="tokenProvider"/> callback, else <c>{{envTokenVariable}}</c>. The environment is read once, here,
+    /// and an empty value counts as unset. A missing host or credential fails the
+    /// call that builds the client, not a later request.
+    /// </summary>
+    /// <param name="host">API base URL, or null to read it from the environment.</param>
+    /// <param name="token">Bearer token, or null to read it from the environment.</param>
+    /// <param name="tokenProvider">Callback that returns the current bearer token before each request.</param>
+    /// <param name="transportOptions">Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).</param>
+    /// <param name="callHook">The hook that runs around every operation call, or null for none.</param>
+    /// <returns>Configured client instance.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when no host or no credential is available.</exception>
+    /// <exception cref="ArgumentException">Thrown when both a token and a token provider are passed.</exception>
+    public static {{clientClassName}} FromEnvironment(
+        string? host = null,
+        string? token = null,
+        Func<CancellationToken, {{builtin.Task}}<string>>? tokenProvider = null,
+        TransportOptions? transportOptions = null,
+        ICallHook? callHook = null)
+    {
+        string? resolvedHost = FirstSet(host, "{{envBaseUrlVariable}}");
+        if (resolvedHost is null)
+        {
+            throw new InvalidOperationException(
+                "No API host: pass host or set the {{envBaseUrlVariable}} environment variable");
+        }
+        /* A token together with a provider is refused. Otherwise the explicit token is kept as
+         * given (an empty one is refused by the authenticator, never replaced by the environment),
+         * then the token provider, which is an explicit argument and outranks the environment
+         * variable (D108), then the environment variable. */
+        if (token is not null && tokenProvider is not null)
+        {
+            throw new ArgumentException("Pass either token or tokenProvider, not both", nameof(tokenProvider));
+        }
+        if (token is not null)
+        {
+            return new {{clientClassName}}(new BearerAuthenticator(resolvedHost, token), transportOptions, callHook);
+        }
+        if (tokenProvider is not null)
+        {
+            return new {{clientClassName}}(new BearerAuthenticator(resolvedHost, tokenProvider), transportOptions, callHook);
+        }
+        string? fromEnvironment = FirstSet(null, "{{envTokenVariable}}");
+        if (fromEnvironment is not null)
+        {
+            return new {{clientClassName}}(new BearerAuthenticator(resolvedHost, fromEnvironment), transportOptions, callHook);
+        }
+        throw new InvalidOperationException(
+            "No credential: pass token or tokenProvider, or set the {{envTokenVariable}} environment variable");
+    }
+
+    private static string? FirstSet(string? explicitValue, string variable)
+    {
+        if (!string.IsNullOrEmpty(explicitValue))
+        {
+            return explicitValue;
+        }
+        string? fromEnvironment = global::System.Environment.GetEnvironmentVariable(variable);
+        return string.IsNullOrEmpty(fromEnvironment) ? null : fromEnvironment;
+    }
+
+    /// <summary>
+    /// Creates a client from a ready-made <see cref="IAuthenticator"/>.
+    ///
+    /// This is the generic entry point for bespoke authentication strategies such as
+    /// OAuth2 client credentials, JWT private-key (service account), or a personal
+    /// access token (PAT). Supply any <see cref="IAuthenticator"/> implementation; if
+    /// it also implements <see cref="IHttpAwareAuthenticator"/>, the shared
+    /// <see cref="IApiClient"/> is injected so its HTTP calls reuse the same transport
+    /// configuration.
+    /// </summary>
+    /// <param name="authenticator">Provides host URL and auth headers.</param>
+    /// <param name="transportOptions">Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).</param>
+    /// <param name="callHook">The hook that runs around every operation call, or null for none.</param>
+    /// <returns>Configured client instance.</returns>
+    public static {{clientClassName}} WithAuthenticator(IAuthenticator authenticator, TransportOptions? transportOptions = null, ICallHook? callHook = null)
+    {
+        return new {{clientClassName}}(authenticator, transportOptions ?? TransportOptions.Builder().Build(), callHook);
+    }
+
+    /// <summary>
+    /// Sends a request to an endpoint the document does not describe. It goes through the same
+    /// authentication, default headers, call hook, retries, redirects, timeout and errors as a
+    /// documented call, and returns the status, the headers, the raw body and the decoded JSON of
+    /// the response.
+    /// </summary>
+    /// <param name="method">
+    /// One of {{{undocumented.methodList}}}, in any case; it is sent in upper case.
+    /// </param>
+    /// <param name="path">
+    /// A path that starts with <c>/</c>, joined to the base URL as it is written (a <c>?</c> in it
+    /// starts the query), or an absolute <c>http://</c> or <c>https://</c> URL, which is used as it is.
+    /// </param>
+    /// <param name="query">
+    /// Query parameters in the order of the map: a string, number or boolean value, or a list of
+    /// those (the key repeats). A null value is left out.
+    /// </param>
+    /// <param name="headers">Request headers, which win over the default headers.</param>
+    /// <param name="body">
+    /// Any JSON value, sent as JSON with <c>Content-Type: application/json</c> unless the headers
+    /// name their own content type. A null body sends no body.
+    /// </param>
+    /// <param name="options">The timeout and the retry count of this call, or null for the transport's.</param>
+    /// <param name="cancellationToken">Token that cancels the request.</param>
+    /// <returns>
+    /// The status code, the headers, the raw body, and in <c>Data</c> the decoded JSON of the
+    /// response (maps, lists, strings, numbers, booleans or null) when its content type is JSON and
+    /// its body is not empty, else null.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown before anything is sent when the method is not supported or the path does not start
+    /// with a slash and is not an absolute URL.
+    /// </exception>
+    /// <exception cref="ApiException">Thrown when the response status is not 2xx.</exception>
+    public {{builtin.Task}}<ApiResult<object?>> RequestAsync(
+        string method,
+        string path,
+        IReadOnlyDictionary<string, object?>? query = null,
+        IReadOnlyDictionary<string, string>? headers = null,
+        object? body = null,
+        RequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return _requestApi.SendAsync(
+            method,
+            path,
+            query,
+            headers,
+            body,
+            options,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _apiClient.Dispose();
+    }
+
+    /// <summary>
+    /// The API that sends the calls of <see cref="RequestAsync"/> through the pipeline of a
+    /// documented call.
+    /// </summary>
+    private sealed class RequestApi : BaseApi
+    {
+        private static readonly HashSet<string> Methods = new(
+            "{{{undocumented.methodList}}}".Split(", "),
+            StringComparer.Ordinal
+        );
+
+        private static readonly string[] JsonAccepts = ["application/json"];
+
+        public RequestApi(
+            IApiClient apiClient,
+            Configuration config,
+            IAuthenticator? authenticator,
+            IReadOnlyDictionary<string, IAuthenticator> schemeAuthenticators
+        )
+            : base(apiClient, config, authenticator, schemeAuthenticators) { }
+
+        public async {{builtin.Task}}<ApiResult<object?>> SendAsync(
+            string method,
+            string path,
+            IReadOnlyDictionary<string, object?>? query,
+            IReadOnlyDictionary<string, string>? headers,
+            object? body,
+            RequestOptions? options,
+            CancellationToken cancellationToken
+        )
+        {
+            ArgumentNullException.ThrowIfNull(method);
+            ArgumentNullException.ThrowIfNull(path);
+            string upper = method.ToUpperInvariant();
+            if (!Methods.Contains(upper))
+            {
+                throw new ArgumentException(
+                    "{{{undocumented.methodMessagePrefix}}}" + method + "'",
+                    nameof(method)
+                );
+            }
+            if (
+                !path.StartsWith('/')
+                && !path.StartsWith("http://", StringComparison.Ordinal)
+                && !path.StartsWith("https://", StringComparison.Ordinal)
+            )
+            {
+                throw new ArgumentException(
+                    "{{{undocumented.pathMessage}}}",
+                    nameof(path)
+                );
+            }
+            Dictionary<string, object?> queryParams = [];
+            if (query is not null)
+            {
+                foreach (KeyValuePair<string, object?> entry in query)
+                {
+                    object? value = QueryValue(entry.Value);
+                    if (value is not null)
+                    {
+                        queryParams[entry.Key] = value;
+                    }
+                }
+            }
+            Dictionary<string, string> headerParams = [];
+            ApiResult<object?> result = await InvokeApiForResultAsync<object?>(
+                    upper,
+                    path,
+                    queryParams,
+                    headerParams,
+                    body,
+                    JsonAccepts,
+                    "application/json",
+                    null,
+                    operationName: "Client.request",
+                    operationId: "{{{undocumented.hookOperationId}}}",
+                    urlTemplate: path,
+                    timeout: options?.Timeout,
+                    extraHeaders: headers,
+                    maxRetries: options?.MaxRetries,
+                    cancellationToken: cancellationToken
+                )
+                .ConfigureAwait(false);
+            string? responseType = ResponseHeaders.FirstOf(
+                result.Headers.GetValues("Content-Type")
+            );
+            if (
+                string.IsNullOrWhiteSpace(result.RawBody)
+                || !HeaderSelector.IsJsonMime(responseType)
+            )
+            {
+                return result;
+            }
+            return new ApiResult<object?>(
+                result.StatusCode,
+                Decode(result.RawBody),
+                result.RawBody,
+                result.Headers
+            );
+        }
+
+        private static object? QueryValue(object? value)
+        {
+            if (value is null)
+            {
+                return null;
+            }
+            if (value is System.Collections.IEnumerable items && !ObjectSerializer.IsScalar(value))
+            {
+                List<string> texts = [];
+                foreach (object? item in items)
+                {
+                    if (item is not null)
+                    {
+                        texts.Add(ObjectSerializer.Stringify(item));
+                    }
+                }
+                return texts;
+            }
+            return ObjectSerializer.Stringify(value);
+        }
+
+        private static object? Decode(string text)
+        {
+            try
+            {
+                using JsonDocument document = JsonDocument.Parse(
+                    text,
+                    new JsonDocumentOptions { MaxDepth = ObjectSerializer.MaxJsonDepth }
+                );
+                return Plain(document.RootElement);
+            }
+            catch (JsonException e)
+            {
+                throw new SerializationException($"Failed to deserialize JSON: {e.Message}", e);
+            }
+        }
+
+        private static object? Plain(JsonElement element)
+        {
+            if (element.ValueKind == JsonValueKind.Object)
+            {
+                Dictionary<string, object?> map = new(StringComparer.Ordinal);
+                foreach (JsonProperty property in element.EnumerateObject())
+                {
+                    map[property.Name] = Plain(property.Value);
+                }
+                return map;
+            }
+            if (element.ValueKind == JsonValueKind.Array)
+            {
+                List<object?> list = [];
+                foreach (JsonElement item in element.EnumerateArray())
+                {
+                    list.Add(Plain(item));
+                }
+                return list;
+            }
+            if (element.ValueKind == JsonValueKind.String)
+            {
+                return element.GetString();
+            }
+            if (element.ValueKind == JsonValueKind.Number)
+            {
+                if (element.TryGetInt64(out long whole))
+                {
+                    return whole;
+                }
+                return element.GetDouble();
+            }
+            if (element.ValueKind is JsonValueKind.True or JsonValueKind.False)
+            {
+                return element.GetBoolean();
+            }
+            return null;
+        }
+    }
+}

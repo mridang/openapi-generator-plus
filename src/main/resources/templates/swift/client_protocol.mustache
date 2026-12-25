@@ -1,0 +1,34 @@
+{{>api_info}}
+import Foundation
+
+{{#swiftClient.protocolParts}}
+{{#first}}
+/// The contract of ``{{clientClassName}}``: every API group typed as its group protocol, plus
+/// ``close()``. Depend on it instead of the class to substitute a hand-written fake client in your
+/// own tests; a fake client built from fake groups opens no connection, and closing it does
+/// nothing. Each group is an associated type so that ``{{clientClassName}}`` keeps its concrete
+/// group classes.
+{{/first}}
+{{#later}}
+
+/// The groups of ``{{clientClassName}}`` that ``{{clientInterfaceName}}`` does not hold. The Swift
+/// compiler accepts only a few hundred associated types in one protocol, so a client with more
+/// groups declares them in further protocols; a fake client conforms to all of them.
+{{/later}}
+public protocol {{protocolName}}: Sendable {
+{{#groups}}
+    /// The type of the {{classname}} group.
+    associatedtype {{classname}}Type: {{apiInterfaceName}}
+
+{{/groups}}
+{{#groups}}
+    /// API operations for the {{classname}} group.
+    var {{clientPropertyName}}: {{classname}}Type { get }
+
+{{/groups}}
+{{#first}}
+    /// Closes the client; a fake client has nothing to release.
+    func close()
+{{/first}}
+}
+{{/swiftClient.protocolParts}}

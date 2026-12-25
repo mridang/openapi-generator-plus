@@ -1,0 +1,16 @@
+val host = System.getenv("{{envBaseUrlVariable}}") ?: error("{{envBaseUrlVariable}} is not set")
+val token = System.getenv("{{envTokenVariable}}") ?: error("{{envTokenVariable}} is not set")
+{{#kotlinClient.examples}}
+{{clientClassName}}.withToken(host, token).use { client ->
+{{#returning}}
+    val result = runBlocking { client.{{property}}.{{operation.operationId}}() }
+    println(result)
+{{/returning}}
+{{#voidCallLines}}
+    {{{.}}}
+{{/voidCallLines}}
+}
+{{/kotlinClient.examples}}
+{{#kotlinClient.closedClientName}}
+{{{.}}}.withToken(host, token).close()
+{{/kotlinClient.closedClientName}}

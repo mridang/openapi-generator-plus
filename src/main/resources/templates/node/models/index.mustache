@@ -1,0 +1,5 @@
+{{>api_info}}
+
+{{#models}}
+export * from './{{model.classFilename}}{{importFileExtension}}';
+{{/models}}

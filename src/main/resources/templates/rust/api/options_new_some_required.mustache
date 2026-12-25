@@ -1,0 +1,17 @@
+    /// Creates a new {{className}}, requiring every required parameter up front.
+    ///
+    /// Required fields are taken as constructor arguments so they cannot be
+    /// silently omitted; optional fields start as `None` and are populated via
+    /// the chained setters below.
+    pub fn new({{#rustOptions.requiredFields}}{{name}}: {{{parameterType}}}, {{/rustOptions.requiredFields}}) -> Self {
+        Self {
+{{#rustOptions.fields}}
+            {{{constructorArgument}}}
+{{/rustOptions.fields}}
+            timeout: None,
+            max_retries: None,
+            headers: HashMap::new(),
+            raw_query: None,
+            raw_body: None,
+        }
+    }

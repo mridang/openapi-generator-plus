@@ -1,0 +1,16 @@
+//! A part of the models of the SDK. The SDK crate re-exports every model, so a path that names one in
+//! the SDK names the same item here.
+{{#modules}}
+mod {{{name}}};
+pub use {{{name}}}::*;
+{{/modules}}
+
+{{#coreModules}}
+pub(crate) use {{{coreName}}}::{{{name}}};
+{{/coreModules}}
+{{#base64CoreNames}}
+pub(crate) use {{{.}}}::base64_serde;
+{{/base64CoreNames}}
+{{#earlierCrates}}
+pub(crate) use {{{name}}}::*;
+{{/earlierCrates}}

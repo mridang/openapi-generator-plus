@@ -1,0 +1,84 @@
+defmodule {{moduleName}}.Models.{{classname}} do
+  {{#exDeprecations}}
+  {{{.}}}
+  {{/exDeprecations}}
+  @moduledoc "{{{exDoc}}}"
+
+  @typedoc "A value of any of the anyOf variants."
+  @type t :: term()
+
+  {{! Variants are kept in schema declaration order (composedSchemas); the bare anyOf set is alphabetical. }}
+  {{#when.exVariantLists}}
+  @doc "List of types defined in anyOf (OpenAPI v3), in declaration order."
+  @spec openapi_any_of() :: [String.t()]
+  def openapi_any_of do
+    [
+  {{#variants}}
+      "{{{listedType}}}"{{comma}}
+  {{/variants}}
+    ]
+  end
+
+  {{/when.exVariantLists}}
+{{#exClassVariants}}
+  @doc """
+  Wraps a `{{{typeText}}}` as a `{{classname}}`: the union value is the variant itself, so
+  this checks the type and returns it. Raises `ArgumentError` for any other value.
+  """
+  @spec from_{{snakeName}}({{moduleName}}.Models.{{{typeText}}}.t()) :: {{moduleName}}.Models.{{{typeText}}}.t()
+  def from_{{snakeName}}(%{__struct__: {{moduleName}}.Models.{{{typeText}}}} = value), do: value
+
+  def from_{{snakeName}}(value) do
+    raise ArgumentError,
+          "Expected a {{{typeText}}} for {{classname}}, got: #{inspect(value)}"
+  end
+
+  @doc "Whether a built `{{classname}}` value is a `{{{typeText}}}`."
+  @spec {{snakeName}}?(t()) :: boolean()
+  def {{snakeName}}?({{vendorExtensions.classSnakeName}}),
+    do: match?(%{__struct__: {{moduleName}}.Models.{{{typeText}}}}, {{vendorExtensions.classSnakeName}})
+
+  @doc "The `{{{typeText}}}` variant of a built `{{classname}}` value, or `nil` when it is another variant."
+  @spec as_{{snakeName}}(t()) :: {{moduleName}}.Models.{{{typeText}}}.t() | nil
+  def as_{{snakeName}}({{vendorExtensions.classSnakeName}}) do
+    if match?(%{__struct__: {{moduleName}}.Models.{{{typeText}}}}, {{vendorExtensions.classSnakeName}}),
+      do: {{vendorExtensions.classSnakeName}},
+      else: nil
+  end
+
+{{/exClassVariants}}
+  @doc "Build the appropriate type from data."
+  @spec build(term()) :: term()
+  def build(data) do
+    candidates =
+      openapi_any_of()
+      |> Enum.reject(& &1 == "AnyType")
+      |> Enum.map(fn type_name ->
+        fn d -> {{moduleName}}.ObjectSerializer.convert_to_type(d, type_name) end
+      end)
+
+    if "AnyType" in openapi_any_of() do
+      # AnyType admits any payload, so a payload no typed variant matches is
+      # still valid: keep it raw rather than raising.
+      case {{moduleName}}.ObjectSerializer.match_any_of(data, candidates) do
+        {:ok, value} -> value
+        :no_match -> data
+      end
+    else
+      # resolve_any_of raises on union no-match instead of returning nil,
+      # so an out-of-spec payload surfaces a loud error like the other SDKs.
+      {{moduleName}}.ObjectSerializer.resolve_any_of(data, candidates)
+    end
+  end
+
+  @doc "The first retained variant of a built value."
+  @spec actual_instance(t()) :: term()
+  def actual_instance(%{{moduleName}}.AnyOfComposite{instances: [first | _]}), do: first
+  def actual_instance(value), do: value
+
+  @doc "Every variant that matched, in schema declaration order."
+  @spec matched_instances(t()) :: [term()]
+  def matched_instances(%{{moduleName}}.AnyOfComposite{instances: instances}), do: instances
+  def matched_instances(nil), do: []
+  def matched_instances(value), do: [value]
+end

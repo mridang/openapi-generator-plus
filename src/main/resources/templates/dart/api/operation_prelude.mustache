@@ -1,0 +1,180 @@
+{{#vendorExtensions.dartOp.when.schemeSecured}}
+    {{! The credential of the security scheme this operation's spec names, set }}
+    {{! on the client; a scheme without a credential fails the call. }}
+    final Authenticator? auth = {{{vendorExtensions.dartOp.authenticatorCall}}};
+{{/vendorExtensions.dartOp.when.schemeSecured}}
+{{! Cross-cutting `required-nested-param-validation`: a REQUIRED query/header/ }}
+{{! form/cookie param carried on the Options object must be rejected at }}
+{{! runtime when missing, for parity with the SDKs that throw. }}
+{{! }}
+{{! Two cases: }}
+{{!  - Options REQUIRED (optionsParamRequired): the field is generated }}
+{{!    non-nullable (`final String foo;` + `required this.foo`), so a missing }}
+{{!    value is already rejected by Dart's sound null safety at construction }}
+{{!    and at the call boundary — the type system IS the guard. We still emit }}
+{{!    an explicit ArgumentError.checkNotNull so the enforcement point is }}
+{{!    uniform across SDKs and survives a value that slips past static typing }}
+{{!    (e.g. an unsound-null caller). checkNotNull is lint-safe: it is a }}
+{{!    method call, not a `== null` comparison on a non-nullable. }}
+{{!  - Options OPTIONAL: the object itself can be null, which would silently }}
+{{!    drop the required param; guard the whole object so the call throws }}
+{{!    instead of sending an incomplete request. }}
+{{! }}
+{{! For a REQUIRED STRING param we additionally reject the empty string "", }}
+{{! matching go/rust/swift/elixir which treat "" as "absent" for required }}
+{{! string params. The check is gated on guardsEmpty, so only a param typed as String has it and others are }}
+{{! unaffected. The null check above is preserved. }}
+{{#pathParams}}{{>api/required_check}}{{/pathParams}}
+{{#queryParams}}{{>api/required_check}}{{/queryParams}}
+{{#headerParams}}{{>api/required_check}}{{/headerParams}}
+{{#formParams}}{{>api/required_check}}{{/formParams}}
+{{#cookieParams}}{{>api/required_check}}{{/cookieParams}}
+
+    var path = '{{{vendorExtensions.decided.opUrlTemplate}}}';
+{{#pathParams}}
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll('{' + '{{{vendorExtensions.wireLiteral}}}' + '}', {{{vendorExtensions.decided.paramText.pathExpression}}});
+{{/pathParams}}
+{{#vendorExtensions.dartOp.when.serverSelection}}
+    if (server != null) {
+      final serverUrl = server.getUrl();
+      if (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) {
+        path = serverUrl + path;
+      }
+    }
+{{/vendorExtensions.dartOp.when.serverSelection}}
+
+    final queryParams = <String, Object?>{};
+{{#queryParams}}
+{{#vendorExtensions.dartQuery.requiredNullable}}
+    if (options.{{paramName}} == null) {
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = '';
+    } else {
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.guardedStyledQuery}}};
+    }
+{{/vendorExtensions.dartQuery.requiredNullable}}
+{{#vendorExtensions.dartQuery.allowEmpty}}
+{{#vendorExtensions.dartUnguarded}}
+    queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.plainStyledQuery}}};
+{{/vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartGuarded}}
+    if ({{{vendorExtensions.dartOptionsGuard}}}options.{{paramName}} != null) {
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.guardedStyledQuery}}};
+    }
+{{/vendorExtensions.dartGuarded}}
+{{/vendorExtensions.dartQuery.allowEmpty}}
+{{#vendorExtensions.dartQuery.deepObject}}
+{{#vendorExtensions.dartUnguarded}}
+    serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.decided.paramText.deepObjectReader}}}(options.{{paramName}})).forEach((k, v) {
+      queryParams[k] = v;
+    });
+
+{{/vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartGuarded}}
+    if ({{{vendorExtensions.dartOptionsGuard}}}options.{{paramName}} != null) {
+      serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.decided.paramText.deepObjectReader}}}(options.{{paramName}})).forEach((k, v) {
+        queryParams[k] = v;
+      });
+
+    }
+{{/vendorExtensions.dartGuarded}}
+{{/vendorExtensions.dartQuery.deepObject}}
+{{#vendorExtensions.decided.queryStrings}}
+{{#vendorExtensions.dartUnguarded}}
+    queryParams.addAll(serializeQueryString('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, const <String, String>{ {{#forms}}'{{{name}}}': '{{{form}}}'{{{separator}}}{{/forms}} }, const <String>{ {{#reserved}}'{{{name}}}'{{{separator}}}{{/reserved}} }));
+
+{{/vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartGuarded}}
+    if ({{{vendorExtensions.dartOptionsGuard}}}options.{{paramName}} != null) {
+      queryParams.addAll(serializeQueryString('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, const <String, String>{ {{#forms}}'{{{name}}}': '{{{form}}}'{{{separator}}}{{/forms}} }, const <String>{ {{#reserved}}'{{{name}}}'{{{separator}}}{{/reserved}} }));
+    }
+
+{{/vendorExtensions.dartGuarded}}
+{{/vendorExtensions.decided.queryStrings}}
+{{#vendorExtensions.dartQuery.plain}}
+{{#vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartQueryLeads}}
+
+{{/vendorExtensions.dartQueryLeads}}
+    queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.plainQueryValue}}};
+
+{{/vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartGuarded}}
+    if ({{{vendorExtensions.dartOptionsGuard}}}options.{{paramName}} != null) {
+{{#vendorExtensions.dartQueryLeads}}
+
+{{/vendorExtensions.dartQueryLeads}}
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.guardedQueryValue}}};
+
+    }
+{{/vendorExtensions.dartGuarded}}
+{{/vendorExtensions.dartQuery.plain}}
+{{/queryParams}}
+
+    final headerParams = <String, String>{};
+{{#headerParams}}
+{{#vendorExtensions.dartUnguarded}}
+    headerParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.headerValue}}};
+{{/vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartGuarded}}
+    if ({{{vendorExtensions.dartOptionsGuard}}}options.{{paramName}} != null) {
+      headerParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.headerValue}}};
+    }
+{{/vendorExtensions.dartGuarded}}
+{{/headerParams}}
+{{#vendorExtensions.dartOp.when.cookiesFlag}}
+    final cookieParts = <String>[];
+    /* RFC 6265 cookie-value grammar, identical to the auth-cookie path in
+       base_api. Operation cookie params are interpolated straight into the
+       Cookie request header, so an attacker-controlled CR/LF/control-char
+       value would otherwise smuggle in extra headers. cookiePairs validates
+       every assembled value the same way the auth-cookie path does and fails
+       closed with the same ArgumentError so header injection is impossible;
+       a single styled string becomes exactly `name=value`. */
+{{#cookieParams}}
+{{#vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartStyledCookies}}
+    cookieParts.addAll([cookiePairs({{{vendorExtensions.dartWire}}}, {{{vendorExtensions.decided.paramText.cookieValue}}}, {{vendorExtensions.dartExplode}})].where((pair) => pair.isNotEmpty));
+{{/vendorExtensions.dartStyledCookies}}
+{{#vendorExtensions.dartPlainCookies}}
+    cookieParts.add(cookiePairs({{{vendorExtensions.dartWire}}}, {{{vendorExtensions.decided.paramText.cookieValue}}}, false));
+{{/vendorExtensions.dartPlainCookies}}
+{{/vendorExtensions.dartUnguarded}}
+{{#vendorExtensions.dartGuarded}}
+    if ({{{vendorExtensions.dartOptionsGuard}}}options.{{paramName}} != null) {
+{{#vendorExtensions.dartStyledCookies}}
+      cookieParts.addAll([cookiePairs({{{vendorExtensions.dartWire}}}, {{{vendorExtensions.decided.paramText.cookieValue}}}, {{vendorExtensions.dartExplode}})].where((pair) => pair.isNotEmpty));
+{{/vendorExtensions.dartStyledCookies}}
+{{#vendorExtensions.dartPlainCookies}}
+      cookieParts.add(cookiePairs({{{vendorExtensions.dartWire}}}, {{{vendorExtensions.decided.paramText.cookieValue}}}, false));
+{{/vendorExtensions.dartPlainCookies}}
+    }
+{{/vendorExtensions.dartGuarded}}
+{{/cookieParams}}
+    if (cookieParts.isNotEmpty) {
+      headerParams['Cookie'] = cookieParts.join('; ');
+    }
+{{/vendorExtensions.dartOp.when.cookiesFlag}}
+
+{{#vendorExtensions.dartOp.when.formFlag}}
+{{>api/operation_prelude_form_flag}}
+{{/vendorExtensions.dartOp.when.formFlag}}
+{{#vendorExtensions.dartOp.bodyNames}}
+    final Object? requestBody = {{.}};
+{{/vendorExtensions.dartOp.bodyNames}}
+{{#vendorExtensions.dartOp.orderedTable}}
+    final {{argName}}Ordered = orderedParts({{argName}}, <PartEncoding>[{{{prefixText}}}], {{{itemText}}});
+    final Object? requestBody = {{argName}}Ordered;
+{{/vendorExtensions.dartOp.orderedTable}}
+{{#vendorExtensions.dartOp.nullBodyLines}}
+    final Object? requestBody = {{{.}}};
+{{/vendorExtensions.dartOp.nullBodyLines}}
+{{#vendorExtensions.decided.when.opHasMultipleConsumes}}
+{{>api/operation_prelude_op_has_multiple_consumes}}
+{{/vendorExtensions.decided.when.opHasMultipleConsumes}}

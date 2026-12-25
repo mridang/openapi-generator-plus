@@ -1,0 +1,111 @@
+{{#vendorExtensions.cs.when.deprecations}}
+/// <remarks>Deprecated.</remarks>
+[Obsolete("This schema is deprecated.")]
+{{/vendorExtensions.cs.when.deprecations}}
+{{#vendorExtensions.cs.externalLinks}}
+/// <seealso href="{{{url}}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
+{{/vendorExtensions.cs.externalLinks}}
+{{#vendorExtensions.cs.closedLines}}
+{{{.}}}
+{{/vendorExtensions.cs.closedLines}}
+{{#vendorExtensions.cs.converterLines}}
+{{{.}}}
+{{/vendorExtensions.cs.converterLines}}
+public {{{vendorExtensions.cs.abstractModifier}}}record {{classname}}{{{vendorExtensions.cs.parentText}}}{{{vendorExtensions.cs.decodeHookText}}}
+{
+{{#vendorExtensions.decided.when.discriminatedBase}}
+{{>allof_base_converter}}{{/vendorExtensions.decided.when.discriminatedBase}}    /// <summary>
+    /// Parameterless constructor used by System.Text.Json. Required members are
+    /// populated through their init accessors during deserialization, so no
+    /// constructor parameters are needed. This keeps the type trim-safe:
+    /// ILLink cannot strip the names of constructor parameters that do not
+    /// exist, so the model deserializes correctly under
+    /// <c>PublishTrimmed</c>/Blazor WASM, unlike a parameterized
+    /// <c>[JsonConstructor]</c>.
+    /// </summary>
+    [global::System.Text.Json.Serialization.JsonConstructor]
+    {{{vendorExtensions.cs.constructorModifier}}}{{classname}}()
+    {
+{{#vendorExtensions.cs.inheritedDefaults}}{{! keeps the line break }}
+        this.{{name}} = {{{defaultText}}};
+{{/vendorExtensions.cs.inheritedDefaults}}{{! keeps the line break }}
+    }
+
+    /// <summary>
+    /// Convenience constructor accepting every required property.
+    /// <c>[SetsRequiredMembers]</c> declares that it satisfies the
+    /// <c>required</c> members, so existing <c>new {{classname}}(...)</c> call
+    /// sites keep compiling. Its parameter names are never read by the
+    /// serializer, so they are safe to trim.
+    /// </summary>
+    [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    {{{vendorExtensions.cs.constructorModifier}}}{{classname}}({{#vendorExtensions.cs.requiredParameters}}{{{separator}}}{{{type}}} {{{name}}}{{/vendorExtensions.cs.requiredParameters}})
+    {
+        {{#vendorExtensions.decided.notedRequired}}
+        this.{{name}} = {{argName}};
+        {{/vendorExtensions.decided.notedRequired}}
+{{#vendorExtensions.cs.inheritedDefaults}}{{! keeps the line break }}
+        this.{{name}} = {{{defaultText}}};
+{{/vendorExtensions.cs.inheritedDefaults}}{{! keeps the line break }}
+    }
+
+{{>nested_enums}}
+{{>model_properties}}
+{{#vendorExtensions.decided.when.openProperties}}
+{{>models/model_object_has_noted_required_open_properties}}
+{{/vendorExtensions.decided.when.openProperties}}
+
+{{#vendorExtensions.decided.when.discriminatedBase}}
+    /// <summary>
+    /// Runs after a payload is decoded into this model. A required property
+    /// that arrived as an explicit null is refused here, with a
+    /// <see cref="global::System.Text.Json.JsonException"/>. Nothing is checked when a
+    /// model is constructed in code: the check belongs to decoding only.
+    /// </summary>
+    public virtual void OnDeserialized()
+    {
+{{#vars}}{{>decode_guard}}{{/vars}}    }
+
+{{/vendorExtensions.decided.when.discriminatedBase}}
+{{#vendorExtensions.cs.when.ownDeserialization}}
+{{>models/model_own_deserialization}}
+{{/vendorExtensions.cs.when.ownDeserialization}}
+    /// <summary>Value-equality based on all declared fields{{#vendorExtensions.cs.openPropertyDocLines}}
+    /// {{{.}}}{{/vendorExtensions.cs.openPropertyDocLines}}. Generated so
+    /// model instances work correctly as HashSet/Dictionary keys and in
+    /// test assertions.</summary>
+    public virtual bool Equals({{classname}}? other)
+    {
+        return other is not null
+            && (ReferenceEquals(this, other)
+                || {{{vendorExtensions.cs.emptyEqualityText}}}{{#vars}}{{>property_equality}}{{/vars}}{{#vendorExtensions.cs.structuralEqualsCalls}}
+                    && global::{{packageName}}.{{{.}}}{{/vendorExtensions.cs.structuralEqualsCalls}});
+    }
+
+    public override int GetHashCode()
+    {
+        HashCode hash = default;
+        {{#vars}}
+{{>property_hash}}
+        {{/vars}}
+        {{#vendorExtensions.decided.when.openProperties}}
+        hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.AdditionalProperties));
+        {{/vendorExtensions.decided.when.openProperties}}
+        return hash.ToHashCode();
+    }
+
+    /// <summary>Returns a string with every property, for debugging.</summary>
+    public override string ToString()
+    {
+        global::System.Text.StringBuilder sb = new();
+        sb.Append(this.GetType().Name).Append('{');
+        {{#vars}}
+{{>property_describe}}
+        {{/vars}}
+        {{#vendorExtensions.decided.when.openProperties}}
+        sb.Append("{{{vendorExtensions.cs.additionalPropertiesPrefix}}}").Append(global::{{packageName}}.ObjectSerializer.Describe(this.AdditionalProperties));
+        {{/vendorExtensions.decided.when.openProperties}}
+        sb.Append('}');
+        return sb.ToString();
+    }
+}

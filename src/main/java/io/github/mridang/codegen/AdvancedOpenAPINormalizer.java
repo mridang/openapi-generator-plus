@@ -6,7 +6,6 @@ import ch.qos.logback.core.Appender;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.rules.*;
 import io.swagger.v3.oas.models.OpenAPI;
-import org.openapitools.codegen.OpenAPINormalizer;
 import org.slf4j.LoggerFactory;
 
 import javax.annotation.Nullable;
@@ -21,14 +20,19 @@ import java.util.Map;
  * normalization logic has completed, ensuring a consistent and predictable
  * transformation pipeline.
  */
-public class AdvancedOpenAPINormalizer extends OpenAPINormalizer {
+public class AdvancedOpenAPINormalizer extends StableOpenAPINormalizer {
 
     private static final String RULE_STRIP_PARAMS = "STRIP_PARAMS";
     private static final String RULE_CLEAN_EMPTY_REQUEST_BODIES = "CLEAN_EMPTY_REQUEST_BODIES";
     private static final String RULE_ONLY_ALLOW_JSON = "ONLY_ALLOW_JSON";
     private static final String RULE_FILTER_PATHS = "FILTER_PATHS";
+    private static final String RULE_FILTER_METHODS = "FILTER_METHODS";
+    private static final String RULE_EXCLUDE_METHODS = "EXCLUDE_METHODS";
+    private static final String RULE_FILTER_TAGS = "FILTER_TAGS";
+    private static final String RULE_EXCLUDE_TAGS = "EXCLUDE_TAGS";
     private static final String RULE_GARBAGE_COLLECT = "GARBAGE_COLLECT_COMPONENTS";
     private static final String RULE_SCRIPTABLE = "RUN_SCRIPT";
+    private static final String RULE_CONTENT_ENCODING = "CONTENT_ENCODING";
     @Nullable
     private final Logger customLogger;
     private final Map<String, String> customRules;
@@ -47,8 +51,8 @@ public class AdvancedOpenAPINormalizer extends OpenAPINormalizer {
 
         org.slf4j.Logger slf4jLogger = LoggerFactory.getLogger(AdvancedOpenAPINormalizer.class);
 
-        if (slf4jLogger instanceof Logger) {
-            this.customLogger = (Logger) slf4jLogger;
+        if (slf4jLogger instanceof Logger logger) {
+            this.customLogger = logger;
             Logger parentLogger = (Logger) LoggerFactory.getLogger("org.openapitools");
             Iterator<Appender<ILoggingEvent>> appenderIterator = parentLogger.iteratorForAppenders();
             while (appenderIterator.hasNext()) {
@@ -81,17 +85,35 @@ public class AdvancedOpenAPINormalizer extends OpenAPINormalizer {
      */
     @Override
     protected void normalize() {
+        SpecPreChecks.run(this.openAPI, getLogger());
         super.normalize();
         getLogger().info("Default normalization complete. Applying custom rules...");
 
+        SpecWarnings.check(this.openAPI, Boolean.getBoolean(SpecWarnings.STRICT_PROPERTY), getLogger());
+
+        applyRule(RULE_CONTENT_ENCODING, new ContentEncodingRule());
         applyRule(RULE_STRIP_PARAMS, new StripParametersRule());
         applyRule(RULE_CLEAN_EMPTY_REQUEST_BODIES, new CleanEmptyRequestBodiesRule());
         applyRule(RULE_ONLY_ALLOW_JSON, new OnlyAllowJsonRule());
         applyRule(RULE_FILTER_PATHS, new FilterPathsRule());
+        applyRule(RULE_FILTER_METHODS, new FilterOperationsRule(
+            RULE_FILTER_METHODS, FilterOperationsRule.Target.METHODS, false));
+        applyRule(RULE_EXCLUDE_METHODS, new FilterOperationsRule(
+            RULE_EXCLUDE_METHODS, FilterOperationsRule.Target.METHODS, true));
+        applyRule(RULE_FILTER_TAGS, new FilterOperationsRule(
+            RULE_FILTER_TAGS, FilterOperationsRule.Target.TAGS, false));
+        applyRule(RULE_EXCLUDE_TAGS, new FilterOperationsRule(
+            RULE_EXCLUDE_TAGS, FilterOperationsRule.Target.TAGS, true));
         applyRule(RULE_SCRIPTABLE, new ScriptableRule());
         applyRule(RULE_GARBAGE_COLLECT, new GarbageCollectComponentsRule());
+        KeepTitledSchemasApartRule.mark(this.openAPI, getLogger());
 
         getLogger().info("All custom normalizations applied.");
+    }
+
+    @Override
+    protected Filter createFilter(OpenAPI openApi, String filters) {
+        return new PreNormalizer.DeclaredMethodFilter(filters);
     }
 
     /**

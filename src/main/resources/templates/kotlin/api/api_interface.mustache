@@ -1,0 +1,48 @@
+{{>api_info}}
+@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)
+
+package {{package}}
+
+import {{invokerPackage}}.ApiResult
+{{#kotlinApi.streamImports}}
+{{{.}}}
+{{/kotlinApi.streamImports}}
+{{#imports}}import {{import}}
+{{/imports}}
+{{#optionsImports}}
+import {{package}}.options.{{optionsClassName}}
+{{/optionsImports}}
+{{#kotlinApi.groups}}
+{{#operation}}
+{{#vendorExtensions.op.successVariants}}
+{{{importLine}}}
+{{/vendorExtensions.op.successVariants}}
+{{/operation}}
+{{/kotlinApi.groups}}
+
+{{#kotlinApi.groups}}
+/**
+ * {{apiInterfaceName}} is the contract of [{{classname}}]: every operation of the {{baseName}}
+ * API group and its `WithHttpInfo` variant. Depend on it instead of the class to substitute a
+ * hand-written fake in your own tests. A fake overrides the full form of each operation; the
+ * default values of the parameters live here, so an override does not restate them.
+ */
+interface {{apiInterfaceName}} {
+{{#operation}}
+{{#vendorExtensions.kt.streamOnly}}
+
+    /** The `{{operationId}}` operation as a stream; it has no buffered form. */
+{{#vendorExtensions.kt.deprecatedAnnotations}}
+    {{{.}}}
+{{/vendorExtensions.kt.deprecatedAnnotations}}
+    suspend fun {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{typeOwner}}{{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullDefault}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.requestContentParameter}}}, streamOptions: StreamOptions? = null): {{{returnType}}}
+{{/vendorExtensions.kt.streamOnly}}
+{{#vendorExtensions.kt.buffered}}
+{{>api/api_interface_buffered_call}}
+{{/vendorExtensions.kt.buffered}}
+{{#vendorExtensions.kt.paged}}
+{{>api/operation_pages_interface}}
+{{/vendorExtensions.kt.paged}}
+{{/operation}}
+}
+{{/kotlinApi.groups}}

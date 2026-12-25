@@ -1,0 +1,49 @@
+/// {{{docLine}}}
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
+pub enum {{typeName}} {
+{{#members}}
+    /// {{{doc}}}
+{{#defaultAttributes}}
+    {{{.}}}
+{{/defaultAttributes}}
+    {{name}},
+{{/members}}
+}
+
+impl serde::Serialize for {{typeName}} {
+    /// Writes the declared wire value, typed as the enum's JSON number or boolean.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let value: {{{rawType}}} = match self {
+{{#members}}
+            {{typeName}}::{{name}} => {{{literal}}},
+{{/members}}
+        };
+        <{{{rawType}}} as serde::Serialize>::serialize(&value, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for {{typeName}} {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    #[allow(clippy::float_cmp, clippy::bool_comparison)]
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <{{{rawType}}} as serde::Deserialize>::deserialize(deserializer)?;
+{{#members}}
+        if value == {{{literal}}} {
+            return Ok({{typeName}}::{{name}});
+        }
+{{/members}}
+        Err(serde::de::Error::custom(format!("Unexpected value '{value}' for enum {{typeName}}")))
+    }
+}
+
+impl {{typeName}} {
+    /// Returns all allowed values of {{typeName}}.
+    pub fn all_values() -> Vec<{{typeName}}> {
+        vec![
+{{#members}}
+            {{typeName}}::{{name}},
+{{/members}}
+        ]
+    }
+}

@@ -1,0 +1,269 @@
+package io.github.mridang.codegen.generators.java;
+
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.model.DocText;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
+import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenProperty;
+import org.openapitools.codegen.model.ModelMap;
+
+/**
+ * The lists the logicless templates of the Java README and SKILLS file loop over, read as {@code
+ * javaDocs}. Every answer is read from the template data when it is asked for.
+ */
+public final class JavaDocsView {
+
+    private final Map<String, Object> data;
+    private final Map<String, Object> properties;
+    private final DocText docText;
+
+    JavaDocsView(Map<String, Object> data, Map<String, Object> properties, DocText docText) {
+        this.data = data;
+        this.properties = properties;
+        this.docText = docText;
+    }
+
+    private @Nullable Object value(String key) {
+        final Object own = data.get(key);
+        return own != null ? own : properties.get(key);
+    }
+
+
+
+    private List<Object> present(String key) {
+        final Object found = value(key);
+        return OptionalBlock.isSet(found) ? List.of(found) : List.of();
+    }
+
+    private List<?> rows(String key) {
+        final Object found = value(key);
+        return found instanceof List ? (List<?>) found : List.of();
+    }
+
+
+    /** The summary of the API. */
+    public List<Object> summaries() {
+        return present("appSummary");
+    }
+
+    /** The name of the contact. */
+    public List<Object> contacts() {
+        return present("infoContactName");
+    }
+
+    /** The email address of the contact. */
+    public List<Object> contactEmails() {
+        return present("infoContactEmail");
+    }
+
+    /** The web address of the contact. */
+    public List<Object> contactUrls() {
+        return present("infoContactUrl");
+    }
+
+    /** The terms of service of the API. */
+    public List<Object> terms() {
+        return present("infoTermsOfService");
+    }
+
+    /** The license of the API, with its address when there is one. */
+    public List<Map<String, Object>> licenses() {
+        final Object name = value("licenseName");
+        if (!OptionalBlock.isSet(name)) {
+            return List.of();
+        }
+        return List.of(Map.of("name", String.valueOf(name), "urls", present("licenseUrl")));
+    }
+
+    /** The repository of the package. */
+    public List<Object> repositories() {
+        return present("repositoryUrl");
+    }
+
+    /** The homepage of the package. */
+    public List<Object> homepages() {
+        return present("homepageUrl");
+    }
+
+    /** The documentation of the package. */
+    public List<Object> documentation() {
+        return present("documentationUrl");
+    }
+
+    /** The issue tracker of the package. */
+    public List<Object> issueTrackers() {
+        return present("issueTrackerUrl");
+    }
+
+    /** The authors of the package. */
+    public List<Object> authors() {
+        return present("authors");
+    }
+
+
+
+
+
+
+
+
+
+    /** The described security schemes, each description on one line. */
+    public List<Map<String, Object>> describedSchemes() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final Object scheme : rows("securitySchemeDescriptions")) {
+            final Map<?, ?> found = (Map<?, ?>) scheme;
+            final Map<String, Object> row = new HashMap<>();
+            row.put("schemeId", found.get("schemeId"));
+            row.put("text", docText.singleLine(String.valueOf(found.get("description"))));
+            out.add(row);
+        }
+        return out;
+    }
+
+    private List<Map<?, ?>> groups() {
+        final List<Map<?, ?>> out = new ArrayList<>();
+        final Object info = value("apiInfo");
+        if (info instanceof Map) {
+            final Object apis = ((Map<?, ?>) info).get("apis");
+            if (apis instanceof List) {
+                for (final Object api : (List<?>) apis) {
+                    final Object operations = ((Map<?, ?>) api).get("operations");
+                    if (operations instanceof Map) {
+                        out.add((Map<?, ?>) operations);
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    private static List<?> operationsOf(Map<?, ?> group) {
+        final Object operations = group.get("operation");
+        return operations instanceof List ? (List<?>) operations : List.of();
+    }
+
+    private static Map<?, ?> decorators(CodegenOperation operation) {
+        final Object found = operation.vendorExtensions.get("op");
+        return found instanceof Map ? (Map<?, ?>) found : Map.of();
+    }
+
+    /** One row per operation of the client, with the OAuth scopes it asks for. */
+    public List<Map<String, Object>> scopeRows() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final Map<?, ?> group : groups()) {
+            for (final Object item : operationsOf(group)) {
+                final CodegenOperation operation = (CodegenOperation) item;
+                final Map<?, ?> op = decorators(operation);
+                final boolean scoped = OptionalBlock.isSet(op.get("hasScopeSummary"));
+                final Map<String, Object> row = new HashMap<>();
+                row.put("operationId", operation.operationId);
+                row.put("httpMethod", operation.httpMethod);
+                row.put("path", operation.path);
+                row.put("scopeText", scoped ? String.valueOf(op.get("scopeSummary")) : "none");
+                out.add(row);
+            }
+        }
+        return out;
+    }
+
+    static Map<String, Object> snippet(CodegenOperation operation, @Nullable Object property) {
+        final Map<?, ?> op = decorators(operation);
+        final Map<String, Object> out = new HashMap<>();
+        out.put("vendorExtensions", operation.vendorExtensions);
+        out.put("operationId", operation.operationId);
+        out.put("group", property);
+        out.put("bodyModels", operation.bodyParam != null && operation.bodyParam.isModel
+                ? List.of(operation.bodyParam.dataType)
+                : List.of());
+        out.put("typedItems", OptionalBlock.when(OptionalBlock.isSet(op.get("streamTyped"))));
+        out.put("returning", OptionalBlock.when(operation.returnType != null));
+        out.put("voiding", OptionalBlock.when(operation.returnType == null));
+        final List<Map<String, Object>> passed = new ArrayList<>();
+        final Object signature = op.get("signatureArgsNoServer");
+        for (final Object argument : signature instanceof List ? (List<?>) signature : List.of()) {
+            final Map<String, Object> row = new HashMap<>();
+            row.put("paramName", ((Map<?, ?>) argument).get("paramName"));
+            row.put("lead", passed.isEmpty() ? "" : ", ");
+            passed.add(row);
+        }
+        out.put("passed", passed);
+        final Object paging = op.get("pagination");
+        final Map<?, ?> pagination = paging instanceof Map ? (Map<?, ?>) paging : Map.of();
+        final Object itemModel = pagination.get("itemModel");
+        out.put("itemModels", OptionalBlock.isSet(itemModel) ? List.of(String.valueOf(itemModel)) : List.of());
+        final boolean token = OptionalBlock.isSet(pagination.get("isToken"));
+        final boolean link = OptionalBlock.isSet(pagination.get("isLink"));
+        out.put("pageCursorType", (token ? java.util.Objects.toString(pagination.get("cursorType"), "") : "") + (link ? "Void" : ""));
+        return out;
+    }
+
+    private List<Map<String, Object>> example(String flag, String operationKey, String groupKey) {
+        final Object found = value(operationKey);
+        if (!OptionalBlock.isSet(value(flag)) || !(found instanceof CodegenOperation codegenOperation)) {
+            return List.of();
+        }
+        final Object group = value(groupKey);
+        final Object property = group instanceof Map ? ((Map<?, ?>) group).get("clientPropertyName") : null;
+        return List.of(snippet(codegenOperation, property));
+    }
+
+
+    /** The download the README shows. */
+    public List<Map<String, Object>> binaryExamples() {
+        return example("hasBinaryStreamOperation", "binaryStreamOperation", "binaryStreamGroup");
+    }
+
+
+    /** The JSON Lines stream the README shows. */
+    public List<Map<String, Object>> jsonLinesExamples() {
+        return example("hasJsonLinesStreamOperation", "jsonLinesStreamOperation", "jsonLinesStreamGroup");
+    }
+
+
+    /** The event stream the README shows. */
+    public List<Map<String, Object>> eventExamples() {
+        return example("hasSseStreamOperation", "sseStreamOperation", "sseStreamGroup");
+    }
+
+
+    /** The paged list the README shows. */
+    public List<Map<String, Object>> pagedExamples() {
+        return example("hasPagedOperation", "pagedOperation", "pagedGroup");
+    }
+
+    /** The first operation of the first group, which the SKILLS file calls in its examples. */
+    public List<Map<String, Object>> firstCalls() {
+        final List<Map<?, ?>> groups = groups();
+        if (groups.isEmpty() || operationsOf(groups.getFirst()).isEmpty()) {
+            return List.of();
+        }
+        final Map<?, ?> group = groups.getFirst();
+        return List.of(snippet((CodegenOperation) operationsOf(group).getFirst(), group.get("clientPropertyName")));
+    }
+
+    /** The first model and its first property, when the model is a class that has one. */
+    public List<Map<String, Object>> modelExamples() {
+        final List<?> models = rows("models");
+        if (models.isEmpty()) {
+            return List.of();
+        }
+        final CodegenModel model = ((ModelMap) models.getFirst()).getModel();
+        if (model.isEnum || model.vars.isEmpty()) {
+            return List.of();
+        }
+        final CodegenProperty property = model.vars.getFirst();
+        final Map<String, Object> out = new HashMap<>();
+        out.put("classname", model.classname);
+        out.put("name", property.name);
+        out.put("nestedTypes", property.isEnum ? List.of(String.valueOf(property.datatypeWithEnum)) : List.of());
+        out.put("plainTypes", property.isEnum ? List.of() : List.of(String.valueOf(property.dataType)));
+        return List.of(out);
+    }
+}

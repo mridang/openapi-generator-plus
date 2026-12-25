@@ -1,0 +1,234 @@
+package {{package}};
+
+import {{invokerPackage}}.ApiHttpResponse;
+{{#javaHeaders.parserImport}}
+import {{invokerPackage}}.errors.SerializationException;
+{{/javaHeaders.parserImport}}
+{{#javaHeaders.decimalImport}}
+import java.math.BigDecimal;
+{{/javaHeaders.decimalImport}}
+{{#javaHeaders.when.usesDateTime}}
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
+{{/javaHeaders.when.usesDateTime}}
+{{#javaHeaders.splitListImport}}
+import java.util.ArrayList;
+{{/javaHeaders.splitListImport}}
+{{#javaHeaders.listImport}}
+import java.util.List;
+{{/javaHeaders.listImport}}
+{{#javaHeaders.readersImport}}
+import java.util.function.BiFunction;
+{{/javaHeaders.readersImport}}
+{{#javaHeaders.numericImport}}
+import java.util.regex.Pattern;
+{{/javaHeaders.numericImport}}
+import javax.annotation.Nullable;
+
+/**
+ * The response headers the {{operationId}} operation declares, read in their declared types.
+ *
+ * <p>Build it from the headers of a raw response with {@link #from(ApiHttpResponse.ResponseHeaders)}.
+ * A header the response does not carry is {@code null}.
+ */
+public final class {{className}} {
+{{#javaHeaders.when.usesFractional}}
+    /** A decimal number: an optional sign, digits, an optional fraction and exponent. */
+    private static final Pattern DECIMAL =
+            Pattern.compile("[+-]?(\\d+(\\.\\d*)?|\\.\\d+)([eE][+-]?\\d+)?");
+{{/javaHeaders.when.usesFractional}}
+{{#javaHeaders.when.usesIntegral}}
+
+    /** A base-10 integer with an optional sign. */
+    private static final Pattern INTEGRAL = Pattern.compile("[+-]?\\d+");
+{{/javaHeaders.when.usesIntegral}}
+{{#javaHeaders.fields}}
+
+    /** The {{{headerNameDoc}}} header. */
+    @Nullable private final {{{fieldType}}} {{varName}};
+{{/javaHeaders.fields}}
+
+    private {{className}}(ApiHttpResponse.ResponseHeaders headers) {
+{{#javaHeaders.fields}}
+{{#cookieReads}}
+        this.{{varName}} = readLines(headers, "{{{wireLiteral}}}");
+{{/cookieReads}}
+{{#textListReads}}
+        this.{{varName}} = readList(headers, "{{{wireLiteral}}}", (name, value) -> value);
+{{/textListReads}}
+{{#parsedListReads}}
+        this.{{varName}} = readList(headers, "{{{wireLiteral}}}", {{className}}::{{parser}});
+{{/parsedListReads}}
+{{#textReads}}
+        this.{{varName}} = read(headers, "{{{wireLiteral}}}", (name, value) -> value);
+{{/textReads}}
+{{#parsedReads}}
+        this.{{varName}} = read(headers, "{{{wireLiteral}}}", {{className}}::{{parser}});
+{{/parsedReads}}
+{{/javaHeaders.fields}}
+    }
+
+    /**
+     * Reads the declared headers from the headers of a raw response, matching the names without
+     * regard to case. A {@code Set-Cookie} row takes every line; every other row takes the value.
+     *
+     * @param headers the response headers, as {@code ApiResult.headers()} returns them
+     * @return the typed headers; a header the response does not carry is {@code null}
+{{#javaHeaders.parserThrowsDoc}}
+     * @throws SerializationException if a header value does not parse as its declared type
+{{/javaHeaders.parserThrowsDoc}}
+     */
+    public static {{className}} from(ApiHttpResponse.ResponseHeaders headers) {
+        return new {{className}}(headers);
+    }
+{{#javaHeaders.fields}}
+
+    /**
+     * Returns the {{{headerNameDoc}}} header.
+{{#headerDescriptions}}
+     *
+     * <p>{{{.}}}
+{{/headerDescriptions}}
+{{#headerExamples}}
+     *
+     * <p>Example: {{{.}}}
+{{/headerExamples}}
+     *
+     * @return the value, or {@code null} when the response does not carry the header
+     */
+    @Nullable
+    public {{{fieldType}}} {{varName}}() {
+{{#listReturns}}
+        return {{varName}} == null ? null : List.copyOf({{varName}});
+{{/listReturns}}
+{{#valueReturns}}
+        return {{varName}};
+{{/valueReturns}}
+    }
+{{/javaHeaders.fields}}
+
+{{#javaHeaders.when.hasScalar}}
+
+    @Nullable
+    private static <T> T read(
+            ApiHttpResponse.ResponseHeaders headers, String name, BiFunction<String, String, T> parser) {
+        String value = headers.firstValue(name).orElse(null);
+        return value == null ? null : parser.apply(name, value);
+    }
+{{/javaHeaders.when.hasScalar}}
+{{#javaHeaders.when.hasSplitList}}
+
+    @Nullable
+    private static <T> List<T> readList(
+            ApiHttpResponse.ResponseHeaders headers, String name, BiFunction<String, String, T> parser) {
+        List<String> lines = headers.allValues(name);
+        if (lines.isEmpty()) {
+            return null;
+        }
+        List<T> items = new ArrayList<>();
+        for (String line : lines) {
+            for (String item : line.split(",", -1)) {
+                items.add(parser.apply(name, item.trim()));
+            }
+        }
+        return List.copyOf(items);
+    }
+{{/javaHeaders.when.hasSplitList}}
+{{#javaHeaders.when.hasSetCookie}}
+
+    /** The lines of a repeated header, one item each; {@code null} when the response does not carry it. */
+    @Nullable
+    private static List<String> readLines(ApiHttpResponse.ResponseHeaders headers, String name) {
+        List<String> lines = headers.allValues(name);
+        return lines.isEmpty() ? null : lines;
+    }
+{{/javaHeaders.when.hasSetCookie}}
+{{#javaHeaders.when.parserFlag}}
+
+    private static SerializationException invalid(String name, String kind, String value) {
+        return invalid(name, kind, value, null);
+    }
+
+    private static SerializationException invalid(
+            String name, String kind, String value, @Nullable Throwable cause) {
+        return new SerializationException(
+                "Response header '" + name + "' is not a valid " + kind + ": '" + value + "'",
+                cause, 0, null, null, null, null);
+    }
+{{/javaHeaders.when.parserFlag}}
+{{#javaHeaders.when.integer}}
+
+    private static Integer parseInteger(String name, String value) {
+        if (!INTEGRAL.matcher(value).matches()) {
+            throw invalid(name, "integer", value);
+        }
+        try {
+            return Integer.valueOf(value);
+        } catch (NumberFormatException e) {
+            throw invalid(name, "integer", value, e);
+        }
+    }
+{{/javaHeaders.when.integer}}
+{{#javaHeaders.when.usesLong}}
+
+    private static Long parseLong(String name, String value) {
+        if (!INTEGRAL.matcher(value).matches()) {
+            throw invalid(name, "long", value);
+        }
+        try {
+            return Long.valueOf(value);
+        } catch (NumberFormatException e) {
+            throw invalid(name, "long", value, e);
+        }
+    }
+{{/javaHeaders.when.usesLong}}
+{{#javaHeaders.when.usesBoolean}}
+
+    private static Boolean parseBoolean(String name, String value) {
+        if ("true".equals(value)) {
+            return Boolean.TRUE;
+        }
+        if ("false".equals(value)) {
+            return Boolean.FALSE;
+        }
+        throw invalid(name, "boolean", value);
+    }
+{{/javaHeaders.when.usesBoolean}}
+{{#javaHeaders.when.usesFloat}}
+
+    private static Float parseFloat(String name, String value) {
+        if (!DECIMAL.matcher(value).matches()) {
+            throw invalid(name, "number", value);
+        }
+        return Float.valueOf(value);
+    }
+{{/javaHeaders.when.usesFloat}}
+{{#javaHeaders.when.usesDouble}}
+
+    private static Double parseDouble(String name, String value) {
+        if (!DECIMAL.matcher(value).matches()) {
+            throw invalid(name, "number", value);
+        }
+        return Double.valueOf(value);
+    }
+{{/javaHeaders.when.usesDouble}}
+{{#javaHeaders.when.decimalFlag}}
+
+    private static BigDecimal parseBigDecimal(String name, String value) {
+        if (!DECIMAL.matcher(value).matches()) {
+            throw invalid(name, "number", value);
+        }
+        return new BigDecimal(value);
+    }
+{{/javaHeaders.when.decimalFlag}}
+{{#javaHeaders.when.usesDateTime}}
+
+    private static OffsetDateTime parseOffsetDateTime(String name, String value) {
+        try {
+            return {{invokerPackage}}.ObjectSerializer.parseDateTime(value);
+        } catch (DateTimeParseException e) {
+            throw invalid(name, "date-time", value, e);
+        }
+    }
+{{/javaHeaders.when.usesDateTime}}
+}

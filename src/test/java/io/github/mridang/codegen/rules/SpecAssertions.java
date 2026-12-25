@@ -68,20 +68,15 @@ public final class SpecAssertions {
             PathItem pathItem = paths.get(path);
             assertNotNull(pathItem, "PathItem for '" + path + "' should not be null");
 
-            Operation operation;
-            switch (method) {
-                case GET:
-                    operation = pathItem.getGet();
-                    break;
-                case POST:
-                    operation = pathItem.getPost();
-                    break;
-                case PUT:
-                    operation = pathItem.getPut();
-                    break;
-                default:
-                    throw new IllegalArgumentException("Unsupported HTTP method for test: " + method);
-            }
+            Operation operation =
+                    switch (method) {
+                        case GET -> pathItem.getGet();
+                        case POST -> pathItem.getPost();
+                        case PUT -> pathItem.getPut();
+                        default ->
+                                throw new IllegalArgumentException(
+                                        "Unsupported HTTP method for test: " + method);
+                    };
             assertNotNull(operation, "Operation for " + method + " " + path + " should not be null");
 
             return new OperationAsserter(operation, this);
@@ -192,6 +187,7 @@ public final class SpecAssertions {
             this.actual = actual;
         }
 
+        @SuppressWarnings("unused")
         public void hasNoContent() {
             assertTrue(actual.getContent() == null || actual.getContent().isEmpty());
         }

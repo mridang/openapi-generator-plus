@@ -1,0 +1,141 @@
+/// {{{docLine}}}
+{{#deprecations}}
+{{{.}}}
+{{/deprecations}}
+{{#externalDocs}}
+/// See {{{url}}} {{{prose}}}
+{{/externalDocs}}
+{{#nestedEnums}}
+/// Typed enum for {{modelName}}.{{declaringField}}.
+{{>models/enum_body}}
+
+{{/nestedEnums}}
+{{#tupleTypes}}
+public typealias {{modelName}} = ({{#storedFields}}{{{typeText}}}{{separator}}{{/storedFields}})
+
+/* A tuple cannot conform to Codable, so a response or a union reads and writes it through this box. */
+struct {{modelName}}TupleBox: Codable, Sendable {
+    let value: {{modelName}}
+
+    init(value: {{modelName}}) {
+        self.value = value
+    }
+
+    init(from decoder: Decoder) throws {
+        var container = try decoder.unkeyedContainer()
+        guard container.count == {{itemCount}} else {
+            throw DecodingError.dataCorruptedError(
+                in: container,
+                debugDescription: "Expected an array of {{itemCount}} elements, found \(container.count ?? 0)")
+        }
+{{#storedFields}}
+        let element{{position}} = try container.decode(({{{typeText}}}).self)
+{{/storedFields}}
+        value = ({{#storedFields}}element{{position}}{{separator}}{{/storedFields}})
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.unkeyedContainer()
+        let ({{#storedFields}}element{{position}}{{separator}}{{/storedFields}}) = value
+{{#storedFields}}
+        try container.encode(element{{position}})
+{{/storedFields}}
+    }
+}
+{{/tupleTypes}}
+{{#structs}}
+public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
+{{#properties}}
+{{#descriptions}}
+    /// {{{.}}}
+{{/descriptions}}
+{{#examples}}
+    /// Example: {{{.}}}
+{{/examples}}
+{{#pluralExamples}}
+    /// ## {{{summary}}}
+    /// {{{prose}}}
+    /// ```json
+    /// {{{value}}}
+    /// ```
+{{/pluralExamples}}
+{{#readOnlyNotes}}
+    /// {{{.}}}
+{{/readOnlyNotes}}
+{{#writeOnlyNotes}}
+    /// {{{.}}}
+{{/writeOnlyNotes}}
+{{#deprecations}}
+    {{{.}}}
+{{/deprecations}}
+    {{{declaration}}} {{name}}: {{{typeText}}}
+{{/properties}}
+{{#when.hasTupleField}}
+
+    /* A tuple is not Hashable and an optional tuple is not Equatable, so a model that holds one compares and hashes it here. */
+    public static func == (lhs: {{modelName}}, rhs: {{modelName}}) -> Bool {
+        return {{#storedFields}}{{{equality}}}{{{conjunction}}}{{/storedFields}}
+    }
+
+    public func hash(into hasher: inout Hasher) {
+{{#storedFields}}
+{{#hashLines}}
+        {{{.}}}
+{{/hashLines}}
+{{/storedFields}}
+    }
+{{/when.hasTupleField}}
+{{#additionals}}
+
+    /// Additional properties not defined in the schema.
+    public let additionalProperties: [String: {{{type}}}]
+{{/additionals}}
+
+{{#when.hasFields}}
+    enum CodingKeys: String, CodingKey, CaseIterable {
+{{#storedFields}}
+        case {{name}} = "{{{wireLiteral}}}"
+{{/storedFields}}
+    }
+{{/when.hasFields}}
+
+{{#coded}}
+{{>models/struct_coding}}
+{{/coded}}
+}
+{{/structs}}
+{{#when.hasPassword}}
+
+/* A `format: password` property never reaches a log: reflection, print and
+   dump show it as {{secretPlaceholder}}. The wire form is unchanged. */
+extension {{modelName}}: CustomReflectable {
+    public var customMirror: Mirror {
+        return Mirror(
+            self,
+            children: [
+{{#storedFields}}
+                (label: "{{name}}", value: {{{mirroredValue}}}),
+{{/storedFields}}
+            ],
+            displayStyle: .struct)
+    }
+}
+{{/when.hasPassword}}
+{{#when.openModels}}
+
+/// A coding key that can represent any string value.
+private struct DynamicCodingKey: CodingKey {
+    var stringValue: String
+    var intValue: Int?
+
+    init(stringValue: String) {
+        self.stringValue = stringValue
+        self.intValue = nil
+    }
+
+    init?(intValue: Int) {
+        self.stringValue = String(intValue)
+        self.intValue = intValue
+    }
+}
+{{/when.openModels}}

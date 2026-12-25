@@ -1,0 +1,140 @@
+
+    /**
+     * {{{summary}}}
+     *
+     * Returns the items as a lazy [Paginator]: no request is sent until you first collect its items
+     * or its pages, and each next page is requested only when you ask for more. Every page is an
+     * ordinary call of [{{vendorExtensions.op.httpInfoName}}], with the same options on each page.
+{{#vendorExtensions.kt.token}}
+     * The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is where the list
+     * starts, and the page after each one is requested with the `{{vendorExtensions.op.pagination.responseProperty}}`
+     * it returned.
+{{/vendorExtensions.kt.token}}
+{{#vendorExtensions.kt.id}}
+     * The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is where the list
+     * starts, the page after each one is requested with the `{{vendorExtensions.op.pagination.responseProperty}}`
+     * it returned, and the list ends when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false.
+{{/vendorExtensions.kt.id}}
+{{#vendorExtensions.kt.offset}}
+     * The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is the offset of the
+     * first item, and each page after one is requested at the offset past the items it received. The
+     * list ends on an empty page{{#vendorExtensions.kt.moreFlagPropertyNames}} or when its `{{{.}}}` is false{{/vendorExtensions.kt.moreFlagPropertyNames}}.
+{{/vendorExtensions.kt.offset}}
+{{#vendorExtensions.kt.page}}
+     * The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is the page number of
+     * the first request, and each page after one is requested with the next page number. The list ends
+     * on an empty page{{#vendorExtensions.kt.moreFlagPropertyNames}} or when its `{{{.}}}` is false{{/vendorExtensions.kt.moreFlagPropertyNames}}.
+{{/vendorExtensions.kt.page}}
+{{#vendorExtensions.kt.link}}
+     * The page after each one is the `rel="next"` link of its `Link` header, followed only within
+     * the origin of the client.
+{{/vendorExtensions.kt.link}}
+{{#vendorExtensions.kt.nextUrl}}
+     * The page after each one is the URL in its `{{vendorExtensions.op.pagination.nextUrlProperty}}`
+     * property, followed only within the origin of the client.
+{{/vendorExtensions.kt.nextUrl}}
+{{#vendorExtensions.kt.pathParams}}
+     * @param {{parameter.paramName}} {{{doc}}}{{{requiredLabelWithDefaultText}}}
+{{/vendorExtensions.kt.pathParams}}
+{{#vendorExtensions.kt.body}}
+     * @param {{parameter.paramName}} {{{doc}}}{{{requiredLabelText}}}
+{{/vendorExtensions.kt.body}}
+{{#vendorExtensions.kt.optionsDocLine}}
+     * @param options {{{.}}}
+{{/vendorExtensions.kt.optionsDocLine}}
+     * @return the paginator over the items
+{{#vendorExtensions.kt.deprecatedDocs}}
+     * {{{.}}}
+{{/vendorExtensions.kt.deprecatedDocs}}
+     */
+{{#vendorExtensions.kt.deprecatedAnnotations}}
+    {{{.}}}
+{{/vendorExtensions.kt.deprecatedAnnotations}}
+    override fun {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}): {{{vendorExtensions.op.pagination.paginatorType}}} {
+{{#vendorExtensions.kt.token}}
+{{#vendorExtensions.kt.signature}}
+{{#argument.decidedSlot.slotLines.pageOptions}}
+        {{{.}}}
+{{/argument.decidedSlot.slotLines.pageOptions}}
+{{/vendorExtensions.kt.signature}}
+        return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
+            start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
+            fetch = { pageCursor ->
+                {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{{argument.decidedSlot.slotText.pageArgument}}}{{{pagePosition}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeCallArgument}}})
+            },
+            items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
+            next = { page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} },
+            requestPath = "{{{vendorExtensions.decided.opUrlTemplate}}}",
+        )
+{{/vendorExtensions.kt.token}}
+{{#vendorExtensions.kt.id}}
+{{#vendorExtensions.kt.signature}}
+{{#argument.decidedSlot.slotLines.pageOptions}}
+        {{{.}}}
+{{/argument.decidedSlot.slotLines.pageOptions}}
+{{/vendorExtensions.kt.signature}}
+        return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
+            start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
+            fetch = { pageCursor ->
+                {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{{argument.decidedSlot.slotText.pageArgument}}}{{{pagePosition}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeCallArgument}}})
+            },
+            items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
+            next = { page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} },
+            hasMore = { page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}} },
+            requestPath = "{{{vendorExtensions.decided.opUrlTemplate}}}",
+        )
+{{/vendorExtensions.kt.id}}
+{{#vendorExtensions.kt.offset}}
+{{#vendorExtensions.kt.signature}}
+{{#argument.decidedSlot.slotLines.pageOptions}}
+        {{{.}}}
+{{/argument.decidedSlot.slotLines.pageOptions}}
+{{/vendorExtensions.kt.signature}}
+        return Paginator.ofOffset<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
+            start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
+            fetch = { pageOffset ->
+                {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{{argument.decidedSlot.slotText.pageArgument}}}{{{pagePosition}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeCallArgument}}})
+            },
+            items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
+{{#vendorExtensions.kt.moreFlagPropertyNames}}
+            hasMore = { page -> page.{{{.}}} },
+{{/vendorExtensions.kt.moreFlagPropertyNames}}
+            requestPath = "{{{vendorExtensions.decided.opUrlTemplate}}}",
+        )
+{{/vendorExtensions.kt.offset}}
+{{#vendorExtensions.kt.page}}
+{{#vendorExtensions.kt.signature}}
+{{#argument.decidedSlot.slotLines.pageOptions}}
+        {{{.}}}
+{{/argument.decidedSlot.slotLines.pageOptions}}
+{{/vendorExtensions.kt.signature}}
+        return Paginator.ofPage<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
+            start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
+            fetch = { pageNumber ->
+                {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{{argument.decidedSlot.slotText.pageArgument}}}{{{pagePosition}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeCallArgument}}})
+            },
+            items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
+{{#vendorExtensions.kt.moreFlagPropertyNames}}
+            hasMore = { page -> page.{{{.}}} },
+{{/vendorExtensions.kt.moreFlagPropertyNames}}
+            requestPath = "{{{vendorExtensions.decided.opUrlTemplate}}}",
+        )
+{{/vendorExtensions.kt.page}}
+{{#vendorExtensions.kt.link}}
+        return Paginator.ofLink<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
+            baseUrl = config.baseUrl,
+            fetch = { pageUrl -> {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.kt.signature}}{{argument.paramName}}, {{/vendorExtensions.kt.signature}}pageUrl{{{vendorExtensions.kt.contentTypeCallArgument}}}) },
+            items = { page -> {{{vendorExtensions.kt.pageItems}}} },
+            requestPath = "{{{vendorExtensions.decided.opUrlTemplate}}}",
+        )
+{{/vendorExtensions.kt.link}}
+{{#vendorExtensions.kt.nextUrl}}
+        return Paginator.ofNextUrl<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
+            baseUrl = config.baseUrl,
+            fetch = { pageUrl -> {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.kt.signature}}{{argument.paramName}}, {{/vendorExtensions.kt.signature}}pageUrl{{{vendorExtensions.kt.contentTypeCallArgument}}}) },
+            items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
+            next = { page -> page.{{vendorExtensions.op.pagination.nextUrlPropertyName}}{{{vendorExtensions.kt.nextUrlSuffix}}} },
+            requestPath = "{{{vendorExtensions.decided.opUrlTemplate}}}",
+        )
+{{/vendorExtensions.kt.nextUrl}}
+    }

@@ -1,0 +1,18 @@
+use Petstore::Client::SecretString
+
+module Petstore::Client::Models
+  class Quota < Dry::Struct
+    ATTRIBUTE_MAP: Hash[Symbol, String]
+    JSON_KEY_MAP: Hash[String, Symbol]
+    OPENAPI_TYPES: Hash[Symbol, String]
+    OPENAPI_FORMATS: Hash[Symbol, String]
+    REQUIRED_NULLABLE: Hash[Symbol, bool]
+    PASSWORD_ATTRIBUTES: Hash[Symbol, bool]
+    def inspect: () -> String
+    def to_s: () -> String
+    def with: (**untyped) -> Quota
+    attr_reader rate: BigDecimal?
+    attr_reader history: Array[Quota]?
+    attr_reader roles: Hash[String, String]?
+  end
+end

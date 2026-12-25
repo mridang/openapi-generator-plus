@@ -1,0 +1,36 @@
+
+        async def fetch(page_url: Optional[str]) -> 'ApiResult[{{{returnType}}}]':
+            return await self.{{vendorExtensions.op.pageFetchName}}(
+{{#vendorExtensions.decided.callSignatureNoServerNoOptions}}
+                {{{decidedSlot.slotText.forward}}},
+{{/vendorExtensions.decided.callSignatureNoServerNoOptions}}
+                options=page_options,
+{{#vendorExtensions.py.requestContentTypeArgument}}
+                request_content_type=request_content_type,
+{{/vendorExtensions.py.requestContentTypeArgument}}
+                page_url=page_url,
+            )
+{{#vendorExtensions.py.when.linkPaged}}
+
+        return Paginator.of_link(
+            self._config.base_url,
+            fetch,
+{{#vendorExtensions.py.itemsFromBodyArgument}}
+            lambda page: page,
+{{/vendorExtensions.py.itemsFromBodyArgument}}
+{{#vendorExtensions.py.itemsFromPropertyLambda}}
+            {{{.}}}
+{{/vendorExtensions.py.itemsFromPropertyLambda}}
+            '{{{vendorExtensions.decided.opUrlTemplate}}}',
+        )
+{{/vendorExtensions.py.when.linkPaged}}
+{{#vendorExtensions.py.when.bodyPaged}}
+
+        return Paginator.of_next_url(
+            self._config.base_url,
+            fetch,
+            lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},
+            lambda page: page.{{vendorExtensions.op.pagination.nextUrlPropertyName}},
+            '{{{vendorExtensions.decided.opUrlTemplate}}}',
+        )
+{{/vendorExtensions.py.when.bodyPaged}}

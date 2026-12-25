@@ -1,0 +1,21 @@
+    discriminator_value = data[to_string(openapi_discriminator_name())]
+  {{#opt.exDiscriminatorDefaults}}
+    # defaultMapping (D187): a missing or unlisted value is the default variant.
+    if is_nil(discriminator_value) or
+         not Map.has_key?(openapi_discriminator_mapping(), to_string(discriminator_value)) do
+      {{moduleName}}.ObjectSerializer.convert_to_type(data, "{{.}}")
+    else
+      do_build_discriminated(data, discriminator_value)
+    end
+  {{/opt.exDiscriminatorDefaults}}
+  {{#when.exNoDiscriminatorDefaults}}
+    # Raise on missing/unknown discriminator instead of silently
+    # returning nil. Aligns with Python, Swift, Dart, Go, Rust
+    # which throw on union no-match (5 of 12 SDKs already strict;
+    # we promote Elixir to the same behaviour here).
+    if is_nil(discriminator_value) do
+      {{moduleName}}.ObjectSerializer.missing_discriminator!(__MODULE__)
+    end
+
+    do_build_discriminated(data, discriminator_value)
+  {{/when.exNoDiscriminatorDefaults}}

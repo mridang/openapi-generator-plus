@@ -1,0 +1,7 @@
+    func {{operationId}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}) async throws{{#vendorExtensions.swiftView.returns}} -> {{{.}}}{{/vendorExtensions.swiftView.returns}}
+{{>api/deprecation}}
+    func {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}>
+{{#vendorExtensions.swiftView.when.hasPagesMethod}}
+{{>api/deprecation}}
+    func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}) -> {{{vendorExtensions.op.pagination.paginatorType}}}
+{{/vendorExtensions.swiftView.when.hasPagesMethod}}

@@ -1,0 +1,204 @@
+from __future__ import annotations
+
+import re
+import warnings
+from pydantic import BaseModel, ConfigDict, Field, SerializationInfo, ValidationInfo, field_validator, model_serializer, model_validator
+{{! The strict scalar aliases are imported unconditionally because the
+    codegen `imports` set (rendered in the footer below) only records strict
+    types referenced directly by a property's dataType. A strict type nested
+    inside a container annotation (e.g. List of List of Int64) is missed
+    there, so without this line the forward-ref annotation cannot resolve and
+    model_rebuild leaves the model "not fully defined". Importing the four
+    aliases here is harmless when unused and keeps any nested-strict field
+    resolvable; the footer may re-import a subset, which Python tolerates. }}
+from pydantic import StrictBool, StrictFloat, StrictStr
+from {{packageName}}._types import ApiModel, hash_model
+from typing import Any, Callable, ClassVar, Dict, List, Optional, Set, Union
+{{#vendorExtensions.typeImports}}
+{{{.}}}
+{{/vendorExtensions.typeImports}}
+{{#vendorExtensions.py.composedBaseLines}}
+{{{.}}}
+{{/vendorExtensions.py.composedBaseLines}}
+{{! A bare number default is built as a Decimal; ruff prunes it when unused. }}
+from decimal import Decimal
+{{! An inline enum class of this model is an Enum; ruff prunes the import when there is none. }}
+from enum import Enum
+{{#vendorExtensions.py.when.discriminatedBases}}
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+{{#vendorExtensions.py.discriminatorMapping}}
+    from {{modelPackage}}.{{fileName}} import {{typeName}}
+{{/vendorExtensions.py.discriminatorMapping}}
+
+{{/vendorExtensions.py.when.discriminatedBases}}
+{{#vars}}
+{{#vendorExtensions.py.inlineEnums}}
+
+
+class {{typeName}}({{{enumClause}}}):
+    """{{classname}} - {{{vendorExtensions.wireLiteralDouble}}}"""
+
+    {{#members}}
+    {{#pyDocs}}
+    #: {{{.}}}
+    {{/pyDocs}}
+    {{{name}}} = {{{literal}}}
+    {{/members}}
+
+    def __str__(self) -> str:
+        """The wire value, so interpolating a member gives the text the server sees."""
+        return str(self.value)
+{{/vendorExtensions.py.inlineEnums}}
+{{/vars}}
+
+
+class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{{vendorExtensions.py.noParentText}}}):
+    """
+    {{{vendorExtensions.classDocstring}}}
+{{#vendorExtensions.py.when.deprecations}}
+
+    .. deprecated::
+        This schema is deprecated.
+{{/vendorExtensions.py.when.deprecations}}
+{{#vendorExtensions.py.seeAlso}}
+
+    .. seealso::
+        `{{{description}}} <{{{url}}}>`_
+{{/vendorExtensions.py.seeAlso}}
+    """
+
+{{#vars}}
+{{#vendorExtensions.py.exampleComments}}
+    # Example: {{{.}}}
+{{/vendorExtensions.py.exampleComments}}
+{{#vendorExtensions.py.examples}}
+    # {{{summary}}}
+    # {{{pyComment}}}
+    # >>> {{{value}}}
+{{/vendorExtensions.py.examples}}
+{{#vendorExtensions.py.fields}}
+{{#vendorExtensions.py.deprecatedNoteLines}}
+    # .. deprecated:: This property is deprecated.
+{{/vendorExtensions.py.deprecatedNoteLines}}
+    {{name}}: {{{typeText}}} = Field({{{vendorExtensions.py.defaultArgText}}}alias='{{{vendorExtensions.wireLiteral}}}'{{#vendorExtensions.py.descriptions}}, description="{{{.}}}"{{/vendorExtensions.py.descriptions}}{{{vendorExtensions.py.jsonSchemaExtraText}}}{{#vendorExtensions.py.annotationLines}}, {{{.}}}{{/vendorExtensions.py.annotationLines}}{{{vendorExtensions.py.deprecatedArgText}}})
+{{/vendorExtensions.py.fields}}
+{{/vars}}
+{{#vendorExtensions.py.when.openProperties}}
+{{>models/model_open_properties}}
+{{/vendorExtensions.py.when.openProperties}}
+{{#vendorExtensions.py.when.declaredProperties}}
+{{>models/model_declared_properties}}
+{{/vendorExtensions.py.when.declaredProperties}}
+{{! Item 9 — Gap AX.1 unevaluatedProperties:false is enforced natively
+    via ConfigDict(extra='forbid') on the model_config below; no
+    hand-rolled model_validator is required because pydantic 2 raises
+    a ValidationError on extra keys when extra='forbid'. }}
+{{! Schema constraints (pattern, length, range, multipleOf, item counts) are not
+    enforced on decode (D210): the model accepts what the server sends, as in
+    the other eleven SDKs. Configuration.validate_constraints checks a request
+    body before it is sent (D189). }}
+
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
+    # per-field strictness, so the model-wide ConfigDict no longer needs
+    # strict=True. populate_by_name keeps both alias and snake_case
+    # field-name kwargs working in constructors.
+    model_config = ConfigDict(
+        populate_by_name=True,
+        frozen=True,
+        protected_namespaces=(),
+{{#vendorExtensions.py.when.closed}}
+        # Item 9 — OAS 3.1 unevaluatedProperties:false → pydantic native
+        # rejection of extra JSON keys (replaces the hand-rolled
+        # _reject_unknown_keys model_validator).
+        extra='forbid',
+{{/vendorExtensions.py.when.closed}}
+    )
+
+    def __hash__(self) -> int:
+        return hash_model(self)
+{{#vendorExtensions.py.when.threeStates}}
+
+    def __eq__(self, other: object) -> bool:
+        """Compare by value; an explicit null and an absent property of a PATCH body differ (D460)."""
+        return (
+            isinstance(other, {{classname}})
+            and super().__eq__(other)
+            and all(
+                (name in self.model_fields_set) == (name in other.model_fields_set)
+                for name in {{{vendorExtensions.py.threeStateNames}}}
+            )
+        )
+{{/vendorExtensions.py.when.threeStates}}
+
+{{#vendorExtensions.py.when.discriminatedBases}}
+    __discriminator_property_name: ClassVar[str] = '{{{vendorExtensions.decided.discriminatorLiteral}}}'
+
+    __discriminator_value_class_map: ClassVar[Dict[str, str]] = {
+        {{#vendorExtensions.py.discriminatorMapping}}'{{{valueLiteral}}}': '{{{typeName}}}',{{/vendorExtensions.py.discriminatorMapping}}
+    }
+
+    @classmethod
+    def get_discriminator_value(cls, obj: Dict[str, Any]) -> str:
+        """Returns the discriminator value (object type) of the data.
+
+        Gap AU: raises ValueError when the discriminator field is missing
+        from the payload. Previously this returned None and the Pydantic
+        union container wrapped the raw dict in `actualInstance`,
+        producing a stitched `{{classname}}` object that looked valid but
+        couldn't be `isinstance(..., DryFood)`-checked. The other 10 SDKs
+        throw — Python now matches.
+        """
+{{#vendorExtensions.py.discriminatorDefaults}}
+        default_value = obj.get(cls.__discriminator_property_name)
+        if not isinstance(default_value, str) or default_value not in cls.__discriminator_value_class_map:
+            # defaultMapping (D187): a missing or unlisted value is the default variant.
+            return '{{.}}'
+{{/vendorExtensions.py.discriminatorDefaults}}
+        if cls.__discriminator_property_name not in obj:
+            raise ValueError(
+                f"Missing discriminator property '{cls.__discriminator_property_name}' "
+                f"in {{classname}}"
+            )
+        discriminator_value = obj[cls.__discriminator_property_name]
+        if discriminator_value:
+            mapped = (
+                cls.__discriminator_value_class_map.get(discriminator_value)
+                if isinstance(discriminator_value, str)
+                else None
+            )
+            if mapped is None:
+                raise ValueError(
+                    f"Unknown discriminator value '{discriminator_value}' "
+                    f"for {{classname}}"
+                )
+            return mapped
+        else:
+            raise ValueError(
+                f"Empty discriminator value for '{cls.__discriminator_property_name}' "
+                f"in {{classname}} payload"
+            )
+
+
+
+    @model_validator(mode='wrap')
+    @classmethod
+    def _route_to_subtype(cls, data: Any, handler: Any, info: ValidationInfo) -> Any:
+        """Decode the base type into the subtype its discriminator names.
+
+        Only the base itself routes: a subtype validates its own payload. A
+        missing, empty or unknown discriminator value raises ValueError, which
+        names the value, so decoding fails with the SDK serialization error.
+        """
+        if cls is not {{classname}} or not isinstance(data, dict):
+            return handler(data)
+        import {{modelPackage}} as _models
+        subtype = getattr(_models, cls.get_discriminator_value(data))
+        wire = bool(info.context and info.context.get('wire_decode'))
+        return subtype.model_validate(
+            data,
+            by_alias=True if wire else None,
+            by_name=False if wire else None,
+            context=info.context,
+        )
+{{/vendorExtensions.py.when.discriminatedBases}}

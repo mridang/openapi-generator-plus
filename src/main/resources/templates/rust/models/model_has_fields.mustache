@@ -1,0 +1,67 @@
+impl {{classname}} {
+    /// Creates a new {{classname}} instance with required parameters.
+    pub fn new({{#vars}}{{#vendorExtensions.rust.decided}}{{#vendorExtensions.rust.plainParameters}}{{{.}}}{{/vendorExtensions.rust.plainParameters}}{{/vendorExtensions.rust.decided}}{{/vars}}) -> Self {
+        Self {
+{{#vars}}
+{{#vendorExtensions.rust.decided}}
+{{#vendorExtensions.rust.when.requiredDiscriminator}}
+            /* Auto-set discriminator from oneOf mapping. */
+            {{name}}: {{{defaultText}}}.to_string(),
+{{/vendorExtensions.rust.when.requiredDiscriminator}}
+{{#vendorExtensions.rust.requiredPlainNames}}
+            {{{.}}},
+{{/vendorExtensions.rust.requiredPlainNames}}
+{{/vendorExtensions.rust.decided}}
+{{/vars}}
+{{#vars}}
+{{#vendorExtensions.rust.decided}}
+{{#vendorExtensions.rust.when.optionalDiscriminator}}
+            /* Auto-set discriminator from oneOf mapping. */
+            {{name}}: {{{defaultText}}}.to_string(),
+{{/vendorExtensions.rust.when.optionalDiscriminator}}
+{{#vendorExtensions.rust.when.optionalSeededEnum}}
+            /* Optional enum field with a schema default: seed it with the
+             * DECLARED default variant so a default-constructed value
+             * serializes the schema default (e.g. `"mode":"medium"`), matching
+             * the other SDKs. The schema default may not be the first variant,
+             * so the declared variant is used rather than `Default::default()`. */
+{{/vendorExtensions.rust.when.optionalSeededEnum}}
+{{#vendorExtensions.rust.seededFieldLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.seededFieldLines}}
+{{#vendorExtensions.rust.emptyFieldLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.emptyFieldLines}}
+{{/vendorExtensions.rust.decided}}
+{{/vars}}
+{{#vendorExtensions.rust.additionalPropertiesInitLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.additionalPropertiesInitLines}}
+        }
+    }
+{{#vars}}
+{{#vendorExtensions.rust.decided}}
+{{#vendorExtensions.rust.when.plain}}
+
+    /// Returns this value with `{{name}}` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_{{fieldBareName}}(mut self, {{name}}: {{{vendorExtensions.rust.witherType}}}) -> Self {
+        self.{{name}} = {{{fieldText.assignedValue}}};
+        self
+    }
+{{/vendorExtensions.rust.when.plain}}
+{{/vendorExtensions.rust.decided}}
+{{/vars}}
+{{#vendorExtensions.rust.when.openProperties}}
+
+    /// Returns this value with its additional properties replaced.
+    pub fn with_additional_properties(mut self, additional_properties: std::collections::HashMap<String, {{{additionalPropertiesType}}}>) -> Self {
+        self.additional_properties = additional_properties;
+        self
+    }
+{{/vendorExtensions.rust.when.openProperties}}
+}
+{{#vendorExtensions.rust.when.writtenDefault}}
+{{>models/model_written_default}}
+{{/vendorExtensions.rust.when.writtenDefault}}

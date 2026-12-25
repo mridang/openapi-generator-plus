@@ -1,0 +1,41 @@
+
+{{>api/deprecation}}
+    public func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
+        record("{{vendorExtensions.op.pagesMethodName}}")
+{{#vendorExtensions.swiftView.when.tokenPaging}}
+        return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}>.ofCursor(
+            start: nil, requestPath: "",
+            fetch: { (_: {{{vendorExtensions.op.pagination.cursorType}}}?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
+            items: { _ in nil }, next: { _ in nil })
+{{/vendorExtensions.swiftView.when.tokenPaging}}
+{{#vendorExtensions.swiftView.when.idPaging}}
+        return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}>.ofCursor(
+            start: nil, requestPath: "",
+            fetch: { (_: {{{vendorExtensions.op.pagination.cursorType}}}?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
+            items: { _ in nil }, next: { _ in nil }, hasMore: { _ in nil })
+{{/vendorExtensions.swiftView.when.idPaging}}
+{{#vendorExtensions.swiftView.when.offsetPaging}}
+        return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Int>.ofOffset(
+            start: nil, requestPath: "",
+            fetch: { (_: Int?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
+            items: { _ in nil })
+{{/vendorExtensions.swiftView.when.offsetPaging}}
+{{#vendorExtensions.swiftView.when.numberPaging}}
+        return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Int>.ofPage(
+            start: nil, requestPath: "",
+            fetch: { (_: Int?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
+            items: { _ in nil })
+{{/vendorExtensions.swiftView.when.numberPaging}}
+{{#vendorExtensions.swiftView.when.linkPaging}}
+        return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Void>.ofLink(
+            baseURL: "", requestPath: "",
+            fetch: { (_: String?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
+            items: { _ in nil })
+{{/vendorExtensions.swiftView.when.linkPaging}}
+{{#vendorExtensions.swiftView.when.bodyPaging}}
+        return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Void>.ofNextUrl(
+            baseURL: "", requestPath: "",
+            fetch: { (_: String?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
+            items: { _ in nil }, next: { _ in nil })
+{{/vendorExtensions.swiftView.when.bodyPaging}}
+    }

@@ -1,0 +1,9 @@
+        return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Int>.ofOffset(
+            start: {{{vendorExtensions.swiftView.optionsMember}}}{{vendorExtensions.op.pagination.requestParamName}},
+            requestPath: "{{{vendorExtensions.decided.opUrlTemplate}}}",
+            fetch: { offset in
+                let pageOptions = offset.map { {{{vendorExtensions.swiftView.pageOptionsOperand}}}.withCursor($0) } ?? options
+                return try await self.{{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.pageArgument}}}{{separator}}{{/vendorExtensions.swiftView.signature}})
+            },
+            items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} }{{#vendorExtensions.swiftView.when.hasMores}},
+            hasMore: { $0.{{vendorExtensions.op.pagination.hasMorePropertyName}} }{{/vendorExtensions.swiftView.when.hasMores}})

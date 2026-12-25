@@ -1,0 +1,74 @@
+{{>api_info}}
+
+package {{package}};
+
+import {{invokerPackage}}.ApiResult;
+import {{invokerPackage}}.BodySource;
+import {{invokerPackage}}.ByteStream;
+import {{invokerPackage}}.JsonLinesStream;
+import {{invokerPackage}}.Paginator;
+import {{invokerPackage}}.SseStream;
+import {{invokerPackage}}.StreamOptions;
+import {{invokerPackage}}.errors.ApiException;
+{{#imports}}import {{import}};
+{{/imports}}
+{{#optionsImports}}
+import {{package}}.options.{{optionsClassName}};
+{{/optionsImports}}
+import javax.annotation.Nullable;
+
+{{#javaApiClasses}}
+/**
+ * {{apiInterfaceName}} is the contract of {@link {{classname}}}: every operation of the
+ * {{baseName}} API group and its {@code WithHttpInfo} variant. Depend on it instead of the
+ * class to substitute a hand-written fake in your own tests. A fake implements the full form of
+ * each operation; the convenience overloads are default methods that delegate to it.
+ */
+public interface {{apiInterfaceName}} {
+{{#operation}}
+{{#vendorExtensions.javaOp.when.callStreamOnly}}
+
+    /**
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+     *
+{{>api/operation_doc_args}}
+{{>api/operation_doc_options}}
+{{>api/operation_doc_server}}
+     * @param streamOptions the stream settings, or {@code null} for the defaults
+     * @return the open stream; close it when you stop early
+     * @throws ApiException if fails to make API call
+{{>api/operation_doc_throws}}
+     */
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    {{{returnType}}} {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable StreamOptions streamOptions);
+
+    /**
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+     *
+     * <p>Convenience overload that keeps every stream setting at its default.
+     *
+{{>api/operation_doc_args}}
+{{>api/operation_doc_options}}
+{{>api/operation_doc_server}}
+     * @return the open stream; close it when you stop early
+     * @throws ApiException if fails to make API call
+{{>api/operation_doc_throws}}
+     */
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    default {{{returnType}}} {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
+        return {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}, null);
+    }
+{{/vendorExtensions.javaOp.when.callStreamOnly}}
+{{#vendorExtensions.javaOp.when.bufferedCall}}
+{{>api/api_interface_buffered_call}}
+{{/vendorExtensions.javaOp.when.bufferedCall}}
+{{#vendorExtensions.javaOp.when.callPaged}}
+{{>api/operation_pages_interface}}
+{{/vendorExtensions.javaOp.when.callPaged}}
+{{/operation}}
+}
+{{/javaApiClasses}}

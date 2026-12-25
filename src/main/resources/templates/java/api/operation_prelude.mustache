@@ -1,0 +1,299 @@
+{{#vendorExtensions.javaRequest.pathChecks}}
+{{#stringCheck}}
+        if ({{paramName}} == null || {{paramName}}.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "{{{vendorExtensions.missingMessage}}}");
+        }
+{{/stringCheck}}
+{{#plainCheck}}
+        if ({{paramName}} == null) {
+            throw new IllegalArgumentException(
+                    "{{{vendorExtensions.missingMessage}}}");
+        }
+{{/plainCheck}}
+{{/vendorExtensions.javaRequest.pathChecks}}
+{{#vendorExtensions.javaRequest.bodyChecks}}
+        if ({{paramName}} == null) {
+            throw new IllegalArgumentException(
+                    "{{{vendorExtensions.missingMessage}}}");
+        }
+{{/vendorExtensions.javaRequest.bodyChecks}}
+{{! A required Options object that is null reports the first required field, so each required check below tests the Options object itself. Objects.isNull rather than a plain comparison keeps SpotBugs from flagging the repeats as redundant. }}
+{{#vendorExtensions.javaRequest.queryChecks}}
+{{#nullableStringCheck}}
+        if (java.util.Objects.isNull(options) || (options.{{vendorExtensions.decided.getterName}}() != null && options.{{vendorExtensions.decided.getterName}}().isEmpty())) {
+            throw new IllegalArgumentException(
+                    "{{{vendorExtensions.missingMessage}}}");
+        }
+{{/nullableStringCheck}}
+{{#nullableCheck}}
+        if (java.util.Objects.isNull(options)) {
+            throw new IllegalArgumentException(
+                    "{{{vendorExtensions.missingMessage}}}");
+        }
+{{/nullableCheck}}
+{{#stringCheck}}
+        if ({{{vendorExtensions.decided.paramText.optionsNullCheck}}}options.{{vendorExtensions.decided.getterName}}() == null || options.{{vendorExtensions.decided.getterName}}().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "{{{vendorExtensions.missingMessage}}}");
+        }
+{{/stringCheck}}
+{{#plainCheck}}
+        if ({{{vendorExtensions.decided.paramText.optionsNullCheck}}}options.{{vendorExtensions.decided.getterName}}() == null) {
+            throw new IllegalArgumentException(
+                    "{{{vendorExtensions.missingMessage}}}");
+        }
+{{/plainCheck}}
+{{/vendorExtensions.javaRequest.queryChecks}}
+{{#vendorExtensions.javaRequest.headerChecks}}
+{{#stringCheck}}
+        if ({{{vendorExtensions.decided.paramText.optionsNullCheck}}}options.{{vendorExtensions.decided.getterName}}() == null || options.{{vendorExtensions.decided.getterName}}().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "{{{vendorExtensions.missingMessage}}}");
+        }
+{{/stringCheck}}
+{{#plainCheck}}
+        if ({{{vendorExtensions.decided.paramText.optionsNullCheck}}}options.{{vendorExtensions.decided.getterName}}() == null) {
+            throw new IllegalArgumentException(
+                    "{{{vendorExtensions.missingMessage}}}");
+        }
+{{/plainCheck}}
+{{/vendorExtensions.javaRequest.headerChecks}}
+{{#vendorExtensions.javaRequest.formChecks}}
+{{#stringCheck}}
+        if ({{{vendorExtensions.decided.paramText.optionsNullCheck}}}options.{{vendorExtensions.decided.getterName}}() == null || options.{{vendorExtensions.decided.getterName}}().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "{{{vendorExtensions.missingMessage}}}");
+        }
+{{/stringCheck}}
+{{#plainCheck}}
+        if ({{{vendorExtensions.decided.paramText.optionsNullCheck}}}options.{{vendorExtensions.decided.getterName}}() == null) {
+            throw new IllegalArgumentException(
+                    "{{{vendorExtensions.missingMessage}}}");
+        }
+{{/plainCheck}}
+{{/vendorExtensions.javaRequest.formChecks}}
+{{#vendorExtensions.javaRequest.cookieChecks}}
+{{#stringCheck}}
+        if ({{{vendorExtensions.decided.paramText.optionsNullCheck}}}options.{{vendorExtensions.decided.getterName}}() == null || options.{{vendorExtensions.decided.getterName}}().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "{{{vendorExtensions.missingMessage}}}");
+        }
+{{/stringCheck}}
+{{#plainCheck}}
+        if ({{{vendorExtensions.decided.paramText.optionsNullCheck}}}options.{{vendorExtensions.decided.getterName}}() == null) {
+            throw new IllegalArgumentException(
+                    "{{{vendorExtensions.missingMessage}}}");
+        }
+{{/plainCheck}}
+{{/vendorExtensions.javaRequest.cookieChecks}}
+        String path{{{vendorExtensions.javaRequest.literalPathAssignment}}}{{#vendorExtensions.javaRequest.when.templatedPath}} =
+                "{{{vendorExtensions.decided.opUrlTemplate}}}"{{#vendorExtensions.javaRequest.pathValues}}{{#contentValue}}
+                        .replace(
+                                {{{pathPlaceholder}}},
+                                ValueSerializer.encodePathSegment(objectSerializer.serialize({{{paramName}}}))){{/contentValue}}{{#reservedValue}}
+                        .replace(
+                                {{{pathPlaceholder}}},
+                                ValueSerializer.allowReservedInPath((String) ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{{paramName}}}, "path", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{style}}", {{isExplode}}))){{/reservedValue}}{{#styledValue}}
+                        .replace(
+                                {{{pathPlaceholder}}},
+                                (String) ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{{paramName}}}, "path", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{style}}", {{isExplode}})){{/styledValue}}{{/vendorExtensions.javaRequest.pathValues}};{{/vendorExtensions.javaRequest.when.templatedPath}}
+{{#vendorExtensions.javaOp.firstServers}}
+        if (server != null) {
+            String serverUrl = server.getUrl();
+            if (serverUrl.startsWith("http://") || serverUrl.startsWith("https://")) {
+                path = serverUrl + path;
+            }
+        }
+{{/vendorExtensions.javaOp.firstServers}}
+        Map<String, Object> queryParams = new LinkedHashMap<>();
+{{#vendorExtensions.javaRequest.queryValues}}
+{{#deepObjectQuery}}
+        if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
+            queryParams.putAll(ValueSerializer.serializeDeepObject("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}()));
+        }
+{{/deepObjectQuery}}
+{{#queryStringValue}}
+{{#vendorExtensions.decided.queryStrings}}
+        if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
+            queryParams.putAll(ValueSerializer.serializeQueryString("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), java.util.Map.ofEntries({{#forms}}java.util.Map.entry("{{{name}}}", "{{{form}}}"){{{separator}}}{{/forms}}), java.util.Set.of({{#reserved}}"{{{name}}}"{{{separator}}}{{/reserved}})));
+        }
+{{/vendorExtensions.decided.queryStrings}}
+{{/queryStringValue}}
+{{#contentQuery}}
+        if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
+            queryParams.put("{{{vendorExtensions.wireLiteral}}}", objectSerializer.serialize(options.{{vendorExtensions.decided.getterName}}()));
+        }
+{{/contentQuery}}
+{{#nullableQueryFormatted}}
+        if (options.{{vendorExtensions.decided.getterName}}() == null) {
+            queryParams.put("{{{vendorExtensions.wireLiteral}}}", "");
+        } else {
+            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{vendorExtensions.decided.schemaTag}}}", "{{collectionFormat}}", "{{style}}", {{isExplode}}), {{vendorExtensions.decided.allowReserved}});
+        }
+{{/nullableQueryFormatted}}
+{{#nullableQuery}}
+        if (options.{{vendorExtensions.decided.getterName}}() == null) {
+            queryParams.put("{{{vendorExtensions.wireLiteral}}}", "");
+        } else {
+            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{style}}", {{isExplode}}), {{vendorExtensions.decided.allowReserved}});
+        }
+{{/nullableQuery}}
+{{#styledQueryFormatted}}
+        if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
+            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{vendorExtensions.decided.schemaTag}}}", "{{collectionFormat}}", "{{style}}", {{isExplode}}), {{vendorExtensions.decided.allowReserved}});
+        }
+{{/styledQueryFormatted}}
+{{#styledQuery}}
+        if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
+            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{style}}", {{isExplode}}), {{vendorExtensions.decided.allowReserved}});
+        }
+{{/styledQuery}}
+{{/vendorExtensions.javaRequest.queryValues}}
+        Map<String, String> headerParams = new HashMap<>();
+{{#vendorExtensions.javaRequest.headerValues}}
+{{#contentHeader}}
+        if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
+            headerParams.put(
+                    "{{{vendorExtensions.wireLiteral}}}", objectSerializer.serialize(options.{{vendorExtensions.decided.getterName}}()));
+        }
+{{/contentHeader}}
+{{#styledHeader}}
+        if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
+            headerParams.put(
+                    "{{{vendorExtensions.wireLiteral}}}", (String) ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "header", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{style}}", {{isExplode}}));
+        }
+{{/styledHeader}}
+{{/vendorExtensions.javaRequest.headerValues}}
+{{#vendorExtensions.javaRequest.when.getHasCookieParams}}
+        java.util.StringJoiner cookieJoiner = new java.util.StringJoiner("; ");
+{{#vendorExtensions.javaRequest.cookieValues}}
+{{#styleCookie}}
+        if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
+            /* OpenAPI 3.2 style: cookie, sent as-is; every item must already be cookie-octets. */
+            String {{{cookiePairsName}}} = ValueSerializer.cookiePairs("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), {{isExplode}});
+            if (!{{{cookiePairsName}}}.isEmpty()) {
+                cookieJoiner.add({{{cookiePairsName}}});
+            }
+        }
+{{/styleCookie}}
+{{#contentCookie}}
+        if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
+            String {{{cookieValueName}}} = encodeContentCookie(objectSerializer.serialize(options.{{vendorExtensions.decided.getterName}}()));
+            /* RFC 6265 — the value is sent exactly as given when every character is a
+             * legal cookie-octet (a value the caller percent-encoded stays as written),
+             * and is refused before any request otherwise: the SDK never encodes a
+             * cookie value, the caller does. The same rule guards the auth-provided
+             * cookie path in BaseApi, so a CR/LF or control character can never be
+             * interpolated into the Cookie request header (header injection). */
+            if (!isValidCookieName("{{{vendorExtensions.wireLiteral}}}")) {
+                throw new IllegalArgumentException(
+                        "Cookie name '{{{vendorExtensions.wireLiteral}}}' contains characters forbidden by RFC 6265");
+            }
+            if (!isValidCookieValue({{{cookieValueName}}})) {
+                throw new IllegalArgumentException(
+                        "Cookie value for '{{{vendorExtensions.wireLiteral}}}' contains characters outside the RFC 6265"
+                                + " cookie-octet set; percent-encode the value before passing it");
+            }
+            cookieJoiner.add({{{cookieAssignment}}});
+        }
+{{/contentCookie}}
+{{#styledCookie}}
+        if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
+            String {{{cookieValueName}}} = String.valueOf(
+                    ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "cookie", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{style}}", {{isExplode}}));
+            /* RFC 6265 — the value is sent exactly as given when every character is a
+             * legal cookie-octet (a value the caller percent-encoded stays as written),
+             * and is refused before any request otherwise: the SDK never encodes a
+             * cookie value, the caller does. The same rule guards the auth-provided
+             * cookie path in BaseApi, so a CR/LF or control character can never be
+             * interpolated into the Cookie request header (header injection). */
+            if (!isValidCookieName("{{{vendorExtensions.wireLiteral}}}")) {
+                throw new IllegalArgumentException(
+                        "Cookie name '{{{vendorExtensions.wireLiteral}}}' contains characters forbidden by RFC 6265");
+            }
+            if (!isValidCookieValue({{{cookieValueName}}})) {
+                throw new IllegalArgumentException(
+                        "Cookie value for '{{{vendorExtensions.wireLiteral}}}' contains characters outside the RFC 6265"
+                                + " cookie-octet set; percent-encode the value before passing it");
+            }
+            cookieJoiner.add({{{cookieAssignment}}});
+        }
+{{/styledCookie}}
+{{/vendorExtensions.javaRequest.cookieValues}}
+        if (cookieJoiner.length() > 0) {
+            headerParams.put("Cookie", cookieJoiner.toString());
+        }
+{{/vendorExtensions.javaRequest.when.getHasCookieParams}}
+{{#vendorExtensions.javaOp.positionalBody}}
+        {{invokerPackage}}.ObjectSerializer.OrderedParts {{{vendorExtensions.javaOp.orderedName}}} = ValueSerializer.orderedParts({{argName}}, java.util.List.of({{{prefixText}}}), {{{itemText}}});
+{{/vendorExtensions.javaOp.positionalBody}}
+{{#vendorExtensions.javaRequest.when.formFlag}}
+        Map<String, Object> formBody = new LinkedHashMap<>();
+{{#vendorExtensions.javaRequest.formValues}}
+{{#requiredStyledField}}
+        ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{style}}", {{isExplode}}), {{vendorExtensions.decided.formAllowReserved}});
+{{/requiredStyledField}}
+{{#requiredTypedPart}}
+        formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), "{{{partContentTypeLiteral}}}", {{{partHeadersExpression}}}, {{{partNestedLiteral}}}));
+{{/requiredTypedPart}}
+{{#requiredUntypedPart}}
+        formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), {{{partTypeExpression}}}, {{{partHeadersExpression}}}, {{{partNestedLiteral}}}));
+{{/requiredUntypedPart}}
+{{#requiredReservedField}}
+        formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.maybeAllowReserved(options.{{vendorExtensions.decided.getterName}}(), true));
+{{/requiredReservedField}}
+{{#requiredPlainField}}
+        formBody.put("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}());
+{{/requiredPlainField}}
+{{#optionalStyledField}}
+        if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
+            ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{style}}", {{isExplode}}), {{vendorExtensions.decided.formAllowReserved}});
+        }
+{{/optionalStyledField}}
+{{#optionalTypedPart}}
+        if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
+            formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), "{{{partContentTypeLiteral}}}", {{{partHeadersExpression}}}, {{{partNestedLiteral}}}));
+        }
+{{/optionalTypedPart}}
+{{#optionalUntypedPart}}
+        if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
+            formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), {{{partTypeExpression}}}, {{{partHeadersExpression}}}, {{{partNestedLiteral}}}));
+        }
+{{/optionalUntypedPart}}
+{{#optionalReservedField}}
+        if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
+            formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.maybeAllowReserved(options.{{vendorExtensions.decided.getterName}}(), true));
+        }
+{{/optionalReservedField}}
+{{#optionalPlainField}}
+        if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
+            formBody.put("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}());
+        }
+{{/optionalPlainField}}
+{{/vendorExtensions.javaRequest.formValues}}
+
+{{/vendorExtensions.javaRequest.when.formFlag}}
+{{#vendorExtensions.javaOp.when.selectableContentType}}
+{{>api/operation_prelude_selectable_content_type}}
+{{/vendorExtensions.javaOp.when.selectableContentType}}
+{{#vendorExtensions.javaOp.when.callOptionsOptional}}
+        Integer callTimeout = options != null ? options.timeout() : null;
+        Integer callMaxRetries = options != null ? options.maxRetries() : null;
+        Map<String, String> callHeaders = options != null ? options.headers() : null;
+        String callRawQuery = options != null ? options.rawQuery() : null;
+        Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+        if (callHeaders != null) {
+            headerParams.putAll(callHeaders);
+        }
+{{/vendorExtensions.javaOp.when.callOptionsOptional}}
+{{#vendorExtensions.javaOp.when.mandatoryOptions}}
+        Integer callTimeout = options.timeout();
+        Integer callMaxRetries = options.maxRetries();
+        Map<String, String> callHeaders = options.headers();
+        String callRawQuery = options.rawQuery();
+        Map<String, Object> callRawBody = options.rawBody();
+        if (callHeaders != null) {
+            headerParams.putAll(callHeaders);
+        }
+{{/vendorExtensions.javaOp.when.mandatoryOptions}}

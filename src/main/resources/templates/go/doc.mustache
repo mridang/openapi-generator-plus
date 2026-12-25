@@ -1,0 +1,11 @@
+{{>api_info}}
+
+// Package {{packageName}} is the Go client for {{{goClient.appLabel}}}.
+{{#goClient.descriptions}}
+//
+// {{{.}}}
+{{/goClient.descriptions}}
+package {{packageName}}
+
+// Version is the version of this SDK.
+const Version = "{{packageVersion}}"

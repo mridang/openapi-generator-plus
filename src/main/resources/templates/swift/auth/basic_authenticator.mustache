@@ -1,0 +1,116 @@
+{{>api_info}}
+import Foundation
+
+/// Authenticator for HTTP Basic authentication.
+public class BasicAuthenticator: BaseAuthenticator, @unchecked Sendable {
+    private let _host: String
+    private let username: String
+    private let password: {{secretTypeName}}
+
+    /// Creates an HTTP Basic authenticator.
+    ///
+    /// Credentials are validated eagerly at construction, so a malformed
+    /// credential is reported where it is supplied rather than lazily at
+    /// first request.
+    ///
+    /// - Parameters:
+    ///   - host: The base URL of the API.
+    ///   - username: The Basic auth user-id.
+    ///   - password: The Basic auth password.
+    /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when the
+    ///   credentials would corrupt the Authorization header.
+    public init(host: String, username: String, password: String) throws {
+        /* RFC 7617 §2 — user-id MUST NOT contain ':' (it is the field
+         * separator) and neither user-id nor password may carry CR/LF/NUL
+         * (header-injection / smuggling vectors common when credentials
+         * are read from .env files or interactive prompts).
+         * A malformed credential is a caller mistake, matching the Bearer
+         * authenticator's pattern. */
+        for s in username.unicodeScalars {
+            if s.value == 0x0D || s.value == 0x0A || s.value == 0x00 {
+                throw ConfigurationException.invalidArgument(
+                    "Basic auth username must not contain CR, LF, or NUL characters"
+                )
+            }
+            if s.value == 0x3A {
+                throw ConfigurationException.invalidArgument(
+                    "Basic auth username must not contain ':' (RFC 7617 §2)"
+                )
+            }
+        }
+        for s in password.unicodeScalars {
+            if s.value == 0x0D || s.value == 0x0A || s.value == 0x00 {
+                throw ConfigurationException.invalidArgument(
+                    "Basic auth password must not contain CR, LF, or NUL characters"
+                )
+            }
+        }
+        self._host = host
+        self.username = username
+        self.password = {{secretTypeName}}(password)
+        super.init()
+    }
+
+    /// Creates an HTTP Basic authenticator from a password held as a ``{{secretTypeName}}``.
+    ///
+    /// - Throws: ``ConfigurationException/invalidArgument(_:)`` like ``init(host:username:password:)``.
+    public convenience init(host: String, username: String, password: {{secretTypeName}}) throws {
+        try self.init(host: host, username: username, password: password.{{secretAccessor}}())
+    }
+
+    /// Creates an HTTP Basic authenticator whose credentials are the arguments, else the environment
+    /// variables `{{envUsernameVariable}}` and `{{envPasswordVariable}}` (read once, here; an empty value
+    /// counts as unset).
+    ///
+    /// - Parameters:
+    ///   - host: The base URL of the API.
+    ///   - username: The Basic auth user-id, or nil to read it from the environment.
+    ///   - password: The Basic auth password, or nil to read it from the environment.
+    /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when a credential is found nowhere, naming
+    ///   its variable, or is malformed.
+    public static func fromEnvironment(
+        host: String, username: String? = nil, password: String? = nil
+    ) throws -> BasicAuthenticator {
+        return try fromEnvironment(
+            host: host, username: username, password: password,
+            environment: ProcessInfo.processInfo.environment)
+    }
+
+    /// The same over a given environment, so the lookup can be exercised without touching the
+    /// process's own.
+    static func fromEnvironment(
+        host: String, username: String?, password: String?, environment: [String: String]
+    ) throws -> BasicAuthenticator {
+        let resolvedUsername = try BaseAuthenticator.credential(
+            username, name: "username", variable: "{{envUsernameVariable}}", environment: environment)
+        let resolvedPassword = try BaseAuthenticator.credential(
+            password, name: "password", variable: "{{envPasswordVariable}}", environment: environment)
+        return try BasicAuthenticator(host: host, username: resolvedUsername, password: resolvedPassword)
+    }
+
+    /// Returns the base URL of the API.
+    override public func host() -> String {
+        return _host
+    }
+
+    /// Returns the authentication headers to include in every request.
+    override public func authHeaders() async -> [String: String] {
+        let credentials = "\(username):\(password.{{secretAccessor}}())"
+        let encoded = Data(credentials.utf8).base64EncodedString()
+        return ["Authorization": "Basic \(encoded)"]
+    }
+}
+
+extension BasicAuthenticator: CustomStringConvertible, CustomDebugStringConvertible {
+    /// A string representation that redacts the password so credentials never
+    /// leak into logs or stack traces (matching the other SDKs).
+    public var description: String {
+        "\(type(of: self))(host: \(_host), username: \(username), password: {{secretPlaceholder}})"
+    }
+
+    /// A debug string representation that redacts the password so credentials
+    /// never leak into logs or stack traces (matching the other SDKs).
+    public var debugDescription: String {
+        description
+    }
+}

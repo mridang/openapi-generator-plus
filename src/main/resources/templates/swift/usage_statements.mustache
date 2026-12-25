@@ -1,0 +1,23 @@
+let environment = ProcessInfo.processInfo.environment
+guard let host = environment["{{envBaseUrlVariable}}"] else {
+    throw ConfigurationException.invalidArgument("{{envBaseUrlVariable}} is not set")
+}
+guard let token = environment["{{envTokenVariable}}"] else {
+    throw ConfigurationException.invalidArgument("{{envTokenVariable}} is not set")
+}
+let client = try {{clientClassName}}.withToken(host: host, accessToken: token)
+{{#swiftClient.exampleCalls}}
+defer { client.close() }
+{{#calls}}
+{{#resultCalls}}
+let result = try await client.{{property}}.{{operationId}}()
+print(result)
+{{/resultCalls}}
+{{#voidCallLines}}
+{{{.}}}
+{{/voidCallLines}}
+{{/calls}}
+{{/swiftClient.exampleCalls}}
+{{#swiftClient.closeOnlyCallLines}}
+{{{.}}}
+{{/swiftClient.closeOnlyCallLines}}

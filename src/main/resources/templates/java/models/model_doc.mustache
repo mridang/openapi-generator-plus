@@ -1,0 +1,33 @@
+{{#vendorExtensions.javaModel.deprecatedDoc}}
+/**
+{{#descriptions}}
+ * {{{.}}}
+ *
+{{/descriptions}}
+ * @deprecated This schema is deprecated.
+{{#links}}
+ * @see <a href="{{{url}}}">{{{text}}}</a>
+{{/links}}
+ */
+@Deprecated
+{{/vendorExtensions.javaModel.deprecatedDoc}}
+{{#vendorExtensions.javaModel.describedLinkedDoc}}
+/**
+ * {{{commentText}}}
+ *
+ * @see <a href="{{{url}}}">{{{text}}}</a>
+ */
+{{/vendorExtensions.javaModel.describedLinkedDoc}}
+{{#vendorExtensions.javaModel.describedDoc}}
+/** {{{.}}} */
+{{/vendorExtensions.javaModel.describedDoc}}
+{{#vendorExtensions.javaModel.linkedDoc}}
+/**
+ * {{classname}}.
+ *
+ * @see <a href="{{{url}}}">{{{text}}}</a>
+ */
+{{/vendorExtensions.javaModel.linkedDoc}}
+{{#vendorExtensions.javaModel.nameDocLines}}
+/** {{.}}. */
+{{/vendorExtensions.javaModel.nameDocLines}}

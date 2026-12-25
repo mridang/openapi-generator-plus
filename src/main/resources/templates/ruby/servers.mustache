@@ -1,0 +1,57 @@
+# frozen_string_literal: true
+
+{{>api_info}}
+
+module {{moduleName}}
+  # Generated server configurations from the OpenAPI specification.
+  #
+  # Each constant corresponds to a server entry defined in the spec's
+  # +servers+ array. Use these constants with
+  # {Configuration::Builder#base_url} to select a server:
+  #
+  #     config = ::{{moduleName}}::Configuration.builder
+  #       .base_url(::{{moduleName}}::Servers::SERVER_0.url)
+  #       .build
+  #
+  # For servers with variables, pass overrides:
+  #
+  #     url = ::{{moduleName}}::Servers::SERVER_1.url('environment' => 'staging')
+  module Servers
+{{#rubyServers}}
+    # Server {{index}}: +{{{url}}}+{{#docLines}}
+    #
+    # {{{.}}}{{/docLines}}
+    SERVER_{{index}} = ServerConfiguration.new(
+      url_template: '{{{quotedUrl}}}',
+      description: {{{descriptionLiteral}}},
+      variables: {{#variableBlocks}}{
+{{#variables}}        '{{{name}}}' => ServerVariable.new(
+          default_value: '{{{defaultValue}}}',
+          description: {{{descriptionLiteral}}},
+          enum_values: {{{enumLiteral}}}
+        ){{separator}}
+{{/variables}}      }{{/variableBlocks}}{{{emptyVariables}}},
+      name: {{{nameLiteral}}}
+    ).freeze
+
+{{/rubyServers}}
+    # All server configurations in declaration order.
+    # @return [Array<ServerConfiguration>]
+    ALL = [
+{{#rubyServers}}      SERVER_{{index}}{{separator}}
+{{/rubyServers}}    ].freeze
+
+    # The server the specification gives the name +name+ (OpenAPI 3.2 +name+).
+    #
+    # @param name [String] the server name
+    # @return [ServerConfiguration] the server with that name
+    # @raise [ArgumentError] if no server has that name; the message lists the known names
+    def self.by_name(name)
+      found = ALL.find { |server| server.name == name }
+      return found if found
+
+      known = ALL.filter_map(&:name)
+      raise ArgumentError, "Unknown server name '#{name}'. Known names: [#{known.join(', ')}]"
+    end
+  end
+end

@@ -1,0 +1,7 @@
+{{>api_info}}
+package errors
+
+// LockedException is the error for HTTP 423 Locked.
+type LockedException struct {
+	ClientException
+}

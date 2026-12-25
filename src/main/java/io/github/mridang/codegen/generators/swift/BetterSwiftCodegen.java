@@ -1,0 +1,962 @@
+package io.github.mridang.codegen.generators.swift;
+
+import io.github.mridang.codegen.generators.auth.ScopeLiterals;
+import io.github.mridang.codegen.generators.operation.MultipartFileParts;
+import io.github.mridang.codegen.generators.operation.DecidedBody;
+import io.github.mridang.codegen.generators.operation.ServerPlacement;
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.files.FileCondition;
+
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
+import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.swagger.v3.oas.models.OpenAPI;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
+import org.openapitools.codegen.CliOption;
+import org.openapitools.codegen.CodegenConstants;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
+import io.github.mridang.codegen.generators.operation.DecidedStream;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.GeneratorLanguage;
+import org.openapitools.codegen.model.ModelMap;
+import org.openapitools.codegen.model.ModelsMap;
+import org.openapitools.codegen.model.OperationsMap;
+
+/**
+ * Generates a Swift API client that uses URLSession for transport
+ * and Codable for JSON serialization. All type names use PascalCase,
+ * variable and method names use camelCase per Swift convention.
+ * The formatter pass invokes swift-format inside Docker to enforce
+ * consistent style across all generated source files.
+ */
+@SuppressWarnings("unused")
+public class BetterSwiftCodegen extends AbstractBetterCodegen {
+
+    /** Every Swift model decision is read from {@link SwiftModelDescriptor}. */
+    @Override
+    protected ModelDescriptor modelDescriptor() {
+        return SwiftModelDescriptor.DESCRIPTOR;
+    }
+
+    protected String packageName = "OpenApiClient";
+    protected String packageVersion = "1.0.0";
+
+    /**
+     * Sets the template paths and output layout for the Swift SDK. The type
+     * mappings, reserved words and every other model decision come from
+     * {@link SwiftModelDescriptor}, which the base class reads.
+     */
+    public BetterSwiftCodegen() {
+        outputFolder = Path.of("generated-code", "swift").toString();
+        embeddedTemplateDir = templateDir = "templates/swift";
+
+        modelTemplateFiles.put("models/model.mustache", ".swift");
+        apiTemplateFiles.put("api/api.mustache", ".swift");
+        apiTemplateFiles.put("api/api_protocol.mustache", "Protocol.swift");
+
+        modelPackage = "Models";
+        apiPackage = "";
+
+        cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
+                CodegenConstants.PACKAGE_NAME_DESC));
+        cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
+                "Version of the generated Swift package (default: 1.0.0).").defaultValue("1.0.0"));
+        cliOptions.add(CliOption.newString("repositoryUrl",
+                "Source repository URL, listed in the README Package section."));
+        cliOptions.add(CliOption.newString("homepageUrl",
+                "Project home page, listed in the README Package section."));
+        cliOptions.add(CliOption.newString("authors",
+                "Package authors, listed in the README Package section."));
+        cliOptions.add(CliOption.newString("documentationUrl",
+                "Documentation URL, listed in the README Package section."));
+        cliOptions.add(CliOption.newString("issueTrackerUrl",
+                "Issue tracker URL, listed in the README Package section."));
+    }
+
+    /**
+     * Adds {@code argName} to every shared {@code clientSchemes} entry (F857): the scheme's
+     * camel-case parameter name, wrapped in backticks when it is a Swift reserved word, so the
+     * client can take a credential named after any scheme.
+     *
+     * @param openAPI the parsed document
+     */
+    @Override
+    public void processOpenAPI(final OpenAPI openAPI) {
+        super.processOpenAPI(openAPI);
+        final Object schemes = additionalProperties.get("clientSchemes");
+        if (!(schemes instanceof List)) {
+            return;
+        }
+        for (final Object entry : (List<?>) schemes) {
+            @SuppressWarnings("unchecked")
+            final Map<String, Object> scheme = (Map<String, Object>) entry;
+            scheme.put("argName", clientArgumentName(String.valueOf(scheme.get("paramName"))));
+        }
+    }
+
+    /**
+     * The identifier a client argument is declared and used by: the name itself, or the name in
+     * backticks when it is a Swift reserved word.
+     *
+     * @param name the camel-case scheme name
+     * @return the declarable identifier
+     */
+    String clientArgumentName(final String name) {
+        return reservedWords.contains(name) ? "`" + name + "`" : name;
+    }
+
+    /**
+     * Every operation gets an options struct, even one with no query, header, form or cookie
+     * parameter and no security, so each call has a slot for the per-call timeout, headers and
+     * retry limit (F827).
+     */
+    @Override
+    protected boolean mintsOptionsForEveryOperation() {
+        return true;
+    }
+
+    @Override
+    public String getName() {
+        return "swift-plus";
+    }
+
+    /**
+     * Marks the raw binary request bodies before the shared pass copies the body type into the
+     * signature arguments, so every signature of such an operation takes a {@code BodySource}.
+     */
+    @Override
+    @SuppressWarnings("unchecked")
+    public OperationsMap postProcessOperationsWithModels(
+            OperationsMap objs, List<ModelMap> allModels) {
+        final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
+        if (operations != null && operations.get("operation") instanceof List) {
+            for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
+                DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource");
+                MultipartFileParts.retype(op, MultipartFileParts.Rule.FILE, "BodySource", "[BodySource]", null);
+            }
+        }
+        final OperationsMap result = super.postProcessOperationsWithModels(objs, allModels);
+        if (operations != null) {
+            operations.put("swiftApi", new SwiftApiFile(
+                    operations, text -> docText().comment(text), text -> docText().line(text)));
+        }
+        if (operations != null && operations.get("operation") instanceof List) {
+            for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
+                decideEmptyTextGuards(op, "String");
+                markTupleResponses(op);
+                op.vendorExtensions.put("swiftView", new SwiftOperationView(
+                        op, text -> docText().line(text), additionalProperties,
+                        Objects.toString(operations.get("classname"), "")));
+            }
+        }
+        return result;
+    }
+
+    @Override
+    public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
+        final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        for (final ModelsMap models : result.values()) {
+            for (final ModelMap entry : models.getModels()) {
+                entry.getModel().vendorExtensions.put("swiftModel", new SwiftModelView(
+                        entry.getModel(), text -> docText().comment(text), text -> docText().line(text)));
+            }
+        }
+        return result;
+    }
+
+    /** Adds the declared headers as the rows the logicless template prints. */
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        context.put("swiftHeaders", SwiftResponseHeader.of(
+                headers.headers(), text -> docText().comment(text), text -> docText().line(text)));
+        return super.responseHeadersFiles(op, headers, context);
+    }
+
+    /** The result {@link #tupleTypeNames} was collected from, compared by identity. */
+    @Nullable private SharedModelGenerator.Result tupleSource;
+
+    private Set<String> tupleTypeNames = Set.of();
+
+    /** The type names of the tuples of a result, collected once and not for every operation. */
+    @SuppressWarnings("ReferenceEquality")
+    private Set<String> tupleTypeNames(final SharedModelGenerator.Result generated) {
+        if (tupleSource != generated) {
+            tupleTypeNames = generated.models().values().stream()
+                    .filter(DecidedModel::positional)
+                    .map(DecidedModel::typeName)
+                    .collect(Collectors.toSet());
+            tupleSource = generated;
+        }
+        return tupleTypeNames;
+    }
+
+    /** Marks each response type that is a tuple, which is decoded through its box. */
+    @SuppressWarnings("unchecked")
+    private void markTupleResponses(final CodegenOperation op) {
+        final SharedModelGenerator.Result generated = sharedModels();
+        final Map<String, Object> opDeco = (Map<String, Object>) op.vendorExtensions.get("op");
+        if (generated == null || opDeco == null) {
+            return;
+        }
+        final Set<String> tuples = tupleTypeNames(generated);
+        opDeco.put("returnsTuple", op.returnType != null && tuples.contains(op.returnType));
+        final Object streamItem = opDeco.get("streamItem");
+        opDeco.put("streamsTuple", streamItem != null && tuples.contains(streamItem.toString()));
+        final Object rows = opDeco.get("successResponses");
+        if (rows instanceof List) {
+            for (final Map<String, Object> row : (List<Map<String, Object>>) rows) {
+                final boolean tuple = tuples.contains((String) row.get("returnType"));
+                row.put("swiftTuple", tuple);
+            }
+        }
+    }
+
+    /**
+     * Builds the operation decorators, then puts the per-operation server
+     * ahead of the options object in every signature-argument list. The order
+     * of an operation's arguments is required parameters, server, options, so
+     * adding security (which mints an options argument) never moves an
+     * existing argument.
+     */
+    @Override
+    @SuppressWarnings("unchecked")
+    protected void populateOperationDecorators(CodegenOperation op) {
+        super.populateOperationDecorators(op);
+        if (op == null) {
+            return;
+        }
+        markContentParameters(op.pathParams);
+        markContentParameters(op.headerParams);
+        markContentParameters(op.cookieParams);
+        final Object decorator = op.vendorExtensions.get("op");
+        if (!(decorator instanceof Map)) {
+            return;
+        }
+        final Map<String, Object> d = (Map<String, Object>) decorator;
+        boolean hasOptionsObject = false;
+        final Object signature = d.get("signatureArgs");
+        if (signature instanceof List) {
+            for (final Map<String, Object> arg : (List<Map<String, Object>>) signature) {
+                if (Boolean.TRUE.equals(arg.get("isOptions"))) {
+                    hasOptionsObject = true;
+                }
+            }
+        }
+        d.put("hasOptionsObject", hasOptionsObject);
+        printStreamReturn(op, d, decidedOperation(op).stream());
+    }
+
+    /** A paged operation returns a paginator of its items and cursor. */
+    @Override
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        view.put("paginatorType", "Paginator<" + paged.itemType() + ", "
+                + (paged.urlPaged() ? "Void" : paged.cursorType()) + ">");
+    }
+
+    /** A streamed success response is returned as the stream type that carries it (D119). */
+    static void printStreamReturn(final CodegenOperation op, final Map<String, Object> d, @Nullable final DecidedStream stream) {
+        if (stream == null) {
+            return;
+        }
+        if (stream.binary()) {
+            op.returnType = "ByteStream";
+            op.returnBaseType = "ByteStream";
+        } else if (stream.events()) {
+            op.returnBaseType = stream.sse() ? "SseStream" : "JsonLinesStream";
+            op.returnType = op.returnBaseType + "<" + d.get("streamItem") + ">";
+        }
+    }
+
+    @Override
+    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
+        putGroupOperations(objs, "PetApi", "petGroup");
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        final SharedModelGenerator.Result generated = sharedModels();
+        data.put("swiftAppleRuntimeAliases", appleRuntimeAliases(generated == null
+                ? List.of()
+                : generated.models().values().stream().map(DecidedModel::typeName)
+                        .toList()));
+        data.put("swiftClient", new SwiftClientView(
+                data, text -> modelDescriptor().stringLiteral(text), text -> docText().line(text),
+                text -> docText().singleLine(text)));
+        return data;
+    }
+
+    /**
+     * The types the Objective-C runtime module exports on the Apple platforms and Linux does not
+     * have. A model of one of these names is declared in the SDK module, which wins inside it, but a
+     * file that imports Foundation and the SDK sees both and cannot name the model bare.
+     */
+    private static final Set<String> APPLE_RUNTIME_TYPE_NAMES = Set.of(
+            "Category", "Protocol", "Method", "Selector", "Ivar");
+
+    /**
+     * Lists, in name order, the models whose name the Objective-C runtime also declares on the Apple
+     * platforms. The generated tests alias each one to the SDK's own type, so their bare use builds
+     * on macOS, iOS, tvOS and watchOS as it does on Linux.
+     *
+     * @param typeNames the type names of all models
+     * @return one row per clashing model, holding its {@code name}
+     */
+    static List<Map<String, String>> appleRuntimeAliases(final Collection<String> typeNames) {
+        return typeNames.stream()
+                .filter(APPLE_RUNTIME_TYPE_NAMES::contains)
+                .distinct()
+                .sorted()
+                .map(name -> Map.of("name", name))
+                .toList();
+    }
+
+    /**
+     * Flags every parameter declared with a JSON {@code content} entry (rather
+     * than a {@code schema}) as {@code vendorExtensions.swiftContent}, so the
+     * template encodes it through the SDK's own object serializer.
+     *
+     * @param params the parameters of one location; may be null
+     */
+    private static void markContentParameters(@Nullable List<CodegenParameter> params) {
+        if (params == null) {
+            return;
+        }
+        for (final CodegenParameter p : params) {
+            final Map<String, ?> content = p.getContent();
+            if (content == null) {
+                continue;
+            }
+            for (final String mediaType : content.keySet()) {
+                if (mediaType.toLowerCase(Locale.ROOT).contains("json")) {
+                    p.vendorExtensions.put("swiftContent", true);
+                    break;
+                }
+            }
+        }
+    }
+
+    /** Arguments are labelled, so the server selector leads a required Options object too. */
+    @Override
+    protected ServerPlacement serverPlacement() {
+        return ServerPlacement.MOVED_BEFORE_OPTIONS;
+    }
+
+    @Override
+    public String getHelp() {
+        return "Generates a minimal Swift client with URLSession and Codable.";
+    }
+
+    @Override
+    public GeneratorLanguage generatorLanguage() {
+        return GeneratorLanguage.SWIFT;
+    }
+
+    @Override
+    protected String getTestFixturesDir() {
+        return "Tests/Fixtures";
+    }
+
+    @Override
+    protected String getSpecDir() {
+        return "Tests/Spec";
+    }
+
+    @Override
+    protected String getFormatterDockerImage() {
+        // swift:6.2 (matches the build/lint specs). 6.0's swift-format cannot
+        // parse the Swift 6.1+ trailing-comma syntax the templates emit, so it
+        // errored and — under the old `|| true` — silently left Swift sources
+        // unformatted. 6.2 parses and formats them deterministically.
+        return "swift:6.2@sha256:4e50a9e711e8682a8c42bacfeed204568adfd6985a63b3789a165f28d296a28a";
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>swift-format requires a git repository in the working directory to function,
+     * so we initialize one before formatting and remove it afterwards to avoid polluting
+     * the generated output.
+     */
+    @Override
+    protected String[] getFormatterCommands() {
+        return new String[] {
+            "apt-get update -qq && apt-get install -qq -y git > /dev/null 2>&1",
+            "git init -q .",
+            "swift format --in-place --parallel --recursive Sources/ Tests/"
+                + (generateExamples ? " examples/" : ""),
+            "rm -rf .git"
+        };
+    }
+
+    /**
+     * Resolves user-supplied options and registers all supporting
+     * files for the Swift package structure. Sets up the source
+     * layout with Models, API, Errors, Auth, and supporting
+     * infrastructure in the Sources/ directory.
+     */
+    @Override
+    protected void planFiles() {
+        final String pkg = Optional.ofNullable((String) additionalProperties.get("packageName"))
+                .orElse(packageName);
+        final String srcDir = Path.of("Sources", pkg).toString();
+        final String errorsDir = Path.of(srcDir, "Errors").toString();
+        
+            filePlan.add("readme.mustache", "", "README.md");
+            filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("configuration.mustache", srcDir, "Configuration.swift");
+            filePlan.add("transport_options.mustache", srcDir, "TransportOptions.swift");
+            filePlan.add("server_configuration.mustache", srcDir, "ServerConfiguration.swift");
+            filePlan.add("servers.mustache", srcDir, "Servers.swift");
+            filePlan.add("indirect.mustache", srcDir, "Indirect.swift");
+            filePlan.add("errors/root_error.mustache", errorsDir, rootErrorName(errorSuffix()) + ".swift");
+            filePlan.add("errors/api_exception.mustache", errorsDir, "ApiException.swift");
+            filePlan.add("errors/error_factory.mustache", errorsDir, "ErrorFactory.swift");
+            filePlan.add("errors/client_error.mustache", errorsDir, "ClientException.swift");
+            filePlan.add("errors/server_error.mustache", errorsDir, "ServerException.swift");
+            filePlan.add("errors/bad_request_error.mustache", errorsDir, "BadRequestException.swift");
+            filePlan.add("errors/unauthorized_error.mustache", errorsDir, "UnauthorizedException.swift");
+            filePlan.add("errors/forbidden_error.mustache", errorsDir, "ForbiddenException.swift");
+            filePlan.add("errors/not_found_error.mustache", errorsDir, "NotFoundException.swift");
+            filePlan.add("errors/conflict_error.mustache", errorsDir, "ConflictException.swift");
+            filePlan.add("errors/payment_required_error.mustache", errorsDir, "PaymentRequiredException.swift");
+            filePlan.add("errors/method_not_allowed_error.mustache", errorsDir, "MethodNotAllowedException.swift");
+            filePlan.add("errors/request_timeout_error.mustache", errorsDir, "RequestTimeoutException.swift");
+            filePlan.add("errors/gone_error.mustache", errorsDir, "GoneException.swift");
+            filePlan.add("errors/payload_too_large_error.mustache", errorsDir, "PayloadTooLargeException.swift");
+            filePlan.add("errors/unsupported_media_type_error.mustache", errorsDir, "UnsupportedMediaTypeException.swift");
+            filePlan.add("errors/locked_error.mustache", errorsDir, "LockedException.swift");
+            filePlan.add("errors/not_implemented_error.mustache", errorsDir, "NotImplementedException.swift");
+            filePlan.add("errors/bad_gateway_error.mustache", errorsDir, "BadGatewayException.swift");
+            filePlan.add("errors/service_unavailable_error.mustache", errorsDir, "ServiceUnavailableException.swift");
+            filePlan.add("errors/gateway_timeout_error.mustache", errorsDir, "GatewayTimeoutException.swift");
+            filePlan.add("errors/unprocessable_entity_error.mustache", errorsDir, "UnprocessableEntityException.swift");
+            filePlan.add("errors/too_many_requests_error.mustache", errorsDir, "TooManyRequestsException.swift");
+            filePlan.add("errors/internal_server_error.mustache", errorsDir, "InternalServerErrorException.swift");
+            filePlan.add("errors/network_error.mustache", errorsDir, "NetworkException.swift");
+            filePlan.add("errors/network_timeout_error.mustache", errorsDir, "NetworkTimeoutException.swift");
+            filePlan.add("errors/stream_error.mustache", errorsDir, "StreamException.swift");
+            filePlan.add("errors/response_too_large_error.mustache", errorsDir, "ResponseTooLargeException.swift");
+            filePlan.add("errors/serialization_error.mustache", errorsDir, "SerializationException.swift");
+            filePlan.add("errors/oauth2_server_error.mustache", errorsDir, "OAuth2ServerException.swift");
+            filePlan.add("errors/oauth2_token_error.mustache", errorsDir, "OAuth2TokenException.swift");
+            filePlan.add("errors/oauth2_authorization_code_error.mustache", errorsDir, "OAuth2AuthorizationCodeException.swift");
+            filePlan.add("errors/configuration_error.mustache", errorsDir, "ConfigurationException.swift");
+            filePlan.add("header_selector.mustache", srcDir, "HeaderSelector.swift");
+            filePlan.add("iso8601_duration.mustache", srcDir, "ISO8601Duration.swift");
+            filePlan.add("object_serializer.mustache", srcDir, "ObjectSerializer.swift");
+            filePlan.add("value_serializer.mustache", srcDir, "ValueSerializer.swift");
+            filePlan.add("trace_context_util.mustache", srcDir, "TraceContextUtil.swift");
+            filePlan.add("call_hook.mustache", srcDir, "CallHook.swift");
+            filePlan.add("call_info.mustache", srcDir, "CallInfo.swift");
+            filePlan.add("call_outcome.mustache", srcDir, "CallOutcome.swift");
+            filePlan.add("retry_info.mustache", srcDir, "RetryInfo.swift");
+            filePlan.add("api_response.mustache", srcDir, "ApiHttpResponse.swift");
+            filePlan.add("api_result.mustache", srcDir, "ApiResult.swift");
+            filePlan.add("api_stream_response.mustache", srcDir, "ApiStreamResponse.swift");
+            filePlan.add("body_source.mustache", srcDir, "BodySource.swift");
+            filePlan.add("cancellation_token.mustache", srcDir, "CancellationToken.swift");
+            filePlan.add("paginator.mustache", srcDir, "Paginator.swift");
+            filePlan.add("page.mustache", srcDir, "Page.swift");
+            filePlan.add("link_header.mustache", srcDir, "LinkHeader.swift");
+            filePlan.add("errors/pagination_error.mustache", errorsDir, "PaginationException.swift");
+            filePlan.add("byte_stream.mustache", srcDir, "ByteStream.swift");
+            filePlan.add("secret_string.mustache", srcDir, "SecretString.swift");
+            filePlan.add(FileCondition.THREE_STATE, "patch_value.mustache", srcDir, "PatchValue.swift");
+            filePlan.add("stream_transfer.mustache", srcDir, "StreamTransfer.swift");
+            filePlan.add("event_stream.mustache", srcDir, "EventStream.swift");
+            filePlan.add("server_sent_event.mustache", srcDir, "ServerSentEvent.swift");
+            filePlan.add("stream_options.mustache", srcDir, "StreamOptions.swift");
+            filePlan.add("request_options.mustache", srcDir, "RequestOptions.swift");
+            filePlan.add("json_lines_stream.mustache", srcDir, "JsonLinesStream.swift");
+            filePlan.add("sse_stream.mustache", srcDir, "SseStream.swift");
+            filePlan.add("api_client.mustache", srcDir, "ApiClient.swift");
+            filePlan.add("default_api_client.mustache", srcDir, "DefaultApiClient.swift");
+            filePlan.add("base_api.mustache", Path.of(srcDir, "Api").toString(), "BaseApi.swift");
+            filePlan.add(
+                    "constraint_validator.mustache", Path.of(srcDir, "Api").toString(), "ConstraintValidator.swift");
+            filePlan.add("authenticator.mustache", Path.of(srcDir, "Auth").toString(), "Authenticator.swift");
+            filePlan.add("any_codable.mustache", srcDir, "AnyCodable.swift");
+            filePlan.add("exact_decimal.mustache", srcDir, "ExactDecimal.swift");
+            filePlan.add("clock.mustache", srcDir, "SDKClock.swift");
+            filePlan.add("package_swift.mustache", "", "Package.swift");
+            filePlan.add("makefile.mustache", "", "Makefile");
+            filePlan.add("editorconfig.mustache", "", ".editorconfig");
+            filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add(
+                "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES");
+            filePlan.add("swiftlint_yml.mustache", "", ".swiftlint.yml");
+            filePlan.add("swift_format_json.mustache", "", ".swift-format");
+        
+        filePlan.when(FileCondition.EXAMPLES, () -> {
+            /* The package declares examples/ as the executable target Quickstart. */
+            filePlan.add("examples/quickstart.mustache", "examples", "quickstart.swift");
+        });
+    }
+
+    @Override
+    protected String httpInfoSuffix() {
+        return "WithHTTPInfo";
+    }
+
+    @Override
+    public void processOpts() {
+        super.processOpts();
+
+        packageName = getPropertyOrDefault("packageName", packageName);
+        packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
+        additionalProperties.put("packageName", packageName);
+        additionalProperties.put("swiftProject", new SwiftProjectView(additionalProperties));
+        additionalProperties.put(
+                "swiftHeader", new SwiftFileHeader(
+                        additionalProperties, text -> docText().comment(text), text -> docText().comment(text, "// ")));
+        putUserAgentDefault(packageName, packageVersion);
+
+        final String srcDir = Path.of("Sources", packageName).toString();
+
+        final String clientClassName =
+                Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
+        filePlan.add("client.mustache", srcDir, clientClassName + ".swift");
+        filePlan.add(
+                        "client_protocol.mustache", srcDir, clientInterfaceName() + ".swift");
+
+        final String testDir = Path.of("Tests", packageName + "Tests").toString();
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
+            filePlan.add("test/LoopbackHelper.mustache", testDir, "LoopbackHelper.swift");
+            filePlan.add(
+                            "test/DefaultApiClientUnitTests.mustache",
+                            testDir,
+                            "DefaultApiClientUnitTests.swift");
+            filePlan.add(
+                            "test/EventStreamTests.mustache", testDir, "EventStreamTests.swift");
+            filePlan.add(
+                            "test/TransportOptionsTests.mustache",
+                            testDir,
+                            "TransportOptionsTests.swift");
+            filePlan.add("test/SecretStringTests.mustache", testDir, "SecretStringTests.swift");
+            filePlan.add(
+                            "test/HeaderSelectorTests.mustache",
+                            testDir,
+                            "HeaderSelectorTests.swift");
+            filePlan.add(
+                            "test/ValueSerializerTests.mustache",
+                            testDir,
+                            "ValueSerializerTests.swift");
+            filePlan.add(
+                            "test/TraceContextUtilTests.mustache",
+                            testDir,
+                            "TraceContextUtilTests.swift");
+            filePlan.add(
+                            "test/CallHookTests.mustache", testDir, "CallHookTests.swift");
+            filePlan.add(
+                            "test/CallHookRecipeTests.mustache",
+                            testDir,
+                            "CallHookRecipeTests.swift");
+            filePlan.add(
+                            "test/ConfigurationTests.mustache",
+                            testDir,
+                            "ConfigurationTests.swift");
+        });
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(
+                            "test/TestContainersHelper.mustache",
+                            testDir,
+                            "TestContainersHelper.swift");
+            filePlan.add(
+                            "test/api/PetApiTests.mustache", testDir, "PetApiTests.swift");
+            filePlan.add(
+                            "test/api/StoreApiTests.mustache", testDir, "StoreApiTests.swift");
+            filePlan.add(
+                            "test/DefaultApiClientTests.mustache",
+                            testDir,
+                            "DefaultApiClientTests.swift");
+            filePlan.add(
+                            "test/ObjectSerializerTests.mustache",
+                            testDir,
+                            "ObjectSerializerTests.swift");
+            filePlan.add(
+                            "test/BaseApiTests.mustache", testDir, "BaseApiTests.swift");
+            filePlan.add(
+                            "test/ClientTests.mustache",
+                            testDir,
+                            "ClientTests.swift");
+            filePlan.add(
+                            "test/ApiExceptionTests.mustache",
+                            testDir,
+                            "ApiExceptionTests.swift");
+            filePlan.add(
+                            "test/MetadataTests.mustache", testDir, "MetadataTests.swift");
+            filePlan.add(
+                            "test/ComposedSchemaTests.mustache",
+                            testDir,
+                            "ComposedSchemaTests.swift");
+            filePlan.add(
+                            "test/ServerConfigurationTests.mustache",
+                            testDir,
+                            "ServerConfigurationTests.swift");
+            filePlan.add(
+                            "test/ServerVariableTests.mustache",
+                            testDir,
+                            "ServerVariableTests.swift");
+            filePlan.add(
+                            "test/ApiResultTests.mustache",
+                            testDir,
+                            "ApiResultTests.swift");
+        });
+    }
+
+    @Override
+    protected String getSourceFolder() {
+        return "Sources";
+    }
+
+    @Override
+    protected String getAuthDir() {
+        return Path.of("Sources", packageName, "Auth").toString();
+    }
+
+    @Override
+    protected String getOAuthDir() {
+        return Path.of(getAuthDir(), "OAuth").toString();
+    }
+
+    @Override
+    protected String toAuthFilename(String stem) {
+        return pascalAuthFilename(stem, ".swift");
+    }
+
+    /**
+     * Registers the Basic authenticator test. It must be added here rather than
+     * in processOpts: the security-scheme flags are only set once the spec has
+     * been read, so a check in processOpts always saw them false and the test
+     * was never generated.
+     */
+    @Override
+    protected void planAuthFiles() {
+        super.planAuthFiles();
+        filePlan.when(FileCondition.TESTS, () -> {
+        final String testDir = Path.of("Tests", packageName + "Tests").toString();
+        filePlan.when(FileCondition.BASIC, () -> {
+            filePlan.add(
+                            "test/BasicAuthenticatorTests.mustache",
+                            testDir,
+                            "BasicAuthenticatorTests.swift");
+        });
+        filePlan.when(FileCondition.BEARER, () -> {
+            filePlan.add(
+                            "test/BearerAuthenticatorTests.mustache",
+                            testDir,
+                            "BearerAuthenticatorTests.swift");
+        });
+        filePlan.when(FileCondition.API_KEY, () -> {
+            filePlan.add(
+                            "test/ApiKeyAuthenticatorTests.mustache",
+                            testDir,
+                            "ApiKeyAuthenticatorTests.swift");
+        });
+        });
+    }
+
+    /**
+     * The OAuth2 and OpenID Connect tests, each gated on the scheme it
+     * exercises. Like the Basic, Bearer and API-key tests they are registered
+     * once the spec has been read, never from processOpts.
+     */
+    @Override
+    protected void planOAuthTestFiles() {
+        final String testDir = Path.of("Tests", packageName + "Tests").toString();
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(FileCondition.ANY_OAUTH_OR_OPENID, "test/OAuth2TokenManagerTests.mustache", testDir, "OAuth2TokenManagerTests.swift");
+            filePlan.add(FileCondition.AUTHORIZATION_CODE, "test/OAuth2AuthCodeAuthenticatorTests.mustache", testDir, "OAuth2AuthorizationCodeAuthenticatorTests.swift");
+            filePlan.add(FileCondition.IMPLICIT, "test/OAuth2ImplicitAuthenticatorTests.mustache", testDir, "OAuth2ImplicitAuthenticatorTests.swift");
+            filePlan.add(FileCondition.CLIENT_CREDENTIALS, "test/OAuth2ClientCredentialsAuthenticatorTests.mustache", testDir, "OAuth2ClientCredentialsAuthenticatorTests.swift");
+            filePlan.add(FileCondition.PASSWORD, "test/OAuth2PasswordAuthenticatorTests.mustache", testDir, "OAuth2PasswordAuthenticatorTests.swift");
+            filePlan.add(FileCondition.OPENID_CONNECT, "test/OpenIdConnectAuthenticatorTests.mustache", testDir, "OpenIdConnectAuthenticatorTests.swift");
+        });
+    }
+
+    /**
+     * The per-scheme authenticators, one entry each (class name, base class, the scheme kind and
+     * the environment variable of every credential), for the generated tests. It is the live
+     * list behind the {@code perSchemeAuthEntries} additional property.
+     */
+    private final List<Map<String, Object>> perSchemeAuthEntries = new ArrayList<>();
+
+    /**
+     * The behaviour token of the empty-variable failure test, one per scheme class: the catalogue
+     * ids authscheme003 to authscheme016. A scheme the table does not name keeps an unnumbered
+     * test name. Each scheme gets exactly one such test, so no two tests share a name.
+     */
+    private static final java.util.Map<String, String> EMPTY_VARIABLE_BHV =
+            java.util.Map.ofEntries(
+                    java.util.Map.entry("PetStoreBasicAuthenticator", "authscheme003"),
+                    java.util.Map.entry("AdminBasicAuthenticator", "authscheme004"),
+                    java.util.Map.entry("ApiKeyHeaderAuthenticator", "authscheme005"),
+                    java.util.Map.entry("ApiKeyQueryAuthenticator", "authscheme006"),
+                    java.util.Map.entry("SessionCookieAuthenticator", "authscheme007"),
+                    java.util.Map.entry("SsoAuthAuthenticator", "authscheme008"),
+                    java.util.Map.entry("PetStoreBearerAuthenticator", "authscheme010"),
+                    java.util.Map.entry("ServiceTokenAuthenticator", "authscheme011"),
+                    java.util.Map.entry("InternalApiKeyAuthenticator", "authscheme012"),
+                    java.util.Map.entry(
+                            "MachineAuthClientCredentialsAuthenticator", "authscheme013"),
+                    java.util.Map.entry("LegacyAuthPasswordAuthenticator", "authscheme014"),
+                    java.util.Map.entry(
+                            "UserAuthAuthorizationCodeAuthenticator", "authscheme015"),
+                    java.util.Map.entry("BrowserAuthImplicitAuthenticator", "authscheme016"));
+
+    @Override
+    protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
+        final Map<String, Object> ctx = baseSchemeContext(spec);
+        SwiftSchemeArguments.decide(ctx, spec);
+        if (spec.isPrimary()) {
+            recordSchemeAuthenticator(spec, ctx);
+        }
+        return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
+    }
+
+    /**
+     * Remembers a generated per-scheme authenticator so the generated tests can exercise the
+     * credentials it reads from the environment.
+     */
+    private void recordSchemeAuthenticator(SchemeAuthSpec spec, Map<String, Object> ctx) {
+        final String className = String.valueOf(ctx.get("className"));
+        if (className.equals(spec.baseClass()) || !Boolean.TRUE.equals(ctx.get("hasEnvVars"))) {
+            return;
+        }
+        final Map<String, Object> entry = new HashMap<>();
+        entry.put("className", className);
+        entry.put("baseClass", spec.baseClass());
+        entry.put("isBearerScheme", spec.kind() == SchemeKind.BEARER);
+        /* Only the first bearer-kind scheme carries the bearer catalogue id, so the id stays unique. */
+        entry.put("isFirstBearerScheme", spec.kind() == SchemeKind.BEARER
+                && perSchemeAuthEntries.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("isBearerScheme"))));
+        entry.put("isBasicScheme", spec.kind() == SchemeKind.BASIC);
+        final boolean apiKey = spec.kind() == SchemeKind.API_KEY;
+        entry.put("isApiKeyScheme", apiKey);
+        /* One catalogue id per behaviour: the id-carrying tests name only the first scheme of
+         * their kind, and the empty-variable failure carries the id of the scheme it is named for. */
+        /* D190: authscheme700 reads the metadata URL of the first scheme that declares one. */
+        entry.put("metadataUrlTest", Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))
+                && perSchemeAuthEntries.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("metadataUrlTest"))));
+        entry.put("oauth2MetadataUrl", ctx.get("oauth2MetadataUrl"));
+        entry.put("isFirstApiKeyScheme", apiKey && perSchemeAuthEntries.stream()
+                .noneMatch(e -> Boolean.TRUE.equals(e.get("isApiKeyScheme"))));
+        entry.put("isFirstBearerScheme", spec.kind() == SchemeKind.BEARER
+                && perSchemeAuthEntries.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("isBearerScheme"))));
+        entry.put("emptyVariableBhv", EMPTY_VARIABLE_BHV.getOrDefault(className, ""));
+        /* A scheme without its own empty-variable id (the device flow) gets no such test: a
+         * test without a catalogue id fails the parity check. */
+        entry.put("hasEmptyVariableBhv", EMPTY_VARIABLE_BHV.containsKey(className));
+        entry.put("envVars", ctx.get("envVars"));
+        perSchemeAuthEntries.add(entry);
+        additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
+    }
+
+    static String formatSwiftScopes(@Nullable Map<String, String> scopes) {
+        return ScopeLiterals.list(scopes, "[]", "[", "]",
+                SwiftModelDescriptor.DESCRIPTOR::stringLiteral);
+    }
+
+    @Override
+    protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
+        return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
+                .rule("checkKind", "", "%{keyword}")
+                .rule("checkArgument", "pattern", "pattern: %{literal}")
+                .rule("checkArgument", "+integerLimit", "integerLimit: %{integerLimit}")
+                .rule("checkArgument", "+limitDouble", "limit: %{limitDouble}")
+                .rule("checkArgument", "", "limit: %{limit}")
+                .literal(pattern -> "\"" + SwiftModelDescriptor.DESCRIPTOR.stringBody(pattern) + "\"");
+    }
+
+
+    /**
+     * Registers the {@code swiftString} lambda, which escapes raw text for the
+     * body of a Swift string literal (an apiKey header name such as
+     * {@code X-"Key"} must not end the literal).
+     */
+    @Override
+    protected com.google.common.collect.ImmutableMap.Builder<
+                    String, com.samskivert.mustache.Mustache.Lambda>
+            addMustacheLambdas() {
+        return super.addMustacheLambdas()
+                .put(
+                        "swiftString",
+                        (fragment, writer) ->
+                                writer.write(SwiftModelDescriptor.DESCRIPTOR.stringBody(fragment.execute())));
+    }
+
+
+    @Override
+    protected boolean completeOptions(DecidedOptions options) {
+        final Map<String, Object> context = options.context();
+        context.put("packageName", packageName);
+        decideOptionRows(options.rows(), text -> docText().comment(text));
+        context.put("swiftCursorCopies", OptionalBlock.when(OptionalBlock.isSet(context.get("hasCursorCopy"))));
+        return true;
+    }
+
+    /**
+     * Adds to each field of an Options struct what the logicless template prints for it: its
+     * documentation and deprecation as blocks, the mark and default of an optional type, and the value
+     * the copy that moves to another page gives the field.
+     *
+     * @param rows the fields
+     * @param comment how text is written in a doc comment
+     */
+    static void decideOptionRows(List<Map<String, Object>> rows, UnaryOperator<String> comment) {
+        for (final Map<String, Object> row : rows) {
+            final Object description = row.get("description");
+            final boolean required = OptionalBlock.isSet(row.get("required"));
+            row.put("swiftDocs", OptionalBlock.of(description == null ? null : comment.apply(description.toString())));
+            row.put("swiftDeprecations", OptionalBlock.of(OptionalBlock.isSet(row.get("deprecated"))
+                    ? "@available(*, deprecated, message: \"This parameter is deprecated.\")" : null));
+            row.put("swiftOptionalMark", !required || OptionalBlock.isSet(row.get("requiredNullable")) ? "?" : "");
+            row.put("nilDefault", required ? "" : " = nil");
+            row.put("swiftCopyValue", OptionalBlock.isSet(row.get("isCursor")) ? "cursor" : row.get("name"));
+        }
+    }
+
+    @Override
+    protected String errorSchemaTemplate() {
+        return "errors/schema_error.mustache";
+    }
+
+    @Override
+    protected void decorateErrorSchemaContext(Map<String, Object> context) {
+        final boolean family = Boolean.TRUE.equals(context.get("parentIsFamily"));
+        context.put("statusCodeParameters", OptionalBlock.of(family ? "statusCode: Int," : null));
+        context.put("statusCodeArguments", OptionalBlock.of(family ? "statusCode: statusCode," : null));
+        context.put("fixedNote", family ? "" : " The status is fixed by the parent type.");
+    }
+
+    @Override
+    protected String errorSchemaFilePath(String className) {
+        return Path.of(getOutputDir(), "Sources", packageName, "Errors", className + ".swift")
+                .toString();
+    }
+
+    @Override
+    protected String getOptionsFilePath(String operationId, String optionsClassName) {
+        return Path.of(
+                        getOutputDir(),
+                        "Sources",
+                        packageName,
+                        "Api",
+                        "Options",
+                        optionsClassName + ".swift")
+                .toString();
+    }
+
+
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        /* A header read as a string is a String whatever its format (a uuid, a date), so the value is
+         * assignable; a date-time is a Date. The description arrives escaped for a string literal; a doc
+         * comment wants it as written, one `///` line per line. */
+        return ResponseHeaderDialect.of(
+                        ResponseHeaderDialect.SetCookie.LINES,
+                        (kind, declared) -> {
+                            return switch (kind) {
+                                case STRING -> ResponseHeaderDialect.Value.text("String");
+                                case DATE_TIME ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "Date",
+                                                ResponseHeaderDialect.Parser.DATE_TIME,
+                                                null);
+                                default ->
+                                        ResponseHeaderDialect.Value.of(
+                                                declared,
+                                                "ExactDecimal".equals(declared)
+                                                        ? ResponseHeaderDialect.Parser.DECIMAL
+                                                        : ResponseHeaderDialect.Parser.NONE,
+                                                null);
+                            };
+                        })
+                .fields((item, list) -> list ? "[" + item + "]" : item)
+                .descriptions(
+                        text ->
+                                text.replace("\\\"", "\"")
+                                        .replace("\r", "")
+                                        .replace("\n", "\n    /// "));
+    }
+
+
+    @Override
+    protected String serverEnumValueSuffix() {
+        return ".rawValue";
+    }
+
+    @Override
+    protected io.github.mridang.codegen.generators.operation.ArgumentSyntax argumentSyntax() {
+        return new io.github.mridang.codegen.generators.operation.ArgumentSyntax()
+                .form("parameter", "*", "%{name}: %{type}")
+                .form("parameter", "*?", "%{name}: %{type}?")
+                .form("parameter", "server", "%{name}: (any %{type})?")
+                .form("parameterWithDefault", "*", "%{name}: %{type}")
+                .form("parameterWithDefault", "*?", "%{name}: %{type}? = nil")
+                .form("parameterWithDefault", "server", "%{name}: (any %{type})? = nil")
+                .form("argumentOrNil", "*", "%{name}: %{name}")
+                .form("argumentOrNil", "*?", "%{name}: nil")
+                .form("pageArgument", "*", "%{name}: %{name}")
+                .form("pageArgument", "options", "%{name}: pageOptions")
+                .form("recordedPath", "*", "")
+                .form("recordedPath", "path", "String(describing: %{name}),")
+                .form("recordedOptions", "*", "")
+                .form("recordedOptions", "options", "call += \" options=set\"")
+                .form("recordedOptions", "options?",
+                        "call += options == nil ? \" options=none\" : \" options=set\"");
+    }
+
+    @Override
+    protected io.github.mridang.codegen.generators.PresenceSyntax fieldSyntax() {
+        return new io.github.mridang.codegen.generators.PresenceSyntax()
+                .form("decodeSuffix", "required", "")
+                .form("decodeSuffix", "requiredNullable", "Nullable")
+                .form("decodeSuffix", "optional", "IfPresent")
+                .form("tupleSuffix", "required", "")
+                .form("tupleSuffix", "*", "IfPresent")
+                .form("tupleSuffix", "nullable", "IfPresent")
+                .form("chain", "required", "")
+                .form("chain", "*", "?")
+                .form("chain", "nullable", "?")
+                .form("copyType", "required", "%{type}? = nil")
+                .form("copyType", "optional", "%{type}? = .none")
+                .form("copyType", io.github.mridang.codegen.generators.PresenceSyntax.THREE_STATE, "%{type}? = nil")
+                .form("decimalText", "*", "self.%{name}.description")
+                .form("decimalText", "nullable", "self.%{name}.map { $0.description }")
+                .form("lowercaseUuids", "*", "ObjectSerializer.lowercaseUuids(self.%{name})")
+                .form("lowercaseUuids", "nullable", "self.%{name}.map { ObjectSerializer.lowercaseUuids($0) }")
+                .form("encodeOpen", "*", "ObjectSerializer.encode")
+                .form("encodeOpen", "nullable", "self.%{name}.map { try ObjectSerializer.encode")
+                .form("encodeClose", "*", "(self.%{name})")
+                .form("encodeClose", "nullable", "($0) }")
+                .form("decodeOpen", "*",
+                        "try container.decode(String.self, forKey: .%{name}, through: ObjectSerializer.decode")
+                .form("decodeOpen", "nullable",
+                        "try container.decode(String?.self, forKey: .%{name}, through: { try $0.map(ObjectSerializer.decode")
+                .form("decodeClose", "*", ")")
+                .form("decodeClose", "nullable", ") })");
+    }
+
+    @Override
+    protected String interfaceName(String className) {
+        return className + "Protocol";
+    }
+}

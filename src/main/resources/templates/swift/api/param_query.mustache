@@ -1,0 +1,23 @@
+{{#when.queryRequiredNullable}}
+        if let val = options.{{{name}}} {
+            queryParams["{{{wire}}}"] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{wire}}}", value: val, location: "query", schemaType: "{{{schemaType}}}", collectionFormat: "{{{collectionFormat}}}", style: "{{{style}}}", explode: {{explode}}), allowReserved: {{allowReserved}})
+        } else {
+            queryParams["{{{wire}}}"] = ""
+        }
+{{/when.queryRequiredNullable}}
+{{#when.absentOptionsQueries}}
+        if let options = options, let val = options.{{{name}}} {
+{{>api/param_query_statement}}
+        }
+{{/when.absentOptionsQueries}}
+{{#when.requiredQueries}}
+        do {
+            let val = options.{{{name}}}
+{{>api/param_query_statement}}
+        }
+{{/when.requiredQueries}}
+{{#when.optionalQueries}}
+        if let val = options.{{{name}}} {
+{{>api/param_query_statement}}
+        }
+{{/when.optionalQueries}}

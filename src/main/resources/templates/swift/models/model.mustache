@@ -1,0 +1,20 @@
+{{>api_info}}
+import Foundation
+
+{{#models}}
+{{#model.vendorExtensions.swiftModel.enumerations}}
+/// {{{docLine}}}
+{{#enumBody}}
+{{>models/enum_body}}
+{{/enumBody}}
+{{/model.vendorExtensions.swiftModel.enumerations}}
+{{#model.vendorExtensions.swiftModel.objects}}
+{{>models/struct}}
+{{/model.vendorExtensions.swiftModel.objects}}
+{{#model.vendorExtensions.swiftModel.oneOfs}}
+{{>models/one_of}}
+{{/model.vendorExtensions.swiftModel.oneOfs}}
+{{#model.vendorExtensions.swiftModel.anyOfs}}
+{{>models/any_of}}
+{{/model.vendorExtensions.swiftModel.anyOfs}}
+{{/models}}

@@ -1,0 +1,31 @@
+use Petstore::Client::SecretString
+
+module Petstore::Client::Models
+  class DossierStep < Dry::Struct
+    class EffectEnum
+      ATTACH: String
+      DETACH: String
+      VALUES: Array[String]
+      def self.all_vars: () -> Array[String]
+      def self.validate!: (String?) -> String?
+    end
+    ATTRIBUTE_MAP: Hash[Symbol, String]
+    JSON_KEY_MAP: Hash[String, Symbol]
+    OPENAPI_TYPES: Hash[Symbol, String]
+    OPENAPI_FORMATS: Hash[Symbol, String]
+    REQUIRED_NULLABLE: Hash[Symbol, bool]
+    PASSWORD_ATTRIBUTES: Hash[Symbol, bool]
+    def inspect: () -> String
+    def to_s: () -> String
+    def with: (**untyped) -> DossierStep
+    attr_reader outputs: Array[String]?
+    attr_reader gate: DossierStepGate?
+    attr_reader effect: String?
+    attr_reader kind: String?
+    attr_reader verdict: DossierVerdict?
+    attr_reader phase: String?
+    attr_reader labels: Array[String]?
+    attr_reader mode: String?
+    attr_reader tag: DossierTag?
+  end
+end

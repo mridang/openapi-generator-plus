@@ -1,0 +1,176 @@
+{{#parserBlocks}}
+import { SerializationException } from '../../errors/serialization-exception.js';
+
+{{/parserBlocks}}
+{{#dateTimeBlocks}}
+import { isDateTime } from '../../object-serializer.js';
+{{/dateTimeBlocks}}
+import type { ResponseHeaders } from '../../response-headers{{importFileExtension}}';
+
+/**
+ * The headers the success response of the {{operationId}} operation declares,
+ * read in their declared types. An absent header leaves its field undefined.
+ */
+export class {{className}} {
+{{#headerRows}}
+{{#exampleDocs}}
+  /**
+{{#descriptions}}
+   * {{{.}}}
+{{/descriptions}}
+{{#bareBlocks}}
+   * The `{{{headerNameDoc}}}` response header.
+{{/bareBlocks}}
+   * Example: {{{exampleLine}}}
+   */
+{{/exampleDocs}}
+{{#describedDocs}}
+  /** {{{.}}} */
+{{/describedDocs}}
+{{#bareDocs}}
+  /** The `{{{headerNameDoc}}}` response header. */
+{{/bareDocs}}
+  readonly {{fieldName}}: {{fieldType}} | undefined;
+{{/headerRows}}
+
+  private constructor(headers: ResponseHeaders) {
+{{#headerRows}}
+{{#parsedCookieBlocks}}
+    {
+      /* Each Set-Cookie line is one item: a cookie's Expires holds a comma, so a line is never split. */
+      const lines = headers.getAll('{{{wireLiteral}}}');
+      this.{{fieldName}} = lines.length === 0
+        ? undefined
+        : lines.map((value) => {{parser}}('{{{wireLiteral}}}', '{{kind}}', value));
+    }
+{{/parsedCookieBlocks}}
+{{#textCookieBlocks}}
+    {
+      /* Each Set-Cookie line is one item: a cookie's Expires holds a comma, so a line is never split. */
+      const lines = headers.getAll('{{{wireLiteral}}}');
+      this.{{fieldName}} = lines.length === 0
+        ? undefined
+        : lines.map((value) => value);
+    }
+{{/textCookieBlocks}}
+{{#parsedListBlocks}}
+    {
+      /* Every line of the header is read, and each line is split on its commas. */
+      const lines = headers.getAll('{{{wireLiteral}}}');
+      this.{{fieldName}} = lines.length === 0
+        ? undefined
+        : lines.flatMap((line) =>
+            line.split(',').map((item) => {{parser}}('{{{wireLiteral}}}', '{{kind}}', item.trim()))
+          );
+    }
+{{/parsedListBlocks}}
+{{#textListBlocks}}
+    {
+      /* Every line of the header is read, and each line is split on its commas. */
+      const lines = headers.getAll('{{{wireLiteral}}}');
+      this.{{fieldName}} = lines.length === 0
+        ? undefined
+        : lines.flatMap((line) => line.split(',').map((item) => item.trim()));
+    }
+{{/textListBlocks}}
+{{#parsedScalarBlocks}}
+    this.{{fieldName}} = readHeader(headers, '{{{wireLiteral}}}', (value) =>
+      {{parser}}('{{{wireLiteral}}}', '{{kind}}', value)
+    );
+{{/parsedScalarBlocks}}
+{{#textScalarBlocks}}
+    this.{{fieldName}} = readHeader(headers, '{{{wireLiteral}}}', (value) =>
+      value
+    );
+{{/textScalarBlocks}}
+{{/headerRows}}
+  }
+
+  /**
+   * Reads the declared headers from a response's headers, matching each name
+   * without regard to case. A declared list takes every line and splits
+   * each on its commas; any other header is read as its single value.
+   *
+   * @param headers the response headers, for example `ApiResult.headers`
+   * @returns the headers in their declared types
+   * @throws SerializationException when a header value does not parse as its declared type
+   */
+  static from(headers: ResponseHeaders): {{className}} {
+    return new {{className}}(headers);
+  }
+}
+
+/** The value of the header with this name in any case, parsed, or undefined when it is absent. */
+function readHeader<T>(headers: ResponseHeaders, wireName: string, parse: (value: string) => T): T | undefined {
+  const value = headers.get(wireName);
+  return value === undefined ? undefined : parse(value);
+}
+{{#parserBlocks}}
+
+/** The error for a header value that does not parse as its declared type. */
+function invalidHeader(wireName: string, kind: string, value: string): SerializationException {
+  return new SerializationException(`Response header '${wireName}' is not a valid ${kind}: '${value}'`);
+}
+{{/parserBlocks}}
+{{#integerBlocks}}
+
+/** A base-10 integer with an optional sign. */
+function parseIntegerHeader(wireName: string, kind: string, value: string): number {
+  if (!/^[+-]?\d+$/.test(value)) {
+    throw invalidHeader(wireName, kind, value);
+  }
+  const number = Number(value);
+  /* A plain integer is 32 bits wide in every SDK; a long is 64 bits. */
+  if (kind === 'integer' && (number < -2147483648 || number > 2147483647)) {
+    throw invalidHeader(wireName, kind, value);
+  }
+  return number;
+}
+{{/integerBlocks}}
+{{#int64Blocks}}
+
+/** A base-10 integer with an optional sign, read exactly as an int64 (#270): no double is involved. */
+function parseInt64Header(wireName: string, kind: string, value: string): bigint {
+  if (!/^[+-]?\d+$/.test(value)) {
+    throw invalidHeader(wireName, kind, value);
+  }
+  const exact = BigInt(value);
+  if (exact < -(2n ** 63n) || exact > 2n ** 63n - 1n) {
+    throw invalidHeader(wireName, kind, value);
+  }
+  return exact;
+}
+{{/int64Blocks}}
+{{#doubleBlocks}}
+
+/** A decimal floating-point number. */
+function parseNumberHeader(wireName: string, kind: string, value: string): number {
+  if (!/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(value)) {
+    throw invalidHeader(wireName, kind, value);
+  }
+  return Number(value);
+}
+{{/doubleBlocks}}
+{{#booleanBlocks}}
+
+/** Exactly `true` or `false`. */
+function parseBooleanHeader(wireName: string, kind: string, value: string): boolean {
+  if (value === 'true') {
+    return true;
+  }
+  if (value === 'false') {
+    return false;
+  }
+  throw invalidHeader(wireName, kind, value);
+}
+{{/booleanBlocks}}
+{{#dateTimeBlocks}}
+
+/** An RFC 3339 date-time with an explicit offset, read as a date-time property is read. */
+function parseDateTimeHeader(wireName: string, kind: string, value: string): Date {
+  if (!isDateTime(value)) {
+    throw invalidHeader(wireName, kind, value);
+  }
+  return new Date(value);
+}
+{{/dateTimeBlocks}}

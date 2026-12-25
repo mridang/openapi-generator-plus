@@ -1,0 +1,60 @@
+{{>api_info}}
+
+package {{invokerPackage}}
+
+/**
+ * Generated server configurations from the OpenAPI specification.
+ *
+ * Each constant corresponds to a server entry defined in the spec's
+ * `servers` array. Use these constants with
+ * [Configuration.Builder.baseUrl] to select a server:
+ * ```
+ * val config = Configuration.builder()
+ *     .baseUrl(Servers.SERVER_0.getUrl())
+ *     .build()
+ * ```
+ *
+ * For servers with variables, pass overrides:
+ * ```
+ * val url = Servers.SERVER_1.getUrl(mapOf("environment" to "staging"))
+ * ```
+ */
+object Servers {
+
+{{#kotlinClient.servers}}
+    /**
+     * Server {{server.serverIndex}}: `{{{server.serverUrlDoc}}}`{{#descriptions}}
+     *
+     * {{{.}}}{{/descriptions}}
+     */
+    val SERVER_{{server.serverIndex}}: ServerConfiguration = ServerConfiguration(
+        "{{{urlLiteral}}}",
+        {{{descriptionArgument}}},
+        {{#variableMaps}}mapOf(
+{{#variables}}            "{{{nameLiteral}}}" to ServerVariable(
+                "{{{defaultLiteral}}}",
+                {{{descriptionArgument}}},
+                {{{values}}}){{separator}}
+{{/variables}}        ){{/variableMaps}}{{{emptyVariableMap}}},
+        {{{nameArgument}}}
+    )
+
+{{/kotlinClient.servers}}
+    /** All server configurations in declaration order. */
+    val ALL: List<ServerConfiguration> = listOf(
+{{#kotlinClient.servers}}        SERVER_{{server.serverIndex}}{{separator}}
+{{/kotlinClient.servers}}    )
+
+    /**
+     * The server the specification gives the name [name] (OpenAPI 3.2 `name`).
+     *
+     * @param name the server name
+     * @return the server with that name
+     * @throws IllegalArgumentException if no server has that name; the message lists the known names
+     */
+    fun byName(name: String): ServerConfiguration {
+        val known = ALL.mapNotNull { it.name }
+        return ALL.firstOrNull { it.name == name }
+            ?: throw IllegalArgumentException("Unknown server name '$name'. Known names: $known")
+    }
+}

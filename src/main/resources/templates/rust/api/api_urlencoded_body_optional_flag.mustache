@@ -1,0 +1,18 @@
+            if let Some(ref val) = opts.{{paramName}} {
+{{#vendorExtensions.decided.when.formStyled}}
+                /* D165: styled like a query parameter, see the required branch. */
+{{#vendorExtensions.rust.valueItemsLines}}
+                {{{.}}}
+{{/vendorExtensions.rust.valueItemsLines}}
+                for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", val, {{{vendorExtensions.rust.itemsArgument}}}, "{{style}}", {{isExplode}})? {
+                    form_pairs.push((k, serde_json::Value::String(v), {{vendorExtensions.decided.formAllowReserved}}));
+                }
+{{/vendorExtensions.decided.when.formStyled}}
+{{#vendorExtensions.decided.when.partEncoded}}
+                /* One JSON text, see the required branch. */
+                form_pairs.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), serde_json::Value::String(serde_json::to_string(val)?), {{vendorExtensions.decided.formAllowReserved}}));
+{{/vendorExtensions.decided.when.partEncoded}}
+{{#vendorExtensions.rust.formValuePushLines}}
+                {{{.}}}
+{{/vendorExtensions.rust.formValuePushLines}}
+            }

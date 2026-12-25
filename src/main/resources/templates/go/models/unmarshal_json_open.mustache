@@ -1,0 +1,23 @@
+	for _, key := range undeclaredKeys(members{{#fields}}, "{{{wireLiteral}}}"{{/fields}}) {
+		value := members[key]
+{{#vendorExtensions.go.when.nonNullExtras}}
+		/* A typed extra decodes like an element of a map of the same type:
+		 * a null is rejected unless the value schema is nullable. */
+		if isJSONNull(value) {
+			return atProperty(fmt.Errorf("additional property '%s' must not be null in {{classname}}", key), key)
+		}
+{{/vendorExtensions.go.when.nonNullExtras}}
+{{#vendorExtensions.go.when.byteExtras}}
+		if err := checkBase64(key, value); err != nil {
+			return atProperty(err, key)
+		}
+{{/vendorExtensions.go.when.byteExtras}}
+		var extra {{{additionalPropertiesType}}}
+		if err := decodeProperty(value, &extra, key); err != nil {
+			return err
+		}
+		if out.AdditionalProperties == nil {
+			out.AdditionalProperties = make(map[string]{{{additionalPropertiesType}}})
+		}
+		out.AdditionalProperties[key] = extra
+	}

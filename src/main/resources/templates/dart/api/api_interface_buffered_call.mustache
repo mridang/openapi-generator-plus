@@ -1,0 +1,12 @@
+{{#vendorExtensions.dartOp.deprecationLines}}
+  {{{.}}}
+{{/vendorExtensions.dartOp.deprecationLines}}
+  Future<{{{vendorExtensions.dartOp.resultType}}}> {{operationId}}({{{vendorExtensions.dartOp.parameters}}}{{{vendorExtensions.dartOp.contentTypeParameter}}});
+
+{{#vendorExtensions.dartOp.deprecationLines}}
+  {{{.}}}
+{{/vendorExtensions.dartOp.deprecationLines}}
+  Future<ApiResult<{{{vendorExtensions.dartOp.resultType}}}>> {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.parameters}}}{{{vendorExtensions.dartOp.contentTypeParameter}}});
+{{#vendorExtensions.decided.when.opHasPagesMethod}}
+{{>api/operation_pages_interface}}
+{{/vendorExtensions.decided.when.opHasPagesMethod}}

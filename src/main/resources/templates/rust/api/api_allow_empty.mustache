@@ -1,0 +1,31 @@
+{{#vendorExtensions.rust.when.requiredFlag}}
+        /* Required query parameter (allowEmptyValue): a missing Options is a
+         * programming error and is rejected up front. */
+        let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}")))
+        })?;
+{{/vendorExtensions.rust.when.requiredFlag}}
+{{#vendorExtensions.rust.when.optionalFlag}}
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.{{paramName}} {
+{{/vendorExtensions.rust.when.optionalFlag}}
+{{#vendorExtensions.rust.partItemsLines}}
+        {{{.}}}
+{{/vendorExtensions.rust.partItemsLines}}
+        if let Some(serialized) = value_serializer::serialize_styled(
+            "{{{vendorExtensions.wireLiteral}}}",
+            {{#vendorExtensions.rust.when.arrayFlag}}None,
+            Some(&items),{{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}Some(&object_serializer::stringify_param("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
+            None,{{/vendorExtensions.rust.when.singleFlag}}
+            "query",
+            "{{{vendorExtensions.decided.schemaTag}}}",
+            "{{{vendorExtensions.rust.collectionFormat}}}",
+            "{{style}}",
+            {{isExplode}},
+        ) {
+            value_serializer::push_serialized_query(&mut query_params, "{{{vendorExtensions.wireLiteral}}}", serialized, {{vendorExtensions.decided.allowReserved}});
+        }
+{{#vendorExtensions.decided.paramLines.optionalGuard}}
+            }
+        }
+{{/vendorExtensions.decided.paramLines.optionalGuard}}

@@ -1,0 +1,11 @@
+{{! A decided enum: a model of its own, or one a model's property declares. }}
+{{#when.integerEnum}}
+{{>integer_enum}}
+{{/when.integerEnum}}
+{{#when.rawForm}}
+{{>raw_enum}}
+{{/when.rawForm}}
+{{#when.stringForm}}
+{{>string_enum}}
+{{/when.stringForm}}
+

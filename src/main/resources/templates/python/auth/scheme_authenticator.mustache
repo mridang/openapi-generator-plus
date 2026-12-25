@@ -1,0 +1,81 @@
+{{>api_info}}
+
+from typing import {{{pyOne.typingImports}}}Optional, Union
+
+{{#imports}}
+from {{module}} import {{classNames}}
+{{/imports}}
+from {{packageName}}.auth._credentials import resolve_credential
+from {{packageName}}.secret_string import {{secretTypeName}}
+
+
+class {{className}}({{baseClass}}):
+    """Scheme-specific authenticator for the {{schemeName}} security scheme.
+
+    Each credential is the argument you pass, or else its environment variable,
+    read once when the authenticator is built (an empty variable counts as
+    unset). A credential found in neither place raises ``ValueError`` here, not
+    on the first request.
+{{#pyOne.parameters}}
+{{#pyEnv}}
+
+    ``{{name}}``: ``{{envName}}``
+{{/pyEnv}}
+{{/pyOne.parameters}}
+{{#pyOne.when.isBearer}}
+
+    Instead of a static ``token`` you can pass ``token_provider``, a callable
+    that returns the current token and runs for every request; it replaces the
+    environment variable, and giving both raises ``ValueError``.
+{{/pyOne.when.isBearer}}
+{{#pyOne.when.isApiKey}}
+
+    Instead of a static ``api_key`` you can pass ``api_key_provider``, a callable
+    that returns the current key and runs for every request; it replaces the
+    environment variable, and giving both raises ``ValueError``.
+{{/pyOne.when.isApiKey}}
+{{#pyOne.deprecatedSchemeNames}}
+
+    Deprecated: the API marks the security scheme '{{.}}' as deprecated.
+{{/pyOne.deprecatedSchemeNames}}
+    """
+{{#pyOne.when.hasOAuth2MetadataUrl}}
+
+    METADATA_URL: ClassVar[str] = "{{{oauth2MetadataUrlLiteral}}}"
+    """The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme."""
+{{/pyOne.when.hasOAuth2MetadataUrl}}
+
+    def __init__(
+        self,
+{{#pyOne.parameters}}
+{{#pyEnv}}
+        {{name}}: Optional[{{type}}] = None,
+{{/pyEnv}}
+{{#pyNoEnv}}
+        {{name}}: {{type}},
+{{/pyNoEnv}}
+{{/pyOne.parameters}}
+{{#pyOne.tokenProviderArgument}}
+        token_provider: Optional[Callable[[], str]] = None,
+{{/pyOne.tokenProviderArgument}}
+    ) -> None:
+{{#pyOne.when.isApiKey}}
+        if api_key_provider is not None:
+            if api_key is not None:
+                raise ValueError('Pass either api_key or api_key_provider, not both')
+            super().__init__({{#pyOne.superArguments}}{{{text}}}{{{separator}}}{{/pyOne.superArguments}}, api_key_provider=api_key_provider)
+            return
+{{/pyOne.when.isApiKey}}
+{{#pyOne.when.isBearer}}
+        if token_provider is not None:
+            if token is not None:
+                raise ValueError('Pass either token or token_provider, not both')
+            super().__init__(host, token_provider=token_provider)
+            return
+{{/pyOne.when.isBearer}}
+{{#pyOne.parameters}}
+{{#pyEnv}}
+        {{name}} = resolve_credential({{name}}, '{{envName}}', '{{name}}')
+{{/pyEnv}}
+{{/pyOne.parameters}}
+        super().__init__({{#pyOne.superArguments}}{{{text}}}{{{separator}}}{{/pyOne.superArguments}})

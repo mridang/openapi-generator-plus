@@ -1,0 +1,66 @@
+#nullable enable
+namespace {{packageName}}.Api.Options;
+
+/// <summary>
+/// The response headers the success responses of the {{operationId}} operation declare, read in
+/// their declared types.
+/// </summary>
+public sealed class {{className}}
+{
+    private {{className}}() { }
+{{#csHeaders}}
+
+{{#descriptions}}
+    /// <summary>{{{open}}}{{{first}}}{{{close}}}</summary>
+{{/descriptions}}
+{{#undescribedLines}}
+    {{{.}}}
+{{/undescribedLines}}
+{{#examples}}
+    /// <example>{{{open}}}Example: {{{first}}}{{{close}}}</example>
+{{/examples}}
+    public {{{fieldType}}}? {{fieldName}} { get; private init; }
+{{/csHeaders}}
+
+    /// <summary>
+    /// Reads the declared headers from the raw response headers, such as
+    /// <see cref="ApiResult{T}.Headers"/>. A header name is matched whatever its case, and a
+    /// header the response does not carry stays null. A declared Set-Cookie header is the list of
+    /// its lines, and every other header is its joined value.
+    /// </summary>
+    /// <param name="headers">The response headers.</param>
+    /// <returns>The declared headers in their declared types.</returns>
+    /// <exception cref="{{packageName}}.Errors.SerializationException">A header value does not parse as its declared type.</exception>
+    public static {{className}} From(ResponseHeaders headers)
+    {
+        ArgumentNullException.ThrowIfNull(headers);
+        return new {{className}}
+        {
+{{#csHeaders}}
+{{#setCookieLines}}
+            {{{.}}}
+{{/setCookieLines}}
+{{#when.listReads}}
+            {{fieldName}} = headers.GetValues("{{{wireLiteral}}}") is { Count: > 0 } header{{index}}
+                ? [.. header{{index}}.SelectMany(line => line.Split(',')).Select(item => item.Trim()){{#itemReads}}.Select(item => {{{.}}}){{/itemReads}}]
+                : null,
+{{/when.listReads}}
+{{#when.valueReads}}
+            {{fieldName}} = ResponseHeaders.FirstOf(headers.GetValues("{{{wireLiteral}}}")) is string header{{index}}
+                ? {{{valueRead}}}
+                : null,
+{{/when.valueReads}}
+{{/csHeaders}}
+        };
+    }
+{{#csParseErrors}}
+
+    /// <summary>The error raised for a header value that does not parse as its declared type.</summary>
+    private static {{packageName}}.Errors.SerializationException Invalid(string name, string kind, string value)
+    {
+        return new {{packageName}}.Errors.SerializationException(
+            "Response header '" + name + "' is not a valid " + kind + ": '" + value + "'"
+        );
+    }
+{{/csParseErrors}}
+}

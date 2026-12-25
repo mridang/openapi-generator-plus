@@ -1,0 +1,18 @@
+{{>api_info}}
+
+/* The opt-in check of a request body against the validation keywords of its
+ * schema (`Configuration::validate_constraints`). Crate-private: the API
+ * modules call `validate_request_body` before they serialize a body. */
+{{#rustClient.when.unconstrained}}
+
+use crate::errors::configuration_exception::ConfigurationException;
+
+/// Checks a request body against the validation keywords of its schema. The
+/// specification declares no model with such a keyword, so every body passes.
+pub(crate) fn validate_request_body(_body: &dyn std::any::Any) -> Result<(), ConfigurationException> {
+    Ok(())
+}
+{{/rustClient.when.unconstrained}}
+{{#decided.clientWhen.hasConstraintModels}}
+{{>constraint_validator_has_constraint_models}}
+{{/decided.clientWhen.hasConstraintModels}}

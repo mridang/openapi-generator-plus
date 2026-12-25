@@ -1,0 +1,7 @@
+{{>api_info}}
+package errors
+
+// PayloadTooLargeException is the error for HTTP 413 Payload Too Large.
+type PayloadTooLargeException struct {
+	ClientException
+}

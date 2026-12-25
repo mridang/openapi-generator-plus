@@ -1,0 +1,13 @@
+host := os.Getenv("{{envBaseUrlVariable}}")
+if host == "" {
+	log.Fatal("{{envBaseUrlVariable}} is not set")
+}
+token := os.Getenv("{{envTokenVariable}}")
+if token == "" {
+	log.Fatal("{{envTokenVariable}} is not set")
+}
+client, err := {{packageName}}.New{{clientClassName}}WithToken(host, token, nil)
+if err != nil {
+	return err
+}
+defer func() { _ = client.Close() }()

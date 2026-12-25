@@ -1,0 +1,224 @@
+# frozen_string_literal: true
+
+{{>api_info}}
+
+# :nodoc:
+module {{moduleName}}
+  module Api
+{{#rubyApiGroups}}
+{{#serverTypeDefs}}
+
+    # Server type for the {{operationId}} operation.
+    class {{serverTypeName}}
+      # @return [String] the server URL
+      def url
+        raise NotImplementedError
+      end
+    end
+{{#variants}}
+{{#serverVariables}}
+{{#rubyEnumBlocks}}
+
+    # Valid values for {{name}} in {{serverTypeName}}.
+    module {{serverEnumTypeName}}
+{{#enumValues}}
+      {{{constantName}}} = {{{literal}}}
+{{/enumValues}}
+    end
+{{/rubyEnumBlocks}}
+{{/serverVariables}}
+{{/variants}}
+{{#variants}}
+
+{{#rubyDescriptions}}
+    # {{{.}}}
+{{/rubyDescriptions}}
+{{#rubyUndescribed}}
+    # {{variantName}} server variant.
+{{/rubyUndescribed}}
+    class {{serverVariantTypeName}} < {{serverTypeName}}
+{{#rubyVariableBlocks}}
+      attr_reader {{#serverVariables}}:{{snakeName}}{{rubyListSeparator}}{{/serverVariables}}
+
+      def initialize({{#serverVariables}}{{snakeName}}:{{rubyListSeparator}}{{/serverVariables}})
+        super()
+{{#serverVariables}}
+{{#rubyEnumBlocks}}
+        allowed = [{{#enumValues}}{{serverEnumTypeName}}::{{{constantName}}}{{rubyListSeparator}}{{/enumValues}}]
+        unless allowed.include?({{snakeName}})
+          raise ArgumentError, format("Invalid value '%<value>s' for server variable '{{{nameLiteral}}}'. Allowed values: [%<allowed>s]", value: {{snakeName}}, allowed: allowed.join(', '))
+        end
+
+{{/rubyEnumBlocks}}
+        @{{snakeName}} = {{snakeName}}
+{{/serverVariables}}
+      end
+
+{{/rubyVariableBlocks}}
+      def url
+{{#rubyVariableBlocks}}
+        values = {
+{{#serverVariables}}
+          '{{{nameLiteral}}}' => @{{snakeName}}.to_s{{rubyLineSeparator}}
+{{/serverVariables}}
+        }
+        # One pass: a placeholder that a substituted value introduces is never expanded again.
+        '{{{urlLiteral}}}'.gsub(/\{([^{}]+)\}/) { |placeholder| values.fetch(placeholder.delete_prefix('{').delete_suffix('}')) { placeholder } }
+{{/rubyVariableBlocks}}
+{{#rubyFixedUrls}}
+        '{{{urlLiteral}}}'
+{{/rubyFixedUrls}}
+      end
+    end
+{{/variants}}
+{{/serverTypeDefs}}
+
+    # {{classname}} provides methods for the {{baseName}} API group.
+{{#rubyTagSummaries}}
+    # {{{.}}}
+{{/rubyTagSummaries}}
+{{#rubyTagDescriptions}}
+    # {{{.}}}
+{{/rubyTagDescriptions}}
+{{#rubyTagParents}}
+    # It belongs to the {{{.}}} API group.
+{{/rubyTagParents}}
+{{#rubyTagLinks}}
+    # @see {{{url}}} {{{explanation}}}
+{{/rubyTagLinks}}
+    class {{classname}} < BaseApi
+      def initialize(api_client = nil, config = ::{{moduleName}}::Configuration.default_configuration, authenticator = nil,
+                     scheme_authenticators = {})
+        super
+      end
+    {{#operation}}
+{{#vendorExtensions.rubyOp.streamOnlyBlocks}}
+
+      # {{{vendorExtensions.rubyOp.summary}}}
+{{#vendorExtensions.rubyOp.notes}}
+      # {{{.}}}
+{{/vendorExtensions.rubyOp.notes}}
+{{#vendorExtensions.rubyOp.scopeNotes}}
+      # {{{.}}}
+{{/vendorExtensions.rubyOp.scopeNotes}}
+{{#vendorExtensions.rubyOp.responseSummaries}}
+      # {{{.}}}
+{{/vendorExtensions.rubyOp.responseSummaries}}
+{{>api/operation_doc_args}}
+{{>api/operation_doc_examples}}
+      # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
+      # @return [{{{returnType}}}] the open stream; close it when you stop early
+      # @raise [ApiException] if fails to make API call
+{{>api/operation_doc_throws}}
+{{#vendorExtensions.rubyOp.deprecations}}
+      # @deprecated This operation is deprecated.
+{{/vendorExtensions.rubyOp.deprecations}}
+{{#vendorExtensions.rubyOp.links}}
+      # @see {{{url}}} {{{explanation}}}
+{{/vendorExtensions.rubyOp.links}}
+      def {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.rubyOp.streamDeclParams}}})
+{{>api/operation_prelude}}
+        {{{vendorExtensions.rubyOp.streamInvoke}}}(
+          :{{httpMethod}}, path, query_params, header_params, request_body,
+          [{{#vendorExtensions.rubyOp.produces}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.rubyOp.produces}}],
+          {{{vendorExtensions.rubyOp.contentTypeArg}}},
+{{>api/operation_call_tail}}
+        )
+      end
+{{/vendorExtensions.rubyOp.streamOnlyBlocks}}
+{{#vendorExtensions.rubyOp.callBlocks}}
+
+      # {{{vendorExtensions.rubyOp.summary}}}
+{{#vendorExtensions.rubyOp.notes}}
+      # {{{.}}}
+{{/vendorExtensions.rubyOp.notes}}
+{{#vendorExtensions.rubyOp.scopeNotes}}
+      # {{{.}}}
+{{/vendorExtensions.rubyOp.scopeNotes}}
+{{#vendorExtensions.rubyOp.responseSummaries}}
+      # {{{.}}}
+{{/vendorExtensions.rubyOp.responseSummaries}}
+{{>api/operation_doc_args}}
+{{>api/operation_doc_examples}}
+      # @return [{{{vendorExtensions.rubyOp.returnDoc}}}]
+      # @raise [ApiException] if fails to make API call
+{{>api/operation_doc_throws}}
+{{#vendorExtensions.rubyOp.deprecations}}
+      # @deprecated This operation is deprecated.
+{{/vendorExtensions.rubyOp.deprecations}}
+{{#vendorExtensions.rubyOp.links}}
+      # @see {{{url}}} {{{explanation}}}
+{{/vendorExtensions.rubyOp.links}}
+      def {{operationId}}({{{vendorExtensions.rubyOp.callDeclParams}}})
+{{#vendorExtensions.rubyOp.returningBlocks}}
+        result = {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.rubyOp.callArgs}}})
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiException instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::{{moduleName}}::Errors::ApiException.new(
+            message: 'Expected a response body for {{operationId}} but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+{{/vendorExtensions.rubyOp.returningBlocks}}
+{{#vendorExtensions.rubyOp.silentBlocks}}
+        {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.rubyOp.callArgs}}}).data
+{{/vendorExtensions.rubyOp.silentBlocks}}
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiException] if fails to make API call
+{{>api/operation_doc_throws}}
+{{#vendorExtensions.rubyOp.deprecations}}
+      # @deprecated This operation is deprecated.
+{{/vendorExtensions.rubyOp.deprecations}}
+{{#vendorExtensions.rubyOp.urlPagedBlocks}}
+      def {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.rubyOp.urlPagedDeclParams}}})
+        {{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.rubyOp.pageCallArgs}}})
+      end
+
+      # One page of the list: the first when +page_url+ is nil, else the URL the Link header or the body named.
+      #
+      # @api private
+      def {{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.rubyOp.pageDeclParams}}})
+{{/vendorExtensions.rubyOp.urlPagedBlocks}}
+{{#vendorExtensions.rubyOp.directBlocks}}
+      def {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.rubyOp.callDeclParams}}})
+{{/vendorExtensions.rubyOp.directBlocks}}
+{{>api/operation_prelude}}
+{{#vendorExtensions.rubyOp.urlPagedBlocks}}
+        if page_url
+          path = page_url
+          query_params.clear
+          # The next URL is used as given, so the raw query is not appended again.
+          options = options.copy_with(raw_query: nil) if options&.raw_query
+        end
+{{/vendorExtensions.rubyOp.urlPagedBlocks}}
+        {{{vendorExtensions.rubyOp.invokeMethod}}}(
+          :{{httpMethod}}, path, query_params, header_params, request_body,
+          [{{#vendorExtensions.rubyOp.produces}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.rubyOp.produces}}],
+          {{{vendorExtensions.rubyOp.contentTypeArg}}},
+{{#vendorExtensions.rubyOp.decodedBlocks}}
+          {{{vendorExtensions.rubyOp.decodedType}}},
+{{/vendorExtensions.rubyOp.decodedBlocks}}
+{{>api/operation_call_tail}}
+        )
+      end
+{{#vendorExtensions.rubyOp.urlPagedBlocks}}
+      private :{{vendorExtensions.op.pageFetchName}}
+{{/vendorExtensions.rubyOp.urlPagedBlocks}}
+{{#vendorExtensions.rubyOp.pagedBlocks}}
+{{>api/operation_pages}}
+{{/vendorExtensions.rubyOp.pagedBlocks}}
+{{/vendorExtensions.rubyOp.callBlocks}}
+    {{/operation}}
+    end
+{{/rubyApiGroups}}
+  end
+end

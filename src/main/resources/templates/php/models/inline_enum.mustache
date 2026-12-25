@@ -1,0 +1,12 @@
+{{>api_info}}
+
+namespace {{modelPackage}};
+
+{{#phpEnum}}
+/**
+ * Allowed values of the {{baseName}} property of {{modelClassname}}.
+ */
+enum {{enumName}}{{#backings}}: {{{.}}}{{/backings}}
+{
+{{>models/enum_body}}
+{{/phpEnum}}

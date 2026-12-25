@@ -1,0 +1,28 @@
+{{>api_info}}
+
+import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
+import { ApiException } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
+import { ServerException } from './server-exception{{importFileExtension}}';
+
+/**
+ * Exception for HTTP 502 Bad Gateway.
+ */
+export class BadGatewayException<T = unknown> extends ServerException<T> {
+  constructor(
+    message: string = '',
+    responseHeaders: ResponseHeaders | null = null,
+    responseBody: string | null = null,
+    errorBody: T | null = null,
+    options?: ApiErrorOptions
+  ) {
+    super(502, message, responseHeaders, responseBody, errorBody, options);
+    this.name = 'BadGatewayException';
+  }
+}
+
+ApiException.registerStatusError(
+  502,
+  (_statusCode, message, headers, body, errorBody, options) =>
+    new BadGatewayException(message, headers, body, errorBody, options)
+);

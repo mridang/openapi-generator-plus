@@ -1,0 +1,27 @@
+defmodule Fake{{classname}} do
+  @moduledoc """
+  A hand-written fake of the {{classname}} group: a module that implements the behaviour, tells the
+  test process about each call and fails with the typed not-found error.
+  """
+  @behaviour {{moduleName}}.Api.{{apiInterfaceName}}
+
+  defp failure, do: {{moduleName}}.Errors.NotFoundException.exception("missing")
+{{#operation}}
+{{#vendorExtensions.ex.when.bufferedCall}}
+{{>test/fake_group_buffered_call}}
+{{/vendorExtensions.ex.when.bufferedCall}}
+{{#vendorExtensions.ex.when.opStreamOnly}}
+  @impl true
+  def {{vendorExtensions.op.streamMethodName}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{vendorExtensions.op.streamMethodName}}, []})
+    {:error, failure()}
+  end
+
+  @impl true
+  def {{vendorExtensions.ex.streamBangName}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{vendorExtensions.ex.streamBangName}}, []})
+    raise failure()
+  end
+{{/vendorExtensions.ex.when.opStreamOnly}}
+{{/operation}}
+end

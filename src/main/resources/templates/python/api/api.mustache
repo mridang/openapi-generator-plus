@@ -1,0 +1,156 @@
+{{>api_info}}
+
+from __future__ import annotations
+
+{{#pyFile.when.hasServerTypeDefs}}from abc import ABC, abstractmethod
+from enum import Enum
+{{/pyFile.when.hasServerTypeDefs}}from typing import Any, Dict, List, Mapping, Optional, Protocol
+from pydantic import AwareDatetime, StrictBool, StrictFloat, StrictStr
+
+{{#imports}}
+{{import}}
+{{/imports}}
+
+from ..api_client import ApiClient
+from ..api_result import ApiResult
+from ..configuration import Configuration
+from .base_api import BaseApi, _is_valid_cookie_value
+{{#pyFile.authNoneImport}}
+from .base_api import NO_AUTH
+{{/pyFile.authNoneImport}}
+from ..value_serializer import ValueSerializer
+from ..auth.authenticator import Authenticator
+from ..errors import ApiException
+{{#pyFile.optionsImports}}
+from .options.{{optionsFileName}} import {{optionsClassName}}
+{{/pyFile.optionsImports}}
+
+
+{{#pyFile.groups}}
+{{#pyFile.serverTypes}}
+
+class {{serverTypeName}}(ABC):
+    """Server type for the {{operationId}} operation."""
+
+    @abstractmethod
+    def get_url(self) -> str:
+        """Returns the server URL."""
+        ...
+{{#variants}}
+{{#serverVariables}}{{#pyEnums}}
+
+class {{serverEnumTypeName}}(str, Enum):
+{{#enumValues}}
+    {{name}} = {{{literal}}}
+{{/enumValues}}
+{{/pyEnums}}{{/serverVariables}}
+{{/variants}}
+{{#variants}}
+
+class {{serverVariantTypeName}}({{serverTypeName}}):
+{{#pyDescribed}}
+    """{{{descriptionBlock}}}"""
+{{/pyDescribed}}
+
+    def __init__(self{{#serverVariables}}, {{snakeName}}: {{{variableType}}}{{/serverVariables}}) -> None:
+{{#serverVariables}}
+        self.{{snakeName}} = {{snakeName}}
+{{/serverVariables}}
+{{#pyWithoutVariables}}
+        pass
+{{/pyWithoutVariables}}
+
+    def get_url(self) -> str:
+        url = '{{{urlLiteral}}}'
+{{#serverVariables}}
+        url = url.replace('{' + '{{{nameLiteral}}}' + '}', self.{{snakeName}}{{variableValueSuffix}})
+{{/serverVariables}}
+        return url
+{{/variants}}
+{{/pyFile.serverTypes}}
+
+class {{apiInterfaceName}}(Protocol):
+    """The contract of :class:`{{classname}}`: every operation of the {{pyFile.tagName}} API group and its
+    ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
+    in your own tests; the class satisfies it structurally.
+    """
+{{#operation}}
+{{#vendorExtensions.py.when.standard}}
+
+    async def {{operationId}}(
+        self,
+{{#vendorExtensions.decided.callSignature}}
+        {{{decidedSlot.slotText.parameter}}},
+{{/vendorExtensions.decided.callSignature}}
+{{#vendorExtensions.py.contentTypeParameter}}
+        request_content_type: Optional[str] = None,
+{{/vendorExtensions.py.contentTypeParameter}}
+    ) -> {{{vendorExtensions.decided.callReturnOrNone}}}:
+        """The ``{{operationId}}`` operation.{{{vendorExtensions.py.deprecatedSentence}}}"""
+        ...
+
+    async def {{vendorExtensions.op.httpInfoName}}(
+        self,
+{{#vendorExtensions.decided.callSignature}}
+        {{{decidedSlot.slotText.parameter}}},
+{{/vendorExtensions.decided.callSignature}}
+{{#vendorExtensions.py.contentTypeParameter}}
+        request_content_type: Optional[str] = None,
+{{/vendorExtensions.py.contentTypeParameter}}
+    ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
+        """The ``{{operationId}}`` operation with its status code, headers and body.{{{vendorExtensions.py.deprecatedSentence}}}"""
+        ...
+{{/vendorExtensions.py.when.standard}}
+{{#vendorExtensions.py.when.streamOnly}}
+
+    async def {{vendorExtensions.op.streamMethodName}}(
+        self,
+{{>api/operation_args}}        stream_options: Optional[StreamOptions] = None,
+    ) -> {{{returnType}}}:
+        """The ``{{vendorExtensions.op.streamMethodName}}`` operation: its {{{vendorExtensions.py.sseText}}}{{{vendorExtensions.py.jsonLinesText}}} as a stream.{{{vendorExtensions.py.deprecatedSentence}}}"""
+        ...
+{{/vendorExtensions.py.when.streamOnly}}
+{{#vendorExtensions.py.when.paginated}}
+{{>api/operation_pages_protocol}}
+{{/vendorExtensions.py.when.paginated}}
+{{/operation}}
+
+
+class {{classname}}(BaseApi):
+    r"""{{classname}} provides methods for the {{pyFile.tagName}} API group.
+{{#pyFile.tagSummaryLines}}
+    {{{.}}}
+{{/pyFile.tagSummaryLines}}
+{{#pyFile.tagDescriptionLines}}
+    {{{.}}}
+{{/pyFile.tagDescriptionLines}}
+{{#pyFile.tagParents}}
+    It belongs to the {{{.}}} API group.
+{{/pyFile.tagParents}}
+{{#pyFile.tagLinks}}
+
+    .. seealso::
+        `{{{decided.clientTagDocsLine}}} <{{{url}}}>`_
+{{/pyFile.tagLinks}}
+    """
+
+    def __init__(
+        self,
+        api_client: Optional[ApiClient] = None,
+        config: Optional[Configuration] = None,
+        authenticator: Optional[Authenticator] = None,
+        scheme_authenticators: Optional[Mapping[str, Authenticator]] = None,
+    ):
+        super().__init__(api_client, config, authenticator, scheme_authenticators)
+{{#operation}}
+{{#vendorExtensions.py.when.streamOnly}}
+{{>api/api_stream_only}}
+{{/vendorExtensions.py.when.streamOnly}}
+{{#vendorExtensions.py.when.standard}}
+{{>api/api_standard}}
+{{/vendorExtensions.py.when.standard}}
+{{#vendorExtensions.py.when.paginated}}
+{{>api/operation_pages}}
+{{/vendorExtensions.py.when.paginated}}
+{{/operation}}
+{{/pyFile.groups}}

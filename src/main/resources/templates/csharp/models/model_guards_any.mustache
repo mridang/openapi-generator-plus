@@ -1,0 +1,25 @@
+{{#vendorExtensions.decided.when.composesBase}}
+    /// <summary>
+    /// Runs after a payload is decoded into this model. A required property
+    /// that arrived as an explicit null is refused here, with a
+    /// <see cref="global::System.Text.Json.JsonException"/>. Nothing is checked when a
+    /// model is constructed in code: the check belongs to decoding only.
+    /// </summary>
+    public override void OnDeserialized()
+    {
+        base.OnDeserialized();
+{{#vars}}{{>decode_guard}}{{/vars}}    }
+
+{{/vendorExtensions.decided.when.composesBase}}
+{{#vendorExtensions.cs.when.standaloneDeserialization}}
+    /// <summary>
+    /// Runs after a payload is decoded into this model. A required property
+    /// that arrived as an explicit null is refused here, with a
+    /// <see cref="global::System.Text.Json.JsonException"/>. Nothing is checked when a
+    /// model is constructed in code: the check belongs to decoding only.
+    /// </summary>
+    void global::System.Text.Json.Serialization.IJsonOnDeserialized.OnDeserialized()
+    {
+{{#vars}}{{>decode_guard}}{{/vars}}    }
+
+{{/vendorExtensions.cs.when.standaloneDeserialization}}

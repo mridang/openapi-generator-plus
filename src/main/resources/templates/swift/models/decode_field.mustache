@@ -1,0 +1,43 @@
+{{#readLines}}
+        {{{.}}}
+{{/readLines}}
+{{#defaultedDecimalReads}}
+        {{{target}}} = container.contains(.{{name}})
+            ? try container.decodeIfPresent(String.self, forKey: .{{name}}, through: ObjectSerializer.decodeDecimalString)
+            : {{{defaultText}}}
+{{/defaultedDecimalReads}}
+{{#opt.defaultedCheckedReads}}
+        /* An integer property is an Int, but it is read as 32 bits, so a value past the 32-bit range or a fraction is refused. */
+        {{{target}}} = container.contains(.{{name}})
+            ? try container.decode{{.}}{{fieldText.decodeSuffix}}(forKey: .{{name}})
+            : {{{defaultText}}}
+{{/opt.defaultedCheckedReads}}
+{{#opt.checkedReads}}
+        /* An integer property is an Int, but it is read as 32 bits, so a value past the 32-bit range or a fraction is refused. */
+        {{{target}}} = try container.decode{{.}}{{fieldText.decodeSuffix}}(forKey: .{{name}})
+{{/opt.checkedReads}}
+{{#temporalContainers}}
+{{>models/decode_temporal_container}}
+{{/temporalContainers}}
+{{#defaultedTemporalReads}}
+        /* The default is already a value of the property's type; only a present value is decoded. */
+        {{{target}}} = container.contains(.{{name}})
+            ? try container.decodeIfPresent(String.self, forKey: .{{name}}, through: ObjectSerializer.decode{{{coded.codec}}})
+            : {{{defaultText}}}
+{{/defaultedTemporalReads}}
+{{#requiredDefaultedReads}}
+        /* A required property that carries a default (a discriminator value, for
+           one) is filled with that default when the key is absent. */
+        {{{target}}} = container.contains(.{{name}})
+            ? try container.decode({{{typeText}}}.self, forKey: .{{name}})
+            : {{{defaultText}}}
+{{/requiredDefaultedReads}}
+{{#defaultedReads}}
+        /* An absent key takes the schema default; an explicit null stays nil. */
+        {{{target}}} = container.contains(.{{name}})
+            ? try container.decodeIfPresent({{{valueTypeText}}}.self, forKey: .{{name}})
+            : {{{defaultText}}}
+{{/defaultedReads}}
+{{#threeStateReadLines}}
+        {{{.}}}
+{{/threeStateReadLines}}

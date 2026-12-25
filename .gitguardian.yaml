@@ -1,0 +1,21 @@
+version: 2
+# Test TLS certificates committed intentionally for integration test use.
+# These are self-signed certs generated for the chasm mock server and
+# carry no real-world trust or access. They are not production secrets.
+# The generated authenticator directories hold code that checks the password an authenticator holds
+# (a CR, LF and NUL check through SecretString.expose()). The scanner reads that line as a hardcoded
+# password; no literal secret exists in these files.
+ignore-paths:
+  - src/spec/resources/generated/*/certs/
+  - src/spec/resources/generated/csharp/src/PetstoreClient/Auth/
+  - src/spec/resources/generated/dart/lib/src/auth/
+  - src/spec/resources/generated/elixir/lib/petstore_client/auth/
+  - src/spec/resources/generated/go/pkg/auth/
+  - src/spec/resources/generated/java/src/main/java/com/example/petstore/auth/
+  - src/spec/resources/generated/kotlin/src/main/kotlin/com/example/petstore/auth/
+  - src/spec/resources/generated/node/src/auth/
+  - src/spec/resources/generated/php/lib/Auth/
+  - src/spec/resources/generated/python/petstore_client/auth/
+  - src/spec/resources/generated/ruby/lib/petstore/client/auth/
+  - src/spec/resources/generated/rust/src/auth/
+  - src/spec/resources/generated/swift/Sources/PetstoreClient/Auth/

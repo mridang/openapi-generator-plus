@@ -1,0 +1,18 @@
+{{#when.directFields}}
+        formBody["{{{wire}}}"] = {{>api/form_value}}
+{{/when.directFields}}
+{{#when.requiredAbsentFields}}
+        if let options = options {
+            formBody["{{{wire}}}"] = {{>api/form_value}}
+        }
+{{/when.requiredAbsentFields}}
+{{#optionalFields}}
+        if let val = options.{{{name}}} {
+            formBody["{{{wire}}}"] = {{>api/form_value}}
+        }
+{{/optionalFields}}
+{{#when.optionalAbsentFields}}
+        if let options = options, let val = options.{{{name}}} {
+            formBody["{{{wire}}}"] = {{>api/form_value}}
+        }
+{{/when.optionalAbsentFields}}

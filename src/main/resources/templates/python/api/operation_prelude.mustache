@@ -1,0 +1,137 @@
+{{#pathParams}}
+{{#vendorExtensions.py.when.requiredFlag}}
+        if {{paramName}} is None{{{vendorExtensions.py.emptyCheck}}}:
+            raise ValueError("{{{vendorExtensions.missingMessage}}}")
+
+{{/vendorExtensions.py.when.requiredFlag}}
+{{/pathParams}}
+{{#vendorExtensions.py.bodies}}
+{{#vendorExtensions.py.when.requiredFlag}}
+        if {{paramName}} is None:
+            raise ValueError("{{{vendorExtensions.missingMessage}}}")
+
+{{/vendorExtensions.py.when.requiredFlag}}
+{{/vendorExtensions.py.bodies}}
+{{#queryParams}}
+{{#vendorExtensions.py.when.requiredNullableChecks}}
+        if options is None{{{vendorExtensions.py.optionEmptyCheck}}}:
+            raise ValueError("{{{vendorExtensions.missingMessage}}}")
+
+{{/vendorExtensions.py.when.requiredNullableChecks}}
+{{#vendorExtensions.py.when.requiredValueChecks}}
+        if options is None or options.{{paramName}} is None{{{vendorExtensions.py.optionEmptyCheck}}}:
+            raise ValueError("{{{vendorExtensions.missingMessage}}}")
+
+{{/vendorExtensions.py.when.requiredValueChecks}}
+{{/queryParams}}
+{{#headerParams}}
+{{#vendorExtensions.py.when.requiredFlag}}
+        if options is None or options.{{paramName}} is None{{{vendorExtensions.py.optionEmptyCheck}}}:
+            raise ValueError("{{{vendorExtensions.missingMessage}}}")
+
+{{/vendorExtensions.py.when.requiredFlag}}
+{{/headerParams}}
+{{#formParams}}
+{{#vendorExtensions.py.when.requiredFlag}}
+        if options is None or options.{{paramName}} is None{{{vendorExtensions.py.optionEmptyCheck}}}:
+            raise ValueError("{{{vendorExtensions.missingMessage}}}")
+
+{{/vendorExtensions.py.when.requiredFlag}}
+{{/formParams}}
+{{#cookieParams}}
+{{#vendorExtensions.py.when.requiredFlag}}
+        if options is None or options.{{paramName}} is None{{{vendorExtensions.py.optionEmptyCheck}}}:
+            raise ValueError("{{{vendorExtensions.missingMessage}}}")
+
+{{/vendorExtensions.py.when.requiredFlag}}
+{{/cookieParams}}
+        path = '{{{vendorExtensions.decided.opUrlTemplate}}}'
+{{#pathParams}}
+{{#vendorExtensions.py.pathContentLines}}
+        {{{.}}}
+{{/vendorExtensions.py.pathContentLines}}
+{{#vendorExtensions.py.pathReservedLines}}
+        {{{.}}}
+{{/vendorExtensions.py.pathReservedLines}}
+{{#vendorExtensions.py.pathPlainLines}}
+        {{{.}}}
+{{/vendorExtensions.py.pathPlainLines}}
+{{/pathParams}}
+{{#vendorExtensions.py.when.serverSelected}}
+        if server is not None:
+            _server_url = server.get_url()
+            if _server_url.startswith('http://') or _server_url.startswith('https://'):
+                path = _server_url + path
+{{/vendorExtensions.py.when.serverSelected}}
+        query_params: Dict[str, Any] = {}
+{{#queryParams}}
+{{#vendorExtensions.py.when.deepObject}}
+        if options is not None and options.{{paramName}} is not None:
+            query_params.update(ValueSerializer.serialize_deep_object('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}))
+{{/vendorExtensions.py.when.deepObject}}
+{{#vendorExtensions.decided.queryStrings}}
+        if options is not None and options.{{paramName}} is not None:
+            query_params.update(ValueSerializer.serialize_query_string('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, { {{#forms}}'{{{name}}}': '{{{form}}}'{{{separator}}}{{/forms}} }, [{{#reserved}}'{{{name}}}'{{{separator}}}{{/reserved}}]))
+{{/vendorExtensions.decided.queryStrings}}
+{{#vendorExtensions.py.when.contentFlag}}
+        if options is not None and options.{{paramName}} is not None:
+            query_params['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer.encode_content('{{{vendorExtensions.wireLiteral}}}', self._object_serializer.serialize(options.{{paramName}}), 'query')
+{{/vendorExtensions.py.when.contentFlag}}
+{{#vendorExtensions.py.when.requiredNullableFlag}}
+        if options is not None and options.{{paramName}} is None:
+            query_params['{{{vendorExtensions.wireLiteral}}}'] = ''
+        else:
+            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{{vendorExtensions.decided.schemaTag}}}', {{{vendorExtensions.py.collectionFormatArgument}}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{{vendorExtensions.py.reservedText}}})))
+{{/vendorExtensions.py.when.requiredNullableFlag}}
+{{#vendorExtensions.py.when.styledAllowEmpty}}
+        if options is not None and options.{{paramName}} is not None:
+            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{{vendorExtensions.decided.schemaTag}}}', {{{vendorExtensions.py.collectionFormatArgument}}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{{vendorExtensions.py.reservedText}}})))
+{{/vendorExtensions.py.when.styledAllowEmpty}}
+{{#vendorExtensions.py.when.styled}}
+        if options is not None and options.{{paramName}} is not None:
+            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{{vendorExtensions.decided.schemaTag}}}', {{{vendorExtensions.py.collectionFormatArgument}}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{{vendorExtensions.py.reservedText}}})))
+{{/vendorExtensions.py.when.styled}}
+{{/queryParams}}
+        header_params: Dict[str, str] = {}
+{{#headerParams}}
+{{#vendorExtensions.py.when.contentFlag}}
+        if options is not None and options.{{paramName}} is not None:
+            header_params['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer.encode_content('{{{vendorExtensions.wireLiteral}}}', self._object_serializer.serialize(options.{{paramName}}), 'header')
+{{/vendorExtensions.py.when.contentFlag}}
+{{#vendorExtensions.py.when.styledValue}}
+        if options is not None and options.{{paramName}} is not None:
+            header_params['{{{vendorExtensions.wireLiteral}}}'] = str(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'header', '{{{vendorExtensions.decided.schemaTag}}}', None, '{{style}}', {{vendorExtensions.isExplodeStrCap}}))
+{{/vendorExtensions.py.when.styledValue}}
+{{/headerParams}}
+{{#vendorExtensions.py.when.getHasCookieParams}}
+{{>api/operation_prelude_get_has_cookie_params}}
+{{/vendorExtensions.py.when.getHasCookieParams}}
+{{#vendorExtensions.py.formBodyBlocks}}
+        body: Dict[str, Any] = {}
+{{#formParams}}
+{{#vendorExtensions.py.when.formStyledFlag}}
+        if options is not None and options.{{paramName}} is not None:
+            # The Encoding Object sets style or explode: the field is written with the query rules.
+            body.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{{vendorExtensions.decided.schemaTag}}}', None, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{{vendorExtensions.py.formReservedText}}})))
+{{/vendorExtensions.py.when.formStyledFlag}}
+{{#vendorExtensions.py.when.formField}}
+        {{{vendorExtensions.decided.paramText.formGuard}}}
+            body['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.py.formPartOpen}}}{{{vendorExtensions.py.formValueText}}}{{{vendorExtensions.py.partEncodedSuffix}}}
+{{/vendorExtensions.py.when.formField}}
+{{#vendorExtensions.py.when.dynamicPart}}
+        {{{vendorExtensions.decided.paramText.formGuard}}}
+            # The caller may choose the content type or supply the headers of this part (D297, D298).
+            body['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer.encoded_part(options.{{paramName}}, {{{vendorExtensions.py.partTypeExpression}}}, {{{vendorExtensions.py.partHeadersExpression}}}, {{{vendorExtensions.py.partNestedLiteral}}})
+{{/vendorExtensions.py.when.dynamicPart}}
+{{/formParams}}
+{{/vendorExtensions.py.formBodyBlocks}}
+{{#vendorExtensions.py.bodyAssignmentLines}}
+        {{{.}}}
+{{/vendorExtensions.py.bodyAssignmentLines}}
+{{#vendorExtensions.py.orderedTable}}
+        {{argName}}_ordered = ValueSerializer.ordered_parts({{argName}}, [{{{prefixText}}}], {{{itemText}}})
+        body = {{argName}}_ordered
+{{/vendorExtensions.py.orderedTable}}
+{{#vendorExtensions.py.when.contentTypeChoice}}
+{{>api/operation_prelude_content_type_choice}}
+{{/vendorExtensions.py.when.contentTypeChoice}}

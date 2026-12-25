@@ -1,0 +1,115 @@
+{{>api_info}}
+@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)
+
+package {{package}}
+
+import {{invokerPackage}}.ApiClient
+import {{invokerPackage}}.errors.ApiException
+import {{invokerPackage}}.ApiResult
+{{#kotlinApi.streamImports}}
+{{{.}}}
+{{/kotlinApi.streamImports}}
+import {{invokerPackage}}.Configuration
+import {{invokerPackage}}.ObjectSerializer
+import {{invokerPackage}}.ValueSerializer
+import {{invokerPackage}}.auth.Authenticator
+{{#kotlinApi.securityNoneImports}}
+{{{.}}}
+{{/kotlinApi.securityNoneImports}}
+{{#imports}}import {{import}}
+{{/imports}}
+{{#optionsImports}}
+import {{package}}.options.{{optionsClassName}}
+{{/optionsImports}}
+{{#kotlinApi.groups}}
+{{#operation}}
+{{#vendorExtensions.op.successVariants}}
+{{{importLine}}}
+{{/vendorExtensions.op.successVariants}}
+{{/operation}}
+{{/kotlinApi.groups}}
+
+{{#kotlinApi.groups}}
+/**
+ * {{classname}} provides methods for the {{baseName}} API group.
+{{#kotlinApi.tagSummary}}
+ * {{{.}}}
+{{/kotlinApi.tagSummary}}
+{{#kotlinApi.tagDescription}}
+ * {{{.}}}
+{{/kotlinApi.tagDescription}}
+{{#kotlinApi.tagParent}}
+ * It belongs to the {{{.}}} API group.
+{{/kotlinApi.tagParent}}
+{{#kotlinApi.tagExternalDocs}}
+ * @see <a href="{{{url}}}">{{{line}}}</a>
+{{/kotlinApi.tagExternalDocs}}
+ */
+class {{classname}} : BaseApi, {{apiInterfaceName}} {
+{{#kotlinApi.serverTypeDefs}}
+
+    /**
+     * Server type for the {{definition.operationId}} operation.
+     */
+    sealed interface {{definition.serverTypeName}} {
+        fun getUrl(): String
+{{#enums}}
+
+        enum class {{enumTypeName}}(val value: String) {
+{{#values}}
+            {{value.name}}({{{value.literal}}}){{terminator}}
+{{/values}}
+        }
+{{/enums}}
+{{#variants}}
+
+{{#descriptions}}
+        /** {{{.}}} */
+{{/descriptions}}
+{{#classes}}
+        data class {{variant.variantName}}({{#variables}}{{separator}}val {{variable.camelName}}: {{{variable.variableLocalType}}}{{/variables}}) : {{definition.serverTypeName}} {
+
+            override fun getUrl(): String {
+                var url = "{{{urlLiteral}}}"
+{{#variables}}
+                url = url.replace("{" + "{{{nameLiteral}}}" + "}", {{variable.camelName}}{{variable.variableValueSuffix}})
+{{/variables}}
+                return url
+            }
+        }
+{{/classes}}
+{{#objects}}
+        object {{variant.variantName}} : {{definition.serverTypeName}} {
+
+            override fun getUrl(): String = "{{{urlLiteral}}}"
+        }
+{{/objects}}
+{{/variants}}
+    }
+{{/kotlinApi.serverTypeDefs}}
+
+    constructor() : super()
+
+    constructor(apiClient: ApiClient, config: Configuration) : super(apiClient, config)
+
+    constructor(apiClient: ApiClient, config: Configuration, authenticator: Authenticator?) : super(apiClient, config, authenticator)
+
+    constructor(
+        apiClient: ApiClient,
+        config: Configuration,
+        authenticator: Authenticator?,
+        schemeAuthenticators: Map<String, Authenticator>,
+    ) : super(apiClient, config, authenticator, schemeAuthenticators)
+    {{#operation}}
+{{#vendorExtensions.kt.streamOnly}}
+{{>api/api_stream_only}}
+{{/vendorExtensions.kt.streamOnly}}
+{{#vendorExtensions.kt.buffered}}
+{{>api/api_buffered_call}}
+{{/vendorExtensions.kt.buffered}}
+{{#vendorExtensions.kt.paged}}
+{{>api/operation_pages}}
+{{/vendorExtensions.kt.paged}}
+    {{/operation}}
+}
+{{/kotlinApi.groups}}

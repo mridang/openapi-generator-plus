@@ -1,0 +1,38 @@
+  defp do_build_discriminated(data, discriminator_value) do
+    {{#when.exMappingBlocks}}
+    klass_name = Map.get(openapi_discriminator_mapping(), to_string(discriminator_value))
+
+    if is_nil(klass_name) do
+      {{moduleName}}.ObjectSerializer.unknown_discriminator!(__MODULE__, discriminator_value)
+    end
+
+    # Gap 4.7: the discriminator mapping must point at one of the
+    # `oneOf` `$ref` entries. A spec where the mapping references a
+    # schema outside the union is malformed; refuse to deserialize
+    # instead of silently building an off-union type.
+    unless klass_name in openapi_one_of() do
+      raise {{moduleName}}.Errors.SerializationException,
+            message:
+              "Discriminator '#{discriminator_value}' for {{classname}} resolves to " <>
+                "'#{klass_name}', which is not listed in oneOf"
+    end
+
+    {{moduleName}}.ObjectSerializer.convert_to_type(data, to_string(klass_name))
+    {{/when.exMappingBlocks}}
+    {{#when.exNoMappings}}
+    # With no explicit mapping a variant's schema name is a discriminator value. A value that names
+    # no variant leaves the discriminator unable to pick one, so the variants are matched by shape.
+    candidate = to_string(discriminator_value)
+
+    if Enum.any?(openapi_one_of(), fn ref -> Atom.to_string(ref) == candidate end) do
+      {{moduleName}}.ObjectSerializer.convert_to_type(data, candidate)
+    else
+      {{moduleName}}.ObjectSerializer.resolve_one_of(
+        data,
+        Enum.map(openapi_one_of(), fn ref ->
+          fn d -> {{moduleName}}.ObjectSerializer.convert_to_type(d, to_string(ref)) end
+        end)
+      )
+    end
+    {{/when.exNoMappings}}
+  end

@@ -1,0 +1,119 @@
+// {{{vendorExtensions.go.docLine}}}
+{{#vendorExtensions.go.when.deprecations}}
+//
+// Deprecated: This schema is deprecated.
+{{/vendorExtensions.go.when.deprecations}}
+//
+// A non-discriminated anyOf is documented as matching ANY
+// subset of its variants, including SEVERAL at once. A first-match union
+// would keep only the first variant that decoded and silently drop the fields
+// of every other co-satisfied variant on re-encode, losing data. To make the
+// round-trip lossless this wrapper RETAINS every variant that successfully
+// decodes, in declaration order, and, on encode, emits the UNION of all
+// retained variants' fields by merging their JSON objects.
+type {{classname}} struct {
+	matchedInstances []any
+}
+
+// New{{classname}} wraps already-decoded variants so a request body can be built without decoding JSON text.
+func New{{classname}}(matchedInstances ...any) {{classname}} {
+	return {{classname}}{matchedInstances: append([]any(nil), matchedInstances...)}
+}
+
+{{#vendorExtensions.go.variants}}
+// New{{classname}}From{{name}} builds the union from a {{{typeComment}}} variant.
+func New{{classname}}From{{name}}(value {{{typeText}}}) {{classname}} {
+	return {{classname}}{matchedInstances: []any{value}}
+}
+
+// As{{name}} returns the first retained {{{typeComment}}} variant, and false when the union holds none.
+func (o {{classname}}) As{{name}}() ({{{typeText}}}, bool) {
+	for _, instance := range o.matchedInstances {
+		if value, ok := instance.({{{typeText}}}); ok {
+			return value, true
+		}
+	}
+	var none {{{typeText}}}
+	return none, false
+}
+
+// Is{{name}} reports whether the union holds a {{{typeComment}}} variant.
+func (o {{classname}}) Is{{name}}() bool {
+	_, ok := o.As{{name}}()
+	return ok
+}
+
+{{/vendorExtensions.go.variants}}
+// MarshalJSON implements the json.Marshaler interface. A single retained
+// variant is marshalled directly; several objects are merged into one JSON object so
+// that co-satisfied data round-trips losslessly. Variants that are not objects
+// cannot be merged, so the first one is marshalled. Earlier variants are merged
+// first and keep the order of their properties; a key present in a later variant
+// overrides the value of the same key from an earlier one. A value that is not
+// one of the declared variants, and a union that holds nothing, is rejected
+// rather than sent.
+func (o {{classname}}) MarshalJSON() ([]byte, error) {
+	for _, instance := range o.matchedInstances {
+		switch instance.(type) {
+		case {{#vendorExtensions.go.variantTypes}}{{{type}}}{{separator}}{{/vendorExtensions.go.variantTypes}}:
+		default:
+			return nil, fmt.Errorf("%T is not a variant of {{classname}}", instance)
+		}
+	}
+	if len(o.matchedInstances) == 0 {
+		return nil, fmt.Errorf("%T is not a variant of {{classname}}", nil)
+	}
+	return marshalMerged(o.matchedInstances)
+}
+
+// UnmarshalJSON implements the json.Unmarshaler interface. It retains EVERY
+// variant that decodes successfully rather than stopping at the first match,
+// so a payload satisfying several variants keeps all of their fields.
+func (o *{{classname}}) UnmarshalJSON(data []byte) error {
+	var matched []any
+{{#vendorExtensions.go.variants}}
+	var {{localName}} {{{typeText}}}
+	if err := unmarshalValue(data, &{{localName}}); err == nil {
+		matched = append(matched, {{localName}})
+	}
+{{/vendorExtensions.go.variants}}
+	if len(matched) == 0 {
+		return fmt.Errorf("data does not match any anyOf schemas for {{classname}}")
+	}
+	o.matchedInstances = matched
+	return nil
+}
+
+// MatchedInstances returns a copy of every variant the payload matched, in
+// schema declaration order.
+func (o {{classname}}) MatchedInstances() []any {
+	return append([]any(nil), o.matchedInstances...)
+}
+
+// ActualInstance returns the first matched variant of the union type, or nil
+// when none matched.
+func (o {{classname}}) ActualInstance() any {
+	if len(o.matchedInstances) == 0 {
+		return nil
+	}
+	return o.matchedInstances[0]
+}
+
+// Equal reports whether this {{classname}} is value-equal to other, comparing
+// the canonical JSON encodings so a union holding a slice variant compares
+// without the panic the built-in `==` raises on such values. Decimals that differ
+// only in trailing zeros are equal.
+func (o *{{classname}}) Equal(other *{{classname}}) bool {
+	return equalValues(o, other)
+}
+
+// String returns the held value as JSON, so a logged union, alone or inside a model,
+// shows its content. A secret at any depth is printed as its placeholder.
+func (o {{classname}}) String() string {
+	return printed("{{classname}}", o)
+}
+
+// withLeaves returns a copy of the union whose held value went through rewriteLeaves.
+func (o {{classname}}) withLeaves(leaf leafRewrite) any {
+	return {{classname}}{matchedInstances: rewriteHeld(o.matchedInstances, leaf).([]any)}
+}

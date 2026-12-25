@@ -1,0 +1,13 @@
+{{#when.directWrites}}
+{{>api/param_header_statement}}
+{{/when.directWrites}}
+{{#optionalWrites}}
+        if let val = options.{{{name}}} {
+{{>api/param_header_statement}}
+        }
+{{/optionalWrites}}
+{{#when.absentOptionsWrites}}
+        if let options = options, let val = options.{{{name}}} {
+{{>api/param_header_statement}}
+        }
+{{/when.absentOptionsWrites}}

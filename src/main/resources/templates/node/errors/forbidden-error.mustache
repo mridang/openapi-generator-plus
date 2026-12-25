@@ -1,0 +1,28 @@
+{{>api_info}}
+
+import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
+import { ApiException } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
+import { ClientException } from './client-exception{{importFileExtension}}';
+
+/**
+ * Exception for HTTP 403 Forbidden.
+ */
+export class ForbiddenException<T = unknown> extends ClientException<T> {
+  constructor(
+    message: string = '',
+    responseHeaders: ResponseHeaders | null = null,
+    responseBody: string | null = null,
+    errorBody: T | null = null,
+    options?: ApiErrorOptions
+  ) {
+    super(403, message, responseHeaders, responseBody, errorBody, options);
+    this.name = 'ForbiddenException';
+  }
+}
+
+ApiException.registerStatusError(
+  403,
+  (_statusCode, message, headers, body, errorBody, options) =>
+    new ForbiddenException(message, headers, body, errorBody, options)
+);

@@ -1,0 +1,65 @@
+{{>api_info}}
+import 'server_configuration.dart';
+
+/// Generated server configurations from the OpenAPI specification.
+///
+/// Each constant corresponds to a server entry defined in the spec's
+/// `servers` array. Use these constants with [ConfigurationBuilder.server] to
+/// select a server:
+///
+/// ```dart
+/// final config = Configuration.builder()
+///   .server(server0)
+///   .build();
+/// ```
+///
+/// For servers with variables, pass overrides:
+///
+/// ```dart
+/// final config = Configuration.builder()
+///   .server(server1, {'environment': 'staging'})
+///   .build();
+/// ```
+{{#dartServers}}
+
+/// Server {{index}}: `{{{url}}}`{{#docs}}
+///
+/// {{{.}}}{{/docs}}
+const server{{index}} = ServerConfiguration(
+  urlTemplate: '{{{urlLiteral}}}',
+  description: '{{{descriptionLiteral}}}',
+  variables: {{#variableBlocks}}{
+{{#variables}}    '{{{nameLiteral}}}': ServerVariable(
+      defaultValue: '{{{defaultLiteral}}}',
+      description: '{{{descriptionLiteral}}}',
+      enumValues: [{{#values}}'{{{literal}}}'{{separator}}{{/values}}],
+    ),
+{{/variables}}  }{{/variableBlocks}}{{{noVariablesLiteral}}},
+  name: '{{{nameLiteral}}}',
+);
+{{/dartServers}}
+
+/// All server configurations in declaration order.
+///
+/// The servers and this list are compile-time constants, so none of them can
+/// be modified by a caller.
+const allServers = <ServerConfiguration>[
+{{#dartServers}}  server{{index}},
+{{/dartServers}}];
+
+/// The server the specification gives the name [name] (OpenAPI 3.2 `name`).
+///
+/// Throws [ArgumentError] if no server has that name; the message lists the
+/// known names.
+ServerConfiguration serverByName(String name) {
+  for (final server in allServers) {
+    if (server.name.isNotEmpty && server.name == name) {
+      return server;
+    }
+  }
+  final known = [
+    for (final server in allServers)
+      if (server.name.isNotEmpty) server.name,
+  ];
+  throw ArgumentError("Unknown server name '$name'. Known names: $known");
+}

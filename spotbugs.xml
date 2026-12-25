@@ -1,6 +1,0 @@
-<?xml version="1.0"?>
-<FindBugsFilter>
-  <Match>
-    <Bug pattern="CRLF_INJECTION_LOGS"/>
-  </Match>
-</FindBugsFilter>

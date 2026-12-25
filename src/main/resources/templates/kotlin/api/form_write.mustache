@@ -1,0 +1,20 @@
+{{#guards}}
+        if ({{{probe}}} != null) {
+{{/guards}}
+{{#formLines}}
+        {{{.}}}
+{{/formLines}}
+{{#encoded}}
+        formBody["{{{wire}}}"] =
+            ValueSerializer.encodedPart(
+                {{{value}}},
+                {{{typeExpression}}},
+                {{{headersExpression}}},
+{{#nestedArguments}}
+                {{{.}}},
+{{/nestedArguments}}
+            )
+{{/encoded}}
+{{#guards}}
+        }
+{{/guards}}

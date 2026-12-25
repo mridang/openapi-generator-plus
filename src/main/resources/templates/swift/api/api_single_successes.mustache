@@ -1,0 +1,13 @@
+{{#vendorExtensions.swiftView.binaryStreamCalls}}
+        {{{.}}}
+{{/vendorExtensions.swiftView.binaryStreamCalls}}
+{{#vendorExtensions.swiftView.when.decodedResultsFlag}}
+{{#vendorExtensions.swiftView.tupleReturns}}
+        let boxed = try await invokeAPIForResult(params, as: {{{.}}}TupleBox.self)
+        return ApiResult(
+            statusCode: boxed.statusCode, data: boxed.data?.value, rawBody: boxed.rawBody, headers: boxed.headers)
+{{/vendorExtensions.swiftView.tupleReturns}}
+{{#vendorExtensions.swiftView.plainReturns}}
+        return try await invokeAPIForResult(params, as: {{{.}}}.self)
+{{/vendorExtensions.swiftView.plainReturns}}
+{{/vendorExtensions.swiftView.when.decodedResultsFlag}}

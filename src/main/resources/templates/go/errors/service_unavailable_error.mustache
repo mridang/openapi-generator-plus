@@ -1,0 +1,7 @@
+{{>api_info}}
+package errors
+
+// ServiceUnavailableException is the error for HTTP 503 Service Unavailable.
+type ServiceUnavailableException struct {
+	ServerException
+}

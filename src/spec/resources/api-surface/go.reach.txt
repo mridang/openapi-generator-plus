@@ -1,0 +1,3 @@
+# Go types allowed to be unreachable or internal-but-exported: <type> | <reason>
+petstore/pkg/internal/bodysource.BodySource | the options package cannot import the root package (an import cycle), so BodySource lives in an internal package and the root package re-exports it as the type alias BodySource, which is the name callers use (D234)
+petstore/pkg/internal/clock.Clock | the public petstore.Clock is a type alias of it, so the root package and the auth package share one clock interface without an import cycle

@@ -1,0 +1,51 @@
+{{#vendorExtensions.cs.nestedEnums}}
+    {{#integers}}{{>nested_integer_enum}}{{/integers}}{{#texts}}
+    [JsonConverter(typeof({{typeName}}Converter))]
+    public enum {{typeName}}
+    {
+        {{#members}}
+        {{#docTexts}}
+        /// <summary>
+        /// {{{open}}}{{{first}}}{{{close}}}
+        /// </summary>
+        {{/docTexts}}
+        {{name}},
+{{#separators}}
+
+{{/separators}}
+        {{/members}}
+    }
+
+    /// <summary>
+    /// Serializes <see cref="{{typeName}}"/> to and from its OpenAPI wire string
+    /// values -- an explicit replacement for the
+    /// <c>[JsonStringEnumMemberName]</c> attribute.
+    /// </summary>
+    internal sealed class {{typeName}}Converter : JsonConverter<{{typeName}}>
+    {
+        public override {{typeName}} Read(ref global::System.Text.Json.Utf8JsonReader reader, {{builtin.Type}} typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+        {
+            {{{rawType}}}? value = global::{{packageName}}.DecodePath.Read<{{{rawType}}}>(ref reader, options);
+            return value switch
+            {
+                {{#members}}
+                {{{literal}}} => {{typeName}}.{{name}},
+                {{/members}}
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum {{typeName}}")
+            };
+        }
+
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, {{typeName}} value, global::System.Text.Json.JsonSerializerOptions options)
+        {
+            global::{{packageName}}.ObjectSerializer.WriteJson(writer, value switch
+            {
+                {{#members}}
+                {{typeName}}.{{name}} => {{{literal}}},
+                {{/members}}
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum {{typeName}}")
+            }, options);
+        }
+    }
+
+    {{/texts}}
+{{/vendorExtensions.cs.nestedEnums}}

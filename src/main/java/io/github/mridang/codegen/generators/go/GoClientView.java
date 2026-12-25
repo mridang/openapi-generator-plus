@@ -1,0 +1,239 @@
+package io.github.mridang.codegen.generators.go;
+
+import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
+
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.files.DecidedClient;
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.DocText;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.UnaryOperator;
+import javax.annotation.Nullable;
+import org.openapitools.codegen.CodegenModel;
+
+/**
+ * What the Go templates of the files written once per client print, as prepared lists. The templates
+ * read it as {@code goClient} and only loop.
+ */
+public final class GoClientView {
+
+    private final Map<String, Object> data;
+    private final DecidedClient decided;
+    private final DocText doc;
+    private final UnaryOperator<String> literal;
+
+    GoClientView(Map<String, Object> data, DocText doc, UnaryOperator<String> literal) {
+        this.data = data;
+        this.decided = DecidedClient.of(data);
+        this.doc = doc;
+        this.literal = literal;
+    }
+
+    /** The API groups of the client: the field name and the class of each. */
+    public List<Map<String, Object>> apiGroups() {
+        final List<Map<String, Object>> groups = new ArrayList<>();
+        final Object apiInfo = data.get("apiInfo");
+        final Object apis = apiInfo instanceof Map ? ((Map<?, ?>) apiInfo).get("apis") : null;
+        for (final Object api : apis instanceof List ? (List<?>) apis : List.of()) {
+            final Map<?, ?> file = (Map<?, ?>) api;
+            final Object operations = file.get("operations");
+            if (!(operations instanceof Map)) {
+                continue;
+            }
+            final Map<?, ?> group = (Map<?, ?>) operations;
+            final Map<String, Object> row = new HashMap<>();
+            row.put("baseName", group.get("baseName") == null ? file.get("baseName") : group.get("baseName"));
+            row.put("classname", group.get("classname"));
+            row.put("apiInterfaceName", group.get("apiInterfaceName"));
+            row.put("operation", group.get("operation") == null ? List.of() : group.get("operation"));
+            groups.add(row);
+        }
+        return groups;
+    }
+
+    /** The first API group, when the client has one. */
+    public List<Map<String, Object>> firstApiGroups() {
+        final List<Map<String, Object>> groups = apiGroups();
+        return groups.isEmpty() ? List.of() : List.of(groups.getFirst());
+    }
+
+    /** The error schema tests: the first schema, which the single-schema tests use, and all of them. */
+    public List<Map<String, Object>> errorSchemaTests() {
+        final Object declared = decided.clientErrorSchemas();
+        final List<?> schemas = declared instanceof List ? (List<?>) declared : List.of();
+        if (!isSet(decided.clientHasErrorSchemas()) || schemas.isEmpty()) {
+            return List.of();
+        }
+        return List.of(Map.of("first", List.of(schemas.getFirst()), "schemas", schemas));
+    }
+
+    /** One item when the API declares a Digest scheme. */
+    public List<Boolean> digest() {
+        return OptionalBlock.when(isSet(decided.clientHasDigestAuth()));
+    }
+
+    /** The imports and checks of the constraint validator, when the spec declares a model with a constraint. */
+    public List<Boolean> constrainedLines() {
+        return OptionalBlock.when(isSet(decided.clientHasConstraintModels()));
+    }
+
+    /** One item when the API declares an OAuth 2 device authorization flow, which the tests exercise. */
+    public List<Boolean> deviceAuthorizationLines() {
+        return OptionalBlock.when(isSet(decided.clientHasOAuth2DeviceAuthorization()));
+    }
+
+    /** The stub that accepts every request body, when the spec declares no model with a constraint. */
+    public List<Boolean> unconstrainedLines() {
+        return OptionalBlock.when(!isSet(decided.clientHasConstraintModels()));
+    }
+
+    /** The flags of the shared views this view reads, by name, printed when they are set. */
+    public java.util.Map<String, List<Boolean>> when() {
+        return io.github.mridang.codegen.generators.DecidedFlags.when(decided, this);
+    }
+
+
+
+    /** The models the round trip test covers, each with the way its values are compared. */
+    public List<Map<String, Object>> roundTripModels() {
+        final List<Map<String, Object>> models = new ArrayList<>();
+        final Object declared = decided.clientRoundTripModels();
+        for (final Object item : declared instanceof List ? (List<?>) declared : List.of()) {
+            final Map<?, ?> row = (Map<?, ?>) item;
+            final DecidedClient.Row view = (DecidedClient.Row) Objects.requireNonNull(row.get("decided"));
+            final boolean operator = view.rowComparesByOperator();
+            models.add(Map.of("classname", Objects.requireNonNull(row.get("classname")),
+                    "comparison", operator ? "*first == *second" : "first.Equal(second)"));
+        }
+        return models;
+    }
+
+
+
+    /**
+     * The models the request body validator knows, each with the checks of its properties and the
+     * values it descends into.
+     */
+    public List<Map<String, Object>> constraintModels() {
+        final List<Map<String, Object>> models = new ArrayList<>();
+        final Object declared = decided.clientConstraintModels();
+        for (final Object item : declared instanceof List ? (List<?>) declared : List.of()) {
+            final CodegenModel model = (CodegenModel) item;
+            final List<Map<String, Object>> checked = new ArrayList<>();
+            final List<Map<String, Object>> properties = new ArrayList<>();
+            final Object props = model.vendorExtensions.get("constraintProps");
+            for (final Object entry : props instanceof List ? (List<?>) props : List.of()) {
+                final Map<?, ?> prop = (Map<?, ?>) entry;
+                final Object name = prop.get("name");
+                final Map<?, ?> extensions = (Map<?, ?>) Objects.requireNonNull(prop.get("vendorExtensions"));
+                final String wire = literal.apply(Objects.toString(extensions.get("wireLiteral"), ""));
+                final List<Object> nested = new ArrayList<>();
+                if (isSet(prop.get("hasNestedModel"))) {
+                    nested.add(true);
+                }
+                if (isSet(prop.get("hasNestedItemsModel"))) {
+                    nested.add(true);
+                }
+                final boolean hasChecks = isSet(prop.get("hasChecks"));
+                if (hasChecks) {
+                    checked.add(Map.of("name", Objects.requireNonNull(name), "checks", checks(Objects.requireNonNull(prop.get("checks")))));
+                }
+                properties.add(Map.of("name", Objects.requireNonNull(name), "wire", wire,
+                        "access", access(extensions.get("decided")),
+                        "checkSteps", OptionalBlock.when(hasChecks), "nestedSteps", nested));
+            }
+            models.add(Map.of("classname", model.classname, "checkedProperties", checked,
+                    "validatedProperties", properties));
+        }
+        return models;
+    }
+
+    /**
+     * How a checked property's value is read from its model: a {@code Nullable[T]} holds the value behind
+     * {@code Ptr()}, so a check reads the value and never the null state (D289). Other fields read as they are.
+     */
+    private static String access(@Nullable Object decided) {
+        if (decided instanceof DecidedModel.Field field) {
+            return Objects.toString(field.fieldText().get("access"), "");
+        }
+        return "";
+    }
+
+    private List<Map<String, Object>> checks(Object declared) {
+        final List<Map<String, Object>> checks = new ArrayList<>();
+        for (final Object item : (List<?>) declared) {
+            final Map<String, Object> check = new HashMap<>();
+            ((Map<?, ?>) item).forEach((key, value) -> check.put(String.valueOf(key), value));
+            check.put("messageLiteral", literal.apply(Objects.toString(check.get("message"), "")));
+            checks.add(check);
+        }
+        return checks;
+    }
+
+    /** What the package comment calls the client: the application's name as a comment, or "the API". */
+    public String appLabel() {
+        final Object name = data.get("appName");
+        return isSet(name) ? doc.comment(String.valueOf(name)) : "the API";
+    }
+
+    /** The description of the application as a comment, when the document gives one. */
+    public List<String> descriptions() {
+        final Object prose = data.get("appDescriptionProse");
+        return OptionalBlock.of(isSet(prose) ? doc.comment(String.valueOf(prose)) : null);
+    }
+
+
+    /** One item when the tests of the SDK are generated. */
+    public boolean testsFlag() {
+        return isSet(data.get("generateTests"));
+    }
+
+    /** The packages the API documentation skips: the examples, and the tests when they are generated. */
+    public String docExcludeDirs() {
+        return testsFlag() ? "./test/...,./examples/..." : "./examples/...";
+    }
+
+    /** The licence when it is an SPDX identifier. */
+    public List<Object> spdxLicences() {
+        return isSet(data.get("licenseIsSpdx"))
+                ? List.of(Objects.toString(data.get("licenseIdLine"), "")) : List.of();
+    }
+
+    /** The licence when it is not an SPDX identifier. */
+    public List<Object> otherLicences() {
+        return isSet(data.get("licenseIsSpdx")) ? List.of() : List.of(Objects.toString(data.get("licenseIdLine"), ""));
+    }
+
+    /** The Go template token the documentation tool replaces with the directory of a package. */
+    public String dirToken() {
+        return "{{.Dir}}";
+    }
+
+    /** The operation the quickstart calls, when one needs no input. */
+    public List<Object> exampleOperations() {
+        final Object operation = decided.clientExampleOperation();
+        return isSet(decided.clientHasExampleOperation()) && operation != null ? List.of(operation) : List.of();
+    }
+
+
+    /**
+     * The blocks of one per-schema error file.
+     *
+     * @param schema the data of the file
+     * @return the declared statuses with the separator that follows each, and which parent it wraps
+     */
+    static Map<String, Object> schemaError(Map<String, Object> schema) {
+        final List<Map<String, Object>> statuses = new ArrayList<>();
+        final List<?> declared = (List<?>) Objects.requireNonNull(schema.get("statuses"));
+        for (int i = 0; i < declared.size(); i++) {
+            statuses.add(Map.of("status", declared.get(i), "separator", i + 1 < declared.size() ? ", " : ""));
+        }
+        final boolean family = isSet(schema.get("parentIsFamily"));
+        return Map.of("statusList", statuses, "familyParents", OptionalBlock.when(family),
+                "statusParents", OptionalBlock.when(!family));
+    }
+}

@@ -1,0 +1,163 @@
+
+{{#vendorExtensions.dartOp.summaryDocs}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.summaryDocs}}
+{{#vendorExtensions.dartOp.notesDocs}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.notesDocs}}
+{{#vendorExtensions.dartOp.scopeNotes}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.scopeNotes}}
+{{#vendorExtensions.dartOp.responseSummaryDocs}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.responseSummaryDocs}}
+{{#vendorExtensions.dartOp.parameterDocs}}
+  /// `{{paramName}}` {{{text}}}
+{{/vendorExtensions.dartOp.parameterDocs}}
+{{#vendorExtensions.dartOp.optionsDocLines}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.optionsDocLines}}
+{{#vendorExtensions.dartOp.namedExampleDocs}}
+  /// ### `{{paramName}}` — {{{summary}}}
+  /// {{{prose}}}
+  /// ```json
+  /// {{{value}}}
+  /// ```
+{{/vendorExtensions.dartOp.namedExampleDocs}}
+{{>api/operation_doc_examples}}
+{{#vendorExtensions.dartOp.externalDocs}}
+  /// See <{{{url}}}> {{{text}}}
+{{/vendorExtensions.dartOp.externalDocs}}
+{{#vendorExtensions.dartOp.when.opStreamsBinary}}
+  /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
+  /// consumed, so close it when you stop early.
+{{/vendorExtensions.dartOp.when.opStreamsBinary}}
+{{>api/operation_doc_throws}}
+{{#vendorExtensions.dartOp.deprecationLines}}
+  {{{.}}}
+{{/vendorExtensions.dartOp.deprecationLines}}
+  @override
+  Future<{{{vendorExtensions.dartOp.resultType}}}> {{operationId}}({{{vendorExtensions.dartOp.parameters}}}{{{vendorExtensions.dartOp.contentTypeParameter}}}) async {
+{{#vendorExtensions.dartOp.when.returning}}
+    final result = await {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.argumentNames}}}{{{vendorExtensions.dartOp.contentTypeArgument}}});
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as {{{returnType}}}` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: 'Expected a response body for {{operationId}} but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+{{/vendorExtensions.dartOp.when.returning}}
+{{#vendorExtensions.dartOp.discardedCallLines}}
+    {{{.}}}
+{{/vendorExtensions.dartOp.discardedCallLines}}
+  }
+
+  /// Performs the {{operationId}} operation and returns the full API result.
+{{#vendorExtensions.dartOp.when.opStreamsBinary}}
+  /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
+  /// consumed, so close it when you stop early.
+{{/vendorExtensions.dartOp.when.opStreamsBinary}}
+{{>api/operation_doc_throws}}
+{{#vendorExtensions.dartOp.deprecationLines}}
+  {{{.}}}
+{{/vendorExtensions.dartOp.deprecationLines}}
+  @override
+  Future<ApiResult<{{{vendorExtensions.dartOp.resultType}}}>> {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.dartOp.parameters}}}{{{vendorExtensions.dartOp.contentTypeParameter}}}) async {
+{{#vendorExtensions.dartOp.when.pagingUrlPaged}}
+    return {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.dartOp.leadingArgumentNames}}{{{.}}}, {{/vendorExtensions.dartOp.leadingArgumentNames}}null);
+  }
+
+  /* One page of the list: the first when pageUrl is null, else the URL the Link header or the body named. */
+  Future<ApiResult<{{{vendorExtensions.dartOp.resultType}}}>> {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.dartOp.leadingParameters}}{{{.}}}, {{/vendorExtensions.dartOp.leadingParameters}}String? pageUrl) async {
+{{/vendorExtensions.dartOp.when.pagingUrlPaged}}
+{{>api/operation_prelude}}
+{{#vendorExtensions.dartOp.when.pagingUrlPaged}}
+    if (pageUrl != null) {
+      path = pageUrl;
+      queryParams.clear();
+    }
+{{/vendorExtensions.dartOp.when.pagingUrlPaged}}
+
+    return {{{vendorExtensions.dartOp.invokeCall}}}(
+      method: '{{httpMethod}}',
+      operation: '{{vendorExtensions.op.callName}}',
+      operationId: '{{{vendorExtensions.decided.opIdLiteral}}}',
+      urlTemplate: '{{{vendorExtensions.decided.opUrlTemplate}}}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [{{#vendorExtensions.dartOp.acceptedTypes}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.dartOp.acceptedTypes}}],
+{{! Optional request-content-type selector (decision H3). For an operation }}
+{{! that declares more than one request Content-Type, the caller may pass an }}
+{{! optional `requestContentType` to choose among the DECLARED types; when }}
+{{! null it defaults to the first declared type (effectiveConsumes), so }}
+{{! existing call sites keep sending the first type unchanged. Single-consume }}
+{{! operations keep the plain literal. }}
+      contentType: {{{vendorExtensions.dartOp.contentTypeExpression}}},
+{{#vendorExtensions.dartOp.returnTypeLines}}
+      returnType: '{{{.}}}',
+{{/vendorExtensions.dartOp.returnTypeLines}}
+{{#vendorExtensions.dartOp.rawBodyLines}}
+      {{{.}}}
+{{/vendorExtensions.dartOp.rawBodyLines}}
+      {{! security-none suppression: an operation without auth methods is }}
+      {{! declared `security: []` and must NOT inherit the client-level }}
+      {{! authenticator. Pass the `noAuth` sentinel (not `null`, which means }}
+      {{! "fall back to the client authenticator") so base_api suppresses auth }}
+      {{! entirely. A secured op passes its per-call override (`auth`, possibly }}
+      {{! null for "use the client credential") unchanged. }}
+      auth: {{vendorExtensions.dartOp.authArgument}},
+{{#vendorExtensions.dartOp.when.optionsArgument}}
+      timeout: options{{{vendorExtensions.op.optionsSafeAccess}}}.timeout,
+      callHeaders: options{{{vendorExtensions.op.optionsSafeAccess}}}.headers,
+      maxRetries: options{{{vendorExtensions.op.optionsSafeAccess}}}.maxRetries,
+      rawQuery: {{{vendorExtensions.dartOp.rawQueryArgument}}},
+      extraBody: options{{{vendorExtensions.op.optionsSafeAccess}}}.rawBody,
+      cancellationToken: options{{{vendorExtensions.op.optionsSafeAccess}}}.cancellationToken,
+{{/vendorExtensions.dartOp.when.optionsArgument}}
+{{#vendorExtensions.dartOp.when.opHasErrorSchemaResponses}}
+      errorSchemas: const {
+{{#vendorExtensions.decided.opErrorSchemaResponses}}
+        '{{{status}}}': {{{schemaClassName}}}.fromErrorResponse,
+{{/vendorExtensions.decided.opErrorSchemaResponses}}
+      },
+{{/vendorExtensions.dartOp.when.opHasErrorSchemaResponses}}
+{{#vendorExtensions.dartOp.when.decodedByStatus}}
+{{! Several distinct 2xx schemas: a status a row declares is decoded by that row. }}
+{{! A success status no row names decodes as the first declared success type the }}
+{{! body fits, in declaration order; when none fits the last refusal is raised. }}
+      deserializeByStatus: (body, statusCode) {
+{{#vendorExtensions.dartOp.successRows}}
+        if ({{{statusTest}}}) {
+          return {{{vendorExtensions.op.successUnionType}}}({{{decodeText}}});
+        }
+{{/vendorExtensions.dartOp.successRows}}
+        final failures = <SerializationException>[];
+{{#vendorExtensions.dartOp.successRows}}
+        try {
+          return {{{vendorExtensions.op.successUnionType}}}({{{decodeText}}});
+        } on SerializationException catch (e) {
+          failures.add(e);
+        }
+{{/vendorExtensions.dartOp.successRows}}
+        throw failures.last;
+      },
+{{/vendorExtensions.dartOp.when.decodedByStatus}}
+{{#vendorExtensions.dartOp.returnDeserializers}}
+      {{{.}}}
+{{/vendorExtensions.dartOp.returnDeserializers}}
+    );
+  }
+{{#vendorExtensions.decided.when.opHasPagesMethod}}
+{{>api/operation_pages}}
+{{/vendorExtensions.decided.when.opHasPagesMethod}}

@@ -1,0 +1,9 @@
+use Petstore::Client::SecretString
+
+module Petstore::Client::Models
+  module Reference
+    def self.openapi_one_of: () -> Array[Symbol]
+    def self.serialize_oneof: (untyped) -> untyped
+    def self.build: (untyped) -> untyped
+  end
+end

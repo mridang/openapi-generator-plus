@@ -1,0 +1,35 @@
+{{>api_info}}
+import Foundation
+
+/// The contract of ``{{operations.classname}}``: every operation of the {{baseName}} API group and its
+/// `WithHTTPInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
+/// your own tests. A fake implements the full form of each operation; the forms that leave out
+/// the optional parameters are provided by the extension below.
+public protocol {{operations.apiInterfaceName}}: Sendable {
+{{#operations.operation}}
+{{#vendorExtensions.swiftView.when.streamOnly}}
+{{>api/deprecation}}
+    func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}{{vendorExtensions.swiftView.afterSignature}}streamOptions: StreamOptions?) async throws -> {{{returnType}}}
+{{/vendorExtensions.swiftView.when.streamOnly}}
+{{#vendorExtensions.swiftView.when.calls}}
+{{>api/deprecation}}
+{{>api/api_protocol_calls}}
+{{/vendorExtensions.swiftView.when.calls}}
+{{/operations.operation}}
+}
+
+extension {{operations.apiInterfaceName}} {
+{{#operations.operation}}
+{{#vendorExtensions.swiftView.when.streamOnly}}
+
+    /// The `{{vendorExtensions.op.streamMethodName}}` operation with every optional parameter left out.
+{{>api/deprecation}}
+    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.requiredSignature}}{{{paramName}}}: {{{dataType}}}{{separator}}{{/vendorExtensions.swiftView.requiredSignature}}) async throws -> {{{returnType}}} {
+        try await self.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.argumentOrNil}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeNil}}}{{vendorExtensions.swiftView.afterSignature}}streamOptions: nil)
+    }
+{{/vendorExtensions.swiftView.when.streamOnly}}
+{{#vendorExtensions.swiftView.when.calls}}
+{{>api/api_protocol_overloads}}
+{{/vendorExtensions.swiftView.when.calls}}
+{{/operations.operation}}
+}

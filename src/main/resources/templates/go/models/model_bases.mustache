@@ -1,0 +1,127 @@
+// {{{vendorExtensions.go.docLine}}}
+{{#vendorExtensions.go.when.deprecations}}
+//
+// Deprecated: This schema is deprecated.
+{{/vendorExtensions.go.when.deprecations}}
+type {{classname}} struct {
+	value any
+}
+
+// New{{classname}} wraps an already-decoded variant so a request body can be built without decoding JSON text.
+func New{{classname}}(actualInstance any) {{classname}} {
+	/* Decoding stores a variant by value, so a pointer to a variant is stored by value
+	 * too: a type switch on ActualInstance then sees the same type however the union
+	 * was built. */
+	switch v := actualInstance.(type) {
+{{#distinctVariantTypes}}
+	case *{{{.}}}:
+		if v != nil {
+			actualInstance = *v
+		}
+{{/distinctVariantTypes}}
+	}
+	return {{classname}}{value: actualInstance}
+}
+
+{{#vendorExtensions.go.variants}}
+// New{{classname}}From{{name}} builds the union from a {{{typeComment}}} variant.
+func New{{classname}}From{{name}}(value {{{typeText}}}) {{classname}} {
+	return {{classname}}{value: value}
+}
+
+// As{{name}} returns the {{{typeComment}}} variant, and false when the union holds another one.
+func (o {{classname}}) As{{name}}() ({{{typeText}}}, bool) {
+	value, ok := o.value.({{{typeText}}})
+	return value, ok
+}
+
+// Is{{name}} reports whether the union holds a {{{typeComment}}} variant.
+func (o {{classname}}) Is{{name}}() bool {
+	_, ok := o.value.({{{typeText}}})
+	return ok
+}
+
+{{/vendorExtensions.go.variants}}
+// MarshalJSON implements the json.Marshaler interface. A value that is not one
+// of the declared variants is rejected rather than sent.
+func (o {{classname}}) MarshalJSON() ([]byte, error) {
+	switch o.value.(type) {
+	case {{#vendorExtensions.go.variantTypes}}{{{type}}}{{separator}}{{/vendorExtensions.go.variantTypes}}:
+		return marshalJSON(o.value)
+	}
+	return nil, fmt.Errorf("%T is not a variant of {{classname}}", o.value)
+}
+
+// UnmarshalJSON implements the json.Unmarshaler interface.
+func (o *{{classname}}) UnmarshalJSON(data []byte) error {
+{{#vendorExtensions.go.discriminatedLines}}
+	/* Read the discriminator from the top level of the object, matching its
+	 * key exactly, then decode the whole value as the variant it names. */
+	discriminator, err := readDiscriminator(data, "{{classname}}", "{{{vendorExtensions.decided.discriminatorLiteral}}}")
+	if err != nil {
+		return err
+	}
+	switch discriminator {
+{{#allMapping}}
+	case "{{{valueLiteral}}}":
+		var v {{{variantType}}}
+		if err := unmarshalValue(data, &v); err != nil {
+			return err
+		}
+		o.value = v
+		return nil
+{{/allMapping}}
+	}
+{{#vendorExtensions.go.defaultVariants}}
+	/* defaultMapping (D187): a missing or unlisted value is the default variant. */
+	var fallback {{.}}
+	if err := unmarshalValue(data, &fallback); err != nil {
+		return err
+	}
+	o.value = fallback
+	return nil
+{{/vendorExtensions.go.defaultVariants}}
+{{#vendorExtensions.go.when.strictDiscriminators}}
+	if discriminator == "" {
+		return fmt.Errorf("missing discriminator property '%s' in {{classname}}", "{{{vendorExtensions.decided.discriminatorLiteral}}}")
+	}
+	return fmt.Errorf("unknown discriminator value '%s' for {{classname}}", discriminator)
+{{/vendorExtensions.go.when.strictDiscriminators}}
+{{/vendorExtensions.go.discriminatedLines}}
+{{#vendorExtensions.go.oneOfTryLines}}
+	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
+	 * whereas the bare oneOf set is alphabetical. */
+{{#vendorExtensions.go.variants}}
+	var {{localName}} {{{typeText}}}
+	if err := unmarshalValue(data, &{{localName}}); err == nil {
+		o.value = {{localName}}
+		return nil
+	}
+{{/vendorExtensions.go.variants}}
+	return fmt.Errorf("data does not match any oneOf schemas for {{classname}}")
+{{/vendorExtensions.go.oneOfTryLines}}
+}
+
+// ActualInstance returns the matched variant of the union type.
+func (o {{classname}}) ActualInstance() any {
+	return o.value
+}
+
+// Equal reports whether this {{classname}} is value-equal to other, comparing
+// the canonical JSON encodings so a union holding a slice variant compares
+// without the panic the built-in `==` raises on such values. Decimals that differ
+// only in trailing zeros are equal.
+func (o *{{classname}}) Equal(other *{{classname}}) bool {
+	return equalValues(o, other)
+}
+
+// String returns the held value as JSON, so a logged union, alone or inside a model,
+// shows its content. A secret at any depth is printed as its placeholder.
+func (o {{classname}}) String() string {
+	return printed("{{classname}}", o)
+}
+
+// withLeaves returns a copy of the union whose held value went through rewriteLeaves.
+func (o {{classname}}) withLeaves(leaf leafRewrite) any {
+	return {{classname}}{value: rewriteHeld(o.value, leaf)}
+}

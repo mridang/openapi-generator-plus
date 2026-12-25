@@ -1,0 +1,338 @@
+{{>api_info}}
+
+{{#elixirGroups}}
+{{#serverTypeDefs}}
+defmodule {{moduleName}}.Api.{{serverTypeName}} do
+  @moduledoc "Server type for the {{operationId}} operation."
+
+  @callback url(term()) :: String.t()
+end
+
+{{#variants}}
+{{#serverVariables}}{{#elixirEnums}}
+defmodule {{moduleName}}.Api.{{serverTypeName}}.{{enumTypeName}} do
+  @moduledoc "Valid values for {{{nameLiteral}}} in {{serverTypeName}}."
+{{#enumValues}}
+  def {{nameLowercase}}, do: {{{literal}}}
+{{/enumValues}}
+end
+{{/elixirEnums}}{{/serverVariables}}
+
+defmodule {{moduleName}}.Api.{{serverTypeName}}.{{variantName}} do
+  @moduledoc {{{elixirModuleDoc}}}
+
+  @behaviour {{moduleName}}.Api.{{serverTypeName}}
+
+  {{#elixirStructs}}
+  defstruct [{{#serverVariables}}:{{snakeName}}{{elixirSpacedSep}}{{/serverVariables}}]
+
+  @type t :: %__MODULE__{
+  {{#serverVariables}}
+          {{snakeName}}: String.t(){{elixirSep}}
+  {{/serverVariables}}
+        }
+
+  {{/elixirStructs}}
+  @impl true
+  def url({{{urlArgument}}}) do
+  {{#elixirStructs}}
+{{>api/api_server_url_template}}
+  {{/elixirStructs}}
+  {{#elixirPlainUrls}}
+    {{{.}}}
+  {{/elixirPlainUrls}}
+  end
+end
+{{/variants}}
+{{/serverTypeDefs}}
+
+defmodule {{moduleName}}.Api.{{apiInterfaceName}} do
+  @moduledoc """
+  The contract of `{{moduleName}}.Api.{{classname}}`: every operation of the {{baseName}} API group
+  with its bang and `_with_http_info` forms, at the full arity (the lower arities come from the
+  default arguments of the real module). Depend on it instead of the module to substitute a
+  hand-written fake module in your own tests.
+  """
+{{#operation}}
+{{#vendorExtensions.ex.when.bufferedCall}}
+{{>api/api_callbacks_buffered_call}}
+{{/vendorExtensions.ex.when.bufferedCall}}
+{{#vendorExtensions.ex.when.opStreamOnly}}
+
+  @callback {{vendorExtensions.op.streamMethodName}}({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {:ok, {{{returnType}}}} | {:error, Exception.t()}
+
+  @callback {{vendorExtensions.ex.streamBangName}}({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {{{returnType}}}
+{{/vendorExtensions.ex.when.opStreamOnly}}
+{{/operation}}
+end
+
+defmodule {{moduleName}}.Api.{{classname}} do
+  @moduledoc ~S"""
+  {{classname}} provides functions for the {{baseName}} API group.
+  {{#elixirTagSummaries}}
+
+  {{{.}}}
+  {{/elixirTagSummaries}}
+  {{#elixirTagDescriptions}}
+
+  {{{.}}}
+  {{/elixirTagDescriptions}}
+  {{#elixirTagParents}}
+
+  It belongs to the {{{.}}} API group.
+  {{/elixirTagParents}}
+  {{#elixirTagDocs}}
+
+  See [{{{description}}}]({{{url}}})
+  {{/elixirTagDocs}}
+  """
+
+  @behaviour {{moduleName}}.Api.{{apiInterfaceName}}
+
+  @type t :: %__MODULE__{
+          api_client: term(),
+          config: {{moduleName}}.Configuration.t(),
+          authenticator: term(),
+          scheme_authenticators: %{optional(String.t()) => term()}
+        }
+
+  defstruct api_client: nil,
+            config: nil,
+            authenticator: nil,
+            scheme_authenticators: %{}
+
+  @doc """
+  Create a new {{classname}} instance.
+
+  ## Parameters
+
+    * `api_client` - The HTTP transport client (optional, defaults to DefaultApiClient).
+    * `config` - API-level configuration (optional, defaults to Configuration.default()).
+    * `authenticator` - The default credential (optional): used by an operation
+      when none of `scheme_authenticators` matches the schemes it names.
+    * `scheme_authenticators` - The credential of each security scheme, by the
+      scheme's name in the spec (optional).
+
+  """
+  @spec new(term(), {{moduleName}}.Configuration.t(), term(), %{optional(String.t()) => term()}) :: t()
+  def new(api_client \\ nil, config \\ {{moduleName}}.Configuration.default(), authenticator \\ nil, scheme_authenticators \\ %{}) do
+    %__MODULE__{
+      api_client: api_client || {{moduleName}}.DefaultApiClient.new(),
+      config: config,
+      authenticator: authenticator,
+      scheme_authenticators: scheme_authenticators
+    }
+  end
+{{#operation}}
+{{#vendorExtensions.ex.when.bufferedCall}}
+{{>api/api_buffered_call}}
+{{/vendorExtensions.ex.when.bufferedCall}}
+{{#vendorExtensions.ex.streamOpenHeads}}
+
+  {{{.}}}
+{{/vendorExtensions.ex.streamOpenHeads}}
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ = Keyword.validate!(opts, [{{{vendorExtensions.ex.validateKeys}}}])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries`, `raw_query` and `raw_body`, overridden by the same keys of `opts`.
+    call = {{moduleName}}.Api.BaseApi.call_settings({{{vendorExtensions.ex.callOptions}}}, opts)
+{{#vendorExtensions.ex.when.binaryStreams}}
+
+    # A binary response is returned as a `ByteStream`, read as it arrives: the
+    # call is made as a stream.
+    call = Keyword.put(call, :stream, true)
+{{/vendorExtensions.ex.when.binaryStreams}}
+
+{{#vendorExtensions.ex.when.opHasSecuritySchemes}}
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = {{moduleName}}.Api.BaseApi.{{{vendorExtensions.ex.authenticatorCall}}}
+{{/vendorExtensions.ex.when.opHasSecuritySchemes}}
+{{#vendorExtensions.ex.when.noAuths}}
+    # Operation declared `security: []` — no auth applied even if the client
+    # has a default authenticator configured (OpenAPI 3.0 spec). Pass the
+    # BaseApi no-auth SENTINEL (not nil) so BaseApi suppresses the client
+    # credential instead of falling back to it; nil would re-acquire the
+    # client-level authenticator and leak the credential on this unauthenticated
+    # operation.
+    auth = {{moduleName}}.Api.BaseApi.no_auth()
+{{/vendorExtensions.ex.when.noAuths}}
+{{#vendorExtensions.ex.when.clientAuths}}
+    # The operation names no scheme the client can hold a credential for; pass
+    # nil so BaseApi falls back to the client-level authenticator.
+    auth = nil
+{{/vendorExtensions.ex.when.clientAuths}}
+{{#vendorExtensions.ex.guards}}
+{{>api/required_guard}}
+{{/vendorExtensions.ex.guards}}
+    path = "{{{vendorExtensions.decided.opUrlTemplate}}}"
+{{#pathParams}}
+    path = String.replace(path, "{{{vendorExtensions.ex.placeholder}}}", {{{vendorExtensions.elixirText.value}}})
+{{/pathParams}}
+{{#vendorExtensions.ex.when.serverOverrides}}
+    # Per-operation server override: `:server` carries one of this operation's
+    # typed server variants, each generated as its own module above. Resolve the
+    # URL by dispatching on the passed variant's own `url/1` — a variant with no
+    # variables is passed as its module atom, one with variables as its struct —
+    # so the generated typed modules are actually used rather than
+    # `ServerConfiguration.url/2` (which only matches a `%ServerConfiguration{}`
+    # and so would raise on a typed variant). A bare `%ServerConfiguration{}`
+    # still resolves too, since its module also exposes `url/1`.
+    server = Keyword.get(opts, :server)
+    path = if server do
+      server_module = if is_atom(server), do: server, else: server.__struct__
+      server_url = server_module.url(server)
+      if String.starts_with?(server_url, "http://") or String.starts_with?(server_url, "https://"), do: server_url <> path, else: path
+    else
+      path
+    end
+{{/vendorExtensions.ex.when.serverOverrides}}
+    query_params = []
+{{#queryParams}}
+{{#vendorExtensions.decided.when.queryDeepObject}}
+    query_params =
+      if not is_nil(options) and options.{{paramName}} do
+        query_params ++ {{moduleName}}.ValueSerializer.serialize_deep_object("{{{vendorExtensions.wireLiteral}}}", options.{{paramName}})
+      else
+        query_params
+      end
+{{/vendorExtensions.decided.when.queryDeepObject}}
+{{#vendorExtensions.decided.queryStrings}}
+    query_params =
+      if not is_nil(options) and not is_nil(options.{{paramName}}) do
+        query_params ++ {{moduleName}}.ValueSerializer.serialize_query_string("{{{vendorExtensions.wireLiteral}}}", options.{{paramName}}, %{ {{#forms}}"{{{name}}}" => "{{{form}}}"{{{separator}}}{{/forms}} }, [{{#reserved}}"{{{name}}}"{{{separator}}}{{/reserved}}])
+      else
+        query_params
+      end
+{{/vendorExtensions.decided.queryStrings}}
+{{#vendorExtensions.decided.when.queryContent}}
+    query_params =
+      if not is_nil(options) and options.{{paramName}} do
+        query_params ++ [{"{{{vendorExtensions.wireLiteral}}}", {{moduleName}}.ObjectSerializer.serialize(options.{{paramName}})}]
+      else
+        query_params
+      end
+{{/vendorExtensions.decided.when.queryContent}}
+{{#vendorExtensions.decided.when.queryRequiredNullable}}
+    query_params =
+      if is_nil(options.{{paramName}}) do
+        query_params ++ [{"{{{vendorExtensions.wireLiteral}}}", ""}]
+      else
+        query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
+          {{{vendorExtensions.elixirText.value}}}}]
+      end
+{{/vendorExtensions.decided.when.queryRequiredNullable}}
+{{#vendorExtensions.ex.when.queryStyledAllowEmpty}}
+    # allowEmptyValue means the server tolerates an empty value IF the caller
+    # chooses to send the key — it does NOT mean the SDK must always emit the
+    # key. An omitted optional param is dropped entirely (bare presence check,
+    # no else-branch) so no spurious "{{{vendorExtensions.wireLiteral}}}=" appears on the wire; an
+    # explicit empty string still serialises through to a present empty value.
+    query_params =
+      if not is_nil(options) and not is_nil(options.{{paramName}}) do
+        query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
+          {{{vendorExtensions.elixirText.value}}}}]
+      else
+        query_params
+      end
+{{/vendorExtensions.ex.when.queryStyledAllowEmpty}}
+{{#vendorExtensions.ex.when.queryStyled}}
+    query_params =
+      if not is_nil(options) and not is_nil(options.{{paramName}}){{{vendorExtensions.ex.listGuard}}} do
+        query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
+          {{{vendorExtensions.elixirText.value}}}}]
+      else
+        query_params
+      end
+{{/vendorExtensions.ex.when.queryStyled}}
+{{/queryParams}}
+    header_params = %{}
+{{#headerParams}}
+    header_params =
+      if not is_nil(options) and not is_nil(options.{{paramName}}) do
+        Map.put(header_params, "{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.elixirText.value}}})
+      else
+        header_params
+      end
+{{/headerParams}}
+{{#vendorExtensions.ex.when.getHasCookieParams}}
+{{>api/api_get_has_cookie_params}}
+{{/vendorExtensions.ex.when.getHasCookieParams}}
+{{#vendorExtensions.ex.emptyRequestBodies}}
+    request_body = {{{.}}}
+{{/vendorExtensions.ex.emptyRequestBodies}}
+{{#vendorExtensions.ex.binaryBodies}}
+    # A format:binary body is a BodySource, sent as it is read whichever declared
+    # content-type is selected; the tag keeps it out of the serializer.
+    request_body = {:raw_body, {{moduleName}}.BodySource.validate!({{{paramName}}})}
+{{/vendorExtensions.ex.binaryBodies}}
+{{#vendorExtensions.ex.modelBodies}}
+    request_body = {{moduleName}}.ObjectSerializer.prepare_body({{{paramName}}}, {{moduleName}}.Models.{{dataType}})
+{{/vendorExtensions.ex.modelBodies}}
+{{#vendorExtensions.ex.orderedBodies}}
+    # An ordered multipart body (OpenAPI 3.2, D287): one unnamed part per item, each with the
+    # encoding of its position.
+    request_body = {:ordered_parts, {{moduleName}}.ValueSerializer.ordered_parts({{{.}}})}
+{{/vendorExtensions.ex.orderedBodies}}
+{{#vendorExtensions.ex.plainBodies}}
+    request_body = {{{paramName}}}
+{{/vendorExtensions.ex.plainBodies}}
+{{#formParams}}
+{{! Binary multipart parts are tagged with the {:raw, ...} marker (each array
+    element individually) so the body builder emits a FILE part — reusing the
+    field name as the filename with an extension-guessed Content-Type — rather
+    than a plain text part. A string is indistinguishable from raw bytes at
+    runtime in Elixir, so binary-ness must be tagged here at generation time.
+    A field whose Encoding Object declares a style is serialized here like a
+    query parameter, and a multipart field with a declared part Content-Type or
+    part headers is wrapped by ValueSerializer.encoded_part/3. }}
+{{#vendorExtensions.ex.requiredFormFieldLines}}
+    {{{.}}}
+{{/vendorExtensions.ex.requiredFormFieldLines}}
+{{#vendorExtensions.ex.optionalFormFieldLines}}
+    {{{.}}}
+{{/vendorExtensions.ex.optionalFormFieldLines}}
+{{/formParams}}
+{{#vendorExtensions.ex.when.opHasMultipleConsumes}}
+{{>api/api_op_has_multiple_consumes}}
+{{/vendorExtensions.ex.when.opHasMultipleConsumes}}
+{{#vendorExtensions.ex.when.pagingUrlPaged}}
+    {path, query_params} = if page_url, do: {page_url, []}, else: {path, query_params}
+    # A page URL from a Link header or the body is used as given: the raw query is not appended again.
+    call = if page_url, do: Keyword.delete(call, :raw_query), else: call
+
+{{/vendorExtensions.ex.when.pagingUrlPaged}}
+    {{moduleName}}.Api.BaseApi.invoke_api_for_result(
+      api, :{{httpMethod}}, path, query_params, header_params, request_body,
+      [{{#vendorExtensions.ex.produces}}"{{{mediaType}}}"{{sep}}{{/vendorExtensions.ex.produces}}],
+      {{{vendorExtensions.ex.contentTypeVariable}}}{{#vendorExtensions.ex.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.ex.fixedContentTypes}},
+      {{{vendorExtensions.ex.responseSpec}}},
+      auth,
+      Keyword.put(call, :operation, {"{{{vendorExtensions.decided.opIdLiteral}}}", "{{{vendorExtensions.decided.opUrlTemplate}}}"}),
+      {{#vendorExtensions.ex.emptyErrorMaps}}{{{.}}}{{/vendorExtensions.ex.emptyErrorMaps}}{{#vendorExtensions.ex.errorModules}}%{
+{{#exRows}}
+        "{{{status}}}" => {{moduleName}}.Errors.{{{schemaClassName}}}{{sep}}
+{{/exRows}}
+      }{{/vendorExtensions.ex.errorModules}}
+    )
+  end
+{{#vendorExtensions.ex.when.opHasPagesMethod}}
+{{>api/api_op_has_pages_method}}
+{{/vendorExtensions.ex.when.opHasPagesMethod}}
+
+{{#vendorExtensions.ex.when.opStreamOnly}}
+{{>api/api_op_stream_only}}
+{{/vendorExtensions.ex.when.opStreamOnly}}
+
+{{/operation}}
+end
+{{/elixirGroups}}

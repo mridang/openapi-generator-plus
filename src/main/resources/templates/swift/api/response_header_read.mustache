@@ -1,0 +1,16 @@
+{{#setCookieLines}}
+            {{{.}}}
+{{/setCookieLines}}
+{{#textLines}}
+            {{{.}}}
+{{/textLines}}
+{{#parsedListReads}}
+            {{varName}}: try typedList(headers.values(forName: "{{{wireLiteral}}}")) { item in
+                try parse(item, "{{{wireLiteral}}}", "{{{kind}}}") { {{{parseBody}}} }
+            }{{lineSeparator}}
+{{/parsedListReads}}
+{{#parsedReads}}
+            {{varName}}: try headers.value(forName: "{{{wireLiteral}}}").map { raw in
+                try parse(raw, "{{{wireLiteral}}}", "{{{kind}}}") { {{{parseBody}}} }
+            }{{lineSeparator}}
+{{/parsedReads}}

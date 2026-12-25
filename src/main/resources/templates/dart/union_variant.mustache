@@ -1,0 +1,15 @@
+{{#accessors}}
+
+  /// Wraps a [{{{typeText}}}] as this union.
+  const {{classname}}.{{{constructorName}}}({{{typeText}}} value) : _value = value;
+
+  /// Whether this union holds a [{{{typeText}}}].
+  bool get is{{{accessorName}}} => _value is {{{typeText}}};
+
+  /// The held [{{{typeText}}}], or null when this union holds another variant.
+  {{{typeText}}}? get as{{{accessorName}}} {
+    final v = _value;
+    return v is {{{typeText}}} ? v : null;
+  }
+{{/accessors}}
+

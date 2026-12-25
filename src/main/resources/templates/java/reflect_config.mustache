@@ -1,0 +1,41 @@
+[
+{{#javaFiles.reflected}}  {
+    "name": "{{modelPackage}}.{{classname}}",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  }{{#nestedClasses}},
+  {
+    "name": "{{modelPackage}}.{{classname}}{{suffix}}",
+    "allDeclared{{members}}": true,
+    "allDeclaredMethods": true,
+    "allPublic{{members}}": true,
+    "allPublicMethods": true
+  }{{/nestedClasses}},
+{{/javaFiles.reflected}}
+{{#threeStateSections}}
+  {
+    "name": "{{invokerPackage}}.{{threeStateType}}$Serializer",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true
+  },
+{{/threeStateSections}}
+  {
+    "name": "org.brotli.dec.BrotliInputStream",
+    "allPublicConstructors": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.github.luben.zstd.Zstd",
+    "allPublicConstructors": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.github.luben.zstd.ZstdInputStream",
+    "allPublicConstructors": true,
+    "allPublicMethods": true
+  }
+]

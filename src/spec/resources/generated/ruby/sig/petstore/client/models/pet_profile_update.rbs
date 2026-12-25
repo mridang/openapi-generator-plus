@@ -1,0 +1,40 @@
+use Petstore::Client::SecretString
+
+module Petstore::Client::Models
+  class PetProfileUpdate < Dry::Struct
+    class TemperamentEnum
+      CALM: String
+      PLAYFUL: String
+      VALUES: Array[String]
+      def self.all_vars: () -> Array[String]
+      def self.validate!: (String?) -> String?
+    end
+    ATTRIBUTE_MAP: Hash[Symbol, String]
+    JSON_KEY_MAP: Hash[String, Symbol]
+    OPENAPI_TYPES: Hash[Symbol, String]
+    OPENAPI_FORMATS: Hash[Symbol, String]
+    REQUIRED_NULLABLE: Hash[Symbol, bool]
+    THREE_STATE: Hash[Symbol, bool]
+    PASSWORD_ATTRIBUTES: Hash[Symbol, bool]
+    def inspect: () -> String
+    def to_s: () -> String
+    def with: (**untyped) -> PetProfileUpdate
+    attr_reader nickname: String?
+    attr_reader weight: Float?
+    attr_reader birthday: Date?
+    attr_reader checked_at: Time?
+    attr_reader temperament: String?
+    attr_reader aliases: Array[String]?
+    attr_reader access_code: SecretString?
+    attr_reader tracker_id: String?
+    attr_reader insured_for: BigDecimal?
+    attr_reader walk_time: ISO8601::Duration?
+    attr_reader paw_print: String?
+    attr_reader motto: String?
+    attr_reader keeper: PetKeeperUpdate?
+    attr_reader listed: bool?
+    attr_reader treat: PetTreatUpdate?
+    attr_reader notes: untyped?
+    attr_reader kennel: PetKennelUpdate?
+  end
+end

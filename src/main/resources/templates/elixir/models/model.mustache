@@ -1,0 +1,146 @@
+{{>api_info}}
+
+{{#models}}
+{{#model}}
+{{#vendorExtensions.ex}}
+{{#when.exEnumerations}}
+defmodule {{moduleName}}.Models.{{classname}} do
+  {{#exDeprecations}}
+  {{{.}}}
+  {{/exDeprecations}}
+  @moduledoc """
+  {{{exEnumerationDocLine}}}
+
+  Values are exposed as atoms (e.g. `:{{#exFirstMembers}}{{name}}{{/exFirstMembers}}`) and as the canonical
+  wire value via `value/1` when wire interop is needed.
+  """
+
+  @typedoc "One of the allowed enum atoms for {{classname}}."
+  @type t :: {{#members}}:"{{name}}"{{pipe}}{{/members}}
+{{#members}}
+{{#exDocs}}
+  @doc """
+  {{{.}}}
+  """
+{{/exDocs}}
+{{#exValueNotes}}
+  @doc {{{.}}}
+{{/exValueNotes}}
+  def {{name}}, do: :"{{name}}"
+
+{{/members}}
+  @doc "All allowed values as atoms."
+  @spec all_values() :: [t(), ...]
+  def all_values do
+    [{{#members}}__MODULE__.{{name}}(){{spacedComma}}{{/members}}]
+  end
+
+  @doc "Map an atom to its wire string value."
+  @spec value(t()) :: {{#exValueTypes}}{{{text}}}{{pipe}}{{/exValueTypes}}
+{{#members}}
+  def value(:"{{name}}"), do: {{{literal}}}
+{{/members}}
+
+  @doc """
+  Map a wire value back to its atom — the inverse of `value/1`.
+
+  Deserialization must round-trip the declared wire value (which may be
+  non-lowercase like `"Available"`, hyphenated like `"on-hold"`, or an
+  integer for an integer-backed enum) rather than naively atomizing the
+  raw string. Returns `{:error, value}` for an unrecognised wire value so
+  the caller can raise instead of minting an arbitrary atom.
+  """
+  @spec from_value(term()) :: t() | {:error, term()}
+{{#members}}
+  def from_value({{{literal}}}), do: :"{{name}}"
+{{/members}}
+  def from_value(value), do: {:error, value}
+end
+{{/when.exEnumerations}}
+{{#when.exExclusiveUnions}}
+{{>models/model_ex_exclusive_unions}}
+{{/when.exExclusiveUnions}}
+{{#when.exInclusiveUnions}}
+{{>models/model_ex_inclusive_unions}}
+{{/when.exInclusiveUnions}}
+{{#when.exTuples}}
+defmodule {{moduleName}}.Models.{{classname}} do
+  {{#exDeprecations}}
+  {{{.}}}
+  {{/exDeprecations}}
+  @moduledoc """
+  {{{exTupleDocLine}}}
+  """
+
+  @typedoc "A JSON array of exactly {{arity}} elements, held as a tuple."
+  @type t ::
+          {
+  {{#exFields}}
+            {{{typespec}}}{{comma}}
+  {{/exFields}}
+          }
+
+  @doc "Number of elements in the JSON array, and in the tuple."
+  @spec tuple_arity() :: {{arity}}
+  def tuple_arity, do: {{arity}}
+
+  @doc false
+  @spec element_types() :: [String.t()]
+  def element_types do
+    [
+  {{#exFields}}
+      "{{{runtimeType}}}"{{comma}}
+  {{/exFields}}
+    ]
+  end
+
+  @doc """
+  Decodes a JSON array into the tuple. An array of any other length raises `SerializationException`, and so does a value that is not an array.
+  """
+  @spec build(term()) :: t()
+  def build(data) when is_list(data) and length(data) == {{arity}} do
+    data
+    |> Enum.zip(Enum.with_index(element_types()))
+    |> Enum.map(fn {item, {type, index}} ->
+      {{moduleName}}.ObjectSerializer.decode_at(index, fn -> {{moduleName}}.ObjectSerializer.convert_to_type(item, type) end)
+    end)
+    |> List.to_tuple()
+  end
+
+  def build(data) when is_list(data) do
+    raise {{moduleName}}.Errors.SerializationException,
+          message: "Expected a JSON array of {{arity}} elements for {{classname}}, got #{length(data)} elements"
+  end
+
+  def build(data) do
+    raise {{moduleName}}.Errors.SerializationException,
+          message: "Expected a JSON array for {{classname}}, got #{inspect(data)}"
+  end
+
+  @doc """
+  Encodes the tuple as a JSON array of its elements in index order. A tuple of any other arity raises `SerializationException`.
+  """
+  @spec serialize(t()) :: [term()]
+  def serialize(value) when is_tuple(value) and tuple_size(value) == {{arity}} do
+    value
+    |> Tuple.to_list()
+    |> Enum.zip(element_types())
+    |> Enum.map(fn {item, type} -> {{moduleName}}.ObjectSerializer.sanitize_field(item, type) end)
+  end
+
+  def serialize(value) do
+    raise {{moduleName}}.Errors.SerializationException,
+          message: "Expected a {{arity}}-element tuple for {{classname}}, got #{inspect(value)}"
+  end
+end
+{{/when.exTuples}}
+{{#when.exRecords}}
+{{>models/model_ex_records}}
+{{/when.exRecords}}
+{{! A schema with no fields, or one that only renames another, is an empty struct. }}
+{{#when.exFieldless}}
+{{>models/model_fieldless}}
+{{/when.exFieldless}}
+{{/vendorExtensions.ex}}
+{{/model}}
+{{/models}}

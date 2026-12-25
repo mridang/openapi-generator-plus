@@ -1,0 +1,9 @@
+{{>api_info}}
+import Foundation
+
+{{#environmentBacked}}
+{{>auth/scheme_environment_backed}}
+{{/environmentBacked}}
+{{#explicitOnly}}
+{{>auth/scheme_explicit_only}}
+{{/explicitOnly}}

@@ -1,0 +1,54 @@
+  @doc "Discriminator property name."
+  @spec openapi_discriminator_name() :: {{#opt.exDiscriminators}}{{{.}}}{{/opt.exDiscriminators}}
+  def openapi_discriminator_name, do: {{#opt.exDiscriminators}}{{{.}}}{{/opt.exDiscriminators}}
+
+  @doc "Discriminator mapping: each wire value names the subtype it decodes into."
+  @spec openapi_discriminator_mapping() :: %{String.t() => {{#exMappings}}{{{atom}}}{{pipe}}{{/exMappings}}}
+  def openapi_discriminator_mapping do
+    %{
+  {{#exMappings}}
+      "{{{valueLiteral}}}" => {{{atom}}}{{comma}}
+  {{/exMappings}}
+    }
+  end
+
+  @doc """
+  Decodes a payload of this allOf base into the subtype its discriminator names.
+
+  A missing discriminator, or a value the mapping does not list, raises
+  `SerializationException` and the message names the value.
+  """
+  @spec build(map() | list() | nil) :: term()
+  def build(data) when not is_map(data) do
+    raise {{moduleName}}.Errors.SerializationException,
+          message: "Expected a JSON object for {{classname}}, got #{inspect(data)}"
+  end
+
+  def build(data) do
+    discriminator_value = data[to_string(openapi_discriminator_name())]
+{{#opt.exDiscriminatorDefaults}}
+
+    # defaultMapping (D187): a missing or unlisted value is the default variant.
+    klass_name =
+      Map.get(openapi_discriminator_mapping(), to_string(discriminator_value)) ||
+        "{{.}}"
+
+    {{moduleName}}.ObjectSerializer.convert_to_type(data, to_string(klass_name))
+  end
+{{/opt.exDiscriminatorDefaults}}
+{{#when.exNoDiscriminatorDefaults}}
+
+    if is_nil(discriminator_value) do
+      {{moduleName}}.ObjectSerializer.missing_discriminator!(__MODULE__)
+    end
+
+    klass_name = Map.get(openapi_discriminator_mapping(), to_string(discriminator_value))
+
+    if is_nil(klass_name) do
+      {{moduleName}}.ObjectSerializer.unknown_discriminator!(__MODULE__, discriminator_value)
+    end
+
+    {{moduleName}}.ObjectSerializer.convert_to_type(data, to_string(klass_name))
+  end
+{{/when.exNoDiscriminatorDefaults}}
+

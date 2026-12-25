@@ -1,0 +1,78 @@
+    public function {{operationId}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}){{{vendorExtensions.phpView.nativeReturnSuffix}}}
+    {
+        $apiResult = $this->{{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.arguments}}}{{>api/content_type_forward}});
+        if ($apiResult->data === null) {
+            /* This operation declares a non-void return type, so an empty /
+             * undecodable response body is a contract violation. Surface it
+             * as the SDK's typed ApiException (with the status, body and
+             * headers) instead of returning a silent null, matching the
+             * throwing SDKs. */
+            throw new \{{invokerPackage}}\Errors\ApiException(
+                $apiResult->statusCode,
+                'Expected a response body for {{operationId}} but received none',
+                $apiResult->headers,
+                $apiResult->rawBody
+            );
+        }
+        /** @var {{{vendorExtensions.phpDocReturnType}}} $result */
+        $result = $apiResult->data;
+        return $result;
+    }
+
+    /**
+{{>api/operation_info_doc}}
+     * @return ApiResult<{{{vendorExtensions.phpDocReturnType}}}>
+     * @throws \{{invokerPackage}}\Errors\ApiException
+     * @throws \{{invokerPackage}}\Errors\SerializationException when the request or response body cannot be encoded or decoded
+{{>api/operation_doc_throws}}
+{{>api/operation_doc_deprecated}}
+     */
+    public function {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult
+    {
+{{#vendorExtensions.phpView.urlPaged}}
+        return $this->{{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.phpView.leadingArguments}}}null);
+    }
+
+    /**
+     * One page of the list: the first when $pageUrl is null, else the URL the Link header named.
+     *
+{{#pathParams}}
+     * @param {{>phpdoc_type}} ${{paramName}}
+{{/pathParams}}
+     * @param {{vendorExtensions.op.optionsClassName}}|null $options
+     * @param string|null $pageUrl
+     * @return ApiResult<{{{vendorExtensions.phpDocReturnType}}}>
+     */
+    private function {{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.phpView.leadingPageParameters}}}?string $pageUrl): ApiResult
+    {
+{{/vendorExtensions.phpView.urlPaged}}
+{{>api/operation_prelude}}{{#vendorExtensions.phpView.urlPaged}}        if ($pageUrl !== null) {
+            $path = $pageUrl;
+            $queryParams = [];
+        }
+{{/vendorExtensions.phpView.urlPaged}}        /** @var ApiResult<{{{vendorExtensions.phpDocReturnType}}}> $result */
+        $result = $this->{{vendorExtensions.phpView.resultInvoker}}(
+            '{{httpMethod}}',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            [{{#vendorExtensions.phpView.produces}}{{{separator}}}'{{{mediaType}}}'{{/vendorExtensions.phpView.produces}}],
+            {{>api/content_type_fallback}}'{{{vendorExtensions.op.effectiveConsumes}}}',
+{{#vendorExtensions.phpView.returnTypes}}
+            {{{.}}},
+{{/vendorExtensions.phpView.returnTypes}}
+{{>api/operation_auth_argument}}
+            $allowReservedKeys,{{#vendorExtensions.phpView.rawBodies}}
+            rawBody: true,{{/vendorExtensions.phpView.rawBodies}}
+{{>per_call_arguments}}
+{{#vendorExtensions.phpView.successMaps}}
+            successTypes: [
+{{#vendorExtensions.decided.callSuccessResponses}}
+                '{{statusCode}}' => '{{{returnType}}}',
+{{/vendorExtensions.decided.callSuccessResponses}}
+            ],
+{{/vendorExtensions.phpView.successMaps}}
+        );
+        return $result;
+    }

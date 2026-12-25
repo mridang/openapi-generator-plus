@@ -1,0 +1,17 @@
+{{#vendorExtensions.javaModel.plainSubtypeLines}}
+{{{.}}}
+{{/vendorExtensions.javaModel.plainSubtypeLines}}
+@com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = {{classname}}.Builder.class)
+{{#vendorExtensions.javaModel.parentDiscriminators}}
+@com.fasterxml.jackson.annotation.JsonTypeInfo(
+    use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME,
+    include = com.fasterxml.jackson.annotation.JsonTypeInfo.As.EXISTING_PROPERTY,
+    property = "{{{.}}}",
+    visible = true,
+    defaultImpl = {{classname}}.class)
+{{/vendorExtensions.javaModel.parentDiscriminators}}
+public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}}{{/vendorExtensions.javaModel.parents}} {
+{{#vendorExtensions.javaModel.when.plainSubtype}}
+  /* A subtype reads its own discriminator as an ordinary property, so an absent key falls back to the
+   * builder default (the mapping value) instead of failing as a missing type id. */
+{{/vendorExtensions.javaModel.when.plainSubtype}}

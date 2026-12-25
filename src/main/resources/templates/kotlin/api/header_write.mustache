@@ -1,0 +1,7 @@
+{{#guards}}
+        if ({{{probe}}} != null) {
+{{/guards}}
+            headerParams["{{{wire}}}"] = {{{valueExpression}}} as String
+{{#guards}}
+        }
+{{/guards}}

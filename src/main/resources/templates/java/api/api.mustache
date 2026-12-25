@@ -1,0 +1,205 @@
+{{>api_info}}
+
+package {{package}};
+
+import {{invokerPackage}}.ApiClient;
+import {{invokerPackage}}.errors.ApiException;
+import {{invokerPackage}}.ApiResult;
+import {{invokerPackage}}.BodySource;
+import {{invokerPackage}}.ByteStream;
+import {{invokerPackage}}.JsonLinesStream;
+import {{invokerPackage}}.Paginator;
+import {{invokerPackage}}.SseStream;
+import {{invokerPackage}}.StreamOptions;
+import {{invokerPackage}}.Configuration;
+import {{invokerPackage}}.auth.Authenticator;
+{{#imports}}import {{import}};
+{{/imports}}
+{{#optionsImports}}
+import {{package}}.options.{{optionsClassName}};
+{{/optionsImports}}
+import com.fasterxml.jackson.core.type.TypeReference;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
+
+{{#javaApiClasses}}
+/**
+ * {{classname}} provides methods for the {{baseName}} API group.
+{{#javaTagSummaries}}
+ * {{{.}}}
+{{/javaTagSummaries}}
+{{#javaTagDescriptions}}
+ * {{{.}}}
+{{/javaTagDescriptions}}
+{{#javaTagParents}}
+ * It belongs to the {{{.}}} API group.
+{{/javaTagParents}}
+{{#javaTagExternalDocs}}
+ * @see <a href="{{{url}}}">{{{commentText}}}</a>
+{{/javaTagExternalDocs}}
+ */
+public class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
+{{#operation}}
+{{#vendorExtensions.javaOp.when.callStreamTyped}}
+
+    private static final java.lang.reflect.Type {{{vendorExtensions.javaOp.streamItemName}}} =
+            new TypeReference<{{{vendorExtensions.op.streamItem}}}>() {}.getType();
+{{/vendorExtensions.javaOp.when.callStreamTyped}}
+{{#vendorExtensions.javaOp.when.resultTypeReferences}}
+
+    private static final java.lang.reflect.Type {{{vendorExtensions.javaOp.resultTypeReferenceName}}} =
+            new TypeReference<{{{returnType}}}>() {}.getType();
+{{/vendorExtensions.javaOp.when.resultTypeReferences}}
+{{/operation}}
+
+{{#serverTypeDefs}}
+
+    /**
+     * Server type for the {{operationId}} operation.
+     */
+    public sealed interface {{serverTypeName}} {
+        /**
+         * Returns the resolved base URL for this server.
+         *
+         * @return the resolved base URL
+         */
+        String getUrl();
+{{#variants}}
+{{#serverVariables}}
+{{#javaEnums}}
+
+        /** Allowed values for the {@code {{name}}} server variable. */
+        enum {{enumTypeName}} {
+{{#constants}}
+            /** The <code>{{{doc}}}</code> value. */
+            {{name}}("{{{literal}}}"){{end}}
+{{/constants}}
+
+            private final String value;
+
+            {{enumTypeName}}(String value) {
+                this.value = value;
+            }
+
+            /**
+             * Returns the wire value of this enum constant.
+             *
+             * @return the wire value
+             */
+            public String getValue() {
+                return value;
+            }
+        }
+{{/javaEnums}}
+{{/serverVariables}}
+{{/variants}}
+{{#variants}}
+
+        /**
+         * {{{variantDoc}}}
+{{#serverVariables}}
+         *
+         * @param {{camelName}} the {@code {{name}}} server variable
+{{/serverVariables}}
+         */
+        record {{variantName}}({{#serverVariables}}{{javaLead}}{{{variableLocalType}}} {{camelName}}{{/serverVariables}}) implements {{serverTypeName}} {
+
+            @Override
+            public String getUrl() {
+                String url = "{{{urlLiteral}}}";
+{{#serverVariables}}
+                url = url.replace("{" + "{{{nameLiteral}}}" + "}", {{camelName}}{{variableValueSuffix}});
+{{/serverVariables}}
+                return url;
+            }
+        }
+{{/variants}}
+    }
+{{/serverTypeDefs}}
+
+    /** Creates an instance with the default client and configuration. */
+    public {{classname}}() {
+        super();
+    }
+
+    /**
+     * Creates an instance with the given client and configuration.
+     *
+     * @param apiClient the API client used to execute requests
+     * @param config the client configuration
+     */
+    public {{classname}}(ApiClient apiClient, Configuration config) {
+        super(apiClient, config);
+    }
+
+    /**
+     * Creates an instance with the given client, configuration, and authenticator.
+     *
+     * @param apiClient the API client used to execute requests
+     * @param config the client configuration
+     * @param authenticator the default authenticator, or {@code null} for none
+     */
+    public {{classname}}(ApiClient apiClient, Configuration config, @Nullable Authenticator authenticator) {
+        super(apiClient, config, authenticator);
+    }
+
+    /**
+     * Creates an instance with the given client, configuration, default authenticator and one
+     * credential per security scheme. Each operation uses the credential of the first scheme its
+     * spec lists that is held here, and falls back to {@code authenticator} when it holds none.
+     *
+     * @param apiClient the API client used to execute requests
+     * @param config the client configuration
+     * @param authenticator the default authenticator, or {@code null} for none
+     * @param schemeAuthenticators the credential for each security scheme, keyed by scheme name
+     */
+    public {{classname}}(
+            ApiClient apiClient,
+            Configuration config,
+            @Nullable Authenticator authenticator,
+            Map<String, Authenticator> schemeAuthenticators) {
+        super(apiClient, config, authenticator, schemeAuthenticators);
+    }
+    {{#operation}}
+{{#vendorExtensions.javaOp.when.callStreamOnly}}
+{{>api/api_call_stream_only}}
+{{/vendorExtensions.javaOp.when.callStreamOnly}}
+{{#vendorExtensions.javaOp.when.bufferedCall}}
+{{>api/api_buffered_call}}
+{{/vendorExtensions.javaOp.when.bufferedCall}}
+{{#vendorExtensions.javaOp.when.callPaged}}
+{{>api/operation_pages}}
+{{/vendorExtensions.javaOp.when.callPaged}}
+    {{/operation}}
+
+{{#javaBodyReturns}}
+    /**
+     * Unwrap the body of a body-returning operation, throwing a typed
+     * {@link ApiException} when the server returned no decodable body
+     * (for example an empty or 204 response). The plain convenience
+     * accessor must never hand back a silent {@code null} for a declared
+     * non-void return type — callers get a catchable, typed error instead.
+     *
+     * @param result    the API result whose data should be present
+     * @param operation the operation id, for the error message
+     * @param <T>       the response body type
+     * @return the non-null response body
+     * @throws ApiException if the result carries no body
+     */
+    private static <T> T requireBody(ApiResult<T> result, String operation) {
+        T data = result.data();
+        if (data == null) {
+            throw new ApiException(
+                    result.statusCode(),
+                    "Expected a response body for " + operation + " but received none",
+                    result.headers(),
+                    result.rawBody());
+        }
+        return data;
+    }
+{{/javaBodyReturns}}
+}
+{{/javaApiClasses}}

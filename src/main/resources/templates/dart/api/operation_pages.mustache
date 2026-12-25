@@ -1,0 +1,105 @@
+
+{{#vendorExtensions.dartOp.summaryDocs}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.summaryDocs}}
+  ///
+  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
+  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
+  /// call of [{{vendorExtensions.op.httpInfoName}}], with the same options on each page.
+{{#vendorExtensions.dartOp.when.pagingToken}}
+  /// The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is where the list starts, and the
+  /// page after each one is requested with the `{{vendorExtensions.op.pagination.responseProperty}}` it returned.
+{{/vendorExtensions.dartOp.when.pagingToken}}
+{{#vendorExtensions.dartOp.when.pagingId}}
+  /// The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is where the list starts, the
+  /// page after each one is requested with the `{{vendorExtensions.op.pagination.responseProperty}}` it returned,
+  /// and the list ends when its `{{vendorExtensions.op.pagination.hasMoreProperty}}` is false.
+{{/vendorExtensions.dartOp.when.pagingId}}
+{{#vendorExtensions.dartOp.when.pagingOffset}}
+  /// The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is the offset of the first
+  /// item, and each page after one is requested at the offset past the items it received. The list ends on an
+  /// empty page{{{vendorExtensions.dartOp.hasMoreClause}}}.
+{{/vendorExtensions.dartOp.when.pagingOffset}}
+{{#vendorExtensions.dartOp.when.pagingPage}}
+  /// The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is the page number of the first
+  /// request, and each page after one is requested with the next page number. The list ends on an empty
+  /// page{{{vendorExtensions.dartOp.hasMoreClause}}}.
+{{/vendorExtensions.dartOp.when.pagingPage}}
+{{#vendorExtensions.dartOp.when.pagingLink}}
+  /// The page after each one is the `rel="next"` link of its `Link` header, followed only within
+  /// the origin of the client.
+{{/vendorExtensions.dartOp.when.pagingLink}}
+{{#vendorExtensions.dartOp.when.pagingBody}}
+  /// The page after each one is the URL in its `{{vendorExtensions.op.pagination.nextUrlProperty}}` property,
+  /// followed only within the origin of the client.
+{{/vendorExtensions.dartOp.when.pagingBody}}
+{{#vendorExtensions.dartOp.optionsDocLines}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.optionsDocLines}}
+{{#vendorExtensions.dartOp.deprecationLines}}
+  {{{.}}}
+{{/vendorExtensions.dartOp.deprecationLines}}
+  @override
+  {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.dartOp.parameters}}}) {
+{{#vendorExtensions.dartOp.pageOptionsExpressions}}
+    final pageOptions = {{{.}}};
+{{/vendorExtensions.dartOp.pageOptionsExpressions}}
+{{#vendorExtensions.dartOp.when.pagingToken}}
+    return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
+      start: pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
+      fetch: (cursor) => {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.dartOp.fetchArguments}}{{separator}}{{#pageOptions}}cursor == pageOptions.{{vendorExtensions.op.pagination.requestParamName}} ? pageOptions : pageOptions.withCursor(cursor!){{/pageOptions}}{{#plainNames}}{{{.}}}{{/plainNames}}{{/vendorExtensions.dartOp.fetchArguments}}),
+      items: (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
+      next: (page) => page.{{vendorExtensions.op.pagination.responsePropertyName}},
+      requestPath: '{{{vendorExtensions.decided.opUrlTemplate}}}',
+    );
+{{/vendorExtensions.dartOp.when.pagingToken}}
+{{#vendorExtensions.dartOp.when.pagingId}}
+    return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
+      start: pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
+      fetch: (cursor) => {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.dartOp.fetchArguments}}{{separator}}{{#pageOptions}}cursor == pageOptions.{{vendorExtensions.op.pagination.requestParamName}} ? pageOptions : pageOptions.withCursor(cursor!){{/pageOptions}}{{#plainNames}}{{{.}}}{{/plainNames}}{{/vendorExtensions.dartOp.fetchArguments}}),
+      items: (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
+      next: (page) => page.{{vendorExtensions.op.pagination.responsePropertyName}},
+      hasMore: (page) => page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
+      requestPath: '{{{vendorExtensions.decided.opUrlTemplate}}}',
+    );
+{{/vendorExtensions.dartOp.when.pagingId}}
+{{#vendorExtensions.dartOp.when.pagingOffset}}
+    return Paginator.ofOffset<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
+      start: pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
+      fetch: (cursor) => {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.dartOp.fetchArguments}}{{separator}}{{#pageOptions}}cursor == pageOptions.{{vendorExtensions.op.pagination.requestParamName}} ? pageOptions : pageOptions.withCursor(cursor!){{/pageOptions}}{{#plainNames}}{{{.}}}{{/plainNames}}{{/vendorExtensions.dartOp.fetchArguments}}),
+      items: (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
+{{#vendorExtensions.dartOp.pagingHasMoreName}}
+      hasMore: (page) => page.{{.}},
+{{/vendorExtensions.dartOp.pagingHasMoreName}}
+      requestPath: '{{{vendorExtensions.decided.opUrlTemplate}}}',
+    );
+{{/vendorExtensions.dartOp.when.pagingOffset}}
+{{#vendorExtensions.dartOp.when.pagingPage}}
+    return Paginator.ofPage<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
+      start: pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
+      fetch: (cursor) => {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.dartOp.fetchArguments}}{{separator}}{{#pageOptions}}cursor == pageOptions.{{vendorExtensions.op.pagination.requestParamName}} ? pageOptions : pageOptions.withCursor(cursor!){{/pageOptions}}{{#plainNames}}{{{.}}}{{/plainNames}}{{/vendorExtensions.dartOp.fetchArguments}}),
+      items: (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
+{{#vendorExtensions.dartOp.pagingHasMoreName}}
+      hasMore: (page) => page.{{.}},
+{{/vendorExtensions.dartOp.pagingHasMoreName}}
+      requestPath: '{{{vendorExtensions.decided.opUrlTemplate}}}',
+    );
+{{/vendorExtensions.dartOp.when.pagingPage}}
+{{#vendorExtensions.dartOp.when.pagingLink}}
+    return Paginator.ofLink<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
+      baseUrl: config.baseUrl,
+      fetch: (pageUrl) => {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.dartOp.leadingPageArguments}}{{{.}}}, {{/vendorExtensions.dartOp.leadingPageArguments}}pageUrl),
+      items: (page) => {{vendorExtensions.dartOp.pageItems}},
+      requestPath: '{{{vendorExtensions.decided.opUrlTemplate}}}',
+    );
+{{/vendorExtensions.dartOp.when.pagingLink}}
+{{#vendorExtensions.dartOp.when.pagingBody}}
+    return Paginator.ofNextUrl<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
+      baseUrl: config.baseUrl,
+      fetch: (pageUrl) => {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.dartOp.leadingPageArguments}}{{{.}}}, {{/vendorExtensions.dartOp.leadingPageArguments}}pageUrl),
+      items: (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
+      next: (page) => page.{{vendorExtensions.op.pagination.nextUrlPropertyName}}{{{vendorExtensions.dartOp.nextUrlAccessor}}},
+      requestPath: '{{{vendorExtensions.decided.opUrlTemplate}}}',
+    );
+{{/vendorExtensions.dartOp.when.pagingBody}}
+  }

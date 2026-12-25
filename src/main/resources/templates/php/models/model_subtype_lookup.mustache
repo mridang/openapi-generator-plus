@@ -1,0 +1,20 @@
+        if (!isset($payload[self::DISCRIMINATOR_PROPERTY])) {
+            throw new \InvalidArgumentException(
+                "Missing discriminator property '" . self::DISCRIMINATOR_PROPERTY
+                . "' in {{classname}}"
+            );
+        }
+        $discValue = $payload[self::DISCRIMINATOR_PROPERTY];
+        if (!is_string($discValue)) {
+            throw new \InvalidArgumentException(
+                "Discriminator field '" . self::DISCRIMINATOR_PROPERTY
+                . "' for " . self::class . " must be a string"
+            );
+        }
+        $class = self::DISCRIMINATOR_MAPPING[$discValue] ?? null;
+        if ($class === null) {
+            throw new \InvalidArgumentException(
+                "Unknown discriminator value '$discValue' for {{classname}}"
+            );
+        }
+        return $class;

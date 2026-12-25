@@ -1,0 +1,52 @@
+    /* The form body is a `Map<String, Object?>` (NOT `Map<String, String>`)
+     * so values reach the serializer in their native shape:
+     *   - a `List` stays a list, which the form-urlencoded encoder expands
+     *     into repeated keys (`tags=a&tags=b`) and the multipart builder
+     *     emits as repeated parts (form-array-repeated-keys);
+     *   - a binary file (`Uint8List`/`List<int>`) stays bytes so the
+     *     multipart builder routes it through the binary branch with a
+     *     filename-derived Content-Type instead of stringifying the bytes;
+     *   - a scalar is stringified at the edge by the serializer.
+     * Optional null/absent fields are never added, so they are omitted on
+     * the wire (form-optional-null-omitted). A form-urlencoded field whose
+     * Encoding Object sets style or explode is written with the query
+     * styling, and a multipart field whose Encoding Object declares a part
+     * Content-Type or part headers is wrapped by encodedPart. */
+    final formBody = <String, Object?>{};
+{{#formParams}}
+{{#vendorExtensions.dartFormUnguarded}}
+    formBody['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.formAssignment}}};
+{{/vendorExtensions.dartFormUnguarded}}
+{{#vendorExtensions.dartFormPresence}}
+    if (options != null) {
+      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.formAssignment}}};
+    }
+{{/vendorExtensions.dartFormPresence}}
+{{#vendorExtensions.dartFormGuarded}}
+    if ({{{vendorExtensions.dartFormOptionsGuard}}}options.{{paramName}} != null) {
+      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.formAssignment}}};
+    }
+{{/vendorExtensions.dartFormGuarded}}
+{{/formParams}}
+{{#vendorExtensions.decided.when.opHasMultipleConsumes}}
+    /* multi-content-type-binary-body: this operation declares more than one
+     * request Content-Type — `multipart/form-data` AND a raw binary type
+     * (e.g. `application/octet-stream`). When the caller selects a
+     * non-multipart type, the wire body must be the single binary part's RAW
+     * bytes (Content-Type: application/octet-stream), NOT a multipart/form-data
+     * envelope and NOT the formBody Map (which base_api would JSON-stringify
+     * for a non-multipart content type). Only build the multipart Map when the
+     * effective content type is `multipart/form-data`; otherwise stream the
+     * binary field's bytes directly, mirroring the single-binary-body path
+     * used by setPetAvatar. */
+    final Object? requestBody =
+        (requestContentType == null ||
+                requestContentType == 'multipart/form-data')
+            ? formBody
+{{#vendorExtensions.dartOp.binaryFormFields}}
+            : options.{{.}};
+{{/vendorExtensions.dartOp.binaryFormFields}}
+{{/vendorExtensions.decided.when.opHasMultipleConsumes}}
+{{#vendorExtensions.dartOp.formRequestBodyLines}}
+    final Object? requestBody = {{{.}}};
+{{/vendorExtensions.dartOp.formRequestBodyLines}}

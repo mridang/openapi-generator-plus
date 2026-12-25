@@ -1,0 +1,24 @@
+
+  /**
+   * Creates an instance with all required properties.
+   *
+{{#vendorExtensions.javaModel.constructorArguments}}
+   * @param {{name}} the {@code {{name}}} property
+{{/vendorExtensions.javaModel.constructorArguments}}
+   */
+  public {{classname}}({{#vendorExtensions.javaModel.constructorArguments}}{{lead}}{{#nullables}}{{{.}}} {{/nullables}}{{{bareType}}} {{name}}{{/vendorExtensions.javaModel.constructorArguments}}) {
+    this(new Builder(){{#vendorExtensions.javaModel.constructorArguments}}.{{name}}({{name}}){{/vendorExtensions.javaModel.constructorArguments}});
+  }
+{{#vendorExtensions.javaModel.when.plainSecretConstructor}}
+
+  /**
+   * Creates an instance with all required properties, taking each secret property as its plain text.
+   *
+{{#vendorExtensions.javaModel.constructorArguments}}
+   * @param {{name}} the {@code {{name}}} property
+{{/vendorExtensions.javaModel.constructorArguments}}
+   */
+  public {{classname}}({{#vendorExtensions.javaModel.constructorArguments}}{{lead}}{{#nullables}}{{{.}}} {{/nullables}}{{{plainType}}} {{name}}{{/vendorExtensions.javaModel.constructorArguments}}) {
+    this(new Builder(){{#vendorExtensions.javaModel.constructorArguments}}.{{name}}({{name}}){{/vendorExtensions.javaModel.constructorArguments}});
+  }
+{{/vendorExtensions.javaModel.when.plainSecretConstructor}}

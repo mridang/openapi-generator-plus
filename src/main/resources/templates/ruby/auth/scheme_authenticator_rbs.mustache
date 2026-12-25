@@ -1,0 +1,24 @@
+module {{moduleName}}
+  module Auth
+{{#rubyOAuthSchemes}}
+    module OAuth
+      class {{className}} < {{baseClass}}
+{{#rubyMetadataUrls}}
+        METADATA_URL: String
+
+{{/rubyMetadataUrls}}
+        def initialize: ({{{rbsSignature}}}) -> void
+      end
+    end
+{{/rubyOAuthSchemes}}
+{{#rubyPlainSchemes}}
+    class {{className}} < {{baseClass}}
+{{#rubyMetadataUrls}}
+      METADATA_URL: String
+
+{{/rubyMetadataUrls}}
+      def initialize: ({{{rbsSignature}}}) -> void
+    end
+{{/rubyPlainSchemes}}
+  end
+end

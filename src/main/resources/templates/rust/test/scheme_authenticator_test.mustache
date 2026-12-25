@@ -1,0 +1,52 @@
+{{>api_info}}
+
+use {{packageName}}::auth::Authenticator;
+use {{packageName}}::auth::BearerAuthenticator;
+use {{packageName}}::ConfigurationException;
+
+/* F862: every per-scheme authenticator reads its credentials from the
+ * environment when an argument is not passed. The tests share the process
+ * environment, so they run one at a time. */
+static ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn with_variables<R>(variables: &[(&str, Option<&str>)], body: impl FnOnce() -> R) -> R {
+    let _guard = ENV_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let saved: Vec<(String, Option<String>)> = variables
+        .iter()
+        .map(|(name, _)| (name.to_string(), std::env::var(name).ok()))
+        .collect();
+    for (name, value) in variables {
+        match value {
+            Some(value) => std::env::set_var(name, value),
+            None => std::env::remove_var(name),
+        }
+    }
+    let result = body();
+    for (name, value) in saved {
+        match value {
+            Some(value) => std::env::set_var(name, value),
+            None => std::env::remove_var(name),
+        }
+    }
+    result
+}
+
+fn invalid_argument_text<T>(result: Result<T, ConfigurationException>) -> String {
+    match result {
+        Err(ConfigurationException::InvalidArgument(text)) => text,
+        Err(other) => panic!("expected InvalidArgument, got {:?}", other),
+        Ok(_) => panic!("expected InvalidArgument, got an authenticator"),
+    }
+}
+#[test]
+/* bhv: auth007 */
+fn an_authenticator_reads_only_the_environment_variables_it_is_told_to_read() {
+    with_variables(&[("AUTH_UNREAD_TOKEN", Some("value-that-must-not-be-read"))], || {
+        assert!(BearerAuthenticator::new("https://api.example.com", "").is_err());
+    });
+}
+{{#decided.clientPerSchemeAuthEntries}}
+{{#rust.when.hasSchemeTests}}
+{{>test/scheme_authenticator_test_has_scheme_tests}}
+{{/rust.when.hasSchemeTests}}
+{{/decided.clientPerSchemeAuthEntries}}

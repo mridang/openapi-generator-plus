@@ -1,0 +1,28 @@
+{{>api_info}}
+
+import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
+import { ApiException } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
+import { ClientException } from './client-exception{{importFileExtension}}';
+
+/**
+ * Exception for HTTP 405 Method Not Allowed.
+ */
+export class MethodNotAllowedException<T = unknown> extends ClientException<T> {
+  constructor(
+    message: string = '',
+    responseHeaders: ResponseHeaders | null = null,
+    responseBody: string | null = null,
+    errorBody: T | null = null,
+    options?: ApiErrorOptions
+  ) {
+    super(405, message, responseHeaders, responseBody, errorBody, options);
+    this.name = 'MethodNotAllowedException';
+  }
+}
+
+ApiException.registerStatusError(
+  405,
+  (_statusCode, message, headers, body, errorBody, options) =>
+    new MethodNotAllowedException(message, headers, body, errorBody, options)
+);

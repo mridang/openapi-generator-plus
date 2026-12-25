@@ -1,0 +1,263 @@
+{{#pathParams}}
+{{#vendorExtensions.rubyP.requiredBlocks}}
+        if {{{paramName}}}.nil?
+          raise ArgumentError,
+                "{{{vendorExtensions.missingMessage}}}"
+        end
+{{#vendorExtensions.rubyP.requiredStringBlocks}}
+
+        if {{{paramName}}} == ''
+          raise ArgumentError,
+                "{{{vendorExtensions.missingMessage}}}"
+        end
+{{/vendorExtensions.rubyP.requiredStringBlocks}}
+
+{{/vendorExtensions.rubyP.requiredBlocks}}
+{{/pathParams}}
+{{#vendorExtensions.rubyOp.requiredBodies}}
+        if {{{paramName}}}.nil?
+          raise ArgumentError,
+                "{{{vendorExtensions.missingMessage}}}"
+        end
+
+{{/vendorExtensions.rubyOp.requiredBodies}}
+{{#queryParams}}
+{{#vendorExtensions.rubyP.requiredBlocks}}
+        if options.nil?{{#vendorExtensions.rubyP.valueMissingBlocks}} || options.{{paramName}}.nil?{{/vendorExtensions.rubyP.valueMissingBlocks}}
+          raise ArgumentError,
+                "{{{vendorExtensions.missingMessage}}}"
+        end
+{{#vendorExtensions.rubyP.requiredStringBlocks}}
+
+        if options.{{paramName}} == ''
+          raise ArgumentError,
+                "{{{vendorExtensions.missingMessage}}}"
+        end
+{{/vendorExtensions.rubyP.requiredStringBlocks}}
+
+{{/vendorExtensions.rubyP.requiredBlocks}}
+{{/queryParams}}
+{{#headerParams}}
+{{#vendorExtensions.rubyP.requiredBlocks}}
+        if options.nil? || options.{{paramName}}.nil?
+          raise ArgumentError,
+                "{{{vendorExtensions.missingMessage}}}"
+        end
+{{#vendorExtensions.rubyP.requiredStringBlocks}}
+
+        if options.{{paramName}} == ''
+          raise ArgumentError,
+                "{{{vendorExtensions.missingMessage}}}"
+        end
+{{/vendorExtensions.rubyP.requiredStringBlocks}}
+
+{{/vendorExtensions.rubyP.requiredBlocks}}
+{{/headerParams}}
+{{#formParams}}
+{{#vendorExtensions.rubyP.requiredBlocks}}
+        if options.nil? || options.{{paramName}}.nil?
+          raise ArgumentError,
+                "{{{vendorExtensions.missingMessage}}}"
+        end
+{{#vendorExtensions.rubyP.requiredStringBlocks}}
+
+        if options.{{paramName}} == ''
+          raise ArgumentError,
+                "{{{vendorExtensions.missingMessage}}}"
+        end
+{{/vendorExtensions.rubyP.requiredStringBlocks}}
+
+{{/vendorExtensions.rubyP.requiredBlocks}}
+{{/formParams}}
+{{#cookieParams}}
+{{#vendorExtensions.rubyP.requiredBlocks}}
+        if options.nil? || options.{{paramName}}.nil?
+          raise ArgumentError,
+                "{{{vendorExtensions.missingMessage}}}"
+        end
+{{#vendorExtensions.rubyP.requiredStringBlocks}}
+
+        if options.{{paramName}} == ''
+          raise ArgumentError,
+                "{{{vendorExtensions.missingMessage}}}"
+        end
+{{/vendorExtensions.rubyP.requiredStringBlocks}}
+
+{{/vendorExtensions.rubyP.requiredBlocks}}
+{{/cookieParams}}
+        path = '{{{vendorExtensions.decided.opUrlTemplate}}}'
+{{#pathParams}}
+        path = path.gsub('{{{vendorExtensions.rubyP.placeholder}}}', {{>api/operation_path_value}})
+{{/pathParams}}
+{{#vendorExtensions.rubyOp.serverBlocks}}
+        if server
+          server_url = server.url
+          path = server_url + path if server_url.start_with?('http://', 'https://')
+        end
+{{/vendorExtensions.rubyOp.serverBlocks}}
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+{{#queryParams}}
+{{#vendorExtensions.rubyP.requiredNullableQueries}}
+        if options.{{paramName}}.nil?
+          query_params['{{{vendorExtensions.wireLiteral}}}'] = ''
+        else
+          query_params.merge!(
+            ::{{moduleName}}::ValueSerializer.query_entries(
+              '{{{vendorExtensions.wireLiteral}}}', {{>api/operation_value}}, '{{{vendorExtensions.decided.schemaTag}}}', {{{vendorExtensions.rubyP.collectionFormatLiteral}}}, '{{vendorExtensions.rubyP.style}}', {{isExplode}},
+              {{vendorExtensions.rubyP.allowReserved}}
+            )
+          )
+        end
+{{/vendorExtensions.rubyP.requiredNullableQueries}}
+{{#vendorExtensions.rubyP.styledAllowEmptyQueries}}
+        unless options.nil? || options.{{paramName}}.nil?
+          query_params.merge!(
+            ::{{moduleName}}::ValueSerializer.query_entries(
+              '{{{vendorExtensions.wireLiteral}}}', {{>api/operation_value}}, '{{{vendorExtensions.decided.schemaTag}}}', {{{vendorExtensions.rubyP.collectionFormatLiteral}}}, '{{vendorExtensions.rubyP.style}}', {{isExplode}},
+              {{vendorExtensions.rubyP.allowReserved}}
+            )
+          )
+        end
+{{/vendorExtensions.rubyP.styledAllowEmptyQueries}}
+{{#vendorExtensions.rubyP.deepObjectQueries}}
+        query_params.merge!(::{{moduleName}}::ValueSerializer.serialize_deep_object('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}})) unless options.nil? || options.{{paramName}}.nil?
+{{/vendorExtensions.rubyP.deepObjectQueries}}
+{{#vendorExtensions.decided.queryStrings}}
+        unless options.nil? || options.{{paramName}}.nil?
+          query_params.merge!(
+            ::{{moduleName}}::ValueSerializer.serialize_query_string('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, { {{#forms}}'{{{name}}}' => '{{{form}}}'{{{separator}}}{{/forms}} }, [{{#reserved}}'{{{name}}}'{{{separator}}}{{/reserved}}])
+          )
+        end
+{{/vendorExtensions.decided.queryStrings}}
+{{#vendorExtensions.rubyP.contentQueries}}
+        query_params['{{{vendorExtensions.wireLiteral}}}'] = ::{{moduleName}}::ObjectSerializer.serialize(options.{{paramName}}) unless options.nil? || options.{{paramName}}.nil?
+{{/vendorExtensions.rubyP.contentQueries}}
+{{#vendorExtensions.rubyP.styledQueries}}
+        unless options.nil? || options.{{paramName}}.nil?
+          query_params.merge!(
+            ::{{moduleName}}::ValueSerializer.query_entries(
+              '{{{vendorExtensions.wireLiteral}}}', {{>api/operation_value}}, '{{{vendorExtensions.decided.schemaTag}}}', {{{vendorExtensions.rubyP.collectionFormatLiteral}}}, '{{vendorExtensions.rubyP.style}}', {{isExplode}},
+              {{vendorExtensions.rubyP.allowReserved}}
+            )
+          )
+        end
+{{/vendorExtensions.rubyP.styledQueries}}
+{{/queryParams}}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+{{#headerParams}}
+        header_params['{{{vendorExtensions.wireLiteral}}}'] = {{>api/operation_header_value}} unless options.nil? || options.{{paramName}}.nil?
+{{/headerParams}}
+{{#vendorExtensions.rubyOp.cookieBlocks}}
+        cookie_parts = [] # : Array[String]
+{{#cookieParams}}
+        unless options.nil? || options.{{paramName}}.nil?
+{{#vendorExtensions.rubyP.styledCookies}}
+          # OAS 3.2 style: cookie writes its own name=value pairs, each piece
+          # checked against the RFC 6265 cookie-octet set and never encoded.
+          cookie_pairs = ::{{moduleName}}::ValueSerializer.cookie_pairs('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, {{isExplode}})
+          cookie_parts << cookie_pairs unless cookie_pairs.empty?
+{{/vendorExtensions.rubyP.styledCookies}}
+{{#vendorExtensions.rubyP.plainCookies}}
+          # RFC 6265 — validate the operation-level cookie value the same way
+          # the auth-provided cookie path does in base_api, so a CR/LF or other
+          # control character fails closed instead of being injected into the
+          # Cookie request header. Pass the raw value through without
+          # URL-encoding, mirroring the auth path.
+          cookie_value = {{>api/operation_cookie_value}}
+          unless cookie_value.match?(/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/)
+            raise ArgumentError, "Cookie value for '{{{vendorExtensions.wireLiteralDouble}}}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
+          end
+          cookie_parts << "{{{vendorExtensions.wireLiteralDouble}}}=#{cookie_value}"
+{{/vendorExtensions.rubyP.plainCookies}}
+        end
+{{/cookieParams}}
+        header_params['Cookie'] = cookie_parts.join('; ') unless cookie_parts.empty?
+{{/vendorExtensions.rubyOp.cookieBlocks}}
+{{#vendorExtensions.rubyOp.formBlocks}}
+        # @type var request_body: Hash[String, untyped]
+        request_body = {}
+{{#formParams}}
+{{#vendorExtensions.rubyP.requiredStyledForms}}
+        # The field's Encoding Object sets style or explode, so the value is
+        # written with the query-parameter styling and then form-encoded.
+        request_body.merge!(
+          ::{{moduleName}}::ValueSerializer.query_entries(
+            '{{{vendorExtensions.wireLiteral}}}', {{>api/operation_value}}, '{{{vendorExtensions.decided.schemaTag}}}', nil, '{{vendorExtensions.rubyP.style}}', {{isExplode}},
+            {{vendorExtensions.rubyP.formAllowReserved}}
+          )
+        )
+{{/vendorExtensions.rubyP.requiredStyledForms}}
+{{#vendorExtensions.rubyP.requiredPlainForms}}
+        request_body['{{{vendorExtensions.wireLiteral}}}'] = {{>api/operation_form_value}}
+{{/vendorExtensions.rubyP.requiredPlainForms}}
+{{#vendorExtensions.rubyP.optionalStyledForms}}
+        # The field's Encoding Object sets style or explode, so the value is
+        # written with the query-parameter styling and then form-encoded.
+        unless options.nil? || options.{{paramName}}.nil?
+          request_body.merge!(
+            ::{{moduleName}}::ValueSerializer.query_entries(
+              '{{{vendorExtensions.wireLiteral}}}', {{>api/operation_value}}, '{{{vendorExtensions.decided.schemaTag}}}', nil, '{{vendorExtensions.rubyP.style}}', {{isExplode}},
+              {{vendorExtensions.rubyP.formAllowReserved}}
+            )
+          )
+        end
+{{/vendorExtensions.rubyP.optionalStyledForms}}
+{{#vendorExtensions.rubyP.optionalPlainForms}}
+        request_body['{{{vendorExtensions.wireLiteral}}}'] = {{>api/operation_form_value}} unless options.nil? || options.{{paramName}}.nil?
+{{/vendorExtensions.rubyP.optionalPlainForms}}
+{{/formParams}}
+{{/vendorExtensions.rubyOp.formBlocks}}
+{{#vendorExtensions.rubyOp.orderedTable}}
+        request_body = ::{{moduleName}}::ValueSerializer.ordered_parts({{argName}}, [{{{prefixText}}}], {{{itemText}}})
+{{/vendorExtensions.rubyOp.orderedTable}}
+{{#vendorExtensions.rubyOp.unionBodies}}
+        # A oneOf union body resolves to a bare Ruby value (e.g. a
+        # `format: byte` variant is a plain base64-bearing String), so the
+        # union's own wire-form rules are re-applied here before
+        # serialization. #encode_oneof_body is a no-op for non-union bodies
+        # (primitives, plain models) and for discriminated / model-ref unions,
+        # whose resolved value already serializes correctly.
+        request_body = ::{{moduleName}}::ObjectSerializer.encode_oneof_body({{{paramName}}}, '{{{dataType}}}')
+{{/vendorExtensions.rubyOp.unionBodies}}
+{{#vendorExtensions.rubyOp.nilBodyLines}}
+        {{{.}}}
+{{/vendorExtensions.rubyOp.nilBodyLines}}
+{{#vendorExtensions.rubyOp.choiceBlocks}}
+        # This operation declares multiple request content-types. The optional
+        # `request_content_type:` selector lets the caller choose among the declared
+        # types; when nil it defaults to the first declared type. An
+        # unrecognised selector is rejected client-side so a typo never rides
+        # the wire as an undeclared Content-Type (matching java/elixir and the
+        # other SDKs), rather than being silently dropped.
+        # NOTE: this only changes the Content-Type header — the caller must still
+        # supply a body the selected content-type accepts.
+        declared_consumes = [{{#vendorExtensions.rubyOp.consumes}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.rubyOp.consumes}}]
+{{#vendorExtensions.rubyOp.noRangeBlocks}}
+        resolved_content_type =
+          if request_content_type.nil?
+            declared_consumes.first
+          elsif declared_consumes.include?(request_content_type)
+            request_content_type
+{{/vendorExtensions.rubyOp.noRangeBlocks}}
+{{#vendorExtensions.rubyOp.rangeBlocks}}
+        # D216: a concrete type inside a declared media range is accepted; a
+        # range itself is never sent as a Content-Type.
+        chosen = request_content_type.to_s.split(';', 2).first.to_s.strip.downcase
+        chosen_concrete = chosen.count('/') == 1 && !chosen.start_with?('/') &&
+                          !chosen.end_with?('/') && !chosen.include?('*') && !chosen.include?(' ')
+        in_declared_range = chosen_concrete && [{{#vendorExtensions.rubyOp.prefixes}}'{{prefix}}'{{separator}}{{/vendorExtensions.rubyOp.prefixes}}].any? { |prefix| chosen.start_with?(prefix) }
+        resolved_content_type =
+          if request_content_type.nil?
+            '{{{vendorExtensions.rubyOp.effectiveConsumes}}}'
+          elsif !request_content_type.include?('*') &&
+                (declared_consumes.include?(request_content_type) || in_declared_range)
+            request_content_type
+{{/vendorExtensions.rubyOp.rangeBlocks}}
+          else
+            raise ArgumentError,
+                  "Unsupported request content-type '#{request_content_type}' for " \
+                  "{{operationId}}; declared types are [#{declared_consumes.join(', ')}]"
+          end
+{{/vendorExtensions.rubyOp.choiceBlocks}}

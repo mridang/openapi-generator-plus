@@ -1,0 +1,437 @@
+{{>api_info}}
+
+package {{modelPackage}};
+
+{{#javaModels}}
+{{#vendorExtensions.javaModel.when.importBlocks}}
+{{#vendorExtensions.importLines}}
+{{{.}}}
+{{/vendorExtensions.importLines}}
+
+{{/vendorExtensions.javaModel.when.importBlocks}}
+{{#vendorExtensions.javaModel.when.enumerationFlag}}
+/** {{{vendorExtensions.javaModel.enumDoc}}} */
+public enum {{classname}} {
+  {{#vendorExtensions.javaModel.members}}
+  /** {{{doc}}} */
+  {{{name}}}({{{literal}}}){{end}}
+{{/vendorExtensions.javaModel.members}}
+
+  private final {{{vendorExtensions.decided.rawType}}} value;
+
+  {{classname}}({{{vendorExtensions.decided.rawType}}} value) {
+    this.value = value;
+  }
+
+  /**
+   * Returns the wire value of this enum constant.
+   *
+   * @return the wire value
+   */
+  @com.fasterxml.jackson.annotation.JsonValue
+  public {{{vendorExtensions.decided.rawType}}} getValue() {
+    return value;
+  }
+
+  /**
+   * Returns the wire value, so the string form of a constant is what is sent.
+   *
+   * @return the wire value as a string
+   */
+  @Override
+  public String toString() {
+    return String.valueOf(value);
+  }
+
+  /**
+   * Returns the enum constant for the given wire value.
+   *
+   * @param value the wire value
+   * @return the matching enum constant
+   * @throws IllegalArgumentException if no constant matches
+   */
+  @com.fasterxml.jackson.annotation.JsonCreator
+  public static {{classname}} fromValue({{{vendorExtensions.decided.rawType}}} value) {
+    for ({{classname}} b : values()) {
+      if ({{{vendorExtensions.javaModel.valueMatchTest}}}) {
+        return b;
+      }
+    }
+    throw new IllegalArgumentException("Unexpected value '" + value + "' for enum {{classname}}");
+  }
+}
+{{/vendorExtensions.javaModel.when.enumerationFlag}}
+{{#vendorExtensions.javaModel.when.tupleFlag}}
+/**
+{{#vendorExtensions.javaModel.description}}
+ * {{{.}}}
+ *
+{{/vendorExtensions.javaModel.description}}
+ * <p>Encoded as a JSON array of exactly {{vendorExtensions.javaModel.arity}} elements, in index order.
+{{#vendorExtensions.javaModel.elements}}
+ * @param {{name}} the element at index {{index}}
+{{/vendorExtensions.javaModel.elements}}
+ */
+@com.fasterxml.jackson.databind.annotation.JsonSerialize(using = {{classname}}.{{vendorExtensions.serializerName}}.class)
+@com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = {{classname}}.{{vendorExtensions.deserializerName}}.class)
+public record {{classname}}(
+{{#vendorExtensions.javaModel.elements}}
+    {{{bareType}}} {{name}}{{end}}
+{{/vendorExtensions.javaModel.elements}}
+) {
+
+  /** Writes the tuple as a JSON array, one element per index in order. */
+  static final class {{vendorExtensions.serializerName}}
+      extends com.fasterxml.jackson.databind.JsonSerializer<{{classname}}> {
+    @Override
+    public void serialize(
+        {{classname}} value,
+        com.fasterxml.jackson.core.JsonGenerator gen,
+        com.fasterxml.jackson.databind.SerializerProvider provider)
+        throws java.io.IOException {
+      gen.writeStartArray();
+{{#vendorExtensions.javaModel.elements}}
+      provider.defaultSerializeValue(value.{{name}}(), gen);
+{{/vendorExtensions.javaModel.elements}}
+      gen.writeEndArray();
+    }
+  }
+
+  /** Reads the tuple from a JSON array of exactly {{vendorExtensions.javaModel.arity}} elements. */
+  static final class {{vendorExtensions.deserializerName}}
+      extends com.fasterxml.jackson.databind.JsonDeserializer<{{classname}}> {
+    @Override
+    public {{classname}} deserialize(
+        com.fasterxml.jackson.core.JsonParser p,
+        com.fasterxml.jackson.databind.DeserializationContext ctxt)
+        throws java.io.IOException {
+      com.fasterxml.jackson.databind.JsonNode node = ctxt.readTree(p);
+      if (!node.isArray() || node.size() != {{vendorExtensions.javaModel.arity}}) {
+        throw com.fasterxml.jackson.databind.exc.MismatchedInputException.from(
+            p,
+            {{classname}}.class,
+            "{{classname}} must be a JSON array of {{vendorExtensions.javaModel.arity}} elements");
+      }
+      return new {{classname}}(
+{{#vendorExtensions.javaModel.elements}}
+          {{classname}}.<{{{bareType}}}>readElement(
+              ctxt, node, {{index}},
+              new com.fasterxml.jackson.core.type.TypeReference<{{{bareType}}}>() {}){{end}}
+{{/vendorExtensions.javaModel.elements}}
+      );
+    }
+  }
+
+  /** Decodes one element; a failure names its index in the path of the error. */
+  private static <E> E readElement(
+      com.fasterxml.jackson.databind.DeserializationContext ctxt,
+      com.fasterxml.jackson.databind.JsonNode node,
+      int index,
+      com.fasterxml.jackson.core.type.TypeReference<E> type)
+      throws java.io.IOException {
+    try {
+      return ctxt.readTreeAsValue(node.get(index), ctxt.getTypeFactory().constructType(type));
+    } catch (java.io.IOException | RuntimeException failure) {
+      throw com.fasterxml.jackson.databind.JsonMappingException.wrapWithPath(
+          failure, {{classname}}.class, index);
+    }
+  }
+}
+{{/vendorExtensions.javaModel.when.tupleFlag}}
+{{#vendorExtensions.javaModel.when.exclusiveUnionFlag}}
+{{>models/model_exclusive_union}}
+{{/vendorExtensions.javaModel.when.exclusiveUnionFlag}}
+{{#vendorExtensions.javaModel.when.inclusiveUnionFlag}}
+{{>models/model_doc}}
+@com.fasterxml.jackson.databind.annotation.JsonDeserialize(
+    using = {{classname}}.{{vendorExtensions.deserializerName}}.class)
+public class {{classname}} {
+{{>nested_enums}}
+
+  /* Variant type tokens in schema declaration order. TypeReference (not
+   * Class.class) keeps a generic variant such as List<String> representable;
+   * the erased classes check that a retained value is one of the variants. */
+  private static final java.util.List<com.fasterxml.jackson.core.type.TypeReference<?>>
+      ANY_OF_SCHEMAS = java.util.List.of(
+    {{#vendorExtensions.javaModel.variants}}{{lead}}new com.fasterxml.jackson.core.type.TypeReference<{{{typeText}}}>() {}{{/vendorExtensions.javaModel.variants}}
+  );
+
+  private static final java.util.List<Class<?>> ANY_OF_CLASSES =
+      ANY_OF_SCHEMAS.stream()
+          .<Class<?>>map(schema -> com.fasterxml.jackson.databind.type.TypeFactory.defaultInstance()
+              .constructType(schema).getRawClass())
+          .toList();
+
+  /* anyOf is inclusive: a payload may satisfy several variants at once
+   * (e.g. an object whose fields cover both Medication and Surgery). Unlike
+   * oneOf — which picks exactly one variant — every variant that
+   * successfully decodes is retained here so a co-satisfying payload
+   * round-trips losslessly instead of silently dropping the variants past
+   * the first match. The list preserves schema declaration order. */
+  private final java.util.List<Object> matchedInstances = new java.util.ArrayList<>();
+
+  /**
+   * Wraps a single concrete variant of this union; a {@code null} value wraps no instance.
+   *
+   * @param value the concrete variant instance, or {@code null} for none
+   */
+  public {{classname}}(@Nullable Object value) {
+    if (value != null) {
+      this.matchedInstances.add(value);
+    }
+  }
+
+  /**
+   * Wraps every concrete variant that this union matched.
+   *
+   * @param values the concrete variant instances, in schema declaration order
+   */
+  public {{classname}}(java.util.List<Object> values) {
+    this.matchedInstances.addAll(values);
+  }
+
+  /**
+   * Returns the first variant that this union matched.
+   *
+   * <p>For an anyOf payload that satisfied several variants at once this is
+   * still only the first retained variant in schema declaration order. Use
+   * {@link #getMatchedInstances()} to access every retained variant.
+   *
+   * @return the first matched variant, or {@code null} if none were retained
+   */
+  @Nullable
+  public Object getActualInstance() {
+    return matchedInstances.isEmpty() ? null : matchedInstances.get(0);
+  }
+
+  /* The wire value: the single matched variant, or the merged field-set when
+   * several variants matched, so a co-satisfying payload round-trips
+   * losslessly. Kept private so it is not part of the public surface. */
+  @JsonValue
+  @Nullable
+  @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(
+      value = {"UPM_UNCALLED_PRIVATE_METHOD"},
+      justification = "Jackson invokes this method through the JsonValue annotation")
+  private Object jsonValue() {
+    if (matchedInstances.isEmpty()) {
+      throw new {{invokerPackage}}.errors.SerializationException(
+          "{{classname}} has no instance to serialize");
+    }
+    for (Object instance : matchedInstances) {
+      boolean isVariant = false;
+      for (Class<?> schema : ANY_OF_CLASSES) {
+        if (schema.isInstance(instance)) {
+          isVariant = true;
+          break;
+        }
+      }
+      if (!isVariant) {
+        throw new {{invokerPackage}}.errors.SerializationException(
+            "{{classname}} holds a value that is not one of its variants: "
+                + instance.getClass().getName());
+      }
+    }
+    if (matchedInstances.size() == 1) {
+      return matchedInstances.get(0);
+    }
+    return mergedValue();
+  }
+
+  /**
+   * Returns every concrete variant instance that this union matched.
+   *
+   * <p>For an anyOf a payload may satisfy more than one variant; all of them
+   * are retained so the value can be re-encoded without data loss.
+   *
+   * @return the matched concrete variant instances, in schema declaration
+   *     order
+   */
+  public java.util.List<Object> getMatchedInstances() {
+    return java.util.Collections.unmodifiableList(matchedInstances);
+  }
+
+{{#vendorExtensions.javaModel.variants}}
+
+  /**
+   * Wraps a {@code {{{typeText}}}} as this union.
+   *
+   * @param value the {@code {{{typeText}}}} variant
+   * @return the union holding {@code value}
+   */
+  public static {{classname}} of{{name}}({{{typeText}}} value) {
+    Object variant = value;
+    return new {{classname}}(variant);
+  }
+{{#tests}}
+
+  /**
+   * Tells whether this union retained a {@code {{{typeText}}}}.
+   *
+   * @return {@code true} when a retained variant is a {@code {{{typeText}}}}
+   */
+  public boolean is{{name}}() {
+    return matchedInstances.stream().anyMatch(instance -> {{{retainedTest}}});
+  }
+
+  /**
+   * Returns the first retained variant that is a {@code {{{typeText}}}}.
+   *
+   * @return the variant, or empty when no retained variant is a {@code {{{typeText}}}}
+   */
+  public java.util.Optional<{{{typeText}}}> as{{name}}() {
+    for (Object instance : matchedInstances) {
+{{#untypedVariantBlocks}}
+{{>models/untyped_variant_match}}
+{{/untypedVariantBlocks}}
+{{#typedVariantBlocks}}
+{{>models/typed_variant_match}}
+{{/typedVariantBlocks}}
+    }
+    return java.util.Optional.empty();
+  }
+{{/tests}}
+{{/vendorExtensions.javaModel.variants}}
+
+  /* Value equality on the distinct retained variants, in order, so two unions decoded from the
+   * same JSON compare equal (byte[] and List variants by content), and a value that matched
+   * several variants alike equals the value built from it by a factory, which holds it once. */
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (!(o instanceof {{classname}} other)) {
+      return false;
+    }
+    return {{invokerPackage}}.ObjectSerializer.structuralEquals(
+        this.distinctInstances(), other.distinctInstances());
+  }
+
+  @Override
+  public int hashCode() {
+    return {{invokerPackage}}.ObjectSerializer.structuralHashCode(distinctInstances());
+  }
+
+  /* The retained variants with every repeat of an equal value left out. */
+  private java.util.List<Object> distinctInstances() {
+    java.util.List<Object> distinct = new java.util.ArrayList<>();
+    for (Object instance : matchedInstances) {
+      boolean repeated = false;
+      for (Object kept : distinct) {
+        if ({{invokerPackage}}.ObjectSerializer.structuralEquals(kept, instance)) {
+          repeated = true;
+          break;
+        }
+      }
+      if (!repeated) {
+        distinct.add(instance);
+      }
+    }
+    return distinct;
+  }
+
+  /* The retained variants in brackets: a model prints its own masked form and bytes print only
+   * their length, so the text never carries a secret. */
+  @Override
+  public String toString() {
+    StringBuilder text = new StringBuilder("{{classname}}(");
+    for (int i = 0; i < matchedInstances.size(); i++) {
+      Object instance = matchedInstances.get(i);
+      if (i > 0) {
+        text.append(", ");
+      }
+      text.append(instance instanceof byte[] bytes ? "byte[" + bytes.length + "]" : instance);
+    }
+    return text.append(')').toString();
+  }
+
+  /* Re-encode as the union of every retained variant's fields. When the
+   * payload satisfied several object variants their serialized field-sets
+   * are merged (later-declared variants win on key collisions) so no
+   * co-satisfied field is dropped on round-trip and the emitted object
+   * carries each key exactly once. A single non-object variant (e.g. a
+   * scalar or byte[]) is emitted as-is. */
+  private Object mergedValue() {
+    /* Bean properties that are null are left out, as the SDK's own mapper leaves them out, so a
+     * variant's unset optional field is not written as "field": null. Map entries keep their nulls. */
+    com.fasterxml.jackson.databind.ObjectMapper mapper =
+        new com.fasterxml.jackson.databind.ObjectMapper()
+            .setDefaultPropertyInclusion(
+                com.fasterxml.jackson.annotation.JsonInclude.Value.construct(
+                    com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL,
+                    com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS));
+    com.fasterxml.jackson.databind.node.ObjectNode merged =
+        mapper.getNodeFactory().objectNode();
+    for (Object instance : matchedInstances) {
+      com.fasterxml.jackson.databind.JsonNode node = mapper.valueToTree(instance);
+      if (node instanceof com.fasterxml.jackson.databind.node.ObjectNode objectNode) {
+        for (java.util.Map.Entry<String, com.fasterxml.jackson.databind.JsonNode> entry :
+            objectNode.properties()) {
+          /* Later-declared variants overwrite earlier ones on a shared key,
+           * so a collision resolves to the last member's value. */
+          merged.set(entry.getKey(), entry.getValue());
+        }
+      } else {
+        /* A non-object variant cannot be merged into a field-set; emit the
+         * first such variant verbatim to preserve scalar/array unions. */
+        return instance;
+      }
+    }
+    return merged;
+  }
+
+  static class {{vendorExtensions.deserializerName}}
+      extends com.fasterxml.jackson.databind.JsonDeserializer<{{classname}}> {
+    @Override
+    public {{classname}} deserialize(
+        com.fasterxml.jackson.core.JsonParser p,
+        com.fasterxml.jackson.databind.DeserializationContext ctxt)
+        throws java.io.IOException {
+      com.fasterxml.jackson.databind.JsonNode node = ctxt.readTree(p);
+      java.util.List<Object> matched = new java.util.ArrayList<>();
+      for (com.fasterxml.jackson.core.type.TypeReference<?> schema : ANY_OF_SCHEMAS) {
+        /* anyOf is inclusive: keep scanning and retain EVERY variant that
+           decodes. tryDecodeVariant probes one variant and returns null when
+           it does not match, so the non-matching exception is converted to a
+           sentinel here rather than swallowed in an empty catch. A total
+           no-match (matched stays empty) throws after the loop. */
+        Object value = tryDecodeVariant(ctxt, node, schema);
+        if (value != null) {
+          matched.add(value);
+        }
+      }
+      if (!matched.isEmpty()) {
+        return new {{classname}}(matched);
+      }
+      /* No schema in the union matched — throw rather than silently
+       * fall back to a raw Object. Five SDKs throw (Python, Swift,
+       * Dart, Go, Rust); we align the other seven (Java here, plus
+       * Kotlin/C#/PHP/Ruby/Node/Elixir) to the same strict behaviour
+       * so data-shape bugs surface loudly. */
+      throw com.fasterxml.jackson.databind.exc.MismatchedInputException.from(
+          p,
+          {{classname}}.class,
+          "JSON did not match any schema in the {{classname}} union: " + node);
+    }
+
+    /* Probe a single anyOf variant. Returns the decoded value, or null when the
+       node does not satisfy this variant — converting the (expected) mismatch
+       to a sentinel so the caller's loop has no empty catch to swallow. */
+    @Nullable
+    private static Object tryDecodeVariant(
+        com.fasterxml.jackson.databind.DeserializationContext ctxt,
+        com.fasterxml.jackson.databind.JsonNode node,
+        com.fasterxml.jackson.core.type.TypeReference<?> schema) {
+      try {
+        return ctxt.readTreeAsValue(node, ctxt.getTypeFactory().constructType(schema));
+      } catch (Exception variantDidNotMatch) {
+        return null;
+      }
+    }
+  }
+}
+{{/vendorExtensions.javaModel.when.inclusiveUnionFlag}}
+{{#vendorExtensions.javaModel.when.objectFlag}}
+{{>models/model_object}}
+{{/vendorExtensions.javaModel.when.objectFlag}}
+{{/javaModels}}

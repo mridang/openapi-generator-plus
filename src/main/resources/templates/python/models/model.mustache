@@ -1,0 +1,51 @@
+{{>api_info}}
+
+{{#models}}
+{{#model.vendorExtensions.py.models}}
+{{#vendorExtensions.py.decidedModels}}
+{{#vendorExtensions.py.when.enumFiles}}
+from enum import Enum
+{{#vendorExtensions.typeImports}}
+{{{.}}}
+{{/vendorExtensions.typeImports}}
+
+
+{{! An integer-backed enum mixes in `int` (not `str`) so its members compare
+    and serialize as JSON numbers; pydantic/json then emit `1` rather than the
+    quoted `"1"` that `str, Enum` would produce. String enums keep `str`. }}
+class {{typeName}}({{{enumClause}}}):
+    """
+    {{{vendorExtensions.classDocstring}}}
+    """
+
+    {{#vendorExtensions.py.members}}
+    {{#pyDocs}}
+    #: {{{.}}}
+    {{/pyDocs}}
+    {{{name}}} = {{{literal}}}
+    {{/vendorExtensions.py.members}}
+
+    def __str__(self) -> str:
+        """The wire value, so interpolating a member gives the text the server sees."""
+        return str(self.value)
+{{/vendorExtensions.py.when.enumFiles}}
+{{#vendorExtensions.py.when.tupleFiles}}
+{{! A prefixItems tuple is a native tuple alias, not a class: the JSON array is read and
+    written by ObjectSerializer, which checks the arity. Each slot keeps its item type. }}
+from typing import Optional
+{{#vendorExtensions.typeImports}}
+{{{.}}}
+{{/vendorExtensions.typeImports}}
+{{#model.imports}}
+{{{.}}}
+{{/model.imports}}
+
+
+{{classname}} = tuple[{{#vendorExtensions.py.tupleSlots}}{{{typeText}}}{{{separator}}}{{/vendorExtensions.py.tupleSlots}}]
+{{/vendorExtensions.py.when.tupleFiles}}
+{{#vendorExtensions.py.when.classFiles}}
+{{>models/model_class_files}}
+{{/vendorExtensions.py.when.classFiles}}
+{{/vendorExtensions.py.decidedModels}}
+{{/model.vendorExtensions.py.models}}
+{{/models}}

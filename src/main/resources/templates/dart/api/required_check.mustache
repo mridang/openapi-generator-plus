@@ -1,0 +1,16 @@
+{{#vendorExtensions.dartRequiredChecks}}
+
+{{#missing}}
+    if ({{{.}}} == null) {
+      throw ArgumentError("{{{missingMessage}}}");
+    }
+{{/missing}}
+{{#nulls}}
+    ArgumentError.checkNotNull({{{.}}}, '{{{name}}}');
+{{/nulls}}
+{{#empties}}
+    if ({{{.}}} == '') {
+      throw ArgumentError("{{{missingMessage}}}");
+    }
+{{/empties}}
+{{/vendorExtensions.dartRequiredChecks}}

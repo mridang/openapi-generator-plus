@@ -1,0 +1,140 @@
+{{>api_info}}
+
+defmodule {{moduleName}}.Errors.{{rootErrorClassName}} do
+  @moduledoc """
+  Branded grouping for every exception this SDK can raise.
+
+  Elixir exceptions are plain `defexception` structs and have no
+  inheritance, so there is no literal "root" class the way the
+  object-oriented SDKs express it. Instead, membership in the
+  SDK error family is expressed explicitly and
+  idiomatically:
+
+    * `exceptions/0` returns the canonical list of every SDK
+      exception module. Use it directly in a single `rescue` clause
+      to catch *any* SDK-thrown error:
+
+          try do
+            {{moduleName}}.SomeApi.some_call(client)
+          rescue
+            e in {{moduleName}}.Errors.{{rootErrorClassName}}.exceptions() ->
+              # `e` is guaranteed to be an SDK error
+              handle(e)
+          end
+
+    * `{{errorPrefixSnake}}_error?/1` is a membership predicate that returns
+      `true` for any SDK exception struct and `false` for anything
+      else (including unrelated `RuntimeError`/`ArgumentError`
+      raised by the BEAM itself):
+
+          rescue
+            e -> if {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(e), do: ..., else: reraise(e, __STACKTRACE__)
+
+  The taxonomy mirrors the object-oriented SDKs:
+
+      Any SDK error  (this grouping)
+       ├─ {{moduleName}}.Errors.ApiException  (message, status_code,
+       │      response_headers, response_body, error_body, cause)
+       │   ├─ 4xx: BadRequest(400) Unauthorized(401) Forbidden(403)
+       │   │       NotFound(404) Conflict(409) UnprocessableEntity(422)
+       │   │       TooManyRequests(429)
+       │   │       (and the {{moduleName}}.Errors.ClientException grouping)
+       │   ├─ 5xx: InternalServerErrorException(500)
+       │   │       (and the {{moduleName}}.Errors.ServerException grouping)
+       │   ├─ one error per declared error schema, named from the schema's model
+       │   │   and specialising the status error of the status it is declared under
+       │   ├─ ResponseTooLargeException (a buffered body passed max_response_bytes)
+       │   └─ no response: NetworkException, NetworkTimeoutException, StreamException (status 0)
+       ├─ {{moduleName}}.Errors.PaginationException  (a paged list that cannot be followed)
+       ├─ {{moduleName}}.Errors.SerializationException  (every encode/decode failure)
+       ├─ {{moduleName}}.Errors.OAuth2ServerException  (token endpoint returned 4xx/5xx)
+       └─ {{moduleName}}.Errors.OAuth2TokenException   (token endpoint answered unusably)
+
+  The list is the single source of truth: every SDK exception module
+  must appear in `exceptions/0`, and both the predicate and the type
+  union below are derived from it.
+  """
+
+  @exceptions [
+    {{moduleName}}.Errors.ApiException,
+    {{moduleName}}.Errors.ClientException,
+    {{moduleName}}.Errors.ServerException,
+    {{moduleName}}.Errors.BadRequestException,
+    {{moduleName}}.Errors.UnauthorizedException,
+    {{moduleName}}.Errors.ForbiddenException,
+    {{moduleName}}.Errors.NotFoundException,
+    {{moduleName}}.Errors.ConflictException,
+    {{moduleName}}.Errors.UnprocessableEntityException,
+    {{moduleName}}.Errors.TooManyRequestsException,
+    {{moduleName}}.Errors.PaymentRequiredException,
+    {{moduleName}}.Errors.MethodNotAllowedException,
+    {{moduleName}}.Errors.RequestTimeoutException,
+    {{moduleName}}.Errors.GoneException,
+    {{moduleName}}.Errors.PayloadTooLargeException,
+    {{moduleName}}.Errors.UnsupportedMediaTypeException,
+    {{moduleName}}.Errors.LockedException,
+    {{moduleName}}.Errors.NotImplementedException,
+    {{moduleName}}.Errors.BadGatewayException,
+    {{moduleName}}.Errors.ServiceUnavailableException,
+    {{moduleName}}.Errors.GatewayTimeoutException,
+    {{moduleName}}.Errors.InternalServerErrorException,
+    {{moduleName}}.Errors.NetworkException,
+    {{moduleName}}.Errors.NetworkTimeoutException,
+    {{moduleName}}.Errors.StreamException,
+    {{moduleName}}.Errors.ResponseTooLargeException,
+    {{moduleName}}.Errors.PaginationException,
+    {{moduleName}}.Errors.SerializationException,
+    {{moduleName}}.Errors.OAuth2ServerException,
+    {{moduleName}}.Errors.OAuth2TokenException{{#ex.errorSchemas}},
+    {{moduleName}}.Errors.{{className}}{{/ex.errorSchemas}}
+  ]
+
+  @type t ::
+          {{moduleName}}.Errors.ApiException.t()
+          | {{moduleName}}.Errors.ClientException.t()
+          | {{moduleName}}.Errors.ServerException.t()
+          | {{moduleName}}.Errors.BadRequestException.t()
+          | {{moduleName}}.Errors.UnauthorizedException.t()
+          | {{moduleName}}.Errors.ForbiddenException.t()
+          | {{moduleName}}.Errors.NotFoundException.t()
+          | {{moduleName}}.Errors.ConflictException.t()
+          | {{moduleName}}.Errors.UnprocessableEntityException.t()
+          | {{moduleName}}.Errors.TooManyRequestsException.t()
+          | {{moduleName}}.Errors.PaymentRequiredException.t()
+          | {{moduleName}}.Errors.MethodNotAllowedException.t()
+          | {{moduleName}}.Errors.RequestTimeoutException.t()
+          | {{moduleName}}.Errors.GoneException.t()
+          | {{moduleName}}.Errors.PayloadTooLargeException.t()
+          | {{moduleName}}.Errors.UnsupportedMediaTypeException.t()
+          | {{moduleName}}.Errors.LockedException.t()
+          | {{moduleName}}.Errors.NotImplementedException.t()
+          | {{moduleName}}.Errors.BadGatewayException.t()
+          | {{moduleName}}.Errors.ServiceUnavailableException.t()
+          | {{moduleName}}.Errors.GatewayTimeoutException.t()
+          | {{moduleName}}.Errors.InternalServerErrorException.t()
+          | {{moduleName}}.Errors.NetworkException.t()
+          | {{moduleName}}.Errors.NetworkTimeoutException.t()
+          | {{moduleName}}.Errors.StreamException.t()
+          | {{moduleName}}.Errors.ResponseTooLargeException.t()
+          | {{moduleName}}.Errors.PaginationException.t()
+          | {{moduleName}}.Errors.SerializationException.t()
+          | {{moduleName}}.Errors.OAuth2ServerException.t()
+          | {{moduleName}}.Errors.OAuth2TokenException.t(){{#ex.errorSchemas}}
+          | {{moduleName}}.Errors.{{className}}.t(){{/ex.errorSchemas}}
+
+  @doc """
+  Returns the canonical list of every exception module this SDK can
+  raise. Suitable for use directly in a `rescue e in ... ->` clause
+  to catch any SDK error.
+  """
+  @spec exceptions() :: [module(), ...]
+  def exceptions, do: @exceptions
+
+  @doc """
+  Returns `true` if `term` is an instance of any SDK exception,
+  `false` otherwise.
+  """
+  @spec {{errorPrefixSnake}}_error?(term()) :: boolean()
+  def {{errorPrefixSnake}}_error?(%module{}), do: module in @exceptions
+  def {{errorPrefixSnake}}_error?(_term), do: false
+end

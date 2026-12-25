@@ -1,0 +1,45 @@
+
+/* Hand-written `Default` impl (the derive is suppressed above) so that
+ * `{{classname}}::default()` agrees with `{{classname}}::new()` on the
+ * schema-default fields. The derived impl would set every optional field to
+ * `None`, silently dropping the schema defaults `new()` seeds (and that the
+ * other SDKs emit on the wire). Required fields fall back to their own
+ * `Default` (matching what the derive would have produced); optional fields
+ * with a schema `default` are seeded with that declared default. */
+impl {{builtin.Default}} for {{classname}} {
+    fn default() -> Self {
+        Self {
+{{#vars}}
+{{#vendorExtensions.rust.decided}}
+{{#vendorExtensions.rust.when.requiredDiscriminator}}
+            /* Auto-set discriminator from oneOf mapping. */
+            {{name}}: {{{defaultText}}}.to_string(),
+{{/vendorExtensions.rust.when.requiredDiscriminator}}
+{{#vendorExtensions.rust.requiredPlainNames}}
+            {{{.}}}: {{builtin.Default}}::default(),
+{{/vendorExtensions.rust.requiredPlainNames}}
+{{/vendorExtensions.rust.decided}}
+{{/vars}}
+{{#vars}}
+{{#vendorExtensions.rust.decided}}
+{{#vendorExtensions.rust.when.optionalDiscriminator}}
+            /* Auto-set discriminator from oneOf mapping. */
+            {{name}}: {{{defaultText}}}.to_string(),
+{{/vendorExtensions.rust.when.optionalDiscriminator}}
+{{#vendorExtensions.rust.when.optionalSeeded}}
+            /* Optional field with a schema default: seed the declared default
+             * so `default()` matches `new()` (and the wire output of the other
+             * SDKs) rather than emitting `None`. */
+            {{name}}: {{{fieldOptionalDefault}}},
+{{/vendorExtensions.rust.when.optionalSeeded}}
+{{#vendorExtensions.rust.emptyFieldLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.emptyFieldLines}}
+{{/vendorExtensions.rust.decided}}
+{{/vars}}
+{{#vendorExtensions.rust.additionalPropertiesInitLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.additionalPropertiesInitLines}}
+        }
+    }
+}

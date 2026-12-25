@@ -1,0 +1,9 @@
+
+    /**
+     * The `{{operationId}}` operation as a lazy [Paginator]: nothing is sent until you collect its
+     * items or its pages, and each page is an ordinary call of [{{vendorExtensions.op.httpInfoName}}].
+     */
+{{#vendorExtensions.kt.deprecatedAnnotations}}
+    {{{.}}}
+{{/vendorExtensions.kt.deprecatedAnnotations}}
+    fun {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullDefault}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.requestContentParameter}}}): {{{vendorExtensions.op.pagination.paginatorType}}}

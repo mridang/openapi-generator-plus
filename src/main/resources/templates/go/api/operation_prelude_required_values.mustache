@@ -1,0 +1,48 @@
+{{#vendorExtensions.go.cookiePairLines}}
+	/* A style: cookie parameter (OAS 3.2) is written as its own
+	 * name=value pairs by cookiePairs, which applies the same RFC 6265
+	 * cookie-octet check to every item, key and value. */
+	{
+		pairs, pairsErr := cookiePairs("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, {{isExplode}})
+		if pairsErr != nil {
+			return nil, pairsErr
+		}
+		if pairs != "" {
+			cookieParts = append(cookieParts, pairs)
+		}
+	}
+{{/vendorExtensions.go.cookiePairLines}}
+{{#vendorExtensions.go.cookieValueLines}}
+	/* Required cookie param: non-pointer Options field, always present.
+	 * The serialized value is routed through isValidCookieValue (the same
+	 * RFC 6265 cookie-octet check the auth-cookie path in base_api applies)
+	 * so a CR/LF/control-char value fails closed before it can be folded
+	 * into the Cookie request header, preventing header injection. Like
+	 * the auth path, it fails closed by returning ErrInvalidCookie, matching
+	 * how this function reports every other invalid-parameter condition. */
+	{
+		var cookieValue string
+{{#vendorExtensions.go.when.contentValuesFlag}}
+		{
+			contentBytes, cerr := serialize(options.{{nameInPascalCase}})
+			if cerr != nil {
+				return nil, cerr
+			}
+			cookieValue = encodeContentCookieValue(contentBytes)
+		}
+{{/vendorExtensions.go.when.contentValuesFlag}}
+{{#vendorExtensions.go.when.styledValuesFlag}}
+		{
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "cookie", "{{{vendorExtensions.decided.schemaTag}}}", "", "{{style}}", {{isExplode}})
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			cookieValue = fmt.Sprintf("%v", styledValue)
+		}
+{{/vendorExtensions.go.when.styledValuesFlag}}
+		if !isValidCookieValue(cookieValue) {
+			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it", ErrInvalidCookie, "{{{vendorExtensions.wireLiteral}}}")
+		}
+		cookieParts = append(cookieParts, fmt.Sprintf("{{{vendorExtensions.wireLiteral}}}=%s", cookieValue))
+	}
+{{/vendorExtensions.go.cookieValueLines}}

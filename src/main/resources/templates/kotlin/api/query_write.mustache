@@ -1,0 +1,26 @@
+{{#guards}}
+        if ({{{probe}}} != null) {
+{{/guards}}
+{{#queryLines}}
+            {{{.}}}
+{{/queryLines}}
+{{#queryStrings}}
+            queryParams.putAll(ValueSerializer.serializeQueryString("{{{wire}}}", {{{read}}}, mapOf<String, String>({{#forms}}"{{{name}}}" to "{{{form}}}"{{{separator}}}{{/forms}}), setOf<String>({{#reserved}}"{{{name}}}"{{{separator}}}{{/reserved}})))
+{{/queryStrings}}
+{{#emptyForNull}}
+        val {{name}}Value = options.{{name}}
+        if ({{name}}Value == null) {
+            queryParams["{{{wire}}}"] = ""
+        } else {
+            ValueSerializer.putQuery(queryParams, "{{{wire}}}", ValueSerializer.serializeStyled("{{{wire}}}", {{name}}Value, "query", "{{{schemaTag}}}", {{{collectionArgument}}}, "{{{style}}}", {{explode}}), {{reserved}})
+        }
+{{/emptyForNull}}
+{{#styledAllowEmpty}}
+        if (options != null) {
+            val {{name}}Styled = ValueSerializer.serializeStyled("{{{wire}}}", options.{{name}}, "query", "{{{schemaTag}}}", {{{collectionArgument}}}, "{{{style}}}", {{explode}})
+            ValueSerializer.putQuery(queryParams, "{{{wire}}}", {{name}}Styled, {{reserved}})
+        }
+{{/styledAllowEmpty}}
+{{#guards}}
+        }
+{{/guards}}

@@ -1,0 +1,59 @@
+{{#ktEqualityLines}}
+    {{{.}}}
+{{/ktEqualityLines}}
+{{#ktEquality.valueBased}}
+    if ({{receiver}}{{decided.name}} == null) {
+      if (other.{{decided.name}} != null) return false
+    } else if (!{{receiver}}{{decided.name}}.equals(other.{{decided.name}})) {
+      return false
+    }
+{{/ktEquality.valueBased}}
+{{#ktEquality.contentNullable}}
+    if ({{receiver}}{{decided.name}} != null) {
+      if (other.{{decided.name}} == null) return false
+      if (!{{receiver}}{{decided.name}}.contentEquals(other.{{decided.name}})) return false
+    } else if (other.{{decided.name}} != null) {
+      return false
+    }
+{{/ktEquality.contentNullable}}
+{{#ktEquality.listContentPresent}}
+    if ({{receiver}}{{decided.name}}.size != other.{{decided.name}}.size) return false
+    if (!{{receiver}}{{decided.name}}.zip(other.{{decided.name}}).all { (a, b) -> a.contentEquals(b) }) return false
+{{/ktEquality.listContentPresent}}
+{{#ktEquality.listContentNullable}}
+    if ({{receiver}}{{decided.name}} != null) {
+      if (other.{{decided.name}} == null) return false
+      if ({{receiver}}{{decided.name}}.size != other.{{decided.name}}.size) return false
+      if (!{{receiver}}{{decided.name}}.zip(other.{{decided.name}}).all { (a, b) -> a.contentEquals(b) }) return false
+    } else if (other.{{decided.name}} != null) {
+      return false
+    }
+{{/ktEquality.listContentNullable}}
+{{#ktEquality.numericNullable}}
+    if ({{receiver}}{{decided.name}} != null) {
+      if (other.{{decided.name}} == null) return false
+      if ({{receiver}}{{decided.name}}.compareTo(other.{{decided.name}}) != 0) return false
+    } else if (other.{{decided.name}} != null) {
+      return false
+    }
+{{/ktEquality.numericNullable}}
+{{#ktEquality.mapContentPresent}}
+    if ({{receiver}}{{decided.name}}.keys != other.{{decided.name}}.keys) return false
+    if (!{{receiver}}{{decided.name}}.all { (k, v) -> v.contentEquals(other.{{decided.name}}[k]) }) return false
+{{/ktEquality.mapContentPresent}}
+{{#ktEquality.mapContentNullable}}
+    if ({{receiver}}{{decided.name}} != null) {
+      if (other.{{decided.name}} == null) return false
+      if ({{receiver}}{{decided.name}}.keys != other.{{decided.name}}!!.keys) return false
+      if (!{{receiver}}{{decided.name}}.all { (k, v) -> v.contentEquals(other.{{decided.name}}!![k]) }) return false
+    } else if (other.{{decided.name}} != null) {
+      return false
+    }
+{{/ktEquality.mapContentNullable}}
+{{#ktEquality.deepNullable}}
+    if ({{receiver}}{{decided.name}} == null) {
+      if (other.{{decided.name}} != null) return false
+    } else if (other.{{decided.name}} == null || !({{{decided.equality.deepEquals}}})) {
+      return false
+    }
+{{/ktEquality.deepNullable}}

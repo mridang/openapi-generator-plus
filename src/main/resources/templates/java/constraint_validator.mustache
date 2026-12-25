@@ -1,0 +1,281 @@
+{{>api_info}}
+
+package {{apiPackage}};
+
+import java.util.Collection;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
+import javax.annotation.Nullable;
+
+/**
+ * Checks a request body against the validation keywords of its schema before it is sent, when
+ * {@link {{invokerPackage}}.Configuration#isValidateConstraints()} is on.
+ *
+ * <p>A body that is a model, or a list of models, is checked property by property in declaration
+ * order, depth first through the models it holds; the first broken keyword raises an {@link
+ * IllegalArgumentException} that names the property by its wire path. A null value is not
+ * checked, and any other body passes.
+ */
+final class ConstraintValidator {
+
+    /** The compiled patterns by their text; empty when the pattern does not compile. */
+    private static final Map<String, Optional<Pattern>> PATTERNS = new ConcurrentHashMap<>();
+
+    private ConstraintValidator() {}
+
+    /**
+     * Check a request body.
+     *
+     * @param body the request body
+     * @throws IllegalArgumentException when a value breaks a keyword of its schema
+     */
+    static void validate(@Nullable Object body) {
+        if (body instanceof Collection<?> items) {
+            int index = 0;
+            for (Object item : items) {
+                validateModel(item, "[" + index + "].");
+                index++;
+            }
+            return;
+        }
+        validateModel(body, "");
+    }
+
+    /* The exact class is matched, so a model that extends another is checked by its own rules.
+     * The helpers are package-private so that a spec without one keyword leaves none unused. */
+    static void validateModel(@Nullable Object value, String prefix) {
+        if (value == null) {
+            return;
+        }
+{{#javaFiles.constrainedParts}}
+        if (Part{{part}}.validate(value, prefix)) {
+            return;
+        }
+{{/javaFiles.constrainedParts}}
+    }
+
+    static void validateItems(@Nullable Collection<?> items, String prefix, String name) {
+        if (items == null) {
+            return;
+        }
+        int index = 0;
+        for (Object item : items) {
+            validateModel(item, prefix + name + "[" + index + "].");
+            index++;
+        }
+    }
+{{#javaFiles.constrainedParts}}
+
+    /* A part holds a bounded number of models: one class and one method of the JVM cannot hold the
+     * validators of every model of a large specification. */
+    private static final class Part{{part}} {
+        private Part{{part}}() {}
+
+        static boolean validate(Object value, String prefix) {
+{{#partModels}}
+            if (value instanceof {{modelPackage}}.{{classname}} model
+                    && value.getClass() == {{modelPackage}}.{{classname}}.class) {
+                validate{{classname}}(model, prefix);
+                return true;
+            }
+{{/partModels}}
+            return false;
+        }
+{{#partModels}}
+
+        private static void validate{{classname}}({{modelPackage}}.{{classname}} model, String prefix) {
+{{#properties}}
+{{#checks}}
+            {{{checkOpen}}}model.{{name}}, {{{checkOperand}}}, prefix, "{{{wireLiteral}}}", "{{{messageLiteral}}}");
+{{/checks}}
+{{#nested}}
+            validateModel(model.{{name}}, prefix + "{{{wireLiteral}}}.");
+{{/nested}}
+{{#nestedItems}}
+            validateItems(model.{{name}}, prefix, "{{{wireLiteral}}}");
+{{/nestedItems}}
+{{/properties}}
+        }
+{{/partModels}}
+    }
+{{/javaFiles.constrainedParts}}
+
+    static IllegalArgumentException refused(String prefix, String name, String message) {
+        return new IllegalArgumentException(
+                "Invalid request body: " + prefix + name + " " + message);
+    }
+
+    static void minLength(
+            @Nullable String value, int limit, String prefix, String name, String message) {
+        if (value != null && value.codePointCount(0, value.length()) < limit) {
+            throw refused(prefix, name, message);
+        }
+    }
+
+    static void maxLength(
+            @Nullable String value, int limit, String prefix, String name, String message) {
+        if (value != null && value.codePointCount(0, value.length()) > limit) {
+            throw refused(prefix, name, message);
+        }
+    }
+
+    /* A pattern is searched, not anchored; one the JDK engine cannot compile is not enforced. */
+    static void pattern(
+            @Nullable String value, String regex, String prefix, String name, String message) {
+        if (value == null) {
+            return;
+        }
+        Optional<Pattern> compiled = PATTERNS.computeIfAbsent(regex, ConstraintValidator::compile);
+        if (compiled.isPresent() && !compiled.get().matcher(value).find()) {
+            throw refused(prefix, name, message);
+        }
+    }
+
+    /**
+     * A {@code $} outside a character class means the end of the whole value, as in the other SDKs:
+     * the JDK engine would also let it match before a final line feed, so it is written {@code \z}.
+     */
+    static String wholeValueAnchors(String regex) {
+        StringBuilder out = new StringBuilder(regex.length() + 4);
+        boolean inClass = false;
+        for (int i = 0; i < regex.length(); i++) {
+            char c = regex.charAt(i);
+            if (c == '\\' && i + 1 < regex.length()) {
+                out.append(c).append(regex.charAt(++i));
+            } else if (c == '[') {
+                inClass = true;
+                out.append(c);
+            } else if (c == ']') {
+                inClass = false;
+                out.append(c);
+            } else if (c == '$' && !inClass) {
+                out.append("\\z");
+            } else {
+                out.append(c);
+            }
+        }
+        return out.toString();
+    }
+
+    static Optional<Pattern> compile(String regex) {
+        try {
+            return Optional.of(Pattern.compile(wholeValueAnchors(regex)));
+        } catch (PatternSyntaxException unsupported) {
+            return Optional.empty();
+        }
+    }
+
+    static void minimum(
+            @Nullable Number value, double limit, String prefix, String name, String message) {
+        if (value != null && !(value.doubleValue() >= limit)) {
+            throw refused(prefix, name, message);
+        }
+    }
+
+    /* An integer bound is compared exactly: a double holds no integer above 2^53, so a value one
+     * past the bound would round onto it and pass. */
+    static void minimum(
+            @Nullable Number value, java.math.BigDecimal limit, String prefix, String name, String message) {
+        if (value != null && compareExact(value, limit) < 0) {
+            throw refused(prefix, name, message);
+        }
+    }
+
+    static void maximum(
+            @Nullable Number value, double limit, String prefix, String name, String message) {
+        if (value != null && !(value.doubleValue() <= limit)) {
+            throw refused(prefix, name, message);
+        }
+    }
+
+    static void maximum(
+            @Nullable Number value, java.math.BigDecimal limit, String prefix, String name, String message) {
+        if (value != null && compareExact(value, limit) > 0) {
+            throw refused(prefix, name, message);
+        }
+    }
+
+    static void exclusiveMinimum(
+            @Nullable Number value, double limit, String prefix, String name, String message) {
+        if (value != null && !(value.doubleValue() > limit)) {
+            throw refused(prefix, name, message);
+        }
+    }
+
+    static void exclusiveMinimum(
+            @Nullable Number value, java.math.BigDecimal limit, String prefix, String name, String message) {
+        if (value != null && compareExact(value, limit) <= 0) {
+            throw refused(prefix, name, message);
+        }
+    }
+
+    static void exclusiveMaximum(
+            @Nullable Number value, double limit, String prefix, String name, String message) {
+        if (value != null && !(value.doubleValue() < limit)) {
+            throw refused(prefix, name, message);
+        }
+    }
+
+    static void exclusiveMaximum(
+            @Nullable Number value, java.math.BigDecimal limit, String prefix, String name, String message) {
+        if (value != null && compareExact(value, limit) >= 0) {
+            throw refused(prefix, name, message);
+        }
+    }
+
+    private static int compareExact(Number value, java.math.BigDecimal limit) {
+        if (value instanceof java.math.BigDecimal exact) {
+            return exact.compareTo(limit);
+        }
+        if (value instanceof java.math.BigInteger integer) {
+            return new java.math.BigDecimal(integer).compareTo(limit);
+        }
+        if (value instanceof Double || value instanceof Float) {
+            return Double.compare(value.doubleValue(), limit.doubleValue());
+        }
+        return java.math.BigDecimal.valueOf(value.longValue()).compareTo(limit);
+    }
+
+    static void multipleOf(
+            @Nullable Number value, double limit, String prefix, String name, String message) {
+        if (value == null) {
+            return;
+        }
+        double quotient = value.doubleValue() / limit;
+        /* NaN is a multiple of nothing: it fails every comparison, so the check asks what holds. */
+        if (!(Math.abs(quotient - Math.rint(quotient)) < 1e-9)) {
+            throw refused(prefix, name, message);
+        }
+    }
+
+    static void minSize(
+            @Nullable Collection<?> value, int limit, String prefix, String name, String message) {
+        if (value != null && value.size() < limit) {
+            throw refused(prefix, name, message);
+        }
+    }
+
+    static void maxSize(
+            @Nullable Collection<?> value, int limit, String prefix, String name, String message) {
+        if (value != null && value.size() > limit) {
+            throw refused(prefix, name, message);
+        }
+    }
+
+    static void minEntries(
+            @Nullable Map<?, ?> value, int limit, String prefix, String name, String message) {
+        if (value != null && value.size() < limit) {
+            throw refused(prefix, name, message);
+        }
+    }
+
+    static void maxEntries(
+            @Nullable Map<?, ?> value, int limit, String prefix, String name, String message) {
+        if (value != null && value.size() > limit) {
+            throw refused(prefix, name, message);
+        }
+    }
+}

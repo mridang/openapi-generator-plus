@@ -1,0 +1,262 @@
+
+{{#vendorExtensions.javaOp.firstServers}}{{!}}
+{{>api/operation_doc_noserver}}
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    @Override
+    public {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServer}}) {
+        {{{vendorExtensions.javaOp.returnKeyword}}}{{operationId}}({{#vendorExtensions.javaOp.nullServerArguments}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.nullServerArguments}});
+    }
+
+{{>api/operation_doc_result_noserver}}
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    @Override
+    public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServer}}) {
+        return {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.nullServerArguments}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.nullServerArguments}});
+    }
+{{!}}{{/vendorExtensions.javaOp.firstServers}}
+{{#vendorExtensions.javaOp.when.callOptionsOptional}}
+    /**
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+     *
+     * <p>Convenience overload that omits the optional {@code options} argument;
+     * any optional parameters and the per-call timeout, retry count, headers and raw query stay unset, so
+     * the client's configured settings apply.
+     *
+{{>api/operation_doc_args}}
+{{#vendorExtensions.javaOp.returnTagTypes}}
+     * @return {@code {{{.}}}}
+{{/vendorExtensions.javaOp.returnTagTypes}}
+     * @throws ApiException if fails to make API call
+{{>api/operation_doc_throws}}
+     */
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    @Override
+    public {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signatureNoServerNoOptions}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServerNoOptions}}) {
+        {{{vendorExtensions.javaOp.returnKeyword}}}{{operationId}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});
+    }
+
+    /**
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+     *
+     * <p>Convenience overload that omits the optional {@code options} argument;
+     * any optional parameters and the per-call timeout, retry count, headers and raw query stay unset, so
+     * the client's configured settings apply.
+     *
+{{>api/operation_doc_args}}
+     * @return the API result wrapping {{{vendorExtensions.javaOp.resultDoc}}}
+     * @throws ApiException if fails to make API call
+{{>api/operation_doc_throws}}
+     */
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    @Override
+    public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signatureNoServerNoOptions}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServerNoOptions}}) {
+        return {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});
+    }
+{{/vendorExtensions.javaOp.when.callOptionsOptional}}
+{{#vendorExtensions.javaOp.when.optionalBodyOnly}}
+    /**
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+     *
+     * <p>Convenience overload that omits the optional request body.
+     *
+{{#vendorExtensions.javaOp.returnTagTypes}}
+     * @return {@code {{{.}}}}
+{{/vendorExtensions.javaOp.returnTagTypes}}
+     * @throws ApiException if fails to make API call
+{{>api/operation_doc_throws}}
+     */
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    @Override
+    public {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}() {
+        {{{vendorExtensions.javaOp.returnKeyword}}}{{operationId}}(null);
+    }
+
+    /**
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+     *
+     * <p>Convenience overload that omits the optional request body.
+     *
+     * @return the API result wrapping {{{vendorExtensions.javaOp.resultDoc}}}
+     * @throws ApiException if fails to make API call
+{{>api/operation_doc_throws}}
+     */
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    @Override
+    public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{vendorExtensions.op.httpInfoName}}() {
+        return {{vendorExtensions.op.httpInfoName}}(null);
+    }
+
+{{/vendorExtensions.javaOp.when.optionalBodyOnly}}
+{{>api/operation_doc}}
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    @Override
+    public {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
+        {{{vendorExtensions.javaOp.requireBodyOpen}}}{{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}){{{vendorExtensions.javaOp.requireBodyClose}}};
+    }
+{{#vendorExtensions.javaOp.when.selectableContentType}}
+
+    /**
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+     *
+     * <p>Overload that selects the request content-type among the types this
+     * operation declares ({{#vendorExtensions.javaOp.requestTypes}}{{lead}}{@code {{{mediaTypeDoc}}}}{{/vendorExtensions.javaOp.requestTypes}}).
+     * The selected value is sent as the {@code Content-Type} request header.
+     * Passing {@code null} defaults to the first declared type, matching the
+     * overload without a selector.
+     *
+{{>api/operation_doc_args}}
+{{>api/operation_doc_options}}
+{{>api/operation_doc_server}}
+     * @param requestContentType the request content-type to send, or {@code null} for the default
+{{#vendorExtensions.javaOp.returnTagTypes}}
+     * @return {@code {{{.}}}}
+{{/vendorExtensions.javaOp.returnTagTypes}}
+     * @throws ApiException if fails to make API call
+{{>api/operation_doc_throws}}
+     */
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    @Override
+    public {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable String requestContentType) {
+        {{{vendorExtensions.javaOp.requireBodyOpen}}}{{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}, requestContentType){{{vendorExtensions.javaOp.requireBodyClose}}};
+    }
+
+    /**
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+     *
+     * <p>Overload that selects the request content-type among the types this
+     * operation declares ({{#vendorExtensions.javaOp.requestTypes}}{{lead}}{@code {{{mediaTypeDoc}}}}{{/vendorExtensions.javaOp.requestTypes}}).
+     * The selected value is sent as the {@code Content-Type} request header.
+     * Passing {@code null} defaults to the first declared type.
+     *
+{{>api/operation_doc_args}}
+{{>api/operation_doc_options}}
+{{>api/operation_doc_server}}
+     * @param requestContentType the request content-type to send, or {@code null} for the default
+     * @return the API result wrapping {{{vendorExtensions.javaOp.resultDoc}}}
+     * @throws ApiException if fails to make API call
+{{>api/operation_doc_throws}}
+     */
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    @Override
+    public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable String requestContentType) {
+        return {{operationId}}Internal({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}, requestContentType);
+    }
+{{/vendorExtensions.javaOp.when.selectableContentType}}
+
+{{>api/operation_doc_result}}
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+{{#vendorExtensions.javaOp.when.selectableContentType}}
+    @Override
+    public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
+        return {{operationId}}Internal({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}, null);
+    }
+
+    private ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{operationId}}Internal({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable String requestContentType) {
+{{/vendorExtensions.javaOp.when.selectableContentType}}
+{{#vendorExtensions.javaOp.when.urlPagedInfoMethod}}
+    @Override
+    public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
+        return {{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.javaOp.pageLeadArguments}}}null);
+    }
+
+    /* One page of the list: the first when pageUrl is null, else the URL the Link header named. */
+    private ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.javaOp.pageSignature}}}@Nullable String pageUrl) {
+{{/vendorExtensions.javaOp.when.urlPagedInfoMethod}}
+{{#vendorExtensions.javaOp.when.plainInfoMethod}}
+    @Override
+    public ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
+{{/vendorExtensions.javaOp.when.plainInfoMethod}}
+{{>api/operation_prelude}}
+{{#vendorExtensions.javaOp.when.urlPagedFlag}}
+        if (pageUrl != null) {
+            path = pageUrl;
+            queryParams.clear();
+{{#vendorExtensions.javaOp.rawQueryResetLines}}
+            {{{.}}}
+{{/vendorExtensions.javaOp.rawQueryResetLines}}
+        }
+{{/vendorExtensions.javaOp.when.urlPagedFlag}}
+{{#vendorExtensions.javaOp.when.callMultipleSuccesses}}
+        /* More than one 2xx response is declared with its own schema, so the body is
+         * decoded as the schema of the status that arrived and wrapped in the union. */
+        java.util.function.BiFunction<Integer, String, {{{returnType}}}> successDecoder =
+                (successStatus, successBody) -> {
+{{#vendorExtensions.javaOp.successBranches}}
+{{#rangeBranch}}
+                    if (successStatus >= 200 && successStatus < 300) {
+                        return decodeVariant(
+                                successBody,
+                                new TypeReference<{{{decodeType}}}>() {}.getType(),
+                                {{{vendorExtensions.op.successUnionType}}}::new);
+                    }
+{{/rangeBranch}}
+{{#statusBranch}}
+                    if (successStatus == {{statusCode}}) {
+                        return decodeVariant(
+                                successBody,
+                                new TypeReference<{{{decodeType}}}>() {}.getType(),
+                                {{{vendorExtensions.op.successUnionType}}}::new);
+                    }
+{{/statusBranch}}
+{{#lastBranch}}
+                    return decodeVariant(
+                            successBody,
+                            new TypeReference<{{{decodeType}}}>() {}.getType(),
+                            {{{vendorExtensions.op.successUnionType}}}::new);
+{{/lastBranch}}
+{{/vendorExtensions.javaOp.successBranches}}
+                };
+{{/vendorExtensions.javaOp.when.callMultipleSuccesses}}
+        return {{{vendorExtensions.javaOp.binaryInvokerName}}}(
+                "{{operationId}}",
+                "{{httpMethod}}",
+                path,
+                queryParams,
+                headerParams,
+                {{{vendorExtensions.javaOp.bodyArgument}}},
+                new String[] { {{#vendorExtensions.javaOp.responseTypes}}{{lead}}"{{{mediaType}}}"{{/vendorExtensions.javaOp.responseTypes}}},
+                {{{vendorExtensions.javaOp.contentTypeArgument}}},
+{{#vendorExtensions.javaOp.resultTypeLines}}
+                {{{.}}},
+{{/vendorExtensions.javaOp.resultTypeLines}}
+                {{{vendorExtensions.javaOp.authArgument}}},
+                {{{vendorExtensions.javaOp.timeoutArgument}}},
+                {{{vendorExtensions.javaOp.maxRetriesArgument}}},
+{{#vendorExtensions.javaOp.decoderLines}}
+                {{{.}}},
+{{/vendorExtensions.javaOp.decoderLines}}
+{{#vendorExtensions.javaOp.when.callTypedErrors}}
+                java.util.Map.ofEntries(
+{{#vendorExtensions.javaOp.errorFactories}}
+                        java.util.Map.entry("{{{status}}}", ({{{invokerPackage}}}.errors.ErrorFactory) {{{invokerPackage}}}.errors.{{{schemaClassName}}}::fromErrorResponse){{trail}}
+{{/vendorExtensions.javaOp.errorFactories}}
+                ),
+{{/vendorExtensions.javaOp.when.callTypedErrors}}
+{{#vendorExtensions.javaOp.untypedErrorLines}}
+                {{{.}}}
+{{/vendorExtensions.javaOp.untypedErrorLines}}
+                "{{{vendorExtensions.decided.opIdLiteral}}}",
+                "{{{vendorExtensions.decided.opUrlTemplate}}}",
+                {{{vendorExtensions.javaOp.rawQueryArgument}}},
+                {{{vendorExtensions.javaOp.rawBodyArgument}}});
+    }

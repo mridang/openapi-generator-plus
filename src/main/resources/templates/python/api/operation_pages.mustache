@@ -1,0 +1,63 @@
+
+    def {{vendorExtensions.op.pagesMethodName}}(
+        self,
+{{>api/operation_args}}    ) -> 'Paginator[{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.decided.callPagination.cursorTypeArgument}}}]':
+        """{{{summary}}} (as a paginator)
+
+        Returns the items as a lazy :class:`Paginator`: no request is sent until you first read an
+        item or a page, and each next page is requested only when you ask for more. Every page is
+        an ordinary call of :meth:`{{vendorExtensions.op.httpInfoName}}`, with the same options on each page.
+{{#vendorExtensions.py.when.tokenPaged}}
+        The value of the ``{{vendorExtensions.op.pagination.requestParamName}}`` option is where the
+        list starts, and the page after each one is requested with the ``{{vendorExtensions.op.pagination.responsePropertyName}}`` it returned.
+{{/vendorExtensions.py.when.tokenPaged}}
+{{#vendorExtensions.py.when.idPaged}}
+        The value of the ``{{vendorExtensions.op.pagination.requestParamName}}`` option is where the
+        list starts, the page after each one is requested with the ``{{vendorExtensions.op.pagination.responsePropertyName}}``
+        it returned, and the list ends when its ``{{vendorExtensions.op.pagination.hasMorePropertyName}}`` is false.
+{{/vendorExtensions.py.when.idPaged}}
+{{#vendorExtensions.py.when.offsetPaged}}
+        The value of the ``{{vendorExtensions.op.pagination.requestParamName}}`` option is the offset
+        of the first item, and each page after one is requested at the offset past the items it received.
+        The list ends on an empty page{{{vendorExtensions.py.hasMoreClause}}}.
+{{/vendorExtensions.py.when.offsetPaged}}
+{{#vendorExtensions.py.when.pagePaged}}
+        The value of the ``{{vendorExtensions.op.pagination.requestParamName}}`` option is the page
+        number of the first request, and each page after one is requested with the next page number.
+        The list ends on an empty page{{{vendorExtensions.py.hasMoreClause}}}.
+{{/vendorExtensions.py.when.pagePaged}}
+{{#vendorExtensions.py.when.linkPaged}}
+        The page after each one is the ``rel="next"`` link of its ``Link`` header, followed only
+        within the origin of the client.
+{{/vendorExtensions.py.when.linkPaged}}
+{{#vendorExtensions.py.when.bodyPaged}}
+        The page after each one is the URL in its ``{{vendorExtensions.op.pagination.nextUrlPropertyName}}``
+        property, followed only within the origin of the client.
+{{/vendorExtensions.py.when.bodyPaged}}
+
+{{#pathParams}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
+{{/pathParams}}
+{{#vendorExtensions.py.bodies}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
+{{/vendorExtensions.py.bodies}}
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget, repeated on every page
+        :return: the paginator over the items
+{{>api/operation_doc_raises}}{{#vendorExtensions.py.when.deprecations}}
+
+        .. deprecated::
+            This operation is deprecated.
+{{/vendorExtensions.py.when.deprecations}}
+        """
+{{#vendorExtensions.py.pageOptionsRequired}}
+        page_options = options
+{{/vendorExtensions.py.pageOptionsRequired}}
+{{#vendorExtensions.py.pageOptionsDefault}}
+        page_options = options if options is not None else {{.}}()
+{{/vendorExtensions.py.pageOptionsDefault}}
+{{#vendorExtensions.py.when.valuePaged}}
+{{>api/operation_pages_value_paged}}
+{{/vendorExtensions.py.when.valuePaged}}
+{{#vendorExtensions.py.when.urlPagedFlag}}
+{{>api/operation_pages_url_paged_flag}}
+{{/vendorExtensions.py.when.urlPagedFlag}}

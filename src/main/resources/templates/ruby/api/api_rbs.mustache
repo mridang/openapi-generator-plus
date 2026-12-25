@@ -1,0 +1,63 @@
+module {{moduleName}}
+  module Api
+{{#rubyApiGroups}}
+{{#serverTypeDefs}}
+    class {{serverTypeName}}
+      def url: () -> String
+    end
+{{#variants}}
+{{#serverVariables}}{{#rubyEnumBlocks}}
+    module {{serverEnumTypeName}}
+{{#enumValues}}
+      {{{constantName}}}: String
+{{/enumValues}}
+    end
+{{/rubyEnumBlocks}}{{/serverVariables}}
+{{/variants}}
+{{#variants}}
+    class {{serverVariantTypeName}} < {{serverTypeName}}
+{{#rubyVariableBlocks}}
+{{#serverVariables}}
+      attr_reader {{snakeName}}: String
+{{/serverVariables}}
+      def initialize: ({{#serverVariables}}{{snakeName}}: String{{rubyListSeparator}}{{/serverVariables}}) -> void
+{{/rubyVariableBlocks}}
+      def url: () -> String
+    end
+{{/variants}}
+{{/serverTypeDefs}}
+    interface {{apiInterfaceName}}
+{{#operation}}
+{{#vendorExtensions.rubyOp.streamOnlyBlocks}}
+      def {{vendorExtensions.op.streamMethodName}}: ({{{vendorExtensions.rubyOp.rbsStreamArgs}}}) -> ::{{moduleName}}::{{{returnType}}}
+{{/vendorExtensions.rubyOp.streamOnlyBlocks}}
+{{#vendorExtensions.rubyOp.callBlocks}}
+      def {{operationId}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> {{{vendorExtensions.rbsMethodReturn}}}
+      def {{vendorExtensions.op.httpInfoName}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
+      {{#vendorExtensions.rubyOp.pagedBlocks}}
+      def {{vendorExtensions.op.pagesMethodName}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::Paginator[{{{vendorExtensions.op.pagination.rbsItemType}}}, {{{vendorExtensions.op.pagination.rbsPagerCursor}}}]
+      {{/vendorExtensions.rubyOp.pagedBlocks}}
+{{/vendorExtensions.rubyOp.callBlocks}}
+{{/operation}}
+    end
+    class {{classname}} < BaseApi
+      def initialize: (?::{{moduleName}}::ApiClient? api_client, ?::{{moduleName}}::Configuration config, ?::{{moduleName}}::Auth::Authenticator? authenticator, ?Hash[String, ::{{moduleName}}::Auth::Authenticator] scheme_authenticators) -> void
+{{#operation}}
+{{#vendorExtensions.rubyOp.streamOnlyBlocks}}
+      def {{vendorExtensions.op.streamMethodName}}: ({{{vendorExtensions.rubyOp.rbsStreamArgs}}}) -> ::{{moduleName}}::{{{returnType}}}
+{{/vendorExtensions.rubyOp.streamOnlyBlocks}}
+{{#vendorExtensions.rubyOp.callBlocks}}
+      def {{operationId}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> {{{vendorExtensions.rbsMethodReturn}}}
+      def {{vendorExtensions.op.httpInfoName}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
+{{#vendorExtensions.rubyOp.urlPagedBlocks}}
+      private def {{vendorExtensions.op.pageFetchName}}: ({{{vendorExtensions.rubyOp.rbsPageUrlArgs}}}) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
+{{/vendorExtensions.rubyOp.urlPagedBlocks}}
+      {{#vendorExtensions.rubyOp.pagedBlocks}}
+      def {{vendorExtensions.op.pagesMethodName}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::Paginator[{{{vendorExtensions.op.pagination.rbsItemType}}}, {{{vendorExtensions.op.pagination.rbsPagerCursor}}}]
+      {{/vendorExtensions.rubyOp.pagedBlocks}}
+{{/vendorExtensions.rubyOp.callBlocks}}
+{{/operation}}
+    end
+{{/rubyApiGroups}}
+  end
+end

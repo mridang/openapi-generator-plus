@@ -1,0 +1,32 @@
+{{>api_info}}
+from {{packageName}}.auth.authenticator import Authenticator as Authenticator
+from {{packageName}}.auth.base_authenticator import BaseAuthenticator as BaseAuthenticator
+from {{packageName}}.auth.http_aware_authenticator import HttpAwareAuthenticator as HttpAwareAuthenticator
+{{#pySdk.basicAuthImportLines}}
+{{{.}}}
+{{/pySdk.basicAuthImportLines}}
+{{#pySdk.digestAuthImportLines}}
+{{{.}}}
+{{/pySdk.digestAuthImportLines}}
+from {{packageName}}.auth.bearer_authenticator import BearerAuthenticator as BearerAuthenticator
+{{#decided.clientWhen.hasApiKeyAuth}}
+from {{packageName}}.auth.api_key_authenticator import ApiKeyAuthenticator as ApiKeyAuthenticator
+from {{packageName}}.auth.api_key_location import ApiKeyLocation as ApiKeyLocation
+{{/decided.clientWhen.hasApiKeyAuth}}
+
+__all__ = [
+    'Authenticator',
+    'BaseAuthenticator',
+    'HttpAwareAuthenticator',
+{{#pySdk.basicAuthExportLines}}
+    'BasicAuthenticator',
+{{/pySdk.basicAuthExportLines}}
+{{#pySdk.digestAuthExportLines}}
+    'DigestAuthenticator',
+{{/pySdk.digestAuthExportLines}}
+    'BearerAuthenticator',
+{{#decided.clientWhen.hasApiKeyAuth}}
+    'ApiKeyAuthenticator',
+    'ApiKeyLocation',
+{{/decided.clientWhen.hasApiKeyAuth}}
+]

@@ -1,0 +1,15 @@
+use Petstore::Client::SecretString
+
+module Petstore::Client::Models
+  module DossierHighlightSubject
+    def self.openapi_one_of: () -> Array[Symbol]
+    def self.serialize_oneof: (untyped) -> untyped
+    def self.as_dossier_letter: (untyped) -> DossierLetter?
+    def self.dossier_letter_variant?: (untyped) -> bool
+    def self.from_dossier_letter: (DossierLetter) -> DossierLetter
+    def self.as_dossier_parcel: (untyped) -> DossierParcel?
+    def self.dossier_parcel_variant?: (untyped) -> bool
+    def self.from_dossier_parcel: (DossierParcel) -> DossierParcel
+    def self.build: (untyped) -> untyped
+  end
+end

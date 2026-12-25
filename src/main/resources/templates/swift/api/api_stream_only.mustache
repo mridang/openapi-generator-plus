@@ -1,0 +1,17 @@
+    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeParameter}}}{{vendorExtensions.swiftView.afterSignature}}streamOptions: StreamOptions? = nil) async throws -> {{{returnType}}} {
+{{>api/operation_prelude}}
+
+{{#vendorExtensions.swiftView.when.streamsSse}}
+        return try await invokeAPIForSse(
+            params, streamOptions: streamOptions,{{#vendorExtensions.swiftView.sseTerminators}} terminator: "{{{.}}}",{{/vendorExtensions.swiftView.sseTerminators}}
+            decode: {{>api/stream_decoder}})
+{{/vendorExtensions.swiftView.when.streamsSse}}
+{{#vendorExtensions.swiftView.when.streamsJsonLines}}
+        return try await invokeAPIForJsonLines(
+            params, streamOptions: streamOptions,
+{{#vendorExtensions.swiftView.recordSeparatedLines}}
+            {{{.}}}
+{{/vendorExtensions.swiftView.recordSeparatedLines}}
+            decode: {{>api/stream_decoder}})
+{{/vendorExtensions.swiftView.when.streamsJsonLines}}
+    }

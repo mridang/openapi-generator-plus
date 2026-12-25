@@ -1,0 +1,47 @@
+{{>api_info}}
+{{#decided.clientWhen.hasAnyOAuth2}}
+from {{packageName}}.auth.oauth.oauth2_token_manager import (
+    OAuth2TokenManager as OAuth2TokenManager,
+)
+{{/decided.clientWhen.hasAnyOAuth2}}
+{{#decided.clientWhen.hasOAuth2ClientCredentials}}
+from {{packageName}}.auth.oauth.oauth2_client_credentials_authenticator import (
+    OAuth2ClientCredentialsAuthenticator as OAuth2ClientCredentialsAuthenticator,
+)
+{{/decided.clientWhen.hasOAuth2ClientCredentials}}
+{{#decided.clientWhen.hasOAuth2Password}}
+from {{packageName}}.auth.oauth.oauth2_password_authenticator import (
+    OAuth2PasswordAuthenticator as OAuth2PasswordAuthenticator,
+)
+{{/decided.clientWhen.hasOAuth2Password}}
+{{#decided.clientWhen.hasOAuth2ClientCredentials}}
+from {{packageName}}.auth.oauth.client_auth_method import (
+    ClientAuthMethod as ClientAuthMethod,
+)
+{{/decided.clientWhen.hasOAuth2ClientCredentials}}
+{{#pySdk.when.oauth2PasswordOnly}}
+from {{packageName}}.auth.oauth.client_auth_method import (
+    ClientAuthMethod as ClientAuthMethod,
+)
+{{/pySdk.when.oauth2PasswordOnly}}
+{{#decided.clientWhen.hasOAuth2AuthorizationCode}}
+from {{packageName}}.auth.oauth.oauth2_authorization_code_authenticator import (
+    OAuth2AuthorizationCodeAuthenticator as OAuth2AuthorizationCodeAuthenticator,
+)
+{{/decided.clientWhen.hasOAuth2AuthorizationCode}}
+{{#decided.clientWhen.hasOAuth2Implicit}}
+from {{packageName}}.auth.oauth.oauth2_implicit_authenticator import (
+    OAuth2ImplicitAuthenticator as OAuth2ImplicitAuthenticator,
+)
+{{/decided.clientWhen.hasOAuth2Implicit}}
+{{#decided.clientWhen.hasOAuth2DeviceAuthorization}}
+from {{packageName}}.auth.oauth.oauth2_device_authorization_authenticator import (
+    DeviceAuthorization as DeviceAuthorization,
+    OAuth2DeviceAuthorizationAuthenticator as OAuth2DeviceAuthorizationAuthenticator,
+)
+{{/decided.clientWhen.hasOAuth2DeviceAuthorization}}
+{{#decided.clientWhen.hasOpenIdConnect}}
+from {{packageName}}.auth.oauth.openid_connect_authenticator import (
+    OpenIdConnectAuthenticator as OpenIdConnectAuthenticator,
+)
+{{/decided.clientWhen.hasOpenIdConnect}}

@@ -1,0 +1,22 @@
+module Petstore::Client
+  module Api
+    module Options
+      # Required parameters have non-optional keyword arguments;
+      # optional parameters default to nil.  The attr_reader types
+      # are nullable only for optional parameters.  Instances are
+      # frozen after construction, so only readers are exposed.
+      class AttachPetImageOptions
+        attr_reader image: ::Petstore::Client::BodySource
+        attr_reader note: String?
+        attr_reader image_content_type: String?
+        attr_reader note_x_note_id: String?
+        attr_reader timeout: Numeric?
+        attr_reader headers: Hash[String, String]?
+        attr_reader max_retries: Integer?
+        attr_reader raw_query: String?
+        attr_reader raw_body: Hash[String, untyped]?
+        def initialize: (image: ::Petstore::Client::BodySource, ?note: String?, ?image_content_type: String?, ?note_x_note_id: String?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?, ?raw_body: Hash[String, untyped]?) -> void
+      end
+    end
+  end
+end

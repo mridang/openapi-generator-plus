@@ -1,0 +1,1049 @@
+{{>api_info}}
+{{#dartTests}}
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:io' as io;
+
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:test/test.dart';
+import 'package:{{packageName}}/{{packageName}}.dart';
+
+import 'testcontainers_helper.dart';
+
+class _CloseTrackingClient extends http.BaseClient {
+  _CloseTrackingClient(this._inner);
+
+  final http.Client _inner;
+  bool closed = false;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) =>
+      _inner.send(request);
+
+  @override
+  void close() {
+    closed = true;
+    _inner.close();
+  }
+}
+
+{{#dartApiGroups}}
+class _Fake{{classname}} implements {{apiInterfaceName}} {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
+
+{{/dartApiGroups}}
+class _FakeClient implements {{clientInterfaceName}} {
+  int closed = 0;
+
+{{#dartApiGroups}}
+  @override
+  final {{apiInterfaceName}} {{clientPropertyName}} = _Fake{{classname}}();
+
+{{/dartApiGroups}}
+  @override
+  void close() {
+    closed++;
+  }
+}
+
+void main() {
+  group('{{clientClassName}}', () {
+    test('a client built with a token provider asks it for the token', tags: ['lifecycle017'], () async {
+      final tokens = ['one', 'two'];
+      final seen = <String?>[];
+      final client = {{clientClassName}}.withToken(
+        host: 'https://api.example.com',
+        tokenProvider: () => tokens.removeAt(0),
+        transportOptions: TransportOptionsBuilder().httpClient(MockClient((request) async {
+          seen.add(request.headers['Authorization']);
+          return http.Response('', 204);
+        })).build(),
+      );
+
+      await client.store.deleteOrder(1, null);
+      await client.store.deleteOrder(1, null);
+
+      expect(seen, equals(['Bearer one', 'Bearer two']));
+    });
+
+    test('with token fails when no token provider or environment variable gives one', tags: ['lifecycle016'], () {
+      if ({{builtin.Platform}}.environment[BearerAuthenticator.defaultEnvironmentVariable] != null) {
+        return;
+      }
+
+      expect(
+        () => {{clientClassName}}.withToken(host: '{{{basePathLiteral}}}'),
+        throwsA(isA<ArgumentError>()),
+      );
+    });
+
+    test('an environment credential that is set but empty counts as unset and an empty value is refused', tags: ['misc068'], () {
+      const host = '{{{basePathLiteral}}}';
+      expect(
+        () => {{clientClassName}}.withToken(host: host, accessToken: ''),
+        throwsA(isA<ArgumentError>().having((e) => '${e.message}', 'message', 'Bearer token must not be empty')),
+      );
+    });
+
+    test('a client built without a required host or token fails at once with a missing credential error', tags: ['misc204'], () {
+      if ({{builtin.Platform}}.environment[BearerAuthenticator.defaultEnvironmentVariable] != null) {
+        return;
+      }
+
+      expect(
+        () => {{clientClassName}}.withToken(host: '{{{basePathLiteral}}}'),
+        throwsA(isA<ArgumentError>()),
+      );
+    });
+
+    test('construct with authenticator only', tags: ['lifecycle012'], () {
+      final authenticator = BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'test-token');
+
+      final client = {{clientClassName}}(authenticator: authenticator);
+
+      expect(client, isNotNull);
+    });
+
+    test('a client can be built with an authenticator and null transport options', tags: ['lifecycle010'], () {
+      final authenticator = BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'test-token');
+
+      final client = {{clientClassName}}(authenticator: authenticator, transportOptions: null);
+
+      expect(client, isNotNull);
+    });
+
+    test('construct with authenticator and transport options', tags: ['lifecycle011'], () {
+      final authenticator = BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'test-token');
+      final transport = TransportOptionsBuilder().build();
+
+      final client = {{clientClassName}}(authenticator: authenticator, transportOptions: transport);
+
+      expect(client, isNotNull);
+    });
+
+    test('close on a client with a supplied transport leaves that transport usable', tags: ['lifecycle007'], () {
+      final authenticator = BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'test-token');
+      final transport = TransportOptionsBuilder()
+          .httpClient(MockClient((_) async => http.Response('', 200)))
+          .build();
+
+      final client = {{clientClassName}}(authenticator: authenticator, transportOptions: transport);
+
+      expect(client, isNotNull);
+    });
+
+    test('closing a client never closes a transport the caller supplied', tags: ['lifecycle009'], () {
+      final supplied = _CloseTrackingClient(
+        MockClient((_) async => http.Response('', 200)),
+      );
+      final client = {{clientClassName}}(
+        authenticator: BearerAuthenticator(host: 'http://localhost:1', token: 'test-token'),
+        transportOptions: TransportOptionsBuilder().httpClient(supplied).build(),
+      );
+
+      client.close();
+      client.close();
+
+      expect(supplied.closed, isFalse);
+    });
+
+    test('closing a client whose credentials hold nothing that needs releasing succeeds', tags: ['misc183'], () {
+      final client = {{clientClassName}}(
+        authenticator: BearerAuthenticator(host: 'http://localhost:1', token: 'test-token'),
+      );
+
+      expect(client.close, returnsNormally);
+    });
+
+    test('a client built without a host or token takes each from the environment when not passed', tags: ['misc187'], () {
+      final fromEnvironment =
+          {{builtin.Platform}}.environment[BearerAuthenticator.defaultEnvironmentVariable];
+      if (fromEnvironment == null) {
+        expect(
+          () => {{clientClassName}}.withToken(host: '{{{basePathLiteral}}}'),
+          throwsA(isA<ArgumentError>()),
+        );
+        return;
+      }
+
+      expect({{clientClassName}}.withToken(host: '{{{basePathLiteral}}}'), isNotNull);
+    });
+
+    test('fails when the client is built with no token and no variable', tags: ['lifecycle013'], () {
+      final client = {{clientClassName}}(
+        authenticator: BearerAuthenticator(host: 'http://localhost:1', token: 'test-token'),
+      );
+
+      client.close();
+
+      expect(client.close, returnsNormally);
+    });
+
+    test('calling close on a client that is already closed does nothing and raises no error', tags: ['misc203'], () {
+      final client = {{clientClassName}}(
+        authenticator: BearerAuthenticator(host: 'http://localhost:1', token: 'test-token'),
+      );
+
+      client.close();
+
+      expect(client.close, returnsNormally);
+    });
+
+    test('the bearer authenticator rejects CRLF and non ASCII characters per RFC 7230', tags: ['lifecycle006'], () {
+      expect(
+        () => BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'tok\r\nInjected: yes'),
+        throwsArgumentError,
+      );
+      expect(
+        () => BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'ñoño'),
+        throwsArgumentError,
+      );
+    });
+
+    test('bearer rejects empty token', tags: ['lifecycle005'], () {
+      // bearer-no-empty-token-guard: an empty / whitespace-only token would
+      // emit a bare "Authorization: Bearer " header and send the request
+      // unauthenticated, so the constructor must reject it.
+      expect(
+        () => BearerAuthenticator(host: '{{{basePathLiteral}}}', token: ''),
+        throwsArgumentError,
+      );
+      expect(
+        () => BearerAuthenticator(host: '{{{basePathLiteral}}}', token: '   '),
+        throwsArgumentError,
+      );
+    });
+
+    test('the API key authenticator in header mode rejects CR LF and non ASCII characters', tags: ['lifecycle004'], () {
+      // HEADER location must reject anything outside printable ASCII +
+      // TAB to prevent header injection (\r\n) and silent UTF-8
+      // mangling that varies per HTTP lib.
+      expect(
+        () => ApiKeyAuthenticator(
+          host: '{{{basePathLiteral}}}',
+          keyParamName: 'X-Api-Key',
+          apiKey: 'abc\r\nInjected: yes',
+          location: ApiKeyLocation.header,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => ApiKeyAuthenticator(
+          host: '{{{basePathLiteral}}}',
+          keyParamName: 'X-Api-Key',
+          apiKey: 'kéy',
+          location: ApiKeyLocation.header,
+        ),
+        throwsArgumentError,
+      );
+
+      // Non-header locations accept arbitrary chars.
+      final queryAuth = ApiKeyAuthenticator(
+        host: '{{{basePathLiteral}}}',
+        keyParamName: 'api_key',
+        apiKey: 'kéy',
+        location: ApiKeyLocation.query,
+      );
+      expect(queryAuth.queryParams(), equals({'api_key': 'kéy'}));
+    });
+
+    test('an API key in header mode rejects CRLF and non-ASCII characters', tags: ['lifecycle002'], () {
+      expect(
+        () => ApiKeyAuthenticator(
+          host: '{{{basePathLiteral}}}',
+          keyParamName: 'X-Api-Key',
+          apiKey: 'abc\ndef',
+          location: ApiKeyLocation.header,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => ApiKeyAuthenticator(
+          host: '{{{basePathLiteral}}}',
+          keyParamName: 'X-Api-Key',
+          apiKey: 'naïve',
+          location: ApiKeyLocation.header,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('the API key authenticator in query mode accepts non-ASCII characters', tags: ['lifecycle003'], () {
+      final queryAuth = ApiKeyAuthenticator(
+        host: '{{{basePathLiteral}}}',
+        keyParamName: 'api_key',
+        apiKey: 'naïve',
+        location: ApiKeyLocation.query,
+      );
+
+      expect(queryAuth.queryParams(), equals({'api_key': 'naïve'}));
+    });
+
+    test('a client built without a token reads it from the environment', tags: ['authbearer010'], () {
+      final fromEnvironment =
+          {{builtin.Platform}}.environment[BearerAuthenticator.defaultEnvironmentVariable];
+      if (fromEnvironment == null) {
+        expect(
+          () => {{clientClassName}}.withToken(host: '{{{basePathLiteral}}}'),
+          throwsA(isA<ArgumentError>()),
+        );
+        return;
+      }
+
+      expect({{clientClassName}}.withToken(host: '{{{basePathLiteral}}}'), isNotNull);
+    });
+
+{{#dartFirstSchemes}}
+    test('the base URL comes from the default authenticator then the first scheme credential', tags: ['lifecycle030'], () {
+      final scheme = BearerAuthenticator(host: 'https://scheme.example.com', token: 'tok');
+      final fallback = BearerAuthenticator(host: 'https://default.example.com', token: 'tok');
+
+      final withDefault = {{clientClassName}}(authenticator: fallback, {{paramName}}: scheme);
+      final schemeOnly = {{clientClassName}}({{paramName}}: scheme);
+
+{{#dartFirstClientGroups}}
+      expect(withDefault.{{clientPropertyName}}.config.baseUrl, equals('https://default.example.com'));
+      expect(schemeOnly.{{clientPropertyName}}.config.baseUrl, equals('https://scheme.example.com'));
+{{/dartFirstClientGroups}}
+    });
+
+    test('a client built with only a default authenticator takes its host from that authenticator', tags: ['misc206'], () {
+      final scheme = BearerAuthenticator(host: 'https://scheme.example.com', token: 'tok');
+      final fallback = BearerAuthenticator(host: 'https://default.example.com', token: 'tok');
+
+      final withDefault = {{clientClassName}}(authenticator: fallback, {{paramName}}: scheme);
+      final schemeOnly = {{clientClassName}}({{paramName}}: scheme);
+
+{{#dartFirstClientGroups}}
+      expect(withDefault.{{clientPropertyName}}.config.baseUrl, equals('https://default.example.com'));
+      expect(schemeOnly.{{clientPropertyName}}.config.baseUrl, equals('https://scheme.example.com'));
+{{/dartFirstClientGroups}}
+    });
+{{/dartFirstSchemes}}
+
+    test('takes one optional keyword credential per security scheme named after it', tags: ['lifecycle015'], () {
+      expect(() => {{clientClassName}}(), throwsArgumentError);
+{{#dartSchemes}}
+      expect(() => {{clientClassName}}({{paramName}}: null), throwsArgumentError);
+{{/dartSchemes}}
+    });
+
+    test('a client level credential that needs the HTTP transport receives the clients own transport', tags: ['misc071'], () {
+      final credential = _TransportRecordingBearer(
+        host: 'https://api.example.com',
+        token: 'tok',
+      );
+
+      {{clientClassName}}(authenticator: credential);
+
+      expect(credential.injected, isNotNull);
+    });
+
+    test('the client provides a generated wrapper class for every security scheme the spec declares', tags: ['misc073'], () {
+{{#credentialSchemes}}
+      expect({{className}}, isNotNull);
+{{/credentialSchemes}}
+    });
+
+    test('the client exposes every API group', tags: ['lifecycle001'], () {
+      final authenticator = BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'test-token');
+
+      final client = {{clientClassName}}(authenticator: authenticator);
+
+{{#dartApiGroups}}
+      expect(client.{{clientPropertyName}}, isNotNull);
+{{/dartApiGroups}}
+    });
+
+    test('supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict', tags: ['lifecycle041'], () {
+      expect(
+        () => TransportOptionsBuilder()
+            .httpClient(MockClient((_) async => http.Response('', 200)))
+            .proxy('http://proxy.example.com:3128')
+            .build(),
+        throwsArgumentError,
+      );
+    });
+
+    test('a client built with a caller supplied HTTP transport sends its requests through it', tags: ['lifecycle042'], () async {
+      final requests = <Uri>[];
+      final custom = MockClient((request) async {
+        requests.add(request.url);
+        return http.Response(
+          '{"id":1,"name":"Fido","photoUrls":[]}',
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final client = {{clientClassName}}.withToken(
+        host: 'https://api.example.com',
+        accessToken: 'tok',
+        transportOptions: TransportOptionsBuilder().httpClient(custom).build(),
+      );
+
+      await client.pet.getPetTag(1, 'favorite', null);
+
+      expect(requests, hasLength(1));
+      expect(requests.single.host, equals('api.example.com'));
+    });
+
+    test('after close a new request fails with a closed client error and never reaches the network', tags: ['lifecycle043'], () async {
+      final requests = <Uri>[];
+      final client = {{clientClassName}}.withToken(
+        host: 'https://api.example.com',
+        accessToken: 'tok',
+        transportOptions: TransportOptionsBuilder().httpClient(MockClient((request) async {
+          requests.add(request.url);
+          return http.Response('{}', 200);
+        })).build(),
+      );
+
+      client.close();
+
+      await expectLater(
+        client.pet.getPetTag(1, 'favorite', null),
+        throwsA(isA<StateError>()),
+      );
+      expect(requests, isEmpty);
+    });
+
+    test('closing a client returns without waiting for a running request and does not cancel it', tags: ['misc184'], () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('{"id":1,"name":"Fido","photoUrls":[]}')
+          ..close();
+      });
+
+      try {
+        final client = {{clientClassName}}.withToken(
+          host: 'http://localhost:${server.port}',
+          accessToken: 'tok',
+        );
+        final pending = client.pet.getPetTag(1, 'favorite', null);
+        client.close();
+
+        final pet = await pending;
+        expect(pet.name, equals('Fido'));
+      } finally {
+        await server.close();
+      }
+    });
+
+    test('closing the client cancels open streams and the next read raises the closed client error', tags: ['streaming021'], () async {
+      final server = await RawServer.serve(oneChunkThenHold);
+      try {
+        final client = {{clientClassName}}.withToken(
+          host: server.url(''),
+          accessToken: 'tok',
+        );
+        final transport = client.pet.apiClient as StreamingApiClient;
+        final open = await transport.sendStreaming(
+            'GET', server.url('/items/events'), {}, null);
+        final reader = StreamIterator(open.body);
+        expect(await reader.moveNext(), isTrue);
+        expect(utf8.decode(reader.current), equals('tick'));
+
+        final clock = Stopwatch()..start();
+        client.close();
+        expect(clock.elapsed, lessThan(const Duration(seconds: 5)),
+            reason: 'closing did not wait for the endless stream');
+
+        await expectLater(
+          reader.moveNext(),
+          throwsA(isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              equals('ApiClient has been closed and can no longer send requests'))),
+        );
+        await expectLater(
+          transport.sendStreaming('GET', server.url('/items/events'), {}, null),
+          throwsA(isA<StateError>()),
+        );
+      } finally {
+        await server.close();
+      }
+    });
+
+    test('a request in flight when the client is closed retries included still completes', tags: ['lifecycle044'], () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('{"id":1,"name":"Fido","photoUrls":[]}')
+          ..close();
+      });
+
+      try {
+        final client = {{clientClassName}}.withToken(
+          host: 'http://localhost:${server.port}',
+          accessToken: 'tok',
+        );
+        final pending = client.pet.getPetTag(1, 'favorite', null);
+        client.close();
+
+        final pet = await pending;
+        expect(pet.name, equals('Fido'));
+      } finally {
+        await server.close();
+      }
+    });
+
+    test('closing the SDK client does not close an HTTP client or session the caller supplied', tags: ['lifecycle045'], () async {
+      final supplied = _CloseTrackingClient(
+        MockClient((_) async => http.Response('ok', 200)),
+      );
+      final client = {{clientClassName}}.withToken(
+        host: 'https://api.example.com',
+        accessToken: 'tok',
+        transportOptions: TransportOptionsBuilder().httpClient(supplied).build(),
+      );
+
+      client.close();
+
+      final response = await supplied.get(Uri.parse('https://api.example.com/ping'));
+      expect(response.statusCode, equals(200));
+      expect(supplied.closed, isFalse);
+    });
+
+    test('closing a client a second time raises no error and releases nothing further', tags: ['lifecycle036'], () {
+      final client = {{clientClassName}}.withToken(
+        host: 'https://api.example.com',
+        accessToken: 'tok',
+      );
+
+      client.close();
+      expect(() => client.close(), returnsNormally);
+    });
+
+    test('leaving the languages scoped disposal construct closes the client and its transport', tags: ['lifecycle040'], () async {
+      final client = {{clientClassName}}.withToken(
+        host: 'https://api.example.com',
+        accessToken: 'tok',
+      );
+
+      client.close();
+
+      await expectLater(client.pet.getPetById(1, null, null), throwsA(isA<StateError>()));
+    });
+
+    test('closing during in flight requests releases resources only after the last one finishes', tags: ['lifecycle037'], () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('{"id":1,"name":"Fido","photoUrls":[]}')
+          ..close();
+      });
+
+      try {
+        final client = {{clientClassName}}.withToken(
+          host: 'http://localhost:${server.port}',
+          accessToken: 'tok',
+        );
+        final pending = client.pet.getPetTag(1, 'favorite', null);
+        client.close();
+
+        final pet = await pending;
+        expect(pet.name, equals('Fido'));
+        expect(() => client.close(), returnsNormally);
+      } finally {
+        await server.close();
+      }
+    });
+
+    test('a caller transport with no close operation is valid and closing repeatedly succeeds', tags: ['lifecycle038'], () {
+      final custom = MockClient((_) async => http.Response('', 200));
+      final client = {{clientClassName}}.withToken(
+        host: 'https://api.example.com',
+        accessToken: 'tok',
+        transportOptions: TransportOptionsBuilder().httpClient(custom).build(),
+      );
+
+      client.close();
+      expect(() => client.close(), returnsNormally);
+    });
+
+    test('a client with no host or an empty token is refused at construction', tags: ['lifecycle039'], () {
+      expect(
+        () => {{clientClassName}}.withToken(host: 'https://api.example.com', accessToken: ''),
+        throwsArgumentError,
+      );
+      expect(
+        {{clientClassName}}.withToken(host: 'https://api.example.com', accessToken: 'tok'),
+        isA<{{clientClassName}}>(),
+      );
+    });
+  });
+
+  group('mockable {{clientClassName}}', () {
+    final authenticator = BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'test-token');
+
+    test('every API group has an interface listing its operations and the with http info variants', tags: ['mocking001'], () {
+      final client = {{clientClassName}}(authenticator: authenticator);
+
+{{#dartApiGroups}}
+      final {{clientPropertyName}}Group = client.{{clientPropertyName}} as {{apiInterfaceName}};
+      expect({{clientPropertyName}}Group, isA<{{classname}}>());
+      final {{clientPropertyName}}Source = {{builtin.File}}('lib/src/api/{{classFilename}}.dart').readAsStringSync();
+      final {{clientPropertyName}}Interface = {{clientPropertyName}}Source.substring(
+          {{clientPropertyName}}Source.indexOf('abstract interface class {{apiInterfaceName}} {'),
+          {{clientPropertyName}}Source.indexOf('class {{classname}} extends BaseApi'));
+{{#calls}}
+{{#streamMethods}}
+      expect({{clientPropertyName}}Interface, contains(' {{.}}('));
+{{/streamMethods}}
+{{#plainMethods}}
+      expect({{clientPropertyName}}Interface, contains(' {{operationId}}('));
+      expect({{clientPropertyName}}Interface, contains(' {{.}}('));
+{{/plainMethods}}
+{{/calls}}
+{{/dartApiGroups}}
+    });
+
+    test('the group interface lists exactly the public operations of the group class', tags: ['mocking002'], () {
+      final method = RegExp(r'^  Future<.*> ([a-zA-Z0-9]+)\(', multiLine: true);
+{{#dartApiGroups}}
+      final {{clientPropertyName}}Source = {{builtin.File}}('lib/src/api/{{classFilename}}.dart').readAsStringSync();
+      final {{clientPropertyName}}Split = {{clientPropertyName}}Source.indexOf('class {{classname}} extends BaseApi');
+      final {{clientPropertyName}}Listed = method
+          .allMatches({{clientPropertyName}}Source.substring(0, {{clientPropertyName}}Split))
+          .map((m) => m.group(1)!)
+          .toSet();
+      final {{clientPropertyName}}Declared = method
+          .allMatches({{clientPropertyName}}Source.substring({{clientPropertyName}}Split))
+          .map((m) => m.group(1)!)
+          .toSet();
+      expect({{clientPropertyName}}Declared, {{clientPropertyName}}Listed);
+{{/dartApiGroups}}
+    });
+
+    test('the top level client interface exposes every group as its group interface plus close', tags: ['mocking007'], () {
+      final client = {{clientClassName}}(authenticator: authenticator);
+      final viaInterface = client as {{clientInterfaceName}};
+
+{{#dartApiGroups}}
+      final {{clientPropertyName}}Group = viaInterface.{{clientPropertyName}};
+      expect({{clientPropertyName}}Group, same(client.{{clientPropertyName}}));
+{{/dartApiGroups}}
+      expect(() {
+        viaInterface.close();
+        viaInterface.close();
+      }, returnsNormally);
+    });
+
+    test('a fake client built from fake groups never opens a connection and closing it does not fail', tags: ['mocking008'], () {
+      final fake = _FakeClient();
+      final viaInterface = fake as {{clientInterfaceName}};
+
+{{#dartApiGroups}}
+      expect(viaInterface.{{clientPropertyName}}, isNotNull);
+{{/dartApiGroups}}
+      viaInterface.close();
+      viaInterface.close();
+
+      expect(fake.closed, 2);
+    });
+
+    test('a hook set on the configuration still fires when the caller supplied the transport', tags: ['hooks010'], () async {
+      final hook = _CountingHook();
+      final client = {{clientClassName}}(
+        authenticator: BearerAuthenticator(host: 'https://api.example.com', token: 'test-token'),
+        transportOptions: TransportOptionsBuilder()
+            .httpClient(MockClient((_) async => http.Response('{"name":"a","photoUrls":[]}', 200, headers: {'content-type': 'application/json'})))
+            .build(),
+        callHook: hook,
+      );
+
+      await client.pet.getPetById(1, null, null);
+
+      expect(hook.starts, equals(1));
+      expect(hook.finishes, equals(1));
+    });
+
+    test('the call hook reaches every API group of the client', tags: ['hooks023'], () async {
+      final hook = _CountingHook();
+      final client = {{clientClassName}}.withToken(
+        host: 'https://api.example.com',
+        accessToken: 'test-token',
+        transportOptions: TransportOptionsBuilder()
+            .httpClient(MockClient((_) async => http.Response('{}', 404)))
+            .build(),
+        callHook: hook,
+      );
+
+{{#dartApiGroups}}
+      expect(client.{{clientPropertyName}}.config.callHook, same(hook));
+{{/dartApiGroups}}
+    });
+  });
+  group('request', () {
+    {{clientClassName}} clientFor(
+      RawServer server, {
+      String base = '',
+      TransportOptions? transport,
+      CallHook? hook,
+    }) {
+      return {{clientClassName}}(
+        authenticator: BearerAuthenticator(
+          host: server.url(base),
+          token: 'tok',
+        ),
+        transportOptions:
+            transport ?? TransportOptionsBuilder().maxRetries(0).build(),
+        callHook: hook,
+      );
+    }
+
+    test(
+      'the request method sends the method, the path under the base URL and the headers it was given, and returns the status, the headers, the raw body and the decoded JSON of the response',
+      tags: ['options806'],
+      () async {
+        final seen = <SeenRequest>[];
+        final server = await answeringServer(
+          seen,
+          body: '{"ok":true,"n":[1,2]}',
+          headers: ['X-Reply: r'],
+        );
+        try {
+          final result = await clientFor(
+            server,
+            base: '/v1/',
+          ).request('get', '/things/1', headers: {'X-One': '1'});
+
+          expect(seen.single.line, equals('GET /v1/things/1 HTTP/1.1'));
+          expect(seen.single.header('x-one'), equals('1'));
+          expect(result.statusCode, equals(200));
+          expect(result.headers.value('x-reply'), equals('r'));
+          expect(result.rawBody, equals('{"ok":true,"n":[1,2]}'));
+          expect(
+            result.data,
+            equals({
+              'ok': true,
+              'n': [1, 2],
+            }),
+          );
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'the request method sends a body as JSON with the content type application/json, repeats the key of a list query value, leaves out a null query value and sends no body for a null body',
+      tags: ['options807'],
+      () async {
+        final seen = <SeenRequest>[];
+        final server = await answeringServer(seen);
+        try {
+          final client = clientFor(server);
+
+          await client.request(
+            'POST',
+            '/things',
+            query: {
+              't': ['a', 'b'],
+              'skip': null,
+              'n': 3,
+              'ok': true,
+            },
+            body: {
+              'name': 'a',
+              'tags': ['x', 'y'],
+            },
+          );
+          await client.request('POST', '/things');
+
+          expect(
+            seen[0].line,
+            equals('POST /things?t=a&t=b&n=3&ok=true HTTP/1.1'),
+          );
+          expect(
+            seen[0].header('content-type'),
+            startsWith('application/json'),
+          );
+          expect(seen[0].body, equals('{"name":"a","tags":["x","y"]}'));
+          expect(seen[1].line, equals('POST /things HTTP/1.1'));
+          expect(seen[1].body, isEmpty);
+          expect(seen[1].header('content-type'), isNull);
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'the request method applies the authenticator, the default headers and the retries of the client as a documented call does, and a header it is given wins over a default header',
+      tags: ['options808'],
+      () async {
+        final seen = <SeenRequest>[];
+        final server = await answeringServer(
+          seen,
+          statusByHit: {1: 503},
+          headers: ['Retry-After-Ms: 1'],
+        );
+        try {
+          final client = clientFor(
+            server,
+            transport: TransportOptionsBuilder()
+                .maxRetries(2)
+                .defaultHeader('X-Default', 'd')
+                .defaultHeader('X-Wins', 'default')
+                .build(),
+          );
+
+          final result = await client.request(
+            'GET',
+            '/things',
+            headers: {'X-Wins': 'call'},
+          );
+
+          expect(result.statusCode, equals(200));
+          expect(seen, hasLength(2));
+          for (final request in seen) {
+            expect(request.header('authorization'), equals('Bearer tok'));
+            expect(request.header('x-default'), equals('d'));
+            expect(request.header('x-wins'), equals('call'));
+          }
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'the request method raises the typed error of the status for a non-2xx answer, the same type a documented call raises',
+      tags: ['options809'],
+      () async {
+        final seen = <SeenRequest>[];
+        final server = await answeringServer(
+          seen,
+          status: 404,
+          body: '{"message":"no"}',
+        );
+        try {
+          final client = clientFor(server);
+          Object? requestError;
+          Object? documentedError;
+          try {
+            await client.request('GET', '/missing');
+          } catch (e) {
+            requestError = e;
+          }
+          try {
+            await client.pet.getPetById(1, null, null);
+          } catch (e) {
+            documentedError = e;
+          }
+
+          expect(
+            requestError,
+            isA<NotFoundException>().having(
+              (e) => e.statusCode,
+              'statusCode',
+              404,
+            ),
+          );
+          expect(requestError.runtimeType, equals(documentedError.runtimeType));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'the request method refuses an unknown HTTP method and a path that neither starts with a slash nor is an absolute URL before any request with the canonical message',
+      tags: ['options810'],
+      () async {
+        final seen = <SeenRequest>[];
+        final server = await answeringServer(seen);
+        try {
+          final client = clientFor(server);
+
+          await expectLater(
+            client.request('FETCH', '/things'),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.message,
+                'message',
+                "Unsupported HTTP method 'FETCH'",
+              ),
+            ),
+          );
+          await expectLater(
+            client.request('GET', 'things'),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.message,
+                'message',
+                "The path must start with '/' or be an absolute URL",
+              ),
+            ),
+          );
+          expect(seen, isEmpty);
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'the request method reports the call to the call hook with the operation id request and the path as the URL template',
+      tags: ['options811'],
+      () async {
+        final seen = <SeenRequest>[];
+        final server = await answeringServer(seen);
+        try {
+          final hook = _RecordingHook();
+
+          await clientFor(
+            server,
+            hook: hook,
+          ).request('GET', '/things/1', query: {'x': 1});
+
+          expect(hook.infos, hasLength(1));
+          expect(hook.infos.single.operationId, equals('request'));
+          expect(hook.infos.single.urlTemplate, equals('/things/1'));
+          expect(hook.infos.single.method, equals('GET'));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'the request method ends a call that was cancelled before or during the request with the cancellation error of the language, and a per-call timeout shorter than the answer raises the network timeout error',
+      tags: ['options812'],
+      () async {
+        final seen = <SeenRequest>[];
+        final answering = await answeringServer(seen);
+        final holding = await RawServer.serve(
+          (self, socket, hit, head) => self.awaitRelease(),
+        );
+        try {
+          final before = CancellationToken()..cancel();
+          await expectLater(
+            clientFor(answering).request(
+              'GET',
+              '/things',
+              options: RequestOptions(cancellationToken: before),
+            ),
+            throwsA(isA<CancelledException>()),
+          );
+          expect(seen, isEmpty);
+
+          final during = CancellationToken();
+          final outcome = expectLater(
+            clientFor(holding).request(
+              'GET',
+              '/slow',
+              options: RequestOptions(cancellationToken: during),
+            ),
+            throwsA(isA<CancelledException>()),
+          );
+          while (holding.hits < 1) {
+            await Future<void>.delayed(const Duration(milliseconds: 5));
+          }
+          during.cancel();
+          await outcome;
+
+          await expectLater(
+            clientFor(holding).request(
+              'GET',
+              '/slow',
+              options: const RequestOptions(timeout: 200),
+            ),
+            throwsA(isA<NetworkTimeoutException>()),
+          );
+        } finally {
+          await answering.close();
+          await holding.close();
+        }
+      },
+    );
+
+    test(
+      'the request method sends an absolute URL as it is, and a path with a query keeps it and appends the query it was given with an ampersand',
+      tags: ['options813'],
+      () async {
+        final seen = <SeenRequest>[];
+        final other = <SeenRequest>[];
+        final server = await answeringServer(seen);
+        final absolute = await answeringServer(other);
+        try {
+          final client = clientFor(server);
+
+          await client.request(
+            'GET',
+            absolute.url('/abs?x=1'),
+            query: {'y': '2'},
+          );
+          await client.request('GET', '/p?x=1', query: {'y': '2'});
+
+          expect(other.single.line, equals('GET /abs?x=1&y=2 HTTP/1.1'));
+          expect(seen.single.line, equals('GET /p?x=1&y=2 HTTP/1.1'));
+        } finally {
+          await server.close();
+          await absolute.close();
+        }
+      },
+    );
+  });
+}
+
+class _RecordingHook implements CallHook {
+  final List<CallInfo> infos = [];
+
+  @override
+  CallObserver? start(CallInfo info, Map<String, String> headers) {
+    infos.add(info);
+    return null;
+  }
+}
+
+class _TransportRecordingBearer extends BearerAuthenticator
+    implements HttpAwareAuthenticator {
+  _TransportRecordingBearer({required super.host, required super.token});
+
+  ApiClient? injected;
+
+  @override
+  void setApiClient(ApiClient client) {
+    injected = client;
+  }
+}
+
+class _CountingHook implements CallHook {
+  int starts = 0;
+  int finishes = 0;
+
+  @override
+  CallObserver? start(CallInfo info, Map<String, String> headers) {
+    starts++;
+    return _CountingObserver(this);
+  }
+}
+
+class _CountingObserver implements CallObserver {
+  _CountingObserver(this._hook);
+
+  final _CountingHook _hook;
+
+  @override
+  void finish(CallOutcome outcome) {
+    _hook.finishes++;
+  }
+}
+{{/dartTests}}

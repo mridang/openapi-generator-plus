@@ -1,0 +1,22 @@
+{{>api_info}}
+
+defmodule {{moduleName}}.{{threeStateType}} do
+  @moduledoc """
+  The absent state of an optional nullable property of a PATCH body.
+
+  Such a property is absent, `nil` or a value, and a struct starts with it absent. An absent
+  property is not written, so the server leaves it as it is. A `nil` one is written as `null`, so
+  the server clears it.
+  """
+
+  @typedoc "The value of a property that is left out of the body."
+  @type absent :: {{moduleName}}.{{threeStateType}}
+
+  @doc "The value of a property that is left out of the body."
+  @spec absent() :: absent()
+  def absent, do: __MODULE__
+
+  @doc "Whether a property is left out of the body."
+  @spec absent?(term()) :: boolean()
+  def absent?(value), do: value == __MODULE__
+end

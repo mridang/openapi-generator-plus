@@ -1,0 +1,53 @@
+{{#vendorExtensions.javaModel.nestedEnums}}
+
+  /** Allowed values for the {@code {{declaringField}}} property. */
+  public enum {{typeName}} {
+    {{#members}}
+    /** {{{doc}}} */
+    {{{name}}}({{{literal}}}){{end}}
+    {{/members}}
+
+    private final {{{rawType}}} value;
+
+    {{typeName}}({{{rawType}}} value) {
+      this.value = value;
+    }
+
+    /**
+     * Returns the wire value of this enum constant.
+     *
+     * @return the wire value
+     */
+    @JsonValue
+    public {{{rawType}}} getValue() {
+      return value;
+    }
+
+    /**
+     * Returns the wire value, so the string form of a constant is what is sent.
+     *
+     * @return the wire value as a string
+     */
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    /**
+     * Returns the enum constant for the given wire value.
+     *
+     * @param value the wire value
+     * @return the matching enum constant
+     * @throws IllegalArgumentException if no constant matches
+     */
+    @JsonCreator
+    public static {{typeName}} fromValue({{{rawType}}} value) {
+      for ({{typeName}} b : values()) {
+        {{{matchCheck}}}{
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "' for enum {{typeName}}");
+    }
+  }
+{{/vendorExtensions.javaModel.nestedEnums}}
