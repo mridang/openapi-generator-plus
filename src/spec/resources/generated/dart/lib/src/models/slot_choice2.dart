@@ -51,6 +51,25 @@ class SlotChoice2 {
   /// The retained [Object], or null when no variant is one.
   Object? get asObject => valueOf<Object>();
 
+  /// Calls the function of the variant this union holds and returns its result.
+  /// There is one function per variant, so a variant that the document gains
+  /// later is a compile error here and never a case that is silently missed. The
+  /// first declared variant that holds is the one called.
+  ///
+  /// Throws a [StateError] if this union holds no declared variant.
+  R match<R>({
+    required R Function(SlotChoice value) onSlotChoice,
+    required R Function(Object value) onObject,
+  }) {
+    if (asSlotChoice case final value?) {
+      return onSlotChoice(value);
+    }
+    if (asObject case final value?) {
+      return onObject(value);
+    }
+    throw StateError('The SlotChoice2 union holds no declared variant');
+  }
+
   /// Returns every variant that successfully decoded from the wire payload.
   /// For a co-satisfied anyOf this holds more than one element.
   List<Object?> get matchedInstances => List.unmodifiable(_values);

@@ -86,6 +86,7 @@ class TasksApi extends BaseApi implements TasksApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      shouldRetry: options?.shouldRetry,
       rawQuery: options?.rawQuery,
       extraBody: options?.rawBody,
       cancellationToken: options?.cancellationToken,

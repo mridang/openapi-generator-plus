@@ -481,6 +481,14 @@ class DartOperationViewTest {
   }
 
   @Test
+  void theRetryCountIsTheOneOfTheOptionsUnlessTheDocumentTurnsRetriesOff() {
+    deco.put("optionsSafeAccess", "?");
+    assertThat(view.maxRetriesArgument()).isEqualTo("options?.maxRetries");
+    op.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+    assertThat(view.maxRetriesArgument()).isEqualTo("0");
+  }
+
+  @Test
   void theRawQueryOfAPageFetchIsDroppedWhenItHasItsOwnUrl() {
     deco.put("optionsSafeAccess", "?");
     assertThat(view.rawQueryArgument()).isEqualTo("options?.rawQuery");
