@@ -307,6 +307,16 @@ describe Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator do
     _(auth.inspect).must_include '***'
     _(auth.to_s).wont_include 'leaky_client_secret'
     _(auth.to_s).must_include '***'
+
+    manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
+    manager.token_params = { 'audience' => 'leaky_param' }
+    manager.restore_token(
+      Petstore::Client::Auth::OAuth::OAuth2Token.new(
+        access_token: Petstore::Client::SecretString.new('leaky_access'), refresh_token: Petstore::Client::SecretString.new('leaky_refresh')
+      )
+    )
+    _("#{manager.inspect} #{manager}").wont_include 'leaky'
+    _(manager.inspect).must_include 'OAuth2TokenManager scopes=[] access_token="***"'
   end
 
   # bhv: authoauthtwoclientcred001
@@ -444,5 +454,25 @@ describe Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator do
     _(client.last_url).must_equal 'https://auth.example.com/revoke'
     _(client.last_body).must_equal 'token=cc_tok_abc&token_type_hint=access_token'
     _(client.last_headers['Authorization']).must_equal "Basic #{Base64.strict_encode64('my_client_id:my_client_secret')}"
+  end
+
+  # bhv: authintegration950
+  it 'an error of the token listener on the renewal after a 401 reaches the caller and is not reported as the 401' do
+    replies = ConfigurableClientCredentialsClient.new([
+                                                        { status: 200, body: { 'access_token' => 'tok1' } },
+                                                        { status: 401, body: {} },
+                                                        { status: 200, body: { 'access_token' => 'tok2' } }
+                                                      ])
+    auth.api_client = replies
+    failure = IOError.new('the disk is full')
+    auth.token_listener = lambda do |token|
+      raise failure if token.access_token.expose == 'tok2'
+    end
+    config = Petstore::Client::Configuration.builder.base_url('https://api.example.com').build
+
+    err = assert_raises(IOError) { Petstore::Client::Api::BaseApi.new(replies, config, auth).request('GET', '/v1/things') }
+
+    _(err).must_be_same_as failure
+    _(replies.call_count).must_equal 3
   end
 end

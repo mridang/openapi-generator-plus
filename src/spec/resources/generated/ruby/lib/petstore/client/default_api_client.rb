@@ -942,7 +942,7 @@ module Petstore::Client
         return give_up(failure, response) if out_of_time
 
         if retry_headers
-          renewed = renewed_headers(retry_headers)
+          renewed = renewed_headers(retry_headers, response)
           return give_up(failure, response) if renewed.nil?
 
           current_headers = renewed
@@ -1013,11 +1013,15 @@ module Petstore::Client
     end
 
     # The headers of a retry, or +nil+ when they cannot be built (a failed
-    # re-authentication), which ends the retrying.
-    def renewed_headers(retry_headers)
+    # re-authentication), which ends the retrying. The caller's own error, such as
+    # one of a token listener, is raised unchanged and lets go of +response+.
+    def renewed_headers(retry_headers, response)
       retry_headers.call
     rescue ::Petstore::Client::Errors::OpenAPIException
       nil
+    rescue StandardError
+      abort_hop(response)
+      raise
     end
 
     # Whether a request body can be sent a second time: none, a string, or a

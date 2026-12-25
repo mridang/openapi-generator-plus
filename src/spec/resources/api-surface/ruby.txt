@@ -1272,6 +1272,7 @@ Petstore::Client::Auth::OAuth::OAuth2TokenManager#exchange(token_url, params, ex
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#exchanged?() [doc return: Boolean]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#for_scopes(scopes)
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#get_access_token(token_url, params, extra_headers = ?, refresh_url: ?) [doc param token_url: String; param params: Hash{String => String}; param refresh_url: String, nil; raise: RuntimeError; raise: ::Petstore::Client::Errors::OAuth2ServerException; raise: ::Petstore::Client::Errors::OAuth2TokenException; return: String]
+Petstore::Client::Auth::OAuth::OAuth2TokenManager#inspect() [doc return: String]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#invalidate_access_token() [doc return: void]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#invalidate_refused_token(refused_token) [doc param refused_token: String; return: void]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#mark_exchanged() [doc return: void]
@@ -1279,6 +1280,7 @@ Petstore::Client::Auth::OAuth::OAuth2TokenManager#refresh_token() [doc return: S
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#restore_token(token) [doc param token: OAuth2Token; return: void]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#revoke_token(revocation_url, params, extra_headers = ?) [doc param revocation_url: String; param params: Hash{String => String}; param extra_headers: Hash{String => String}; raise: ::Petstore::Client::Errors::OAuth2ServerException; return: void]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#stop() [doc return: void]
+Petstore::Client::Auth::OAuth::OAuth2TokenManager#to_s() [doc return: String]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#token_listener=(listener) [doc param listener: #call, nil; return: void]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#token_params=(params) [doc param params: Hash{String => String}; return: void]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager.new() [doc return: OAuth2TokenManager]

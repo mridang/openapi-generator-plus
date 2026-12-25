@@ -288,6 +288,10 @@ module Petstore::Client
               fresh_headers.call(true)
             rescue ::Petstore::Client::Errors::OpenAPIException
               nil
+            rescue StandardError
+              # The caller's own error, such as one of a token listener, is raised unchanged.
+              response.close if stream
+              raise
             end
             if renewed
               # The refused response is closed unread before the replay.

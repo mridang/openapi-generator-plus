@@ -78,6 +78,8 @@ module Petstore::Client
           @last_id_token = nil
           @token_margin = 0
           @exchanged = false
+          # Whether {#revoke_token} ended the session and none has replaced it.
+          @revoked = false
           @stopped = false
         end
 
@@ -109,7 +111,8 @@ module Petstore::Client
         end
 
         # Replace the session with a token saved earlier. A token with scopes
-        # becomes the token of that scope set. The listener is not told.
+        # becomes the token of that scope set. The listener is not told. It waits for
+        # a token request in flight, so that its answer cannot replace the token.
         #
         # @param token [OAuth2Token] the saved token
         # @return [void]
@@ -140,6 +143,7 @@ module Petstore::Client
             @refresh_token = nil
             @token_expiry = nil
             @exchanged = false
+            @revoked = true
           end
           @mutex.synchronize { @scoped.values }.each do |manager|
             manager.revoke_token(revocation_url, params, extra_headers)
@@ -192,14 +196,15 @@ module Petstore::Client
         # @return [String] a valid access token
         # @raise [RuntimeError] if no API client has been injected
         # @raise [::Petstore::Client::Errors::OAuth2ServerException] if the token endpoint answers with a non-2xx status
-        # @raise [::Petstore::Client::Errors::OAuth2TokenException] if the token endpoint answers 2xx with an unusable body
+        # @raise [::Petstore::Client::Errors::OAuth2TokenException] if the token endpoint answers 2xx with an unusable
+        #   body, or a refresh grant has no refresh token to send
         def get_access_token(token_url, params, extra_headers = {}, refresh_url: nil)
           @mutex.synchronize do
             raise_if_stopped
             return @access_token if token_still_valid?
 
             refreshed = params['grant_type'] != 'refresh_token' && try_refresh_token(refresh_url || token_url, params, extra_headers)
-            fetch_token(token_url, params, extra_headers) unless refreshed
+            fetch_token(token_url, held_grant(params), extra_headers) unless refreshed
             notify_token_listener
             @access_token
           end
@@ -220,7 +225,7 @@ module Petstore::Client
         def exchange(token_url, params, extra_headers = {}, &id_token_check)
           @mutex.synchronize do
             raise_if_stopped
-            previous = [@access_token, @refresh_token, @token_expiry]
+            previous = [@access_token, @refresh_token, @token_expiry, @revoked]
             @access_token = nil
             @refresh_token = nil
             @token_expiry = nil
@@ -228,7 +233,7 @@ module Petstore::Client
               fetch_token(token_url, params, extra_headers)
               id_token_check&.call(@last_id_token)
             rescue StandardError
-              @access_token, @refresh_token, @token_expiry = previous
+              @access_token, @refresh_token, @token_expiry, @revoked = previous
               raise
             end
             @exchanged = true
@@ -320,7 +325,30 @@ module Petstore::Client
           end
         end
 
+        # Mask the tokens and the token parameters so they never leak through the
+        # default +inspect+/+p+/string-interpolation, which would otherwise dump
+        # every instance variable verbatim.
+        # @return [String]
+        def inspect
+          "#<#{self.class.name} scopes=#{@scopes.inspect} access_token=\"***\" " \
+            'refresh_token="***" token_params="***">'
+        end
+        alias to_s inspect
+
         private
+
+        # +params+, where a refresh grant carries the refresh token held now. The
+        # caller read its own before it waited for the mutex, and a refresh, a restore
+        # or a revocation may have ended it.
+        def held_grant(params)
+          return params unless params['grant_type'] == 'refresh_token'
+
+          held = @refresh_token
+          held = params['refresh_token'] if held.nil? && !@revoked
+          raise ::Petstore::Client::Errors::OAuth2TokenException, 'The access token has expired and no refresh token is held' if held.nil? || held.empty?
+
+          params.merge('refresh_token' => held)
+        end
 
         # A manager of one scope set, with the token parameters and the listener of
         # this one.
@@ -343,6 +371,7 @@ module Petstore::Client
             @token_expiry = token.expires_at&.to_f
             @token_margin = 0
             @exchanged = true
+            @revoked = false
           end
         end
 
@@ -521,6 +550,7 @@ module Petstore::Client
           raise ::Petstore::Client::Errors::OAuth2TokenException, 'Unsupported token_type in token response' unless token_type.nil? || (token_type.is_a?(String) && token_type.casecmp?('bearer'))
 
           @access_token = access_token
+          @revoked = false
           id_token = parsed['id_token']
           @last_id_token = case id_token
                            when nil, String then id_token

@@ -2851,6 +2851,12 @@ module Petstore::Client
 
         sig { void }
         def stop; end
+
+        sig { returns(String) }
+        def inspect; end
+
+        sig { returns(String) }
+        def to_s; end
       end
     end
   end
