@@ -3451,7 +3451,7 @@ describe 'DefaultApiClientUnit' do
       asked << [info.attempt, info.status_code, by_default]
       true
     end
-    [503, 404, 200].each_case { |status| run_retry_probe(should_retry: record) { [status, {}, 'body'] } }
+    [503, 404, 401, 200].each_case { |status| run_retry_probe(should_retry: record) { [status, {}, 'body'] } }
 
     _(asked).must_equal [[1, 503, true], [2, 503, true], [1, 404, false], [2, 404, false]]
   end

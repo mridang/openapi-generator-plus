@@ -78,7 +78,7 @@ public final class GetPetAvatarThumbnailOptions {
    * retry that is still possible, with the attempt that failed and whether the SDK would retry it
    * by its own rule, and its answer decides: {@code false} stops, {@code true} retries. It is not
    * asked when no retry is left, when the body can be sent only once, when the timeout leaves no
-   * time for the wait, or after a timeout. What it throws ends the call.
+   * time for the wait, or after a timeout or a 401. What it throws ends the call.
    *
    * @param shouldRetry the decision, or {@code null} for the SDK's own rule
    * @return this options instance for chaining

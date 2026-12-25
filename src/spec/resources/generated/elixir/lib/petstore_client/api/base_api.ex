@@ -1382,6 +1382,9 @@ defmodule PetstoreClient.Api.BaseApi do
   # response is let go when the function raises, exits or throws.
   defp retry_wanted?(nil, _retry, _result, _method), do: true
 
+  # A 401 is answered by the renewal of the credential and never by the caller (D1101).
+  defp retry_wanted?(_should_retry, _retry, {:ok, %{status_code: 401}}, _method), do: true
+
   defp retry_wanted?(should_retry, retry, result, method) do
     should_retry.(retry, retried_by_default?(result, method))
   catch
@@ -1673,7 +1676,8 @@ defmodule PetstoreClient.Api.BaseApi do
   defp delay_for({:ok, %{status_code: status} = response}, _method, retry_number, ctx) do
     headers = Map.get(response, :headers)
 
-    if should_retry?(status, headers) or (ctx.should_retry != nil and status >= 400) do
+    if should_retry?(status, headers) or
+         (ctx.should_retry != nil and status >= 400 and status != 401) do
       server_delay_ms(headers, ctx.clock.now()) ||
         backoff_delay(retry_number, jitter_sample(ctx))
     end

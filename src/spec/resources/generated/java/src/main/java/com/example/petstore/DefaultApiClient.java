@@ -1809,9 +1809,12 @@ public final class DefaultApiClient implements ApiClient {
         continue;
       }
       final boolean byDefault = shouldRetry(response.statusCode(), response.headers());
+      /* A 401 is answered by the renewal of the credential and never by the caller (D1101). */
+      final java.util.function.BiPredicate<RetryInfo, Boolean> decision =
+          response.statusCode() == 401 ? null : shouldRetry;
       if (attemptNumber >= maxRetries
           || response.statusCode() < 400
-          || (shouldRetry == null && !byDefault)) {
+          || (decision == null && !byDefault)) {
         return response;
       }
       long delay = serverDelayMillis(response.headers(), clock().instant());
@@ -1827,7 +1830,7 @@ public final class DefaultApiClient implements ApiClient {
                 new RetryInfo(
                     attemptNumber + 1, Duration.ofMillis(delay), response.statusCode(), null),
                 retryHeaders,
-                shouldRetry,
+                decision,
                 byDefault);
       } catch (RuntimeException | InterruptedException failure) {
         discard.accept(response);

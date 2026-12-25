@@ -20,7 +20,7 @@ defmodule PetstoreClient.RequestOptions do
     the failed attempt, a `#{inspect(PetstoreClient.RetryInfo)}`, and of whether the SDK would retry it
     by its own rule. It is asked before each retry that is still possible, and its answer decides:
     `false` stops, `true` retries. It is not asked when no retry is left, when the body can be sent
-    only once, when the timeout leaves no time for the wait, or after a timeout. What it raises ends
+    only once, when the timeout leaves no time for the wait, or after a timeout or a 401. What it raises ends
     the call.
   * `cancellation_token` - A `#{inspect(PetstoreClient.CancellationToken)}`: cancelling it ends this
     call, which returns `{:error, %#{inspect(PetstoreClient.Errors.CancelledException)}{}}`.

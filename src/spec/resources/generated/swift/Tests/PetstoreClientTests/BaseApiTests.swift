@@ -597,7 +597,7 @@ import Testing
   )
   func testAShouldRetryIsGivenEachFailedAttemptAndTheDecisionOfTheSDK() async throws {
     let asked = LockedValue<[String]>([])
-    for status in [503, 404, 200] {
+    for status in [503, 404, 401, 200] {
       _ = try await sends("GET", status, streamed: false) { retry, byDefault in
         asked.update { $0.append("\(retry.attempt) \(retry.statusCode) \(byDefault)") }
         return true

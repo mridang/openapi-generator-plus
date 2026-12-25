@@ -6068,6 +6068,7 @@ void main() {
 
         await sentWith('GET', 503, record);
         await sentWith('GET', 404, record);
+        await sentWith('GET', 401, record);
         await sentWith('GET', 200, record);
 
         expect(

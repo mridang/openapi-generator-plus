@@ -95,7 +95,7 @@ final class ConfigurationBuilder
      * Set query parameters that every request carries, for example a tenant or an API version.
      * A parameter the call sends itself, as a documented parameter or in its raw query, wins over
      * the default of the same name. The defaults go to every URL the client calls, like a default
-     * header; the OAuth2 token requests do not carry them.
+     * header; the OAuth2 token and OpenID Connect discovery requests do not carry them.
      *
      * @param array<string, mixed> $params the values by name, sent in the order of the array: a string,
      *                                     number or boolean, or a list of them (the name repeats); a

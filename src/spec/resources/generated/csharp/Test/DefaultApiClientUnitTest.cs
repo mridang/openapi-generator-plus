@@ -7118,7 +7118,7 @@ public class DefaultApiClientUnitTest
     public async global::System.Threading.Tasks.Task AShouldRetryIsGivenEachFailedAttemptAndTheDecisionOfTheSDK()
     {
         List<string> asked = [];
-        foreach (int status in new[] { 503, 404, 200 })
+        foreach (int status in new[] { 503, 404, 401, 200 })
         {
             _ = await SentWith(
                 "GET",

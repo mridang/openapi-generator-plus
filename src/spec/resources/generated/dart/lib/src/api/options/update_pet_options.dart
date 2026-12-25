@@ -21,7 +21,7 @@ class UpdatePetOptions {
   /// failed and whether the SDK would retry it by its own rule, and its answer
   /// decides: `false` stops, `true` retries. It is not asked when no retry is
   /// left, when the body can be sent only once, when the timeout leaves no time
-  /// for the wait, or after a timeout. What it throws ends the call. Null keeps
+  /// for the wait, or after a timeout or a 401. What it throws ends the call. Null keeps
   /// the SDK's own rule.
   final bool Function(RetryInfo retry, bool byDefault)? shouldRetry;
 

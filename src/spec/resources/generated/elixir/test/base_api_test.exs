@@ -6107,7 +6107,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
       true
     end
 
-    for status <- [503, 404, 200], do: sent_with(:get, status, record)
+    for status <- [503, 404, 401, 200], do: sent_with(:get, status, record)
 
     assert_received {:asked, {1, 503, true}}
     assert_received {:asked, {2, 503, true}}

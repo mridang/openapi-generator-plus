@@ -38,7 +38,7 @@ defmodule PetstoreClient.Api.Options.GetPetByNameOptions do
             # each retry that is still possible, with the attempt that failed and whether the SDK
             # would retry it by its own rule, and its answer decides: false stops, true retries.
             # It is not asked when no retry is left, when the body can be sent only once, when the
-            # timeout leaves no time for the wait, or after a timeout. What it raises ends the call.
+            # timeout leaves no time for the wait, or after a timeout or a 401. What it raises ends the call.
             should_retry: nil,
             # Query text appended after the encoded query parameters exactly as written,
             # for a parameter the specification does not declare. It may hold only URL

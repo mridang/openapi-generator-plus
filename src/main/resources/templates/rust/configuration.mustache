@@ -186,7 +186,7 @@ impl ConfigurationBuilder {
     /// raw query, wins over the default of the same name. A value is a string, a number,
     /// a boolean or a list of them (the name repeats), and `null` is left out; they are
     /// sent in the order given. The defaults go to every URL the client calls, like a
-    /// default header; the OAuth2 token requests do not carry them.
+    /// default header; the OAuth2 token and OpenID Connect discovery requests do not carry them.
     pub fn default_query_params(mut self, params: Vec<(String, JsonValue)>) -> Self {
         self.default_query_params = params;
         self

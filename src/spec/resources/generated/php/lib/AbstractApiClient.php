@@ -1141,7 +1141,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             }
             if ($response !== null) {
                 $byDefault = $this->shouldRetry($response);
-                if ($response->statusCode < 400 || (!$byDefault && !$shouldRetry instanceof \Closure)) {
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                if ($response->statusCode < 400 || (!$byDefault && (!$shouldRetry instanceof \Closure || $response->statusCode === 401))) {
                     return $response;
                 }
             }
@@ -1156,7 +1157,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                 break;
             }
             $retry = $this->retryInfo($attempt + 1, $delay, $response->statusCode ?? 0, $failure);
-            if ($shouldRetry instanceof \Closure) {
+            /* A 401 is answered by the renewal of the credential and never by the caller (D1101). */
+            if ($shouldRetry instanceof \Closure && $response?->statusCode !== 401) {
                 try {
                     $agreed = $shouldRetry($retry, $byDefault);
                 } catch (\Throwable $thrown) {

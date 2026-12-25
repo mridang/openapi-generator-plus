@@ -93,7 +93,7 @@ single-use file part, is never retried, and dropping the future cancels the wait
 apply to the generated operations; a request sent straight through
 `DefaultApiClient` is not retried.
 
-`should_retry` in the per-call options decides for one call. It is given the failed attempt (a `RetryInfo`) and whether the SDK would send it again, and its answer replaces that decision: `false` stops, `true` retries a status or a dropped connection the SDK would not retry. It is asked only while a retry is still possible, so `max_retries`, the timeout and a single-use body keep their limits, and it is not asked after a timeout. A panic in it unwinds to the caller. An operation whose document turns retries off (`x-fern-retries` with `disabled: true`) is sent once, whatever the options say.
+`should_retry` in the per-call options decides for one call. It is given the failed attempt (a `RetryInfo`) and whether the SDK would send it again, and its answer replaces that decision: `false` stops, `true` retries a status or a dropped connection the SDK would not retry. It is asked only while a retry is still possible, so `max_retries`, the timeout and a single-use body keep their limits, and it is not asked after a timeout or for a 401, which the credential renewal answers. A panic in it unwinds to the caller. An operation whose document turns retries off (`x-fern-retries` with `disabled: true`) is sent once, whatever the options say.
 
 `TransportOptions::builder().clock(Arc::new(clock))` injects the clock the SDK reads time from and waits on: an `Arc<dyn Clock>` (by default `SystemClock`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions::builder().jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
@@ -537,7 +537,7 @@ W3C `traceparent` of the span that is current when you call the operation; to ha
 
 ### Default query parameters
 
-`client.with_default_query_params(params)` (or `Configuration::builder().default_query_params(params)`) sets query parameters once for every request, for example a tenant or an API version. A value is a string, a number, a boolean or a list of them, and a parameter the call sends itself under the same name wins. Like a default header it goes to every URL the client calls, and never to the token endpoint.
+`client.with_default_query_params(params)` (or `Configuration::builder().default_query_params(params)`) sets query parameters once for every request, for example a tenant or an API version. A value is a string, a number, a boolean or a list of them, and a parameter the call sends itself under the same name wins. Like a default header it goes to every URL the client calls, and never to the OAuth2 token endpoint or the OpenID Connect discovery document.
 
 ### Versioning
 

@@ -4428,6 +4428,7 @@ class DefaultApiClientUnitTest {
         };
     sentWith("GET", 503, record);
     sentWith("GET", 404, record);
+    sentWith("GET", 401, record);
     sentWith("GET", 200, record);
     assertEquals(List.of("1 503 true", "2 503 true", "1 404 false", "2 404 false"), asked);
   }

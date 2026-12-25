@@ -44,7 +44,7 @@ class SetPetAvatarJpegOptions:
     attempt that failed and whether the SDK would retry it by its own rule, and
     its answer decides: ``False`` stops, ``True`` retries. It is not asked when
     no retry is left, when the body can be sent only once, when the timeout
-    leaves no time for the wait, or after a timeout. What it raises ends the
+    leaves no time for the wait, or after a timeout or a 401. What it raises ends the
     call. It is a plain function called on the event loop, so it must not block.
     """
 

@@ -130,7 +130,7 @@ func (b *ConfigurationBuilder) DefaultHeaders(headers map[string]string) *Config
 // parameter or in its raw query, wins over the default of the same name. A value
 // is a string, a number, a boolean or a list of them (the name repeats), and a nil
 // value is left out; the names are sent in sorted order. The defaults go to every
-// URL the client calls, like a default header; the OAuth2 token requests do not
+// URL the client calls, like a default header; the OAuth2 token and OpenID Connect discovery requests do not
 // carry them.
 func (b *ConfigurationBuilder) DefaultQueryParams(params map[string]any) *ConfigurationBuilder {
 	maps.Copy(b.defaultQueryParams, params)

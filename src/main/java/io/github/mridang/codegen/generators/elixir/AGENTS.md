@@ -200,7 +200,7 @@ Test: `base_api_test` (retries066 to 068, hooks026 to 028), `transport_options_t
 ### Default query, retry decision and retry switch (D1100 to D1102)
 
 Rule (D1100): `BaseApi.with_default_query/3` runs in `build_request` after the query of the call and before `append_raw_query/2`, so the Digest answer covers the defaults. It reads them with `request_query/1`, so a map or a list of pairs is taken as in `Client.request/7`. Rule (D1101): the function is a call setting (`@call_keys`), kept in the state of the retry loop and asked in `attempt/5` by `retry_wanted?/4`, after `next_delay/3` checked the budget and before `notify_retry/2`; what it raises, exits with or throws leaves the call after the held response is let go. Rule (D1102): `ElixirOperationBlocks.retrySwitch` puts `max_retries: 0` over the settings of the call. A union has no `match` (D1103).
-Test: `pet_api_test`, `client_test`, `configuration_test` (options970 to 1103), `base_api_test`, `store_api_test` (retries971 to 1107).
+Test: `pet_api_test`, `client_test`, `configuration_test` (options970 to options973), `base_api_test`, `store_api_test` (retries971 to retries977).
 
 ### Charset and compression (AGENTS.md rounds 7 and 8)
 

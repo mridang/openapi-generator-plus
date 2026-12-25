@@ -240,13 +240,13 @@ public final class Configuration {
      *
      * <p>A parameter the call sends itself, as a documented parameter or in its raw query, wins
      * over the default of the same name. The defaults go to every URL the client calls, like a
-     * default header; the OAuth2 token requests do not carry them.
+     * default header; the OAuth2 token and OpenID Connect discovery requests do not carry them.
      *
      * @param params the values by name, sent in the order of the map: a string, number or boolean,
      *     or a list of them (the name repeats); a {@code null} value is left out
      * @return this builder for chaining
      */
-    public Builder defaultQueryParams(Map<String, Object> params) {
+    public Builder defaultQueryParams(Map<String, ?> params) {
       this.defaultQueryParams.putAll(params);
       return this;
     }

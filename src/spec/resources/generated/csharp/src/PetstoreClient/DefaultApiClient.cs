@@ -1063,10 +1063,13 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 T result = await send(attemptHeaders, timeoutSource, state, timeoutToken)
                     .ConfigureAwait(false);
                 bool byDefault = ShouldRetry(statusOf(result), headersOf(result));
+                /* A 401 is answered by the renewal of the credential and never by the caller (D1101). */
+                Func<RetryInfo, bool, bool>? decision =
+                    statusOf(result) == 401 ? null : shouldRetry;
                 if (
                     !canRetry
                     || attempt >= effectiveMaxRetries
-                    || !(byDefault || (shouldRetry is not null && statusOf(result) >= 400))
+                    || !(byDefault || (decision is not null && statusOf(result) >= 400))
                 )
                 {
                     return result;
@@ -1085,7 +1088,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 bool wanted;
                 try
                 {
-                    wanted = shouldRetry is null || shouldRetry(retry, byDefault);
+                    wanted = decision is null || decision(retry, byDefault);
                 }
                 catch
                 {

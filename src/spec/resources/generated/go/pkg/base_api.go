@@ -832,7 +832,8 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	 * hook is told only of a retry that happens. */
 	confirmRetry := func(delay time.Duration, status int, failure error, byDefault bool) bool {
 		info := RetryInfo{Attempt: attempt, Delay: delay, StatusCode: status, Error: failure}
-		if decideRetry != nil && !decideRetry(info, byDefault) {
+		/* A 401 is answered by the renewal of the credential and never by the caller (D1101). */
+		if decideRetry != nil && status != http.StatusUnauthorized && !decideRetry(info, byDefault) {
 			return false
 		}
 		if params.call != nil {
@@ -938,7 +939,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			continue
 		}
 		byDefault := shouldRetry(response.StatusCode, response.Headers)
-		if !streamBody && retries < maxRetries && response.StatusCode >= 400 && (decideRetry != nil || byDefault) {
+		if !streamBody && retries < maxRetries && response.StatusCode >= 400 && (byDefault || (decideRetry != nil && response.StatusCode != http.StatusUnauthorized)) {
 			proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, response.Headers, func(delay time.Duration) bool {
 				return confirmRetry(delay, response.StatusCode, nil, byDefault)
 			})

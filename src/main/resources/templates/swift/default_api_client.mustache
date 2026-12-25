@@ -712,12 +712,15 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
             var failure: Error?
             var response: R?
             let byDefault: Bool
+            let decision: (@Sendable (RetryInfo, Bool) -> Bool)?
             do {
                 let received = try await send(current, remaining)
                 let status = statusCode(received)
                 let hint = header(received, "x-should-retry")
                 byDefault = DefaultApiClient.shouldRetry(status: status, hint: hint)
-                let asked = shouldRetry != nil && status >= 400
+                /* A 401 is answered by the renewal of the credential and never by the caller (D1101). */
+                decision = status == 401 ? nil : shouldRetry
+                let asked = decision != nil && status >= 400
                 if attempt >= maxRetries || !(byDefault || asked) {
                     return received
                 }
@@ -727,6 +730,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
                     retryAfterMs: header(received, "retry-after-ms"), now: clock.now(), jitter: jitter)
             } catch let error where DefaultApiClient.isConnectionFailure(error) {
                 byDefault = DefaultApiClient.idempotentMethods.contains(method.uppercased())
+                decision = shouldRetry
                 if attempt >= maxRetries || !(byDefault || shouldRetry != nil) { throw error }
                 failure = error
                 delay = DefaultApiClient.retryDelay(attempt: attempt, retryAfter: nil, now: clock.now(), jitter: jitter)
@@ -738,7 +742,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
                 attempt: attempt + 1, delay: .seconds(delay),
                 statusCode: response.map(statusCode) ?? 0, error: failure)
             let fits = remaining.map { delay < $0 } ?? true
-            if !fits || !(shouldRetry?(retry, byDefault) ?? true) {
+            if !fits || !(decision?(retry, byDefault) ?? true) {
                 if let response = response { return response }
                 throw failure ?? CancellationError()
             }

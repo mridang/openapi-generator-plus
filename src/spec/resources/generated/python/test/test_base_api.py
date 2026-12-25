@@ -5092,6 +5092,8 @@ class TestAutomaticRetries:
             await _asked(_retry_api(scripted((503, _SOON, "{}"))), "GET", record)
         with pytest.raises(NotFoundException):
             await _asked(_retry_api(scripted((404, _SOON, "{}"))), "GET", record)
+        with pytest.raises(UnauthorizedException):
+            await _asked(_retry_api(scripted((401, _SOON, "{}"))), "GET", record)
         await _asked(_retry_api(scripted(_OK)), "GET", record)
 
         assert asked == [

@@ -4068,7 +4068,7 @@ class DefaultApiClientUnitTest {
         @DisplayName("a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left")
         fun shouldRetryIsGivenEachFailedAttemptAndTheDecisionOfTheSdk() {
             val asked = mutableListOf<String>()
-            for (status in listOf(503, 404, 200)) {
+            for (status in listOf(503, 404, 401, 200)) {
                 sentWith("GET", status) { retry, byDefault -> asked.add("${retry.attempt} ${retry.statusCode} $byDefault") }
             }
             assertEquals(listOf("1 503 true", "2 503 true", "1 404 false", "2 404 false"), asked)

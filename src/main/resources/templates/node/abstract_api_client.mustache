@@ -580,8 +580,9 @@ export abstract class AbstractApiClient implements ApiClient {
           : AbstractApiClient.isRetryableFailure(failure) &&
             AbstractApiClient.idempotentMethods.has(method.toUpperCase());
       /* The decision of the caller takes the place of the rule for any status of 400 or more and
-       * for a dropped connection of any method (D1101). */
-      const shouldRetry = options?.shouldRetry;
+       * for a dropped connection of any method, but not for a 401, which the renewal of the
+       * credential answers (D1101). */
+      const shouldRetry = response?.statusCode === 401 ? undefined : options?.shouldRetry;
       const retryable =
         shouldRetry === undefined
           ? byDefault

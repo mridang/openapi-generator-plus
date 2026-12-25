@@ -37,7 +37,8 @@ final class RequestOptions
      *                                                  would retry it by its own rule, and its answer decides:
      *                                                  false stops, true retries. It is not asked when no retry is
      *                                                  left, when the body can be sent only once, when the timeout
-     *                                                  leaves no time for the wait, or after a timeout. What it
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     *                                                  leaves no time for the wait, or after a timeout or a 401. What it
      *                                                  throws ends the call.
      */
     public function __construct(

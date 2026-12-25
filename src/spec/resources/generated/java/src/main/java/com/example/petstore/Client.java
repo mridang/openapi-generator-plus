@@ -464,7 +464,7 @@ public final class Client implements ClientInterface {
      * @param params the values by name: a string, number or boolean, or a list of them
      * @return this builder
      */
-    public Builder defaultQueryParams(Map<String, Object> params) {
+    public Builder defaultQueryParams(Map<String, ?> params) {
       this.defaultQueryParams.putAll(params);
       return this;
     }

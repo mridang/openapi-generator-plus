@@ -672,7 +672,9 @@ class BaseApi {
           } else if (replayable &&
               retries < maxRetriesLeft &&
               (shouldRetry(response) ||
-                  (retryDecision != null && response.statusCode >= 400))) {
+                  (retryDecision != null &&
+                      response.statusCode >= 400 &&
+                      response.statusCode != 401))) {
             final delay = retryDelay(
               retries,
               response.headers,
@@ -686,7 +688,9 @@ class BaseApi {
               error: null,
             );
             if (_withinBudget(delay, budgetMs, elapsedMs) &&
-                (retryDecision?.call(retry, shouldRetry(response)) ?? true)) {
+                (response.statusCode == 401 ||
+                    (retryDecision?.call(retry, shouldRetry(response)) ??
+                        true))) {
               retries++;
               attempt++;
               run.beforeRetry(retry);

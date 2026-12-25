@@ -3853,7 +3853,7 @@ describe('automatic retries (TransportOptions.maxRetries)', () => {
   // bhv: retries973
   it('a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left', async () => {
     const asked: Array<[number, number, boolean]> = [];
-    for (const status of [503, 404, 200]) {
+    for (const status of [503, 404, 401, 200]) {
       await send(clientPlaying([reply(status)]), {
         shouldRetry: (retry, byDefault) => {
           asked.push([retry.attempt, retry.statusCode, byDefault]);

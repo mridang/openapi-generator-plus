@@ -35,7 +35,7 @@ module Petstore::Client
       # SDK would retry it by its own rule, before each retry that is still
       # possible, and its answer decides: +false+ stops, +true+ retries. It is
       # not called when no retry is left, when the body can be sent only once,
-      # when the timeout leaves no time for the wait, or after a timeout. What
+      # when the timeout leaves no time for the wait, or after a timeout or a 401. What
       # it raises ends the call.
       class SetPetAvatarOptions
         attr_reader :timeout, :headers, :max_retries, :raw_query, :raw_body, :should_retry

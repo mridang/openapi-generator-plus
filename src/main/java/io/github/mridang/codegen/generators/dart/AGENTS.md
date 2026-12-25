@@ -596,7 +596,7 @@ Test: `object_serializer_test.mustache` (errors206 to 208).
 
 ### Default query, retry decision, retry switch and match (D1100 to D1103)
 Rule (D1100): `BaseApi._withDefaultQuery` adds the defaults in `sendOnce` after the query of the call and before `_appendRawQuery`, so the Digest answer covers them. Rule (D1101): the retry loop is in `BaseApi._send`, so the callback never reaches the transport; `_send` names it `retryDecision`, because `shouldRetry` there is the rule of the SDK in `retry_after.dart`. It is asked after the budget check and before `_CallRun.beforeRetry`. Rule (D1102): `DartOperationView.maxRetriesArgument` prints `0`. Rule (D1103): `DartModelView.matches` leaves out a union with a list or bytes variant, which has no `isX`, and one whose free-form object variant is not the last: it is held as an `Object`, which every value is, so a later variant would never be called.
-Test: `pet_api_test`, `client_test`, `configuration_test` (options970 to 1103), `base_api_test`, `store_api_test` (retries971 to 1107), `composed_schema_test` (unions971, unions972).
+Test: `pet_api_test`, `client_test`, `configuration_test` (options970 to options973), `base_api_test`, `store_api_test` (retries971 to retries977), `composed_schema_test` (unions971, unions972).
 
 ## Gate lessons (what broke the gate and how to avoid it)
 

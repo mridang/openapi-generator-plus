@@ -58,7 +58,7 @@ impl ListPetMatchesOptions {
     /// asked before each retry that is still possible, with the attempt that failed and
     /// whether the SDK would retry it by its own rule, and its answer decides: `false`
     /// stops, `true` retries. It is not asked when no retry is left, when the body can be
-    /// sent only once, when the timeout leaves no time for the wait, or after a timeout.
+    /// sent only once, when the timeout leaves no time for the wait, or after a timeout or a 401.
     /// It runs inline in the call's task, so it must not block, and a panic in it unwinds
     /// to the caller.
     pub fn should_retry(

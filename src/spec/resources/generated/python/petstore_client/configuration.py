@@ -74,7 +74,7 @@ class Configuration:
 
     A parameter the call sends itself, as a documented parameter or in its raw
     query, wins over the default of the same name. The defaults go to every URL
-    the client calls, like a default header; the OAuth2 token requests do not
+    the client calls, like a default header; the OAuth2 token and OpenID Connect discovery requests do not
     carry them. A value is a string, number or boolean, or a list of them (the
     name repeats); a ``None`` value is left out.
     """
@@ -174,7 +174,7 @@ class ConfigurationBuilder:
 
         A parameter the call sends itself, as a documented parameter or in its
         raw query, wins over the default of the same name. The defaults go to
-        every URL the client calls, like a default header; the OAuth2 token
+        every URL the client calls, like a default header; the OAuth2 token and OpenID Connect discovery
         requests do not carry them.
 
         Args:

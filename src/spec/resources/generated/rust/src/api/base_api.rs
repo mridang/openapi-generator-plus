@@ -1134,6 +1134,8 @@ impl BaseApi {
             let status = response.status_code();
             let by_default =
                 should_retry(status, response.headers().get("x-should-retry").as_deref());
+            /* A 401 is answered by the renewal of the credential and never by the caller (D1101). */
+            let should_retry_of = should_retry_of.filter(|_| status != 401);
             if attempt < max_retries && status >= 400 && (should_retry_of.is_some() || by_default) {
                 let retry_after = response
                     .headers()
@@ -5044,6 +5046,7 @@ mod tests {
         for (status, expected) in [
             (503, vec![(1, 503, true), (2, 503, true)]),
             (404, vec![(1, 404, false), (2, 404, false)]),
+            (401, vec![]),
             (304, vec![]),
             (200, vec![]),
         ] {

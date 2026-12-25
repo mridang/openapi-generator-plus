@@ -1533,14 +1533,17 @@ class BaseApi:
                     raise
                 failure = error
                 by_default = method.upper() in _IDEMPOTENT_METHODS
+                asked = should_retry
             if response is not None:
                 by_default = _should_retry(
                     response.status_code, response.headers.get("x-should-retry")
                 )
+                # A 401 is answered by the renewal of the credential and never by the caller (D1101).
+                asked = should_retry if response.status_code != 401 else None
                 if (
                     attempt >= max_retries
                     or response.status_code < 400
-                    or (should_retry is None and not by_default)
+                    or (asked is None and not by_default)
                     or not _is_replayable(body)
                 ):
                     return response
@@ -1567,9 +1570,9 @@ class BaseApi:
                 status_code=response.status_code if response is not None else 0,
                 error=failure,
             )
-            if should_retry is not None:
+            if asked is not None:
                 try:
-                    wanted = should_retry(info, by_default)
+                    wanted = asked(info, by_default)
                 except BaseException:
                     if response is not None:
                         self._discard(response)

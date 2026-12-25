@@ -391,8 +391,10 @@ class DefaultApiClient internal constructor(
                     continue
                 }
             val byDefault = RetryPolicy.shouldRetry(response.statusCode, response.headers["x-should-retry"])
+            // A 401 is answered by the renewal of the credential and never by the caller (D1101).
+            val decision = shouldRetry.takeUnless { response.statusCode == 401 }
             val pause =
-                if (byDefault || (shouldRetry != null && response.statusCode >= 400)) {
+                if (byDefault || (decision != null && response.statusCode >= 400)) {
                     retryPause(attempt, maxRetries, response.headers["retry-after"], budget, response.headers["retry-after-ms"])
                 } else {
                     null
@@ -403,7 +405,7 @@ class DefaultApiClient internal constructor(
             val retry = retryInfo(attempt, pause, response.statusCode, null)
             val wanted =
                 try {
-                    shouldRetry == null || shouldRetry(retry, byDefault)
+                    decision == null || decision(retry, byDefault)
                 } catch (e: Throwable) {
                     response.discard()
                     throw e

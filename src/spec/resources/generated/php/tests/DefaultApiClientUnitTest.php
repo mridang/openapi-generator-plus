@@ -2887,6 +2887,7 @@ test('a shouldRetry is given each failed attempt and the decision of the SDK and
         [
             503 => [[1, 503, true, null], [2, 503, true, null]],
             404 => [[1, 404, false, null], [2, 404, false, null]],
+            401 => [],
             304 => [],
             200 => [],
         ] as $status => $expected

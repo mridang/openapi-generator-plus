@@ -908,10 +908,13 @@ module Petstore::Client
         begin
           response = transmit(method, url, current_headers, body, no_redirect, deadline, no_default_headers, timeout_ms, stream)
           by_default = retry_response?(response)
-          return response unless attempt < max_retries && (should_retry ? response.status.to_i >= 400 : by_default)
+          # A 401 is answered by the renewal of the credential and never by the caller (D1101).
+          decision = response.status.to_i == 401 ? nil : should_retry
+          return response unless attempt < max_retries && (decision ? response.status.to_i >= 400 : by_default)
         rescue Errors::NetworkException => e
           by_default = IDEMPOTENT_METHODS.include?(method.to_s.upcase)
-          raise unless attempt < max_retries && retryable_network_error?(e) && (should_retry || by_default)
+          decision = should_retry
+          raise unless attempt < max_retries && retryable_network_error?(e) && (decision || by_default)
 
           failure = e
         end
@@ -921,7 +924,7 @@ module Petstore::Client
         return give_up(failure, response) if out_of_time
 
         info = retry_info(attempt + 1, delay, response, failure) if on_retry || should_retry
-        return give_up(failure, response) if should_retry && info && retry_refused?(should_retry, info, by_default, response)
+        return give_up(failure, response) if decision && info && retry_refused?(decision, info, by_default, response)
 
         if retry_headers
           renewed = renewed_headers(retry_headers)

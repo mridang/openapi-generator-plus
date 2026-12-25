@@ -1327,7 +1327,7 @@ func TestBaseApiUnit_AShouldRetryThatAnswersTrueRetriesAStatusTheSDKWouldNotUpTo
 func TestBaseApiUnit_AShouldRetryIsGivenEachFailedAttemptAndTheDecisionOfTheSDKAndIsNotAskedForASuccessOrWithoutARetryLeft(t *testing.T) {
 	t.Parallel()
 	var asked []string
-	for _, status := range []int{503, 404, 304, 200} {
+	for _, status := range []int{503, 404, 401, 304, 200} {
 		server := serveAttempts(t, attemptReply{status: status}, attemptReply{status: status}, attemptReply{status: status})
 		_, _ = attemptCall{method: "GET", shouldRetry: func(retry RetryInfo, byDefault bool) bool {
 			asked = append(asked, fmt.Sprint(retry.Attempt, retry.StatusCode, byDefault, retry.Error))
