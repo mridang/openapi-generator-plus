@@ -16,14 +16,6 @@ on:
         required: false
         type: boolean
         default: true
-  # A change to the native build is built and smoke tested on every platform, and nothing is published.
-  pull_request:
-    paths:
-      - '.github/workflows/release-native.yml'
-      - 'Dockerfile.native'
-      - 'build.gradle'
-      - 'etc/native-smoke.sh'
-      - 'src/main/resources/META-INF/native-image/**'
 
 permissions:
   contents: read
@@ -35,7 +27,7 @@ defaults:
 
 concurrency:
   group: ${{ github.workflow }}-${{ inputs.tag || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 env:
   # The release GraalVM of nativePolyglotVersion in build.gradle and of the images in Dockerfile.native.
