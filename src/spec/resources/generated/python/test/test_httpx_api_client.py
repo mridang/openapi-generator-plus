@@ -254,6 +254,13 @@ class TestTheSameRequest:
         assert by_httpx == await send(DefaultApiClient(cleared))
         assert "User-Agent" not in "".join(by_httpx)
 
+        for client in (HttpxApiClient(_options().build()), DefaultApiClient(plain)):
+            with pytest.raises(ValueError, match="Not supported URL scheme ftp"):
+                await client._send_async(
+                    "GET", "ftp://127.0.0.1/things", {}, None, None
+                )
+            client.close()
+
         # The server stands in for a proxy, which gets the whole URL and its own credentials.
         proxied = (
             TransportOptions.builder()
@@ -324,9 +331,6 @@ class TestTheSameRequest:
         assert (
             await _get(proxied, chasm_internal_http_url, "/test/echo")
         ).status_code == 200
-        for client in (HttpxApiClient(proxied), DefaultApiClient(proxied)):
-            with pytest.raises(ValueError, match="Not supported URL scheme ftp"):
-                await client._send_async("GET", "ftp://127.0.0.1/x", {}, None, None)
         with pytest.raises(ApiException) as refused:
             await _get(
                 _options().proxy(f"http://{proxy_auth_host_port}").build(),
