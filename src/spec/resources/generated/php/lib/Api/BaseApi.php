@@ -1418,15 +1418,7 @@ class BaseApi
                         $omitHeaders,
                         $compress
                     )
-                    : $this->apiClient->sendRequest(
-                        $method,
-                        $url,
-                        $headersForAttempt(),
-                        $serializedBody,
-                        false,
-                        false,
-                        $omitHeaders
-                    );
+                    : $this->apiClient->sendRequest($method, $url, $headersForAttempt(), $serializedBody);
                 $statusCode = $response->statusCode;
                 $responseHeaders = $response->headers;
 
@@ -1465,15 +1457,7 @@ class BaseApi
                                 $omitHeaders,
                                 $compress
                             )
-                            : $this->apiClient->sendRequest(
-                                $method,
-                                $url,
-                                $replayHeaders(),
-                                $serializedBody,
-                                false,
-                                false,
-                                $omitHeaders
-                            );
+                            : $this->apiClient->sendRequest($method, $url, $replayHeaders(), $serializedBody);
                         $statusCode = $response->statusCode;
                         $responseHeaders = $response->headers;
                     }
@@ -1499,15 +1483,7 @@ class BaseApi
                             $omitHeaders,
                             $compress
                         )
-                        : $this->apiClient->sendRequest(
-                            $method,
-                            $url,
-                            $headersForAttempt(),
-                            $serializedBody,
-                            false,
-                            false,
-                            $omitHeaders
-                        );
+                        : $this->apiClient->sendRequest($method, $url, $headersForAttempt(), $serializedBody);
                     $statusCode = $response->statusCode;
                     $responseHeaders = $response->headers;
                 }
@@ -1761,16 +1737,8 @@ class BaseApi
             );
         }
         if ($this->apiClient instanceof StreamingApiClient) {
-            return $this->apiClient->sendStreaming(
-                $method,
-                $url,
-                $headers(),
-                $body,
-                $timeout,
-                $maxRetries,
-                $idleTimeoutMs,
-                $omitHeaders
-            );
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            return $this->apiClient->sendStreaming($method, $url, $headers(), $body, $timeout, $maxRetries, $idleTimeoutMs);
         }
 
         throw new \BadMethodCallException(

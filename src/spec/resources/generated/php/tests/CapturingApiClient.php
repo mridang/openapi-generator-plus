@@ -27,7 +27,6 @@ class CapturingApiClient implements ApiClient
         mixed $body,
         bool $noRedirect = false,
         bool $noDefaultHeaders = false,
-        array $omitDefaultHeaders = [],
     ): ApiHttpResponse {
         $this->capturedUrl = $url;
         $this->capturedHeaders = $headers;

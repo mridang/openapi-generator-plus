@@ -460,7 +460,6 @@ test('get external pet info uses the per operation server', function (): void {
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): \PetstoreClient\ApiHttpResponse {
             $this->requestedUrls[] = $url;
             return $this->transport->sendRequest(
@@ -798,7 +797,7 @@ function newBodyCapturingPetApi(): array
         }
 
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \PetstoreClient\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \PetstoreClient\ApiHttpResponse
         {
             $this->captured->body = $body instanceof BodySource
                 ? implode('', iterator_to_array($body->chunks(), false))
@@ -1017,13 +1016,13 @@ test('upload pet scan sends the chosen type inside the declared media range', fu
         }
 
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \PetstoreClient\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \PetstoreClient\ApiHttpResponse
         {
             return new \PetstoreClient\ApiHttpResponse(200, '', new ResponseHeaders([]));
         }
 
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        public function sendStreaming(string $method, string $url, array $headers, mixed $body, ?int $timeoutMs = null, ?int $maxRetries = null, ?int $idleTimeoutMs = null, array $omitDefaultHeaders = []): \PetstoreClient\ByteStream
+        public function sendStreaming(string $method, string $url, array $headers, mixed $body, ?int $timeoutMs = null, ?int $maxRetries = null, ?int $idleTimeoutMs = null): \PetstoreClient\ByteStream
         {
             $this->captured->sent[] = [
                 'headers' => $headers,
@@ -1148,7 +1147,7 @@ function newRawBodyCapturingPetApi(): array
         }
 
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \PetstoreClient\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \PetstoreClient\ApiHttpResponse
         {
             $this->captured->body = $body;
             $this->captured->headers = $headers;
@@ -1507,7 +1506,7 @@ function newHeaderCapturingPetApi(): array
         }
 
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \PetstoreClient\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \PetstoreClient\ApiHttpResponse
         {
             $this->captured->headers = $headers;
             return new \PetstoreClient\ApiHttpResponse(
@@ -1548,7 +1547,7 @@ function newSchemeCapturingPetApi(array $schemes): array
         }
 
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \PetstoreClient\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \PetstoreClient\ApiHttpResponse
         {
             $this->captured->headers = $headers;
             return new \PetstoreClient\ApiHttpResponse(
@@ -1580,7 +1579,7 @@ test('add pet uses the credential of the scheme the spec requires', function ():
         }
 
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \PetstoreClient\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \PetstoreClient\ApiHttpResponse
         {
             $this->captured->headers = $headers;
             return new \PetstoreClient\ApiHttpResponse(
@@ -2387,7 +2386,6 @@ test('a call to an external variant operation is sent to the URL of the generate
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): \PetstoreClient\ApiHttpResponse {
             $this->requestedUrls[] = $url;
             return $this->transport->sendRequest(
@@ -2507,26 +2505,43 @@ test('a default header named in omit headers is left out of that call and its re
     expect($server->header('X-Transport'))->toBeNull();
     expect($server->header('X-Transport', 1))->toBe('t');
 
-    /* A supplied transport is told the names, because its default headers are its own. */
-    $supplied = new class implements \PetstoreClient\ApiClient {
-        /** @var list<string> */
-        public array $omitted = [];
+    /* A hand-written transport declares the arguments of the interface and gets no other. The default
+     * headers of the configuration are left out for it too; its own are its own. */
+    $written = new class implements \PetstoreClient\ApiClient, \PetstoreClient\StreamingApiClient {
+        /** @var list<array{int, array<string, string>}> the number of arguments and the headers of each call */
+        public array $calls = [];
 
         public function close(): void
         {
         }
 
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \PetstoreClient\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \PetstoreClient\ApiHttpResponse
         {
-            $this->omitted = $omitDefaultHeaders;
+            $this->calls[] = [func_num_args(), $headers];
 
             return new \PetstoreClient\ApiHttpResponse(200, '', new ResponseHeaders([]));
         }
+
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        public function sendStreaming(string $method, string $url, array $headers, mixed $body, ?int $timeoutMs = null, ?int $maxRetries = null, ?int $idleTimeoutMs = null): ByteStream
+        {
+            $this->calls[] = [func_num_args(), $headers];
+
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            return new ByteStream(200, new ResponseHeaders([]), static fn (): ?string => null, static function (): void {
+            });
+        }
     };
-    (new PetApi($supplied, new Configuration('http://localhost')))
-        ->deletePet(7, new DeletePetOptions(omitHeaders: ['X-Team', 'x-other']));
-    expect($supplied->omitted)->toBe(['X-Team', 'x-other']);
+    $handWritten = new PetApi($written, new Configuration('http://localhost', ['X-Config' => 'c', 'X-Kept' => 'k']));
+    $handWritten->deletePet(7, new DeletePetOptions(omitHeaders: ['x-config']));
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $handWritten->getPetByIdWithStreamingResponse(7, options: new GetPetByIdOptions(omitHeaders: ['x-config']))->close();
+    expect(array_column($written->calls, 0))->toBe([4, 7]);
+    foreach (array_column($written->calls, 1) as $headers) {
+        expect($headers)->not->toHaveKey('X-Config');
+        expect($headers['X-Kept'])->toBe('k');
+    }
 })->group('options960');
 
 test('omit headers keeps a header of the call itself and the credential', function (): void {

@@ -561,7 +561,6 @@ function tokenRotatingApiClient(\ArrayObject $requests): ApiClient
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             $this->requests[] = ['url' => $url, 'headers' => $headers];
             if ($url === 'https://auth.example.com/token') {
@@ -592,7 +591,6 @@ test('a decode failure of a response carries the status the headers and the raw 
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             return new ApiHttpResponse(200, '[1, 2', new ResponseHeaders(['Content-Type' => 'application/json', 'x-request-id' => 'r1']));
@@ -1250,7 +1248,6 @@ test('skips deserialization for non json content type', function (): void {
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             return new ApiHttpResponse(200, 'hello', new ResponseHeaders(['Content-Type' => 'text/plain']));
         }
@@ -1289,7 +1286,6 @@ test('a text plain body for a model return is rejected naming the content type',
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             return new ApiHttpResponse(200, 'hello', new ResponseHeaders(['Content-Type' => $this->contentType]));
         }
@@ -1329,7 +1325,6 @@ test('an unexpected content type error names the operation rather than the HTTP 
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             return new ApiHttpResponse(200, 'hello', new ResponseHeaders(['Content-Type' => 'text/plain']));
         }
@@ -1359,7 +1354,6 @@ test('a binary return type gets the raw bytes of a JSON body', function (): void
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             return new ApiHttpResponse(200, '{"id":7,"name":"photo"}', new ResponseHeaders(['Content-Type' => 'application/json']));
@@ -1394,7 +1388,6 @@ test('vendor JSON media types such as application problem json are parsed as JSO
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             return new ApiHttpResponse(200, '{"title":"Not Found"}', new ResponseHeaders(['Content-Type' => 'application/problem+json']));
@@ -1998,7 +1991,6 @@ test('octet stream response decoded as base64 bytes', function (): void {
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             return new ApiHttpResponse(200, $this->body, new ResponseHeaders(['Content-Type' => 'application/octet-stream']));
@@ -2036,7 +2028,6 @@ test('image png response decoded as bytes', function (): void {
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             return new ApiHttpResponse(200, $this->body, new ResponseHeaders(['Content-Type' => 'image/png']));
         }
@@ -2075,7 +2066,6 @@ test('octet stream binary response roundtrips exactly via base64 decode', functi
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             return new ApiHttpResponse(200, $this->body, new ResponseHeaders(['Content-Type' => 'application/octet-stream']));
@@ -2112,7 +2102,6 @@ test('an empty binary response body yields no value', function (): void {
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             return new ApiHttpResponse(200, '', new ResponseHeaders(['Content-Type' => 'application/octet-stream']));
         }
@@ -2144,7 +2133,6 @@ test('an application json response is parsed to an object', function (): void {
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             return new ApiHttpResponse(200, '{"id":42,"name":"test"}', new ResponseHeaders(['Content-Type' => 'application/json']));
@@ -2178,7 +2166,6 @@ test('a text plain response returns a string', function (): void {
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             return new ApiHttpResponse(200, 'hello world', new ResponseHeaders(['Content-Type' => 'text/plain']));
         }
@@ -2212,7 +2199,6 @@ test('an empty response body yields a null result', function (): void {
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             return new ApiHttpResponse(200, '', new ResponseHeaders(['Content-Type' => 'application/octet-stream']));
         }
@@ -2405,7 +2391,6 @@ function alwaysUnauthorizedApiClient(\ArrayObject $requests, int $tokens): ApiCl
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             $this->requests[] = ['url' => $url, 'headers' => $headers];
             if ($url === 'https://auth.example.com/token') {
@@ -3614,7 +3599,6 @@ test('a text plain response is returned as raw text and never decoded even if it
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             return new ApiHttpResponse(200, 'aGVsbG8=', new ResponseHeaders(['Content-Type' => 'text/plain']));
         }
@@ -3814,7 +3798,6 @@ test('a string result under a binary content type is the decoded body never base
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             return new ApiHttpResponse(200, base64_encode("\x89PNG\r\n"), new ResponseHeaders(['Content-Type' => 'image/png']));
@@ -3869,7 +3852,6 @@ test('a response declared as bytes or string is returned unchanged whatever its 
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             return new ApiHttpResponse(200, '{"id":7,"name":"photo"}', new ResponseHeaders(['Content-Type' => 'application/json']));
@@ -4013,7 +3995,6 @@ function inFlightTransport(
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             $this->requests->append($url);
             $this->headersSeen?->append($headers);
@@ -4359,7 +4340,6 @@ function cancellationAwareTransport(\ArrayObject $tokens, \ArrayObject $values, 
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             $cancellation = CancellationScope::current();
             $this->tokens->append($cancellation);
@@ -4693,7 +4673,6 @@ test('a 401 on a streaming call refreshes the OAuth2 token and replays once befo
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             $this->issued++;
 
@@ -4713,7 +4692,6 @@ test('a 401 on a streaming call refreshes the OAuth2 token and replays once befo
             ?int $timeoutMs = null,
             ?int $maxRetries = null,
             ?int $idleTimeoutMs = null,
-            array $omitDefaultHeaders = [],
         ): ByteStream {
             $this->requests[] = ['url' => $url, 'headers' => $headers];
             $status = ($headers['Authorization'] ?? '') === 'Bearer t2' ? 200 : 401;

@@ -1246,7 +1246,6 @@ function inFlightTokenClient(\ArrayObject $requests, ApiHttpResponse ...$answers
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
-            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             $this->requests->append($url);
             $next = array_shift($this->answers);
