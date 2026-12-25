@@ -27,19 +27,19 @@ module Petstore::Client
       def delete_order_with_http_info: (Integer order_id, ?Options::DeleteOrderOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def delete_order_as_request: (Integer order_id, ?Options::DeleteOrderOptions? options) -> ::Petstore::Client::BuiltRequest
       def export_order_lines_stream: (?Options::ExportOrderLinesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
-      def export_order_lines_stream_as_request: (?Options::ExportOrderLinesOptions? options) -> ::Petstore::Client::BuiltRequest
+      def export_order_lines_stream_as_request: (?Options::ExportOrderLinesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::BuiltRequest
       def export_order_parts_stream: (?Options::ExportOrderPartsOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
-      def export_order_parts_stream_as_request: (?Options::ExportOrderPartsOptions? options) -> ::Petstore::Client::BuiltRequest
+      def export_order_parts_stream_as_request: (?Options::ExportOrderPartsOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::BuiltRequest
       def export_orders_stream: (?Options::ExportOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
-      def export_orders_stream_as_request: (?Options::ExportOrdersOptions? options) -> ::Petstore::Client::BuiltRequest
+      def export_orders_stream_as_request: (?Options::ExportOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::BuiltRequest
       def export_orders_sequence_stream: (?Options::ExportOrdersSequenceOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
-      def export_orders_sequence_stream_as_request: (?Options::ExportOrdersSequenceOptions? options) -> ::Petstore::Client::BuiltRequest
+      def export_orders_sequence_stream_as_request: (?Options::ExportOrdersSequenceOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::BuiltRequest
       def follow_orders: (?Options::FollowOrdersOptions? options) -> Models::Order
       def follow_orders_with_http_info: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::ApiResult[Models::Order]
       def follow_orders_with_streaming_response: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::ByteStream
       def follow_orders_as_request: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::BuiltRequest
       def follow_orders_stream: (?Options::FollowOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
-      def follow_orders_stream_as_request: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::BuiltRequest
+      def follow_orders_stream_as_request: (?Options::FollowOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::BuiltRequest
       def get_audit_trail: (?Options::GetAuditTrailOptions? options) -> Models::ApiResponse
       def get_audit_trail_with_http_info: (?Options::GetAuditTrailOptions? options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
       def get_audit_trail_with_streaming_response: (?Options::GetAuditTrailOptions? options) -> ::Petstore::Client::ByteStream
@@ -168,11 +168,11 @@ module Petstore::Client
       def trace_memo_with_http_info: (String memo_id, ?Options::TraceMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def trace_memo_as_request: (String memo_id, ?Options::TraceMemoOptions? options) -> ::Petstore::Client::BuiltRequest
       def watch_notices_stream: (?Options::WatchNoticesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
-      def watch_notices_stream_as_request: (?Options::WatchNoticesOptions? options) -> ::Petstore::Client::BuiltRequest
+      def watch_notices_stream_as_request: (?Options::WatchNoticesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::BuiltRequest
       def watch_order_envelopes_stream: (?Options::WatchOrderEnvelopesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
-      def watch_order_envelopes_stream_as_request: (?Options::WatchOrderEnvelopesOptions? options) -> ::Petstore::Client::BuiltRequest
+      def watch_order_envelopes_stream_as_request: (?Options::WatchOrderEnvelopesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::BuiltRequest
       def watch_orders_stream: (?Options::WatchOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
-      def watch_orders_stream_as_request: (?Options::WatchOrdersOptions? options) -> ::Petstore::Client::BuiltRequest
+      def watch_orders_stream_as_request: (?Options::WatchOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::BuiltRequest
     end
     class StoreApi < BaseApi
       def initialize: (?::Petstore::Client::ApiClient? api_client, ?::Petstore::Client::Configuration config, ?::Petstore::Client::Auth::Authenticator? authenticator, ?Hash[String, ::Petstore::Client::Auth::Authenticator] scheme_authenticators) -> void
@@ -200,16 +200,16 @@ module Petstore::Client
       def delete_order_as_request: (Integer order_id, ?Options::DeleteOrderOptions? options) -> ::Petstore::Client::BuiltRequest
       private def delete_order_call_description: (Integer order_id, ?Options::DeleteOrderOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def export_order_lines_stream: (?Options::ExportOrderLinesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
-      def export_order_lines_stream_as_request: (?Options::ExportOrderLinesOptions? options) -> ::Petstore::Client::BuiltRequest
+      def export_order_lines_stream_as_request: (?Options::ExportOrderLinesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::BuiltRequest
       private def export_order_lines_call_description: (?Options::ExportOrderLinesOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def export_order_parts_stream: (?Options::ExportOrderPartsOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
-      def export_order_parts_stream_as_request: (?Options::ExportOrderPartsOptions? options) -> ::Petstore::Client::BuiltRequest
+      def export_order_parts_stream_as_request: (?Options::ExportOrderPartsOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::BuiltRequest
       private def export_order_parts_call_description: (?Options::ExportOrderPartsOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def export_orders_stream: (?Options::ExportOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
-      def export_orders_stream_as_request: (?Options::ExportOrdersOptions? options) -> ::Petstore::Client::BuiltRequest
+      def export_orders_stream_as_request: (?Options::ExportOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::BuiltRequest
       private def export_orders_call_description: (?Options::ExportOrdersOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def export_orders_sequence_stream: (?Options::ExportOrdersSequenceOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
-      def export_orders_sequence_stream_as_request: (?Options::ExportOrdersSequenceOptions? options) -> ::Petstore::Client::BuiltRequest
+      def export_orders_sequence_stream_as_request: (?Options::ExportOrdersSequenceOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::BuiltRequest
       private def export_orders_sequence_call_description: (?Options::ExportOrdersSequenceOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def follow_orders: (?Options::FollowOrdersOptions? options) -> Models::Order
       def follow_orders_with_http_info: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::ApiResult[Models::Order]
@@ -217,7 +217,7 @@ module Petstore::Client
       def follow_orders_as_request: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::BuiltRequest
       private def follow_orders_call_description: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def follow_orders_stream: (?Options::FollowOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
-      def follow_orders_stream_as_request: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::BuiltRequest
+      def follow_orders_stream_as_request: (?Options::FollowOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::BuiltRequest
       private def follow_orders_stream_call_description: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def get_audit_trail: (?Options::GetAuditTrailOptions? options) -> Models::ApiResponse
       def get_audit_trail_with_http_info: (?Options::GetAuditTrailOptions? options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
@@ -380,13 +380,13 @@ module Petstore::Client
       def trace_memo_as_request: (String memo_id, ?Options::TraceMemoOptions? options) -> ::Petstore::Client::BuiltRequest
       private def trace_memo_call_description: (String memo_id, ?Options::TraceMemoOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def watch_notices_stream: (?Options::WatchNoticesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
-      def watch_notices_stream_as_request: (?Options::WatchNoticesOptions? options) -> ::Petstore::Client::BuiltRequest
+      def watch_notices_stream_as_request: (?Options::WatchNoticesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::BuiltRequest
       private def watch_notices_call_description: (?Options::WatchNoticesOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def watch_order_envelopes_stream: (?Options::WatchOrderEnvelopesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
-      def watch_order_envelopes_stream_as_request: (?Options::WatchOrderEnvelopesOptions? options) -> ::Petstore::Client::BuiltRequest
+      def watch_order_envelopes_stream_as_request: (?Options::WatchOrderEnvelopesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::BuiltRequest
       private def watch_order_envelopes_call_description: (?Options::WatchOrderEnvelopesOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
       def watch_orders_stream: (?Options::WatchOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
-      def watch_orders_stream_as_request: (?Options::WatchOrdersOptions? options) -> ::Petstore::Client::BuiltRequest
+      def watch_orders_stream_as_request: (?Options::WatchOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::BuiltRequest
       private def watch_orders_call_description: (?Options::WatchOrdersOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
     end
   end

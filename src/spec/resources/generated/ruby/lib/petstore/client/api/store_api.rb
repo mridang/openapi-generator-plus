@@ -434,10 +434,11 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param options [ExportOrderLinesOptions] per-call options: the optional timeout, headers and max_retries
+      # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
-      def export_order_lines_stream_as_request(options = nil)
-        build_request(export_order_lines_call_description(options))
+      def export_order_lines_stream_as_request(options = nil, stream_options = nil)
+        build_request(export_order_lines_call_description(options), stream_options)
       end
 
       # Checks the arguments of export_order_lines and describes its call.
@@ -489,10 +490,11 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param options [ExportOrderPartsOptions] per-call options: the optional timeout, headers and max_retries
+      # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
-      def export_order_parts_stream_as_request(options = nil)
-        build_request(export_order_parts_call_description(options))
+      def export_order_parts_stream_as_request(options = nil, stream_options = nil)
+        build_request(export_order_parts_call_description(options), stream_options)
       end
 
       # Checks the arguments of export_order_parts and describes its call.
@@ -544,10 +546,11 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param options [ExportOrdersOptions] per-call options: the optional timeout, headers and max_retries
+      # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
-      def export_orders_stream_as_request(options = nil)
-        build_request(export_orders_call_description(options))
+      def export_orders_stream_as_request(options = nil, stream_options = nil)
+        build_request(export_orders_call_description(options), stream_options)
       end
 
       # Checks the arguments of export_orders and describes its call.
@@ -599,10 +602,11 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param options [ExportOrdersSequenceOptions] per-call options: the optional timeout, headers and max_retries
+      # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
-      def export_orders_sequence_stream_as_request(options = nil)
-        build_request(export_orders_sequence_call_description(options))
+      def export_orders_sequence_stream_as_request(options = nil, stream_options = nil)
+        build_request(export_orders_sequence_call_description(options), stream_options)
       end
 
       # Checks the arguments of export_orders_sequence and describes its call.
@@ -736,10 +740,11 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param options [FollowOrdersOptions] per-call options: the optional timeout, headers and max_retries
+      # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
-      def follow_orders_stream_as_request(options = nil)
-        build_request(follow_orders_stream_call_description(options))
+      def follow_orders_stream_as_request(options = nil, stream_options = nil)
+        build_request(follow_orders_stream_call_description(options), stream_options)
       end
 
       # Checks the arguments of follow_orders and describes its call.
@@ -3766,10 +3771,11 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param options [WatchNoticesOptions] per-call options: the optional timeout, headers and max_retries
+      # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
-      def watch_notices_stream_as_request(options = nil)
-        build_request(watch_notices_call_description(options))
+      def watch_notices_stream_as_request(options = nil, stream_options = nil)
+        build_request(watch_notices_call_description(options), stream_options)
       end
 
       # Checks the arguments of watch_notices and describes its call.
@@ -3822,10 +3828,11 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param options [WatchOrderEnvelopesOptions] per-call options: the optional timeout, headers and max_retries
+      # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
-      def watch_order_envelopes_stream_as_request(options = nil)
-        build_request(watch_order_envelopes_call_description(options))
+      def watch_order_envelopes_stream_as_request(options = nil, stream_options = nil)
+        build_request(watch_order_envelopes_call_description(options), stream_options)
       end
 
       # Checks the arguments of watch_order_envelopes and describes its call.
@@ -3878,10 +3885,11 @@ module Petstore::Client
       # are those of the operation, and the call hook is not called.
       #
       # @param options [WatchOrdersOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
-      def watch_orders_stream_as_request(options = nil)
-        build_request(watch_orders_call_description(options))
+      def watch_orders_stream_as_request(options = nil, stream_options = nil)
+        build_request(watch_orders_call_description(options), stream_options)
       end
 
       # Checks the arguments of watch_orders and describes its call.

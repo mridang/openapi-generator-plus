@@ -4,13 +4,16 @@
       # are those of the operation, and the call hook is not called.
       #
 {{>api/operation_doc_args}}
+{{#vendorExtensions.rubyOp.streamOnlyBlocks}}
+      # @param stream_options [StreamOptions, nil] the stream settings; the last event id of an event stream is sent
+{{/vendorExtensions.rubyOp.streamOnlyBlocks}}
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
 {{#vendorExtensions.rubyOp.deprecations}}
       # @deprecated This operation is deprecated.
 {{/vendorExtensions.rubyOp.deprecations}}
-      def {{vendorExtensions.op.asRequestName}}({{{vendorExtensions.rubyOp.callDeclParams}}})
-        build_request({{{vendorExtensions.rubyOp.describeName}}}({{{vendorExtensions.rubyOp.callArgs}}}))
+      def {{vendorExtensions.op.asRequestName}}({{{vendorExtensions.rubyOp.requestDeclParams}}})
+        build_request({{{vendorExtensions.rubyOp.describeName}}}({{{vendorExtensions.rubyOp.callArgs}}}){{{vendorExtensions.rubyOp.requestStreamArg}}})
       end
 
       # Checks the arguments of {{operationId}} and describes its call.

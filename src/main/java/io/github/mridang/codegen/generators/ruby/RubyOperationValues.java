@@ -438,6 +438,8 @@ final class RubyOperationValues {
         }
         view.put("errorSchemas", errors);
         view.put("invokeMethod", call.callStreamsBinary() ? "invoke_api_for_stream" : "invoke_api_for_result");
+        view.put("requestDeclParams", view.get(call.callStreamOnly() ? "streamDeclParams" : "callDeclParams"));
+        view.put("requestStreamArg", call.callStreamOnly() ? ", stream_options" : "");
         view.put("describeName", describeName(Objects.toString(decorators.get("helperName"), "")));
         view.put("returnDoc", op.isResponseFile ? "StringIO"
                 : call.callReturns() ? (op.returnType == null ? "" : op.returnType) : "nil");

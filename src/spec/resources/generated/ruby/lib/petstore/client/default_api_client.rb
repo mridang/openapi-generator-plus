@@ -901,14 +901,14 @@ module Petstore::Client
               # attacker-controlled host on a malicious 302.
               # A default header or an authenticator's header is removed by the
               # same rule: the redaction list (key, token, secret). The
-              # idempotency key belongs to the call and follows it, so the
-              # words of its name do not make it a credential.
-              idempotency_header = @transport_options.idempotency_header.to_s.downcase
+              # idempotency key and the attempt number belong on every hop of
+              # the call, so the words of their names do not make them credentials.
+              own_names = [@transport_options.idempotency_header, @transport_options.attempt_header].compact.map(&:downcase)
               redirect_headers.delete_if do |k, _v|
                 lower = k.to_s.downcase
                 %w[authorization cookie proxy-authenticate proxy-authorization set-cookie www-authenticate].include?(lower) ||
                   EXTRA_SENSITIVE_HEADER_NAMES.include?(lower) ||
-                  (lower != idempotency_header && TransportOptions.sensitive_header?(lower))
+                  (!own_names.include?(lower) && TransportOptions.sensitive_header?(lower))
               end
             end
             if next_body.nil?

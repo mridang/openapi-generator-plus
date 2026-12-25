@@ -30,7 +30,7 @@ module {{moduleName}}
 {{#operation}}
 {{#vendorExtensions.rubyOp.streamOnlyBlocks}}
       def {{vendorExtensions.op.streamMethodName}}: ({{{vendorExtensions.rubyOp.rbsStreamArgs}}}) -> ::{{moduleName}}::{{{returnType}}}
-      def {{vendorExtensions.op.asRequestName}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::BuiltRequest
+      def {{vendorExtensions.op.asRequestName}}: ({{{vendorExtensions.rubyOp.rbsStreamArgs}}}) -> ::{{moduleName}}::BuiltRequest
 {{/vendorExtensions.rubyOp.streamOnlyBlocks}}
 {{#vendorExtensions.rubyOp.callBlocks}}
       def {{operationId}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> {{{vendorExtensions.rbsMethodReturn}}}
@@ -50,7 +50,7 @@ module {{moduleName}}
 {{#operation}}
 {{#vendorExtensions.rubyOp.streamOnlyBlocks}}
       def {{vendorExtensions.op.streamMethodName}}: ({{{vendorExtensions.rubyOp.rbsStreamArgs}}}) -> ::{{moduleName}}::{{{returnType}}}
-      def {{vendorExtensions.op.asRequestName}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::BuiltRequest
+      def {{vendorExtensions.op.asRequestName}}: ({{{vendorExtensions.rubyOp.rbsStreamArgs}}}) -> ::{{moduleName}}::BuiltRequest
       private def {{{vendorExtensions.rubyOp.describeName}}}: ({{{vendorExtensions.rubyOp.rbsCallArgs}}}) -> ::{{moduleName}}::Api::BaseApi::CallDescription
 {{/vendorExtensions.rubyOp.streamOnlyBlocks}}
 {{#vendorExtensions.rubyOp.callBlocks}}

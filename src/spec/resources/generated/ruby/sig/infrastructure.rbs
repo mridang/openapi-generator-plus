@@ -1419,7 +1419,7 @@ module Petstore::Client
       def prepare_call: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, untyped, bool, untyped) -> PreparedCall
       def encode_body: (PreparedCall, Hash[String, String], untyped, String?, bool) -> [untyped, String?]
       def attempt_headers: (PreparedCall, Integer) -> Hash[String, String]
-      def build_request: (CallDescription) -> BuiltRequest
+      def build_request: (CallDescription, ?StreamOptions?) -> BuiltRequest
       def event_stream_headers: (Hash[String, String], untyped) -> Hash[String, String]
       def at_request_url: (CallDescription) -> CallDescription
       def absolute_http_url?: (untyped) -> bool

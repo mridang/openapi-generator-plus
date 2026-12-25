@@ -123,8 +123,13 @@ module Petstore::Client
       end
       def export_order_lines_stream(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
-      sig { params(options: T.nilable(Options::ExportOrderLinesOptions)).returns(::Petstore::Client::BuiltRequest) }
-      def export_order_lines_stream_as_request(options = T.unsafe(nil)); end
+      sig do
+        params(
+          options: T.nilable(Options::ExportOrderLinesOptions),
+          stream_options: T.nilable(::Petstore::Client::StreamOptions)
+        ).returns(::Petstore::Client::BuiltRequest)
+      end
+      def export_order_lines_stream_as_request(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
       sig do
         params(
@@ -134,8 +139,13 @@ module Petstore::Client
       end
       def export_order_parts_stream(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
-      sig { params(options: T.nilable(Options::ExportOrderPartsOptions)).returns(::Petstore::Client::BuiltRequest) }
-      def export_order_parts_stream_as_request(options = T.unsafe(nil)); end
+      sig do
+        params(
+          options: T.nilable(Options::ExportOrderPartsOptions),
+          stream_options: T.nilable(::Petstore::Client::StreamOptions)
+        ).returns(::Petstore::Client::BuiltRequest)
+      end
+      def export_order_parts_stream_as_request(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
       sig do
         params(
@@ -145,8 +155,13 @@ module Petstore::Client
       end
       def export_orders_stream(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
-      sig { params(options: T.nilable(Options::ExportOrdersOptions)).returns(::Petstore::Client::BuiltRequest) }
-      def export_orders_stream_as_request(options = T.unsafe(nil)); end
+      sig do
+        params(
+          options: T.nilable(Options::ExportOrdersOptions),
+          stream_options: T.nilable(::Petstore::Client::StreamOptions)
+        ).returns(::Petstore::Client::BuiltRequest)
+      end
+      def export_orders_stream_as_request(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
       sig do
         params(
@@ -156,8 +171,13 @@ module Petstore::Client
       end
       def export_orders_sequence_stream(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
-      sig { params(options: T.nilable(Options::ExportOrdersSequenceOptions)).returns(::Petstore::Client::BuiltRequest) }
-      def export_orders_sequence_stream_as_request(options = T.unsafe(nil)); end
+      sig do
+        params(
+          options: T.nilable(Options::ExportOrdersSequenceOptions),
+          stream_options: T.nilable(::Petstore::Client::StreamOptions)
+        ).returns(::Petstore::Client::BuiltRequest)
+      end
+      def export_orders_sequence_stream_as_request(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
       sig { params(options: T.nilable(Options::FollowOrdersOptions)).returns(Models::Order) }
       def follow_orders(options = T.unsafe(nil)); end
@@ -183,8 +203,13 @@ module Petstore::Client
       end
       def follow_orders_stream(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
-      sig { params(options: T.nilable(Options::FollowOrdersOptions)).returns(::Petstore::Client::BuiltRequest) }
-      def follow_orders_stream_as_request(options = T.unsafe(nil)); end
+      sig do
+        params(
+          options: T.nilable(Options::FollowOrdersOptions),
+          stream_options: T.nilable(::Petstore::Client::StreamOptions)
+        ).returns(::Petstore::Client::BuiltRequest)
+      end
+      def follow_orders_stream_as_request(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
       sig { params(options: T.nilable(Options::GetAuditTrailOptions)).returns(Models::ApiResponse) }
       def get_audit_trail(options = T.unsafe(nil)); end
@@ -874,8 +899,13 @@ module Petstore::Client
       end
       def watch_notices_stream(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
-      sig { params(options: T.nilable(Options::WatchNoticesOptions)).returns(::Petstore::Client::BuiltRequest) }
-      def watch_notices_stream_as_request(options = T.unsafe(nil)); end
+      sig do
+        params(
+          options: T.nilable(Options::WatchNoticesOptions),
+          stream_options: T.nilable(::Petstore::Client::StreamOptions)
+        ).returns(::Petstore::Client::BuiltRequest)
+      end
+      def watch_notices_stream_as_request(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
       sig do
         params(
@@ -885,8 +915,13 @@ module Petstore::Client
       end
       def watch_order_envelopes_stream(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
-      sig { params(options: T.nilable(Options::WatchOrderEnvelopesOptions)).returns(::Petstore::Client::BuiltRequest) }
-      def watch_order_envelopes_stream_as_request(options = T.unsafe(nil)); end
+      sig do
+        params(
+          options: T.nilable(Options::WatchOrderEnvelopesOptions),
+          stream_options: T.nilable(::Petstore::Client::StreamOptions)
+        ).returns(::Petstore::Client::BuiltRequest)
+      end
+      def watch_order_envelopes_stream_as_request(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
       sig do
         params(
@@ -896,8 +931,13 @@ module Petstore::Client
       end
       def watch_orders_stream(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
-      sig { params(options: T.nilable(Options::WatchOrdersOptions)).returns(::Petstore::Client::BuiltRequest) }
-      def watch_orders_stream_as_request(options = T.unsafe(nil)); end
+      sig do
+        params(
+          options: T.nilable(Options::WatchOrdersOptions),
+          stream_options: T.nilable(::Petstore::Client::StreamOptions)
+        ).returns(::Petstore::Client::BuiltRequest)
+      end
+      def watch_orders_stream_as_request(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
     end
   end
 end

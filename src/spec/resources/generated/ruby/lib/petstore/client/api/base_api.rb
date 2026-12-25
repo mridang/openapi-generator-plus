@@ -632,13 +632,18 @@ module Petstore::Client
       end
 
       # The request that the call described by +call+ would send first, without
-      # sending it and without calling the call hook (D964).
-      def build_request(call)
+      # sending it and without calling the call hook (D964). The first request of an
+      # event stream carries the last event id of +stream_options+.
+      def build_request(call, stream_options = nil)
         method, path, query_params, header_params, body, accepts, content_type = call.arguments
         options = call.settings[:request_options]
         raw_body = call.settings.fetch(:raw_body, false)
         transport_call_options(options)
-        header_params = event_stream_headers(header_params, options) if accepts.include?('text/event-stream')
+        if accepts.include?('text/event-stream')
+          header_params = event_stream_headers(header_params, options)
+          last_event_id = stream_options&.last_event_id.to_s
+          header_params['Last-Event-ID'] = last_event_id unless last_event_id.empty?
+        end
         prepared = prepare_call(method, path, query_params, header_params, body, accepts, content_type, call.auth, raw_body, options)
         headers = authenticated_headers(attempt_headers(prepared, 1), prepared.auth, method, prepared.url, prepared.own_headers)
         serialized_body, compressed = encode_body(prepared, headers, body, content_type, raw_body)
@@ -680,8 +685,10 @@ module Petstore::Client
 
         method, _path, _query_params, header_params, body, accepts, content_type = call.arguments
         no_query = {} # : Hash[String, untyped]
+        # A fragment is never sent, and a query appended after it would be lost.
+        target = request_url.sub(/#.*\z/m, '')
         auth = credential_allowed?(request_url, @config.base_url, []) ? call.auth : NO_AUTH
-        CallDescription.new([method, request_url, no_query, header_params, body, accepts, content_type], auth, call.settings)
+        CallDescription.new([method, target, no_query, header_params, body, accepts, content_type], auth, call.settings)
       end
 
       # Whether +text+ is an http or https URL with a host.

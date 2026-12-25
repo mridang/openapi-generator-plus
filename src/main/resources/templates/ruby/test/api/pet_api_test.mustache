@@ -2552,7 +2552,7 @@ describe {{moduleName}}::Api::PetApi do
     it 'a call with a request url is sent there and returns the typed model' do
       with_pets do |server|
         api = controlled_pet_api(server)
-        pet = api.get_pet_by_id(1, get_options(request_url: "#{server.url}/saved/link?token=a%2Fb", raw_query: 'extra=1'))
+        pet = api.get_pet_by_id(1, get_options(request_url: "#{server.url}/saved/link?token=a%2Fb#part", raw_query: 'extra=1'))
         _(pet.name).must_equal 'rex'
         _(server.requests.first.line).must_equal 'GET /saved/link?token=a%2Fb&extra=1'
         _(server.requests.first.headers['authorization']).must_equal 'Bearer t0'
@@ -2619,11 +2619,12 @@ describe {{moduleName}}::Api::PetApi do
       _([named.filename, named.content_type, named.length]).must_equal ['scan.bin', 'image/x-scan', 4]
 
       # An unnamed part of an ordered body has no field name to fall back to.
-      parts = {{moduleName}}::ValueSerializer.ordered_parts([named, source], [], nil)
+      parts = {{moduleName}}::ValueSerializer.ordered_parts([named, source, source.with_filename('a.pdf')], [], nil)
       _headers, written = {{moduleName}}::DefaultApiClient.new.write_multipart({}, parts)
       text = written.open.read
       _(text).must_include "Content-Disposition: form-data; filename=\"scan.bin\"\r\nContent-Type: image/x-scan\r\n"
       _(text).must_include "Content-Disposition: form-data\r\nContent-Type: application/octet-stream\r\n"
+      _(text).must_include "Content-Disposition: form-data; filename=\"a.pdf\"\r\nContent-Type: application/pdf\r\n"
 
       # A single use stream is sent once, whichever of its copies sends it.
       once = {{moduleName}}::BodySource.once(StringIO.new('data'))
@@ -2679,6 +2680,14 @@ describe {{moduleName}}::Api::PetApi do
 
         _(api.get_pet_by_id_as_request(7).body).must_be_nil
         _(-> { api.get_pet_by_id_as_request(7, get_options(timeout: 0)) }).must_raise ArgumentError
+
+        # An event stream takes its stream options here too, and has the headers of its first request.
+        sent_before = server.requests.length
+        store = {{moduleName}}::Api::StoreApi.new(nil, {{moduleName}}::Configuration.builder.base_url(server.url).build)
+        events = store.watch_notices_stream_as_request(nil, {{moduleName}}::StreamOptions.new(last_event_id: '42')).headers
+        _(events.slice('Accept', 'Cache-Control', 'Accept-Encoding', 'Last-Event-ID').values).must_equal %w[text/event-stream no-cache identity 42]
+        _(store.watch_notices_stream_as_request.headers).wont_include 'Last-Event-ID'
+        _(server.requests.length).must_equal sent_before
       end
     end
 

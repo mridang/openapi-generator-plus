@@ -2886,6 +2886,14 @@ describe Petstore::Client::Api::BaseApi do
       send_things(controlled_api(server, numbered_options, auth: RenewedElsewhereAuthenticator.new))
       _(server.values('X-Attempt-Number')).must_equal %w[1 2 1]
     end
+
+    # The number belongs on every hop, whatever the header is called.
+    with_replies do |other|
+      with_replies([307, "Location: #{other.url}/things"]) do |server|
+        send_things(controlled_api(server, Petstore::Client::TransportOptions.builder.attempt_header('X-Attempt-Key')))
+        _(other.values('X-Attempt-Key')).must_equal ['1']
+      end
+    end
   end
 
   # bhv: retries961

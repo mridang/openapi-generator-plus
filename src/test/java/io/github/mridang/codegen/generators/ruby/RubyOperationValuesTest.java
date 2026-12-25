@@ -359,6 +359,11 @@ class RubyOperationValuesTest {
         assertEquals("list_pets_call_description", decide(operation(), decorators).get("describeName"));
         decorators.put("signatureArgsNoServer", List.of(slotArgument("pet_id", "path", false)));
         assertEquals("pet_id, server: server", decide(withFlags(false, true), decorators).get("describeArgs"));
+        assertEquals("pet_id", decide(operation(), decorators).get("requestDeclParams"));
+        assertEquals("", decide(operation(), decorators).get("requestStreamArg"));
+        decorators.put("streamOnly", true);
+        assertEquals("pet_id, stream_options = nil", decide(operation(), decorators).get("requestDeclParams"));
+        assertEquals(", stream_options", decide(operation(), decorators).get("requestStreamArg"));
         decorators.put("pagination", Map.of("isUrlPaged", true));
         assertEquals("pet_id", decide(withFlags(false, true), decorators).get("describeArgs"));
     }
