@@ -370,7 +370,7 @@ public final class JavaOperationView {
 
     /** The {@code @deprecated} documentation line of a deprecated operation, or no item when it is not. */
     public List<String> deprecatedDocLines() {
-        return line(operation.isDeprecated, "@deprecated This operation is deprecated.");
+        return line(operation.isDeprecated, "@deprecated " + DecidedOperationView.of(operation).opDeprecationDoc());
     }
 
     /** One line of text when the condition holds, or no item. */

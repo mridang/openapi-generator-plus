@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.swift;
 
+import java.util.regex.Pattern;
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
 import io.github.mridang.codegen.generators.model.DocExamples;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
@@ -411,6 +413,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         
             filePlan.add("readme.mustache", "", "README.md");
             filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("reference.mustache", "", "REFERENCE.md");
             filePlan.add("configuration.mustache", srcDir, "Configuration.swift");
             filePlan.add("transport_options.mustache", srcDir, "TransportOptions.swift");
             filePlan.add("server_configuration.mustache", srcDir, "ServerConfiguration.swift");
@@ -959,5 +962,44 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @Override
     protected String interfaceName(String className) {
         return className + "Protocol";
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        return new ReferenceSyntax()
+                .argument("*", "%{name}: %{value}")
+                .argument("*?", "")
+                .parameter("*", "%{name}: %{type}")
+                .options("%{type}(%{fields})", "%{name}: %{value}")
+                .literals(BetterSwiftCodegen::referenceLiteral)
+                .imports(BetterSwiftCodegen::referenceImports);
+    }
+
+    private static final Pattern COMMA = Pattern.compile(", ");
+    private static final Pattern UUID_BYTES = Pattern.compile("UUID\\(uuid: \\(([0-9, ]+)\\)\\)");
+
+    /** A literal with a UUID written as its text, which reads better than its sixteen bytes. */
+    private static String referenceLiteral(String text) {
+        return UUID_BYTES.matcher(text).replaceAll(match -> {
+            long high = 0;
+            long low = 0;
+            int index = 0;
+            for (final String each : COMMA.split(match.group(1), -1)) {
+                if (index++ < 8) {
+                    high = high << 8 | Long.parseLong(each);
+                } else {
+                    low = low << 8 | Long.parseLong(each);
+                }
+            }
+            return "UUID(uuidString: \"" + new java.util.UUID(high, low) + "\")!";
+        });
+    }
+
+    /** The import of Foundation, for an example that names one of its types. */
+    private static List<String> referenceImports(List<String> values, List<String> types) {
+        final List<String> code = new ArrayList<>(values);
+        code.addAll(types);
+        return ReferenceSyntax.namesIn(code, List.of("Data", "Date", "DateComponents", "Decimal", "UUID", "URL")::contains)
+                .isEmpty() ? List.of() : List.of("import Foundation");
     }
 }

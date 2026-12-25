@@ -10,7 +10,7 @@
       # @return [BuiltRequest] the finished request
       # @raise [ArgumentError] if an argument is missing or not valid
 {{#vendorExtensions.rubyOp.deprecations}}
-      # @deprecated This operation is deprecated.
+      # @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.rubyOp.deprecations}}
       def {{vendorExtensions.op.asRequestName}}({{{vendorExtensions.rubyOp.requestDeclParams}}})
         build_request({{{vendorExtensions.rubyOp.describeName}}}({{{vendorExtensions.rubyOp.callArgs}}}){{{vendorExtensions.rubyOp.requestStreamArg}}})

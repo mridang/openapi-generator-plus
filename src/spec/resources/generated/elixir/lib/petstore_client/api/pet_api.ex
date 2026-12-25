@@ -3638,7 +3638,7 @@ defmodule PetstoreClient.Api.PetApi do
   @doc """
   Finds Pets by status
 
-  **Deprecated**: This operation is deprecated.
+  **Deprecated**: This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 
   ## Parameters
 
@@ -3665,7 +3665,7 @@ defmodule PetstoreClient.Api.PetApi do
     * [Find out more about filtering](https://example.com/docs/filtering)
 
   """
-  @deprecated "This operation is deprecated."
+  @deprecated "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
   @spec find_pets_by_status(
           t(),
           PetstoreClient.Api.Options.FindPetsByStatusOptions.t() | nil,
@@ -3699,7 +3699,7 @@ defmodule PetstoreClient.Api.PetApi do
   @doc """
   Bang version of `find_pets_by_status`. Raises on error.
   """
-  @deprecated "This operation is deprecated."
+  @deprecated "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
   @spec find_pets_by_status!(
           t(),
           PetstoreClient.Api.Options.FindPetsByStatusOptions.t() | nil,
@@ -3721,7 +3721,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * [Find out more about filtering](https://example.com/docs/filtering)
   """
-  @deprecated "This operation is deprecated."
+  @deprecated "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
   @spec find_pets_by_status_with_http_info(
           t(),
           PetstoreClient.Api.Options.FindPetsByStatusOptions.t() | nil,
@@ -5136,7 +5136,7 @@ defmodule PetstoreClient.Api.PetApi do
   @doc """
   Get the pet's passport
 
-  Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
+  Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
 
   ## Parameters
     * `pet_id` - integer()

@@ -258,11 +258,11 @@ type PetApiInterface interface {
 	FindPetsBornOnWithHTTPInfo(ctx context.Context, bornOn civil.Date, callOptions ...RequestOption) (*ApiResult[[]Pet], error)
 	// The FindPetsByStatus operation.
 	//
-	// Deprecated: This operation is deprecated.
+	// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 	FindPetsByStatus(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) ([]Pet, error)
 	// The FindPetsByStatus operation with its status code, headers and body.
 	//
-	// Deprecated: This operation is deprecated.
+	// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 	FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*ApiResult[[]Pet], error)
 	// The GetExternalPetInfo operation.
 	GetExternalPetInfo(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions ...RequestOption) (*Pet, error)
@@ -1985,7 +1985,7 @@ func (a *PetApi) FindPetsBornOnWithHTTPInfo(ctx context.Context, bornOn civil.Da
 //
 // GET /pet/findByStatus
 //
-// Deprecated: This operation is deprecated.
+// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 func (a *PetApi) FindPetsByStatus(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) ([]Pet, error) {
 	var empty []Pet
 	result, err := a.FindPetsByStatusWithHTTPInfo(ctx, options, callOptions...)
@@ -2004,7 +2004,7 @@ func (a *PetApi) FindPetsByStatus(ctx context.Context, options *opts.FindPetsByS
 // FindPetsByStatusWithHTTPInfo Finds Pets by status, with its status code, headers and body.
 // See https://example.com/docs/filtering Find out more about filtering
 //
-// Deprecated: This operation is deprecated.
+// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 func (a *PetApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (_ *ApiResult[[]Pet], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
@@ -3196,7 +3196,7 @@ func (a *PetApi) GetPetByNoteWithHTTPInfo(ctx context.Context, options *opts.Get
 }
 
 // GetPetPassport Get the pet's passport
-// Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
+// Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)

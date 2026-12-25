@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.node;
 
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
@@ -190,6 +191,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         
             filePlan.add("readme.mustache", "", "README.md");
             filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("reference.mustache", "", "REFERENCE.md");
             filePlan.add("clock.mustache", "src", "clock.ts");
             filePlan.add("api_client.mustache", "src", "api-client.ts");
             filePlan.add("abstract_api_client.mustache", "src", "abstract-api-client.ts");
@@ -2528,5 +2530,33 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected String scopeStringLiteral(final String name) {
         return stringLiteralBody(name, '"');
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("*?", "undefined")
+                .parameter("*", "%{name}: %{type}")
+                .options("{ %{fields} }", "%{name}: %{value}")
+                .fieldType(BetterNodeCodegen::referenceFieldType)
+                .literals(text -> DECODED_BYTES.matcher(text).replaceAll("new Uint8Array(Buffer.from($1, 'base64'))"))
+                .names(this::referenceNames);
+    }
+
+    private static final Pattern DECODED_BYTES = Pattern.compile("decodeBase64\\(('[^']*')\\)");
+
+    /** The type of a parameter of an example: a file is passed as a body source. */
+    private static String referenceFieldType(CodegenParameter parameter) {
+        return parameter.isBinary || parameter.isFile || (parameter.items != null && parameter.items.isBinary)
+                ? parameter.dataType.replace("Uint8Array", "BodySource") : parameter.dataType;
+    }
+
+    /** The names an example imports: the models and the classes of the package it uses. */
+    private List<String> referenceNames(List<String> values, List<String> types) {
+        final List<String> code = new ArrayList<>(values);
+        code.addAll(types.stream().filter(type -> !type.endsWith("Options")).toList());
+        final Set<String> exported = Set.of("BodySource", "SecretString", "Decimal", "URI", "UUID");
+        return ReferenceSyntax.namesIn(code, name -> exported.contains(name) || isModelOrItsEnum(name));
     }
 }

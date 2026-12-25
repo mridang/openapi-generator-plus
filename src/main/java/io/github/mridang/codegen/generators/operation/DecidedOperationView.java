@@ -25,6 +25,7 @@ public final class DecidedOperationView {
     private final Function<String, Object> decided;
     private UnaryOperator<String> signatureType = UnaryOperator.identity();
     private UnaryOperator<String> docProse = UnaryOperator.identity();
+    private UnaryOperator<String> deprecationDoc = UnaryOperator.identity();
     private UnaryOperator<String> docBlock = UnaryOperator.identity();
     private UnaryOperator<String> literalBody = UnaryOperator.identity();
 
@@ -42,6 +43,45 @@ public final class DecidedOperationView {
     /** Whether the operation is deprecated. */
     public boolean opDeprecated() {
         return operation.isDeprecated;
+    }
+
+    /** The text of the deprecation marker as the language writes prose in documentation. */
+    public String opDeprecationDoc() {
+        return deprecationDoc.apply(deprecationMessage());
+    }
+
+    /** The text of the deprecation marker as the body of a string literal. */
+    public String opDeprecationLiteral() {
+        return literalBody.apply(deprecationMessage());
+    }
+
+    /**
+     * Gives the view the language's spelling of the deprecation text in a documentation comment, which is
+     * one line of text the document wrote.
+     *
+     * @param spelling the spelling of the text
+     * @return this view
+     */
+    public DecidedOperationView withDeprecationSpelling(UnaryOperator<String> spelling) {
+        this.deprecationDoc = spelling;
+        return this;
+    }
+
+    /** The text of the deprecation marker as the document has it. */
+    String deprecationMessage() {
+        final Object message = decided.apply("deprecationMessage");
+        return message == null ? LifecycleNotes.DEPRECATED : String.valueOf(message);
+    }
+
+    /**
+     * The view the generator gave an operation, or a view without decisions when it gave none.
+     *
+     * @param operation the operation
+     * @return the view
+     */
+    public static DecidedOperationView of(CodegenOperation operation) {
+        return operation.vendorExtensions.get("decided") instanceof DecidedOperationView view
+                ? view : new DecidedOperationView(operation, key -> null);
     }
 
     /** The printed return type, or null when the operation returns nothing. */

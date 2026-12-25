@@ -43,7 +43,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.go.paramsName}}(ctx contex
 // The arguments are those of the operation, and the call hook is not called.
 {{#vendorExtensions.go.when.deprecations}}
 //
-// Deprecated: This operation is deprecated.
+// Deprecated: {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.go.when.deprecations}}
 func (a *{{operations.classname}}) {{vendorExtensions.op.asRequestName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.{{vendorExtensions.go.paramsName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions)

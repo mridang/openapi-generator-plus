@@ -549,7 +549,7 @@ public final class GoOperationView {
 
     /** The comment that marks a deprecated operation on the interface of its group. */
     public List<String> interfaceDeprecations() {
-        return OptionalBlock.of(deprecations() ? "Deprecated: This operation is deprecated." : null);
+        return OptionalBlock.of(deprecations() ? "Deprecated: " + decided().opDeprecationDoc() : null);
     }
 
     /**

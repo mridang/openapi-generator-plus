@@ -559,6 +559,9 @@ template php/secret_string.mustache
 template php/serializer/secret_string_normalizer.mustache
 template php/tests/SecretStringTest.mustache
 template php/ordered_parts.mustache
+template php/code_samples.mustache
+template php/reference.mustache
+template php/reference_call.mustache
 loop vendorExtensions.phpView.orderedTable
 loop valuesBlock
 loop composerExtras
@@ -567,3 +570,10 @@ loop forms
 loop reserved
 loop decided.clientSecuritySchemeEnvVars
 loop absents
+loop calls
+loop codeSamples
+loop entries
+loop referenceGroups
+loop plainCalls
+loop feedCalls
+loop downloadCalls

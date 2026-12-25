@@ -56,7 +56,7 @@ public class ElixirExamplesSpec extends AbstractExamplesSpec implements ElixirSp
   protected String[] getFenceBuildCommands() {
     return new String[] {
       "MIX_ENV=test mix compile",
-      "mkdir -p .out/fences/ebin && for group in readme skills; do"
+      "mkdir -p .out/fences/ebin && for group in readme skills reference; do"
           + " set -- .out/fences/${group}_*.ex; [ -e \"$1\" ] || continue;"
           + " timeout 600 elixirc --warnings-as-errors -o .out/fences/ebin"
           + " -pa \"_build/test/lib/*/ebin\" \"$@\";"

@@ -4,7 +4,7 @@
 // large response can be read as a stream. Read the *ByteStream and Close it.
 {{#vendorExtensions.go.when.deprecations}}
 //
-// Deprecated: This operation is deprecated.
+// Deprecated: {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.go.when.deprecations}}
 func (a *{{operations.classname}}) {{vendorExtensions.op.streamingResponseName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.{{vendorExtensions.go.paramsName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions)

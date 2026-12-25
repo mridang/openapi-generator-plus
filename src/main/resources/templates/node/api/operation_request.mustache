@@ -5,8 +5,11 @@
    * operation, and the call hook is not called.
    *
    * @returns the finished request
+{{#vendorExtensions.nodeView.stageTags}}
+   * {{{.}}}
+{{/vendorExtensions.nodeView.stageTags}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-   * @deprecated This operation is deprecated.
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
    */
   async {{vendorExtensions.op.asRequestName}}({{{vendorExtensions.nodeText.signature}}}): Promise<BuiltRequest> {

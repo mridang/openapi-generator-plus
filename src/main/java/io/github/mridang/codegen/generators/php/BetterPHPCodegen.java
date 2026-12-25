@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.php;
 
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
 import io.github.mridang.codegen.generators.files.PackageOptions;
 import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.files.LineLengthDirectives;
@@ -397,6 +398,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         
             filePlan.add("readme.mustache", "", "README.md");
             filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("reference.mustache", "", "REFERENCE.md");
             filePlan.add("configuration.mustache", invokerFolder, "Configuration.php");
             filePlan.add("configuration_builder.mustache", invokerFolder, "ConfigurationBuilder.php");
             filePlan.add("object_serializer.mustache", invokerFolder, "ObjectSerializer.php");
@@ -2263,5 +2265,48 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 Path.of(outputFolder, SRC_BASE_PATH, "Api", "Options", headers.className() + ".php").toString();
         registerExtraManifestFile(path);
         return Map.of("api/response_headers.mustache", path);
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        final Set<String> models = generatedModelNames();
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("options", "%{name}: %{value}")
+                .argument("*?", "")
+                .parameter("*", "%{type} $%{name}")
+                .variable("$%{name}")
+                .fieldType(parameter -> holdsFiles(parameter)
+                        ? "BodySource" : parameter.dataType.replace("\\SplFileObject", "BodySource"))
+                .fieldValue((parameter, value) -> DS_CONTAINER.matcher(value).replaceFirst("$1"))
+                .fieldArgument((parameter, name) -> holdsFiles(parameter) ? "[" + name + "]" : name)
+                .literals(text -> text.replace("\\" + modelPackage() + "\\", ""))
+                .types(text -> text.replace("\\" + modelPackage() + "\\", "")
+                        .replace("\\" + invokerPackage + "\\", ""))
+                .options("new %{type}(%{fields})", "%{name}: %{value}")
+                .imports((values, types) -> referenceImports(values, types, models));
+    }
+
+    /** A container of a model, whose elements an Options object takes as a plain array. */
+    private static final Pattern DS_CONTAINER =
+            Pattern.compile("^new \\\\Ds\\\\(?:Map|Set|Vector)\\((\\[.*\\])\\)$", Pattern.DOTALL);
+
+    /** Whether a parameter is a list of files, which an Options object takes as an array. */
+    private static boolean holdsFiles(CodegenParameter parameter) {
+        return parameter.items != null && (parameter.items.isBinary || parameter.items.isFile);
+    }
+
+    /** The use lines of an example: the models and the Options classes it names. */
+    private List<String> referenceImports(List<String> values, List<String> types, Set<String> models) {
+        final List<String> code = new ArrayList<>(values);
+        code.addAll(types);
+        final List<String> lines = new ArrayList<>();
+        ReferenceSyntax.namesIn(code, this::isModelOrItsEnum)
+                .forEach(name -> lines.add("use " + modelPackage() + "\\" + name + ";"));
+        ReferenceSyntax.namesIn(types, name -> !models.contains(name) && name.endsWith("Options"))
+                .forEach(name -> lines.add("use " + apiPackage() + "\\Options\\" + name + ";"));
+        ReferenceSyntax.namesIn(types, List.of("BodySource", "SecretString")::contains)
+                .forEach(name -> lines.add("use " + invokerPackage + "\\" + name + ";"));
+        return lines;
     }
 }

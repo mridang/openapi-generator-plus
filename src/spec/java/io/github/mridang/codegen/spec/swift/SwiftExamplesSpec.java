@@ -64,9 +64,9 @@ public class SwiftExamplesSpec extends AbstractExamplesSpec implements SwiftSpec
   protected String[] getFenceBuildCommands() {
     return new String[] {
       "swift build --build-tests",
-      "BIN=$(swift build --show-bin-path) && for f in .out/fences/*.swift; do"
-          + " swiftc -typecheck -swift-version 5 -I \"$BIN/Modules\" -I \"$BIN\" \"$f\""
-          + " || exit 1; done"
+      "BIN=$(swift build --show-bin-path) && printf '%s\\0' .out/fences/*.swift"
+          + " | xargs -0 -n1 -P4"
+          + " swiftc -typecheck -swift-version 5 -I \"$BIN/Modules\" -I \"$BIN\""
     };
   }
 }

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.elixir;
 
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
 import io.github.mridang.codegen.generators.files.PackageOptions;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
@@ -712,6 +713,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         
             filePlan.add("readme.mustache", "", "README.md");
             filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("reference.mustache", "", "REFERENCE.md");
             filePlan.add("api_module.mustache", apiDir, "api_module.ex");
             filePlan.add("models_module.mustache", modelsDir, "models_module.ex");
             filePlan.add("configuration.mustache", libDir, "configuration.ex");
@@ -1593,5 +1595,15 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     @Override
     protected String interfaceName(String className) {
         return className + "Behaviour";
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("*?", "nil")
+                .parameter("*", "%{name}")
+                .options("%" + additionalProperties.get("moduleName") + ".Api.Options.%{type}{%{fields}}",
+                        "%{name}: %{value}");
     }
 }

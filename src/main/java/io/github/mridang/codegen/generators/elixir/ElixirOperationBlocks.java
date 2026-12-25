@@ -107,12 +107,12 @@ public final class ElixirOperationBlocks {
 
     /** The line that says in the documentation that the operation is deprecated, none when it is not. */
     public List<String> deprecatedDocLines() {
-        return OptionalBlock.of(isSet(view.opDeprecated()) ? "**Deprecated**: This operation is deprecated." : null);
+        return OptionalBlock.of(isSet(view.opDeprecated()) ? "**Deprecated**: " + view.opDeprecationDoc() : null);
     }
 
     /** The attribute that marks the operation as deprecated, none when it is not deprecated. */
     public List<String> deprecatedAttributeLines() {
-        return OptionalBlock.of(isSet(view.opDeprecated()) ? "@deprecated \"This operation is deprecated.\"" : null);
+        return OptionalBlock.of(isSet(view.opDeprecated()) ? "@deprecated \"" + view.opDeprecationLiteral() + "\"" : null);
     }
 
     /** The scope note of the operation, none when it declares no scope summary. */

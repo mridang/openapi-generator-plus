@@ -44,7 +44,7 @@ export interface AdoptionsApiInterface {
   ): Promise<ApiResult<Adoption>>;
   /**
    * The `findPetsByStatus` operation.
-   * @deprecated This operation is deprecated.
+   * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
    */
   findPetsByStatus(
     options?: FindPetsByStatusOptions,
@@ -52,7 +52,7 @@ export interface AdoptionsApiInterface {
   ): Promise<Array<Pet>>;
   /**
    * The `findPetsByStatus` operation with its status code, headers and body.
-   * @deprecated This operation is deprecated.
+   * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
    */
   findPetsByStatusWithHttpInfo(
     options?: FindPetsByStatusOptions,
@@ -189,7 +189,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * @return Array<Pet>
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
-   * @deprecated This operation is deprecated.
+   * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
    * @see {@link https://example.com/docs/filtering} Find out more about filtering
    */
   async findPetsByStatus(
@@ -220,7 +220,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
-   * @deprecated This operation is deprecated.
+   * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
    * @see {@link https://example.com/docs/filtering} Find out more about filtering
    */
   async findPetsByStatusWithHttpInfo(

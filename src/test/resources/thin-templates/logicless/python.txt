@@ -312,6 +312,9 @@ template python/api/api_request_protocol.mustache
 template python/api/api_streaming_response.mustache
 template python/api/operation_forward.mustache
 template python/built_request.mustache
+template python/code_samples.mustache
+template python/reference.mustache
+template python/reference_call.mustache
 loop vendorExtensions.py.orderedTable
 loop vendorExtensions.py.extensionLines
 loop vendorExtensions.decided.queryStrings
@@ -375,3 +378,12 @@ loop vendorExtensions.py.cookieStyledLines
 loop vendorExtensions.py.formBodyBlocks
 loop vendorExtensions.py.bodyAssignmentLines
 loop idempotency.safeMethods
+loop calls
+loop codeSamples
+loop deprecations
+loop entries
+loop referenceGroups
+loop summaries
+loop plainCalls
+loop feedCalls
+loop downloadCalls

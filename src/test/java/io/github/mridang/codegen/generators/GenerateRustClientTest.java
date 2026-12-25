@@ -68,7 +68,7 @@ class GenerateRustClientTest {
       final String source = Files.readString(OUTPUT_DIR.resolve("src/api").resolve(api));
       assertThat(source)
           .as(api)
-          .contains("#[deprecated(note = \"This operation is deprecated.\")]")
+          .containsPattern("#\\[deprecated\\(\\s*note = \"This operation is deprecated\\. Listing by status moved")
           .doesNotContain("#[deprecated]")
           .doesNotContainPattern("#\\[deprecated[^\n]*\n\\s*///");
     }

@@ -118,7 +118,7 @@ export interface {{apiInterfaceName}} {
   /**
    * The `{{operationId}}` operation as a stream; it has no buffered form.
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-   * @deprecated This operation is deprecated.
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
    */
   {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{returnType}}}>;
@@ -127,14 +127,14 @@ export interface {{apiInterfaceName}} {
   /**
    * The `{{operationId}}` operation.
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-   * @deprecated This operation is deprecated.
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
    */
   {{nickname}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{vendorExtensions.nodeText.result}}}>;
   /**
    * The `{{operationId}}` operation with its status code, headers and body.
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-   * @deprecated This operation is deprecated.
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
    */
   {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>>;
@@ -142,7 +142,7 @@ export interface {{apiInterfaceName}} {
   /**
    * The items of the `{{operationId}}` operation, read page by page.
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-   * @deprecated This operation is deprecated.
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
    */
   {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.nodeText.signature}}}): {{{vendorExtensions.op.pagination.paginatorType}}};
@@ -151,7 +151,7 @@ export interface {{apiInterfaceName}} {
   /**
    * The `{{operationId}}` operation as a finished request that is not sent.
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-   * @deprecated This operation is deprecated.
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
    */
   {{vendorExtensions.op.asRequestName}}({{{vendorExtensions.nodeText.signature}}}): Promise<BuiltRequest>;
@@ -159,7 +159,7 @@ export interface {{apiInterfaceName}} {
   /**
    * The `{{operationId}}` operation with its response body as an unread stream.
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-   * @deprecated This operation is deprecated.
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
    */
   {{vendorExtensions.op.streamingResponseName}}({{{vendorExtensions.nodeText.signature}}}): Promise<ByteStream>;
@@ -212,8 +212,11 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    * @return {{{returnType}}} the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
 {{>api/operation_throws_docs}}
+{{#vendorExtensions.nodeView.stageTags}}
+   * {{{.}}}
+{{/vendorExtensions.nodeView.stageTags}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-   * @deprecated This operation is deprecated.
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
    */
   async {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{returnType}}}> {
@@ -251,8 +254,11 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
 {{/vendorExtensions.nodeView.returnTypeLines}}
    * @throws {ApiException} if fails to make API call
 {{>api/operation_throws_docs}}
+{{#vendorExtensions.nodeView.stageTags}}
+   * {{{.}}}
+{{/vendorExtensions.nodeView.stageTags}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-   * @deprecated This operation is deprecated.
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
 {{#vendorExtensions.nodeView.externalDocLines}}
    * @see {@link {{{url}}}} {{{descriptionLine}}}
@@ -285,8 +291,11 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    * @param requestOptions {{{vendorExtensions.nodeView.settingsDoc}}} `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
 {{>api/operation_throws_docs}}
+{{#vendorExtensions.nodeView.stageTags}}
+   * {{{.}}}
+{{/vendorExtensions.nodeView.stageTags}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-   * @deprecated This operation is deprecated.
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
 {{#vendorExtensions.nodeView.externalDocLines}}
    * @see {@link {{{url}}}} {{{descriptionLine}}}
@@ -382,8 +391,11 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    *
 {{>api/operation_page_param_docs}}   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery` and `rawBody` apply to each page, and `requestUrl` is the first page
    * @returns the paginator over the items
+{{#vendorExtensions.nodeView.stageTags}}
+   * {{{.}}}
+{{/vendorExtensions.nodeView.stageTags}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
-   * @deprecated This operation is deprecated.
+   * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
    */
   {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.nodeText.signature}}}): {{{vendorExtensions.op.pagination.paginatorType}}} {

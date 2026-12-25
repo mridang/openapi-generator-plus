@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.ruby;
 
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
 import io.github.mridang.codegen.generators.files.PackageOptions;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
@@ -251,6 +252,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         
             filePlan.add("readme.mustache", "", "README.md");
             filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("reference.mustache", "", "REFERENCE.md");
             filePlan.add("gem.mustache", LIB_FOLDER, resolvedGemName + ".rb");
             filePlan.add("configuration.mustache", libPath, "configuration.rb");
             filePlan.add("system_clock.mustache", libPath, "system_clock.rb");
@@ -1663,5 +1665,19 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     protected String interfaceName(String className) {
         return "_" + className + "Interface";
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        final Set<String> models = generatedModelNames();
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("*?", "nil")
+                .parameter("*", "%{name}")
+                .options(additionalProperties.get("moduleName") + "::Api::Options::%{type}.new(%{fields})",
+                        "%{name}: %{value}")
+                .literals(text -> ReferenceSyntax.rename(ReferenceSyntax.outsideStrings(text,
+                                plain -> plain.replace(".freeze", "").replace(".new()", ".new")),
+                        models::contains, name -> additionalProperties.get("moduleName") + "::Models::" + name));
     }
 }

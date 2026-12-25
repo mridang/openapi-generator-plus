@@ -230,6 +230,7 @@ public final class RustModelDescriptor {
                 // A model takes its required properties in new() and each optional one by its copy method.
                 .defaultForm(DefaultForm.MODEL, "{0}::new({1})")
                 .defaultForm(DefaultForm.MODEL_FIELD, "{1}")
+                .modelFieldSeparator(", ")
                 .defaultForm(DefaultForm.MODEL_CHAINED_FIELD, ".with_{0}({1})")
                 // A oneOf is an enum, so its default is the variant; an anyOf is a struct of options.
                 .defaultForm(DefaultForm.UNION, "{0}::{4}({1})")

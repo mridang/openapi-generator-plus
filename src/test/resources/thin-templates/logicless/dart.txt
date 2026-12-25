@@ -446,6 +446,9 @@ template dart/api/api_op_stream_only.mustache
 template dart/api/api_interface_buffered_call.mustache
 template dart/api/operation_prelude_op_has_multiple_consumes.mustache
 template dart/api/operation_prelude_form_flag.mustache
+template dart/code_samples.mustache
+template dart/reference.mustache
+template dart/reference_call.mustache
 loop vendorExtensions.dartOp.orderedTable
 loop vendorExtensions.dartOp.deprecationLines
 loop vendorExtensions.dartOp.optionsDocLines
@@ -471,4 +474,11 @@ loop vendorExtensions.decided.queryStrings
 loop forms
 loop reserved
 loop decided.clientSecuritySchemeEnvVars
+loop codeSamples
+loop entries
+loop referenceGroups
+loop summaries
+loop plainCalls
+loop feedCalls
+loop downloadCalls
 loop vendorExtensions.dartOp.httpInfoSummaryDocs

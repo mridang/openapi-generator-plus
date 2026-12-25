@@ -49,14 +49,18 @@ public interface IAdoptionsApi
     );
 
     /// <summary>The <c>FindPetsByStatus</c> operation.</summary>
-    [Obsolete("This operation is deprecated.")]
+    [Obsolete(
+        "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     global::System.Threading.Tasks.Task<List<Pet>> FindPetsByStatusAsync(
         FindPetsByStatusOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>FindPetsByStatus</c> operation with its status code, headers and body.</summary>
-    [Obsolete("This operation is deprecated.")]
+    [Obsolete(
+        "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     global::System.Threading.Tasks.Task<ApiResult<List<Pet>>> FindPetsByStatusWithHttpInfoAsync(
         FindPetsByStatusOptions? options = null,
         CancellationToken cancellationToken = default

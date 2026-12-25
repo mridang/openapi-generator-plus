@@ -1,0 +1,27 @@
+# {{{appNameBaseMarkdown}}} SDK - API reference
+
+Every operation of the API, with an example that passes what the operation requires. Each example is a function that takes the client the [README](README.md) builds. A value no example can make up, such as a file, is an argument of that function. The optional parameters and the per-call settings of an operation are described in its documentation comment.
+{{#referenceGroups}}
+
+## `client.{{property}}`
+{{#entries}}
+
+### `{{method}}`
+
+`{{{httpMethod}}} {{{path}}}`
+{{#summaries}}
+
+{{{.}}}
+{{/summaries}}
+{{#deprecations}}
+
+{{{.}}}
+{{/deprecations}}
+{{#calls}}
+
+```ruby file
+{{>reference_call}}
+```
+{{/calls}}
+{{/entries}}
+{{/referenceGroups}}

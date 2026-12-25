@@ -34,7 +34,7 @@
 {{>api/operation_doc_args}}
       # @return [Paginator] the paginator over the items
 {{#vendorExtensions.rubyOp.deprecations}}
-      # @deprecated This operation is deprecated.
+      # @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.rubyOp.deprecations}}
       def {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.rubyOp.urlPagedDeclParams}}})
 {{#vendorExtensions.rubyOp.pagedOptions}}

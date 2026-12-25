@@ -1129,10 +1129,10 @@ class PetApi :
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
-     * @deprecated This operation is deprecated.
+     * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
      * @see <a href="https://example.com/docs/filtering">Find out more about filtering</a>
      */
-    @Deprecated("This operation is deprecated.")
+    @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
     override suspend fun findPetsByStatus(options: FindPetsByStatusOptions?): List<Pet> =
         findPetsByStatusWithHttpInfo(
             options,
@@ -1149,7 +1149,7 @@ class PetApi :
      * Finds Pets by status, with its status code, headers and body.
      * @see <a href="https://example.com/docs/filtering">Find out more about filtering</a>
      */
-    @Deprecated("This operation is deprecated.")
+    @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
     override suspend fun findPetsByStatusWithHttpInfo(options: FindPetsByStatusOptions?): ApiResult<List<Pet>> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -1726,7 +1726,7 @@ class PetApi :
 
     /**
      * Get the pet's passport
-     * Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
+     * Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
      * @param petId  (required)
      * @return PetPassport
      * @throws ApiException if fails to make API call

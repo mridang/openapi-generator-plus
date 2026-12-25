@@ -307,6 +307,9 @@ template elixir/test/paginator_unit_test.mustache
 template elixir/test/response_headers_test.mustache
 template elixir/api/api_server_url_template.mustache
 template elixir/models/model_open_properties.mustache
+template elixir/code_samples.mustache
+template elixir/reference.mustache
+template elixir/reference_call.mustache
 loop vendorExtensions.ex.orderedBodies
 loop exValueNotes
 loop vendorExtensions.decided.queryStrings
@@ -346,3 +349,12 @@ template elixir/api/api_callbacks_request.mustache
 template elixir/api/api_callbacks_streaming_response.mustache
 template elixir/test/fake_group_request.mustache
 template elixir/test/fake_group_streaming_response.mustache
+loop calls
+loop codeSamples
+loop deprecations
+loop entries
+loop referenceGroups
+loop summaries
+loop plainCalls
+loop feedCalls
+loop downloadCalls

@@ -1,0 +1,23 @@
+import {{invokerPackage}}.{{clientClassName}}
+{{#imports}}
+{{{.}}}
+{{/imports}}
+
+{{#names}}
+@OptIn({{{.}}}::class)
+{{/names}}
+suspend fun call(client: {{clientClassName}}{{{parameters}}}) {
+{{#plainCalls}}
+    client.{{property}}.{{method}}({{{arguments}}})
+{{/plainCalls}}
+{{#feedCalls}}
+    client.{{property}}.{{method}}({{{arguments}}}).use { feed ->
+        feed.{{streamReader}}().collect { println(it) }
+    }
+{{/feedCalls}}
+{{#downloadCalls}}
+    client.{{property}}.{{method}}({{{arguments}}}).use { stream ->
+        println(stream.statusCode)
+    }
+{{/downloadCalls}}
+}

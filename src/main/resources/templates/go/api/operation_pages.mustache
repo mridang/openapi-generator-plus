@@ -42,7 +42,7 @@
 // {{httpMethod}} {{{path}}}
 {{#vendorExtensions.go.when.deprecations}}
 //
-// Deprecated: This operation is deprecated.
+// Deprecated: {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.go.when.deprecations}}
 func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) {{{vendorExtensions.op.pagination.paginatorType}}} {
 {{#vendorExtensions.decided.when.pagingToken}}
