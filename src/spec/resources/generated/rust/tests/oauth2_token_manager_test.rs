@@ -2691,7 +2691,7 @@ async fn a_scope_set_shares_the_token_parameters_and_the_listener_and_is_restore
     );
 
     let later = OAuth2TokenManager::new();
-    later.restore_token(saved).await;
+    later.restore_token(saved.clone()).await;
     later.set_api_client(client.clone());
     let token = later
         .for_scopes(&scopes(["read", "write"]))
@@ -2699,14 +2699,18 @@ async fn a_scope_set_shares_the_token_parameters_and_the_listener_and_is_restore
         .await
         .expect("the restored token is used");
     assert_eq!("tok1", token);
-    later
-        .revoke_token(
-            "https://auth.example.com/revoke",
-            &HashMap::new(),
-            &HashMap::new(),
-        )
-        .await
-        .expect("the revocation succeeds");
+
+    /* The scope set exists before the client is injected, and gets it all the same. */
+    let last = OAuth2TokenManager::new();
+    last.restore_token(saved).await;
+    last.set_api_client(client.clone());
+    last.revoke_token(
+        "https://auth.example.com/revoke",
+        &HashMap::new(),
+        &HashMap::new(),
+    )
+    .await
+    .expect("the revocation succeeds");
     assert_eq!(
         "token=tok1&token_type_hint=access_token",
         client.requests()[1].1

@@ -380,8 +380,10 @@ impl OAuth2TokenManager {
 
     /// Injects the shared API client for making token requests.
     pub fn set_api_client(&self, client: Arc<dyn ApiClient>) {
-        let mut slot = self.api_client.write().unwrap();
-        *slot = Some(client);
+        *self.api_client.write().unwrap() = Some(client.clone());
+        for manager in self.scoped.lock().unwrap().values() {
+            manager.set_api_client(client.clone());
+        }
     }
 
     /// The clock of the injected API client, which decides when a token
