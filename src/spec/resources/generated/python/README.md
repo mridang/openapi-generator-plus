@@ -175,7 +175,8 @@ The generator finds a paged operation by its names and shape. The operation must
 
 ### Custom HTTP client
 
-Pass a `urllib3.PoolManager` you built to the client
+`TransportOptions.builder().pool_manager(pool)` sends every request through a
+`urllib3.PoolManager` you built. The client takes it as an argument as well
 (`Client(authenticator, pool_manager=pool)`; `with_token` and
 `with_authenticator` take it too). The SDK defaults (timeout, redirect policy,
 user agent, request id, default headers) are applied on top of it, and the SDK

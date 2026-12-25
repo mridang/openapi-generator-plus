@@ -3518,6 +3518,7 @@ async fn the_http_client_of_the_transport_options_sends_the_requests() {
     );
     let http_client = reqwest::Client::builder()
         .default_headers(own_headers)
+        .no_proxy()
         .redirect(reqwest::redirect::Policy::none())
         .build()
         .expect("a plain reqwest client");

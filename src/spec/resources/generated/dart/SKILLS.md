@@ -187,7 +187,7 @@ Client takes one optional credential for each security scheme of the API, named 
 
 ### Credentials from the environment
 
-An authenticator reads a credential you do not pass from an environment variable, once, when it is built. An empty value counts as unset, an explicit argument wins, and a credential found nowhere fails the build of the authenticator with `ArgumentError`. Pass `environment:` a map where there is no process environment, such as the browser.
+The authenticator generated for a security scheme reads a credential you do not pass from an environment variable, once, when it is built. An empty value counts as unset, an explicit argument wins, and a credential found nowhere fails the build of the authenticator with `ArgumentError`. Pass `environment:` a map where there is no process environment, such as the browser.
 
 | Security scheme | Credential | Environment variable |
 |---|---|---|

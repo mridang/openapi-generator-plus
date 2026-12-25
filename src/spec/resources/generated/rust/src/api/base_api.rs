@@ -1888,7 +1888,7 @@ pub(crate) fn retry_delay(
 /// The wait a response asks for: its `Retry-After-Ms` header, else its `Retry-After` header.
 pub(crate) fn retry_after_of(
     headers: &ResponseHeaders,
-    now: chrono::DateTime<chrono::Utc>,
+    now: std::time::SystemTime,
 ) -> Option<std::time::Duration> {
     headers
         .get("retry-after-ms")

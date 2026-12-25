@@ -1974,10 +1974,10 @@ import Testing
   {
     let short = try #require(
       try ObjectSerializer.deserialize(
-        "{\"lat\":1.5,\"lng\":2}", as: PhotoMetadataLocation.self))
+        "{\"weightKg\":2.5,\"pricePerKg\":1.5}", as: DryFood.self))
     let long = try #require(
       try ObjectSerializer.deserialize(
-        "{\"lat\":1.50,\"lng\":2.000}", as: PhotoMetadataLocation.self))
+        "{\"weightKg\":2.5,\"pricePerKg\":1.500}", as: DryFood.self))
     #expect(short == long)
   }
 

@@ -702,13 +702,11 @@ fn copying_a_model_with_named_changes_returns_a_new_instance_with_only_those_fie
 #[test]
 /* bhv: models018 */
 fn models_whose_decimal_fields_are_numerically_equal_compare_equal_whatever_their_trailing_zeros() {
-    use petstore::models::Defaults;
-    let plain = Defaults::new();
-    let padded = Defaults {
-        ratio: Some("1.500".parse().expect("a number")),
-        ..Defaults::new()
-    };
-    assert_eq!(plain, padded);
+    use petstore::models::DryFood;
+    let priced =
+        |price: &str| DryFood::new(2.5).with_price_per_kg(price.parse().expect("a decimal"));
+    assert_eq!(priced("1.5"), priced("1.500"));
+    assert_ne!(priced("1.5"), priced("1.501"));
 }
 
 #[test]

@@ -2161,8 +2161,16 @@ test('a success body of only white space is decoded and fails and only an empty 
         }
     };
     $testApi = new TestableApi($client, new Configuration('http://localhost'));
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    $call = static fn (): mixed => $testApi->call('GET', '/test/echo', [], [], null, ['application/json'], null, 'object');
+    $call = static fn (): mixed => $testApi->call(
+        'GET',
+        '/test/echo',
+        [],
+        [],
+        null,
+        ['application/json'],
+        null,
+        \PetstoreClient\Models\Pet::class
+    );
     if ($body === '') {
         expect($call())->toBeNull();
     } else {

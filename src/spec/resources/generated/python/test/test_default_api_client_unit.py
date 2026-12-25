@@ -2971,7 +2971,9 @@ class TestCaCertPathFailsFast:
     ) -> None:
         transport = TransportOptions.builder().verify_ssl(False).build()
 
-        with pytest.raises(ValueError, match="verify_ssl=False"):
+        with pytest.raises(
+            ValueError, match="do not combine it with proxy, ca_cert_path or verify_ssl"
+        ):
             DefaultApiClient(transport, pool_manager=urllib3.PoolManager())
 
     @pytest.mark.bhv("errors041")
@@ -4174,7 +4176,9 @@ class TestTransportBehaviours:
     def test_a_caller_http_client_or_connection_is_refused_at_construction_when_a_proxy_is_also_configured(
         self,
     ) -> None:
-        with pytest.raises(ValueError, match="verify_ssl=False"):
+        with pytest.raises(
+            ValueError, match="do not combine it with proxy, ca_cert_path or verify_ssl"
+        ):
             DefaultApiClient(
                 TransportOptions.builder().verify_ssl(False).build(),
                 urllib3.PoolManager(),
