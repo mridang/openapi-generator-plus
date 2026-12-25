@@ -1132,11 +1132,11 @@ impl BaseApi {
             .timeout
             .or_else(|| self.api_client.request_timeout())
             .map(|budget| clock.instant() + budget);
-        let send_options = RequestOptions::new()
+        let mut send_options = RequestOptions::new()
             .deadline(deadline)
             .idle_timeout(params.call.idle_timeout)
-            .cancellation_token(params.call.cancellation_token.clone())
-            .omit_default_headers(params.call.omit_headers.clone());
+            .cancellation_token(params.call.cancellation_token.clone());
+        send_options.omit_default_headers = params.call.omit_headers.clone();
         let mut attempt: u32 = 0;
         /* The retries spent before the replay after a 401, which an observer is told
          * the attempts of from one again. */

@@ -3797,7 +3797,7 @@ fn petstore::api_client::RequestOptions::idle_timeout(self, Option<Duration>) ->
 fn petstore::api_client::RequestOptions::new() -> Self
 fn petstore::api_client::RequestOptions::no_default_headers(self, bool) -> Self
 fn petstore::api_client::RequestOptions::no_redirect(self, bool) -> Self
-fn petstore::api_client::RequestOptions::omit_default_headers(self, Vec<String>) -> Self
+fn petstore::api_client::RequestOptions::omit_default_headers(self, &[&str]) -> Self
 fn petstore::api_client::ordered_multipart_part(petstore::api_client::MultipartValue, usize, &[petstore::api_client::PartEncoding], Option<&petstore::api_client::PartEncoding>) -> petstore::api_client::MultipartValue
 fn petstore::auth::AdminBasicAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::ApiKeyAuthenticator::new(&str, &str, impl Into<petstore::SecretString>, petstore::auth::ApiKeyLocation) -> Result<Self, petstore::errors::ConfigurationException>

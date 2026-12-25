@@ -263,9 +263,11 @@ impl RequestOptions {
         self
     }
 
-    /// Sets the names of the transport's default headers this request leaves out.
-    pub fn omit_default_headers(mut self, value: Vec<String>) -> Self {
-        self.omit_default_headers = value;
+    /// Leaves the transport's default headers of these names, in any case, out of this
+    /// request. The names of several calls add up.
+    pub fn omit_default_headers(mut self, names: &[&str]) -> Self {
+        self.omit_default_headers
+            .extend(names.iter().map(|name| name.to_string()));
         self
     }
 }
