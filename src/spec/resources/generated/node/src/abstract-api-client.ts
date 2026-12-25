@@ -14,7 +14,7 @@ import type {
 } from "./api-client.js";
 /* Through the errors barrel, which loads every status-specific error, so
  * ApiException.fromResponse knows them all. */
-import { ApiException } from "./errors/index.js";
+import { ApiException, OpenAPIException } from "./errors/index.js";
 import { NetworkException } from "./errors/network-exception.js";
 import { NetworkTimeoutException } from "./errors/network-timeout-exception.js";
 import { ResponseTooLargeException } from "./errors/response-too-large-exception.js";
@@ -657,15 +657,27 @@ export abstract class AbstractApiClient implements ApiClient {
     if (callerSignal?.aborted) {
       throw callerSignal.reason;
     }
+    /* The outcome of the attempt before, null when its response was released. */
+    let earlier: (() => R) | null = null;
     for (let attemptNumber = 0; ; attemptNumber++) {
       /* Every retry is a fresh request: the headers are rebuilt from the
        * caller's, with the authentication headers asked for again. */
       let attemptHeaders = headers;
       if (attemptNumber > 0 && options?.refreshAuthHeaders != null) {
-        attemptHeaders = AbstractApiClient.overlayHeaders(
-          headers,
-          await options.refreshAuthHeaders(),
-        );
+        try {
+          attemptHeaders = AbstractApiClient.overlayHeaders(
+            headers,
+            await options.refreshAuthHeaders(),
+          );
+        } catch (error) {
+          /* A failed re-authentication leaves the failure that led to the retry as
+           * the answer. An error that is not one of the SDK is the caller's own,
+           * of a token listener for example, and is thrown unchanged. */
+          if (earlier === null || !(error instanceof OpenAPIException)) {
+            throw error;
+          }
+          return earlier();
+        }
       }
       let response: R | undefined;
       let failure: unknown;
@@ -705,8 +717,10 @@ export abstract class AbstractApiClient implements ApiClient {
         statusCode: response?.statusCode ?? 0,
         error: response == null ? failure : null,
       });
+      earlier = finish;
       if (response != null && discard != null) {
         await discard(response);
+        earlier = null;
         /* The released response can no longer be returned: if the budget ends
          * during the wait, the call has timed out. */
         response = undefined;

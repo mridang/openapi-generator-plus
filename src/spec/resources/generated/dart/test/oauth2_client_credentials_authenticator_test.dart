@@ -9,6 +9,8 @@
 
 import 'dart:convert';
 
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:test/test.dart';
 import 'package:petstore_client/petstore_client.dart';
 
@@ -604,6 +606,42 @@ void main() {
             'Basic ${base64.encode(utf8.encode('my-client-id:my-client-secret'))}',
           ),
         );
+      },
+    );
+
+    test(
+      'an error of the token listener on the renewal after a 401 reaches the caller and is not reported as the 401',
+      tags: ['authintegration950'],
+      () async {
+        final failure = StateError('the disk is full');
+        var tokens = 0;
+        final auth =
+            OAuth2ClientCredentialsAuthenticator(
+              host: 'https://api.example.com',
+              clientId: 'id',
+              clientSecret: 'sec',
+              tokenUrl: 'https://auth.example.com/token',
+            )..setTokenListener((token) {
+              if (token.accessToken.expose() == 'tok2') throw failure;
+            });
+        final client = Client(
+          authenticator: auth,
+          transportOptions: TransportOptionsBuilder()
+              .httpClient(
+                MockClient(
+                  (request) async => request.url.path == '/token'
+                      ? http.Response('{"access_token":"tok${++tokens}"}', 200)
+                      : http.Response('', 401),
+                ),
+              )
+              .build(),
+        );
+
+        await expectLater(
+          client.request('GET', '/v1/things'),
+          throwsA(same(failure)),
+        );
+        expect(tokens, equals(2));
       },
     );
   });

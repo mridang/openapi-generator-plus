@@ -17,6 +17,8 @@ import { BaseApi } from "../src/api/base-api.js";
 import type { Authenticator } from "../src/auth/authenticator.js";
 import type { Configuration } from "../src/configuration.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
+import { Client } from "../src/client.js";
+import { TransportOptions } from "../src/transport-options.js";
 
 class MockApiClient implements ApiClient {
   lastMethod = "";
@@ -414,5 +416,40 @@ describe("OAuth2ClientCredentialsAuthenticator token parameters and revocation",
     expect(client.lastHeaders.Authorization).toBe(
       `Basic ${btoa("my-client-id:my-client-secret")}`,
     );
+  });
+
+  // bhv: authintegration950
+  test("an error of the token listener on the renewal after a 401 reaches the caller and is not reported as the 401", async () => {
+    const auth = new OAuth2ClientCredentialsAuthenticator(
+      "https://api.example.com",
+      "id",
+      "sec",
+      "https://auth.example.com/token",
+      [],
+    );
+    const failure = new Error("the disk is full");
+    auth.setTokenListener((token) => {
+      if (token.accessToken.expose() === "tok2") {
+        throw failure;
+      }
+    });
+    let tokens = 0;
+    const answer = async (url: string | URL | Request): Promise<Response> =>
+      String(url).endsWith("/token")
+        ? new Response(`{"access_token":"tok${++tokens}"}`, {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          })
+        : new Response("", { status: 401 });
+    const client = new Client(
+      auth,
+      TransportOptions.builder()
+        .fetch(answer as typeof fetch)
+        .build(),
+    );
+
+    await expect(client.request("GET", "/v1/things")).rejects.toBe(failure);
+    expect(tokens).toBe(2);
+    await client.close();
   });
 });
