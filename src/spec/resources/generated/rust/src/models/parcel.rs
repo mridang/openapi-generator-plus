@@ -59,3 +59,19 @@ impl<'de> serde::Deserialize<'de> for Parcel {
         }
     }
 }
+
+impl Parcel {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed.
+    pub fn match_with<R>(
+        &self,
+        on_letter: impl FnOnce(&Letter) -> R,
+        on_packet: impl FnOnce(&Packet) -> R,
+    ) -> R {
+        match self {
+            Parcel::Letter(value) => on_letter(value),
+            Parcel::Packet(value) => on_packet(value),
+        }
+    }
+}

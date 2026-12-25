@@ -90,3 +90,30 @@ impl<'de> serde::Deserialize<'de> for SlotChoice2 {
         Ok(composite)
     }
 }
+
+impl SlotChoice2 {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed. The first declared
+    /// variant that holds is the one called.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ConfigurationException::InvalidState`](crate::errors::ConfigurationException::InvalidState)
+    /// if this union was built with no variant; a decoded one always holds one.
+    pub fn match_with<R>(
+        &self,
+        on_slot_choice: impl FnOnce(&SlotChoice) -> R,
+        on_crate_json_value_json_value: impl FnOnce(&crate::json_value::JsonValue) -> R,
+    ) -> Result<R, crate::errors::ConfigurationException> {
+        if let Some(value) = &self.slot_choice {
+            return Ok(on_slot_choice(value));
+        }
+        if let Some(value) = &self.crate_json_value_json_value {
+            return Ok(on_crate_json_value_json_value(value));
+        }
+        Err(crate::errors::ConfigurationException::InvalidState(
+            "The SlotChoice2 union holds no declared variant".to_string(),
+        ))
+    }
+}

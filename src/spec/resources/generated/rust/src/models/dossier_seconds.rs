@@ -88,3 +88,30 @@ impl<'de> serde::Deserialize<'de> for DossierSeconds {
         Ok(composite)
     }
 }
+
+impl DossierSeconds {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed. The first declared
+    /// variant that holds is the one called.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ConfigurationException::InvalidState`](crate::errors::ConfigurationException::InvalidState)
+    /// if this union was built with no variant; a decoded one always holds one.
+    pub fn match_with<R>(
+        &self,
+        on_f64: impl FnOnce(&f64) -> R,
+        on_f642: impl FnOnce(&f64) -> R,
+    ) -> Result<R, crate::errors::ConfigurationException> {
+        if let Some(value) = &self.f64 {
+            return Ok(on_f64(value));
+        }
+        if let Some(value) = &self.f642 {
+            return Ok(on_f642(value));
+        }
+        Err(crate::errors::ConfigurationException::InvalidState(
+            "The DossierSeconds union holds no declared variant".to_string(),
+        ))
+    }
+}

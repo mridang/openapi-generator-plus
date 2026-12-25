@@ -4938,6 +4938,37 @@ async fn the_request_method_refuses_an_unknown_http_method_and_a_path_that_neith
 }
 
 #[tokio::test]
+/* bhv: options1102 */
+async fn the_request_method_sends_the_default_query_parameters_and_lets_its_own_query_win() {
+    let (server, _) = answering_server(200, "application/json", "{}");
+    let client = client_of(&server).with_default_query_params(vec![
+        ("tenant".to_string(), json("\"one\"")),
+        ("version".to_string(), json("2")),
+    ]);
+
+    let query = vec![("version".to_string(), json("3"))];
+    client
+        .request("GET", "/x", Some(query.as_slice()), None, None, None)
+        .await
+        .expect("a result");
+    client
+        .request("GET", &server.url("/y"), None, None, None, None)
+        .await
+        .expect("a result");
+
+    assert!(
+        server.heads()[0].starts_with("GET /x?version=3&tenant=one HTTP/1.1"),
+        "{}",
+        server.heads()[0]
+    );
+    assert!(
+        server.heads()[1].starts_with("GET /y?tenant=one&version=2 HTTP/1.1"),
+        "{}",
+        server.heads()[1]
+    );
+}
+
+#[tokio::test]
 /* bhv: options811 */
 async fn the_request_method_reports_the_call_to_the_call_hook_with_the_operation_id_request_and_the_path_as_the_url_template(
 ) {

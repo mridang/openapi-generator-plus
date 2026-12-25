@@ -167,6 +167,20 @@ pub(crate) fn redact_headers(headers: &HashMap<String, String>) -> std::collecti
         .collect()
 }
 
+/// Copies default query parameters for printing with every sensitive value masked as
+/// `{{secretPlaceholder}}`, by the rule of the default headers.
+pub(crate) fn redact_query_params(
+    params: &[(String, crate::json_value::JsonValue)],
+) -> Vec<(String, crate::json_value::JsonValue)> {
+    params
+        .iter()
+        .map(|(name, value)| {
+            let shown = if is_sensitive_header(name) { serde_json::Value::from("{{secretPlaceholder}}").into() } else { value.clone() };
+            (name.clone(), shown)
+        })
+        .collect()
+}
+
 /// Replaces the userinfo of a URL string with `{{secretPlaceholder}}@` so a proxy credential never
 /// reaches an error message. It works on the raw text, so it also masks a string
 /// that does not parse as a URL.

@@ -91,3 +91,30 @@ impl<'de> serde::Deserialize<'de> for JournalEntry {
         Ok(composite)
     }
 }
+
+impl JournalEntry {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed. The first declared
+    /// variant that holds is the one called.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ConfigurationException::InvalidState`](crate::errors::ConfigurationException::InvalidState)
+    /// if this union was built with no variant; a decoded one always holds one.
+    pub fn match_with<R>(
+        &self,
+        on_text_entry: impl FnOnce(&TextEntry) -> R,
+        on_lines_entry: impl FnOnce(&LinesEntry) -> R,
+    ) -> Result<R, crate::errors::ConfigurationException> {
+        if let Some(value) = &self.text_entry {
+            return Ok(on_text_entry(value));
+        }
+        if let Some(value) = &self.lines_entry {
+            return Ok(on_lines_entry(value));
+        }
+        Err(crate::errors::ConfigurationException::InvalidState(
+            "The JournalEntry union holds no declared variant".to_string(),
+        ))
+    }
+}

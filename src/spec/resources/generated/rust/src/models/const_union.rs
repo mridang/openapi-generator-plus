@@ -61,3 +61,19 @@ impl<'de> serde::Deserialize<'de> for ConstUnion {
         }
     }
 }
+
+impl ConstUnion {
+    /// Calls the closure of the variant this union holds and returns its result. There
+    /// is one closure per variant, so a variant that the document gains later is a
+    /// compile error here and never a case that is silently missed.
+    pub fn match_with<R>(
+        &self,
+        on_const_child_a: impl FnOnce(&ConstChildA) -> R,
+        on_const_child_b: impl FnOnce(&ConstChildB) -> R,
+    ) -> R {
+        match self {
+            ConstUnion::ConstChildA(value) => on_const_child_a(value),
+            ConstUnion::ConstChildB(value) => on_const_child_b(value),
+        }
+    }
+}

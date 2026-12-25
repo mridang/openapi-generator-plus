@@ -167,6 +167,12 @@ impl {{classname}} {
         self.base = self.base.with_call_hook(hook);
         self
     }
+
+    /// Sets the default query parameters of this API.
+    pub(crate) fn with_default_query_params(mut self, params: Vec<(String, crate::json_value::JsonValue)>) -> Self {
+        self.base = self.base.with_default_query_params(params);
+        self
+    }
 {{#operation}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
 
@@ -527,7 +533,7 @@ impl {{classname}} {
             accepts: vec![{{#vendorExtensions.rust.produces}}"{{{mediaType}}}"{{{separator}}}{{/vendorExtensions.rust.produces}}],
             content_type: request_content_type,
             return_type: "{{{vendorExtensions.rust.returnTypeName}}}",
-            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            call: {{{vendorExtensions.rust.callSettings}}},
 {{#vendorExtensions.rust.when.opHasErrorSchemaResponses}}
             error_schemas: &[
 {{#vendorExtensions.decided.opErrorSchemaResponses}}

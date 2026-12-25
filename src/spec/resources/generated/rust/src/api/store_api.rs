@@ -93,6 +93,15 @@ impl StoreApi {
         self
     }
 
+    /// Sets the default query parameters of this API.
+    pub(crate) fn with_default_query_params(
+        mut self,
+        params: Vec<(String, crate::json_value::JsonValue)>,
+    ) -> Self {
+        self.base = self.base.with_default_query_params(params);
+        self
+    }
+
     /// Audit the shelves, answering with the slots or with a task that was accepted
     /// * `options`: Options for query, header, form, and cookie parameters.
     pub async fn audit_shelves(
@@ -450,7 +459,10 @@ impl StoreApi {
             accepts: vec!["application/json"],
             content_type: request_content_type,
             return_type: "Account",
-            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            call: crate::api::base_api::CallOptions {
+                max_retries: Some(0),
+                ..options.map(|o| o.call_options()).unwrap_or_default()
+            },
             error_schemas: &[],
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). Pass the no-auth

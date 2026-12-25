@@ -30,6 +30,9 @@ pub struct FindPetsByStatusOptions {
     /// Replaces the client's retry budget for this call; `Some(0)` turns the
     /// retries off.
     pub max_retries: Option<u32>,
+    /// Decides for this call whether a failed attempt is sent again; `None` keeps the
+    /// SDK's own rule.
+    pub should_retry: Option<crate::call_hook::ShouldRetry>,
     /// Headers added to this call. They win over the client's default headers
     /// and the operation's header parameters; the authentication headers are
     /// applied after them.
@@ -95,6 +98,21 @@ impl FindPetsByStatusOptions {
         self
     }
 
+    /// Decides for this call only whether a failed attempt is sent again. The closure is
+    /// asked before each retry that is still possible, with the attempt that failed and
+    /// whether the SDK would retry it by its own rule, and its answer decides: `false`
+    /// stops, `true` retries. It is not asked when no retry is left, when the body can be
+    /// sent only once, when the timeout leaves no time for the wait, or after a timeout.
+    /// It runs inline in the call's task, so it must not block, and a panic in it unwinds
+    /// to the caller.
+    pub fn should_retry(
+        mut self,
+        should_retry: impl Fn(&crate::call_hook::RetryInfo<'_>, bool) -> bool + Send + Sync + 'static,
+    ) -> Self {
+        self.should_retry = Some(crate::call_hook::ShouldRetry::new(should_retry));
+        self
+    }
+
     /// Adds one header to this call, replacing an earlier one of the same name.
     pub fn header(mut self, name: &str, value: &str) -> Self {
         self.headers.insert(name.to_string(), value.to_string());
@@ -129,6 +147,7 @@ impl FindPetsByStatusOptions {
         crate::api::base_api::CallOptions {
             timeout: self.timeout,
             max_retries: self.max_retries,
+            should_retry: self.should_retry.clone(),
             headers: self.headers.clone(),
             raw_query: self.raw_query.clone(),
             raw_body: self.raw_body.clone(),
