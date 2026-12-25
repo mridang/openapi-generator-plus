@@ -65,7 +65,7 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
    * {"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}
    * @param options options for query, header, form, and cookie parameters
    * @param options.reference  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `shouldRetry`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @return NoticeAcknowledgement
    * @throws {ApiException} if fails to make API call
    */
@@ -94,7 +94,7 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
 
   /**
    * Acknowledge a notice (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `shouldRetry`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @throws {ApiException} if fails to make API call
    */
   async acknowledgeNoticeWithHttpInfo(
@@ -134,7 +134,7 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
    * Attach an image to the notice board
    * @param body  (required)
    * @param requestContentType optional request Content-Type; one of image/*. Defaults to the first declared type (application/octet-stream) when omitted.
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `shouldRetry`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @throws {ApiException} if fails to make API call
    */
   async attachNoticeImage(
@@ -151,7 +151,7 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
 
   /**
    * Attach an image to the notice board (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `shouldRetry`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @throws {ApiException} if fails to make API call
    */
   async attachNoticeImageWithHttpInfo(

@@ -56,7 +56,7 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
    *
    * Response 200 example: Example
    * pong
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `shouldRetry`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @return string
    * @throws {ApiException} if fails to make API call
    */
@@ -79,7 +79,7 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
 
   /**
    * Reports that the service is up, with a body that names no model (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `shouldRetry`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @throws {ApiException} if fails to make API call
    */
   async pingHealthWithHttpInfo(
@@ -114,7 +114,7 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
    * Response 200 example: Example
    * ok
    * @param probe  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `shouldRetry`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @return string
    * @throws {ApiException} if fails to make API call
    */
@@ -143,7 +143,7 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
 
   /**
    * Probes one component, whose path parameter is an inline union with no schema name (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `shouldRetry`, `headers`, `rawQuery` and `rawBody` apply to this call only
    * @throws {ApiException} if fails to make API call
    */
   async probeHealthWithHttpInfo(

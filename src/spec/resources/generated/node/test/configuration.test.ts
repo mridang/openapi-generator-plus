@@ -328,12 +328,26 @@ describe("Configuration", () => {
     const config = Configuration.builder()
       .callHook({ start: () => undefined })
       .build();
-    expect(Object.keys(config.toJSON())).toEqual(["baseUrl", "defaultHeaders"]);
+    expect(Object.keys(config.toJSON())).toEqual([
+      "baseUrl",
+      "defaultHeaders",
+      "defaultQueryParams",
+    ]);
     expect(config.toString()).not.toContain("start");
   });
 });
 
 describe("Configuration debug text misc behaviours", () => {
+  // bhv: options1103
+  test("the text form of a configuration masks a default query parameter whose name is sensitive", () => {
+    const text = Configuration.builder()
+      .defaultQueryParams({ tenant: "shown-value", api_key: "hidden-value" })
+      .build()
+      .toString();
+    expect(text).toContain("shown-value");
+    expect(text).not.toContain("hidden-value");
+  });
+
   // bhv: misc136
   test("the configurations debug text shows the base URL and the non sensitive default headers", () => {
     const config = Configuration.builder()
