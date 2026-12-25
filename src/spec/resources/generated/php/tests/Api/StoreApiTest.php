@@ -75,7 +75,7 @@ function newHeaderCapturingStoreApi(): array
         }
 
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \PetstoreClient\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \PetstoreClient\ApiHttpResponse
         {
             $this->captured->headers = $headers;
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -101,7 +101,7 @@ test('an operation uses the first scheme of its security requirement that the cl
         }
 
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \PetstoreClient\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \PetstoreClient\ApiHttpResponse
         {
             $this->captured['headers'] = $headers;
 
@@ -220,7 +220,7 @@ test('place order without an argument sends no body', function (): void {
         }
 
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \PetstoreClient\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \PetstoreClient\ApiHttpResponse
         {
             $this->captured['body'] = $body;
             $this->captured['headers'] = $headers;
@@ -439,7 +439,7 @@ function newCapturingStoreApi(): array
         }
 
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \PetstoreClient\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \PetstoreClient\ApiHttpResponse
         {
             $this->captured->url = $url;
             $this->captured->headers = $headers;
@@ -693,7 +693,7 @@ test('an operation whose parameters are all optional runs with no arguments and 
         }
 
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \PetstoreClient\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \PetstoreClient\ApiHttpResponse
         {
             $this->captured['url'] = $url;
 
@@ -785,7 +785,7 @@ function newMethodRecordingStoreApi(): array
         }
 
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \PetstoreClient\ApiHttpResponse
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false, array $omitDefaultHeaders = []): \PetstoreClient\ApiHttpResponse
         {
             $this->recorded->methods[] = $method;
             $this->recorded->urls[] = $url;

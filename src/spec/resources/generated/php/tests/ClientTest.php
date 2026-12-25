@@ -122,6 +122,7 @@ test('an injected API client is shared by every API group of a client', function
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
+            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             return new ApiHttpResponse(200, '', new ResponseHeaders([]));
         }
@@ -190,6 +191,7 @@ test('close on a client with a supplied transport leaves that transport usable',
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
+            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             $this->sent++;
 
@@ -280,6 +282,7 @@ function newRecordingTransport(): array
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
+            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             $this->counts->sent++;
 
@@ -476,6 +479,7 @@ function newCapturingTransport(): array
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
+            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             $this->seen->url = $url;
             $this->seen->headers = $headers;
@@ -549,6 +553,7 @@ test('a credential that sends HTTP requests uses the clients transport', functio
             mixed $body,
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
+            array $omitDefaultHeaders = [],
         ): ApiHttpResponse {
             $this->sent++;
 

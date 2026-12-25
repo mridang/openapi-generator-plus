@@ -19,6 +19,8 @@ namespace PetstoreClient\Api;
 use PetstoreClient\ApiClient;
 use PetstoreClient\Errors\ApiException;
 use PetstoreClient\ApiResult;
+use PetstoreClient\BuiltRequest;
+use PetstoreClient\ByteStream;
 use PetstoreClient\Configuration;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\ValueSerializer;
@@ -75,6 +77,22 @@ class HealthApi extends BaseApi implements HealthApiInterface
      */
     public function pingHealthWithHttpInfo(?PingHealthOptions $options = null): ApiResult
     {
+        /** @var ApiResult<string> $result */
+        $result = $this->invokeApiForResult(
+            ...self::invokeApiArguments($this->callOfPingHealth($options)),
+            returnType: 'string',
+        );
+        return $result;
+    }
+
+    /**
+     * Checks the arguments of pingHealth and describes its call.
+     *
+     * @param PingHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return array<string, mixed>
+     */
+    private function callOfPingHealth(?PingHealthOptions $options = null): array
+    {
         $path = '/health/ping';
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -87,32 +105,64 @@ class HealthApi extends BaseApi implements HealthApiInterface
         $headerParams = [];
         $requestBody = null;
 
-        /** @var ApiResult<string> $result */
-        $result = $this->invokeApiForResult(
-            'GET',
-            $path,
-            $queryParams,
-            $headerParams,
-            $requestBody,
-            ['text/plain'],
-            'application/json',
-            'string',
+        return [
+            'method' => 'GET',
+            'path' => $path,
+            'queryParams' => $queryParams,
+            'headerParams' => $headerParams,
+            'body' => $requestBody,
+            'accepts' => ['text/plain'],
+            'contentType' => 'application/json',
             /* security:[] — explicitly unauthenticated; pass the NoAuth
              * sentinel so BaseApi suppresses the client credential instead
              * of falling back to it. */
-            NoAuth::instance(),
-            $allowReservedKeys,
-            timeout: $options?->timeout,
-            headers: $options?->headers,
-            maxRetries: $options?->maxRetries,
-            rawQuery: $options?->rawQuery,
-            extraBody: $options?->rawBody,
-            securityRequirements: [],
-            operationId: 'pingHealth',
-            urlTemplate: '/health/ping',
-            cancellationToken: $options?->cancellationToken,
-        );
-        return $result;
+            'auth' => NoAuth::instance(),
+            'allowReservedKeys' => $allowReservedKeys,
+            'rawBody' => false,
+            'timeout' => $options?->timeout,
+            'headers' => $options?->headers,
+            'maxRetries' => $options?->maxRetries,
+            'rawQuery' => $options?->rawQuery,
+            'extraBody' => $options?->rawBody,
+            'securityRequirements' => [],
+            'errorSchemas' => [],
+            'operationId' => 'pingHealth',
+            'urlTemplate' => '/health/ping',
+            'cancellationToken' => $options?->cancellationToken,
+            'omitHeaders' => $options->omitHeaders ?? [],
+            'requestUrl' => $options?->requestUrl,
+        ];
+    }
+
+    /**
+     * Builds the request of pingHealth and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body. The arguments are those of the operation, and the
+     * call hook is not called.
+     *
+     * @param PingHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     */
+    public function pingHealthAsRequest(?PingHealthOptions $options = null): BuiltRequest
+    {
+        return $this->invokeApiForRequest($this->callOfPingHealth($options));
+    }
+
+    /**
+     * Performs pingHealth and returns once the response headers arrive, with the body unread and
+     * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     *
+     * @param PingHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function pingHealthWithStreamingResponse(?PingHealthOptions $options = null): ByteStream
+    {
+        $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfPingHealth($options)))->data;
+        assert($stream instanceof ByteStream);
+
+        return $stream;
     }
 
     /**
@@ -158,6 +208,22 @@ class HealthApi extends BaseApi implements HealthApiInterface
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function probeHealthWithHttpInfo(ProbeHealthProbeParameter $probe, ?ProbeHealthOptions $options = null): ApiResult
     {
+        /** @var ApiResult<string> $result */
+        $result = $this->invokeApiForResult(
+            ...self::invokeApiArguments($this->callOfProbeHealth($probe, $options)),
+            returnType: 'string',
+        );
+        return $result;
+    }
+
+    /**
+     * Checks the arguments of probeHealth and describes its call.
+     *
+     * @param ProbeHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return array<string, mixed>
+     */
+    private function callOfProbeHealth(ProbeHealthProbeParameter $probe, ?ProbeHealthOptions $options = null): array
+    {
         $path = '/health/probe/{probe}';
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -181,31 +247,66 @@ class HealthApi extends BaseApi implements HealthApiInterface
         $headerParams = [];
         $requestBody = null;
 
-        /** @var ApiResult<string> $result */
-        $result = $this->invokeApiForResult(
-            'GET',
-            $path,
-            $queryParams,
-            $headerParams,
-            $requestBody,
-            ['text/plain'],
-            'application/json',
-            'string',
+        return [
+            'method' => 'GET',
+            'path' => $path,
+            'queryParams' => $queryParams,
+            'headerParams' => $headerParams,
+            'body' => $requestBody,
+            'accepts' => ['text/plain'],
+            'contentType' => 'application/json',
             /* security:[] — explicitly unauthenticated; pass the NoAuth
              * sentinel so BaseApi suppresses the client credential instead
              * of falling back to it. */
-            NoAuth::instance(),
-            $allowReservedKeys,
-            timeout: $options?->timeout,
-            headers: $options?->headers,
-            maxRetries: $options?->maxRetries,
-            rawQuery: $options?->rawQuery,
-            extraBody: $options?->rawBody,
-            securityRequirements: [],
-            operationId: 'probeHealth',
-            urlTemplate: '/health/probe/{probe}',
-            cancellationToken: $options?->cancellationToken,
-        );
-        return $result;
+            'auth' => NoAuth::instance(),
+            'allowReservedKeys' => $allowReservedKeys,
+            'rawBody' => false,
+            'timeout' => $options?->timeout,
+            'headers' => $options?->headers,
+            'maxRetries' => $options?->maxRetries,
+            'rawQuery' => $options?->rawQuery,
+            'extraBody' => $options?->rawBody,
+            'securityRequirements' => [],
+            'errorSchemas' => [],
+            'operationId' => 'probeHealth',
+            'urlTemplate' => '/health/probe/{probe}',
+            'cancellationToken' => $options?->cancellationToken,
+            'omitHeaders' => $options->omitHeaders ?? [],
+            'requestUrl' => $options?->requestUrl,
+        ];
+    }
+
+    /**
+     * Builds the request of probeHealth and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body. The arguments are those of the operation, and the
+     * call hook is not called.
+     *
+     * @param ProbeHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function probeHealthAsRequest(ProbeHealthProbeParameter $probe, ?ProbeHealthOptions $options = null): BuiltRequest
+    {
+        return $this->invokeApiForRequest($this->callOfProbeHealth($probe, $options));
+    }
+
+    /**
+     * Performs probeHealth and returns once the response headers arrive, with the body unread and
+     * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     *
+     * @param ProbeHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function probeHealthWithStreamingResponse(ProbeHealthProbeParameter $probe, ?ProbeHealthOptions $options = null): ByteStream
+    {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfProbeHealth($probe, $options)))->data;
+        assert($stream instanceof ByteStream);
+
+        return $stream;
     }
 }

@@ -17,7 +17,6 @@ declare(strict_types=1);
 namespace PetstoreClient\Api;
 
 use PetstoreClient\ApiResult;
-use PetstoreClient\BodySource;
 use PetstoreClient\Errors\SerializationException;
 use PetstoreClient\RequestOptions;
 
@@ -38,7 +37,8 @@ final class RequestApi extends BaseApi
      * @param array<string, mixed>|null $query   the query: a string, number or boolean value, or a list of them
      * @param array<string, string>|null $headers the headers of this call, which win over the default headers
      * @param mixed                     $body    any JSON value, or null for no body
-     * @param RequestOptions|null       $options the timeout, the retries and the cancellation of this call
+     * @param RequestOptions|null       $options the timeout, the retries, the cancellation and the omitted
+     *                                           default headers of this call
      *
      * @return ApiResult<mixed>
      *
@@ -65,17 +65,19 @@ final class RequestApi extends BaseApi
             $path,
             $query ?? [],
             [],
-            $body === null ? null : BodySource::of(self::untypedJson($body)),
+            $body === null ? null : self::untypedJson($body),
             ['application/json', '*/*'],
             'application/json',
             null,
             $this->authenticator,
+            rawBody: true,
             timeout: $options?->timeout,
             headers: $headers,
             maxRetries: $options?->maxRetries,
             operationId: 'request',
             urlTemplate: $path,
-            cancellationToken: $options?->cancellationToken
+            cancellationToken: $options?->cancellationToken,
+            omitHeaders: $options->omitHeaders ?? []
         );
 
         $data = $this->decoded($verb, $path, $result);

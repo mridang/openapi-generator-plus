@@ -34,6 +34,7 @@ class PetMockApiClient implements ApiClient, StreamingApiClient
         mixed $body,
         bool $noRedirect = false,
         bool $noDefaultHeaders = false,
+        array $omitDefaultHeaders = [],
     ): ApiHttpResponse {
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         return new ApiHttpResponse($this->statusCode, $this->body, new ResponseHeaders(['Content-Type' => $this->contentType]));
@@ -52,6 +53,7 @@ class PetMockApiClient implements ApiClient, StreamingApiClient
         ?int $timeoutMs = null,
         ?int $maxRetries = null,
         ?int $idleTimeoutMs = null,
+        array $omitDefaultHeaders = [],
     ): ByteStream {
         $pending = [$this->body];
 

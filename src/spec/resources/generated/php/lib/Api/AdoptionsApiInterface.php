@@ -17,6 +17,8 @@ declare(strict_types=1);
 namespace PetstoreClient\Api;
 
 use PetstoreClient\ApiResult;
+use PetstoreClient\BuiltRequest;
+use PetstoreClient\ByteStream;
 use PetstoreClient\Api\Options\CreateAdoptionOptions;
 use PetstoreClient\Api\Options\FindPetsByStatusOptions;
 use PetstoreClient\Api\Options\GetAdoptionOptions;
@@ -24,8 +26,8 @@ use PetstoreClient\Api\Options\UploadAdoptionContractOptions;
 
 /**
  * Contract of {@see AdoptionsApi}: every operation of the Adoptions API group and its
- * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
- * your own tests.
+ * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to
+ * substitute a hand-written fake in your own tests.
  */
 interface AdoptionsApiInterface
 {
@@ -47,6 +49,27 @@ interface AdoptionsApiInterface
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function createAdoptionWithHttpInfo(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): ApiResult;
+
+    /**
+     * Builds the request of createAdoption and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body.
+     *
+     * @param CreateAdoptionOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function createAdoptionAsRequest(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): BuiltRequest;
+
+    /**
+     * Performs createAdoption and returns once the response headers arrive, with the body unread and
+     * undecoded. Read the {@see ByteStream} and close it.
+     *
+     * @param CreateAdoptionOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function createAdoptionWithStreamingResponse(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): ByteStream;
 
     /**
      * Finds Pets by status
@@ -71,6 +94,28 @@ interface AdoptionsApiInterface
     public function findPetsByStatusWithHttpInfo(?FindPetsByStatusOptions $options = null): ApiResult;
 
     /**
+     * Builds the request of findPetsByStatus and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body.
+     *
+     * @param FindPetsByStatusOptions|null $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     * @deprecated This operation is deprecated.
+     */
+    public function findPetsByStatusAsRequest(?FindPetsByStatusOptions $options = null): BuiltRequest;
+
+    /**
+     * Performs findPetsByStatus and returns once the response headers arrive, with the body unread and
+     * undecoded. Read the {@see ByteStream} and close it.
+     *
+     * @param FindPetsByStatusOptions|null $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
+     * @deprecated This operation is deprecated.
+     */
+    public function findPetsByStatusWithStreamingResponse(?FindPetsByStatusOptions $options = null): ByteStream;
+
+    /**
      * Fetch the decision on an adoption
      * Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
      * @param GetAdoptionOptions|null $options Options for query, header, form, and cookie parameters
@@ -92,6 +137,28 @@ interface AdoptionsApiInterface
     public function getAdoptionWithHttpInfo(\Symfony\Component\Uid\Uuid $adoptionId, ?GetAdoptionOptions $options = null): ApiResult;
 
     /**
+     * Builds the request of getAdoption and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body.
+     *
+     * @param GetAdoptionOptions|null $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function getAdoptionAsRequest(\Symfony\Component\Uid\Uuid $adoptionId, ?GetAdoptionOptions $options = null): BuiltRequest;
+
+    /**
+     * Performs getAdoption and returns once the response headers arrive, with the body unread and
+     * undecoded. Read the {@see ByteStream} and close it.
+     *
+     * @param GetAdoptionOptions|null $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function getAdoptionWithStreamingResponse(\Symfony\Component\Uid\Uuid $adoptionId, ?GetAdoptionOptions $options = null): ByteStream;
+
+    /**
      * Upload the signed adoption contract
      * @param UploadAdoptionContractOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
@@ -110,4 +177,14 @@ interface AdoptionsApiInterface
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadAdoptionContractWithHttpInfo(\Symfony\Component\Uid\Uuid $adoptionId, \PetstoreClient\BodySource $body, ?UploadAdoptionContractOptions $options = null): ApiResult;
+
+    /**
+     * Builds the request of uploadAdoptionContract and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body.
+     *
+     * @param UploadAdoptionContractOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function uploadAdoptionContractAsRequest(\Symfony\Component\Uid\Uuid $adoptionId, \PetstoreClient\BodySource $body, ?UploadAdoptionContractOptions $options = null): BuiltRequest;
 }

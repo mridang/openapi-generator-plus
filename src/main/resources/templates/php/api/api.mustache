@@ -6,6 +6,7 @@ namespace {{apiPackage}};
 use {{invokerPackage}}\ApiClient;
 use {{invokerPackage}}\Errors\ApiException;
 use {{invokerPackage}}\ApiResult;
+use {{invokerPackage}}\BuiltRequest;
 {{#phpFile.byteStreamImports}}
 use {{invokerPackage}}\ByteStream;
 {{/phpFile.byteStreamImports}}
@@ -70,13 +71,17 @@ class {{classname}} extends BaseApi implements {{apiInterfaceName}}
 {{#vendorExtensions.phpView.resultMethods}}
 {{>api/operation_result_method}}
 {{/vendorExtensions.phpView.resultMethods}}
+{{#vendorExtensions.phpView.voidMethods}}
+{{>api/operation_void_method}}
+{{/vendorExtensions.phpView.voidMethods}}
+{{>api/operation_call}}
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/operation_streaming_response}}
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}
 {{#vendorExtensions.phpView.paged}}
 
 {{>api/operation_pages}}
 {{/vendorExtensions.phpView.paged}}
-{{#vendorExtensions.phpView.voidMethods}}
-{{>api/operation_void_method}}
-{{/vendorExtensions.phpView.voidMethods}}
 {{#vendorExtensions.phpView.separators}}
 
 {{/vendorExtensions.phpView.separators}}

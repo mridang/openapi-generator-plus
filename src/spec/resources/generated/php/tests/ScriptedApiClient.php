@@ -40,6 +40,7 @@ final class ScriptedApiClient implements ApiClient, StreamingApiClient
         mixed $body,
         bool $noRedirect = false,
         bool $noDefaultHeaders = false,
+        array $omitDefaultHeaders = [],
     ): ApiHttpResponse {
         $this->requests[] = ['method' => $method, 'url' => $url, 'headers' => $headers, 'body' => $body];
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -60,6 +61,7 @@ final class ScriptedApiClient implements ApiClient, StreamingApiClient
         ?int $timeoutMs = null,
         ?int $maxRetries = null,
         ?int $idleTimeoutMs = null,
+        array $omitDefaultHeaders = [],
     ): ByteStream {
         $next = $this->sendRequest($method, $url, $headers, $body);
         $pending = [$next->body];

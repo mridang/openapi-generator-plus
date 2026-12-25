@@ -53,6 +53,7 @@ class MockTokenApiClient implements ApiClient
         mixed $body,
         bool $noRedirect = false,
         bool $noDefaultHeaders = false,
+        array $omitDefaultHeaders = [],
     ): ApiHttpResponse {
         $this->capturedRequests[] = [
             'method' => $method,

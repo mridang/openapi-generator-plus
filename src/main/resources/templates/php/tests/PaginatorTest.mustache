@@ -6,6 +6,7 @@ namespace {{invokerPackage}}\Test;
 
 use {{apiPackage}}\Options\ListPetCatalogOptions;
 use {{apiPackage}}\Options\ListPetFeedOptions;
+use {{apiPackage}}\Options\ListPetNextUrlOptions;
 use {{apiPackage}}\PetApi;
 use {{apiPackage}}\StoreApi;
 use {{invokerPackage}}\Auth\Authenticator;
@@ -770,3 +771,23 @@ test('only the first rel of a link counts even when it is empty', function (stri
     'a second rel' => ['<https://api.example.com/items?page=2>; rel="prev"; rel="next"', ['prev']],
     'one rel with two relations' => ['<https://api.example.com/items?page=2>; rel="next last"', ['next', 'last']],
 ]);
+
+test('a request url is the first page only and the next pages are found as the document says', function (): void {
+    $server = catalogServer(3, 1);
+    $options = new ListPetCatalogOptions(requestUrl: $server->url('/saved/list?cursor=c1'), omitHeaders: ['X-Team']);
+    $pages = pagedApi($server, headers: ['X-Team' => 'core'])->listPetCatalogPages($options);
+    /* Every read starts again from the URL. */
+    expect(petNames($pages->items()))->toBe(['p1-0', 'p2-0']);
+    expect(petNames($pages->items()))->toBe(['p1-0', 'p2-0']);
+    expect(cursorsSeen($server))->toBe(['c1', 'c2', 'c1', 'c2']);
+    expect(array_map($server->path(...), range(0, 3)))->toBe(['/saved/list', '/pet/catalog', '/saved/list', '/pet/catalog']);
+    foreach (range(0, 3) as $connection) {
+        expect($server->header('X-Team', $connection))->toBeNull();
+    }
+
+    $links = nextUrlServer();
+    $first = new ListPetNextUrlOptions(requestUrl: $links->url('/saved/feed?p=1'), rawQuery: 'extra=1');
+    expect(petNames(pagedApi($links)->listPetNextUrlPages($first)))->toBe(['f1', 'f2']);
+    expect([$links->path(0), $links->path(1)])->toBe(['/saved/feed', '/pet/next']);
+    expect([$links->query(0), $links->query(1)])->toBe([['p' => '1', 'extra' => '1'], ['p' => '2']]);
+})->group('pagination960');

@@ -112,6 +112,18 @@ final class TransportOptions
      *                                               and every retry sends the same value; a header of that
      *                                               name you send yourself is kept. `null` (the default)
      *                                               adds none
+     * @param string|null           $attemptHeader  The name of the header that carries the number of the
+     *                                               attempt on every send, such as
+     *                                               `X-Attempt-Number`: 1 for the first and one more for each
+     *                                               retry, the `attempt` of the {@see RetryInfo} an observer
+     *                                               is told of. A header of that name you send yourself is
+     *                                               kept. `null` (the default) sends none
+     * @param bool                  $compressRequests Whether the bodies the SDK serialises (JSON, forms and
+     *                                               text) are sent gzipped with `Content-Encoding: gzip`. A
+     *                                               {@see BodySource}, a multipart body and a call with a
+     *                                               `Content-Encoding` header of its own are never
+     *                                               compressed. When the server answers 415, the body is
+     *                                               sent once more as it is; that is not a retry
      */
     public function __construct(
         public readonly bool $verifySsl = true,
@@ -132,6 +144,8 @@ final class TransportOptions
         public readonly ?Sleeper $sleeper = null,
         public readonly bool $jitter = true,
         public readonly ?string $idempotencyHeader = null,
+        public readonly ?string $attemptHeader = null,
+        public readonly bool $compressRequests = false,
     ) {
         self::assertValidProxy($proxy);
         if ($timeout !== null && $timeout <= 0) {
@@ -162,6 +176,11 @@ final class TransportOptions
         if ($idempotencyHeader !== null && preg_match('/^[!#$%&\'*+\-.^_`|~0-9A-Za-z]+$/D', $idempotencyHeader) !== 1) {
             throw new \InvalidArgumentException(
                 "Invalid idempotencyHeader: must be a valid HTTP header name (got '$idempotencyHeader')"
+            );
+        }
+        if ($attemptHeader !== null && preg_match('/^[!#$%&\'*+\-.^_`|~0-9A-Za-z]+$/D', $attemptHeader) !== 1) {
+            throw new \InvalidArgumentException(
+                "Invalid attemptHeader: must be a valid HTTP header name (got '$attemptHeader')"
             );
         }
         $this->idleTimeout = $idleTimeout === 0 ? null : $idleTimeout;
@@ -276,6 +295,8 @@ final class TransportOptions
             'userAgent' => $this->userAgent,
             'injectRequestId' => $this->injectRequestId,
             'idempotencyHeader' => $this->idempotencyHeader,
+            'attemptHeader' => $this->attemptHeader,
+            'compressRequests' => $this->compressRequests,
             'maxRetries' => $this->maxRetries,
             'jitter' => $this->jitter,
             'idleTimeout' => $this->idleTimeout,

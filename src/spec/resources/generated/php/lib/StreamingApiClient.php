@@ -53,6 +53,9 @@ interface StreamingApiClient
      *                                             the transport's setting
      * @param int|null              $idleTimeoutMs the longest silence in the body in milliseconds, 0 to disable
      *                                             it, or null for the transport's setting
+     * @param list<string>          $omitDefaultHeaders names, in any case, of the transport default headers
+     *                                             to leave off this one request, as for
+     *                                             {@see ApiClient::sendRequest()}
      *
      * @return ByteStream the status, the lower-cased headers and the open body
      *
@@ -66,5 +69,6 @@ interface StreamingApiClient
         ?int $timeoutMs = null,
         ?int $maxRetries = null,
         ?int $idleTimeoutMs = null,
+        array $omitDefaultHeaders = [],
     ): ByteStream;
 }

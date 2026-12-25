@@ -17,12 +17,14 @@ declare(strict_types=1);
 namespace PetstoreClient\Api;
 
 use PetstoreClient\ApiResult;
+use PetstoreClient\BuiltRequest;
+use PetstoreClient\ByteStream;
 use PetstoreClient\Api\Options\SearchDocumentsOptions;
 
 /**
  * Contract of {@see DocumentsApi}: every operation of the Documents API group and its
- * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
- * your own tests.
+ * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to
+ * substitute a hand-written fake in your own tests.
  */
 interface DocumentsApiInterface
 {
@@ -41,4 +43,23 @@ interface DocumentsApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     public function searchDocumentsWithHttpInfo(?SearchDocumentsOptions $options = null): ApiResult;
+
+    /**
+     * Builds the request of searchDocuments and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body.
+     *
+     * @param SearchDocumentsOptions|null $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     */
+    public function searchDocumentsAsRequest(?SearchDocumentsOptions $options = null): BuiltRequest;
+
+    /**
+     * Performs searchDocuments and returns once the response headers arrive, with the body unread and
+     * undecoded. Read the {@see ByteStream} and close it.
+     *
+     * @param SearchDocumentsOptions|null $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function searchDocumentsWithStreamingResponse(?SearchDocumentsOptions $options = null): ByteStream;
 }

@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import javax.annotation.Nullable;
@@ -224,6 +225,12 @@ public final class PhpOperationView {
         out.put("leadingPageParameters", pageParameters.toString());
 
         final boolean multipleConsumes = flag("hasMultipleConsumes");
+        final String callName = callName();
+        final String call = "$this->" + callName + "(" + String.join(", ", forwarded)
+                + (multipleConsumes ? ", $requestContentType" : "") + ")";
+        out.put("callName", callName);
+        out.put("callExpression", call);
+        out.put("sentCall", OptionalBlock.isSet(pagination().get("isUrlPaged")) ? "$call" : call);
         out.put("contentTypeFallback", multipleConsumes ? "$requestContentType ?? " : "");
         out.put("contentTypeForward", multipleConsumes ? ", $requestContentType" : "");
         out.put("contentTypeParameter", multipleConsumes ? ", ?string $requestContentType = null" : "");
@@ -235,8 +242,11 @@ public final class PhpOperationView {
         out.put("produces", mediaTypes(op.produces));
         final boolean rawBody = op.bodyParam != null && op.bodyParam.isBinary;
         out.put("rawBodies", OptionalBlock.when(rawBody));
+        out.put("rawBodyLiteral", String.valueOf(rawBody));
 
         final boolean sse = flag("streamsSse");
+        out.put("requestStreamArguments",
+                flag("streamOnly") ? ", " + sse + ", $streamOptions" : "");
         out.put("streamInvoker", sse ? "invokeApiForSse" : flag("streamsJsonLines") ? "invokeApiForJsonLines" : "");
         out.put("itemTypeArgument", itemTypeArgument());
         final boolean terminated = sseTerminator != null && !sseTerminator.isEmpty();
@@ -349,13 +359,37 @@ public final class PhpOperationView {
         return p.required && !p.isUuid && OptionalBlock.isSet(p.vendorExtensions.get("phpStringTyped"));
     }
 
-    private void pages(Map<String, Object> out) {
+    private Map<?, ?> pagination() {
         final Object value = decorators.get("pagination");
-        final Map<?, ?> pagination = value instanceof Map ? (Map<?, ?>) value : Map.of();
+        return value instanceof Map ? (Map<?, ?>) value : Map.of();
+    }
+
+    /**
+     * The name of the private method that checks the arguments of the operation and describes its call. PHP
+     * compares method names without case, so a suffix alone could give it the name of another operation.
+     */
+    private String callName() {
+        final String method = Objects.toString(decorators.get("helperName"), Objects.toString(op.operationId, ""));
+        return method.isEmpty() ? "" : "callOf" + method.substring(0, 1).toUpperCase(Locale.ROOT) + method.substring(1);
+    }
+
+    /**
+     * An argument as the fetch of one page passes it on. The first page takes the options as the caller gave
+     * them, because a request URL names the first page only (D966), and every later one a copy with its cursor.
+     */
+    private static String forwarded(Map<?, ?> argument, String kind, Map<?, ?> pagination) {
+        final String later = field(argument, "phpForward" + kind);
+        final String start = field(pagination, "requestParamName");
+        return !OptionalBlock.isSet(argument.get("isOptions")) || start.isEmpty()
+                ? later
+                : "$page" + kind + " === $pageOptions->" + start + " ? $pageOptions : " + later;
+    }
+
+    private void pages(Map<String, Object> out) {
+        final Map<?, ?> pagination = pagination();
         out.put("paged", OptionalBlock.when(returns() && flag("hasPagesMethod")));
         final boolean urlPaged = OptionalBlock.isSet(pagination.get("isUrlPaged"));
         out.put("urlPaged", OptionalBlock.when(urlPaged));
-        out.put("rawQueryPrefix", urlPaged ? "$pageUrl !== null ? null : " : "");
         for (final String style : List.of("Token", "Id", "Offset", "Page", "Link", "Body")) {
             out.put("paged" + style, OptionalBlock.when(OptionalBlock.isSet(pagination.get("is" + style))));
         }
@@ -379,7 +413,7 @@ public final class PhpOperationView {
             final Map<?, ?> argument = (Map<?, ?>) element;
             parameters.add(field(argument, "phpPagedParameter"));
             for (final String kind : List.of("Cursor", "Offset", "Number")) {
-                forwards.computeIfAbsent(kind, k -> new ArrayList<>()).add(field(argument, "phpForward" + kind));
+                forwards.computeIfAbsent(kind, k -> new ArrayList<>()).add(forwarded(argument, kind, pagination));
             }
             leadingUrl.append(field(argument, "phpForwardUrl")).append(", ");
             if (OptionalBlock.isSet(argument.get("isOptions"))) {
