@@ -23,7 +23,7 @@ public final class TasksApi: BaseApi, TasksApiProtocol, @unchecked Sendable {
 
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getCurrentTask(options: GetCurrentTaskOptions? = nil) async throws -> Task {
     let result = try await getCurrentTaskWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -37,7 +37,7 @@ public final class TasksApi: BaseApi, TasksApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getCurrentTask operation and returns the full API result.
+  /// The getCurrentTask operation, with its status code, headers and body.
   public func getCurrentTaskWithHTTPInfo(options: GetCurrentTaskOptions? = nil) async throws
     -> ApiResult<Task>
   {

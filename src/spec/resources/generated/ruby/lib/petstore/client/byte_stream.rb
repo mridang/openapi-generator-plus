@@ -37,9 +37,6 @@ module Petstore::Client
     # @return [ResponseHeaders] the response headers
     attr_reader :headers
 
-    # @return [Integer] how many bytes have been handed to the caller so far
-    attr_reader :bytes_delivered
-
     # Wraps an open response body.
     #
     # @param status_code [Integer] the HTTP status code
@@ -144,11 +141,6 @@ module Petstore::Client
       rescue StandardError
         nil
       end
-    end
-
-    # @return [Boolean] whether the stream was closed
-    def closed?
-      @closed
     end
 
     # Describes the stream by its status code and the bytes delivered so far.

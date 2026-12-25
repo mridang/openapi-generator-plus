@@ -1015,6 +1015,76 @@ void main() {
         }
       },
     );
+
+    test(
+      'the request method sends an absolute URL on another origin than the base URL without the credential of the client, and never treats a URL that hides its host behind user information as the base URL',
+      tags: ['options950'],
+      () async {
+        final seen = <SeenRequest>[];
+        final other = <SeenRequest>[];
+        final server = await answeringServer(seen);
+        final elsewhere = await answeringServer(other);
+        try {
+          final client = clientFor(server);
+
+          await client.request(
+            'GET',
+            elsewhere.url('/elsewhere'),
+            headers: {'X-Probe': '1'},
+          );
+          await client.request(
+            'GET',
+            server.url('/hidden').replaceFirst('://', '://user@'),
+          );
+
+          expect(other.single.header('x-probe'), equals('1'));
+          expect(other.single.header('authorization'), isNull);
+          expect(
+            seen.map((call) => call.header('authorization')),
+            isNot(contains('Bearer tok')),
+          );
+        } finally {
+          await server.close();
+          await elsewhere.close();
+        }
+      },
+    );
+
+    test(
+      'the request method sends the credential of the client to an absolute URL on the origin of the base URL and to the origins the call allows, and to no other',
+      tags: ['options951'],
+      () async {
+        final seen = <SeenRequest>[];
+        final other = <SeenRequest>[];
+        final server = await answeringServer(seen);
+        final elsewhere = await answeringServer(other);
+        try {
+          final client = clientFor(server);
+
+          await client.request('GET', server.url('/v1/things'));
+          for (final origin in [
+            elsewhere.url(''),
+            'https://files.example.com',
+            'not a URL',
+          ]) {
+            await client.request(
+              'GET',
+              elsewhere.url('/elsewhere'),
+              options: RequestOptions(credentialOrigins: [origin]),
+            );
+          }
+
+          expect(seen.single.header('authorization'), equals('Bearer tok'));
+          expect(
+            other.map((call) => call.header('authorization')),
+            equals(['Bearer tok', null, null]),
+          );
+        } finally {
+          await server.close();
+          await elsewhere.close();
+        }
+      },
+    );
   });
 }
 

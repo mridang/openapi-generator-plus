@@ -55,16 +55,18 @@ public interface DocumentsApiInterface {
   /**
    * Calls searchDocuments.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code DocumentShapes}
    * @throws ApiException if fails to make API call
    */
   DocumentShapes searchDocuments(@Nullable SearchDocumentsOptions options);
 
   /**
-   * Calls searchDocuments.
+   * Calls searchDocuments, with its status code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code DocumentShapes}
    * @throws ApiException if fails to make API call
    */

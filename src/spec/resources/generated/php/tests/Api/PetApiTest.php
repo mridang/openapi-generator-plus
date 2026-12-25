@@ -98,12 +98,16 @@ test('data methods declare the languages native return type rather than a generi
 
 test('no operation options object offers a per call authenticator', function (): void {
     $rows = [
-        ['addPet', '$options Options carrying the per-call timeout, headers and retry count'],
-        ['addPetWithHttpInfo', '$options Options carrying the per-call timeout, headers and retry count'],
-        ['deletePet', '$options Options for query, header, form, and cookie parameters' . "\n"],
-        ['deletePetWithHttpInfo', '$options Options for query, header, form, and cookie parameters' . "\n"],
-        ['getPetByName', '$options Options for query, header, form, and cookie parameters' . "\n"],
-        ['getPetByNameWithHttpInfo', '$options Options for query, header, form, and cookie parameters' . "\n"],
+        ['addPet', '$options The per-call timeout, retry count, headers and raw query.'],
+        ['addPetWithHttpInfo', '$options The per-call timeout, retry count, headers and raw query.'],
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        ['deletePet', '$options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.'],
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        ['deletePetWithHttpInfo', '$options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.'],
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        ['getPetByName', '$options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.'],
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        ['getPetByNameWithHttpInfo', '$options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.'],
     ];
 
     foreach ($rows as [$method, $expected]) {
@@ -1437,6 +1441,14 @@ test('downloading a binary mock returns the bytes', function (): void {
 
     expect($result->readAll())->toBe($binaryData);
 })->group('operations034');
+
+test('a binary result keeps the bytes of a JSON body and only a JSON string is decoded as base64', function (): void {
+    foreach (['"dGVzdA=="', '[1,2,3]', '5', 'true', 'null'] as $body) {
+        expect(newPetApiForMock(200, 'application/json', $body)->getPetAvatar(1)->readAll())->toBe($body);
+        expect(newPetApiForMock(200, 'application/json', $body)->getPetAvatarThumbnail(1))
+            ->toBe(str_starts_with($body, '"') ? 'test' : $body);
+    }
+})->group('serialization860');
 
 test('a multipart file part is streamed from a single-use source', function (): void {
     $size = 3 * 1024 * 1024;

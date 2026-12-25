@@ -356,19 +356,18 @@ class DefaultApiClient internal constructor(
         // `timeout` is one end-to-end budget for the whole call: every attempt, every redirect
         // hop, the body read and every wait between retries draw from it.
         val callSettings = kotlin.coroutines.coroutineContext[CallSettings]
-        val budget = TimeoutBudget(clock, callSettings?.timeout ?: transportOptions.timeout)
+        // The replay after a 401 is a second send of the same call, so it goes on with the budget
+        // and the retries that the first one left (D137, D1061).
+        val budget =
+            callSettings?.budget
+                ?: TimeoutBudget(clock, callSettings?.timeout ?: transportOptions.timeout).also { callSettings?.budget = it }
         /* A single-use body has been read to its end by the first request, so there is nothing to
          * send again: it is never retried and the first outcome is reported unchanged. */
-        val maxRetries = if (!isReplayableRequestBody(body)) 0 else callSettings?.maxRetries ?: transportOptions.maxRetries
+        val retryLimit = if (!isReplayableRequestBody(body)) 0 else callSettings?.maxRetries ?: transportOptions.maxRetries
+        val maxRetries = maxOf(retryLimit - (callSettings?.retriesUsed ?: 0), 0)
         var attempt = 0
         var attemptHeaders = headers
         while (true) {
-            /* A retry is sent with the headers the call rebuilds now, so a credential refreshed
-             * since the first attempt is the one that goes out (the first attempt keeps the headers
-             * it was given). */
-            if (attempt > 0) {
-                callSettings?.retryHeaders?.let { attemptHeaders = it() }
-            }
             val response =
                 try {
                     sendOnce(method, url, attemptHeaders, body, noRedirect, noDefaultHeaders, budget, stream)
@@ -380,8 +379,9 @@ class DefaultApiClient internal constructor(
                     // failure is never retried.
                     if (!RetryPolicy.isIdempotentMethod(method) || isTlsFailure(e)) throw e
                     val pause = retryPause(attempt, maxRetries, null, budget) ?: throw e
-                    callSettings?.retryListener?.invoke(retryInfo(attempt, pause, 0, e))
+                    callSettings?.recordRetry(retryInfo(attempt, pause, 0, e))
                     clock.sleep(pause.milliseconds)
+                    attemptHeaders = nextHeaders(callSettings, attemptHeaders) ?: throw e
                     attempt++
                     continue
                 }
@@ -394,10 +394,40 @@ class DefaultApiClient internal constructor(
             if (pause == null) {
                 return response
             }
-            response.discard()
-            callSettings?.retryListener?.invoke(retryInfo(attempt, pause, response.statusCode, null))
-            clock.sleep(pause.milliseconds)
+            var reported = false
+            try {
+                callSettings?.recordRetry(retryInfo(attempt, pause, response.statusCode, null))
+                clock.sleep(pause.milliseconds)
+                val next = nextHeaders(callSettings, attemptHeaders)
+                if (next == null) {
+                    reported = true
+                    return response
+                }
+                attemptHeaders = next
+            } finally {
+                if (!reported) {
+                    response.discard()
+                }
+            }
             attempt++
+        }
+    }
+
+    /**
+     * The headers of a retry: those the call rebuilds now, so a credential refreshed since the first
+     * attempt is the one that goes out, else [current]. Null when the SDK failed to obtain the
+     * credential, which leaves the failure that asked for the retry as the answer. Any other error is
+     * the caller's own, of a token listener or a token provider, and is thrown unchanged.
+     */
+    private suspend fun nextHeaders(
+        settings: CallSettings?,
+        current: Map<String, String>,
+    ): Map<String, String>? {
+        val rebuild = settings?.retryHeaders ?: return current
+        return try {
+            rebuild()
+        } catch (_: com.example.petstore.errors.OpenAPIException) {
+            null
         }
     }
 
@@ -1064,6 +1094,7 @@ class DefaultApiClient internal constructor(
         }
     }
 
+    @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
     private fun appendFormField(
         parts: MultipartWriter,
         fieldName: String,
@@ -1116,7 +1147,7 @@ class DefaultApiClient internal constructor(
             is java.time.Duration, is java.net.URI, is SecretString,
             -> parts.part(fieldName, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
             else ->
-                if (value::class.qualifiedName == "kotlin.uuid.Uuid") {
+                if (value is kotlin.uuid.Uuid) {
                     parts.part(fieldName, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
                 } else {
                     // Serialize the object part through the SDK's configured
@@ -1620,15 +1651,28 @@ private fun openDecoder(
  * (the per-call `timeout` and `maxRetries` of an operation's options, and the `idleTimeout` of a
  * stream call's [StreamOptions]), and [DefaultApiClient] reads it; another [ApiClient]
  * implementation keeps its own settings. [retryHeaders] gives the headers of each retry, so a
- * credential that was refreshed since the first attempt is the one a retry sends.
+ * credential that was refreshed since the first attempt is the one a retry sends. The sends of one
+ * call share one instance, so it also holds what the call has spent: the [budget] of its first send
+ * and the [retriesUsed] so far.
  */
 internal class CallSettings(
     val timeout: Long?,
     val maxRetries: Int?,
     val idleTimeout: Long? = null,
     val retryHeaders: (suspend () -> Map<String, String>)? = null,
-    val retryListener: ((RetryInfo) -> Unit)? = null,
+    private val retryListener: ((RetryInfo) -> Unit)? = null,
 ) : kotlin.coroutines.AbstractCoroutineContextElement(Key) {
+    var budget: TimeoutBudget? = null
+
+    var retriesUsed: Int = 0
+        private set
+
+    /** Counts one retry of the call and tells the listener of it. */
+    fun recordRetry(retry: RetryInfo) {
+        retriesUsed++
+        retryListener?.invoke(retry)
+    }
+
     internal companion object Key : kotlin.coroutines.CoroutineContext.Key<CallSettings>
 }
 
@@ -2240,7 +2284,7 @@ internal fun buildProxyAuthHeader(proxyUrl: String?): String? {
     if (rawUserInfo.isEmpty()) return null
     // URLDecoder is form decoding and turns a literal '+' into a space; in a
     // URI userinfo '+' is a plain sub-delim (RFC 3986 section 3.2.1).
-    val decoded = java.net.URLDecoder.decode(rawUserInfo.replace("+", "%2B"), Charsets.UTF_8)
+    val decoded = java.net.URLDecoder.decode(rawUserInfo.replace("+", "%2B"), "UTF-8")
     val encoded =
         java.util.Base64
             .getEncoder()

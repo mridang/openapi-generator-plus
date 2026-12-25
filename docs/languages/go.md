@@ -58,15 +58,35 @@ HTTP is the standard library. Other requirements in the manifest are for the gen
 
 | Option | Default | What it does |
 |---|---|---|
-| `packageName` | none | Name of the generated module. |
+| `packageName` | `openapiclient` | Name of the generated module. |
 | `packageVersion` | `1.0.0` | Version written to the README. Defaults to `info.version` when that is a valid version |
-| `repositoryUrl` | none | Source repository URL, written to the README. |
-| `homepageUrl` | none | Project homepage, written to the README. |
-| `authors` | none | Comma-separated author names, written to the README. |
-| `documentationUrl` | none | Documentation URL, written to the README. |
-| `issueTrackerUrl` | none | Issue tracker URL, written to the README. |
-| `envVarPrefix` | the API title in upper snake case without a trailing `SDK`, else `API` | Prefix of the credential environment variables, see Idiom notes. The same option and default in every language. |
+
+### Options every SDK takes
+
+The twelve generators register these options once and read them the same way (D1064). An empty value counts as not given.
+
+| Option | Default | Effect |
+|---|---|---|
+| `repositoryUrl` | none | URL of the source repository, written to the package manifest, where the manifest has a place for it, and to the README |
+| `homepageUrl` | `repositoryUrl` | URL of the project home page, written to the same places |
+| `documentationUrl` | none | URL of the documentation, written to the same places |
+| `issueTrackerUrl` | none | URL of the issue tracker, written to the same places |
+| `authors` | the contact of the document, where the manifest has an author | names of the authors, separated by commas |
+| `licenseId` | the license of the document, else `MIT` | SPDX identifier of the package license; it is also read under the name `license` |
+| `licenseUrl` | the one of the document, else derived from `licenseId` | URL of the license text |
+| `clientClassName` | `Client` | name of the client facade |
+| `errorPrefix` | `OpenAPI` | prefix of the root error type; `Exception` is appended |
+| `envVarPrefix` | the API title in upper snake case without a trailing `SDK`, else `API` | prefix of the environment variables that the credentials default from |
+| `sseTerminator` | none | the `data` value that ends an event stream and is not delivered, such as `[DONE]`; printable ASCII without quotes, backslashes, braces, `$` or `#` |
+| `pagination` | `auto` | `auto` generates a pages method for each paged list operation, `off` generates none |
+| `paginationOverrides` | none | a JSON object that maps an operation id to `none` or to its paging style and property names; it beats detection |
+| `exposedExtensions` | none | comma-separated `x-` extension names of an operation that the SDK documents on it |
 | `threeStateOptional` | `false` | keep an absent key, a null and a value apart in the optional nullable properties of a JSON PATCH body ([D460](../decisions.md)) |
+| `generateExamples` | `false` | emit `examples/quickstart`, one complete program that calls an operation |
+| `generateTests` | `false` | emit the full test suite, including the petstore-coupled tests (the golden only; a client never needs it) |
+| `generateUnitTests` | `false` | emit only the spec-independent unit tests |
+| `skipFormatter` | `false` | leave the files as the templates write them and start no formatter container |
+| `generationThreads` | the number of processors | number of threads for the work that is independent per file |
 
 ## Idiom notes
 
@@ -85,6 +105,7 @@ HTTP is the standard library. Other requirements in the manifest are for the gen
 - Building a model never validates: `New<Model>` and the `With` methods accept any value, including an unknown enum member. Validation, and the loud failure on an unknown enum value, happen only when a payload is decoded.
 - Configuration is built with `NewConfigurationBuilder()` and `NewTransportOptionsBuilder()`.
 - **Idempotency key.** `NewTransportOptionsBuilder().IdempotencyHeader("Idempotency-Key")` (off by default) names a header that carries one generated UUID version 4 on every call whose method is not GET, HEAD, OPTIONS or TRACE. The key is made once per call, before the call hook starts, and every retry, redirect hop (another origin included) and replay after a `401` sends the same value. A header of that name in the default or the per-call headers, in any case, is kept instead. `Build()` refuses a name that is not a valid header name with `ErrInvalidIdempotencyHeader` (D450). A custom `ApiClient` carries no transport options, so its calls get no key.
+- **SDK version (D409).** The `Version` constant of the package is the version of the SDK, the one the default `User-Agent` and the telemetry scope carry.
 - **Decode errors.** The text of a `*SerializationException` ends with the path of the value when it is nested in the body, such as `(at items[2].price)` (D452). The error below it is still reached with `errors.As`, for example a `*json.UnmarshalTypeError`.
 - **Response decoders.** `NewTransportOptionsBuilder().ContentDecoder(name, decoder)` registers a decoder (`ContentDecoder`, the encoded body bytes in, the decoded bytes out) for a `Content-Encoding` name. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding goes through the decoder, which replaces a built-in codec of the same name; a streamed call advertises only the built-in codecs. A name that is not an HTTP token, or is `identity`, is refused (D205).
 - **Media ranges (D216).** An operation may declare its request or response body under a media range such as `image/*` or `*/*`. A range is never sent as the Content-Type: the `WithRequestContentType` call option takes a concrete type inside the range (`image/webp` for `image/*`), `application/octet-stream` is sent when you choose none and the first declared type is a range, and a type outside the declared types and ranges, or a range itself, is refused before the request with `unsupported request content-type "<type>" for <Operation>; declared types are [...]` (Go starts an error with a lower-case letter and quotes with `%q`). The Accept header is the declared list, and a binary body goes out and comes back as raw bytes.
@@ -161,7 +182,7 @@ Closing one client does not affect the other.
 
 `WithRawBody(map[string]any)` is a per-call option like `WithRawQuery`. It is merged into the top level of a JSON object body after the documented properties; a key with the wire name of a documented property replaces its value where it stands, and any other key is added at the end. A Go map has no order, so those other keys are added in sorted order. An operation with no request body sends the map as the whole body with `Content-Type: application/json`, and an empty map adds nothing. A body that is not a JSON object (a form, multipart, binary, array or scalar body) makes the call return `ErrInvalidRawBody` (`rawBody can only be added to a JSON object body`) before anything is sent.
 
-`client.Request(ctx, method, path, query, headers, body, opts...)` sends a request to an endpoint the document does not describe through the same pipeline as a documented call (the client's authenticator, default headers, call hook with the operation id `request`, retries, redirects, timeout, typed errors) and returns an `*ApiResult[any]`. `Data` holds the decoded JSON when the response is JSON and not empty. `opts` are the usual `RequestOption` values (`WithTimeout`, `WithMaxRetries`, `WithHeaders`); there is no separate `RequestOptions` type, because that name is the transport struct. A method outside `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS` and `TRACE` returns `ErrUnsupportedMethod`, and a path that neither starts with `/` nor is an absolute `http` or `https` URL returns `ErrInvalidRequestPath`. An absolute URL is sent as written, with the client's credentials, so give one only for a host you trust.
+`client.Request(ctx, method, path, query, headers, body, opts...)` sends a request to an endpoint the document does not describe through the same pipeline as a documented call (the client's authenticator, default headers, call hook with the operation id `request`, retries, redirects, timeout, typed errors) and returns an `*ApiResult[any]`. `Data` holds the decoded JSON when the response is JSON and not empty. `opts` are the usual `RequestOption` values (`WithTimeout`, `WithMaxRetries`, `WithHeaders`); there is no separate `RequestOptions` type, because that name is the transport struct. A method outside `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS` and `TRACE` returns `ErrUnsupportedMethod`, and a path that neither starts with `/` nor is an absolute `http` or `https` URL returns `ErrInvalidRequestPath`. An absolute URL is sent as written. It carries the client's credential only when its scheme, host and port are those of the base URL or of an origin given with `WithCredentialOrigins("https://files.example.com")`; to any other origin the request goes out without it (D950).
 
 ```go
 result, err := client.Request(ctx, "POST", "/v1/experimental", map[string]any{"verbose": true}, nil, map[string]any{"name": "rex"})
@@ -198,7 +219,7 @@ Choose the operations with the normaliser rather than a generator option: the `F
 
 ## Streaming
 
-An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns `*ByteStream`, an `io.ReadCloser`, from the one operation method (there is no second method), and `...WithHTTPInfo` returns `*ApiResult[ByteStream]` with an empty `RawBody`. A `ByteStream` has `StatusCode()`, the lower-cased `Headers()`, an idempotent `Close()` that aborts the connection instead of draining it, a `ReadAll()` that reads the rest and leaves the stream closed, and a `String()` that shows only the status and the bytes delivered.
+An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns `*ByteStream`, an `io.ReadCloser`, from the one operation method (there is no second method), and `...WithHTTPInfo` returns `*ApiResult[ByteStream]` with an empty `RawBody`. When another success status of the operation answers with JSON, the method returns the union of the success bodies instead, read in full, and its binary member holds the bytes (D1067). A `ByteStream` has `StatusCode()`, the lower-cased `Headers()`, an idempotent `Close()` that aborts the connection instead of draining it, a `ReadAll()` that reads the rest and leaves the stream closed, and a `String()` that shows only the status and the bytes delivered.
 
 ```go
 stream, err := client.Pet.GetPetAvatar(ctx, petID)
@@ -269,6 +290,7 @@ Trace context: a request carries the span active in the context of the call, nev
 - A multipart request body keeps the subtype the spec declares (`multipart/mixed`) with a generated boundary; a declared value that is not a plain `multipart/<token>` is sent as `multipart/form-data`.
 - A form-urlencoded field whose Encoding Object sets `style` or `explode` is styled like a query parameter and then form-encoded, so a `pipeDelimited` list is sent as `aliases=a+b%7Cc` (D165).
 - A multipart part whose Encoding Object declares a `contentType` or part headers with a fixed value is sent with that Content-Type and then those headers, in declaration order, on every part of the field (D166). A part whose Encoding Object lists several content types, or a range such as `image/*`, takes an optional `<part>ContentType` field in its Options type; a chosen type is checked against the list and refused with a `SerializationException` when it is not listed (D297). A part header with no fixed value takes an optional `<part><Header>` field in its Options type; a supplied value is sent after the fixed headers and refused with a `SerializationException` when it holds a line break or other control character (D298).
+- `SetTokenParams(map[string]string)`, `SetTokenListener(oauth.TokenListener)`, `RestoreToken(oauth.OAuth2Token)` and `RevokeToken(revocationURL)` (`RevokeTokenContext` with a context) are on every OAuth2 authenticator that asks for tokens and on the OpenID Connect one (D951 to D953). A `TokenListener` is a `func(ctx, token) error`; its error is returned by the call that obtained the token. `ExpiresAt` is the zero `time.Time` when the server gave no lifetime.
 - `OAuth2TokenManager.Stop()` ends the manager; later token requests fail with an `*OAuth2TokenException` and send nothing. Stopping twice does nothing.
 - `Model.GetAdditionalProperties()` returns a copy of the undeclared keys of a model that allows them; the exported `AdditionalProperties` field is still the live map.
 - A styled object-valued parameter with a property that is itself an object fails with a `*SerializationException` before the request is built.

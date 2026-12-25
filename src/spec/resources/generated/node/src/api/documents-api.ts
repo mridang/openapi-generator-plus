@@ -25,10 +25,16 @@ import type { SearchDocumentsOptions } from "./options/search-documents-options.
  * your own tests; the class has protected members, so a plain object cannot stand in for it.
  */
 export interface DocumentsApiInterface {
+  /**
+   * The `searchDocuments` operation.
+   */
   searchDocuments(
     options?: SearchDocumentsOptions,
     requestOptions?: RequestOptions,
   ): Promise<DocumentShapes>;
+  /**
+   * The `searchDocuments` operation with its status code, headers and body.
+   */
   searchDocumentsWithHttpInfo(
     options?: SearchDocumentsOptions,
     requestOptions?: RequestOptions,
@@ -49,9 +55,9 @@ export class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   }
 
   /**
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.contentTypes The content types to match. (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return DocumentShapes
    * @throws {ApiException} if fails to make API call
    */
@@ -79,8 +85,8 @@ export class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   }
 
   /**
-   *  (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * The searchDocuments operation, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async searchDocumentsWithHttpInfo(

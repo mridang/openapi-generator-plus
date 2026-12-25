@@ -108,14 +108,6 @@ defmodule {{moduleName}}.ByteStream do
     :ok
   end
 
-  @doc "Whether the stream was closed, by the caller or because it was read to its end."
-  @spec closed?(t()) :: boolean()
-  def closed?(%__MODULE__{counters: counters}), do: :atomics.get(counters, 2) == 1
-
-  @doc "The number of bytes handed to the caller so far."
-  @spec bytes_delivered(t()) :: non_neg_integer()
-  def bytes_delivered(%__MODULE__{counters: counters}), do: :atomics.get(counters, 1)
-
   @doc false
   # The chunks of the body as a lazy stream: starting it checks that the stream
   # is open, and it closes the stream when it ends, when the consumer stops

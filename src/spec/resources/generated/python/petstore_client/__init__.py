@@ -158,6 +158,7 @@ __all__ = [
     "Environment",
     "EpisodeEntry",
     "Error",
+    "ExportShelvesResponse",
     "File",
     "File2",
     "FormatDefaults",
@@ -654,6 +655,9 @@ from petstore_client.models.episode_entry import (
 )
 from petstore_client.models.error import (
     Error as Error,
+)
+from petstore_client.models.export_shelves_response import (
+    ExportShelvesResponse as ExportShelvesResponse,
 )
 from petstore_client.models.file import (
     File as File,

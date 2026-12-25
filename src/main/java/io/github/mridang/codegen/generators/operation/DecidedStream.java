@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.operation;
 
 import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.rules.StreamedMediaTypeRule;
+import io.github.mridang.codegen.rules.MultipleSuccessResponsesRule;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -63,7 +64,7 @@ public final class DecidedStream {
 
     /**
      * Decides whether and how an operation streams. A JSON Lines, JSON text sequence, sequential multipart or event stream response that is declared beside
-     * a JSON or binary one gets no stream method.
+     * a JSON or binary one gets no stream method, and neither does a binary response that is a member of the success union.
      *
      * @param op the operation
      * @param body the decided request body of the operation
@@ -106,6 +107,10 @@ public final class DecidedStream {
                     }
                 }
             }
+        }
+        if (kind == Kind.BINARY && op.vendorExtensions.containsKey(MultipleSuccessResponsesRule.X_SUCCESS_BYTES)) {
+            // The success bodies are one union (MultipleSuccessResponsesRule), whose binary member is read as bytes.
+            kind = Kind.NONE;
         }
         if ((kind == Kind.SSE || kind == Kind.JSON_LINES) && (hasJsonSuccess || hasBinarySuccess)) {
             LOGGER.warn("Operation {} mixes a streaming 2xx media type with another one; no stream"

@@ -14,6 +14,8 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 
+mod raw_server;
+
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine as _;
 use petstore::api_client::{ApiClient, RequestBody};
@@ -24,6 +26,7 @@ use petstore::auth::oauth::{
 };
 use petstore::auth::Authenticator;
 use petstore::auth::HttpAwareAuthenticator;
+use raw_server::RawServer;
 
 struct FakeApiClient {
     responses: Mutex<Vec<ApiHttpResponse>>,
@@ -764,4 +767,97 @@ async fn a_new_client_credentials_grant_without_expires_in_clears_the_expiry_of_
     let third = auth.try_auth_headers().await.expect("should succeed");
 
     assert_eq!("Bearer open-ended", third.get("Authorization").unwrap());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoauthtwoclientcred950 */
+async fn the_token_parameters_the_listener_and_the_revocation_reach_the_token_manager() {
+    let client = Arc::new(FakeApiClient::new());
+    client.enqueue(r#"{"access_token":"tok1","expires_in":3600}"#, 200);
+    client.enqueue("", 200);
+    let auth = Arc::new(create_authenticator().with_client_auth_method(ClientAuthMethod::Basic));
+    let held_by_the_client: Box<dyn Authenticator> = Box::new(auth.clone());
+    held_by_the_client.inject_api_client(client.clone());
+    auth.set_token_params(HashMap::from([("audience".to_string(), "a".to_string())]));
+    let saved = Arc::new(Mutex::new(Vec::new()));
+    let sink = saved.clone();
+    auth.set_token_listener(Some(Arc::new(move |token| {
+        sink.lock()
+            .unwrap()
+            .push(token.access_token.expose().to_string());
+        Box::pin(std::future::ready(Ok(())))
+    })));
+
+    held_by_the_client
+        .try_auth_headers()
+        .await
+        .expect("the grant succeeds");
+    let grant = client.last_body().expect("the grant must send a body");
+    assert!(grant.ends_with("&audience=a"), "{}", grant);
+    assert_eq!(vec!["tok1".to_string()], *saved.lock().unwrap());
+
+    auth.revoke_token("https://auth.example.com/revoke")
+        .await
+        .expect("the revocation succeeds");
+    assert_eq!(
+        Some("https://auth.example.com/revoke"),
+        client.last_url().as_deref()
+    );
+    assert_eq!(
+        Some("token=tok1&token_type_hint=access_token"),
+        client.last_body().as_deref()
+    );
+    let headers = client
+        .last_headers()
+        .expect("the revocation must send headers");
+    assert_eq!(
+        Some(format!(
+            "Basic {}",
+            BASE64_STANDARD.encode("my-client-id:my-client-secret")
+        )),
+        headers.get("Authorization").cloned()
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authintegration950 */
+async fn an_error_of_the_token_listener_on_the_renewal_after_a_401_reaches_the_caller() {
+    let tokens = std::sync::atomic::AtomicUsize::new(0);
+    let server = RawServer::serve(move |conn| {
+        conn.read_body();
+        let (status, answer) = if conn.head.starts_with("POST /token ") {
+            let number = tokens.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
+            (200, format!(r#"{{"access_token":"tok{number}"}}"#))
+        } else {
+            (401, "{}".to_string())
+        };
+        let length = format!("Content-Length: {}", answer.len());
+        let _ = conn.head(status, &["Content-Type: application/json", length.as_str()]);
+        let _ = conn.write(answer.as_bytes());
+    });
+    let auth = OAuth2ClientCredentialsAuthenticator::new(
+        &server.url(""),
+        "id",
+        "sec",
+        &server.url("/token"),
+        vec![],
+    );
+    auth.set_token_listener(Some(Arc::new(|token| {
+        Box::pin(async move {
+            tokio::task::yield_now().await;
+            match token.access_token.expose() {
+                "tok2" => Err("the disk is full".into()),
+                _ => Ok(()),
+            }
+        })
+    })));
+    let client = petstore::Client::new(Box::new(auth), None);
+
+    let error = client
+        .request("GET", "/v1/things", None, None, None, None)
+        .await
+        .expect_err("the listener fails");
+
+    assert_eq!("the disk is full", error.to_string());
+    assert_eq!(3, server.hits());
 }

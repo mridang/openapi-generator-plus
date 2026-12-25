@@ -343,8 +343,10 @@ defmodule PetstoreClient.Client do
     * `method` - One of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, as a string or an atom in any
       case. Any other method raises `ArgumentError`.
     * `path` - A path that starts with `/` (joined to the base URL of the
-      client) or an absolute `http://` or `https://` URL (used as it is). It is
-      sent as written; a `?` in it starts the query. Any other path raises
+      client) or an absolute `http://` or `https://` URL (used as it is). An
+      absolute URL gets the credential of the client only when its scheme, host
+      and port are those of the base URL or of an origin in `:credential_origins`.
+      The path is sent as written; a `?` in it starts the query. Any other path raises
       `ArgumentError`.
     * `query` - A map from a name to a string, a number, a boolean or a list of
       those (the name repeats); a `nil` value is left out. A list of
@@ -354,7 +356,8 @@ defmodule PetstoreClient.Client do
     * `body` - Any JSON value, sent as JSON with the content type
       `application/json` unless `headers` names its own; `nil` sends no body.
     * `options` - A `#{inspect(PetstoreClient.RequestOptions)}`, or a keyword list with
-      its keys (`:timeout`, `:max_retries`, `:cancellation_token`). May be `nil`.
+      its keys (`:timeout`, `:max_retries`, `:cancellation_token`,
+      `:credential_origins`). May be `nil`.
 
   ## Returns
 

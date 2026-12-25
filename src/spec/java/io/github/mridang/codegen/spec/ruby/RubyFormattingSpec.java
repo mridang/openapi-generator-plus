@@ -54,8 +54,8 @@ public class RubyFormattingSpec extends AbstractFormattingSpec implements RubySp
     String src = java.nio.file.Files.readString(petApi);
     assertThat(src)
         .as("ruby pet_api.rb should attribute plural examples to their parameter")
-        .contains("# Example for +pet_id+ — Small breed ID: 1")
-        .contains("# Example for +pet_id+ — Large breed ID: 42");
+        .contains("# Example for +pet_id+ — Small breed ID (A common small-breed pet identifier): 1")
+        .contains("# Example for +pet_id+ — Large breed ID (A common large-breed pet identifier): 42");
   }
 
   @Test
@@ -66,7 +66,7 @@ public class RubyFormattingSpec extends AbstractFormattingSpec implements RubySp
     String src = java.nio.file.Files.readString(options);
     assertThat(src)
         .as("the options file should carry the named examples of its parameters")
-        .contains("# Example for +status+ — Available only: available")
-        .contains("# Example for +status+ — Sold pets: sold");
+        .contains("# Example for +status+ — Available only (Show only pets currently in stock): available")
+        .contains("# Example for +status+ — Sold pets (Show pets that have been sold): sold");
   }
 }

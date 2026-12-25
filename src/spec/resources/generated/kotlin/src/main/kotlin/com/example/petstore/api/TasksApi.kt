@@ -41,7 +41,6 @@ class TasksApi :
 
     /**
      *
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Task
      * @throws ApiException if fails to make API call
      */
@@ -57,7 +56,9 @@ class TasksApi :
             )
         }
 
-    /** Same as [getCurrentTask] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * The getCurrentTask operation, with its status code, headers and body.
+     */
     override suspend fun getCurrentTaskWithHttpInfo(options: GetCurrentTaskOptions?): ApiResult<Task> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers

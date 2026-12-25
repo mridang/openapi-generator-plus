@@ -57,6 +57,7 @@ interface {{apiInterfaceName}}
      * @throws \{{invokerPackage}}\Errors\ApiException
 {{>api/operation_doc_throws}}
 {{>api/operation_doc_deprecated}}
+{{>api/operation_doc_see}}
      */
     public function {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult;
 {{/vendorExtensions.phpView.resultMethods}}
@@ -71,6 +72,7 @@ interface {{apiInterfaceName}}
      * @throws \{{invokerPackage}}\Errors\ApiException
 {{>api/operation_doc_throws}}
 {{>api/operation_doc_deprecated}}
+{{>api/operation_doc_see}}
      */
     public function {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult;
 {{/vendorExtensions.phpView.voidMethods}}

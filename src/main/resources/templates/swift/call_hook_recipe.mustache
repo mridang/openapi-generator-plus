@@ -38,7 +38,7 @@ public final class OpenTelemetryCallHook: CallHook, @unchecked Sendable {
             return nil
         }
         let tracer = provider.get(
-            instrumentationName: "{{packageName}}", instrumentationVersion: "{{packageVersion}}")
+            instrumentationName: "{{packageName}}", instrumentationVersion: {{clientClassName}}.version)
         let attributes: [String: AttributeValue] = [
             "http.request.method": .string(info.method),
             "url.template": .string(info.urlTemplate),

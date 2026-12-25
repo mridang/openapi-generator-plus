@@ -77,7 +77,7 @@ impl AdoptionsApi {
 
     /// Create an adoption request
     /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn create_adoption(
         &self,
         adoption: Adoption,
@@ -103,7 +103,7 @@ impl AdoptionsApi {
         }
     }
 
-    /// Performs the create_adoption operation and returns the full API result.
+    /// Create an adoption request, with its status code, headers and body.
     pub async fn create_adoption_with_http_info(
         &self,
         adoption: Adoption,
@@ -179,25 +179,15 @@ impl AdoptionsApi {
 
     /// Finds Pets by status
     /// See <https://example.com/docs/filtering> Find out more about filtering
-    /// * `status`: Status values that need to be considered for filter
-    /// * `filter`: Filter criteria as key-value pairs
-    /// * `born_after`: Only return pets born on or after this date
-    /// * `report_date`: Reference date for the report
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `status`: Status values that need to be considered for filter (optional) (deprecated)
+    /// * `filter`: Filter criteria as key-value pairs (optional)
+    /// * `born_after`: Only return pets born on or after this date (optional)
+    /// * `report_date`: Reference date for the report (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
-    /// ### `status` — Available only
-    /// Show only pets currently in stock
-    /// ```json
-    /// available
-    /// ```
-    /// ### `status` — Sold pets
-    /// Show pets that have been sold
-    /// ```json
-    /// sold
-    /// ```
     #[deprecated(note = "This operation is deprecated.")]
     pub async fn find_pets_by_status(
         &self,
@@ -221,7 +211,8 @@ impl AdoptionsApi {
         }
     }
 
-    /// Performs the find_pets_by_status operation and returns the full API result.
+    /// Finds Pets by status, with its status code, headers and body.
+    /// See <https://example.com/docs/filtering> Find out more about filtering
     #[deprecated(note = "This operation is deprecated.")]
     pub async fn find_pets_by_status_with_http_info(
         &self,
@@ -396,8 +387,8 @@ impl AdoptionsApi {
 
     /// Fetch the decision on an adoption
     /// Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
-    /// * `max_fee`: Highest fee in USD the caller will pay
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `max_fee`: Highest fee in USD the caller will pay (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -427,7 +418,7 @@ impl AdoptionsApi {
         }
     }
 
-    /// Performs the get_adoption operation and returns the full API result.
+    /// Fetch the decision on an adoption, with its status code, headers and body.
     pub async fn get_adoption_with_http_info(
         &self,
         adoption_id: uuid::Uuid,
@@ -573,7 +564,7 @@ impl AdoptionsApi {
     }
 
     /// Upload the signed adoption contract
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -591,7 +582,7 @@ impl AdoptionsApi {
         Ok(())
     }
 
-    /// Performs the upload_adoption_contract operation and returns the full API result.
+    /// Upload the signed adoption contract, with its status code, headers and body.
     pub async fn upload_adoption_contract_with_http_info(
         &self,
         adoption_id: uuid::Uuid,
@@ -701,42 +692,50 @@ impl AdoptionsApi {
 /// hand-written fake in your own tests. The futures are not required to be `Send`, because the
 /// per-operation server traits are not.
 pub trait AdoptionsApiTrait {
+    /// The `create_adoption` operation.
     fn create_adoption(
         &self,
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<Adoption, crate::Error>>;
+    /// The `create_adoption` operation with its status code, headers and body.
     fn create_adoption_with_http_info(
         &self,
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<ApiResult<Adoption>, crate::Error>>;
+    /// The `find_pets_by_status` operation.
     #[deprecated(note = "This operation is deprecated.")]
     fn find_pets_by_status(
         &self,
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<Vec<Pet>, crate::Error>>;
+    /// The `find_pets_by_status` operation with its status code, headers and body.
     #[deprecated(note = "This operation is deprecated.")]
     fn find_pets_by_status_with_http_info(
         &self,
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>>;
+    /// The `get_adoption` operation.
     fn get_adoption(
         &self,
         adoption_id: uuid::Uuid,
         options: Option<&GetAdoptionOptions>,
     ) -> impl Future<Output = Result<AdoptionResult, crate::Error>>;
+    /// The `get_adoption` operation with its status code, headers and body.
     fn get_adoption_with_http_info(
         &self,
         adoption_id: uuid::Uuid,
         options: Option<&GetAdoptionOptions>,
     ) -> impl Future<Output = Result<ApiResult<AdoptionResult>, crate::Error>>;
+    /// The `upload_adoption_contract` operation.
     fn upload_adoption_contract(
         &self,
         adoption_id: uuid::Uuid,
         body: BodySource,
         options: Option<&UploadAdoptionContractOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `upload_adoption_contract` operation with its status code, headers and body.
     fn upload_adoption_contract_with_http_info(
         &self,
         adoption_id: uuid::Uuid,

@@ -99,20 +99,12 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         modelTemplateFiles.put("models/model.mustache", ".py");
         apiTemplateFiles.put("api/api.mustache", ".py");
 
+        cliOptions.add(CliOption.newString("projectName",
+                "Name of the published distribution, which also starts the default User-Agent (default: packageName)."));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
                 "Version of the generated package (default: 1.0.0).").defaultValue("1.0.0"));
-        cliOptions.add(CliOption.newString(OPTION_REPOSITORY_URL,
-                "Source repository URL, written to the manifest and README."));
-        cliOptions.add(CliOption.newString(OPTION_HOMEPAGE_URL,
-                "Project homepage URL, written to the manifest and README."));
-        cliOptions.add(CliOption.newString(OPTION_AUTHORS,
-                "Comma-separated author names, written to the manifest."));
-        cliOptions.add(CliOption.newString(OPTION_DOCUMENTATION_URL,
-                "Documentation URL, written to the manifest and README (optional)."));
-        cliOptions.add(CliOption.newString(OPTION_ISSUE_TRACKER_URL,
-                "Issue tracker URL, written to the manifest and README (optional)."));
     }
 
     /** The Python model descriptor. */
@@ -689,6 +681,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             filePlan.add("trace_context_util.mustache", packagePath, "trace_context_util.py");
             filePlan.add("call_hook.mustache", packagePath, "call_hook.py");
             filePlan.add("opentelemetry_call_hook.mustache", packagePath, "opentelemetry_call_hook.py");
+            filePlan.add("_httpx_api_client.mustache", packagePath, "_httpx_api_client.py");
             filePlan.add("transport_options.mustache", packagePath, "transport_options.py");
             filePlan.add("server_configuration.mustache", packagePath, "server_configuration.py");
             filePlan.add("servers.mustache", packagePath, "servers.py");
@@ -800,6 +793,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                             "test/test_opentelemetry_call_hook.mustache",
                             "test",
                             "test_opentelemetry_call_hook.py");
+            filePlan.add("test/test_httpx_api_client.mustache", "test", "test_httpx_api_client.py");
             filePlan.add(
                             "test/test_configuration.mustache",
                             "test",
@@ -859,6 +853,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                             "test/test_base_api.mustache",
                             "test",
                             "test_base_api.py");
+            filePlan.add("test/test_paginator.mustache", "test", "test_paginator.py");
             filePlan.add(
                             "test/test_metadata.mustache",
                             "test",

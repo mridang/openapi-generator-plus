@@ -47,7 +47,6 @@ class HealthApi :
      *
      * Response 200 example: Example
      * `pong`
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return String
      * @throws ApiException if fails to make API call
      */
@@ -63,7 +62,9 @@ class HealthApi :
             )
         }
 
-    /** Same as [pingHealth] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Reports that the service is up, with a body that names no model, with its status code, headers and body.
+     */
     override suspend fun pingHealthWithHttpInfo(options: PingHealthOptions?): ApiResult<String> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -101,7 +102,6 @@ class HealthApi :
      * Response 200 example: Example
      * `ok`
      * @param probe  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return String
      * @throws ApiException if fails to make API call
      */
@@ -121,7 +121,9 @@ class HealthApi :
             )
         }
 
-    /** Same as [probeHealth] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
+     */
     override suspend fun probeHealthWithHttpInfo(
         probe: ProbeHealthProbeParameter,
         options: ProbeHealthOptions?,

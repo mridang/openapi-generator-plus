@@ -17,6 +17,7 @@
             fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageCursor): ApiResult => $this->{{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.forwardCursor}}}),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?{{{vendorExtensions.op.pagination.phpCursorParamType}}} => $page->{{vendorExtensions.op.pagination.responsePropertyName}},
+            null,
             '{{{vendorExtensions.decided.opUrlTemplate}}}'
         );
 
@@ -29,7 +30,8 @@
             $pageOptions->{{vendorExtensions.op.pagination.requestParamName}},
             fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageCursor): ApiResult => $this->{{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.forwardCursor}}}),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
-            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?{{{vendorExtensions.op.pagination.phpCursorParamType}}} => $page->{{vendorExtensions.op.pagination.hasMorePropertyName}} === false ? null : $page->{{vendorExtensions.op.pagination.responsePropertyName}},
+            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?{{{vendorExtensions.op.pagination.phpCursorParamType}}} => $page->{{vendorExtensions.op.pagination.responsePropertyName}},
+            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?bool => $page->{{vendorExtensions.op.pagination.hasMorePropertyName}},
             '{{{vendorExtensions.decided.opUrlTemplate}}}'
         );
 

@@ -6,14 +6,14 @@ import {{invokerPackage}}.errors.OAuth2ServerException
 import {{invokerPackage}}.errors.OAuth2TokenException
 import {{invokerPackage}}.ApiClient
 import {{invokerPackage}}.Clock
+import {{invokerPackage}}.{{secretTypeName}}
 import {{invokerPackage}}.SystemClock
 import {{invokerPackage}}.ApiHttpResponse
 import {{invokerPackage}}.errors.{{rootErrorClassName}}
-import java.net.URLEncoder
-import java.nio.charset.StandardCharsets
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.math.floor
+import kotlin.time.Instant
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
@@ -61,6 +61,10 @@ class OAuth2TokenManager {
      * client constructor makes; it must be set before any token requests are made.
      */
     internal var apiClient: ApiClient? = null
+        set(value) {
+            field = value
+            scoped.values.forEach { it.apiClient = value }
+        }
 
     /** The clock the expiry is measured with: the client's clock once one is injected. */
     private val clock: Clock
@@ -87,10 +91,56 @@ class OAuth2TokenManager {
     @Volatile
     private var refreshToken: String? = null
 
+    /** Guards every change of the session as a whole; it is never held while a request runs. */
+    private val sessionLock = Any()
+
+    /**
+     * Counts the sessions [restoreToken] has put in place. A request reads it when it starts, and
+     * its answer becomes the session only when no token was restored meanwhile.
+     */
+    private var generation: Long = 0L
+
+    /** Whether [revokeToken] ended the session and no other has replaced it. */
+    private var revoked: Boolean = false
+
+    /** The session as one request finds it when it starts. */
+    private class HeldSession(
+        val generation: Long,
+        val accessToken: String,
+        val refreshToken: String,
+        val revoked: Boolean,
+    )
+
+    /** What a 2xx token response carried, before it becomes the session. */
+    private class TokenResponse(
+        val accessToken: String,
+        val expiryMs: Long?,
+        val refreshToken: String?,
+        /** Null when it carried none, an empty string when its value was not a JSON string. */
+        val idToken: String?,
+    )
+
+    private fun heldSession(): HeldSession =
+        synchronized(sessionLock) {
+            HeldSession(generation, cachedToken.get()?.accessToken.orEmpty(), refreshToken.orEmpty(), revoked)
+        }
+
     @Volatile
     private var stopped: Boolean = false
 
-    /* One manager per scope set an operation asks for, sharing this one's client. */
+    /** The fields [setTokenParams] adds to every token request. */
+    @Volatile
+    private var extraParams: Map<String, String> = emptyMap()
+
+    /** Told of every token this manager obtains; null when nobody listens. */
+    @Volatile
+    private var listener: (suspend (OAuth2Token) -> Unit)? = null
+
+    /** The scope set this manager caches the token of, empty for the configured scopes. */
+    private var scopes: List<String> = emptyList()
+
+    /* One manager per scope set an operation asks for, sharing this one's client, token
+     * parameters and listener. */
     private val scoped = java.util.concurrent.ConcurrentHashMap<String, OAuth2TokenManager>()
 
     /**
@@ -98,15 +148,107 @@ class OAuth2TokenManager {
      * scopes do not matter: the same set always yields the same manager, so each set is
      * fetched once and cached on its own.
      */
+    @Synchronized
     fun forScopes(scopes: Collection<String>): OAuth2TokenManager {
-        val manager = scoped.computeIfAbsent(
-            scopes.toSortedSet().joinToString(" "),
-        ) { OAuth2TokenManager() }
+        val unique = scopes.toSortedSet().toList()
+        val manager = scoped.computeIfAbsent(unique.joinToString(" ")) {
+            OAuth2TokenManager().also {
+                it.scopes = unique
+                it.extraParams = extraParams
+                it.listener = listener
+            }
+        }
         apiClient?.let { manager.apiClient = it }
         if (stopped) {
             manager.stop()
         }
         return manager
+    }
+
+    /**
+     * Sets fields to add to every token request, refreshes included, such as the `audience` some
+     * servers require. A field the grant itself sends keeps its value. The map is copied.
+     *
+     * @param params the names and values of the fields
+     */
+    @Synchronized
+    fun setTokenParams(params: Map<String, String>) {
+        extraParams = params.toMap()
+        scoped.values.forEach { it.setTokenParams(params) }
+    }
+
+    /**
+     * Sets the function told of every token this manager obtains, by a grant or a refresh. An
+     * exception it throws fails the call that obtained the token; the token itself is kept and
+     * the next call uses it. It must not call the token manager.
+     *
+     * @param listener the function, or null to remove it
+     */
+    @Synchronized
+    fun setTokenListener(listener: (suspend (OAuth2Token) -> Unit)?) {
+        this.listener = listener
+        scoped.values.forEach { it.setTokenListener(listener) }
+    }
+
+    /**
+     * Replaces the session with a token saved earlier. A token with scopes becomes the token of
+     * that scope set. The listener is not told. The answer of a token request that is in flight
+     * serves the call that asked for it and does not replace the restored token.
+     *
+     * @param token the saved token
+     */
+    fun restoreToken(token: OAuth2Token) {
+        if (token.scopes.isNotEmpty()) {
+            forScopes(token.scopes).restoreToken(token.copy(scopes = emptyList()))
+            return
+        }
+        val accessToken = token.accessToken.{{secretAccessor}}()
+        synchronized(sessionLock) {
+            generation++
+            refreshToken = token.refreshToken?.{{secretAccessor}}()
+            cachedToken.set(
+                if (accessToken.isEmpty()) null else CachedToken(accessToken, token.expiresAt?.toEpochMilliseconds()),
+            )
+            exchanged = true
+            revoked = false
+        }
+    }
+
+    /**
+     * Revokes the tokens of this manager and of its scope sets at [revocationUrl] (RFC 7009) and
+     * forgets them. For each it sends the refresh token, which ends the access tokens of the same
+     * grant with it, or the access token when no refresh token is held; a manager that holds
+     * neither sends nothing.
+     *
+     * @param revocationUrl the revocation endpoint URL
+     * @param params the form fields of the client authentication
+     * @param extraHeaders the headers of the client authentication
+     * @throws OAuth2ServerException when the server refuses; that token is then kept, so the call
+     *   can be repeated
+     */
+    suspend fun revokeToken(
+        revocationUrl: String,
+        params: Map<String, String> = emptyMap(),
+        extraHeaders: Map<String, String> = emptyMap(),
+    ) {
+        refreshMutex.withLock {
+            requireRunning()
+            val held = heldSession()
+            val token = held.refreshToken.ifEmpty { held.accessToken }
+            if (token.isNotEmpty()) {
+                val hint = if (held.refreshToken.isEmpty()) "access_token" else "refresh_token"
+                postForm(revocationUrl, mapOf("token" to token, "token_type_hint" to hint) + params, extraHeaders)
+            }
+            synchronized(sessionLock) {
+                if (generation == held.generation) {
+                    cachedToken.set(null)
+                    refreshToken = null
+                    exchanged = false
+                    revoked = true
+                }
+            }
+            scoped.values.forEach { it.revokeToken(revocationUrl, params, extraHeaders) }
+        }
     }
 
     /**
@@ -152,14 +294,14 @@ class OAuth2TokenManager {
      * client authentication as the original grant: client_id/client_secret are
      * copied from [params] and [extraHeaders] ride along. If the refresh fails
      * the original grant in [params] is re-run against [tokenUrl]. When
-     * [params] already is a refresh grant it is POSTed exactly once.
+     * [params] already is a refresh grant it is POSTed exactly once, with the
+     * refresh token held when its turn comes.
      *
      * @param extraHeaders additional headers to include on the token request
      * @param refreshUrl the refresh endpoint; defaults to [tokenUrl]
      * @return a valid access token
      * @throws IllegalStateException if no API client has been injected
-     * @throws OAuth2TokenException if the token has expired, [params] is a refresh grant and no
-     *   refresh token is held; nothing is sent
+     * @throws OAuth2TokenException if [params] is a refresh grant and no refresh token is held
      */
     suspend fun getAccessToken(
         tokenUrl: String,
@@ -173,33 +315,84 @@ class OAuth2TokenManager {
         return refreshMutex.withLock {
             // Re-check inside the lock; another coroutine may have refreshed while we waited.
             freshToken()?.let { return@withLock it }
-            if (params["grant_type"] == "refresh_token") {
-                if (params["refresh_token"].isNullOrEmpty()) {
-                    throw OAuth2TokenException("The access token has expired and no refresh token is held")
-                }
-                return@withLock fetchToken(refreshUrl ?: tokenUrl, params, extraHeaders)
-            }
-            val currentRefreshToken = refreshToken
-            if (!currentRefreshToken.isNullOrEmpty()) {
-                val refreshParams = buildMap {
-                    put("grant_type", "refresh_token")
-                    put("refresh_token", currentRefreshToken)
-                    params["client_id"]?.let { put("client_id", it) }
-                    params["client_secret"]?.let { put("client_secret", it) }
-                }
-                try {
-                    return@withLock fetchToken(refreshUrl ?: tokenUrl, refreshParams, extraHeaders)
-                } catch (e: kotlinx.coroutines.CancellationException) {
-                    /* Coroutine cancellation is not a refresh failure: let it
-                     * through untouched so structured concurrency keeps working. */
-                    throw e
-                } catch (_: RuntimeException) {
-                    /* Refresh failed (e.g. refresh token revoked or expired).
-                     * Fall back to re-running the original grant below. */
-                }
-            }
-            fetchToken(tokenUrl, params, extraHeaders)
+            val held = heldSession()
+            val response = requestToken(tokenUrl, params, extraHeaders, refreshUrl ?: tokenUrl, held)
+            keep(response, held, response.refreshToken ?: held.refreshToken)
+            response.accessToken
         }
+    }
+
+    /**
+     * Run the refresh grant when a refresh token is held, else the grant of [params]. Runs under
+     * [refreshMutex]. A refresh grant in [params] is sent with the refresh token of [held]: the
+     * caller read its own before it waited, and a refresh, a restore or a revocation may have
+     * ended it.
+     */
+    private suspend fun requestToken(
+        tokenUrl: String,
+        params: Map<String, String>,
+        extraHeaders: Map<String, String>,
+        refreshUrl: String,
+        held: HeldSession,
+    ): TokenResponse {
+        if (params["grant_type"] == "refresh_token") {
+            val given = if (held.revoked) "" else params["refresh_token"].orEmpty()
+            val current = held.refreshToken.ifEmpty { given }
+            if (current.isEmpty()) {
+                throw OAuth2TokenException("The access token has expired and no refresh token is held")
+            }
+            return fetchToken(refreshUrl, params + ("refresh_token" to current), extraHeaders)
+        }
+        if (held.refreshToken.isNotEmpty()) {
+            val refreshParams = buildMap {
+                put("grant_type", "refresh_token")
+                put("refresh_token", held.refreshToken)
+                params["client_id"]?.let { put("client_id", it) }
+                params["client_secret"]?.let { put("client_secret", it) }
+            }
+            try {
+                return fetchToken(refreshUrl, refreshParams, extraHeaders)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                /* Coroutine cancellation is not a refresh failure: let it
+                 * through untouched so structured concurrency keeps working. */
+                throw e
+            } catch (_: RuntimeException) {
+                /* Refresh failed (e.g. refresh token revoked or expired).
+                 * Fall back to re-running the original grant below. */
+            }
+        }
+        return fetchToken(tokenUrl, params, extraHeaders)
+    }
+
+    /**
+     * Make [response] the session, with [newRefreshToken] as its refresh token, and hand it to the
+     * listener. Runs under [refreshMutex], so the listener sees the tokens in the order they were
+     * obtained. When a token was restored since [held] was read, the restored session stays and
+     * the listener is not told.
+     */
+    private suspend fun keep(
+        response: TokenResponse,
+        held: HeldSession,
+        newRefreshToken: String,
+        byExchange: Boolean = false,
+    ) {
+        synchronized(sessionLock) {
+            if (generation != held.generation) {
+                return
+            }
+            refreshToken = newRefreshToken.ifEmpty { null }
+            cachedToken.set(CachedToken(response.accessToken, response.expiryMs))
+            exchanged = exchanged || byExchange
+            revoked = false
+        }
+        listener?.invoke(
+            OAuth2Token(
+                {{secretTypeName}}(response.accessToken),
+                newRefreshToken.ifEmpty { null }?.let { {{secretTypeName}}(it) },
+                response.expiryMs?.let { Instant.fromEpochMilliseconds(it) },
+                scopes,
+            ),
+        )
     }
 
     /**
@@ -210,7 +403,7 @@ class OAuth2TokenManager {
      * On success the session holds exactly what the response carried: a
      * response without `refresh_token` leaves no refresh token, one without
      * `expires_in` leaves no expiry. On any failure the previous session is
-     * restored and the error rethrown, so a rejected code does not log the
+     * kept and the error rethrown, so a rejected code does not log the
      * caller out.
      *
      * @param tokenUrl the OAuth2 token endpoint URL
@@ -218,7 +411,7 @@ class OAuth2TokenManager {
      * @param extraHeaders additional headers to include on the token request
      * @param idTokenCheck a check of the response's `id_token` (null when it carried
      *   none, an empty string when it was not a JSON string), run before the session
-     *   is kept; when it throws, the previous session is restored. OpenID Connect
+     *   is kept; when it throws, the previous session stays. OpenID Connect
      *   uses it to validate the id_token.
      * @return the new access token
      */
@@ -230,18 +423,11 @@ class OAuth2TokenManager {
     ): String =
         refreshMutex.withLock {
             requireRunning()
-            val previousToken = cachedToken.getAndSet(null)
-            val previousRefresh = refreshToken
-            refreshToken = null
-            try {
-                val token = fetchToken(tokenUrl, params, extraHeaders)
-                idTokenCheck?.invoke(lastIdToken)
-                token
-            } catch (e: Throwable) {
-                cachedToken.set(previousToken)
-                refreshToken = previousRefresh
-                throw e
-            }
+            val held = heldSession()
+            val response = fetchToken(tokenUrl, params, extraHeaders)
+            idTokenCheck?.invoke(response.idToken)
+            keep(response, held, response.refreshToken.orEmpty(), byExchange = true)
+            response.accessToken
         }
 
     /**
@@ -277,24 +463,15 @@ class OAuth2TokenManager {
         cachedToken.set(CachedToken(token, null))
     }
 
+    /**
+     * Whether [exchange] or [restoreToken] gave the session. The flag lives here, next to the
+     * tokens, so an authenticator rebuilt around this manager (for example after OIDC
+     * rediscovery) keeps the session.
+     */
     @Volatile
     private var exchanged: Boolean = false
 
-    /** The id_token of the last token response: null when it carried none, an
-     *  empty string when its value was not a JSON string. */
-    @Volatile
-    private var lastIdToken: String? = null
-
-    /**
-     * Record that an authorization code was exchanged for this session. The
-     * flag lives here, next to the tokens, so an authenticator rebuilt around
-     * this manager (for example after OIDC rediscovery) keeps the session.
-     */
-    internal fun markExchanged() {
-        exchanged = true
-    }
-
-    /** True once [markExchanged] was called for this session. */
+    /** Whether the session came from a grant the user took part in, or from [restoreToken]. */
     internal fun isExchanged(): Boolean = exchanged
 
     /**
@@ -332,15 +509,6 @@ class OAuth2TokenManager {
                         "on HttpAwareAuthenticator before making API requests.",
                 )
 
-        /* application/x-www-form-urlencoded: a space is '+'. URLEncoder keeps
-         * '*' literal and escapes '~' to %7E — the reverse of the RFC 3986
-         * unreserved set (A-Za-z0-9-._~) — so normalise both ('*' -> %2A,
-         * %7E -> '~') to emit byte-identical output across every SDK. */
-        fun formEncode(s: String): String =
-            URLEncoder.encode(s, StandardCharsets.UTF_8)
-                .replace("*", "%2A")
-                .replace("%7E", "~")
-
         /* The body follows the fixed shared key order, then any other key sorted, so the
          * bytes do not depend on the order in which the caller built the map. */
         fun keyRank(key: String): Int =
@@ -376,13 +544,13 @@ class OAuth2TokenManager {
         return response.body
     }
 
-    /** Run one grant, keep the session its response carries and return the access token. */
+    /** Run one grant and read its answer. The session is not touched. */
     private suspend fun fetchToken(
         tokenUrl: String,
         params: Map<String, String>,
-        extraHeaders: Map<String, String> = emptyMap(),
-    ): String {
-        val responseBody = postForm(tokenUrl, params, extraHeaders)
+        extraHeaders: Map<String, String>,
+    ): TokenResponse {
+        val responseBody = postForm(tokenUrl, extraParams + params, extraHeaders)
         val element = try {
             json.parseToJsonElement(responseBody)
         } catch (_: IllegalArgumentException) {
@@ -420,21 +588,15 @@ class OAuth2TokenManager {
             throw OAuth2TokenException("Unsupported token_type in token response")
         }
         val idTokenElement = jsonObject["id_token"]
-        this.lastIdToken = when {
+        val idToken = when {
             idTokenElement == null || idTokenElement is JsonNull -> null
             idTokenElement is JsonPrimitive && idTokenElement.isString -> idTokenElement.content
             else -> ""
         }
-        if (jsonObject.containsKey("refresh_token")) {
-            // Require a JSON string (like access_token above): contentOrNull would
-            // otherwise return the text of a numeric/boolean refresh_token, which
-            // the other SDKs reject. Non-string values are ignored.
-            val refreshTokenElement = jsonObject["refresh_token"] as? JsonPrimitive
-            if (refreshTokenElement != null && refreshTokenElement.isString &&
-                refreshTokenElement.content.isNotEmpty()) {
-                this.refreshToken = refreshTokenElement.content
-            }
-        }
+        // Require a JSON string (like access_token above): contentOrNull would
+        // otherwise return the text of a numeric/boolean refresh_token, which
+        // the other SDKs reject. Non-string values are ignored.
+        val newRefreshToken = jsonStringOrNull(jsonObject["refresh_token"])?.ifEmpty { null }
         val expiresInElement = jsonObject["expires_in"]
         /* No expires_in: the lifetime is unknown, so the token has no expiry (as in
          * the other SDKs) instead of keeping the previous token's stale one, which
@@ -456,9 +618,7 @@ class OAuth2TokenManager {
                     clock.now().toEpochMilliseconds()
                 }
         }
-        val token = accessTokenElement.content
-        cachedToken.set(CachedToken(token, expiryMs))
-        return token
+        return TokenResponse(accessTokenElement.content, expiryMs, newRefreshToken, idToken)
     }
 
     /**

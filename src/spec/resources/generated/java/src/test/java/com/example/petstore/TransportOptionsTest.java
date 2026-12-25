@@ -340,6 +340,16 @@ class TransportOptionsTest {
   }
 
   @Test
+  @Tag("options940")
+  @DisplayName("the version constant is the version the default user agent names")
+  void theVersionConstantIsTheVersionTheDefaultUserAgentNames() {
+    assertEquals("2.4.1", Client.VERSION);
+    assertEquals(
+        "petstore-client/" + Client.VERSION + " (java)",
+        TransportOptions.builder().build().getUserAgent());
+  }
+
+  @Test
   @Tag("options019")
   @DisplayName("default Headers defaults to empty map")
   void defaultHeadersDefaultsToEmptyMap() {

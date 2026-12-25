@@ -279,7 +279,14 @@ defmodule PetstoreClient.Api.BaseApi do
     method = request_method(method)
     path = checked_request_path(path)
     query_params = request_query(query)
-    call = call_settings(nil, [{:headers, headers} | request_settings(options)])
+    {origins, settings} = Keyword.pop(request_settings(options), :credential_origins)
+    call = call_settings(nil, [{:headers, headers} | settings])
+    # A nil authenticator is the credential of the client, the sentinel is none.
+    auth =
+      if credential_allowed?(path, state.config.base_url, credential_origins(origins)),
+        do: nil,
+        else: @no_auth
+
     operation = {"request", path}
 
     invoke_api_for_result(
@@ -292,7 +299,7 @@ defmodule PetstoreClient.Api.BaseApi do
       ["application/json"],
       "application/json",
       @untyped_json,
-      nil,
+      auth,
       Keyword.put(call, :operation, operation),
       %{}
     )
@@ -322,6 +329,34 @@ defmodule PetstoreClient.Api.BaseApi do
 
   defp checked_request_path(_path) do
     raise ArgumentError, "The path must start with '/' or be an absolute URL"
+  end
+
+  # Whether a `request` call may send the credential of the client to `path`: always for a path
+  # under the base URL, and for an absolute URL only when its origin is that of the base URL or
+  # one of `origins`. A URL that holds user information or a backslash before its path is refused,
+  # because two URL parsers can read a different host from it.
+  defp credential_allowed?("/" <> _path, _base_url, _origins), do: true
+
+  defp credential_allowed?(url, base_url, origins) do
+    [_scheme, rest] = String.split(url, "://", parts: 2)
+    [authority | _path] = String.split(rest, ["/", "?", "#"], parts: 2)
+
+    not String.contains?(authority, ["@", "\\"]) and match?({:ok, _uri}, URI.new(url)) and
+      Enum.any?([base_url | origins], fn origin ->
+        match?({:ok, _uri}, URI.new(origin)) and
+          PetstoreClient.DefaultApiClient.same_origin?(origin, url)
+      end)
+  end
+
+  defp credential_origins(nil), do: []
+
+  defp credential_origins(origins) do
+    if is_list(origins) and Enum.all?(origins, &is_binary/1) do
+      origins
+    else
+      raise ArgumentError,
+            "Invalid credential_origins: must be a list of strings (got #{inspect(origins)})"
+    end
   end
 
   # The query of a `request` call as the list of `{name, value}` pairs that is sent, in order: a
@@ -374,11 +409,13 @@ defmodule PetstoreClient.Api.BaseApi do
   defp request_settings(nil), do: []
 
   defp request_settings(%PetstoreClient.RequestOptions{} = options) do
-    options |> Map.take([:timeout, :max_retries, :cancellation_token]) |> Map.to_list()
+    options
+    |> Map.take([:timeout, :max_retries, :cancellation_token, :credential_origins])
+    |> Map.to_list()
   end
 
   defp request_settings(options) when is_list(options) do
-    Keyword.validate!(options, [:timeout, :max_retries, :cancellation_token])
+    Keyword.validate!(options, [:timeout, :max_retries, :cancellation_token, :credential_origins])
   end
 
   defp request_settings(_options) do
@@ -1811,6 +1848,8 @@ defmodule PetstoreClient.Api.BaseApi do
   # `{:error, _}` from the send try/rescue above. The success path returns
   # `{:ok, ApiResult}`.
   defp decode_success_body(response, return_type, operation_id) do
+    # An operation with several success types decodes a body as the type of its status.
+    by_status = is_tuple(return_type)
     return_type = return_type_for_status(return_type, response.status_code)
 
     data =
@@ -1827,10 +1866,19 @@ defmodule PetstoreClient.Api.BaseApi do
             PetstoreClient.HeaderSelector.json_mime?(resp_content_type)
 
         cond do
-          is_json and return_type == "binary()" and json_document?(response.body) ->
+          by_status and not is_json and not text_content_type?(resp_content_type) ->
+            # The transport carries a binary body as base64 text: it is handed over as
+            # the JSON string of a format: byte value, which decodes to the bytes.
+            PetstoreClient.ObjectSerializer.deserialize(
+              "\"" <> response.body <> "\"",
+              return_type
+            )
+
+          is_json and return_type == "binary()" and not by_status and
+              not json_string?(response.body) ->
             # A binary operation that also declares application/json (content
-            # negotiation) answered with a JSON document: the caller gets its raw
-            # bytes, never a decode error. A JSON string literal (format: byte)
+            # negotiation) answered with any other JSON document: the caller gets
+            # its raw bytes, never a decode error. A JSON string literal (format: byte)
             # still goes through the base64 path below.
             response.body
 
@@ -1846,7 +1894,7 @@ defmodule PetstoreClient.Api.BaseApi do
             # the quoted literal is never base64-decoded directly.
             PetstoreClient.ObjectSerializer.deserialize(response.body, return_type)
 
-          return_type == "binary()" ->
+          return_type == "binary()" and not by_status ->
             # Binary operations declare `return_type = "binary()"`. The
             # transport base64-encodes non-text response bodies into the
             # `response.body` string, so decode it back to raw bytes
@@ -1943,13 +1991,7 @@ defmodule PetstoreClient.Api.BaseApi do
          String.first(code) == String.first(Integer.to_string(status)))
   end
 
-  defp json_document?(body) do
-    case String.trim_leading(body) do
-      "{" <> _ -> true
-      "[" <> _ -> true
-      _ -> false
-    end
-  end
+  defp json_string?(body), do: String.starts_with?(String.trim_leading(body), "\"")
 
   @doc """
   Build a collection parameter string.

@@ -22,4 +22,11 @@ public sealed class RequestOptions
     /// When null the transport's setting applies.
     /// </summary>
     public int? MaxRetries { get; init; }
+
+    /// <summary>
+    /// The origins, such as <c>https://files.example.com</c>, that a call with an absolute URL may
+    /// send the credential of the client to, besides the origin of the base URL. An origin is the
+    /// scheme, the host and the port. A call to any other origin goes out without the credential.
+    /// </summary>
+    public IReadOnlyList<string>? CredentialOrigins { get; init; }
 }

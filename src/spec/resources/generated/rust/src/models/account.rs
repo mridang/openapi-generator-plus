@@ -14,15 +14,13 @@
 #[derive(Clone, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
 pub struct Account {
     ///
-    /// Read-only: set by the server. It is still sent and received like any
-    /// other field.
+    /// Read-only: set by the server, and still sent and received like any other property.
     #[serde(rename = "id", skip_serializing_if = "Option::is_none")]
     pub id: Option<i64>,
     #[serde(rename = "username")]
     pub username: String,
     ///
-    /// Write-only: the server does not return it. It is still sent and
-    /// received like any other field.
+    /// Write-only: never returned by the server, and still sent and received like any other property.
     #[serde(rename = "password", skip_serializing_if = "Option::is_none")]
     pub password: Option<crate::secret_string::SecretString>,
 }

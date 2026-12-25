@@ -16,6 +16,7 @@ import com.example.petstore.DefaultApiClient
 import com.example.petstore.FakeClock
 import com.example.petstore.FakeEngine
 import com.example.petstore.ResponseHeaders
+import com.example.petstore.SecretString
 import com.example.petstore.SystemClock
 import com.example.petstore.TransportOptions
 import com.example.petstore.auth.CredentialEnvironment
@@ -1273,4 +1274,28 @@ class OpenIdConnectAuthenticatorTest {
 
         assertThrows(IllegalStateException::class.java) { runBlocking { auth.getAuthHeaders() } }
     }
+
+    @Test
+    @Tag("authoidc950")
+    @DisplayName("a token restored before the first discovery lets the OpenID Connect authenticator authenticate without a code exchange, and a revoked one needs a new exchange")
+    fun aTokenRestoredBeforeTheFirstDiscoveryNeedsNoCodeExchangeAndARevokedOneNeedsANewOne() =
+        runBlocking<Unit> {
+            val client = FakeApiClient()
+            client.enqueue(
+                """{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",
+            )
+            client.enqueue("")
+            val auth = createAuthenticator()
+            auth.setApiClient(client)
+            auth.restoreToken(OAuth2Token(SecretString("saved")))
+
+            assertEquals(mapOf("Authorization" to "Bearer saved"), auth.getAuthHeaders())
+            auth.revokeToken("https://auth.example.com/revoke")
+
+            assertEquals(
+                "client_id=my-client-id&client_secret=my-client-secret&token=saved&token_type_hint=access_token",
+                client.lastBody,
+            )
+            assertThrowsExactly(IllegalStateException::class.java) { runBlocking { auth.getAuthHeaders() } }
+        }
 }

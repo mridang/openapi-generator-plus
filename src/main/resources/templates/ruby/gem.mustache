@@ -101,6 +101,7 @@ require '{{modulePath}}/auth/api_key_location'
 require '{{modulePath}}/auth/api_key_authenticator'
 {{/rubyApiKeyBlocks}}
 {{#rubyAnyOAuthBlocks}}
+require '{{modulePath}}/auth/oauth/oauth2_token'
 require '{{modulePath}}/auth/oauth/oauth2_token_manager'
 {{/rubyAnyOAuthBlocks}}
 {{#rubyClientCredentialBlocks}}

@@ -113,9 +113,9 @@ AdoptionsApi.findPetsByStatus(options?: FindPetsByStatusOptions, requestOptions?
 AdoptionsApi.findPetsByStatusWithHttpInfo(options?: FindPetsByStatusOptions, requestOptions?: RequestOptions): Promise<ApiResult<Array<Pet>>>
 AdoptionsApi.getAdoption(adoptionId: UUID, options?: GetAdoptionOptions, requestOptions?: RequestOptions): Promise<AdoptionResult>
 AdoptionsApi.getAdoptionWithHttpInfo(adoptionId: UUID, options?: GetAdoptionOptions, requestOptions?: RequestOptions): Promise<ApiResult<AdoptionResult>>
-AdoptionsApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
+AdoptionsApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 AdoptionsApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
-AdoptionsApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
+AdoptionsApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
 AdoptionsApi.protected invokeApiForSse<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, terminator: string | null, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<SseStream<T>>
 AdoptionsApi.protected invokeApiForStream(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth?: Authenticator | null, rawBody?: boolean, operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<ByteStream>>
 AdoptionsApi.protected readonly apiClient: ApiClient
@@ -413,8 +413,6 @@ BodySource.toString(): string
 BrowserAuthImplicitAuthenticator.constructor(host: string, clientId?: string)
 ByteStream.close(): Promise<void>
 ByteStream.constructor(statusCode: number, headers: ResponseHeaders, source: ReadableStream<Uint8Array>)
-ByteStream.get bytesDelivered: number
-ByteStream.get closed: boolean
 ByteStream.readAll(): Promise<Uint8Array>
 ByteStream.readonly headers: ResponseHeaders
 ByteStream.readonly statusCode: number
@@ -775,9 +773,9 @@ DocumentShapes.static readonly __stringDecimalFields: ReadonlySet<string>
 DocumentShapes.static readonly __uuidFields: ReadonlySet<string>
 DocumentShapes.with(patch: Partial<DocumentShapes>): DocumentShapes
 DocumentsApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
-DocumentsApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
+DocumentsApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 DocumentsApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
-DocumentsApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
+DocumentsApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
 DocumentsApi.protected invokeApiForSse<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, terminator: string | null, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<SseStream<T>>
 DocumentsApi.protected invokeApiForStream(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth?: Authenticator | null, rawBody?: boolean, operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<ByteStream>>
 DocumentsApi.protected readonly apiClient: ApiClient
@@ -1242,9 +1240,9 @@ HealthApi.pingHealth(requestOptions?: RequestOptions): Promise<string>
 HealthApi.pingHealthWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<string>>
 HealthApi.probeHealth(probe: ProbeHealthProbeParameter, requestOptions?: RequestOptions): Promise<string>
 HealthApi.probeHealthWithHttpInfo(probe: ProbeHealthProbeParameter, requestOptions?: RequestOptions): Promise<ApiResult<string>>
-HealthApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
+HealthApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 HealthApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
-HealthApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
+HealthApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
 HealthApi.protected invokeApiForSse<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, terminator: string | null, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<SseStream<T>>
 HealthApi.protected invokeApiForStream(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth?: Authenticator | null, rawBody?: boolean, operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<ByteStream>>
 HealthApi.protected readonly apiClient: ApiClient
@@ -1285,9 +1283,7 @@ JournalEntry.static readonly ANY_OF_SCHEMAS: string[]
 JournalEntry.toJSON(): unknown
 JsonLinesStream.close(): Promise<void>
 JsonLinesStream.constructor<T>(source: ByteStream, decoder: (line: string) => T, maxLineBytes: number, method: string, path: string, recordSeparated?: boolean)
-JsonLinesStream.get closed: boolean
 JsonLinesStream.get headers: ResponseHeaders
-JsonLinesStream.get linesRead: number
 JsonLinesStream.get statusCode: number
 JsonLinesStream.next(): Promise<IteratorResult<T>>
 JsonLinesStream.return(): Promise<IteratorResult<T>>
@@ -1625,9 +1621,9 @@ NoticesApi.acknowledgeNoticeWithHttpInfo(options?: AcknowledgeNoticeOptions, req
 NoticesApi.attachNoticeImage(body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<void>
 NoticesApi.attachNoticeImageWithHttpInfo(body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 NoticesApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
-NoticesApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
+NoticesApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 NoticesApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
-NoticesApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
+NoticesApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
 NoticesApi.protected invokeApiForSse<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, terminator: string | null, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<SseStream<T>>
 NoticesApi.protected invokeApiForStream(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth?: Authenticator | null, rawBody?: boolean, operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<ByteStream>>
 NoticesApi.protected readonly apiClient: ApiClient
@@ -1687,7 +1683,11 @@ OAuth2AuthorizationCodeAuthenticator.getHost(): string
 OAuth2AuthorizationCodeAuthenticator.getQueryParams(): Record<string, string>
 OAuth2AuthorizationCodeAuthenticator.invalidateAccessToken(): void
 OAuth2AuthorizationCodeAuthenticator.invalidateRefusedToken(refusedToken: string): void
+OAuth2AuthorizationCodeAuthenticator.restoreToken(token: OAuth2Token): void
+OAuth2AuthorizationCodeAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2AuthorizationCodeAuthenticator.setApiClient(apiClient: ApiClient): void
+OAuth2AuthorizationCodeAuthenticator.setTokenListener(listener: TokenListener | null): void
+OAuth2AuthorizationCodeAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OAuth2AuthorizationCodeAuthenticator.toJSON(): Record<string, string>
 OAuth2ClientCredentialsAuthenticator.constructor(host: string, clientId: string, clientSecret: string, tokenUrl: string, scopes: string[], clientAuthMethod?: ClientAuthMethod)
 OAuth2ClientCredentialsAuthenticator.getAuthHeaders(): Record<string, string>
@@ -1697,7 +1697,11 @@ OAuth2ClientCredentialsAuthenticator.getHost(): string
 OAuth2ClientCredentialsAuthenticator.getQueryParams(): Record<string, string>
 OAuth2ClientCredentialsAuthenticator.invalidateAccessToken(): void
 OAuth2ClientCredentialsAuthenticator.invalidateRefusedToken(refusedToken: string): void
+OAuth2ClientCredentialsAuthenticator.restoreToken(token: OAuth2Token): void
+OAuth2ClientCredentialsAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2ClientCredentialsAuthenticator.setApiClient(apiClient: ApiClient): void
+OAuth2ClientCredentialsAuthenticator.setTokenListener(listener: TokenListener | null): void
+OAuth2ClientCredentialsAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OAuth2ClientCredentialsAuthenticator.toJSON(): Record<string, string>
 OAuth2ClientCredentialsAuthenticator.withScopes(scopes: readonly string[]): OAuth2ClientCredentialsAuthenticator
 OAuth2DeviceAuthorizationAuthenticator.constructor(host: string, clientId: string, deviceAuthorizationUrl: string, tokenUrl: string, scopes: string[], refreshUrl?: string | null)
@@ -1710,7 +1714,11 @@ OAuth2DeviceAuthorizationAuthenticator.invalidateAccessToken(): void
 OAuth2DeviceAuthorizationAuthenticator.invalidateRefusedToken(refusedToken: string): void
 OAuth2DeviceAuthorizationAuthenticator.pollForToken(authorization: DeviceAuthorization, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2DeviceAuthorizationAuthenticator.requestDeviceAuthorization(): Promise<DeviceAuthorization>
+OAuth2DeviceAuthorizationAuthenticator.restoreToken(token: OAuth2Token): void
+OAuth2DeviceAuthorizationAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2DeviceAuthorizationAuthenticator.setApiClient(apiClient: ApiClient): void
+OAuth2DeviceAuthorizationAuthenticator.setTokenListener(listener: TokenListener | null): void
+OAuth2DeviceAuthorizationAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OAuth2DeviceAuthorizationAuthenticator.toJSON(): Record<string, string>
 OAuth2ImplicitAuthenticator.buildAuthorizationUrl(state?: string): string
 OAuth2ImplicitAuthenticator.constructor(host: string, clientId: string, authorizationUrl: string, scopes: string[])
@@ -1730,7 +1738,11 @@ OAuth2PasswordAuthenticator.getHost(): string
 OAuth2PasswordAuthenticator.getQueryParams(): Record<string, string>
 OAuth2PasswordAuthenticator.invalidateAccessToken(): void
 OAuth2PasswordAuthenticator.invalidateRefusedToken(refusedToken: string): void
+OAuth2PasswordAuthenticator.restoreToken(token: OAuth2Token): void
+OAuth2PasswordAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2PasswordAuthenticator.setApiClient(apiClient: ApiClient): void
+OAuth2PasswordAuthenticator.setTokenListener(listener: TokenListener | null): void
+OAuth2PasswordAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OAuth2PasswordAuthenticator.toJSON(): Record<string, string>
 OAuth2PasswordAuthenticator.withScopes(scopes: readonly string[]): OAuth2PasswordAuthenticator
 OAuth2ServerException.constructor(statusCode: number, code: string | null, description: string | null, uri: string | null, rawBody: string)
@@ -1739,6 +1751,10 @@ OAuth2ServerException.readonly description: string | null
 OAuth2ServerException.readonly rawBody: string
 OAuth2ServerException.readonly statusCode: number
 OAuth2ServerException.readonly uri: string | null
+OAuth2Token.readonly accessToken: SecretString
+OAuth2Token.readonly expiresAt?: Date | undefined
+OAuth2Token.readonly refreshToken?: SecretString | undefined
+OAuth2Token.readonly scopes?: readonly string[] | undefined
 OAuth2TokenException.constructor(message: string)
 OpenAPIException.constructor(message: string, options?: { cause?: unknown; })
 OpenIdConnectAuthenticator.buildAuthorizationUrl(state?: string): Promise<string>
@@ -1752,7 +1768,11 @@ OpenIdConnectAuthenticator.getQueryParams(): Record<string, string>
 OpenIdConnectAuthenticator.invalidateAccessToken(): void
 OpenIdConnectAuthenticator.invalidateRefusedToken(refusedToken: string): void
 OpenIdConnectAuthenticator.protected now(): number
+OpenIdConnectAuthenticator.restoreToken(token: OAuth2Token): void
+OpenIdConnectAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OpenIdConnectAuthenticator.setApiClient(apiClient: ApiClient): void
+OpenIdConnectAuthenticator.setTokenListener(listener: TokenListener | null): void
+OpenIdConnectAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OpenIdConnectAuthenticator.toJSON(): Record<string, string>
 OpenedBody.close(): Promise<void>
 OpenedBody.readonly content: Uint8Array<ArrayBufferLike> | ReadableStream<Uint8Array<ArrayBufferLike>>
@@ -1810,11 +1830,6 @@ PaginationException.constructor(message: string, options?: { requestPath?: strin
 PaginationException.readonly requestPath: string | null
 Paginator.items(): AsyncGenerator<T, void, undefined>
 Paginator.pages(): AsyncGenerator<Page<T, C>, void, undefined>
-Paginator.static ofCursor<T, C extends string | number, B>(start: C | null | undefined, fetch: (cursor: C | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, next: (page: B) => C | null | undefined, hasMore: ((page: B) => boolean | null | undefined) | undefined, requestPath: string): Paginator<T, C>
-Paginator.static ofLink<T, B>(baseUrl: string, fetch: (url: string | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, requestPath: string): Paginator<T, never>
-Paginator.static ofNextUrl<T, B>(baseUrl: string, fetch: (url: string | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, next: (page: B) => string | null | undefined, requestPath: string): Paginator<T, never>
-Paginator.static ofOffset<T, B>(start: number | null | undefined, fetch: (offset: number | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, hasMore: ((page: B) => boolean | null | undefined) | undefined, requestPath: string): Paginator<T, number>
-Paginator.static ofPage<T, B>(start: number | null | undefined, fetch: (page: number | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, hasMore: ((page: B) => boolean | null | undefined) | undefined, requestPath: string): Paginator<T, number>
 Parcel.asLetter(): Letter | null
 Parcel.asPacket(): Packet | null
 Parcel.constructor(instance: ParcelType)
@@ -2004,9 +2019,9 @@ PetApi.postNote(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: Re
 PetApi.postNoteWithHttpInfo(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.postNoteXml(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<void>
 PetApi.postNoteXmlWithHttpInfo(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
-PetApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
+PetApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 PetApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
-PetApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
+PetApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
 PetApi.protected invokeApiForSse<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, terminator: string | null, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<SseStream<T>>
 PetApi.protected invokeApiForStream(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth?: Authenticator | null, rawBody?: boolean, operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<ByteStream>>
 PetApi.protected readonly apiClient: ApiClient
@@ -2559,9 +2574,9 @@ ProblemsApi.getRange(rangeId: string, requestOptions?: RequestOptions): Promise<
 ProblemsApi.getRangeWithHttpInfo(rangeId: string, requestOptions?: RequestOptions): Promise<ApiResult<ModelResult>>
 ProblemsApi.getUpstream(upstreamId: string, requestOptions?: RequestOptions): Promise<ModelResult>
 ProblemsApi.getUpstreamWithHttpInfo(upstreamId: string, requestOptions?: RequestOptions): Promise<ApiResult<ModelResult>>
-ProblemsApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
+ProblemsApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 ProblemsApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
-ProblemsApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
+ProblemsApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
 ProblemsApi.protected invokeApiForSse<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, terminator: string | null, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<SseStream<T>>
 ProblemsApi.protected invokeApiForStream(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth?: Authenticator | null, rawBody?: boolean, operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<ByteStream>>
 ProblemsApi.protected readonly apiClient: ApiClient
@@ -2700,6 +2715,7 @@ RejectedRequest.static readonly __uuidFields: ReadonlySet<string>
 RejectedRequest.with(patch: Partial<RejectedRequest>): RejectedRequest
 RejectedRequestException.constructor(statusCode: number, message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: RejectedRequest | null, options?: ApiErrorOptions)
 RejectedRequestException.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiException
+RequestOptions.readonly credentialOrigins?: readonly string[] | undefined
 RequestOptions.readonly headers?: Readonly<Record<string, string>> | undefined
 RequestOptions.readonly maxRetries?: number | undefined
 RequestOptions.readonly rawBody?: Record<string, unknown> | undefined
@@ -3085,8 +3101,6 @@ Square.static readonly __stringDecimalFields: ReadonlySet<string>
 Square.static readonly __uuidFields: ReadonlySet<string>
 Square.with(patch: Partial<Square>): Square
 SseStream.close(): Promise<void>
-SseStream.get closed: boolean
-SseStream.get eventsDelivered: number
 SseStream.get headers: ResponseHeaders
 SseStream.get lastEventId: string
 SseStream.get statusCode: number
@@ -3161,6 +3175,8 @@ StoreApi.exportOrderLinesStream(streamOptions?: StreamOptions): Promise<JsonLine
 StoreApi.exportOrderPartsStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApi.exportOrdersSequenceStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApi.exportOrdersStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
+StoreApi.exportShelves(requestOptions?: RequestOptions): Promise<ExportShelvesResponse>
+StoreApi.exportShelvesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<ExportShelvesResponse>>
 StoreApi.followOrders(requestOptions?: RequestOptions): Promise<Order>
 StoreApi.followOrdersStream(streamOptions?: StreamOptions): Promise<SseStream<Order>>
 StoreApi.followOrdersWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Order>>
@@ -3216,9 +3232,9 @@ StoreApi.placeOrder(order?: DeepInput<Order>, requestOptions?: RequestOptions): 
 StoreApi.placeOrderWithHttpInfo(order?: DeepInput<Order>, requestOptions?: RequestOptions): Promise<ApiResult<Order>>
 StoreApi.planShelves(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<File2>
 StoreApi.planShelvesWithHttpInfo(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<ApiResult<File2>>
-StoreApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
+StoreApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 StoreApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
-StoreApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
+StoreApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
 StoreApi.protected invokeApiForSse<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, terminator: string | null, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<SseStream<T>>
 StoreApi.protected invokeApiForStream(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth?: Authenticator | null, rawBody?: boolean, operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<ByteStream>>
 StoreApi.protected readonly apiClient: ApiClient
@@ -3259,6 +3275,8 @@ StoreApiInterface.exportOrderLinesStream(streamOptions?: StreamOptions): Promise
 StoreApiInterface.exportOrderPartsStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApiInterface.exportOrdersSequenceStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApiInterface.exportOrdersStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
+StoreApiInterface.exportShelves(requestOptions?: RequestOptions): Promise<ExportShelvesResponse>
+StoreApiInterface.exportShelvesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<ExportShelvesResponse>>
 StoreApiInterface.followOrders(requestOptions?: RequestOptions): Promise<Order>
 StoreApiInterface.followOrdersStream(streamOptions?: StreamOptions): Promise<SseStream<Order>>
 StoreApiInterface.followOrdersWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Order>>
@@ -3441,9 +3459,9 @@ Task.with(patch: Partial<Task>): Task
 TasksApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
 TasksApi.getCurrentTask(requestOptions?: RequestOptions): Promise<Task>
 TasksApi.getCurrentTaskWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Task>>
-TasksApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
+TasksApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 TasksApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
-TasksApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
+TasksApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary" | "byte" | "union", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
 TasksApi.protected invokeApiForSse<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, terminator: string | null, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<SseStream<T>>
 TasksApi.protected invokeApiForStream(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth?: Authenticator | null, rawBody?: boolean, operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<ByteStream>>
 TasksApi.protected readonly apiClient: ApiClient
@@ -4253,6 +4271,8 @@ const EdgeCasesPhaseEnum: { readonly InStock: "In-Stock"; readonly OnHold: "on-h
 const EnumFlagsFlagEnum: { readonly True: true; }
 const EnumFlagsRatioEnum: { readonly Number1Dot5: 1.5; readonly Number2Dot5: 2.5; }
 const EpisodeEntryTypeEnum: { readonly Episode: "episode"; }
+const ExportShelvesResponse: new () => ExportShelvesResponse
+const ExportShelvesResponseVariants: readonly string[]
 const FulfilmentState: { readonly Pending: "pending"; readonly Shipped: "shipped"; }
 const GeoPoint: new () => GeoPoint
 const GetMultiServerPetInfoServerChannel: { readonly A_B: "a&b"; readonly IT_S: "it's"; }
@@ -4367,6 +4387,7 @@ interface ListPetPageNumbersOptions
 interface ListPetsAfterOptions
 interface LookupAccountOptions
 interface NoticesApiInterface
+interface OAuth2Token
 interface OpenedBody
 interface Page<T, C>
 interface PetApiInterface
@@ -4442,6 +4463,7 @@ type EnumFlagsRatioEnum = (typeof EnumFlagsRatioEnum)[keyof typeof EnumFlagsRati
 type EpisodeEntryTypeEnum = (typeof EpisodeEntryTypeEnum)[keyof typeof EpisodeEntryTypeEnum]
 type ErrorSchemaFactory = (statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; },) => ApiException
 type ErrorSchemas = Readonly< Partial<Record<string, ErrorSchemaFactory>> >
+type ExportShelvesResponse = Uint8Array | ReservationReceipt
 type FulfilmentState = (typeof FulfilmentState)[keyof typeof FulfilmentState]
 type GeoPoint = [number, number, string]
 type GetMultiServerPetInfoServerChannel = (typeof GetMultiServerPetInfoServerChannel)[keyof typeof GetMultiServerPetInfoServerChannel]
@@ -4499,6 +4521,7 @@ type TicketTempo = (typeof TicketTempo)[keyof typeof TicketTempo]
 type Tier = (typeof Tier)[keyof typeof Tier]
 type TitledDiscriminatedMembersType = DryFood | WetFood
 type TitledMembersType = Note | Tagged
+type TokenListener = (token: OAuth2Token) => void | Promise<void>
 type TracingConfiguration = string | TracingConfiguration2
 type TrackEntryMediumEnum = (typeof TrackEntryMediumEnum)[keyof typeof TrackEntryMediumEnum]
 type TrackEntryTypeEnum = (typeof TrackEntryTypeEnum)[keyof typeof TrackEntryTypeEnum]

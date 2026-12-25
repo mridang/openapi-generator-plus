@@ -949,7 +949,7 @@ test('the SDK version is one public constant that the default user agent carries
     expect({{clientClassName}}::VERSION)->toMatch('/^\d+\.\d+/');
     expect((string) TransportOptions::builder()->build()->userAgent)->toContain('/' . {{clientClassName}}::VERSION . ' ');
     expect((string) (new TransportOptions())->userAgent)->toContain('/' . {{clientClassName}}::VERSION . ' ');
-})->group('langphp093');
+})->group('options940');
 
 /** A raw server that reads the body of every request and answers it with a JSON object. */
 function requestEchoServer(): RawServer
@@ -1105,3 +1105,39 @@ test('the request method sends an absolute URL as it is and a path with a query 
     expect(explode(' ', $server->heads()[0])[1])->toBe('/other?a=1&b=2');
     expect(explode(' ', $server->heads()[1])[1])->toBe('/p?a=1&b=2');
 })->group('options813');
+
+test('the request method sends an absolute URL on another origin without the credential of the client and never trusts a URL that hides its host behind user information', function (): void {
+    $server = requestEchoServer();
+    $other = requestEchoServer();
+    $client = new {{clientClassName}}(new BearerAuthenticator($server->url(''), 'test-token'));
+
+    $client->request('GET', $other->url('/elsewhere'), null, ['X-Probe' => '1']);
+    try {
+        $client->request('GET', str_replace('://', '://user@', $server->url('/hidden')), null, null, null, new RequestOptions(maxRetries: 0));
+    } catch (\Exception) {
+        /* A transport may refuse such a URL, so only what arrived is checked. */
+    }
+
+    expect($other->hits())->toBe(1);
+    expect($other->header('X-Probe'))->toBe('1');
+    expect($other->header('Authorization'))->toBeNull();
+    foreach ($server->heads() as $head) {
+        expect($head)->not->toContain('Bearer test-token');
+    }
+})->group('options950');
+
+test('the request method sends the credential of the client to an absolute URL on the origin of the base URL and to the origins the call allows and to no other', function (): void {
+    $server = requestEchoServer();
+    $other = requestEchoServer();
+    $client = new {{clientClassName}}(new BearerAuthenticator($server->url(''), 'test-token'));
+
+    $client->request('GET', $server->url('/v1/things'));
+    foreach ([$other->url(''), 'https://files.example.com'] as $origin) {
+        $client->request('GET', $other->url('/elsewhere'), null, null, null, new RequestOptions(credentialOrigins: [$origin]));
+    }
+
+    expect($server->header('Authorization'))->toBe('Bearer test-token');
+    expect($other->hits())->toBe(2);
+    expect($other->header('Authorization', 0))->toBe('Bearer test-token');
+    expect($other->header('Authorization', 1))->toBeNull();
+})->group('options951');

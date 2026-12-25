@@ -11,11 +11,14 @@ import asyncio
 import json
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from typing import Any, Dict, List, NamedTuple, Optional, cast
 
 import pytest
 from urllib3._collections import HTTPHeaderDict
 
+from petstore_client.auth.oauth.oauth2_token import OAuth2Token
 from petstore_client.auth.oauth.oauth2_token_manager import OAuth2TokenManager
 from petstore_client.clock import Clock
 from petstore_client.default_api_client import DefaultApiClient, RequestHandle
@@ -23,6 +26,7 @@ from petstore_client.transport_options import TransportOptions
 from petstore_client.errors import OAuth2ServerException, OAuth2TokenException
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.errors import OpenAPIException
+from petstore_client.secret_string import SecretString
 from typing import Tuple
 from urllib.parse import parse_qs
 
@@ -1755,6 +1759,253 @@ class TestTokenTransportFailure:
         assert excinfo.value is grant_failure
 
 
+_TOKEN_URL = "https://auth.example.com/token"
+_REVOCATION_URL = "https://auth.example.com/revoke"
+
+
+class _PausedReply:
+    """A reply that holds its request until the test lets it go, to act while it is in flight."""
+
+    def __init__(self, body: str) -> None:
+        self.entered = threading.Event()
+        self.release = threading.Event()
+        self._body = body
+
+    def __call__(self, *_: Any, **__: Any) -> ApiHttpResponse:
+        self.entered.set()
+        assert self.release.wait(10)
+        return ApiHttpResponse(200, self._body, ResponseHeaders())
+
+
+class TestSavedTokens:
+    @pytest.mark.bhv("authoauthtwotokenmgr950")
+    def test_the_token_parameters_a_caller_sets_are_sent_with_every_token_request_refreshes_included_after_the_fields_of_the_grant_and_never_replace_one_of_them(
+        self,
+    ) -> None:
+        manager, api_client = _manager_replying(
+            _token_reply(access_token="tok1", refresh_token="ref1", expires_in=0),
+            _token_reply(access_token="tok2", expires_in=3600),
+        )
+        manager.set_token_params(
+            {"audience": "https://api.example.com", "grant_type": "ignored"}
+        )
+
+        for _ in range(2):
+            manager.get_access_token(
+                _TOKEN_URL, {"grant_type": "client_credentials", "client_id": "id"}
+            )
+
+        assert [call.body for call in api_client.requests] == [
+            "grant_type=client_credentials&client_id=id&audience=https%3A%2F%2Fapi.example.com",
+            "grant_type=refresh_token&refresh_token=ref1&client_id=id&audience=https%3A%2F%2Fapi.example.com",
+        ]
+
+    @pytest.mark.bhv("authoauthtwotokenmgr951")
+    def test_the_token_listener_is_given_every_token_that_a_grant_or_a_refresh_obtains_with_its_refresh_token_and_expiry_and_is_not_told_of_a_cached_token(
+        self, fake_clock: Any
+    ) -> None:
+        started = fake_clock.now()
+        api_client = _ScriptedApiClient(
+            _token_reply(access_token="tok1", refresh_token="ref1", expires_in=3600),
+            _token_reply(access_token="tok2"),
+            clock=fake_clock,
+        )
+        manager = OAuth2TokenManager()
+        manager.set_api_client(api_client)
+        seen: List[OAuth2Token] = []
+        manager.set_token_listener(seen.append)
+
+        for wait in (0, 60, 3600):
+            fake_clock.advance(wait)
+            manager.get_access_token(_TOKEN_URL, {"grant_type": "client_credentials"})
+
+        first, second = seen
+        assert first.expires_at is not None
+        assert (first.access_token, first.refresh_token) == (
+            SecretString("tok1"),
+            SecretString("ref1"),
+        )
+        assert (first.expires_at - started).total_seconds() == 3540
+        assert second == OAuth2Token(SecretString("tok2"), SecretString("ref1"))
+        assert "tok1" not in repr(first) and "ref1" not in repr(first)
+
+    @pytest.mark.bhv("authoauthtwotokenmgr952")
+    def test_a_restored_token_is_used_without_a_token_request_until_it_expires_and_its_refresh_token_then_obtains_the_next_one(
+        self, fake_clock: Any
+    ) -> None:
+        api_client = _ScriptedApiClient(
+            _token_reply(access_token="tok2", expires_in=3600), clock=fake_clock
+        )
+        manager = OAuth2TokenManager()
+        manager.set_api_client(api_client)
+        manager.restore_token(
+            OAuth2Token(
+                access_token=SecretString("saved"),
+                refresh_token=SecretString("saved-refresh"),
+                expires_at=datetime.fromtimestamp(
+                    fake_clock.now().timestamp() + 60, timezone.utc
+                ),
+            )
+        )
+
+        assert (
+            manager.get_access_token(_TOKEN_URL, {"grant_type": "client_credentials"})
+            == "saved"
+        )
+        assert api_client.requests == []
+
+        fake_clock.advance(60)
+        assert (
+            manager.get_access_token(_TOKEN_URL, {"grant_type": "client_credentials"})
+            == "tok2"
+        )
+        assert [call.body for call in api_client.requests] == [
+            "grant_type=refresh_token&refresh_token=saved-refresh"
+        ]
+
+    @pytest.mark.bhv("authoauthtwotokenmgr953")
+    def test_an_error_of_the_token_listener_fails_the_call_and_keeps_the_token_and_the_original_grant_is_not_run_again(
+        self,
+    ) -> None:
+        manager, api_client = _manager_replying(
+            _token_reply(access_token="tok2", expires_in=3600)
+        )
+        manager.restore_token(
+            OAuth2Token(SecretString(""), SecretString("saved-refresh"))
+        )
+        failure = OSError("the disk is full")
+
+        def fail(token: OAuth2Token) -> None:
+            raise failure
+
+        manager.set_token_listener(fail)
+
+        with pytest.raises(OSError) as raised:
+            manager.get_access_token(_TOKEN_URL, {"grant_type": "client_credentials"})
+        assert raised.value is failure
+        assert (
+            manager.get_access_token(_TOKEN_URL, {"grant_type": "client_credentials"})
+            == "tok2"
+        )
+        assert len(api_client.requests) == 1
+
+    @pytest.mark.bhv("authoauthtwotokenmgr954")
+    def test_revoking_posts_the_refresh_token_or_the_access_token_when_no_refresh_token_is_held_with_the_client_authentication_and_forgets_the_session_and_a_refused_revocation_keeps_it(
+        self,
+    ) -> None:
+        manager, api_client = _manager_replying(
+            ApiHttpResponse(
+                503, '{"error":"temporarily_unavailable"}', ResponseHeaders()
+            ),
+            ApiHttpResponse(200, "", ResponseHeaders()),
+        )
+        manager.set_token_params({"audience": "a"})
+        manager.restore_token(OAuth2Token(SecretString("acc"), SecretString("ref")))
+
+        with pytest.raises(OAuth2ServerException):
+            manager.revoke_token(_REVOCATION_URL, {"client_id": "id"})
+        assert manager.refresh_token == "ref"
+        manager.revoke_token(_REVOCATION_URL, {"client_id": "id"})
+        assert manager.refresh_token is None
+        manager.revoke_token(_REVOCATION_URL, {"client_id": "id"})
+        assert len(api_client.requests) == 2
+        manager.restore_token(OAuth2Token(SecretString("acc")))
+        manager.revoke_token(_REVOCATION_URL, {"client_id": "id"})
+
+        assert [(call.url, call.body) for call in api_client.requests[1:]] == [
+            (_REVOCATION_URL, "client_id=id&token=ref&token_type_hint=refresh_token"),
+            (_REVOCATION_URL, "client_id=id&token=acc&token_type_hint=access_token"),
+        ]
+        assert all(
+            call.no_redirect and call.no_default_headers for call in api_client.requests
+        )
+
+    @pytest.mark.bhv("authoauthtwotokenmgr955")
+    def test_a_scope_set_shares_the_token_parameters_and_the_listener_of_its_manager_and_its_token_is_saved_restored_and_revoked_with_its_scopes(
+        self,
+    ) -> None:
+        manager, api_client = _manager_replying(
+            _token_reply(access_token="tok1"),
+            ApiHttpResponse(200, "", ResponseHeaders()),
+        )
+        scoped = manager.for_scopes(["write", "read"])
+        manager.set_token_params({"audience": "a"})
+        saved: List[OAuth2Token] = []
+        manager.set_token_listener(saved.append)
+
+        scoped.get_access_token(_TOKEN_URL, {"grant_type": "client_credentials"})
+        assert saved == [OAuth2Token(SecretString("tok1"), scopes=("read", "write"))]
+        assert api_client.requests[0].body == "grant_type=client_credentials&audience=a"
+
+        later = OAuth2TokenManager()
+        later.set_api_client(api_client)
+        later.restore_token(saved[0])
+        token = later.for_scopes(["read", "write"]).get_access_token(
+            _TOKEN_URL, {"grant_type": "client_credentials"}
+        )
+        # The scope set exists before the client is injected, and gets it all the same.
+        later = OAuth2TokenManager()
+        later.restore_token(saved[0])
+        later.set_api_client(api_client)
+        later.revoke_token(_REVOCATION_URL, {})
+
+        assert token == "tok1"
+        assert [call.body for call in api_client.requests[1:]] == [
+            "token=tok1&token_type_hint=access_token"
+        ]
+
+    @pytest.mark.bhv("authoauthtwotokenmgr956")
+    def test_a_token_restored_while_a_token_request_is_in_flight_is_the_session_that_is_kept_and_the_answer_of_that_request_does_not_replace_it(
+        self,
+    ) -> None:
+        late = _PausedReply('{"access_token":"late","refresh_token":"late-refresh"}')
+        manager, _ = _manager_replying(late)
+        grant = {"grant_type": "client_credentials"}
+
+        with ThreadPoolExecutor() as pool:
+            running = pool.submit(manager.get_access_token, _TOKEN_URL, grant)
+            assert late.entered.wait(10)
+            restoring = pool.submit(
+                manager.restore_token, OAuth2Token(SecretString("restored"))
+            )
+            time.sleep(0.05)
+            assert not restoring.done(), "the restore waits for the request"
+            late.release.set()
+            assert running.result(10) == "late"
+            restoring.result(10)
+
+        assert manager.get_access_token(_TOKEN_URL, grant) == "restored"
+        assert manager.refresh_token is None
+
+    @pytest.mark.bhv("authoauthtwotokenmgr957")
+    def test_a_call_that_waited_for_a_revocation_does_not_refresh_with_the_revoked_refresh_token(
+        self,
+    ) -> None:
+        revocation = _PausedReply("")
+        manager, api_client = _manager_replying(
+            revocation, _token_reply(access_token="wrong")
+        )
+        manager.restore_token(OAuth2Token(SecretString(""), SecretString("revoked")))
+        # The params hold the refresh token as it was before the revocation.
+        refresh = {"grant_type": "refresh_token", "refresh_token": "revoked"}
+
+        with ThreadPoolExecutor() as pool:
+            revoking = pool.submit(manager.revoke_token, _REVOCATION_URL, {})
+            assert revocation.entered.wait(10)
+            waiting = pool.submit(manager.get_access_token, _TOKEN_URL, refresh)
+            time.sleep(0.05)
+            revocation.release.set()
+            revoking.result(10)
+            with pytest.raises(OAuth2TokenException) as refused:
+                waiting.result(10)
+
+        assert (
+            str(refused.value)
+            == "The access token has expired and no refresh token is held"
+        )
+        assert [call.url for call in api_client.requests] == [_REVOCATION_URL]
+
+
 _DEVICE_URL = "https://auth.example.com/device"
 _PENDING = (400, '{"error":"authorization_pending"}')
 _GRANTED = (
@@ -2007,24 +2258,25 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
         assert auth.get_auth_headers() == {"Authorization": "Bearer device-token"}
         assert "device-token" not in repr(auth)
 
-    @pytest.mark.bhv("authoauthtwodevice707")
-    def test_an_expired_device_token_with_no_refresh_token_fails_locally_and_sends_nothing(
-        self, fake_clock: Any
+    @pytest.mark.bhv("authoauthtwodevice950")
+    def test_a_restored_token_lets_the_device_authorization_authenticator_authenticate_without_a_poll_and_a_revoked_one_needs_a_new_approval(
+        self,
     ) -> None:
-        client = _replies(
-            (200, '{"access_token":"device-token","expires_in":0}'), clock=fake_clock
-        )
+        client = _replies((200, ""))
         auth = _device_authenticator(client)
-        auth.poll_for_token(_authorization(5))
+        auth.restore_token(OAuth2Token(SecretString("saved")))
 
-        with pytest.raises(OAuth2TokenException) as excinfo:
+        assert auth.get_auth_headers() == {"Authorization": "Bearer saved"}
+        auth.revoke_token(_REVOCATION_URL)
+
+        assert [call.body for call in client.requests] == [
+            "client_id=device-client&token=saved&token_type_hint=access_token"
+        ]
+        with pytest.raises(RuntimeError) as raised:
             auth.get_auth_headers()
-
         assert (
-            str(excinfo.value)
-            == "The access token has expired and no refresh token is held"
+            str(raised.value) == "Must call poll_for_token() before making API requests"
         )
-        assert len(client.requests) == 1
 
     @pytest.mark.bhv("authoauthtwodevice706")
     def test_DeviceAuthDeviceAuthorizationAuthenticator_the_generated_device_scheme_wrapper_passes_the_spec_urls_and_scopes_in_declared_order(

@@ -43,15 +43,25 @@ func NewAdoptionsApi(apiClient ApiClient, config *Configuration, authenticator A
 // AdoptionsApiInterface is the set of operations AdoptionsApi provides. Depend
 // on it instead of the struct to substitute a fake in your own tests.
 type AdoptionsApiInterface interface {
+	// The CreateAdoption operation.
 	CreateAdoption(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*Adoption, error)
+	// The CreateAdoption operation with its status code, headers and body.
 	CreateAdoptionWithHTTPInfo(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*ApiResult[Adoption], error)
+	// The FindPetsByStatus operation.
+	//
 	// Deprecated: This operation is deprecated.
 	FindPetsByStatus(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) ([]Pet, error)
+	// The FindPetsByStatus operation with its status code, headers and body.
+	//
 	// Deprecated: This operation is deprecated.
 	FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*ApiResult[[]Pet], error)
+	// The GetAdoption operation.
 	GetAdoption(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (*AdoptionResult, error)
+	// The GetAdoption operation with its status code, headers and body.
 	GetAdoptionWithHTTPInfo(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (*ApiResult[AdoptionResult], error)
+	// The UploadAdoptionContract operation.
 	UploadAdoptionContract(ctx context.Context, adoptionId uuid.UUID, body *BodySource, callOptions ...RequestOption) error
+	// The UploadAdoptionContract operation with its status code, headers and body.
 	UploadAdoptionContractWithHTTPInfo(ctx context.Context, adoptionId uuid.UUID, body *BodySource, callOptions ...RequestOption) (*ApiResult[any], error)
 }
 
@@ -61,8 +71,8 @@ var _ AdoptionsApiInterface = (*AdoptionsApi)(nil)
 // Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for this operation; it has no parameters of its own, so pass nil.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
+// param options: The operation has no query, header, form or cookie parameters, so pass nil.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // POST /adoptions
 func (a *AdoptionsApi) CreateAdoption(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*Adoption, error) {
@@ -79,7 +89,7 @@ func (a *AdoptionsApi) CreateAdoption(ctx context.Context, adoption Adoption, op
 	return result.Data, nil
 }
 
-// CreateAdoptionWithHTTPInfo performs the CreateAdoption operation and returns the full API result.
+// CreateAdoptionWithHTTPInfo Create an adoption request, with its status code, headers and body.
 func (a *AdoptionsApi) CreateAdoptionWithHTTPInfo(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (_ *ApiResult[Adoption], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
@@ -131,22 +141,21 @@ func (a *AdoptionsApi) CreateAdoptionWithHTTPInfo(ctx context.Context, adoption 
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
 				return &ApiResult[Adoption]{
 					StatusCode: response.StatusCode,
 					Data:       nil,
 					RawBody:    response.Body,
 					Headers:    response.Headers,
 				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
 				return nil, attachResponseContext(err, response, "POST", path)
 			}
@@ -193,10 +202,8 @@ func (a *AdoptionsApi) CreateAdoptionWithHTTPInfo(ctx context.Context, adoption 
 // See https://example.com/docs/filtering Find out more about filtering
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
-// Example for `status` — Available only: available
-// Example for `status` — Sold pets: sold
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Declared errors:
 //   - HTTP 400: *BadRequestException
@@ -219,7 +226,8 @@ func (a *AdoptionsApi) FindPetsByStatus(ctx context.Context, options *opts.FindP
 	return *result.Data, nil
 }
 
-// FindPetsByStatusWithHTTPInfo performs the FindPetsByStatus operation and returns the full API result.
+// FindPetsByStatusWithHTTPInfo Finds Pets by status, with its status code, headers and body.
+// See https://example.com/docs/filtering Find out more about filtering
 //
 // Deprecated: This operation is deprecated.
 func (a *AdoptionsApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (_ *ApiResult[[]Pet], callErr error) {
@@ -322,22 +330,21 @@ func (a *AdoptionsApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
 				return &ApiResult[[]Pet]{
 					StatusCode: response.StatusCode,
 					Data:       nil,
 					RawBody:    response.Body,
 					Headers:    response.Headers,
 				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
 				return nil, attachResponseContext(err, response, "GET", path)
 			}
@@ -384,8 +391,8 @@ func (a *AdoptionsApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options
 // Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -405,7 +412,7 @@ func (a *AdoptionsApi) GetAdoption(ctx context.Context, adoptionId uuid.UUID, op
 	return result.Data, nil
 }
 
-// GetAdoptionWithHTTPInfo performs the GetAdoption operation and returns the full API result.
+// GetAdoptionWithHTTPInfo Fetch the decision on an adoption, with its status code, headers and body.
 func (a *AdoptionsApi) GetAdoptionWithHTTPInfo(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (_ *ApiResult[AdoptionResult], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
@@ -489,22 +496,21 @@ func (a *AdoptionsApi) GetAdoptionWithHTTPInfo(ctx context.Context, adoptionId u
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
 				return &ApiResult[AdoptionResult]{
 					StatusCode: response.StatusCode,
 					Data:       nil,
 					RawBody:    response.Body,
 					Headers:    response.Headers,
 				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
 				return nil, attachResponseContext(err, response, "GET", path)
 			}
@@ -550,7 +556,7 @@ func (a *AdoptionsApi) GetAdoptionWithHTTPInfo(ctx context.Context, adoptionId u
 // UploadAdoptionContract Upload the signed adoption contract
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Declared errors:
 //   - HTTP 404: *NotFoundException
@@ -565,7 +571,7 @@ func (a *AdoptionsApi) UploadAdoptionContract(ctx context.Context, adoptionId uu
 	return nil
 }
 
-// UploadAdoptionContractWithHTTPInfo performs the UploadAdoptionContract operation and returns the full API result.
+// UploadAdoptionContractWithHTTPInfo Upload the signed adoption contract, with its status code, headers and body.
 func (a *AdoptionsApi) UploadAdoptionContractWithHTTPInfo(ctx context.Context, adoptionId uuid.UUID, body *BodySource, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */

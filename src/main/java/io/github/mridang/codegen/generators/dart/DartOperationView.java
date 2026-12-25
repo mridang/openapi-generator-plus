@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.dart;
 
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.auth.AuthenticatorCall;
 import io.github.mridang.codegen.generators.model.DocText;
@@ -213,6 +214,11 @@ public final class DartOperationView {
         return docBlock(op.summary);
     }
 
+    /** The summary of the method that returns the full result, as documentation lines. */
+    public List<String> httpInfoSummaryDocs() {
+        return docBlock(OperationProse.withHttpInfo(op.summary, op.operationId));
+    }
+
     /** The notes as documentation lines. */
     public List<String> notesDocs() {
         return docBlock(op.notes);
@@ -242,7 +248,7 @@ public final class DartOperationView {
         final List<Map<String, String>> out = new ArrayList<>();
         for (final CodegenParameter p : op.allParams) {
             if (OptionalBlock.isSet(p.description)) {
-                out.add(Map.of("paramName", p.paramName, "text", doc(p.description)));
+                out.add(Map.of("paramName", p.paramName, "text", doc(p.description) + OperationProse.parameterNote(p)));
             }
         }
         return out;
@@ -447,7 +453,7 @@ public final class DartOperationView {
     public List<String> optionsDocLines() {
         final List<String> out = new ArrayList<>();
         if (serverSelection()) {
-            out.add("`server` the server to send the request to, or null for the default");
+            out.add("`server` " + OperationProse.server("null"));
         }
         if (optionsArgument()) {
             out.add("`options` " + optionsDoc());
@@ -469,10 +475,7 @@ public final class DartOperationView {
 
     /** The doc text of the options argument: the per-call settings, and the parameters when the operation has optional ones. */
     public String optionsDoc() {
-        return "options carrying "
-                + (OptionalBlock.isSet(decided().opHasOptionsParam())
-                        ? "the query, header, form and cookie parameters and " : "")
-                + "the per-call timeout, retry count, headers and raw query";
+        return decided().opOptionsDoc();
     }
 
     /** The base-class call that performs a non-stream operation: the binary stream helper, or the typed result helper. */

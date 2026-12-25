@@ -1,0 +1,34 @@
+{{>api_info}}
+
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Optional, Sequence
+
+from ...secret_string import {{secretTypeName}}
+
+
+@dataclass(frozen=True)
+class OAuth2Token:
+    """One token an OAuth2 or OpenID Connect authenticator holds.
+
+    Save it and hand it to ``restore_token`` in a later process. Read the two
+    secrets with ``{{secretAccessor}}()``; every other form of them is redacted.
+    """
+
+    access_token: {{secretTypeName}}
+    """The access token. An empty one makes the next call refresh."""
+
+    refresh_token: Optional[{{secretTypeName}}] = None
+    """The refresh token, ``None`` when the server sent none."""
+
+    expires_at: Optional[datetime] = None
+    """When the SDK asks for a new token, a little before the server ends this one.
+
+    An aware datetime, or ``None`` when the server gave no lifetime.
+    """
+
+    scopes: Sequence[str] = ()
+    """The scope set of an operation the token was requested for.
+
+    Empty for a token of the scopes the authenticator was configured with.
+    """

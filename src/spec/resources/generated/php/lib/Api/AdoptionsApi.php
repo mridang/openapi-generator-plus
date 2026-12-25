@@ -36,7 +36,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
     /**
      * Create an adoption request
      * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
-     * @param CreateAdoptionOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -65,7 +65,9 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
     }
 
     /**
-     * @param CreateAdoptionOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * Create an adoption request, with its status code, headers and body.
+     *
+     * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @return ApiResult<\PetstoreClient\Models\Adoption>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -116,7 +118,8 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
 
     /**
      * Finds Pets by status
-     * @param FindPetsByStatusOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return \Ds\Vector<\PetstoreClient\Models\Pet>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -148,7 +151,10 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
     }
 
     /**
-     * @param FindPetsByStatusOptions|null $options Options for query, header, form, and cookie parameters
+     * Finds Pets by status, with its status code, headers and body.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return ApiResult<\Ds\Vector<\PetstoreClient\Models\Pet>>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -156,6 +162,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      * @deprecated This operation is deprecated.
+     * @see https://example.com/docs/filtering Find out more about filtering
      */
     public function findPetsByStatusWithHttpInfo(?FindPetsByStatusOptions $options = null): ApiResult
     {
@@ -249,7 +256,8 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
     /**
      * Fetch the decision on an adoption
      * Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
-     * @param GetAdoptionOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetAdoptionOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -279,7 +287,10 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
     }
 
     /**
-     * @param GetAdoptionOptions|null $options Options for query, header, form, and cookie parameters
+     * Fetch the decision on an adoption, with its status code, headers and body.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetAdoptionOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return ApiResult<\PetstoreClient\Models\AdoptionResult>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -364,7 +375,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
 
     /**
      * Upload the signed adoption contract
-     * @param UploadAdoptionContractOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param UploadAdoptionContractOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -378,7 +389,9 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
     }
 
     /**
-     * @param UploadAdoptionContractOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * Upload the signed adoption contract, with its status code, headers and body.
+     *
+     * @param UploadAdoptionContractOptions|null $options The per-call timeout, retry count, headers and raw query.
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong

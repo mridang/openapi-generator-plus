@@ -40,7 +40,8 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
           api_client: term() | nil,
           delegate: term() | nil,
           discovery_expiry: integer() | nil,
-          discovery_cache: pid()
+          discovery_cache: pid(),
+          token_manager: pid()
         }
 
   # Credential fields are masked as `***` in the Inspect representation (they stay
@@ -55,14 +56,20 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
     :api_client,
     :delegate,
     :discovery_expiry,
-    :discovery_cache
+    :discovery_cache,
+    :token_manager
   ]
 
   defimpl Inspect do
     def inspect(auth, opts),
       do:
         Inspect.Any.inspect(
-          %{auth | client_secret: mask(auth.client_secret), delegate: mask(auth.delegate)},
+          %{
+            auth
+            | client_secret: mask(auth.client_secret),
+              delegate: mask(auth.delegate),
+              token_manager: mask(auth.token_manager)
+          },
           opts
         )
 
@@ -109,6 +116,10 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
     {:ok, discovery_cache} =
       Agent.start_link(fn -> %{api_client: nil, discovery: nil, issuer: nil, nonce: nil} end)
 
+    # The session of the user, which outlives every delegate: a token can be
+    # restored into it before the first discovery.
+    {:ok, token_manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
+
     %__MODULE__{
       host: host,
       openid_connect_url: openid_connect_url,
@@ -120,13 +131,15 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
       api_client: nil,
       delegate: nil,
       discovery_expiry: 0,
-      discovery_cache: discovery_cache
+      discovery_cache: discovery_cache,
+      token_manager: token_manager
     }
   end
 
   @impl PetstoreClient.Auth.HttpAwareAuthenticator
   def set_api_client(%__MODULE__{} = self, client) do
     Agent.update(self.discovery_cache, &Map.put(&1, :api_client, client))
+    PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_api_client(self.token_manager, client)
     %{self | api_client: client}
   end
 
@@ -187,26 +200,77 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
   end
 
   @doc """
-  Release the discovery cache and the token manager of the discovered
-  delegate. Idempotent. Called by `Client.close/1`.
+  Release the discovery cache and the token manager. Idempotent. Called by `Client.close/1`.
   """
   @impl PetstoreClient.Auth.HttpAwareAuthenticator
-  def close(%__MODULE__{discovery_cache: cache}) do
-    if Process.alive?(cache) do
-      case Agent.get(cache, & &1.discovery) do
-        {delegate, _expiry} when not is_nil(delegate) ->
-          PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.close(delegate)
-
-        _ ->
-          :ok
-      end
-
-      Agent.stop(cache)
-    end
-
+  def close(%__MODULE__{discovery_cache: cache, token_manager: manager}) do
+    PetstoreClient.Auth.OAuth.OAuth2TokenManager.stop(manager)
+    if Process.alive?(cache), do: Agent.stop(cache)
     :ok
   catch
     :exit, _ -> :ok
+  end
+
+  @doc """
+  Set fields to add to every token request, refreshes included, such as the
+  audience some servers require. A field the grant itself sends keeps its value.
+  Every copy of the authenticator sees them.
+  """
+  @spec set_token_params(t(), %{optional(String.t()) => String.t()}) :: t()
+  def set_token_params(%__MODULE__{} = self, params) do
+    :ok =
+      PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_token_params(self.token_manager, params)
+
+    self
+  end
+
+  @doc """
+  Set the function told of every token this authenticator obtains, by a grant or a
+  refresh, so that it can be saved for a later process. `nil` removes it. See
+  `t:PetstoreClient.Auth.OAuth.OAuth2Token.listener/0`.
+  """
+  @spec set_token_listener(t(), PetstoreClient.Auth.OAuth.OAuth2Token.listener() | nil) :: t()
+  def set_token_listener(%__MODULE__{} = self, listener) do
+    :ok =
+      PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_token_listener(
+        self.token_manager,
+        listener
+      )
+
+    self
+  end
+
+  @doc """
+  Make the authenticator use a token saved earlier, as if it had obtained it
+  itself. No code exchange is needed then.
+  """
+  @spec restore_token(t(), PetstoreClient.Auth.OAuth.OAuth2Token.t()) :: t()
+  def restore_token(%__MODULE__{} = self, token) do
+    :ok = PetstoreClient.Auth.OAuth.OAuth2TokenManager.restore_token(self.token_manager, token)
+    self
+  end
+
+  @doc """
+  Revoke the held tokens at `revocation_url` (RFC 7009) and forget them, for a
+  sign-out: a new code must be exchanged before the next request. It sends the refresh
+  token, which ends its access tokens too, or the access token when there is no
+  refresh token. A refusal raises `PetstoreClient.Errors.OAuth2ServerException`, and the
+  token is then kept.
+
+  The `:cancellation_token` option takes a `PetstoreClient.CancellationToken` that stops
+  the request.
+  """
+  @spec revoke_token(t(), String.t(), keyword()) :: :ok
+  def revoke_token(%__MODULE__{} = self, revocation_url, opts \\ []) do
+    params = %{"client_id" => self.client_id, "client_secret" => self.client_secret}
+
+    PetstoreClient.Auth.OAuth.OAuth2TokenManager.revoke_token(
+      self.token_manager,
+      revocation_url,
+      params,
+      %{},
+      opts
+    )
   end
 
   @doc """
@@ -216,16 +280,8 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
   happens before the first code exchange.
   """
   @spec invalidate_access_token(t()) :: :ok
-  def invalidate_access_token(%__MODULE__{discovery_cache: cache}) do
-    case Agent.get(cache, & &1.discovery) do
-      {delegate, _expiry} when not is_nil(delegate) ->
-        PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.invalidate_access_token(
-          delegate
-        )
-
-      _ ->
-        :ok
-    end
+  def invalidate_access_token(%__MODULE__{} = self) do
+    PetstoreClient.Auth.OAuth.OAuth2TokenManager.invalidate_access_token(self.token_manager)
   end
 
   @doc """
@@ -234,17 +290,11 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
   The SDK calls this when the server answers a request with 401.
   """
   @spec invalidate_refused_token(t(), String.t()) :: :ok
-  def invalidate_refused_token(%__MODULE__{discovery_cache: cache}, refused_token) do
-    case Agent.get(cache, & &1.discovery) do
-      {delegate, _expiry} when not is_nil(delegate) ->
-        PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.invalidate_refused_token(
-          delegate,
-          refused_token
-        )
-
-      _ ->
-        :ok
-    end
+  def invalidate_refused_token(%__MODULE__{} = self, refused_token) do
+    PetstoreClient.Auth.OAuth.OAuth2TokenManager.invalidate_refused_token(
+      self.token_manager,
+      refused_token
+    )
   end
 
   @impl PetstoreClient.Auth.Authenticator
@@ -279,7 +329,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
     if expiry != nil and PetstoreClient.Clock.for_client(self.api_client).monotonic_ms() < expiry do
       self
     else
-      rediscover(self, delegate, self)
+      rediscover(self, self)
     end
   end
 
@@ -291,7 +341,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
         if PetstoreClient.Clock.for_client(self.api_client).monotonic_ms() < expiry do
           cached
         else
-          rediscover(self, delegate, cached)
+          rediscover(self, cached)
         end
 
       _ ->
@@ -302,7 +352,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
 
         :global.trans({lock, self()}, fn ->
           case Agent.get(self.discovery_cache, & &1.discovery) do
-            nil -> cache_discovery(fetch_discovery(self, nil))
+            nil -> cache_discovery(fetch_discovery(self))
             {delegate, expiry} -> %{self | delegate: delegate, discovery_expiry: expiry}
           end
         end)
@@ -320,8 +370,8 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
   # earlier discovery is held, keep serving it (its tokens are still valid) and
   # try again on the next call, instead of failing every API call for as long
   # as the discovery endpoint is down.
-  defp rediscover(%__MODULE__{} = self, previous, %__MODULE__{} = fallback) do
-    cache_discovery(fetch_discovery(self, previous))
+  defp rediscover(%__MODULE__{} = self, %__MODULE__{} = fallback) do
+    cache_discovery(fetch_discovery(self))
   rescue
     _ -> fallback
   end
@@ -335,11 +385,9 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
     self
   end
 
-  # `previous` is the delegate of an expired discovery, if any. Its token manager
-  # outlives the rediscovery, so the tokens and the exchanged flag survive it.
-  defp fetch_discovery(%__MODULE__{api_client: nil}, _previous), do: raise_client_not_injected()
+  defp fetch_discovery(%__MODULE__{api_client: nil}), do: raise_client_not_injected()
 
-  defp fetch_discovery(%__MODULE__{} = self, previous) do
+  defp fetch_discovery(%__MODULE__{} = self) do
     # The document names the endpoints that later receive the client secret, so
     # it is only fetched over https or from a loopback host.
     unless secure_or_loopback?(self.openid_connect_url) do
@@ -414,7 +462,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
         self.scopes
       )
 
-    delegate = keep_token_manager(delegate, previous)
+    delegate = with_token_manager(delegate, self.token_manager)
 
     delegate =
       PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.set_api_client(
@@ -613,9 +661,10 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
   defp loopback?(host),
     do: match?({:ok, {127, _, _, _}}, :inet.parse_ipv4strict_address(String.to_charlist(host)))
 
-  defp keep_token_manager(delegate, nil), do: delegate
-
-  defp keep_token_manager(delegate, %{token_manager: manager}) do
+  # The delegate works on the token manager of this authenticator, so a rediscovery
+  # refreshes the endpoints only: the tokens, the exchanged flag and a pending PKCE
+  # verifier survive it, and a token restored before the first discovery is used.
+  defp with_token_manager(delegate, manager) do
     Agent.stop(delegate.token_manager)
     %{delegate | token_manager: manager}
   end

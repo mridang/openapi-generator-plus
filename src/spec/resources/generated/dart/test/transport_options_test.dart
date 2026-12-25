@@ -264,7 +264,7 @@ void main() {
 
     test(
       'the version constant is the version the default user agent names',
-      tags: ['langdart107'],
+      tags: ['options940'],
       () {
         expect(sdkVersion, equals('2.4.1'));
         expect(

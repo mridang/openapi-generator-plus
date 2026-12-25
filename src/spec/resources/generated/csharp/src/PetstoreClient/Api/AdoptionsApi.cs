@@ -54,8 +54,8 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// Create an adoption request
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.</para>
-    /// <param name="adoption"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="adoption"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Adoption]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -93,11 +93,11 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     }
 
     /// <summary>
-    /// Create an adoption request (with HTTP info)
+    /// Create an adoption request, with its status code, headers and body.
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.</para>
-    /// <param name="adoption"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="adoption"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -142,7 +142,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <summary>
     /// Finds Pets by status
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Pet>]]></returns>
     /// <seealso href="https://example.com/docs/filtering">Find out more about filtering</seealso>
@@ -182,11 +182,12 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     }
 
     /// <summary>
-    /// Finds Pets by status (with HTTP info)
+    /// Finds Pets by status, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <seealso href="https://example.com/docs/filtering">Find out more about filtering</seealso>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     [Obsolete("This operation is deprecated.")]
@@ -297,8 +298,8 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// Fetch the decision on an adoption
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.</para>
-    /// <param name="adoptionId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="adoptionId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[AdoptionResult]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -337,11 +338,11 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     }
 
     /// <summary>
-    /// Fetch the decision on an adoption (with HTTP info)
+    /// Fetch the decision on an adoption, with its status code, headers and body.
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.</para>
-    /// <param name="adoptionId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="adoptionId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -434,9 +435,9 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <summary>
     /// Upload the signed adoption contract
     /// </summary>
-    /// <param name="adoptionId"></param>
-    /// <param name="body"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="adoptionId"> (required)</param>
+    /// <param name="body"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
@@ -453,11 +454,11 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     }
 
     /// <summary>
-    /// Upload the signed adoption contract (with HTTP info)
+    /// Upload the signed adoption contract, with its status code, headers and body.
     /// </summary>
-    /// <param name="adoptionId"></param>
-    /// <param name="body"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="adoptionId"> (required)</param>
+    /// <param name="body"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>

@@ -155,12 +155,6 @@ const petstore/pkg/models.WorkspaceOutcomeEnumInvalidProfile petstore/pkg/models
 const petstore/pkg/models.WorkspaceOutcomeEnumReservedName petstore/pkg/models.WorkspaceOutcomeEnum = "reserved_name"
 const petstore/pkg/models.WrapperInnerModesEnumHigh petstore/pkg/models.WrapperInnerModesEnum = "high"
 const petstore/pkg/models.WrapperInnerModesEnumLow petstore/pkg/models.WrapperInnerModesEnum = "low"
-const petstore/pkg/options.FindPetsByStatusStatusAvailable petstore/pkg/options.FindPetsByStatusStatus = "available"
-const petstore/pkg/options.FindPetsByStatusStatusPending petstore/pkg/options.FindPetsByStatusStatus = "pending"
-const petstore/pkg/options.FindPetsByStatusStatusSold petstore/pkg/options.FindPetsByStatusStatus = "sold"
-const petstore/pkg/options.UploadPetDocumentDocumentTypeHealthCertificate petstore/pkg/options.UploadPetDocumentDocumentType = "health_certificate"
-const petstore/pkg/options.UploadPetDocumentDocumentTypeMicrochipRecord petstore/pkg/options.UploadPetDocumentDocumentType = "microchip_record"
-const petstore/pkg/options.UploadPetDocumentDocumentTypeVaccinationRecord petstore/pkg/options.UploadPetDocumentDocumentType = "vaccination_record"
 const petstore/pkg/otelhook.ScopeName untyped string = "petstore"
 const petstore/pkg/otelhook.ScopeVersion untyped string = "2.4.1"
 embeds petstore/pkg.RetryObserver petstore/pkg.CallObserver
@@ -271,6 +265,10 @@ field petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator.BaseAuthentic
 field petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator.BaseAuthenticator petstore/pkg/auth.BaseAuthenticator embedded
 field petstore/pkg/auth/oauth.OAuth2ImplicitAuthenticator.BaseAuthenticator petstore/pkg/auth.BaseAuthenticator embedded
 field petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator.BaseAuthenticator petstore/pkg/auth.BaseAuthenticator embedded
+field petstore/pkg/auth/oauth.OAuth2Token.AccessToken petstore/pkg/secret.SecretString
+field petstore/pkg/auth/oauth.OAuth2Token.ExpiresAt time.Time
+field petstore/pkg/auth/oauth.OAuth2Token.RefreshToken petstore/pkg/secret.SecretString
+field petstore/pkg/auth/oauth.OAuth2Token.Scopes []string
 field petstore/pkg/auth/oauth.OpenIdConnectAuthenticator.BaseAuthenticator petstore/pkg/auth.BaseAuthenticator embedded
 field petstore/pkg/auth/oauth.PartnerAuthClientCredentialsAuthenticator.OAuth2ClientCredentialsAuthenticator *petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator embedded
 field petstore/pkg/auth/oauth.PkceAuthAuthorizationCodeAuthenticator.OAuth2AuthorizationCodeAuthenticator *petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator embedded
@@ -852,7 +850,7 @@ field petstore/pkg/options.FindPetsByStatusOptions.BornAfter *cloud.google.com/g
 field petstore/pkg/options.FindPetsByStatusOptions.Filter *map[string]string
 field petstore/pkg/options.FindPetsByStatusOptions.N2ndPage *int32
 field petstore/pkg/options.FindPetsByStatusOptions.ReportDate *cloud.google.com/go/civil.Date
-field petstore/pkg/options.FindPetsByStatusOptions.Status *petstore/pkg/options.FindPetsByStatusStatus
+field petstore/pkg/options.FindPetsByStatusOptions.Status *string
 field petstore/pkg/options.GetAdoptionOptions.MaxFee *float64
 field petstore/pkg/options.GetAdoptionOptions.MinFee *float64
 field petstore/pkg/options.GetBySwatchOptions.PreferredSwatch *petstore/pkg/models.Swatch
@@ -934,7 +932,7 @@ field petstore/pkg/options.SetPetPreferencesOptions.Tags *[]string
 field petstore/pkg/options.SetPetPreferencesOptions.Urgent *bool
 field petstore/pkg/options.SubmitTicketOptions.XTicketChannel *string
 field petstore/pkg/options.UploadPetCertificateOptions.File *petstore/pkg/internal/bodysource.BodySource
-field petstore/pkg/options.UploadPetDocumentOptions.DocumentType *petstore/pkg/options.UploadPetDocumentDocumentType
+field petstore/pkg/options.UploadPetDocumentOptions.DocumentType *string
 field petstore/pkg/options.UploadPetDocumentOptions.File *petstore/pkg/internal/bodysource.BodySource
 field petstore/pkg/options.UploadPetDocumentOptions.IsPrimary *bool
 field petstore/pkg/options.UploadPetDocumentOptions.Notes *string
@@ -1016,6 +1014,7 @@ func petstore/pkg.SetTraceContextPropagator(petstore/pkg.TraceContextPropagatorF
 func petstore/pkg.UnmarshalDurationProtoJSON(string) (time.Duration, error)
 func petstore/pkg.WithCallHook(petstore/pkg.CallHook) petstore/pkg.ClientOption
 func petstore/pkg.WithClock(petstore/pkg.Clock) petstore/pkg.ClientOption
+func petstore/pkg.WithCredentialOrigins(...string) petstore/pkg.RequestOption
 func petstore/pkg.WithHeaders(map[string]string) petstore/pkg.RequestOption
 func petstore/pkg.WithIdleTimeout(time.Duration) petstore/pkg.RequestOption
 func petstore/pkg.WithLastEventID(string) petstore/pkg.RequestOption
@@ -1238,6 +1237,9 @@ func petstore/pkg/models.NewEnumFlags(petstore/pkg/models.EnumFlagsFlagEnum) *pe
 func petstore/pkg/models.NewEnvironment() *petstore/pkg/models.Environment
 func petstore/pkg/models.NewEpisodeEntry(string) *petstore/pkg/models.EpisodeEntry
 func petstore/pkg/models.NewError() *petstore/pkg/models.Error
+func petstore/pkg/models.NewExportShelvesResponse(any) petstore/pkg/models.ExportShelvesResponse
+func petstore/pkg/models.NewExportShelvesResponseFromByteSlice([]byte) petstore/pkg/models.ExportShelvesResponse
+func petstore/pkg/models.NewExportShelvesResponseFromReservationReceipt(petstore/pkg/models.ReservationReceipt) petstore/pkg/models.ExportShelvesResponse
 func petstore/pkg/models.NewFile() *petstore/pkg/models.File
 func petstore/pkg/models.NewFile2() *petstore/pkg/models.File2
 func petstore/pkg/models.NewFormatDefaults() *petstore/pkg/models.FormatDefaults
@@ -1693,6 +1695,8 @@ method (*petstore/pkg.StoreApi).ExportOrderLinesStream(context.Context, ...petst
 method (*petstore/pkg.StoreApi).ExportOrderPartsStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method (*petstore/pkg.StoreApi).ExportOrdersSequenceStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method (*petstore/pkg.StoreApi).ExportOrdersStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
+method (*petstore/pkg.StoreApi).ExportShelves(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ExportShelvesResponse, error)
+method (*petstore/pkg.StoreApi).ExportShelvesWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ExportShelvesResponse], error)
 method (*petstore/pkg.StoreApi).FollowOrders(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Order, error)
 method (*petstore/pkg.StoreApi).FollowOrdersStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[petstore/pkg/models.Order], error)
 method (*petstore/pkg.StoreApi).FollowOrdersWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Order], error)
@@ -1833,7 +1837,12 @@ method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).GoString(
 method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).Host() string
 method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).InvalidateAccessToken()
 method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).InvalidateRefusedToken(string)
+method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).RestoreToken(petstore/pkg/auth/oauth.OAuth2Token)
+method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).RevokeToken(string) error
+method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).RevokeTokenContext(context.Context, string) error
 method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
+method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).SetTokenListener(petstore/pkg/auth/oauth.TokenListener)
+method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).SetTokenParams(map[string]string)
 method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).String() string
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).AuthHeaders() map[string]string
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).AuthHeadersOrError() (map[string]string, error)
@@ -1841,7 +1850,12 @@ method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).AuthHeade
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).Host() string
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).InvalidateAccessToken()
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).InvalidateRefusedToken(string)
+method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).RestoreToken(petstore/pkg/auth/oauth.OAuth2Token)
+method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).RevokeToken(string) error
+method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).RevokeTokenContext(context.Context, string) error
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
+method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).SetTokenListener(petstore/pkg/auth/oauth.TokenListener)
+method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).SetTokenParams(map[string]string)
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).WithClientAuthMethod(petstore/pkg/auth/oauth.ClientAuthMethod) *petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).WithScopes([]string) petstore/pkg/auth.HttpAwareAuthenticator
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).AuthHeaders() map[string]string
@@ -1855,7 +1869,12 @@ method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).PollFor
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).PollForTokenContext(context.Context, petstore/pkg/auth/oauth.DeviceAuthorization) error
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).RequestDeviceAuthorization() (*petstore/pkg/auth/oauth.DeviceAuthorization, error)
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).RequestDeviceAuthorizationContext(context.Context) (*petstore/pkg/auth/oauth.DeviceAuthorization, error)
+method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).RestoreToken(petstore/pkg/auth/oauth.OAuth2Token)
+method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).RevokeToken(string) error
+method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).RevokeTokenContext(context.Context, string) error
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
+method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).SetTokenListener(petstore/pkg/auth/oauth.TokenListener)
+method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).SetTokenParams(map[string]string)
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).String() string
 method (*petstore/pkg/auth/oauth.OAuth2ImplicitAuthenticator).AuthHeaders() map[string]string
 method (*petstore/pkg/auth/oauth.OAuth2ImplicitAuthenticator).AuthHeadersOrError() (map[string]string, error)
@@ -1871,7 +1890,12 @@ method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).AuthHeadersOrError
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).Host() string
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).InvalidateAccessToken()
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).InvalidateRefusedToken(string)
+method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).RestoreToken(petstore/pkg/auth/oauth.OAuth2Token)
+method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).RevokeToken(string) error
+method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).RevokeTokenContext(context.Context, string) error
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
+method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).SetTokenListener(petstore/pkg/auth/oauth.TokenListener)
+method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).SetTokenParams(map[string]string)
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).WithClientAuthMethod(petstore/pkg/auth/oauth.ClientAuthMethod) *petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).WithScopes([]string) petstore/pkg/auth.HttpAwareAuthenticator
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).Exchange(string, map[string]string) error
@@ -1885,8 +1909,12 @@ method (*petstore/pkg/auth/oauth.OAuth2TokenManager).GoString() string
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).InvalidateAccessToken()
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).InvalidateRefusedToken(string)
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).RefreshToken() string
+method (*petstore/pkg/auth/oauth.OAuth2TokenManager).RestoreToken(petstore/pkg/auth/oauth.OAuth2Token)
+method (*petstore/pkg/auth/oauth.OAuth2TokenManager).RevokeToken(context.Context, string, map[string]string, map[string]string) error
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).SetAccessToken(string)
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).SetApiClient(petstore/pkg/auth.ApiClient)
+method (*petstore/pkg/auth/oauth.OAuth2TokenManager).SetTokenListener(petstore/pkg/auth/oauth.TokenListener)
+method (*petstore/pkg/auth/oauth.OAuth2TokenManager).SetTokenParams(map[string]string)
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).Stop()
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).String() string
 method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).AuthHeaders() map[string]string
@@ -1899,7 +1927,12 @@ method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).GoString() string
 method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).Host() string
 method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).InvalidateAccessToken()
 method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).InvalidateRefusedToken(string)
+method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).RestoreToken(petstore/pkg/auth/oauth.OAuth2Token)
+method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).RevokeToken(string) error
+method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).RevokeTokenContext(context.Context, string) error
 method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
+method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).SetTokenListener(petstore/pkg/auth/oauth.TokenListener)
+method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).SetTokenParams(map[string]string)
 method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).String() string
 method (*petstore/pkg/errors.AccessRefusalException).Body() *petstore/pkg/models.AccessRefusal
 method (*petstore/pkg/errors.AccessRefusalException).Unwrap() error
@@ -2128,6 +2161,8 @@ method (*petstore/pkg/models.EpisodeEntry).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.EpisodeEntryTypeEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Error).Equal(*petstore/pkg/models.Error) bool
 method (*petstore/pkg/models.Error).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.ExportShelvesResponse).Equal(*petstore/pkg/models.ExportShelvesResponse) bool
+method (*petstore/pkg/models.ExportShelvesResponse).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.File).Equal(*petstore/pkg/models.File) bool
 method (*petstore/pkg/models.File).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.File2).Equal(*petstore/pkg/models.File2) bool
@@ -3212,6 +3247,13 @@ method (petstore/pkg/models.Error).WithCode(int32) petstore/pkg/models.Error
 method (petstore/pkg/models.Error).WithMessage(string) petstore/pkg/models.Error
 method (petstore/pkg/models.Error).WithoutCode() petstore/pkg/models.Error
 method (petstore/pkg/models.Error).WithoutMessage() petstore/pkg/models.Error
+method (petstore/pkg/models.ExportShelvesResponse).ActualInstance() any
+method (petstore/pkg/models.ExportShelvesResponse).AsByteSlice() ([]byte, bool)
+method (petstore/pkg/models.ExportShelvesResponse).AsReservationReceipt() (petstore/pkg/models.ReservationReceipt, bool)
+method (petstore/pkg/models.ExportShelvesResponse).IsByteSlice() bool
+method (petstore/pkg/models.ExportShelvesResponse).IsReservationReceipt() bool
+method (petstore/pkg/models.ExportShelvesResponse).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.ExportShelvesResponse).String() string
 method (petstore/pkg/models.File).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.File).String() string
 method (petstore/pkg/models.File).WithSize(int64) petstore/pkg/models.File
@@ -4399,8 +4441,6 @@ method (petstore/pkg/models.WrapperInner).WithoutModes() petstore/pkg/models.Wra
 method (petstore/pkg/models.WrapperInnerModesEnum).IsValid() bool
 method (petstore/pkg/models.WrapperInnerModesEnum).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.WrapperInnerModesEnum).String() string
-method (petstore/pkg/options.FindPetsByStatusStatus).String() string
-method (petstore/pkg/options.UploadPetDocumentDocumentType).String() string
 method (petstore/pkg/secret.SecretString).Equal(petstore/pkg/secret.SecretString) bool
 method (petstore/pkg/secret.SecretString).Expose() string
 method (petstore/pkg/secret.SecretString).Format(fmt.State, rune)
@@ -4603,6 +4643,8 @@ method petstore/pkg.StoreApiInterface.ExportOrderLinesStream(context.Context, ..
 method petstore/pkg.StoreApiInterface.ExportOrderPartsStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method petstore/pkg.StoreApiInterface.ExportOrdersSequenceStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method petstore/pkg.StoreApiInterface.ExportOrdersStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
+method petstore/pkg.StoreApiInterface.ExportShelves(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ExportShelvesResponse, error)
+method petstore/pkg.StoreApiInterface.ExportShelvesWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ExportShelvesResponse], error)
 method petstore/pkg.StoreApiInterface.FollowOrders(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Order, error)
 method petstore/pkg.StoreApiInterface.FollowOrdersStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[petstore/pkg/models.Order], error)
 method petstore/pkg.StoreApiInterface.FollowOrdersWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Order], error)
@@ -4842,12 +4884,14 @@ type petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator struct
 type petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator struct
 type petstore/pkg/auth/oauth.OAuth2ImplicitAuthenticator struct
 type petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator struct
+type petstore/pkg/auth/oauth.OAuth2Token struct
 type petstore/pkg/auth/oauth.OAuth2TokenManager struct
 type petstore/pkg/auth/oauth.OpenIdConnectAuthenticator struct
 type petstore/pkg/auth/oauth.PartnerAuthClientCredentialsAuthenticator struct
 type petstore/pkg/auth/oauth.PkceAuthAuthorizationCodeAuthenticator struct
 type petstore/pkg/auth/oauth.PkceAuthImplicitAuthenticator struct
 type petstore/pkg/auth/oauth.SsoAuthAuthenticator struct
+type petstore/pkg/auth/oauth.TokenListener func(ctx context.Context, token petstore/pkg/auth/oauth.OAuth2Token) error
 type petstore/pkg/auth/oauth.UserAuthAuthorizationCodeAuthenticator struct
 type petstore/pkg/errors.AccessRefusalException struct
 type petstore/pkg/errors.ApiException struct
@@ -4989,6 +5033,7 @@ type petstore/pkg/models.Environment struct
 type petstore/pkg/models.EpisodeEntry struct
 type petstore/pkg/models.EpisodeEntryTypeEnum string
 type petstore/pkg/models.Error struct
+type petstore/pkg/models.ExportShelvesResponse struct
 type petstore/pkg/models.File struct
 type petstore/pkg/models.File2 struct
 type petstore/pkg/models.FormatDefaults struct
@@ -5192,7 +5237,6 @@ type petstore/pkg/options.AttachPetImageOptions struct
 type petstore/pkg/options.CreateAdoptionOptions struct
 type petstore/pkg/options.DeletePetOptions struct
 type petstore/pkg/options.FindPetsByStatusOptions struct
-type petstore/pkg/options.FindPetsByStatusStatus string
 type petstore/pkg/options.GetAdoptionOptions struct
 type petstore/pkg/options.GetAuditTrailOptions struct
 type petstore/pkg/options.GetBySwatchOptions struct
@@ -5234,7 +5278,6 @@ type petstore/pkg/options.SetPetPreferencesOptions struct
 type petstore/pkg/options.SubmitTicketOptions struct
 type petstore/pkg/options.SubmitTicketResponseHeaders struct
 type petstore/pkg/options.UploadPetCertificateOptions struct
-type petstore/pkg/options.UploadPetDocumentDocumentType string
 type petstore/pkg/options.UploadPetDocumentOptions struct
 type petstore/pkg/options.WatchOrdersOptions struct
 type petstore/pkg/otelhook.Hook struct

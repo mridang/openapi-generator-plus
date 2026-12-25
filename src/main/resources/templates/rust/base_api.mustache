@@ -453,6 +453,29 @@ impl BaseApi {
         self.config.base_url()
     }
 
+    /// Whether an undocumented call may send the credential of the client to
+    /// `path`: always for a path under the base URL, and for an absolute URL only
+    /// when its origin is that of the base URL or one of `origins`. A URL that
+    /// holds user information or a backslash before its path is refused, because
+    /// two URL parsers can read a different host from it.
+    pub(crate) fn credential_allowed(&self, path: &str, origins: &[String]) -> bool {
+        if path.starts_with('/') {
+            return true;
+        }
+        let rest = path.split_once("://").map_or("", |(_, rest)| rest);
+        let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+        let Ok(target) = reqwest::Url::parse(path) else {
+            return false;
+        };
+        if authority.contains(['@', '\\']) {
+            return false;
+        }
+        std::iter::once(self.config.base_url())
+            .chain(origins.iter().map(String::as_str))
+            .filter_map(|origin| reqwest::Url::parse(origin).ok())
+            .any(|origin| crate::default_api_client::same_origin(&origin, &target))
+    }
+
     /// Creates an API instance with a custom API client, configuration, and
     /// default authenticator (used for operations without explicit auth).
     pub fn new(api_client: Arc<dyn ApiClient>, config: Configuration, authenticator: Option<Arc<dyn Authenticator>>) -> Self {
@@ -927,7 +950,7 @@ impl BaseApi {
                     if attempt < max_retries && is_idempotent_method(params.method) && is_retryable_error(err.as_ref()) {
                         let delay = retry_delay(attempt, None, jitter_sample(self.api_client.jitter()));
                         if fits_budget(clock.as_ref(), deadline, delay)
-                            && refresh_request_headers(effective_auth, &mut headers, &own_headers, trace, hooked, params.method, &request_url).await
+                            && refresh_request_headers(effective_auth, &mut headers, &own_headers, trace, hooked, params.method, &request_url).await?
                         {
                             scope.retrying(attempt - spent + 1, delay, 0, Some(err.as_ref()));
                             clock.sleep(delay).await;
@@ -943,7 +966,8 @@ impl BaseApi {
              * was revoked or rotated: drop it, get a new one (a refresh grant
              * first) and replay the request once. A multipart body with a
              * single-use file part is not replayed, and a failure to
-             * re-authenticate leaves the original 401 to be reported. */
+             * re-authenticate leaves the original 401 to be reported, unless the
+             * failure is an error of the caller's own. */
             /* A 401 to the caller's own Authorization says nothing about the
              * authenticator's credential, so nothing is renewed and nothing is sent again. */
             let own_authorization = params.call.headers.keys().any(|name| name.eq_ignore_ascii_case("authorization"));
@@ -971,12 +995,15 @@ impl BaseApi {
                         None => auth.invalidate_access_token().await,
                     };
                     if renewable {
-                        if let Ok(fresh) = auth.try_auth_headers().await {
-                            for (k, v) in fresh {
-                                insert_header(&mut headers, k, v);
+                        match auth.try_auth_headers().await {
+                            Ok(fresh) => {
+                                for (k, v) in fresh {
+                                    insert_header(&mut headers, k, v);
+                                }
+                                spent = attempt;
+                                continue;
                             }
-                            spent = attempt;
-                            continue;
+                            Err(error) => callers_error(error)?,
                         }
                     }
                 }
@@ -985,7 +1012,7 @@ impl BaseApi {
             if attempt < max_retries && should_retry(response.status_code(), response.headers().get("x-should-retry").as_deref()) {
                 let retry_after = retry_after_of(response.headers(), clock.now());
                 let delay = retry_delay(attempt, retry_after, jitter_sample(self.api_client.jitter()));
-                if fits_budget(clock.as_ref(), deadline, delay) && refresh_request_headers(effective_auth, &mut headers, &own_headers, trace, hooked, params.method, &request_url).await {
+                if fits_budget(clock.as_ref(), deadline, delay) && refresh_request_headers(effective_auth, &mut headers, &own_headers, trace, hooked, params.method, &request_url).await? {
                     scope.retrying(attempt - spent + 1, delay, response.status_code(), None);
                     clock.sleep(delay).await;
                     attempt += 1;
@@ -1204,7 +1231,14 @@ impl BaseApi {
                 let data = if response.body().is_empty() {
                     Ok(None)
                 } else {
-                    decode(response.status_code(), response.body().as_bytes()).map_err(|err| {
+                    /* The transport carries a binary body as base64 text: it is handed over as
+                     * the JSON string of a format: byte value, which decodes to the bytes. */
+                    let body = if carries_base64(&response) {
+                        std::borrow::Cow::Owned(format!("\"{}\"", response.body()))
+                    } else {
+                        std::borrow::Cow::Borrowed(response.body())
+                    };
+                    decode(response.status_code(), body.as_bytes()).map_err(|err| {
                         Box::new(
                             err.with_response(response.status_code(), response.headers(), response.body())
                                 .with_request(method, &request_path),
@@ -1382,6 +1416,14 @@ fn merge_raw_body(
     Ok(merged.into_bytes())
 }
 
+/// Whether the body is the base64 text in which the transport carries a binary body.
+fn carries_base64(response: &ApiHttpResponse) -> bool {
+    response.headers().get("content-type").is_some_and(|value| {
+        let media_type = value.split(';').next().unwrap_or("").trim();
+        !is_text_media_type(media_type) && !HeaderSelector::new().is_json_mime(media_type)
+    })
+}
+
 /// Decodes the body of a successful response as the return type `T`.
 fn decode_response<T: DeserializeOwned + 'static>(
     response: &ApiHttpResponse,
@@ -1406,10 +1448,9 @@ fn decode_response<T: DeserializeOwned + 'static>(
         let data = if is_binary_return && !response.body().is_empty() {
             /* Binary return type (T = Vec<u8>). Mock/real servers encode binary
              * payloads inconsistently: some send a base64-encoded transport body
-             * (non-JSON content-type), others a JSON string of base64, others a
-             * JSON array of byte values. Normalise all three to raw bytes and
-             * present them as a JSON array, which is how serde deserializes
-             * Vec<u8>. from_utf8_lossy is deliberately avoided -- it would
+             * (non-JSON content-type), others a JSON string of base64. Normalise
+             * both to raw bytes and present them as a JSON array, which is how
+             * serde deserializes Vec<u8>. from_utf8_lossy is deliberately avoided -- it would
              * corrupt non-UTF-8 binary. */
             use base64::Engine as _;
             let bytes: Vec<u8> = if is_json {
@@ -1423,20 +1464,9 @@ fn decode_response<T: DeserializeOwned + 'static>(
                                 Some(Box::new(e)),
                             )
                         })?,
-                    /* JSON array of byte values -- already the target shape. */
-                    Ok(serde_json::Value::Array(items))
-                        if items.iter().all(|v| v.as_u64().is_some_and(|n| n <= 255)) =>
-                    {
-                        return Ok(ApiResult::new(
-                            response.status_code(),
-                            serde_json::from_value(serde_json::Value::Array(items)).ok(),
-                            response.body().to_string(),
-                            response.headers().clone(),
-                        ));
-                    }
-                    /* Any other JSON document (content negotiation answered the
-                     * binary operation with its application/json variant): the
-                     * caller gets its raw bytes, never an empty body. */
+                    /* Any other JSON document, an array of numbers included (content
+                     * negotiation answered the binary operation with its
+                     * application/json variant): the caller gets its raw bytes. */
                     _ => response.body().as_bytes().to_vec(),
                 }
             } else {
@@ -1685,10 +1715,24 @@ pub(crate) fn fits_budget(clock: &dyn Clock, deadline: Option<std::time::Instant
     }
 }
 
+/// Tells the two kinds of failure to authenticate a second time apart. An error of
+/// the SDK leaves the failure that made it necessary as the answer, so it is
+/// dropped here. Any other error is the caller's own, of a token listener or a
+/// token provider, or their cancellation, and is returned unchanged.
+fn callers_error(
+    error: Box<dyn std::error::Error + Send + Sync>,
+) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    match crate::errors::Error::from(error) {
+        crate::errors::Error::Other(error) => Err(error),
+        _ => Ok(()),
+    }
+}
+
 /// Prepares the headers of a retry: the authentication headers are asked for
 /// again (a token may have been renewed since the first attempt) and the trace
 /// context is injected again. `false` when the authenticator cannot produce
-/// credentials, in which case the call is not retried.
+/// credentials, in which case the call is not retried; an error of the caller's
+/// own is returned.
 async fn refresh_request_headers(
     auth: Option<&dyn Authenticator>,
     headers: &mut HashMap<String, String>,
@@ -1697,7 +1741,7 @@ async fn refresh_request_headers(
     hooked: bool,
     method: &str,
     request_url: &str,
-) -> bool {
+) -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
     if let Some(auth) = auth {
         match auth.try_auth_headers().await {
             Ok(fresh) => {
@@ -1705,7 +1749,10 @@ async fn refresh_request_headers(
                     insert_header(headers, k, v);
                 }
             }
-            Err(_) => return false,
+            Err(error) => {
+                callers_error(error)?;
+                return Ok(false);
+            }
         }
         /* A Digest answer carries a nonce count, so a retry answers again. */
         if let Some(answer) = auth.challenge_authorization(method, &request_target_of(request_url)) {
@@ -1722,7 +1769,7 @@ async fn refresh_request_headers(
     if !hooked {
         trace.inject(headers);
     }
-    true
+    Ok(true)
 }
 
 /// The Bearer token of a set of request headers, if they carry one.

@@ -502,7 +502,7 @@ func TestClient_EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInf
 	}
 	var _ petstore.StoreApiInterface = (*petstore.StoreApi)(nil)
 	groupStoreApi := reflect.TypeOf((*petstore.StoreApiInterface)(nil)).Elem()
-	for _, name := range []string{"AUDITR153", "AUDITR153WithHTTPInfo", "AuditShelves", "AuditShelvesWithHTTPInfo", "CountShelves", "CountShelvesWithHTTPInfo", "CreateAccount", "CreateAccountWithHTTPInfo", "DeleteOrder", "DeleteOrderWithHTTPInfo", "ExportOrderLinesStream", "ExportOrderPartsStream", "ExportOrdersStream", "ExportOrdersSequenceStream", "FollowOrders", "FollowOrdersWithHTTPInfo", "FollowOrdersStream", "GetAuditTrail", "GetAuditTrailWithHTTPInfo", "GetBySwatch", "GetBySwatchWithHTTPInfo", "GetDefaults", "GetDefaultsWithHTTPInfo", "GetDepartment", "GetDepartmentWithHTTPInfo", "GetGroupedCategories", "GetGroupedCategoriesWithHTTPInfo", "GetInventory", "GetInventoryWithHTTPInfo", "GetLedgerEntry", "GetLedgerEntryWithHTTPInfo", "GetMatrix", "GetMatrixWithHTTPInfo", "GetMemo", "GetMemoWithHTTPInfo", "GetNativeAmount", "GetNativeAmountWithHTTPInfo", "GetNativeValues", "GetNativeValuesWithHTTPInfo", "GetOrderById", "GetOrderByIdWithHTTPInfo", "GetOrderByTrackingId", "GetOrderByTrackingIdWithHTTPInfo", "GetStockItem", "GetStockItemWithHTTPInfo", "GetSwatch", "GetSwatchWithHTTPInfo", "GetSwatchGroups", "GetSwatchGroupsWithHTTPInfo", "GetTimestampGroups", "GetTimestampGroupsWithHTTPInfo", "GetTree", "GetTreeWithHTTPInfo", "GetWorkspace", "GetWorkspaceWithHTTPInfo", "HeadMemo", "HeadMemoWithHTTPInfo", "ListNativeAmounts", "ListNativeAmountsWithHTTPInfo", "LookupAccount", "LookupAccountWithHTTPInfo", "OptionsMemo", "OptionsMemoWithHTTPInfo", "PatchMemo", "PatchMemoWithHTTPInfo", "PlaceOrder", "PlaceOrderWithHTTPInfo", "PlanShelves", "PlanShelvesWithHTTPInfo", "ReserveStock", "ReserveStockWithHTTPInfo", "SearchStore", "SearchStoreWithHTTPInfo", "SubmitAllowance", "SubmitAllowanceWithHTTPInfo", "SubmitTicket", "SubmitTicketWithHTTPInfo", "SubmitTicket_0", "SubmitTicket_0WithHTTPInfo", "TicketsSettings", "TicketsSettingsWithHTTPInfo", "TraceMemo", "TraceMemoWithHTTPInfo", "WatchNoticesStream", "WatchOrderEnvelopesStream", "WatchOrdersStream"} {
+	for _, name := range []string{"AUDITR153", "AUDITR153WithHTTPInfo", "AuditShelves", "AuditShelvesWithHTTPInfo", "CountShelves", "CountShelvesWithHTTPInfo", "CreateAccount", "CreateAccountWithHTTPInfo", "DeleteOrder", "DeleteOrderWithHTTPInfo", "ExportOrderLinesStream", "ExportOrderPartsStream", "ExportOrdersStream", "ExportOrdersSequenceStream", "ExportShelves", "ExportShelvesWithHTTPInfo", "FollowOrders", "FollowOrdersWithHTTPInfo", "FollowOrdersStream", "GetAuditTrail", "GetAuditTrailWithHTTPInfo", "GetBySwatch", "GetBySwatchWithHTTPInfo", "GetDefaults", "GetDefaultsWithHTTPInfo", "GetDepartment", "GetDepartmentWithHTTPInfo", "GetGroupedCategories", "GetGroupedCategoriesWithHTTPInfo", "GetInventory", "GetInventoryWithHTTPInfo", "GetLedgerEntry", "GetLedgerEntryWithHTTPInfo", "GetMatrix", "GetMatrixWithHTTPInfo", "GetMemo", "GetMemoWithHTTPInfo", "GetNativeAmount", "GetNativeAmountWithHTTPInfo", "GetNativeValues", "GetNativeValuesWithHTTPInfo", "GetOrderById", "GetOrderByIdWithHTTPInfo", "GetOrderByTrackingId", "GetOrderByTrackingIdWithHTTPInfo", "GetStockItem", "GetStockItemWithHTTPInfo", "GetSwatch", "GetSwatchWithHTTPInfo", "GetSwatchGroups", "GetSwatchGroupsWithHTTPInfo", "GetTimestampGroups", "GetTimestampGroupsWithHTTPInfo", "GetTree", "GetTreeWithHTTPInfo", "GetWorkspace", "GetWorkspaceWithHTTPInfo", "HeadMemo", "HeadMemoWithHTTPInfo", "ListNativeAmounts", "ListNativeAmountsWithHTTPInfo", "LookupAccount", "LookupAccountWithHTTPInfo", "OptionsMemo", "OptionsMemoWithHTTPInfo", "PatchMemo", "PatchMemoWithHTTPInfo", "PlaceOrder", "PlaceOrderWithHTTPInfo", "PlanShelves", "PlanShelvesWithHTTPInfo", "ReserveStock", "ReserveStockWithHTTPInfo", "SearchStore", "SearchStoreWithHTTPInfo", "SubmitAllowance", "SubmitAllowanceWithHTTPInfo", "SubmitTicket", "SubmitTicketWithHTTPInfo", "SubmitTicket_0", "SubmitTicket_0WithHTTPInfo", "TicketsSettings", "TicketsSettingsWithHTTPInfo", "TraceMemo", "TraceMemoWithHTTPInfo", "WatchNoticesStream", "WatchOrderEnvelopesStream", "WatchOrdersStream"} {
 		if _, ok := groupStoreApi.MethodByName(name); !ok {
 			t.Errorf("expected StoreApiInterface to list %s", name)
 		}
@@ -1815,5 +1815,57 @@ func TestClient_TheRequestMethodSendsAnAbsoluteURLAsItIsAndAPathWithAQueryKeepsI
 	}
 	if got := calls(); len(got) != 1 || got[0].path != "/v1/things" || got[0].rawQuery != "a=1&b=2" {
 		t.Errorf("expected the path to keep its query and append the given one, got %+v", got)
+	}
+}
+
+// The request method sends an absolute URL on another origin than the base URL without the credential of the client, and never treats a URL that hides its host behind user information as the base URL.
+// bhv: options950
+func TestClient_TheRequestMethodSendsAnAbsoluteURLOnAnotherOriginWithoutTheCredentialOfTheClient(t *testing.T) {
+	t.Parallel()
+	client, calls, address := newUndocumentedClient(t, nil, answerJSON(`{}`))
+	_, otherCalls, otherAddress := newUndocumentedClient(t, nil, answerJSON(`{}`))
+
+	if _, err := client.Request(context.Background(), "GET", otherAddress+"/elsewhere", nil, map[string]string{"X-Probe": "1"}, nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	/* A transport may refuse such a URL, so only what arrived is checked. */
+	_, _ = client.Request(context.Background(), "GET", strings.Replace(address, "://", "://user@", 1)+"/hidden", nil, nil, nil)
+
+	got := otherCalls()
+	if len(got) != 1 || got[0].header.Get("X-Probe") != "1" {
+		t.Fatalf("expected one request with the header of the call, got %+v", got)
+	}
+	if leaked := got[0].header.Get("Authorization"); leaked != "" {
+		t.Errorf("expected no credential on another origin, got %q", leaked)
+	}
+	for _, hidden := range calls() {
+		if hidden.header.Get("Authorization") == "Bearer test-token" {
+			t.Errorf("expected no credential for a URL with user information, got %+v", hidden)
+		}
+	}
+}
+
+// The request method sends the credential of the client to an absolute URL on the origin of the base URL and to the origins the call allows, and to no other.
+// bhv: options951
+func TestClient_TheRequestMethodSendsTheCredentialOfTheClientToTheOriginOfTheBaseURLAndToTheOriginsTheCallAllows(t *testing.T) {
+	t.Parallel()
+	client, calls, address := newUndocumentedClient(t, nil, answerJSON(`{}`))
+	_, otherCalls, otherAddress := newUndocumentedClient(t, nil, answerJSON(`{}`))
+
+	if _, err := client.Request(context.Background(), "GET", address+"/v1/things", nil, nil, nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	for _, origin := range []string{otherAddress, "https://files.example.com"} {
+		if _, err := client.Request(context.Background(), "GET", otherAddress+"/elsewhere", nil, nil, nil, petstore.WithCredentialOrigins(origin)); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	}
+
+	if got := calls(); len(got) != 1 || got[0].header.Get("Authorization") != "Bearer test-token" {
+		t.Errorf("expected the credential on the origin of the base URL, got %+v", got)
+	}
+	got := otherCalls()
+	if len(got) != 2 || got[0].header.Get("Authorization") != "Bearer test-token" || got[1].header.Get("Authorization") != "" {
+		t.Errorf("expected the credential for the allowed origin only, got %+v", got)
 	}
 }

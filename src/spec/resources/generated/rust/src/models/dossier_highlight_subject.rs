@@ -12,7 +12,7 @@
 use super::DossierLetter;
 use super::DossierParcel;
 
-/// DossierHighlightSubject The thing that was highlighted
+/// The thing that was highlighted
 #[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize)]
 #[serde(untagged)]
 pub enum DossierHighlightSubject {

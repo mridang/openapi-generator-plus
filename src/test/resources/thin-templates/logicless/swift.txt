@@ -17,6 +17,7 @@ template swift/auth/oauth/oauth2_client_credentials_authenticator.mustache
 template swift/auth/oauth/oauth2_device_authorization_authenticator.mustache
 template swift/auth/oauth/oauth2_implicit_authenticator.mustache
 template swift/auth/oauth/oauth2_password_authenticator.mustache
+template swift/auth/oauth/oauth2_token.mustache
 template swift/auth/oauth/oauth2_token_manager.mustache
 template swift/auth/oauth/openid_connect_authenticator.mustache
 template swift/authenticator.mustache
@@ -247,6 +248,7 @@ loop swiftAppleRuntimeAliases
 loop swiftClient.petGroups
 template swift/default_api_client.mustache
 template swift/test/BaseApiTests.mustache
+template swift/test/PaginatorTests.mustache
 template swift/test/ObjectSerializerTests.mustache
 loop decided.clientRoundTripModels
 loop decided.clientRoundTripSchemaChunks
@@ -412,3 +414,4 @@ loop textLines
 loop tupleVariantTypes
 loop voidCallLines
 loop writeLines
+loop swiftExamples

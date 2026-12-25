@@ -9,10 +9,13 @@ import (
 // SearchPetsByOwnerOptions carries the parameters for the SearchPetsByOwner operation.
 type SearchPetsByOwnerOptions struct {
 	/* Owner The owner of the pets to search for; a manager is written `\"the boss\"` in the records. */
+	// Example — Example: Ada
 	Owner string
 	/* Tags Tags the pets must carry. */
+	// Example — Example: ["red","blue"]
 	Tags *[]string
 	/* Ids Pet ids to match. */
+	// Example — Example: [1,2,3]
 	Ids *[]int64
 	/* Owners Tag objects the pets must match. */
 	Owners *[]Tag

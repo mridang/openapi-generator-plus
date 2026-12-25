@@ -19,6 +19,7 @@ import { OpenAPIException } from "../src/errors/index.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
 import { OAuth2ServerException } from "../src/errors/oauth2-server-exception.js";
 import { OAuth2TokenException } from "../src/errors/oauth2-token-exception.js";
+import { SecretString } from "../src/secret-string.js";
 import { FakeClock } from "./fake-clock.js";
 
 const testClock = new FakeClock();
@@ -763,6 +764,47 @@ describe("OAuth2AuthorizationCodeAuthenticator configured urls", () => {
 
     expect(auth.buildAuthorizationUrl()).toContain(
       "scope=pets%3Aread%20pets%3Awrite",
+    );
+  });
+});
+
+describe("OAuth2AuthorizationCodeAuthenticator saved tokens", () => {
+  // bhv: authoauthtwoauthcode950
+  test("a restored token lets the authorization code authenticator authenticate without a code exchange and a revoked one needs a new exchange", async () => {
+    const auth = new OAuth2AuthorizationCodeAuthenticator(
+      "https://api.example.com",
+      "my-client-id",
+      "my-client-secret",
+      "https://auth.example.com/authorize",
+      "https://auth.example.com/token",
+      "https://myapp.example.com/callback",
+      ["read"],
+    );
+    const client = new MockApiClient();
+    client.responseBody =
+      '{"access_token":"tok2","refresh_token":"ref2","expires_in":3600}';
+    auth.setApiClient(client);
+    auth.restoreToken({
+      accessToken: new SecretString(""),
+      refreshToken: new SecretString("ref1"),
+    });
+    const saved: Array<string | undefined> = [];
+    auth.setTokenListener((token) => {
+      saved.push(token.refreshToken?.expose());
+    });
+
+    expect(await auth.getAuthHeadersAsync()).toEqual({
+      Authorization: "Bearer tok2",
+    });
+    expect(saved).toEqual(["ref2"]);
+    client.responseBody = "";
+    await auth.revokeToken("https://auth.example.com/revoke");
+
+    expect(client.lastBody).toBe(
+      "client_id=my-client-id&client_secret=my-client-secret&token=ref2&token_type_hint=refresh_token",
+    );
+    await expect(auth.getAuthHeadersAsync()).rejects.toThrow(
+      "Must call exchangeCode() before making API requests",
     );
   });
 });

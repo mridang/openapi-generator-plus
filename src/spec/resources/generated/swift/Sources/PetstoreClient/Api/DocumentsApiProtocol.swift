@@ -14,7 +14,9 @@ import Foundation
 /// your own tests. A fake implements the full form of each operation; the forms that leave out
 /// the optional parameters are provided by the extension below.
 public protocol DocumentsApiProtocol: Sendable {
+  /// The `searchDocuments` operation.
   func searchDocuments(options: SearchDocumentsOptions?) async throws -> DocumentShapes
+  /// The `searchDocuments` operation with its status code, headers and body.
   func searchDocumentsWithHTTPInfo(options: SearchDocumentsOptions?) async throws -> ApiResult<
     DocumentShapes
   >

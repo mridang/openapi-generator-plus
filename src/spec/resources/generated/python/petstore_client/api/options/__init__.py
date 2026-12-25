@@ -125,6 +125,7 @@ from .export_orders_options import ExportOrdersOptions as ExportOrdersOptions
 from .export_orders_sequence_options import (
     ExportOrdersSequenceOptions as ExportOrdersSequenceOptions,
 )
+from .export_shelves_options import ExportShelvesOptions as ExportShelvesOptions
 from .follow_orders_options import FollowOrdersOptions as FollowOrdersOptions
 from .get_audit_trail_options import GetAuditTrailOptions as GetAuditTrailOptions
 from .get_by_swatch_options import GetBySwatchOptions as GetBySwatchOptions

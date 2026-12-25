@@ -1,9 +1,12 @@
-.PHONY: all build test format lint analyse docs clean build-ios examples examples-run
+.PHONY: all install build test format lint analyze analyse docs clean build-ios examples examples-run
 
 # Warnings are errors in this package's own debug builds; see Package.swift.
 export SWIFT_SDK_STRICT_WARNINGS = 1
 
 all: build
+
+install:
+	swift package resolve
 
 build:
 	swift build -Xswiftc -warnings-as-errors
@@ -23,8 +26,10 @@ lint:
 build-ios:
 	xcodebuild build -scheme PetstoreClient -destination "generic/platform=iOS Simulator" -quiet
 
-analyse:
+analyze:
 	swift build -Xswiftc -warnings-as-errors -Xswiftc -strict-concurrency=complete
+
+analyse: analyze
 
 docs:
 	mkdir -p .out/docs

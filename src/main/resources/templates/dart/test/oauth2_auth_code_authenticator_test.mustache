@@ -735,5 +735,30 @@ void main() {
       );
     });
   });
+
+  group('OAuth2AuthorizationCodeAuthenticator saved tokens', () {
+    test('a restored token lets the authorization code authenticator authenticate without a code exchange, and a revoked one needs a new exchange', tags: ['authoauthtwoauthcode950'], () async {
+      final client = _FakeApiClient()
+        ..enqueue('{"access_token":"tok2","refresh_token":"ref2","expires_in":3600}')
+        ..enqueue('');
+      final saved = <String?>[];
+      final auth = _createAuthenticator()
+        ..setApiClient(client)
+        ..restoreToken(const OAuth2Token(
+            accessToken: {{secretTypeName}}(''), refreshToken: {{secretTypeName}}('ref1')))
+        ..setTokenListener((token) => saved.add(token.refreshToken?.{{secretAccessor}}()));
+
+      expect(await auth.authHeadersAsync(), equals({'Authorization': 'Bearer tok2'}));
+      expect(saved, equals(['ref2']));
+      await auth.revokeToken('https://auth.example.com/revoke');
+
+      expect(client.lastBody, equals('client_id=my-client-id&client_secret=my-client-secret&token=ref2&token_type_hint=refresh_token'));
+      await expectLater(
+        auth.authHeadersAsync(),
+        throwsA(isA<StateError>().having((e) => e.message, 'message',
+            equals('Must call exchangeCode() before making API requests'))),
+      );
+    });
+  });
 }
 {{/dartTests}}

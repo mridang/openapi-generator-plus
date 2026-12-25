@@ -129,7 +129,7 @@ class RustModelViewTest {
         assertEquals(List.of(), view.externalDocs());
         model.description = "one\ntwo";
         model.externalDocumentation = new ExternalDocumentation().url("https://example.com").description("Docs");
-        assertEquals("Pet one\n/// two", view.docLine());
+        assertEquals("one\n/// two", view.docLine());
         assertEquals(List.of(Map.of("url", "https://example.com", "descriptionLine", "Docs")), view.externalDocs());
     }
 

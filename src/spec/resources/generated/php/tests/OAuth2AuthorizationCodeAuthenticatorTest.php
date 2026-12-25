@@ -19,6 +19,8 @@ namespace PetstoreClient\Test;
 use PetstoreClient\ResponseHeaders;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator;
+use PetstoreClient\Auth\OAuth\OAuth2Token;
+use PetstoreClient\SecretString;
 use PetstoreClient\Auth\OAuth\UserAuthAuthorizationCodeAuthenticator;
 use PetstoreClient\Errors\OAuth2ServerException;
 use PetstoreClient\Errors\OAuth2TokenException;
@@ -621,7 +623,7 @@ test('second exchange without refresh token drops the old refresh token', functi
     $authenticator->exchangeCode('b');
 
     expect(fn () => $authenticator->getAuthHeaders())
-        ->toThrow(new OAuth2TokenException('The access token has expired and no refresh token is held'));
+        ->toThrow(OAuth2TokenException::class, 'The access token has expired and no refresh token is held');
     expect($client->capturedRequests)->toHaveCount(2);
 })->group('authoauthtwoauthcode022');
 
@@ -1007,3 +1009,32 @@ test('a generated PKCE verifier is 43 unreserved characters and differs on every
     expect(preg_match('/^[A-Za-z0-9._~-]{43}$/', $firstVerifier))->toBe(1);
     expect($firstVerifier)->not->toBe($secondVerifier);
 })->group('misc077');
+
+test('a restored token needs no code exchange and a revoked one needs a new one', function (): void {
+    $client = makeOAuth2AuthCodeMockClient('tok2', 'ref2');
+    $client->enqueueResponse(new ApiHttpResponse(200, '', new ResponseHeaders([])));
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        ['read', 'write']
+    );
+    $authenticator->setApiClient($client);
+    $authenticator->restoreToken(new OAuth2Token(new SecretString(''), new SecretString('ref1')));
+    $saved = [];
+    $authenticator->setTokenListener(function (OAuth2Token $token) use (&$saved): void {
+        $saved[] = $token->refreshToken?->expose();
+    });
+
+    expect($authenticator->getAuthHeaders())->toBe(['Authorization' => 'Bearer tok2']);
+    expect($saved)->toBe(['ref2']);
+    $authenticator->revokeToken('https://auth.example.com/revoke');
+
+    expect($client->capturedRequests[1]['body'])
+        ->toBe('client_id=my-client-id&client_secret=my-client-secret&token=ref2&token_type_hint=refresh_token');
+    expect(fn () => $authenticator->getAuthHeaders())
+        ->toThrow(new \LogicException('Must call exchangeCode() before making API requests'));
+})->group('authoauthtwoauthcode950');

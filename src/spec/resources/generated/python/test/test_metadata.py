@@ -385,6 +385,21 @@ class TestReadmeAndSkillsText:
         for name in ("`offset`", "`page`", "`has_more`", "`next_url`"):
             assert name in self._read("README.md")
 
+    @pytest.mark.bhv("metadata040")
+    def test_the_makefile_has_the_target_names_that_every_sdk_shares(self) -> None:
+        makefile = self._read("Makefile")
+        for target in (
+            "install",
+            "build",
+            "test",
+            "lint",
+            "format",
+            "analyze",
+            "docs",
+            "clean",
+        ):
+            assert f"\n{target}:" in makefile
+
     @pytest.mark.bhv("langpython090")
     def test_skills_install_command_uses_the_manifest_name(self) -> None:
         assert f"pip install {self._manifest_name()}\n" in self._read("SKILLS.md")
@@ -1349,6 +1364,13 @@ class TestEveryOperationTakesOptions:
             "StoreApi",
             "export_orders_sequence_stream",
             "ExportOrdersSequenceOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
+            "export_shelves",
+            "ExportShelvesOptions",
             True,
         ),
         (

@@ -151,7 +151,7 @@ class TransportOptions private constructor(
         private var timeout: Long? = {{transportDefaults.timeoutMillis}}L
         private var followRedirects: Boolean = true
         private var maxRedirects: Int? = null
-        private var userAgent: String? = "{{userAgentDefault}}"
+        private var userAgent: String? = "{{userAgentProduct}}/" + {{clientClassName}}.VERSION + " (kotlin)"
         private val defaultHeaders: MutableMap<String, String> = mutableMapOf()
         private var injectRequestId: Boolean = false
         private var idempotencyHeader: String? = null

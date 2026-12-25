@@ -37,6 +37,7 @@ import com.example.petstore.errors.SerializationException;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.lang.reflect.Type;
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -1376,7 +1377,17 @@ public abstract class BaseApi {
     T data = null;
     try {
       if (successDecoder != null && response.body() != null && !response.body().isEmpty()) {
-        data = successDecoder.apply(response.statusCode(), response.body());
+        data =
+            successDecoder.apply(
+                response.statusCode(),
+                isTextResponseContentType(
+                        response.headers() == null
+                            ? ""
+                            : response.headers().firstValue("content-type").orElse(""))
+                    ? response.body()
+                    /* The transport carries a binary body as base64 text: hand it over as
+                     * the JSON string of a format: byte value, which decodes to the bytes. */
+                    : "\"" + response.body() + "\"");
       } else if (returnType != null && response.body() != null && !response.body().isEmpty()) {
         String responseContentType =
             response.headers() == null
@@ -1523,6 +1534,65 @@ public abstract class BaseApi {
     return new ApiResult<>(response.statusCode(), (T) data, "", response.headers());
   }
 
+  /**
+   * What the first send of a call leaves for the replay after a {@code 401}. The replay is part of
+   * the call, so it runs in the time and with the retries that are left (D137, D1061).
+   */
+  private static final class CallBudget {
+    private final ApiClient apiClient;
+    @Nullable private final Integer timeoutMillis;
+    @Nullable private final Integer maxRetries;
+    private final long startNanos;
+    private int retriesUsed;
+
+    /**
+     * The listener of the first send; it counts the retries for an authenticator that may replay.
+     */
+    @Nullable private final java.util.function.Consumer<RetryInfo> retryListener;
+
+    CallBudget(
+        ApiClient apiClient,
+        @Nullable Authenticator auth,
+        @Nullable Integer timeoutMillis,
+        @Nullable Integer maxRetries,
+        @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
+      this.apiClient = apiClient;
+      this.timeoutMillis = timeoutMillis == null ? apiClient.timeoutMillis() : timeoutMillis;
+      this.maxRetries = maxRetries == null ? apiClient.maxRetries() : maxRetries;
+      this.startNanos = apiClient.clock().nanoTime();
+      this.retryListener =
+          auth instanceof HttpAwareAuthenticator || auth instanceof ChallengeAuthenticator
+              ? retry -> {
+                retriesUsed++;
+                if (retryListener != null) {
+                  retryListener.accept(retry);
+                }
+              }
+              : retryListener;
+    }
+
+    /** The milliseconds left of the timeout, or {@code null} when the call has none. */
+    @Nullable
+    Integer timeoutLeft(String method, String url) {
+      if (timeoutMillis == null) {
+        return null;
+      }
+      long spent = Duration.ofNanos(apiClient.clock().nanoTime() - startNanos).toMillis();
+      if (spent >= timeoutMillis) {
+        String message = "Request timed out after " + timeoutMillis + " ms";
+        throw new com.example.petstore.errors.NetworkTimeoutException(
+            message, new java.net.http.HttpTimeoutException(message), method, url);
+      }
+      return (int) (timeoutMillis - spent);
+    }
+
+    /** The retries left, or {@code null} when the transport does not tell its retry count. */
+    @Nullable
+    Integer retriesLeft() {
+      return maxRetries == null ? null : Math.max(maxRetries - retriesUsed, 0);
+    }
+  }
+
   /** {@link #sendReplayingOnUnauthorized} for a stream: the refused response is closed unread. */
   private ApiStreamResponse sendStreamReplayingOnUnauthorized(
       String method,
@@ -1536,6 +1606,7 @@ public abstract class BaseApi {
       @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis,
       @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
+    CallBudget budget = new CallBudget(apiClient, auth, timeoutMillis, maxRetries, retryListener);
     ApiStreamResponse response =
         apiClient.sendStreaming(
             method,
@@ -1546,7 +1617,7 @@ public abstract class BaseApi {
             maxRetries,
             idleTimeoutMillis,
             retryAuth(auth, sentAuthHeaders, headers, headerParams),
-            retryListener);
+            budget.retryListener);
     if (response.statusCode() == 401 && auth instanceof ChallengeAuthenticator challenged) {
       String answer = answerChallenge(challenged, response.headers(), method, url, requestBody);
       if (answer == null) {
@@ -1560,8 +1631,8 @@ public abstract class BaseApi {
           url,
           headers,
           requestBody,
-          timeoutMillis,
-          maxRetries,
+          budget.timeoutLeft(method, url),
+          budget.retriesLeft(),
           idleTimeoutMillis,
           retryAuth(auth, sentAuthHeaders, headers, headerParams),
           retryListener);
@@ -1593,8 +1664,8 @@ public abstract class BaseApi {
         url,
         headers,
         requestBody,
-        timeoutMillis,
-        maxRetries,
+        budget.timeoutLeft(method, url),
+        budget.retriesLeft(),
         idleTimeoutMillis,
         retryAuth(auth, fresh, headers, headerParams),
         retryListener);
@@ -1715,6 +1786,7 @@ public abstract class BaseApi {
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
       @Nullable java.util.function.Consumer<RetryInfo> retryListener) {
+    CallBudget budget = new CallBudget(apiClient, auth, timeoutMillis, maxRetries, retryListener);
     ApiHttpResponse response =
         send(
             method,
@@ -1724,7 +1796,7 @@ public abstract class BaseApi {
             timeoutMillis,
             maxRetries,
             retryAuth(auth, sentAuthHeaders, headers, headerParams),
-            retryListener);
+            budget.retryListener);
     if (response.statusCode() == 401 && auth instanceof ChallengeAuthenticator challenged) {
       String answer = answerChallenge(challenged, response.headers(), method, url, requestBody);
       if (answer == null) {
@@ -1737,8 +1809,8 @@ public abstract class BaseApi {
           url,
           headers,
           requestBody,
-          timeoutMillis,
-          maxRetries,
+          budget.timeoutLeft(method, url),
+          budget.retriesLeft(),
           retryAuth(auth, sentAuthHeaders, headers, headerParams),
           retryListener);
     }
@@ -1768,8 +1840,8 @@ public abstract class BaseApi {
         url,
         headers,
         requestBody,
-        timeoutMillis,
-        maxRetries,
+        budget.timeoutLeft(method, url),
+        budget.retriesLeft(),
         retryAuth(auth, fresh, headers, headerParams),
         retryListener);
   }
@@ -1968,6 +2040,8 @@ public abstract class BaseApi {
    * @param body any JSON value, sent as {@code application/json}, or {@code null} for none
    * @param timeoutMillis end-to-end timeout in milliseconds for this call, or {@code null}
    * @param maxRetries retry count for this call, or {@code null} to use the transport's
+   * @param credentialOrigins the origins that may receive the credential besides that of the base
+   *     URL
    * @return the status code, headers, raw body and, for a JSON answer with a body, the decoded JSON
    * @throws IllegalArgumentException if the method or the path is not accepted
    * @throws ApiException if the API call fails
@@ -1979,7 +2053,8 @@ public abstract class BaseApi {
       @Nullable Map<String, String> headers,
       @Nullable Object body,
       @Nullable Integer timeoutMillis,
-      @Nullable Integer maxRetries) {
+      @Nullable Integer maxRetries,
+      List<String> credentialOrigins) {
     String verb = method.toUpperCase(java.util.Locale.ROOT);
     if (!REQUEST_METHODS.contains(verb)) {
       throw new IllegalArgumentException("Unsupported HTTP method '" + method + "'");
@@ -2017,7 +2092,7 @@ public abstract class BaseApi {
             new String[] {"application/json"},
             "application/json",
             null,
-            null,
+            credentialAllowed(path, credentialOrigins) ? null : NO_AUTH,
             timeoutMillis,
             maxRetries,
             null,
@@ -2043,6 +2118,53 @@ public abstract class BaseApi {
       }
     }
     return new ApiResult<>(raw.statusCode(), data, raw.rawBody(), raw.headers());
+  }
+
+  /**
+   * Whether a request may carry the credential of the client: always under the base URL, and for an
+   * absolute URL only on the origin of the base URL or on one of {@code origins}. A URL that holds
+   * user information or a backslash before its path is refused, because two URL parsers can read a
+   * different host from it.
+   */
+  private boolean credentialAllowed(String path, List<String> origins) {
+    if (path.startsWith("/")) {
+      return true;
+    }
+    try {
+      URI target = URI.create(path);
+      if (target.getRawAuthority() == null || target.getRawAuthority().contains("@")) {
+        return false;
+      }
+      return java.util.stream.Stream.concat(
+              java.util.stream.Stream.of(config.getBaseUrl()), origins.stream())
+          .anyMatch(origin -> sameOrigin(origin, target));
+    } catch (IllegalArgumentException malformed) {
+      return false;
+    }
+  }
+
+  /**
+   * Whether an origin and a URL share scheme, host and effective port; a malformed origin shares
+   * none.
+   */
+  private static boolean sameOrigin(String origin, URI target) {
+    try {
+      URI allowed = URI.create(origin);
+      return allowed.getScheme() != null
+          && allowed.getHost() != null
+          && allowed.getScheme().equalsIgnoreCase(target.getScheme())
+          && allowed.getHost().equalsIgnoreCase(target.getHost())
+          && portOf(allowed) == portOf(target);
+    } catch (IllegalArgumentException malformed) {
+      return false;
+    }
+  }
+
+  private static int portOf(URI uri) {
+    if (uri.getPort() >= 0) {
+      return uri.getPort();
+    }
+    return "https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80;
   }
 
   /**

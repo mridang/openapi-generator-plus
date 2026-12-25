@@ -420,7 +420,7 @@ impl TransportOptionsBuilder {
             timeout: Some({{transportDefaults.timeoutMillisGrouped}}),
             follow_redirects: true,
             max_redirects: None,
-            user_agent: Some("{{userAgentDefault}}".to_string()),
+            user_agent: Some(format!("{{userAgentProduct}}/{} (rust)", crate::VERSION)),
             default_headers: HashMap::new(),
             inject_request_id: false,
             idempotency_header: None,

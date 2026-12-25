@@ -895,6 +895,21 @@ fn the_readme_carries_an_api_information_section_with_the_spec_metadata() {
     }
 }
 
+#[test]
+/* bhv: metadata040 */
+fn the_makefile_has_the_target_names_that_every_sdk_shares() {
+    let makefile_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("Makefile");
+    let makefile = std::fs::read_to_string(&makefile_path).expect("failed to read the Makefile");
+    for target in [
+        "install", "build", "test", "lint", "format", "analyze", "docs", "clean",
+    ] {
+        assert!(
+            makefile.contains(&format!("\n{target}:")),
+            "the Makefile has the target {target}"
+        );
+    }
+}
+
 fn read_root_file(name: &str) -> String {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(name);
     std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("failed to read {name}: {e}"))

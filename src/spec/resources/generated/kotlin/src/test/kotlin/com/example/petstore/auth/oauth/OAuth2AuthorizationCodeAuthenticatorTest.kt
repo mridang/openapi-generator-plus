@@ -12,6 +12,7 @@ package com.example.petstore.auth.oauth
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiHttpResponse
 import com.example.petstore.ResponseHeaders
+import com.example.petstore.SecretString
 import com.example.petstore.auth.CredentialEnvironment
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.*
@@ -306,13 +307,13 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
 
         runBlocking { auth.exchangeCode("first-code") }
         runBlocking { auth.exchangeCode("second-code") }
-        val expired =
+        val failure =
             assertThrowsExactly(com.example.petstore.errors.OAuth2TokenException::class.java) {
                 runBlocking { auth.getAuthHeaders() }
             }
 
-        assertEquals("The access token has expired and no refresh token is held", expired.message)
-        assertTrue(client.lastBody!!.contains("code=second-code"), client.lastBody)
+        assertEquals("The access token has expired and no refresh token is held", failure.message)
+        assertEquals(2, client.requestCount)
     }
 
     @Test
@@ -736,4 +737,30 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
             }
         assertSame(cause, thrown)
     }
+
+    @Test
+    @Tag("authoauthtwoauthcode950")
+    @DisplayName("a restored token lets the authorization code authenticator authenticate without a code exchange, and a revoked one needs a new exchange")
+    fun aRestoredTokenNeedsNoCodeExchangeAndARevokedOneNeedsANewOne() =
+        runBlocking<Unit> {
+            val client = FakeApiClient()
+            client.enqueue("""{"access_token":"tok2","refresh_token":"ref2","expires_in":3600}""")
+            client.enqueue("")
+            val auth = createAuthenticator()
+            auth.setApiClient(client)
+            auth.restoreToken(OAuth2Token(SecretString(""), SecretString("ref1")))
+            val saved = mutableListOf<String?>()
+            auth.setTokenListener { saved.add(it.refreshToken?.expose()) }
+
+            assertEquals(mapOf("Authorization" to "Bearer tok2"), auth.getAuthHeaders())
+            assertEquals(listOf<String?>("ref2"), saved)
+            auth.revokeToken("https://auth.example.com/revoke")
+
+            assertEquals(
+                "client_id=my-client-id&client_secret=my-client-secret&token=ref2&token_type_hint=refresh_token",
+                client.lastBody,
+            )
+            val refused = assertThrowsExactly(IllegalStateException::class.java) { runBlocking { auth.getAuthHeaders() } }
+            assertEquals("Must call exchangeCode() before making API requests", refused.message)
+        }
 }

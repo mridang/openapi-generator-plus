@@ -177,17 +177,12 @@ defmodule PetstoreClient.SseStream do
     Stream.resource(fn -> start(stream) end, &next(&1, stream), fn _state -> close(stream) end)
   end
 
-  @doc "Whether the stream was closed, by the caller or because it ended."
-  @spec closed?(t()) :: boolean()
-  def closed?(%__MODULE__{cell: cell}) do
+  # Whether the stream was closed, by the caller or because it ended.
+  defp closed?(%__MODULE__{cell: cell}) do
     match?([{:closed, true}], :ets.lookup(cell, :closed))
   rescue
     ArgumentError -> true
   end
-
-  @doc "The number of events handed to the reader so far."
-  @spec events_delivered(t()) :: non_neg_integer()
-  def events_delivered(%__MODULE__{counters: counters}), do: :atomics.get(counters, 1)
 
   @doc """
   The id of the last event the server sent, or `""` when it sent none. It is what

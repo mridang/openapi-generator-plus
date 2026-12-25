@@ -117,6 +117,7 @@ template csharp/auth/oauth/oauth2_client_credentials_authenticator.mustache
 template csharp/auth/oauth/oauth2_device_authorization_authenticator.mustache
 template csharp/auth/oauth/oauth2_implicit_authenticator.mustache
 template csharp/auth/oauth/oauth2_password_authenticator.mustache
+template csharp/auth/oauth/oauth2_token.mustache
 template csharp/auth/oauth/oauth2_token_manager.mustache
 template csharp/auth/oauth/openid_connect_authenticator.mustache
 template csharp/authenticator.mustache
@@ -273,6 +274,7 @@ loop templated
 template csharp/test/ApiExceptionTest.mustache
 loop csFirstErrorSchemas
 template csharp/test/BaseApiTest.mustache
+template csharp/test/PaginatorTest.mustache
 template csharp/test/BasicAuthenticatorTest.mustache
 template csharp/test/ClientTest.mustache
 loop csSchemeBlocks
@@ -419,3 +421,4 @@ loop vendorExtensions.cs.converterLines
 loop vendorExtensions.cs.baseConstructorLines
 loop vendorExtensions.cs.openPropertyDocLines
 loop vendorExtensions.cs.structuralEqualsCalls
+loop vendorExtensions.cs.plainSummaryTexts

@@ -54,6 +54,12 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     transportOptions.jitter
   }
 
+  /// The timeout in milliseconds and the retry count of a call that names neither. The replay
+  /// after a 401 gets what the first send left of them.
+  var callLimits: (timeout: Int?, maxRetries: Int) {
+    (transportOptions.timeout, transportOptions.maxRetries)
+  }
+
   /// The name of ``TransportOptions/idempotencyHeader``, or `nil` when a default header of that
   /// name is the key of every call.
   public var idempotencyHeader: String? {
@@ -742,16 +748,25 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         if let response = response { return response }
         throw failure ?? CancellationError()
       }
-      if let response = response { discard(response) }
       onRetry?(
         RetryInfo(
           attempt: attempt + 1, delay: .seconds(delay),
           statusCode: response.map(statusCode) ?? 0, error: failure))
-      try await clock.sleep(for: .seconds(delay))
-      attempt += 1
-      if let refresh = refreshHeaders {
-        current = BaseApi.mergeHeaders(current, overriding: try await refresh())
+      do {
+        try await clock.sleep(for: .seconds(delay))
+        if let refresh = refreshHeaders {
+          current = BaseApi.mergeHeaders(current, overriding: try await refresh())
+        }
+      } catch  where BaseApi.isSDKError(error) {
+        /* With no credential for the retry, the last outcome stands. */
+        if let response = response { return response }
+        throw failure ?? error
+      } catch {
+        if let response = response { discard(response) }
+        throw error
       }
+      if let response = response { discard(response) }
+      attempt += 1
     }
   }
 

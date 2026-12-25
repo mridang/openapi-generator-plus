@@ -14,241 +14,360 @@ import Foundation
 /// your own tests. A fake implements the full form of each operation; the forms that leave out
 /// the optional parameters are provided by the extension below.
 public protocol PetApiProtocol: Sendable {
+  /// The `addPet` operation.
   func addPet(pet: Pet, options: AddPetOptions?) async throws -> Pet
+  /// The `addPet` operation with its status code, headers and body.
   func addPetWithHTTPInfo(pet: Pet, options: AddPetOptions?) async throws -> ApiResult<Pet>
+  /// The `addPetLabel` operation.
   func addPetLabel(petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions?) async throws
+  /// The `addPetLabel` operation with its status code, headers and body.
   func addPetLabelWithHTTPInfo(petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions?)
     async throws -> ApiResult<Void>
+  /// The `addPetLabelForm` operation.
   func addPetLabelForm(petId: Int64, options: AddPetLabelFormOptions) async throws
+  /// The `addPetLabelForm` operation with its status code, headers and body.
   func addPetLabelFormWithHTTPInfo(petId: Int64, options: AddPetLabelFormOptions) async throws
     -> ApiResult<Void>
+  /// The `addPetPhotos` operation.
   func addPetPhotos(petId: Int64, options: AddPetPhotosOptions) async throws -> [Photo]
+  /// The `addPetPhotos` operation with its status code, headers and body.
   func addPetPhotosWithHTTPInfo(petId: Int64, options: AddPetPhotosOptions) async throws
     -> ApiResult<[Photo]>
+  /// The `addPetTreatment` operation.
   func addPetTreatment(petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions?)
     async throws -> PetTreatment
+  /// The `addPetTreatment` operation with its status code, headers and body.
   func addPetTreatmentWithHTTPInfo(
     petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions?
   ) async throws -> ApiResult<PetTreatment>
+  /// The `appendPetNote` operation.
   func appendPetNote(petId: Int64, options: AppendPetNoteOptions?) async throws
+  /// The `appendPetNote` operation with its status code, headers and body.
   func appendPetNoteWithHTTPInfo(petId: Int64, options: AppendPetNoteOptions?) async throws
     -> ApiResult<Void>
+  /// The `attachPetFiles` operation.
   func attachPetFiles(petId: Int64, options: AttachPetFilesOptions) async throws -> ApiResponse
+  /// The `attachPetFiles` operation with its status code, headers and body.
   func attachPetFilesWithHTTPInfo(petId: Int64, options: AttachPetFilesOptions) async throws
     -> ApiResult<ApiResponse>
+  /// The `attachPetImage` operation.
   func attachPetImage(petId: Int64, options: AttachPetImageOptions) async throws -> ApiResponse
+  /// The `attachPetImage` operation with its status code, headers and body.
   func attachPetImageWithHTTPInfo(petId: Int64, options: AttachPetImageOptions) async throws
     -> ApiResult<ApiResponse>
+  /// The `createAdoption` operation.
   func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws -> Adoption
+  /// The `createAdoption` operation with its status code, headers and body.
   func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions?) async throws
     -> ApiResult<Adoption>
+  /// The `deletePet` operation.
   func deletePet(petId: Int64, options: DeletePetOptions?) async throws
+  /// The `deletePet` operation with its status code, headers and body.
   func deletePetWithHTTPInfo(petId: Int64, options: DeletePetOptions?) async throws -> ApiResult<
     Void
   >
+  /// The `downloadPetDocument` operation.
   func downloadPetDocument(petId: Int64, documentId: Int64, options: DownloadPetDocumentOptions?)
     async throws -> ByteStream
+  /// The `downloadPetDocument` operation with its status code, headers and body.
   func downloadPetDocumentWithHTTPInfo(
     petId: Int64, documentId: Int64, options: DownloadPetDocumentOptions?
   ) async throws -> ApiResult<ByteStream>
+  /// The `findPetsBornOn` operation.
   func findPetsBornOn(bornOn: DateComponents, options: FindPetsBornOnOptions?) async throws -> [Pet]
+  /// The `findPetsBornOn` operation with its status code, headers and body.
   func findPetsBornOnWithHTTPInfo(bornOn: DateComponents, options: FindPetsBornOnOptions?)
     async throws -> ApiResult<[Pet]>
+  /// The `findPetsByStatus` operation.
   @available(*, deprecated, message: "This operation is deprecated.")
   func findPetsByStatus(options: FindPetsByStatusOptions?) async throws -> [Pet]
+  /// The `findPetsByStatus` operation with its status code, headers and body.
   @available(*, deprecated, message: "This operation is deprecated.")
   func findPetsByStatusWithHTTPInfo(options: FindPetsByStatusOptions?) async throws -> ApiResult<
     [Pet]
   >
+  /// The `getExternalPetInfo` operation.
   func getExternalPetInfo(
     petId: Int64, server: (any GetExternalPetInfoServer)?, options: GetExternalPetInfoOptions?
   ) async throws -> Pet
+  /// The `getExternalPetInfo` operation with its status code, headers and body.
   func getExternalPetInfoWithHTTPInfo(
     petId: Int64, server: (any GetExternalPetInfoServer)?, options: GetExternalPetInfoOptions?
   ) async throws -> ApiResult<Pet>
+  /// The `getMultiServerPetInfo` operation.
   func getMultiServerPetInfo(
     petId: Int64, server: (any GetMultiServerPetInfoServer)?, options: GetMultiServerPetInfoOptions?
   ) async throws -> Pet
+  /// The `getMultiServerPetInfo` operation with its status code, headers and body.
   func getMultiServerPetInfoWithHTTPInfo(
     petId: Int64, server: (any GetMultiServerPetInfoServer)?, options: GetMultiServerPetInfoOptions?
   ) async throws -> ApiResult<Pet>
+  /// The `getPetAvatar` operation.
   func getPetAvatar(petId: Int64, options: GetPetAvatarOptions?) async throws -> ByteStream
+  /// The `getPetAvatar` operation with its status code, headers and body.
   func getPetAvatarWithHTTPInfo(petId: Int64, options: GetPetAvatarOptions?) async throws
     -> ApiResult<ByteStream>
+  /// The `getPetAvatarThumbnail` operation.
   func getPetAvatarThumbnail(petId: Int64, options: GetPetAvatarThumbnailOptions?) async throws
     -> Data
+  /// The `getPetAvatarThumbnail` operation with its status code, headers and body.
   func getPetAvatarThumbnailWithHTTPInfo(petId: Int64, options: GetPetAvatarThumbnailOptions?)
     async throws -> ApiResult<Data>
+  /// The `getPetById` operation.
   @available(*, deprecated, message: "This operation is deprecated.")
   func getPetById(petId: Int64, server: (any GetPetByIdServer)?, options: GetPetByIdOptions?)
     async throws -> Pet
+  /// The `getPetById` operation with its status code, headers and body.
   @available(*, deprecated, message: "This operation is deprecated.")
   func getPetByIdWithHTTPInfo(
     petId: Int64, server: (any GetPetByIdServer)?, options: GetPetByIdOptions?
   ) async throws -> ApiResult<Pet>
+  /// The `getPetByName` operation.
   func getPetByName(name: String, options: GetPetByNameOptions) async throws -> Pet
+  /// The `getPetByName` operation with its status code, headers and body.
   func getPetByNameWithHTTPInfo(name: String, options: GetPetByNameOptions) async throws
     -> ApiResult<Pet>
+  /// The `getPetByNote` operation.
   func getPetByNote(options: GetPetByNoteOptions) async throws -> Pet
+  /// The `getPetByNote` operation with its status code, headers and body.
   func getPetByNoteWithHTTPInfo(options: GetPetByNoteOptions) async throws -> ApiResult<Pet>
+  /// The `getPetPassport` operation.
   func getPetPassport(petId: Int64, options: GetPetPassportOptions?) async throws -> PetPassport
+  /// The `getPetPassport` operation with its status code, headers and body.
   func getPetPassportWithHTTPInfo(petId: Int64, options: GetPetPassportOptions?) async throws
     -> ApiResult<PetPassport>
+  /// The `getPetPhoto` operation.
   func getPetPhoto(petId: Int64, photoId: Int64, options: GetPetPhotoOptions?) async throws
     -> ByteStream
+  /// The `getPetPhoto` operation with its status code, headers and body.
   func getPetPhotoWithHTTPInfo(petId: Int64, photoId: Int64, options: GetPetPhotoOptions?)
     async throws -> ApiResult<ByteStream>
+  /// The `getPetPhotoJpeg` operation.
   func getPetPhotoJpeg(petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions?) async throws
     -> ByteStream
+  /// The `getPetPhotoJpeg` operation with its status code, headers and body.
   func getPetPhotoJpegWithHTTPInfo(petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions?)
     async throws -> ApiResult<ByteStream>
+  /// The `getPetPhotoPng` operation.
   func getPetPhotoPng(petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions?) async throws
     -> ByteStream
+  /// The `getPetPhotoPng` operation with its status code, headers and body.
   func getPetPhotoPngWithHTTPInfo(petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions?)
     async throws -> ApiResult<ByteStream>
+  /// The `getPetSummary` operation.
   func getPetSummary(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions) async throws
     -> String
+  /// The `getPetSummary` operation with its status code, headers and body.
   func getPetSummaryWithHTTPInfo(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions)
     async throws -> ApiResult<String>
+  /// The `getPetTag` operation.
   func getPetTag(petId: Int64, tagName: String, options: GetPetTagOptions?) async throws -> Pet
+  /// The `getPetTag` operation with its status code, headers and body.
   func getPetTagWithHTTPInfo(petId: Int64, tagName: String, options: GetPetTagOptions?) async throws
     -> ApiResult<Pet>
+  /// The `getStagingPetInfo` operation.
   func getStagingPetInfo(
     petId: Int64, server: (any GetStagingPetInfoServer)?, options: GetStagingPetInfoOptions?
   ) async throws -> Pet
+  /// The `getStagingPetInfo` operation with its status code, headers and body.
   func getStagingPetInfoWithHTTPInfo(
     petId: Int64, server: (any GetStagingPetInfoServer)?, options: GetStagingPetInfoOptions?
   ) async throws -> ApiResult<Pet>
+  /// The `listPetArchive` operation.
   func listPetArchive(options: ListPetArchiveOptions?) async throws -> PetArchivePage
+  /// The `listPetArchive` operation with its status code, headers and body.
   func listPetArchiveWithHTTPInfo(options: ListPetArchiveOptions?) async throws -> ApiResult<
     PetArchivePage
   >
+  /// The `listPetCatalog` operation.
   func listPetCatalog(options: ListPetCatalogOptions?) async throws -> PetCatalogPage
+  /// The `listPetCatalog` operation with its status code, headers and body.
   func listPetCatalogWithHTTPInfo(options: ListPetCatalogOptions?) async throws -> ApiResult<
     PetCatalogPage
   >
+  /// The items of the `listPetCatalog` operation, read page by page.
   func listPetCatalogPages(options: ListPetCatalogOptions?) -> Paginator<Pet, String>
+  /// The `listPetEvents` operation.
   func listPetEvents(options: ListPetEventsOptions?) async throws -> PetEventPage
+  /// The `listPetEvents` operation with its status code, headers and body.
   func listPetEventsWithHTTPInfo(options: ListPetEventsOptions?) async throws -> ApiResult<
     PetEventPage
   >
+  /// The items of the `listPetEvents` operation, read page by page.
   func listPetEventsPages(options: ListPetEventsOptions?) -> Paginator<String, String>
+  /// The `listPetFeed` operation.
   func listPetFeed(options: ListPetFeedOptions?) async throws -> [Pet]
+  /// The `listPetFeed` operation with its status code, headers and body.
   func listPetFeedWithHTTPInfo(options: ListPetFeedOptions?) async throws -> ApiResult<[Pet]>
+  /// The items of the `listPetFeed` operation, read page by page.
   func listPetFeedPages(options: ListPetFeedOptions?) -> Paginator<Pet, Void>
+  /// The `listPetMatches` operation.
   func listPetMatches(options: ListPetMatchesOptions?) async throws -> PetMatchPage
+  /// The `listPetMatches` operation with its status code, headers and body.
   func listPetMatchesWithHTTPInfo(options: ListPetMatchesOptions?) async throws -> ApiResult<
     PetMatchPage
   >
+  /// The `listPetNextUrl` operation.
   func listPetNextUrl(options: ListPetNextUrlOptions?) async throws -> PetNextUrlPage
+  /// The `listPetNextUrl` operation with its status code, headers and body.
   func listPetNextUrlWithHTTPInfo(options: ListPetNextUrlOptions?) async throws -> ApiResult<
     PetNextUrlPage
   >
+  /// The items of the `listPetNextUrl` operation, read page by page.
   func listPetNextUrlPages(options: ListPetNextUrlOptions?) -> Paginator<Pet, Void>
+  /// The `listPetNotes` operation.
   func listPetNotes(options: ListPetNotesOptions?) async throws -> PetNotePage
+  /// The `listPetNotes` operation with its status code, headers and body.
   func listPetNotesWithHTTPInfo(options: ListPetNotesOptions?) async throws -> ApiResult<
     PetNotePage
   >
+  /// The items of the `listPetNotes` operation, read page by page.
   func listPetNotesPages(options: ListPetNotesOptions?) -> Paginator<String, String>
+  /// The `listPetOffsets` operation.
   func listPetOffsets(options: ListPetOffsetsOptions?) async throws -> PetOffsetPage
+  /// The `listPetOffsets` operation with its status code, headers and body.
   func listPetOffsetsWithHTTPInfo(options: ListPetOffsetsOptions?) async throws -> ApiResult<
     PetOffsetPage
   >
+  /// The items of the `listPetOffsets` operation, read page by page.
   func listPetOffsetsPages(options: ListPetOffsetsOptions?) -> Paginator<Pet, Int>
+  /// The `listPetPageNumbers` operation.
   func listPetPageNumbers(options: ListPetPageNumbersOptions?) async throws -> PetPageNumberPage
+  /// The `listPetPageNumbers` operation with its status code, headers and body.
   func listPetPageNumbersWithHTTPInfo(options: ListPetPageNumbersOptions?) async throws
     -> ApiResult<PetPageNumberPage>
+  /// The items of the `listPetPageNumbers` operation, read page by page.
   func listPetPageNumbersPages(options: ListPetPageNumbersOptions?) -> Paginator<Pet, Int>
+  /// The `listPetsAfter` operation.
   func listPetsAfter(options: ListPetsAfterOptions?) async throws -> PetAfterPage
+  /// The `listPetsAfter` operation with its status code, headers and body.
   func listPetsAfterWithHTTPInfo(options: ListPetsAfterOptions?) async throws -> ApiResult<
     PetAfterPage
   >
+  /// The items of the `listPetsAfter` operation, read page by page.
   func listPetsAfterPages(options: ListPetsAfterOptions?) -> Paginator<Pet, String>
+  /// The `postNote` operation.
   func postNote(postNoteRequest: PostNoteRequest, options: PostNoteOptions?) async throws
+  /// The `postNote` operation with its status code, headers and body.
   func postNoteWithHTTPInfo(postNoteRequest: PostNoteRequest, options: PostNoteOptions?)
     async throws -> ApiResult<Void>
+  /// The `postNoteXml` operation.
   func postNoteXml(postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions?) async throws
+  /// The `postNoteXml` operation with its status code, headers and body.
   func postNoteXmlWithHTTPInfo(postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions?)
     async throws -> ApiResult<Void>
+  /// The `readPetAsMachine` operation.
   func readPetAsMachine(petId: Int64, options: ReadPetAsMachineOptions?) async throws -> Pet
+  /// The `readPetAsMachine` operation with its status code, headers and body.
   func readPetAsMachineWithHTTPInfo(petId: Int64, options: ReadPetAsMachineOptions?) async throws
     -> ApiResult<Pet>
+  /// The `recordPetCatalogEntry` operation.
   func recordPetCatalogEntry(
     petId: Int64,
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
       PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
     options: RecordPetCatalogEntryOptions?) async throws
+  /// The `recordPetCatalogEntry` operation with its status code, headers and body.
   func recordPetCatalogEntryWithHTTPInfo(
     petId: Int64,
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
       PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
     options: RecordPetCatalogEntryOptions?
   ) async throws -> ApiResult<Void>
+  /// The `registerPetWebhook` operation.
   func registerPetWebhook(petId: Int64, options: RegisterPetWebhookOptions) async throws
+  /// The `registerPetWebhook` operation with its status code, headers and body.
   func registerPetWebhookWithHTTPInfo(petId: Int64, options: RegisterPetWebhookOptions) async throws
     -> ApiResult<Void>
+  /// The `schedulePetReminder` operation.
   func schedulePetReminder(petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel?)
     async throws
+  /// The `schedulePetReminder` operation with its status code, headers and body.
   func schedulePetReminderWithHTTPInfo(
     petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel?
   ) async throws -> ApiResult<Void>
+  /// The `searchPetsByOwner` operation.
   func searchPetsByOwner(options: SearchPetsByOwnerOptions) async throws -> PetNotePage
+  /// The `searchPetsByOwner` operation with its status code, headers and body.
   func searchPetsByOwnerWithHTTPInfo(options: SearchPetsByOwnerOptions) async throws -> ApiResult<
     PetNotePage
   >
+  /// The items of the `searchPetsByOwner` operation, read page by page.
   func searchPetsByOwnerPages(options: SearchPetsByOwnerOptions) -> Paginator<String, String>
+  /// The `setPetAvatar` operation.
   func setPetAvatar(
     petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions?)
     async throws
+  /// The `setPetAvatar` operation with its status code, headers and body.
   func setPetAvatarWithHTTPInfo(
     petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions?
   ) async throws -> ApiResult<Void>
+  /// The `setPetAvatarJpeg` operation.
   func setPetAvatarJpeg(petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions?)
     async throws
+  /// The `setPetAvatarJpeg` operation with its status code, headers and body.
   func setPetAvatarJpegWithHTTPInfo(
     petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions?
   ) async throws -> ApiResult<Void>
+  /// The `setPetAvatarPng` operation.
   func setPetAvatarPng(petId: Int64, body: BodySource, options: SetPetAvatarPngOptions?)
     async throws
+  /// The `setPetAvatarPng` operation with its status code, headers and body.
   func setPetAvatarPngWithHTTPInfo(petId: Int64, body: BodySource, options: SetPetAvatarPngOptions?)
     async throws -> ApiResult<Void>
+  /// The `setPetAvatarThumbnail` operation.
   func setPetAvatarThumbnail(
     petId: Int64, setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
     options: SetPetAvatarThumbnailOptions?) async throws
+  /// The `setPetAvatarThumbnail` operation with its status code, headers and body.
   func setPetAvatarThumbnailWithHTTPInfo(
     petId: Int64, setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
     options: SetPetAvatarThumbnailOptions?
   ) async throws -> ApiResult<Void>
+  /// The `setPetPreferences` operation.
   func setPetPreferences(petId: Int64, options: SetPetPreferencesOptions) async throws
     -> ApiResponse
+  /// The `setPetPreferences` operation with its status code, headers and body.
   func setPetPreferencesWithHTTPInfo(petId: Int64, options: SetPetPreferencesOptions) async throws
     -> ApiResult<ApiResponse>
+  /// The `updatePet` operation.
   func updatePet(petId: Int64, pet: Pet, options: UpdatePetOptions?) async throws -> Pet
+  /// The `updatePet` operation with its status code, headers and body.
   func updatePetWithHTTPInfo(petId: Int64, pet: Pet, options: UpdatePetOptions?) async throws
     -> ApiResult<Pet>
+  /// The `updatePetProfile` operation.
   func updatePetProfile(
     petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions?)
     async throws
+  /// The `updatePetProfile` operation with its status code, headers and body.
   func updatePetProfileWithHTTPInfo(
     petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions?
   ) async throws -> ApiResult<Void>
+  /// The `uploadPetCertificate` operation.
   func uploadPetCertificate(petId: Int64, options: UploadPetCertificateOptions) async throws
     -> ApiResponse
+  /// The `uploadPetCertificate` operation with its status code, headers and body.
   func uploadPetCertificateWithHTTPInfo(petId: Int64, options: UploadPetCertificateOptions)
     async throws -> ApiResult<ApiResponse>
+  /// The `uploadPetDocument` operation.
   func uploadPetDocument(petId: Int64, options: UploadPetDocumentOptions) async throws
     -> ApiResponse
+  /// The `uploadPetDocument` operation with its status code, headers and body.
   func uploadPetDocumentWithHTTPInfo(petId: Int64, options: UploadPetDocumentOptions) async throws
     -> ApiResult<ApiResponse>
+  /// The `uploadPetDocumentOctet` operation.
   func uploadPetDocumentOctet(
     petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions?
   ) async throws -> ApiResponse
+  /// The `uploadPetDocumentOctet` operation with its status code, headers and body.
   func uploadPetDocumentOctetWithHTTPInfo(
     petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions?
   ) async throws -> ApiResult<ApiResponse>
+  /// The `uploadPetScan` operation.
   func uploadPetScan(
     petId: Int64, body: BodySource, options: UploadPetScanOptions?, requestContentType: String?
   ) async throws -> ByteStream
+  /// The `uploadPetScan` operation with its status code, headers and body.
   func uploadPetScanWithHTTPInfo(
     petId: Int64, body: BodySource, options: UploadPetScanOptions?, requestContentType: String?
   ) async throws -> ApiResult<ByteStream>

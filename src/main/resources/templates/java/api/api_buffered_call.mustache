@@ -218,13 +218,10 @@
                                 {{{vendorExtensions.op.successUnionType}}}::new);
                     }
 {{/statusBranch}}
-{{#lastBranch}}
-                    return decodeVariant(
-                            successBody,
-                            new TypeReference<{{{decodeType}}}>() {}.getType(),
-                            {{{vendorExtensions.op.successUnionType}}}::new);
-{{/lastBranch}}
 {{/vendorExtensions.javaOp.successBranches}}
+                    /* A success status the document does not name decodes as the union itself. */
+                    return objectSerializer.deserialize(
+                            successBody, new TypeReference<{{{returnType}}}>() {}.getType());
                 };
 {{/vendorExtensions.javaOp.when.callMultipleSuccesses}}
         return {{{vendorExtensions.javaOp.binaryInvokerName}}}(

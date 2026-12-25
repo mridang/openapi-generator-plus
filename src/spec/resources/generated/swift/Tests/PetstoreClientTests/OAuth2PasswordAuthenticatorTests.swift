@@ -45,6 +45,20 @@ import Testing
     }
   }
 
+  /// The tokens a listener was given, in order.
+  private final class SavedTokens: @unchecked Sendable {
+    private let lock = NSLock()
+    private var _tokens: [OAuth2Token] = []
+
+    var tokens: [OAuth2Token] {
+      lock.withLock { _tokens }
+    }
+
+    func append(_ token: OAuth2Token) {
+      lock.withLock { _tokens.append(token) }
+    }
+  }
+
   private func makeResponse(body: String, statusCode: Int = 200) -> ApiHttpResponse {
     return ApiHttpResponse(statusCode: statusCode, body: body, headers: [:])
   }
@@ -568,5 +582,33 @@ import Testing
       String(describing: auth)
         == "LegacyAuthPasswordAuthenticator(host: https://api.example.com, clientID: cid, clientSecret: ***, tokenURL: https://auth.example.com/oauth/token, refreshURL: https://auth.example.com/oauth/refresh, username: alice, password: ***, scopes: [\"read\"], clientAuthMethod: \(ClientAuthMethod.body))"
     )
+  }
+
+  /* The password authenticator sends its token parameters, hands its token to the listener and revokes it with its own client authentication. */
+  // bhv: authoauthtwopassword950
+  @Test("the password authenticator sends its token parameters and tells the listener and revokes")
+  func testTheAuthenticatorSendsItsTokenParametersAndTellsTheListenerAndRevokes() async throws {
+    let client = MockApiClient()
+    client.responses.append(makeResponse(body: "{\"access_token\":\"tok1\",\"expires_in\":3600}"))
+    client.responses.append(makeResponse(body: ""))
+    let auth = createAuthenticator()
+    auth.setApiClient(client)
+    auth.setTokenParams(["audience": "a"])
+    let saved = SavedTokens()
+    auth.setTokenListener { saved.append($0) }
+
+    _ = try await auth.authHeaders()
+    let grant = client.lastBody.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+    #expect(grant.hasSuffix("&audience=a"))
+    #expect(saved.tokens.map(\.accessToken) == ["tok1"])
+
+    try await auth.revokeToken(revocationURL: "https://auth.example.com/revoke")
+    let revocation = client.lastBody.flatMap { String(data: $0, encoding: .utf8) }
+    #expect(client.lastURL == "https://auth.example.com/revoke")
+    #expect(
+      revocation
+        == "client_id=my-client-id&client_secret=my-client-secret&token=tok1&token_type_hint=access_token"
+    )
+    #expect(client.lastHeaders["Authorization"] == nil)
   }
 }

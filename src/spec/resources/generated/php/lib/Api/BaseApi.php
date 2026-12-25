@@ -1210,6 +1210,7 @@ class BaseApi
                         $observer
                     )
                     : $this->apiClient->sendRequest($method, $url, $headersForAttempt(), $serializedBody);
+                $budget = $this->apiClient instanceof AbstractApiClient ? $this->apiClient->callBudget() : null;
                 $statusCode = $response->statusCode;
                 $responseHeaders = $response->headers;
 
@@ -1230,8 +1231,10 @@ class BaseApi
                         $retryAuthHeaders = null;
                     }
                     if ($retryAuthHeaders !== null) {
-                        /* The replay is part of the same call: it takes the retries and the timeout
-                         * of the call, like the first send. */
+                        /* The replay is part of the same call: it runs in the time and with the
+                         * retries that the first send left. */
+                        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                        [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url) : [null, 0];
                         $replayHeaders = static fn (): array => array_merge($headersForAttempt(), $retryAuthHeaders);
                         $response = $this->apiClient instanceof AbstractApiClient
                             ? $this->apiClient->sendWithRetries(
@@ -1239,8 +1242,8 @@ class BaseApi
                                 $url,
                                 $replayHeaders,
                                 $serializedBody,
-                                $timeout,
-                                $maxRetries,
+                                $replayTimeout,
+                                $replayRetries,
                                 $observer
                             )
                             : $this->apiClient->sendRequest($method, $url, $replayHeaders(), $serializedBody);
@@ -1257,14 +1260,15 @@ class BaseApi
                 ) {
                     /* HTTP Digest (D192): the challenge is answered and the request
                      * replayed once; a second 401 stands. */
+                    [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url) : [null, 0];
                     $response = $this->apiClient instanceof AbstractApiClient
                         ? $this->apiClient->sendWithRetries(
                             $method,
                             $url,
                             $headersForAttempt,
                             $serializedBody,
-                            $timeout,
-                            $maxRetries,
+                            $replayTimeout,
+                            $replayRetries,
                             $observer
                         )
                         : $this->apiClient->sendRequest($method, $url, $headersForAttempt(), $serializedBody);
@@ -1351,6 +1355,7 @@ class BaseApi
             $idleTimeoutMs,
             $observer
         );
+        $budget = $this->apiClient instanceof AbstractApiClient ? $this->apiClient->callBudget() : null;
         $statusCode = $stream->statusCode;
         $responseHeaders = $stream->headers;
 
@@ -1370,13 +1375,15 @@ class BaseApi
             }
             if ($retryAuthHeaders !== null) {
                 $stream->close();
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url) : [$timeout, $maxRetries];
                 $stream = $this->callStreaming(
                     $method,
                     $url,
                     static fn (): array => array_merge($headersForAttempt(), $retryAuthHeaders),
                     $serializedBody,
-                    $timeout,
-                    $maxRetries,
+                    $replayTimeout,
+                    $replayRetries,
                     $idleTimeoutMs,
                     $observer
                 );
@@ -1392,13 +1399,15 @@ class BaseApi
             && $this->acceptsChallenge($effectiveAuth, $stream->headers)
         ) {
             $stream->close();
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url) : [$timeout, $maxRetries];
             $stream = $this->callStreaming(
                 $method,
                 $url,
                 $headersForAttempt,
                 $serializedBody,
-                $timeout,
-                $maxRetries,
+                $replayTimeout,
+                $replayRetries,
                 $idleTimeoutMs,
                 $observer
             );
@@ -1407,11 +1416,11 @@ class BaseApi
         }
 
         if ($stream->statusCode < 200 || $stream->statusCode >= 300) {
-            $bytes = $stream->readBounded(self::STREAM_ERROR_BODY_LIMIT);
+            $refused = $stream->readBounded(self::STREAM_ERROR_BODY_LIMIT);
             throw ApiException::fromResponse(
-                $stream->statusCode,
-                $stream->headers,
-                $this->errorBodyText($bytes, $stream->headers),
+                $refused->statusCode,
+                $refused->headers,
+                $refused->body,
                 $method,
                 $url,
                 $errorSchemas
@@ -1463,37 +1472,6 @@ class BaseApi
             $this->apiClient::class . ' cannot stream: it does not implement StreamingApiClient::sendStreaming,'
             . ' so an operation that returns a stream cannot be called through it'
         );
-    }
-
-    /**
-     * The body of an error response as a buffered call hands it over: the decoded text for a text
-     * content type, and base64 text for anything else.
-     *
-     * @param ResponseHeaders $headers the response headers
-     */
-    private function errorBodyText(string $bytes, ResponseHeaders $headers): string
-    {
-        $contentType = $headers->getFirstHeader('content-type') ?? '';
-        $mediaType = trim(explode(';', $contentType)[0]);
-        if ($mediaType !== '' && !$this->isTextMediaType($mediaType)) {
-            return base64_encode($bytes);
-        }
-        if (
-            preg_match('/(?:^|;)\s*charset\s*=\s*"?([^";\s]+)/i', $contentType, $found) === 1
-            && !in_array(strtolower($found[1]), ['utf-8', 'utf8'], true)
-            && function_exists('mb_convert_encoding')
-        ) {
-            try {
-                $converted = mb_convert_encoding($bytes, 'UTF-8', $found[1]);
-                if ($converted !== false) {
-                    return $converted;
-                }
-            } catch (\ValueError) {
-                /* an unknown charset: the bytes are handled as UTF-8 */
-            }
-        }
-
-        return function_exists('mb_scrub') ? mb_scrub($bytes, 'UTF-8') : $bytes;
     }
 
     /**
@@ -1616,7 +1594,15 @@ class BaseApi
             $isNonJson = $respContentType !== null
                 && !$this->headerSelector->isJsonMime($respContentType);
 
-            if ($isNonJson && $returnType !== null && $returnType !== 'string') {
+            $body = $response->body;
+            if ($isNonJson && $successTypes !== [] && !ByteStream::isTextMediaType((string) $respContentType)) {
+                /* The transport carries a binary body as base64 text: it is decoded as the
+                 * JSON string of a format: byte value, which gives the bytes. */
+                $body = '"' . $body . '"';
+                $isNonJson = false;
+            }
+
+            if ($isNonJson && $returnType !== null && $returnType !== 'string' && $returnType !== 'byte') {
                 /* A model, number or collection cannot be built from a
                  * non-JSON body, and handing back the raw string or its
                  * base64-decoded bytes in its place would give the caller the
@@ -1630,7 +1616,7 @@ class BaseApi
             /* A void operation has no return type and ignores a non-JSON success body. */
             if ($isNonJson && $returnType === null) {
                 $data = null;
-            } elseif ($isNonJson && $this->isTextMediaType((string) $respContentType)) {
+            } elseif ($isNonJson && ByteStream::isTextMediaType((string) $respContentType)) {
                 /* A text response (text/plain, XML, ...) crosses the
                  * transport as its decoded string, never base64: hand it
                  * back unchanged. Base64-decoding it would corrupt any text
@@ -1650,6 +1636,10 @@ class BaseApi
                  * the decode never touches a text/plain payload. */
                 $decoded = base64_decode($response->body, true);
                 $data = $decoded === false ? $response->body : $decoded;
+            } elseif ($returnType === 'byte' && !str_starts_with(ltrim($response->body), '"')) {
+                /* Only a JSON string is base64: any other JSON document is handed
+                 * back as the bytes that arrived. */
+                $data = $response->body;
             } elseif ($returnType === 'string' && is_array(json_decode($response->body, true))) {
                 /* A binary operation that also declares application/json (content
                  * negotiation) can be answered with a JSON document, which is not a
@@ -1665,9 +1655,9 @@ class BaseApi
                      * as the schema of the status that arrived, then wraps it
                      * in the result union, never by trying each variant. */
                     /** @var class-string $returnType */
-                    $data = new $returnType(ObjectSerializer::deserialize($response->body, $variantType, []));
+                    $data = new $returnType(ObjectSerializer::deserialize($body, $variantType, []));
                 } else {
-                    $data = ObjectSerializer::deserialize($response->body, $returnType, []);
+                    $data = ObjectSerializer::deserialize($body, $returnType, []);
                 }
             }
         }
@@ -1771,20 +1761,6 @@ class BaseApi
         }
 
         return $base;
-    }
-
-    /**
-     * Whether a response media type is text the transport hands over as a
-     * decoded string (the same rule the transport uses), as opposed to a
-     * binary body it base64-encodes.
-     */
-    private function isTextMediaType(string $mediaType): bool
-    {
-        $mediaType = strtolower($mediaType);
-        return str_starts_with($mediaType, 'text/')
-            || in_array($mediaType, ['application/json', 'application/xml', 'application/javascript'], true)
-            || str_ends_with($mediaType, '+json')
-            || str_ends_with($mediaType, '+xml');
     }
 
     /**

@@ -446,7 +446,7 @@ impl TransportOptionsBuilder {
             timeout: Some(60_000),
             follow_redirects: true,
             max_redirects: None,
-            user_agent: Some("petstore/2.4.1 (rust)".to_string()),
+            user_agent: Some(format!("petstore/{} (rust)", crate::VERSION)),
             default_headers: HashMap::new(),
             inject_request_id: false,
             idempotency_header: None,

@@ -266,7 +266,7 @@ public final class TransportOptionsBuilder {
   private var timeout: Int? = 60000
   private var followRedirects: Bool = true
   private var maxRedirects: Int? = nil
-  private var userAgent: String? = "PetstoreClient/2.4.1 (swift)"
+  private var userAgent: String? = "PetstoreClient/\(Client.version) (swift)"
   private var defaultHeaders: [String: String] = [:]
   private var injectRequestID: Bool = false
   private var idempotencyHeader: String? = nil

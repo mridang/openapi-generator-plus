@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// PetFood Food for pets, discriminated by foodType
+/// Food for pets, discriminated by foodType
 public struct PetFood: Codable, @unchecked Sendable {
   private let _value: Any
 

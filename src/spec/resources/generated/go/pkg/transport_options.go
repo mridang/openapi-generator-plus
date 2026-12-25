@@ -167,7 +167,7 @@ const DefaultIdleTimeout = 60000
 func NewTransportOptionsBuilder() *TransportOptionsBuilder {
 	defaultTimeout := 60000
 	defaultIdleTimeout := DefaultIdleTimeout
-	defaultUserAgent := "petstore/2.4.1 (go)"
+	defaultUserAgent := "petstore/" + Version + " (go)"
 	return &TransportOptionsBuilder{
 		verifySsl:       true,
 		followRedirects: true,

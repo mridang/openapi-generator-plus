@@ -70,7 +70,7 @@ class WorkspaceChannels {
         'Cannot serialize WorkspaceChannels: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is List<String> || v is bool || false)) {
       throw SerializationException(
         'Cannot serialize WorkspaceChannels: ${v.runtimeType} is not a variant of WorkspaceChannels',

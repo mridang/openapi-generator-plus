@@ -13,9 +13,11 @@ import 'dart:typed_data';
 
 import '../../api_client.dart';
 import '../../cancellation_token.dart';
+import '../../environment.dart';
 import '../../value_serializer.dart';
 import '../base_authenticator.dart';
 import '../http_aware_authenticator.dart';
+import 'oauth2_token.dart';
 import 'oauth2_token_manager.dart';
 
 /// OAuth2AuthorizationCodeAuthenticator provides OAuth2 authorization code
@@ -41,7 +43,6 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator
   final String _redirectUri;
   final List<String> _scopes;
   final OAuth2TokenManager _tokenManager;
-  bool _tokenExchanged = false;
 
   /* PKCE (RFC 7636) verifier of the last authorization URL built; it is sent
    * with the next code exchange and then dropped. */
@@ -51,26 +52,52 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator
   ///
   /// If [refreshUrl] is null, the [tokenUrl] is used for refresh requests.
   ///
-  /// Nothing is read from the environment: the authenticator of a security
-  /// scheme of the API reads its own variables.
-  OAuth2AuthorizationCodeAuthenticator(
-    String host,
-    String clientId,
-    String clientSecret,
-    String authorizationUrl,
-    String tokenUrl,
-    String redirectUri,
-    List<String> scopes, {
+  /// Each credential not passed is read from its environment variable (default
+  /// `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET` and
+  /// `SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI`, or the names given). An empty variable
+  /// counts as unset.
+  ///
+  /// [tokenManager] is the session to use, a new one by default. An OpenID
+  /// Connect authenticator passes the same one to every authenticator it
+  /// builds, so the session survives rediscovery.
+  OAuth2AuthorizationCodeAuthenticator({
+    required String host,
+    String? clientId,
+    String? clientSecret,
+    String? clientIdVariable,
+    String? clientSecretVariable,
+    required String authorizationUrl,
+    required String tokenUrl,
+    String? redirectUri,
+    String? redirectUriVariable,
+    List<String> scopes = const [],
     String? refreshUrl,
+    Map<String, String>? environment,
+    OAuth2TokenManager? tokenManager,
   }) : _host = host,
-       _clientId = clientId,
-       _clientSecret = clientSecret,
+       _clientId = requireCredential(
+         clientId,
+         clientIdVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID',
+         'clientId',
+         environment,
+       ),
+       _clientSecret = requireCredential(
+         clientSecret,
+         clientSecretVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET',
+         'clientSecret',
+         environment,
+       ),
        _authorizationUrl = authorizationUrl,
        _tokenUrl = tokenUrl,
        _refreshUrl = refreshUrl ?? tokenUrl,
-       _redirectUri = redirectUri,
+       _redirectUri = requireCredential(
+         redirectUri,
+         redirectUriVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI',
+         'redirectUri',
+         environment,
+       ),
        _scopes = scopes,
-       _tokenManager = OAuth2TokenManager();
+       _tokenManager = tokenManager ?? OAuth2TokenManager();
 
   @override
   String host() => _host;
@@ -176,12 +203,11 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator
      * previous one on failure. */
     await _tokenManager.exchange(_tokenUrl, params, const {}, idTokenCheck);
     _pkceVerifier = null;
-    _tokenExchanged = true;
   }
 
   @override
   Map<String, String> authHeaders() {
-    if (!_tokenExchanged) {
+    if (!_tokenManager.isExchanged) {
       throw StateError('Must call exchangeCode() before making API requests');
     }
     /* A valid token may need an async refresh; an empty map would send the
@@ -196,7 +222,7 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator
   Future<Map<String, String>> authHeadersAsync({
     CancellationToken? cancellationToken,
   }) async {
-    if (!_tokenExchanged) {
+    if (!_tokenManager.isExchanged) {
       throw StateError('Must call exchangeCode() before making API requests');
     }
 
@@ -226,7 +252,47 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator
       '$runtimeType(host: $_host, clientId: $_clientId, clientSecret: ***, '
       'authorizationUrl: $_authorizationUrl, tokenUrl: $_tokenUrl, '
       'refreshUrl: $_refreshUrl, redirectUri: $_redirectUri, scopes: $_scopes, '
-      'tokenExchanged: $_tokenExchanged)';
+      'tokenExchanged: ${_tokenManager.isExchanged})';
+
+  /// Sets fields to add to every token request, refreshes included, such as the
+  /// audience some servers require. A field the grant itself sends keeps its
+  /// value. The map is copied.
+  void setTokenParams(Map<String, String> params) {
+    _tokenManager.setTokenParams(params);
+  }
+
+  /// Sets the function told of every token this authenticator obtains, by a
+  /// grant or a refresh, so that it can be saved for a later process. Null
+  /// removes it.
+  void setTokenListener(TokenListener? listener) {
+    _tokenManager.setTokenListener(listener);
+  }
+
+  /// Makes the authenticator use a token saved earlier, as if it had obtained
+  /// it itself. No code exchange is needed then.
+  void restoreToken(OAuth2Token token) {
+    _tokenManager.restoreToken(token);
+  }
+
+  /// Revokes the held tokens at [revocationUrl] (RFC 7009) and forgets them,
+  /// for a sign-out: a new code must be
+  /// exchanged before the next request. It sends the refresh token, which ends its access
+  /// tokens too, or the access token when there is no refresh token.
+  ///
+  /// A refusal throws an `OAuth2ServerException`, and the token is then kept.
+  /// Cancelling [cancellationToken] aborts the request.
+  Future<void> revokeToken(
+    String revocationUrl, {
+    CancellationToken? cancellationToken,
+  }) async {
+    final params = {'client_id': _clientId, 'client_secret': _clientSecret};
+    await _tokenManager.revokeToken(
+      revocationUrl,
+      params,
+      const {},
+      cancellationToken,
+    );
+  }
 
   /// Drops the cached access token so the next request obtains a new one (a
   /// refresh grant first, as the refresh token is kept). Called by the SDK

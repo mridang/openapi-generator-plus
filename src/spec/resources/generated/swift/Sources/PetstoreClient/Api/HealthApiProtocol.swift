@@ -14,10 +14,14 @@ import Foundation
 /// your own tests. A fake implements the full form of each operation; the forms that leave out
 /// the optional parameters are provided by the extension below.
 public protocol HealthApiProtocol: Sendable {
+  /// The `pingHealth` operation.
   func pingHealth(options: PingHealthOptions?) async throws -> String
+  /// The `pingHealth` operation with its status code, headers and body.
   func pingHealthWithHTTPInfo(options: PingHealthOptions?) async throws -> ApiResult<String>
+  /// The `probeHealth` operation.
   func probeHealth(probe: ProbeHealthProbeParameter, options: ProbeHealthOptions?) async throws
     -> String
+  /// The `probeHealth` operation with its status code, headers and body.
   func probeHealthWithHTTPInfo(probe: ProbeHealthProbeParameter, options: ProbeHealthOptions?)
     async throws -> ApiResult<String>
 }

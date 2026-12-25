@@ -473,6 +473,23 @@ class StoreApiTest {
         }
 
         @Test
+        @Tag("serialization861")
+        @DisplayName("a binary success body beside a JSON one is the bytes member of the union")
+        fun aBinarySuccessBodyBesideAJsonOneIsTheBytesMemberOfTheUnion() {
+            for (status in listOf(HttpStatusCode.OK, HttpStatusCode.NonAuthoritativeInformation)) {
+                val engine = FakeEngine { respond("shelf", status, headersOf("Content-Type", "application/octet-stream")) }
+                val api = StoreApi(DefaultApiClient(HttpClient(engine)), Configuration.builder().baseUrl("http://localhost").build())
+                val file = runBlocking { api.exportShelves() }
+                assertEquals("shelf", String(file.actualInstance as ByteArray, Charsets.UTF_8))
+            }
+            val receipt = """{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}"""
+            for (status in listOf(HttpStatusCode.Accepted, HttpStatusCode.NonAuthoritativeInformation)) {
+                val accepted = runBlocking { capturingStoreApi(receipt, status).exportShelves() }
+                assertTrue(accepted.actualInstance is ReservationReceipt)
+            }
+        }
+
+        @Test
         @Tag("misc080")
         @DisplayName("a response body is decoded with the schema of its own status code so other bodies are refused")
         fun aResponseBodyIsDecodedWithTheSchemaOfItsOwnStatusCodeSoOtherBodiesAreRefused() {

@@ -20,7 +20,7 @@ module Petstore::Client
       end
 
       #
-      # @param options [SearchDocumentsOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [SearchDocumentsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
       # @return [DocumentShapes]
       # @raise [ApiException] if fails to make API call
       def search_documents(options = nil)
@@ -41,6 +41,7 @@ module Petstore::Client
         result.data
       end
 
+      # The search_documents operation, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def search_documents_with_http_info(options = nil)

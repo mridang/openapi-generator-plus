@@ -20,7 +20,7 @@ module Petstore::Client
       end
 
       # Acknowledge a notice
-      # @param options [AcknowledgeNoticeOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [AcknowledgeNoticeOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
       #
       # Response 200 example: Example
       # <tt>{"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}</tt>
@@ -44,6 +44,7 @@ module Petstore::Client
         result.data
       end
 
+      # Acknowledge a notice, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def acknowledge_notice_with_http_info(options = nil)
@@ -69,8 +70,8 @@ module Petstore::Client
       end
 
       # Attach an image to the notice board
-      # @param body [BodySource]
-      # @param options [AttachNoticeImageOptions] per-call options: the optional timeout, headers and max_retries
+      # @param body [BodySource] (required)
+      # @param options [AttachNoticeImageOptions] The per-call timeout, retry count, headers and raw query.
       # @param request_content_type [String, nil] selects the request Content-Type among the declared types (image/*); defaults to 'application/octet-stream' when nil
       # @return [nil]
       # @raise [ApiException] if fails to make API call
@@ -78,6 +79,7 @@ module Petstore::Client
         attach_notice_image_with_http_info(body, options, request_content_type: request_content_type).data
       end
 
+      # Attach an image to the notice board, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def attach_notice_image_with_http_info(body, options = nil, request_content_type: nil)

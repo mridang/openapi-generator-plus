@@ -2457,6 +2457,356 @@ public class OAuth2TokenManagerTest
         Assert.Equal("tok2", second);
     }
 
+    [Fact(
+        DisplayName = "a token restored while a token request is in flight is the session that is kept, and the answer of that request does not replace it"
+    )]
+    [Trait("bhv", "authoauthtwotokenmgr956")]
+    public async global::System.Threading.Tasks.Task ATokenRestoredWhileATokenRequestIsInFlightIsTheSessionThatIsKept()
+    {
+        CancellationToken stop = TestContext.Current.CancellationToken;
+        var client = new HeldApiClient();
+        var manager = new OAuth2TokenManager();
+        manager.SetApiClient(client);
+        List<string> told = [];
+        manager.SetTokenListener(
+            (token, _) =>
+            {
+                told.Add(token.AccessToken.Expose());
+                return global::System.Threading.Tasks.Task.CompletedTask;
+            }
+        );
+
+        foreach (bool exchange in new[] { false, true })
+        {
+            var running = exchange ? LogInAsync(manager, stop) : FetchAsync(manager, stop);
+            HeldRequest held = await client.NextAsync();
+            manager.RestoreToken(new OAuth2Token { AccessToken = "restored" });
+            held.Answer("{\"access_token\":\"late\",\"refresh_token\":\"late-refresh\"}");
+
+            Assert.Equal("late", await running);
+            Assert.Equal("restored", await FetchAsync(manager, stop));
+            Assert.Null(manager.RefreshToken);
+            manager.InvalidateAccessToken();
+        }
+        Assert.Empty(told);
+
+        var rejected = LogInAsync(manager, stop);
+        HeldRequest last = await client.NextAsync();
+        manager.RestoreToken(new OAuth2Token { AccessToken = "restored-last" });
+        last.Answer("{\"error\":\"invalid_grant\"}", 400);
+
+        await Assert.ThrowsAsync<OAuth2ServerException>(() => rejected);
+        Assert.Equal("restored-last", await FetchAsync(manager, stop));
+    }
+
+    [Fact(
+        DisplayName = "a call that waited for a revocation does not refresh with the revoked refresh token"
+    )]
+    [Trait("bhv", "authoauthtwotokenmgr957")]
+    public async global::System.Threading.Tasks.Task ACallThatWaitedForARevocationDoesNotRefreshWithTheRevokedToken()
+    {
+        CancellationToken stop = TestContext.Current.CancellationToken;
+        var client = new HeldApiClient();
+        var manager = new OAuth2TokenManager();
+        manager.SetApiClient(client);
+        manager.RestoreToken(new OAuth2Token { AccessToken = "", RefreshToken = "revoked" });
+        var revocation = manager.RevokeTokenAsync(RevocationUrl, cancellationToken: stop);
+        HeldRequest held = await client.NextAsync();
+        /* The parameters hold the refresh token as it was before the revocation. */
+        Dictionary<string, string> grant = new()
+        {
+            ["grant_type"] = "refresh_token",
+            ["refresh_token"] = "revoked",
+        };
+        var waiting = manager.GetAccessTokenAsync(TokenUrl, grant, cancellationToken: stop);
+        held.Answer("");
+        await revocation;
+
+        var refused = await Assert.ThrowsAsync<OAuth2TokenException>(() => waiting);
+        Assert.Equal("The access token has expired and no refresh token is held", refused.Message);
+        Assert.Equal(1, client.CallCount);
+    }
+
+    [Fact(
+        DisplayName = "a call that joined the token request of another call uses its token when the token listener of that call fails"
+    )]
+    [Trait("bhv", "authoauthtwotokenmgr953")]
+    public async global::System.Threading.Tasks.Task ACallThatJoinedATokenRequestUsesItsTokenWhenTheTokenListenerFails()
+    {
+        CancellationToken stop = TestContext.Current.CancellationToken;
+        var client = new HeldApiClient();
+        var manager = new OAuth2TokenManager();
+        manager.SetApiClient(client);
+        manager.SetTokenListener((_, _) => throw new System.IO.IOException("the disk is full"));
+
+        var starter = FetchAsync(manager, stop);
+        var joiner = FetchAsync(manager, stop);
+        HeldRequest held = await client.NextAsync();
+        held.Answer("{\"access_token\":\"tok1\",\"expires_in\":0}");
+
+        await Assert.ThrowsAsync<System.IO.IOException>(() => starter);
+        Assert.Equal("tok1", await joiner);
+        Assert.Equal(1, client.CallCount);
+    }
+
+    private static readonly Uri RevocationUrl = new("https://auth.example.com/revoke");
+
+    [Fact(
+        DisplayName = "the token parameters a caller sets are sent with every token request, refreshes included, after the fields of the grant, and never replace one of them"
+    )]
+    [Trait("bhv", "authoauthtwotokenmgr950")]
+    public async global::System.Threading.Tasks.Task TheTokenParametersAreSentWithEveryTokenRequestAndNeverReplaceAFieldOfTheGrant()
+    {
+        var client = new FakeApiClient();
+        client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
+        client.Enqueue("{\"access_token\":\"tok2\",\"expires_in\":3600}");
+        var manager = new OAuth2TokenManager();
+        manager.SetApiClient(client);
+        manager.SetTokenParams(
+            new Dictionary<string, string>
+            {
+                ["audience"] = "https://api.example.com",
+                ["grant_type"] = "ignored",
+            }
+        );
+        Dictionary<string, string> grant = new()
+        {
+            ["grant_type"] = "client_credentials",
+            ["client_id"] = "id",
+        };
+
+        await manager.GetAccessTokenAsync(
+            TokenUrl,
+            grant,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
+        await manager.GetAccessTokenAsync(
+            TokenUrl,
+            grant,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal(2, client.CallCount);
+        Assert.Equal(
+            "grant_type=client_credentials&client_id=id&audience=https%3A%2F%2Fapi.example.com",
+            client.Bodies[0]
+        );
+        Assert.Equal(
+            "grant_type=refresh_token&refresh_token=ref1&client_id=id&audience=https%3A%2F%2Fapi.example.com",
+            client.Bodies[1]
+        );
+    }
+
+    [Fact(
+        DisplayName = "the token listener is given every token that a grant or a refresh obtains, with its refresh token and expiry, and is not told of a cached token"
+    )]
+    [Trait("bhv", "authoauthtwotokenmgr951")]
+    public async global::System.Threading.Tasks.Task TheTokenListenerIsGivenEveryTokenAGrantOrARefreshObtains()
+    {
+        var time = new FakeTimeProvider();
+        var start = time.GetUtcNow();
+        var client = new FakeApiClient { TimeProvider = time };
+        client.Enqueue(
+            "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":3600}"
+        );
+        client.Enqueue("{\"access_token\":\"tok2\"}");
+        var manager = new OAuth2TokenManager();
+        manager.SetApiClient(client);
+        List<(string AccessToken, string? RefreshToken, TimeSpan? Lifetime)> seen = [];
+        manager.SetTokenListener(
+            (token, _) =>
+            {
+                seen.Add(
+                    (
+                        token.AccessToken.Expose(),
+                        token.RefreshToken?.Expose(),
+                        token.ExpiresAt - start
+                    )
+                );
+                return global::System.Threading.Tasks.Task.CompletedTask;
+            }
+        );
+
+        foreach (int wait in new[] { 0, 60, 3600 })
+        {
+            time.Advance(TimeSpan.FromSeconds(wait));
+            await manager.GetAccessTokenAsync(
+                TokenUrl,
+                ClientCredentialsGrant(),
+                cancellationToken: TestContext.Current.CancellationToken
+            );
+        }
+
+        Assert.Equal(2, seen.Count);
+        Assert.Equal(("tok1", "ref1", TimeSpan.FromMinutes(59)), seen[0]);
+        Assert.Equal(("tok2", "ref1", null), seen[1]);
+    }
+
+    [Fact(
+        DisplayName = "a restored token is used without a token request until it expires, and its refresh token then obtains the next one"
+    )]
+    [Trait("bhv", "authoauthtwotokenmgr952")]
+    public async global::System.Threading.Tasks.Task ARestoredTokenIsUsedUntilItExpiresAndItsRefreshTokenThenObtainsTheNextOne()
+    {
+        var time = new FakeTimeProvider();
+        var client = new FakeApiClient { TimeProvider = time };
+        client.Enqueue("{\"access_token\":\"tok2\",\"expires_in\":3600}");
+        var manager = new OAuth2TokenManager();
+        manager.SetApiClient(client);
+        manager.RestoreToken(
+            new OAuth2Token
+            {
+                AccessToken = "saved",
+                RefreshToken = "saved-refresh",
+                ExpiresAt = time.GetUtcNow().AddMinutes(1),
+            }
+        );
+
+        string first = await manager.GetAccessTokenAsync(
+            TokenUrl,
+            ClientCredentialsGrant(),
+            cancellationToken: TestContext.Current.CancellationToken
+        );
+        int requests = client.CallCount;
+        time.Advance(TimeSpan.FromMinutes(1));
+        string second = await manager.GetAccessTokenAsync(
+            TokenUrl,
+            ClientCredentialsGrant(),
+            cancellationToken: TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal("saved", first);
+        Assert.Equal(0, requests);
+        Assert.Equal("tok2", second);
+        Assert.Equal(
+            "grant_type=refresh_token&refresh_token=saved-refresh",
+            Assert.Single(client.Bodies)
+        );
+    }
+
+    [Fact(
+        DisplayName = "an error of the token listener fails the call and keeps the token, and the original grant is not run again"
+    )]
+    [Trait("bhv", "authoauthtwotokenmgr953")]
+    public async global::System.Threading.Tasks.Task AnErrorOfTheTokenListenerFailsTheCallAndKeepsTheToken()
+    {
+        var client = new FakeApiClient();
+        client.Enqueue("{\"access_token\":\"tok2\",\"expires_in\":3600}");
+        var manager = new OAuth2TokenManager();
+        manager.SetApiClient(client);
+        manager.RestoreToken(new OAuth2Token { AccessToken = "", RefreshToken = "saved-refresh" });
+        var failure = new System.IO.IOException("the disk is full");
+        manager.SetTokenListener((_, _) => throw failure);
+
+        var raised = await Assert.ThrowsAsync<System.IO.IOException>(() =>
+            manager.GetAccessTokenAsync(
+                TokenUrl,
+                ClientCredentialsGrant(),
+                cancellationToken: TestContext.Current.CancellationToken
+            )
+        );
+        string kept = await manager.GetAccessTokenAsync(
+            TokenUrl,
+            ClientCredentialsGrant(),
+            cancellationToken: TestContext.Current.CancellationToken
+        );
+
+        Assert.Same(failure, raised);
+        Assert.Equal("tok2", kept);
+        Assert.Equal(1, client.CallCount);
+    }
+
+    [Fact(
+        DisplayName = "revoking posts the refresh token, or the access token when no refresh token is held, with the client authentication and forgets the session, and a refused revocation keeps it"
+    )]
+    [Trait("bhv", "authoauthtwotokenmgr954")]
+    public async global::System.Threading.Tasks.Task RevokingPostsTheRefreshTokenOrTheAccessTokenAndForgetsTheSession()
+    {
+        var client = new FakeApiClient();
+        client.Enqueue("{\"error\":\"temporarily_unavailable\"}", 503);
+        client.Enqueue("");
+        client.Enqueue("");
+        var manager = new OAuth2TokenManager();
+        manager.SetApiClient(client);
+        manager.SetTokenParams(new Dictionary<string, string> { ["audience"] = "a" });
+        manager.RestoreToken(new OAuth2Token { AccessToken = "acc", RefreshToken = "ref" });
+        global::System.Threading.Tasks.Task RevokeAsync()
+        {
+            Dictionary<string, string> clientFields = new() { ["client_id"] = "id" };
+            return manager.RevokeTokenAsync(
+                RevocationUrl,
+                clientFields,
+                cancellationToken: TestContext.Current.CancellationToken
+            );
+        }
+
+        await Assert.ThrowsAsync<OAuth2ServerException>(RevokeAsync);
+        Assert.Equal("ref", manager.RefreshToken);
+        await RevokeAsync();
+        Assert.Null(manager.RefreshToken);
+        await RevokeAsync();
+        Assert.Equal(2, client.CallCount);
+        manager.RestoreToken(new OAuth2Token { AccessToken = "acc" });
+        await RevokeAsync();
+
+        Assert.Equal(new[] { RevocationUrl, RevocationUrl, RevocationUrl }, client.Urls);
+        Assert.Equal("client_id=id&token=ref&token_type_hint=refresh_token", client.Bodies[1]);
+        Assert.Equal("client_id=id&token=acc&token_type_hint=access_token", client.Bodies[2]);
+    }
+
+    [Fact(
+        DisplayName = "a scope set shares the token parameters and the listener of its manager, and its token is saved, restored and revoked with its scopes"
+    )]
+    [Trait("bhv", "authoauthtwotokenmgr955")]
+    public async global::System.Threading.Tasks.Task AScopeSetSharesTheTokenParametersAndTheListenerAndIsRestoredAndRevoked()
+    {
+        var client = new FakeApiClient();
+        client.Enqueue("{\"access_token\":\"tok1\"}");
+        client.Enqueue("");
+        var manager = new OAuth2TokenManager();
+        manager.SetApiClient(client);
+        manager.SetTokenParams(new Dictionary<string, string> { ["audience"] = "a" });
+        List<OAuth2Token> saved = [];
+        manager.SetTokenListener(
+            (token, _) =>
+            {
+                saved.Add(token);
+                return global::System.Threading.Tasks.Task.CompletedTask;
+            }
+        );
+        await manager
+            .ForScopes(["write", "read"])
+            .GetAccessTokenAsync(
+                TokenUrl,
+                ClientCredentialsGrant(),
+                cancellationToken: TestContext.Current.CancellationToken
+            );
+        Assert.Equal("read write", string.Join(" ", Assert.Single(saved).Scopes));
+        Assert.Equal("grant_type=client_credentials&audience=a", client.LastBody);
+
+        var later = new OAuth2TokenManager();
+        later.SetApiClient(client);
+        later.RestoreToken(saved[0]);
+        string token = await later
+            .ForScopes(["read", "write"])
+            .GetAccessTokenAsync(
+                TokenUrl,
+                ClientCredentialsGrant(),
+                cancellationToken: TestContext.Current.CancellationToken
+            );
+        /* The scope set exists before the client is injected, and gets it all the same. */
+        var last = new OAuth2TokenManager();
+        last.RestoreToken(saved[0]);
+        last.SetApiClient(client);
+        await last.RevokeTokenAsync(
+            RevocationUrl,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal("tok1", token);
+        Assert.Equal("token=tok1&token_type_hint=access_token", client.LastBody);
+    }
+
     private static readonly Uri DeviceUrl = new("https://auth.example.com/device");
     private static readonly string[] DeviceScopes = ["read", "write"];
     private static readonly long[] SlowDownDelays = [5L, 10L, 10L];
@@ -2727,23 +3077,28 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact(
-        DisplayName = "an expired device token with no refresh token fails locally and sends nothing"
+        DisplayName = "a restored token lets the device authorization authenticator authenticate without a poll, and a revoked one needs a new approval"
     )]
-    [Trait("bhv", "authoauthtwodevice707")]
-    public async global::System.Threading.Tasks.Task AnExpiredDeviceTokenWithNoRefreshTokenFailsLocallyAndSendsNothing()
+    [Trait("bhv", "authoauthtwodevice950")]
+    public async global::System.Threading.Tasks.Task ARestoredTokenNeedsNoPollAndARevokedOneNeedsANewApproval()
     {
         var client = new FakeApiClient();
-        client.Enqueue("{\"access_token\":\"device-token\",\"expires_in\":0}");
-        var time = new FakeTimeProvider();
-        var auth = DeviceAuthenticator(client, time);
-        await PollAsync(auth, time, DeviceCode(600, 5));
+        client.Enqueue("");
+        var auth = DeviceAuthenticator(client);
+        auth.RestoreToken(new OAuth2Token { AccessToken = "saved" });
 
-        var expired = await Assert.ThrowsAsync<OAuth2TokenException>(() =>
+        var headers = await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
+        await auth.RevokeTokenAsync(RevocationUrl, TestContext.Current.CancellationToken);
+
+        Assert.Equal("Bearer saved", headers["Authorization"]);
+        Assert.Equal(
+            "client_id=my-client&token=saved&token_type_hint=access_token",
+            client.LastBody
+        );
+        var refused = await Assert.ThrowsAsync<InvalidOperationException>(() =>
             auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken)
         );
-
-        Assert.Equal("The access token has expired and no refresh token is held", expired.Message);
-        Assert.Equal(1, client.CallCount);
+        Assert.Equal("Must call PollForTokenAsync() before making API requests", refused.Message);
     }
 
     [Fact(

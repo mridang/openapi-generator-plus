@@ -172,12 +172,16 @@ module {{moduleName}}
 {{/vendorExtensions.rubyOp.silentBlocks}}
       end
 
+      # {{{vendorExtensions.rubyOp.httpInfoSummary}}}
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
 {{>api/operation_doc_throws}}
 {{#vendorExtensions.rubyOp.deprecations}}
       # @deprecated This operation is deprecated.
 {{/vendorExtensions.rubyOp.deprecations}}
+{{#vendorExtensions.rubyOp.links}}
+      # @see {{{url}}} {{{explanation}}}
+{{/vendorExtensions.rubyOp.links}}
 {{#vendorExtensions.rubyOp.urlPagedBlocks}}
       def {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.rubyOp.urlPagedDeclParams}}})
         {{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.rubyOp.pageCallArgs}}})

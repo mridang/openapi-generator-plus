@@ -31,11 +31,16 @@ final class RequestOptions
      * @param int|null               $maxRetries        the retries after a transient failure for this call; replaces
      *                                                  the transport retry count
      * @param CancellationToken|null $cancellationToken cancels this call; the transport's token cancels it too
+     * @param array<array-key, string> $credentialOrigins the origins, such as `https://files.example.com`, that an
+     *                                                  absolute URL may send the credential of the client to,
+     *                                                  besides the origin of the base URL; an origin is the
+     *                                                  scheme, the host and the port
      */
     public function __construct(
         public readonly ?int $timeout = null,
         public readonly ?int $maxRetries = null,
         public readonly ?CancellationToken $cancellationToken = null,
+        public readonly array $credentialOrigins = [],
     ) {
         if ($timeout !== null && $timeout <= 0) {
             throw new \InvalidArgumentException(

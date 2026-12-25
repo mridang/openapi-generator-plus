@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Callable, Dict, Mapping, Optional
 
+from petstore_client import __version__
 from petstore_client.cancellation_token import CancellationToken
 from urllib.parse import urlparse, urlsplit
 
@@ -196,30 +197,6 @@ def _assert_valid_max_redirects(max_redirects: Optional[int]) -> None:
         )
 
 
-def _assert_pool_manager_compatible(
-    pool_manager: Optional[Any],
-    proxy: Optional[str],
-    ca_cert_path: Optional[str],
-    verify_ssl: bool,
-) -> None:
-    """Reject a supplied pool manager combined with a proxy or TLS setting it owns (D421).
-
-    Shared by the options and by the ``pool_manager`` argument of the client,
-    which meets the options only when the client is made (D1000).
-
-    Raises:
-        ValueError: If a pool manager comes with a proxy, a CA bundle or
-            disabled TLS verification.
-    """
-    if pool_manager is None:
-        return
-    if proxy is not None or ca_cert_path is not None or not verify_ssl:
-        raise ValueError(
-            "A supplied PoolManager owns its proxy and TLS settings; "
-            "do not combine it with proxy, ca_cert_path or verify_ssl(False)"
-        )
-
-
 _RAW_QUERY = re.compile(r"(?:[A-Za-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9A-Fa-f]{2})*")
 
 
@@ -392,7 +369,7 @@ class TransportOptions:
     uses the HTTP client's built-in default.
     """
 
-    user_agent: Optional[str] = "petstore-client/2.4.1 (python)"
+    user_agent: Optional[str] = f"petstore-client/{__version__} (python)"
     """Custom ``User-Agent`` header value.
 
     When set, this value is sent as the ``User-Agent`` header on every
@@ -491,21 +468,19 @@ class TransportOptions:
     headers, is kept.
     """
 
-    pool_manager: Optional[Any] = field(default=None, compare=False)
-    """The ``urllib3.PoolManager`` you own that carries the requests, or ``None`` for the SDK's own (the default).
+    async_transport: bool = False
+    """Whether calls are sent on the event loop with httpx instead of with urllib3 on worker threads.
 
-    The SDK applies its timeout, redirect policy, user agent and default headers
-    on top of it and never closes it. It owns its proxy and TLS settings, so
-    combining it with :attr:`proxy`, :attr:`ca_cert_path` or a false
-    :attr:`verify_ssl` raises :class:`ValueError`.
+    With ``False`` (the default) a call occupies a worker thread until its response is read, so
+    the thread pool of the event loop bounds how many calls run at once. With ``True`` a call
+    waits on the event loop, and only the connections bound it. It needs httpx, which
+    ``pip install petstore-client[httpx]`` adds. A call behaves the same with both. It is
+    read by :class:`Client` and cannot be combined with its ``pool_manager``.
     """
 
     def __post_init__(self) -> None:
-        """Validate the proxy, the supplied pool manager, the timeout, the retry count, the redirect budget, the body limit, the idempotency header name and the content decoder names, and make default_headers and content_decoders immutable MappingProxyTypes."""
+        """Validate the proxy, the timeout, the retry count, the redirect budget, the body limit, the idempotency header name and the content decoder names, and make default_headers and content_decoders immutable MappingProxyTypes."""
         _assert_valid_proxy(self.proxy)
-        _assert_pool_manager_compatible(
-            self.pool_manager, self.proxy, self.ca_cert_path, self.verify_ssl
-        )
         _assert_valid_timeout(self.timeout)
         _assert_valid_max_retries(self.max_retries)
         _assert_valid_idle_timeout(self.idle_timeout)
@@ -541,7 +516,8 @@ class TransportOptions:
             f"max_retries={self.max_retries!r}, jitter={self.jitter!r}, idle_timeout={self.idle_timeout!r}, "
             f"max_response_bytes={self.max_response_bytes!r}, "
             f"content_decoders={list(self.content_decoders)!r}, "
-            f"idempotency_header={self.idempotency_header!r})"
+            f"idempotency_header={self.idempotency_header!r}, "
+            f"async_transport={self.async_transport!r})"
         )
 
     @classmethod
@@ -588,7 +564,7 @@ class TransportOptionsBuilder:
         self._timeout: Optional[int] = 60000
         self._follow_redirects: bool = True
         self._max_redirects: Optional[int] = None
-        self._user_agent: Optional[str] = "petstore-client/2.4.1 (python)"
+        self._user_agent: Optional[str] = f"petstore-client/{__version__} (python)"
         self._default_headers: Dict[str, str] = {}
         self._inject_request_id: bool = False
         self._max_retries: int = 2
@@ -596,9 +572,9 @@ class TransportOptionsBuilder:
         self._idle_timeout: Optional[int] = 60000
         self._max_response_bytes: Optional[int] = None
         self._content_decoders: Dict[str, Callable[[bytes], bytes]] = {}
+        self._async_transport: bool = False
         self._cancellation_token: Optional[CancellationToken] = None
         self._idempotency_header: Optional[str] = None
-        self._pool_manager: Optional[Any] = None
 
     def verify_ssl(self, verify_ssl: bool) -> "TransportOptionsBuilder":
         """Enable or disable TLS certificate verification.
@@ -849,22 +825,18 @@ class TransportOptionsBuilder:
         self._idempotency_header = idempotency_header
         return self
 
-    def pool_manager(self, pool_manager: Optional[Any]) -> "TransportOptionsBuilder":
-        """Send every request through a ``urllib3.PoolManager`` you own.
-
-        The SDK applies its timeout, redirect policy, user agent and default
-        headers on top of it and never closes it: you own its lifecycle. Its
-        proxy and TLS settings are its own, so combining it with
-        :meth:`proxy`, :meth:`ca_cert_path` or ``verify_ssl(False)`` makes
-        :meth:`build` raise :class:`ValueError`.
+    def async_transport(self, async_transport: bool) -> "TransportOptionsBuilder":
+        """Set whether calls are sent on the event loop with httpx.
 
         Args:
-            pool_manager: The pool manager, or ``None`` for the SDK's own.
+            async_transport: ``True`` sends with httpx, which
+                ``pip install petstore-client[httpx]`` adds; ``False`` (the default)
+                sends with urllib3 on worker threads.
 
         Returns:
             This builder.
         """
-        self._pool_manager = pool_manager
+        self._async_transport = async_transport
         return self
 
     def build(self) -> TransportOptions:
@@ -872,10 +844,6 @@ class TransportOptionsBuilder:
 
         Returns:
             The configured transport options.
-
-        Raises:
-            ValueError: If a supplied pool manager is combined with a proxy, a
-                CA bundle or disabled TLS verification.
         """
         return TransportOptions(
             verify_ssl=self._verify_ssl,
@@ -894,5 +862,5 @@ class TransportOptionsBuilder:
             content_decoders=self._content_decoders,
             cancellation_token=self._cancellation_token,
             idempotency_header=self._idempotency_header,
-            pool_manager=self._pool_manager,
+            async_transport=self._async_transport,
         )

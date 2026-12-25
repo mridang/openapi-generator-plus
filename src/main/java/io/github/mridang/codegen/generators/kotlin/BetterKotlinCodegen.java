@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.files.PackageOptions;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.files.GenerationPool;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
@@ -82,45 +83,13 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 CodegenConstants.ARTIFACT_ID_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.ARTIFACT_VERSION,
                 CodegenConstants.ARTIFACT_VERSION_DESC));
-        cliOptions.add(CliOption.newString("repositoryUrl",
-                "Source repository URL, written to the POM (scm) and the README"));
-        cliOptions.add(CliOption.newString("homepageUrl",
-                "Project homepage URL; defaults to repositoryUrl"));
-        cliOptions.add(CliOption.newString("authors",
-                "Comma-separated author names, written to the POM developers"));
-        cliOptions.add(CliOption.newString("documentationUrl",
-                "Documentation URL, written to the README"));
-        cliOptions.add(CliOption.newString("issueTrackerUrl",
-                "Issue tracker URL, written to the POM (issueManagement) and the README"));
     }
 
-    /**
-     * Resolves the package link options (F894): {@code homepageUrl} falls back to
-     * {@code repositoryUrl}, and {@code authors} becomes the {@code authorList} the
-     * templates iterate. A blank value counts as not set.
-     */
-    void resolvePackageLinks() {
-        for (final String key :
-                List.of("repositoryUrl", "homepageUrl", "documentationUrl", "issueTrackerUrl")) {
-            final Object value = additionalProperties.get(key);
-            if (value == null || value.toString().isBlank()) {
-                additionalProperties.remove(key);
-            }
-        }
-        if (!additionalProperties.containsKey("homepageUrl")
-                && additionalProperties.containsKey("repositoryUrl")) {
-            additionalProperties.put("homepageUrl", additionalProperties.get("repositoryUrl"));
-        }
+    /** Makes the {@code authors} option the {@code authorList} the templates iterate (F894). */
+    void putAuthors() {
         final List<Map<String, String>> authorList = new ArrayList<>();
-        final Object authors = additionalProperties.get("authors");
-        if (authors != null) {
-            for (final String name :
-                    com.google.common.base.Splitter.on(',')
-                            .trimResults()
-                            .omitEmptyStrings()
-                            .split(authors.toString())) {
-                authorList.add(Map.of("name", name));
-            }
+        for (final String name : PackageOptions.authorNames(additionalProperties)) {
+            authorList.add(Map.of("name", name));
         }
         additionalProperties.put("authorList", authorList);
         additionalProperties.put("hasAuthors", !authorList.isEmpty());
@@ -601,6 +570,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             filePlan.add("build_gradle.mustache", "", "build.gradle.kts");
             filePlan.add("settings_gradle.mustache", "", "settings.gradle.kts");
             filePlan.add("gradle_properties.mustache", "", "gradle.properties");
+            // The jvmMain resources end up in the jar, where the Android build tools look for the rules.
+            filePlan.add("proguard_rules.mustache",
+                    Path.of("src", "jvmMain", "resources", "META-INF", "proguard").toString(), pkg + ".pro");
             filePlan.add("authenticator.mustache", Path.of(invokerFolder, "auth").toString(), "Authenticator.kt");
             filePlan.add("makefile.mustache", "", "Makefile");
             filePlan.add("editorconfig.mustache", "", ".editorconfig");
@@ -660,7 +632,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         additionalProperties.put("artifactVersion", artifactVersion);
         putUserAgentDefault(artifactId, artifactVersion);
 
-        resolvePackageLinks();
+        putAuthors();
         final String invokerFolder =
                 Path.of(sourceFolder, invokerPackage.replace(".", "/")).toString();
         final String clientClassName =
@@ -752,6 +724,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                             "ObjectSerializerTest.kt");
             filePlan.add(
                             "test/BaseApiTest.mustache", testFolder, "BaseApiTest.kt");
+            filePlan.add("test/PaginatorTest.mustache", testFolder, "PaginatorTest.kt");
             filePlan.add(
                             "test/ClientTest.mustache",
                             testFolder,

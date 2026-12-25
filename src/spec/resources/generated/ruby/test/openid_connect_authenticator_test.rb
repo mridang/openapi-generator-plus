@@ -954,4 +954,22 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
 
     assert_raises(RuntimeError) { auth.auth_headers }
   end
+
+  # bhv: authoidc950
+  it 'a token restored before the first discovery lets the OpenID Connect authenticator authenticate without a code exchange, and a revoked one needs a new exchange' do
+    client = FakeOidcClient.new([discovery_response, { status: 200, body: '' }])
+    auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
+      'https://api.example.com', 'https://auth.example.com/.well-known/openid-configuration', 'my_client_id', 'my_client_secret',
+      'https://app.example.com/callback', %w[openid profile]
+    )
+    auth.api_client = client
+    auth.restore_token(Petstore::Client::Auth::OAuth::OAuth2Token.new(access_token: Petstore::Client::SecretString.new('saved')))
+
+    _(auth.auth_headers).must_equal({ 'Authorization' => 'Bearer saved' })
+    auth.revoke_token('https://auth.example.com/revoke')
+
+    _(client.requests.last[:body]).must_equal 'client_id=my_client_id&client_secret=my_client_secret&token=saved&token_type_hint=access_token'
+    err = assert_raises(RuntimeError) { auth.auth_headers }
+    _(err.message).must_equal 'Must call exchange_code() before making API requests'
+  end
 end

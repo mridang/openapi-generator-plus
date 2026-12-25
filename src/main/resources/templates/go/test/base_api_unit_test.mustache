@@ -1097,6 +1097,24 @@ func TestBaseApiUnit_ACallGetsOneGeneratedIdempotencyKeyAndEveryRetryRedirectAnd
 	}
 }
 
+// bhv: langgo860
+func TestBaseApiUnit_TheReplayAfterA401HasTheRetriesTheFirstSendLeft(t *testing.T) {
+	t.Parallel()
+	server := serveAttempts(t,
+		attemptReply{status: 503}, attemptReply{status: 401}, attemptReply{status: 503}, attemptReply{status: 503})
+	call := attemptCall{method: "GET", authenticator: &attemptTokens{}, configure: func(b *TransportOptionsBuilder) {
+		b.MaxRetries(2)
+	}}
+	_, err := call.send(t, server)
+	var unavailable *pkgerrors.ServiceUnavailableException
+	if !errors.As(err, &unavailable) {
+		t.Fatalf("expected the 503 of the last retry, got %v", err)
+	}
+	if got := len(server.values("Authorization")); got != 4 {
+		t.Errorf("expected 4 requests, got %d", got)
+	}
+}
+
 // bhv: retries067
 func TestBaseApiUnit_AnIdempotencyKeyOfTheCallerIsKeptInAnyCaseOfItsNameAndRepeatedOnEveryRetry(t *testing.T) {
 	t.Parallel()

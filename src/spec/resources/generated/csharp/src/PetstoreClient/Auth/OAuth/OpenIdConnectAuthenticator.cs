@@ -44,6 +44,9 @@ public partial class OpenIdConnectAuthenticator
     private readonly SecretString _clientSecret;
     private readonly Uri _redirectUri;
     private readonly string[] _scopes;
+
+    /* Holds the session of the user, which outlives every delegate. */
+    private readonly OAuth2TokenManager _tokenManager = new();
     private IApiClient? _apiClient;
     private OAuth2AuthorizationCodeAuthenticator? _delegate;
     private DateTimeOffset _discoveryExpiry = DateTimeOffset.MinValue;
@@ -105,6 +108,7 @@ public partial class OpenIdConnectAuthenticator
     public void SetApiClient(IApiClient apiClient)
     {
         _apiClient = apiClient;
+        _tokenManager.SetApiClient(apiClient);
         _timeProvider = apiClient.TimeProvider;
     }
 
@@ -210,25 +214,13 @@ public partial class OpenIdConnectAuthenticator
         RequireSecureEndpoint(authorizationEndpoint, "authorization_endpoint");
         RequireSecureEndpoint(tokenEndpoint, "token_endpoint");
 
-        /* The session (tokens and the exchanged flag) lives in the token manager,
-           which outlives discovery: a document that names the same endpoints keeps
-           the delegate, and one that names new endpoints gets a delegate built
-           around the previous session, so refreshing the discovery cache never
-           discards the code exchange. */
+        /* The session (tokens and the exchanged flag) lives in the token manager of
+           this authenticator, which outlives discovery: a document that names the
+           same endpoints keeps the delegate, and one that names new endpoints gets a
+           delegate built around the same session, so refreshing the discovery cache
+           never discards the code exchange or a token that was restored. */
         string endpoints = authorizationEndpoint + "\n" + tokenEndpoint;
-        if (_delegate is null)
-        {
-            _delegate = new OAuth2AuthorizationCodeAuthenticator(
-                _host,
-                _clientId,
-                _clientSecret,
-                authorizationEndpoint,
-                tokenEndpoint,
-                _redirectUri,
-                _scopes
-            );
-        }
-        else if (endpoints != _discoveredEndpoints)
+        if (_delegate is null || endpoints != _discoveredEndpoints)
         {
             _delegate = new OAuth2AuthorizationCodeAuthenticator(
                 _host,
@@ -239,14 +231,12 @@ public partial class OpenIdConnectAuthenticator
                 _redirectUri,
                 _scopes,
                 null,
-                _delegate.TokenManager,
-                _delegate.TokenExchanged,
-                _delegate.PkceVerifier
+                _tokenManager,
+                _delegate?.PkceVerifier
             );
         }
         _discoveredEndpoints = endpoints;
         _discoveredIssuer = issuer;
-        _delegate.SetApiClient(_apiClient);
         _discoveryExpiry = _timeProvider.GetUtcNow().AddSeconds(ParseMaxAge(response.Headers));
         return _delegate;
     }
@@ -552,13 +542,70 @@ public partial class OpenIdConnectAuthenticator
     }
 
     /// <summary>
+    /// Sets fields to add to every token request, refreshes included, such as the
+    /// <c>audience</c> some servers require. A field the grant itself sends keeps its
+    /// value. The map is copied.
+    /// </summary>
+    /// <param name="parameters">The names and values of the fields.</param>
+    public void SetTokenParams(IReadOnlyDictionary<string, string> parameters)
+    {
+        _tokenManager.SetTokenParams(parameters);
+    }
+
+    /// <summary>
+    /// Sets the function told of every token this authenticator obtains, by a grant or a
+    /// refresh, so that it can be saved for a later process. An exception it throws fails
+    /// the call that obtained the token; the token itself is kept and the next call uses
+    /// it. It must not call the authenticator.
+    /// </summary>
+    /// <param name="listener">The function, or null to remove it.</param>
+    public void SetTokenListener(
+        Func<OAuth2Token, CancellationToken, global::System.Threading.Tasks.Task>? listener
+    )
+    {
+        _tokenManager.SetTokenListener(listener);
+    }
+
+    /// <summary>
+    /// Makes the authenticator use a token saved earlier, as if it had obtained it itself.
+    /// No code exchange is needed then.
+    /// </summary>
+    /// <param name="token">The saved token.</param>
+    public void RestoreToken(OAuth2Token token)
+    {
+        _tokenManager.RestoreToken(token);
+    }
+
+    /// <summary>
+    /// Revokes the held tokens at <paramref name="revocationUrl"/> (RFC 7009) and forgets
+    /// them, for a sign-out: a new code must be exchanged before the next request. It sends
+    /// the refresh token, which ends its access tokens too, or the access token when there
+    /// is no refresh token. When the server refuses, the token is kept.
+    /// </summary>
+    /// <param name="revocationUrl">The revocation endpoint URL of the authorization server.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <exception cref="PetstoreClient.Errors.OAuth2ServerException">The server refused.</exception>
+    public global::System.Threading.Tasks.Task RevokeTokenAsync(
+        Uri revocationUrl,
+        CancellationToken cancellationToken = default
+    )
+    {
+        Dictionary<string, string> parameters = new()
+        {
+            ["client_id"] = _clientId,
+            ["client_secret"] = _clientSecret.Expose(),
+        };
+        return _tokenManager.RevokeTokenAsync(revocationUrl, parameters, null, cancellationToken);
+    }
+
+    /// <summary>
     /// Drops the cached access token so that the next request fetches a fresh
     /// one (a refresh grant first when a refresh token is held, which is kept).
-    /// A no-op before the first discovery, when no token can be held.
+    /// It makes no discovery request.
     /// </summary>
     public void InvalidateAccessToken()
     {
-        _delegate?.InvalidateAccessToken();
+        _tokenManager.InvalidateAccessToken();
     }
 
     /// <summary>
@@ -568,7 +615,7 @@ public partial class OpenIdConnectAuthenticator
     /// <param name="refusedToken">The access token a request was refused with.</param>
     public void InvalidateRefusedToken(string refusedToken)
     {
-        _delegate?.InvalidateRefusedToken(refusedToken);
+        _tokenManager.InvalidateRefusedToken(refusedToken);
     }
 
     /// <inheritdoc/>

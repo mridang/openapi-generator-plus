@@ -9,7 +9,7 @@
 
 import json
 from dataclasses import dataclass
-from typing import Any, Dict, Optional, Sequence
+from typing import Any, Callable, Dict, Mapping, Optional, Sequence
 
 from ...api_client import ApiClient
 from ...cancellation_token import CancellationToken
@@ -17,6 +17,7 @@ from ...clock import Clock, SystemClock, clock_of
 from ...errors.oauth2_server_exception import OAuth2ServerException
 from ...errors.oauth2_token_exception import OAuth2TokenException
 from ..http_aware_authenticator import HttpAwareAuthenticator
+from .oauth2_token import OAuth2Token
 from .oauth2_token_manager import OAuth2TokenManager
 
 # The grant type of a device access token request (RFC 8628 section 3.4).
@@ -101,6 +102,58 @@ class OAuth2DeviceAuthorizationAuthenticator(HttpAwareAuthenticator):
         self._token_manager = OAuth2TokenManager()
         # The clock the polls are timed and waited on; the client's clock once it is set.
         self._clock: Clock = SystemClock()
+
+    def set_token_params(self, params: Mapping[str, str]) -> None:
+        """Set fields to add to every token request, refreshes included.
+
+        Some servers require one, such as ``audience``. A field the grant
+        itself sends keeps its value.
+
+        Args:
+            params: The names and values to add. The mapping is copied.
+        """
+        self._token_manager.set_token_params(params)
+
+    def set_token_listener(
+        self, listener: Optional[Callable[[OAuth2Token], None]]
+    ) -> None:
+        """Set the function told of every token this authenticator obtains.
+
+        It is called after a grant or a refresh, so that the token can be
+        saved for a later process. An error it raises fails the call that
+        obtained the token; the token itself is kept and the next call uses
+        it. It runs on the thread that asked for the token and must not call
+        the authenticator.
+
+        Args:
+            listener: The function, or ``None`` to remove it.
+        """
+        self._token_manager.set_token_listener(listener)
+
+    def restore_token(self, token: OAuth2Token) -> None:
+        """Use a token saved earlier, as if this authenticator had obtained it.
+
+        No approval is needed then.
+
+        Args:
+            token: The saved token.
+        """
+        self._token_manager.restore_token(token)
+
+    def revoke_token(self, revocation_url: str) -> None:
+        """Revoke the held tokens at ``revocation_url`` (RFC 7009) and forget them.
+
+        For a sign-out: the user must approve again before the next request.
+        It sends the refresh token, which ends its access tokens too, or the
+        access token when there is no refresh token.
+
+        Args:
+            revocation_url: The revocation endpoint URL.
+
+        Raises:
+            OAuth2ServerException: If the server refuses; the token is then kept.
+        """
+        self._token_manager.revoke_token(revocation_url, {"client_id": self._client_id})
 
     def invalidate_access_token(self) -> None:
         """Drop the cached access token, keeping the refresh token.

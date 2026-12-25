@@ -1096,6 +1096,8 @@ class TestMocking:
         assert "export_order_parts_stream" in store_listed
         assert "export_orders_stream" in store_listed
         assert "export_orders_sequence_stream" in store_listed
+        assert "export_shelves" in store_listed
+        assert "export_shelves_with_http_info" in store_listed
         assert "follow_orders" in store_listed
         assert "follow_orders_with_http_info" in store_listed
         assert "follow_orders_stream" in store_listed
@@ -1577,4 +1579,50 @@ class TestRequest:
         assert [sent["path"] for sent in base.requests] == [
             "/rel?a=1&b=two",
             "/plain?c=3",
+        ]
+
+    @pytest.mark.bhv("options950")
+    async def test_the_request_method_sends_an_absolute_url_on_another_origin_than_the_base_url_without_the_credential_of_the_client_and_never_treats_a_url_that_hides_its_host_behind_user_information_as_the_base_url(
+        self,
+    ) -> None:
+        with _Answering() as base, _Answering() as other:
+            client = self._client(base)
+
+            await client.request(
+                "GET", f"{other.url}/elsewhere", headers={"X-Probe": "1"}
+            )
+            await client.request("GET", base.url.replace("://", "://user@") + "/hidden")
+
+        assert [sent["headers"].get("x-probe") for sent in other.requests] == ["1"]
+        for sent in [*other.requests, *base.requests]:
+            assert sent["headers"].get("authorization") != "Bearer test-token"
+
+    @pytest.mark.bhv("options951")
+    async def test_the_request_method_sends_the_credential_of_the_client_to_an_absolute_url_on_the_origin_of_the_base_url_and_to_the_origins_the_call_allows_and_to_no_other(
+        self,
+    ) -> None:
+        with _Answering() as base, _Answering() as other:
+            client = self._client(base)
+
+            await client.request("GET", f"{base.url}/v1/things")
+            for origin in (
+                other.url,
+                "https://files.example.com",
+                "not a url",
+                "https://h:port",
+            ):
+                await client.request(
+                    "GET",
+                    f"{other.url}/elsewhere",
+                    options=RequestOptions(credential_origins=[origin]),
+                )
+
+        assert [sent["headers"].get("authorization") for sent in base.requests] == [
+            "Bearer test-token"
+        ]
+        assert [sent["headers"].get("authorization") for sent in other.requests] == [
+            "Bearer test-token",
+            None,
+            None,
+            None,
         ]

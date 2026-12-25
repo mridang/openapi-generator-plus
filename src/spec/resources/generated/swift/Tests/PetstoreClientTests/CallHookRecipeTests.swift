@@ -52,7 +52,7 @@ public final class OpenTelemetryCallHook: CallHook, @unchecked Sendable {
       return nil
     }
     let tracer = provider.get(
-      instrumentationName: "PetstoreClient", instrumentationVersion: "2.4.1")
+      instrumentationName: "PetstoreClient", instrumentationVersion: Client.version)
     let attributes: [String: AttributeValue] = [
       "http.request.method": .string(info.method),
       "url.template": .string(info.urlTemplate),
@@ -471,6 +471,18 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
   // bhv: telemetry011
   @Test("a provider handed to the adapter is used instead of the global one")
   func testAProviderHandedToTheAdapterIsUsedInsteadOfTheGlobalOne() async throws {
+    let rig = Rig()
+    let transport = Transport()
+
+    try await call(rig.hook(), transport: transport)
+
+    let span = try #require(rig.spans.first)
+    #expect(transport.sent.first?["traceparent"]?.contains(span.spanId.hexString) == true)
+  }
+
+  // bhv: telemetry040
+  @Test("a propagator handed to the adapter writes the trace headers instead of the global one")
+  func testAPropagatorHandedToTheAdapterWritesTheTraceHeadersInsteadOfTheGlobalOne() async throws {
     let rig = Rig()
     let transport = Transport()
 

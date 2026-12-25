@@ -990,6 +990,7 @@ PetstoreClient.Client: let tasks: TasksApi
 PetstoreClient.Client: static func fromEnvironment(host: String? = nil, token: String? = nil, tokenProvider: (() async throws -> String)? = nil, transportOptions: TransportOptions? = nil, callHook: (any CallHook)? = nil) throws -> Client
 PetstoreClient.Client: static func withAuthenticator(_: any Authenticator, transportOptions: TransportOptions? = nil, callHook: (any CallHook)? = nil) throws -> Client
 PetstoreClient.Client: static func withToken(host: String, accessToken: String, transportOptions: TransportOptions? = nil, callHook: (any CallHook)? = nil) throws -> Client
+PetstoreClient.Client: static let version: String
 PetstoreClient.ClientAuthMethod: case basic
 PetstoreClient.ClientAuthMethod: case body
 PetstoreClient.ClientAuthMethod: conforms to Swift.Equatable
@@ -2065,6 +2066,35 @@ PetstoreClient.ExportOrdersSequenceOptions: let maxRetries: Int?
 PetstoreClient.ExportOrdersSequenceOptions: let rawBody: [String: AnyCodable]?
 PetstoreClient.ExportOrdersSequenceOptions: let rawQuery: String?
 PetstoreClient.ExportOrdersSequenceOptions: let timeout: Int?
+PetstoreClient.ExportShelvesOptions: conforms to Swift.Sendable
+PetstoreClient.ExportShelvesOptions: conforms to Swift.SendableMetatype
+PetstoreClient.ExportShelvesOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil, rawBody: [String: AnyCodable]? = nil)
+PetstoreClient.ExportShelvesOptions: let headers: [String: String]?
+PetstoreClient.ExportShelvesOptions: let maxRetries: Int?
+PetstoreClient.ExportShelvesOptions: let rawBody: [String: AnyCodable]?
+PetstoreClient.ExportShelvesOptions: let rawQuery: String?
+PetstoreClient.ExportShelvesOptions: let timeout: Int?
+PetstoreClient.ExportShelvesResponse: conforms to Swift.Copyable
+PetstoreClient.ExportShelvesResponse: conforms to Swift.Decodable
+PetstoreClient.ExportShelvesResponse: conforms to Swift.Encodable
+PetstoreClient.ExportShelvesResponse: conforms to Swift.Equatable
+PetstoreClient.ExportShelvesResponse: conforms to Swift.Hashable
+PetstoreClient.ExportShelvesResponse: conforms to Swift.Sendable
+PetstoreClient.ExportShelvesResponse: conforms to Swift.SendableMetatype
+PetstoreClient.ExportShelvesResponse: func actualInstance() -> Any
+PetstoreClient.ExportShelvesResponse: func actualInstance<T>(as: T.Type) -> T?
+PetstoreClient.ExportShelvesResponse: func encode(to: any Encoder) throws
+PetstoreClient.ExportShelvesResponse: func hash(into: inout Hasher)
+PetstoreClient.ExportShelvesResponse: init(_: Data)
+PetstoreClient.ExportShelvesResponse: init(_: ReservationReceipt)
+PetstoreClient.ExportShelvesResponse: init(from: any Decoder) throws
+PetstoreClient.ExportShelvesResponse: static func == (: ExportShelvesResponse,: ExportShelvesResponse) -> Bool
+PetstoreClient.ExportShelvesResponse: static func fromData(_: Data) -> ExportShelvesResponse
+PetstoreClient.ExportShelvesResponse: static func fromReservationReceipt(_: ReservationReceipt) -> ExportShelvesResponse
+PetstoreClient.ExportShelvesResponse: var asData: Data? { get }
+PetstoreClient.ExportShelvesResponse: var asReservationReceipt: ReservationReceipt? { get }
+PetstoreClient.ExportShelvesResponse: var isData: Bool { get }
+PetstoreClient.ExportShelvesResponse: var isReservationReceipt: Bool { get }
 PetstoreClient.File2: conforms to Swift.Decodable
 PetstoreClient.File2: conforms to Swift.Encodable
 PetstoreClient.File2: conforms to Swift.Equatable
@@ -3380,7 +3410,11 @@ PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func buildAuthorizationURL(
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func exchangeCode(_: String) async throws
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func invalidateAccessToken()
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func invalidateRefusedToken(_: String)
+PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func restoreToken(_: OAuth2Token)
+PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func revokeToken(revocationURL: String) async throws
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func setApiClient(_: any ApiClient)
+PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func setTokenListener(_: TokenListener?)
+PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func setTokenParams(_: [String: String])
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: inherits from PetstoreClient.BaseAuthenticator
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: init(host: String, clientID: String, clientSecret: String, authorizationURL: String, tokenURL: String, redirectURI: String, scopes: [String] = [], refreshURL: String = "")
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: override func authHeaders() async throws -> [String: String]
@@ -3409,7 +3443,11 @@ PetstoreClient.OAuth2ClientCredentialsAuthenticator: conforms to Swift.Sendable
 PetstoreClient.OAuth2ClientCredentialsAuthenticator: conforms to Swift.SendableMetatype
 PetstoreClient.OAuth2ClientCredentialsAuthenticator: func invalidateAccessToken()
 PetstoreClient.OAuth2ClientCredentialsAuthenticator: func invalidateRefusedToken(_: String)
+PetstoreClient.OAuth2ClientCredentialsAuthenticator: func restoreToken(_: OAuth2Token)
+PetstoreClient.OAuth2ClientCredentialsAuthenticator: func revokeToken(revocationURL: String) async throws
 PetstoreClient.OAuth2ClientCredentialsAuthenticator: func setApiClient(_: any ApiClient)
+PetstoreClient.OAuth2ClientCredentialsAuthenticator: func setTokenListener(_: TokenListener?)
+PetstoreClient.OAuth2ClientCredentialsAuthenticator: func setTokenParams(_: [String: String])
 PetstoreClient.OAuth2ClientCredentialsAuthenticator: func withScopes(_: [String]) -> any Authenticator
 PetstoreClient.OAuth2ClientCredentialsAuthenticator: inherits from PetstoreClient.BaseAuthenticator
 PetstoreClient.OAuth2ClientCredentialsAuthenticator: init(host: String, clientID: String, clientSecret: String, tokenURL: String, scopes: [String] = [], clientAuthMethod: ClientAuthMethod = .body)
@@ -3431,7 +3469,11 @@ PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func invalidateAccessToke
 PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func invalidateRefusedToken(_: String)
 PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func pollForToken(_: DeviceAuthorization) async throws
 PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func requestDeviceAuthorization() async throws -> DeviceAuthorization
+PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func restoreToken(_: OAuth2Token)
+PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func revokeToken(revocationURL: String) async throws
 PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func setApiClient(_: any ApiClient)
+PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func setTokenListener(_: TokenListener?)
+PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func setTokenParams(_: [String: String])
 PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: inherits from PetstoreClient.BaseAuthenticator
 PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: init(host: String, clientID: String, deviceAuthorizationURL: String, tokenURL: String, scopes: [String] = [], refreshURL: String = "")
 PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: override func authHeaders() async throws -> [String: String]
@@ -3467,7 +3509,11 @@ PetstoreClient.OAuth2PasswordAuthenticator: conforms to Swift.Sendable
 PetstoreClient.OAuth2PasswordAuthenticator: conforms to Swift.SendableMetatype
 PetstoreClient.OAuth2PasswordAuthenticator: func invalidateAccessToken()
 PetstoreClient.OAuth2PasswordAuthenticator: func invalidateRefusedToken(_: String)
+PetstoreClient.OAuth2PasswordAuthenticator: func restoreToken(_: OAuth2Token)
+PetstoreClient.OAuth2PasswordAuthenticator: func revokeToken(revocationURL: String) async throws
 PetstoreClient.OAuth2PasswordAuthenticator: func setApiClient(_: any ApiClient)
+PetstoreClient.OAuth2PasswordAuthenticator: func setTokenListener(_: TokenListener?)
+PetstoreClient.OAuth2PasswordAuthenticator: func setTokenParams(_: [String: String])
 PetstoreClient.OAuth2PasswordAuthenticator: func withScopes(_: [String]) -> any Authenticator
 PetstoreClient.OAuth2PasswordAuthenticator: inherits from PetstoreClient.BaseAuthenticator
 PetstoreClient.OAuth2PasswordAuthenticator: init(host: String, clientID: String, clientSecret: String, tokenURL: String, username: String, password: String, scopes: [String] = [], refreshURL: String = "", clientAuthMethod: ClientAuthMethod = .body)
@@ -3489,6 +3535,14 @@ PetstoreClient.OAuth2ServerException: let rawBody: String
 PetstoreClient.OAuth2ServerException: let statusCode: Int
 PetstoreClient.OAuth2ServerException: let uri: String?
 PetstoreClient.OAuth2ServerException: var errorDescription: String? { get }
+PetstoreClient.OAuth2Token: conforms to Swift.Equatable
+PetstoreClient.OAuth2Token: conforms to Swift.Sendable
+PetstoreClient.OAuth2Token: conforms to Swift.SendableMetatype
+PetstoreClient.OAuth2Token: init(accessToken: SecretString, refreshToken: SecretString? = nil, expiresAt: Date? = nil, scopes: [String] = [])
+PetstoreClient.OAuth2Token: let accessToken: SecretString
+PetstoreClient.OAuth2Token: let expiresAt: Date?
+PetstoreClient.OAuth2Token: let refreshToken: SecretString?
+PetstoreClient.OAuth2Token: let scopes: [String]
 PetstoreClient.OAuth2TokenException: case invalidResponse(String)
 PetstoreClient.OAuth2TokenException: case missingAccessToken(String)
 PetstoreClient.OAuth2TokenException: case noRefreshToken
@@ -3508,8 +3562,12 @@ PetstoreClient.OAuth2TokenManager: func forScopes(_: [String]) -> OAuth2TokenMan
 PetstoreClient.OAuth2TokenManager: func getAccessToken(tokenURL: String, params: [String: String], extraHeaders: [String: String] = [:], refreshURL: String? = nil) async throws -> String
 PetstoreClient.OAuth2TokenManager: func invalidateAccessToken()
 PetstoreClient.OAuth2TokenManager: func invalidateRefusedToken(_: String)
+PetstoreClient.OAuth2TokenManager: func restoreToken(_: OAuth2Token)
+PetstoreClient.OAuth2TokenManager: func revokeToken(revocationURL: String, params: [String: String] = [:], extraHeaders: [String: String] = [:]) async throws
 PetstoreClient.OAuth2TokenManager: func setAccessToken(_: String)
 PetstoreClient.OAuth2TokenManager: func setApiClient(_: any ApiClient)
+PetstoreClient.OAuth2TokenManager: func setTokenListener(_: TokenListener?)
+PetstoreClient.OAuth2TokenManager: func setTokenParams(_: [String: String])
 PetstoreClient.OAuth2TokenManager: func stop()
 PetstoreClient.OAuth2TokenManager: init()
 PetstoreClient.OAuth2TokenManager: var exchanged: Bool { get }
@@ -3530,7 +3588,11 @@ PetstoreClient.OpenIdConnectAuthenticator: func buildAuthorizationURL(state: Str
 PetstoreClient.OpenIdConnectAuthenticator: func exchangeCode(_: String) async throws
 PetstoreClient.OpenIdConnectAuthenticator: func invalidateAccessToken()
 PetstoreClient.OpenIdConnectAuthenticator: func invalidateRefusedToken(_: String)
+PetstoreClient.OpenIdConnectAuthenticator: func restoreToken(_: OAuth2Token)
+PetstoreClient.OpenIdConnectAuthenticator: func revokeToken(revocationURL: String) async throws
 PetstoreClient.OpenIdConnectAuthenticator: func setApiClient(_: any ApiClient)
+PetstoreClient.OpenIdConnectAuthenticator: func setTokenListener(_: TokenListener?)
+PetstoreClient.OpenIdConnectAuthenticator: func setTokenParams(_: [String: String])
 PetstoreClient.OpenIdConnectAuthenticator: inherits from PetstoreClient.BaseAuthenticator
 PetstoreClient.OpenIdConnectAuthenticator: init(host: String, openIDConnectURL: String, clientID: String, clientSecret: String, redirectURI: String, scopes: [String] = [])
 PetstoreClient.OpenIdConnectAuthenticator: override func authHeaders() async throws -> [String: String]
@@ -5083,7 +5145,8 @@ PetstoreClient.RejectedRequestException: static func fromErrorResponse(statusCod
 PetstoreClient.RejectedRequestException: var typedErrorBody: RejectedRequest? { get }
 PetstoreClient.RequestOptions: conforms to Swift.Sendable
 PetstoreClient.RequestOptions: conforms to Swift.SendableMetatype
-PetstoreClient.RequestOptions: init(timeout: Int? = nil, maxRetries: Int? = nil)
+PetstoreClient.RequestOptions: init(timeout: Int? = nil, maxRetries: Int? = nil, credentialOrigins: [String] = [])
+PetstoreClient.RequestOptions: let credentialOrigins: [String]
 PetstoreClient.RequestOptions: let maxRetries: Int?
 PetstoreClient.RequestOptions: let timeout: Int?
 PetstoreClient.RequestTimeoutException: conforms to FoundationEssentials.LocalizedError
@@ -5846,6 +5909,8 @@ PetstoreClient.StoreApi: func exportOrderLinesStream(options: ExportOrderLinesOp
 PetstoreClient.StoreApi: func exportOrderPartsStream(options: ExportOrderPartsOptions? = nil, streamOptions: StreamOptions? = nil) async throws -> JsonLinesStream<Order>
 PetstoreClient.StoreApi: func exportOrdersSequenceStream(options: ExportOrdersSequenceOptions? = nil, streamOptions: StreamOptions? = nil) async throws -> JsonLinesStream<Order>
 PetstoreClient.StoreApi: func exportOrdersStream(options: ExportOrdersOptions? = nil, streamOptions: StreamOptions? = nil) async throws -> JsonLinesStream<Order>
+PetstoreClient.StoreApi: func exportShelves(options: ExportShelvesOptions? = nil) async throws -> ExportShelvesResponse
+PetstoreClient.StoreApi: func exportShelvesWithHTTPInfo(options: ExportShelvesOptions? = nil) async throws -> ApiResult<ExportShelvesResponse>
 PetstoreClient.StoreApi: func followOrders(options: FollowOrdersOptions? = nil) async throws -> Order
 PetstoreClient.StoreApi: func followOrdersStream(options: FollowOrdersOptions? = nil, streamOptions: StreamOptions? = nil) async throws -> SseStream<Order>
 PetstoreClient.StoreApi: func followOrdersWithHTTPInfo(options: FollowOrdersOptions? = nil) async throws -> ApiResult<Order>
@@ -5950,6 +6015,10 @@ PetstoreClient.StoreApiProtocol: func exportOrdersSequenceStream() async throws 
 PetstoreClient.StoreApiProtocol: func exportOrdersSequenceStream(options: ExportOrdersSequenceOptions?, streamOptions: StreamOptions?) async throws -> JsonLinesStream<Order>
 PetstoreClient.StoreApiProtocol: func exportOrdersStream() async throws -> JsonLinesStream<Order>
 PetstoreClient.StoreApiProtocol: func exportOrdersStream(options: ExportOrdersOptions?, streamOptions: StreamOptions?) async throws -> JsonLinesStream<Order>
+PetstoreClient.StoreApiProtocol: func exportShelves() async throws -> ExportShelvesResponse
+PetstoreClient.StoreApiProtocol: func exportShelves(options: ExportShelvesOptions?) async throws -> ExportShelvesResponse
+PetstoreClient.StoreApiProtocol: func exportShelvesWithHTTPInfo() async throws -> ApiResult<ExportShelvesResponse>
+PetstoreClient.StoreApiProtocol: func exportShelvesWithHTTPInfo(options: ExportShelvesOptions?) async throws -> ApiResult<ExportShelvesResponse>
 PetstoreClient.StoreApiProtocol: func followOrders() async throws -> Order
 PetstoreClient.StoreApiProtocol: func followOrders(options: FollowOrdersOptions?) async throws -> Order
 PetstoreClient.StoreApiProtocol: func followOrdersStream() async throws -> SseStream<Order>
@@ -7442,6 +7511,8 @@ PetstoreClient: struct ExportOrderLinesOptions
 PetstoreClient: struct ExportOrderPartsOptions
 PetstoreClient: struct ExportOrdersOptions
 PetstoreClient: struct ExportOrdersSequenceOptions
+PetstoreClient: struct ExportShelvesOptions
+PetstoreClient: struct ExportShelvesResponse
 PetstoreClient: struct File
 PetstoreClient: struct File2
 PetstoreClient: struct FindPetsBornOnOptions
@@ -7548,6 +7619,7 @@ PetstoreClient: struct NullableBalance
 PetstoreClient: struct NullableContainers
 PetstoreClient: struct NumberChoice
 PetstoreClient: struct OAuth2ServerException
+PetstoreClient: struct OAuth2Token
 PetstoreClient: struct OptionsMemoOptions
 PetstoreClient: struct OptionsMemoResponseHeaders
 PetstoreClient: struct Order
@@ -7727,3 +7799,4 @@ PetstoreClient: struct WrapperInner
 PetstoreClient: typealias ErrorFactory = (Int, ResponseHeaders?, String, String?, String?) -> ApiException
 PetstoreClient: typealias GeoPoint = (Double, Double, String)
 PetstoreClient: typealias LetterRoute = (String, Int)
+PetstoreClient: typealias TokenListener = (OAuth2Token) async throws -> Void

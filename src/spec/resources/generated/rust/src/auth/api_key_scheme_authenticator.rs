@@ -116,6 +116,13 @@ impl crate::auth::Authenticator for ApiKeySchemeAuthenticator {
         self.0.invalidate_access_token()
     }
 
+    fn invalidate_refused_token<'a>(
+        &'a self,
+        refused_token: &'a str,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = bool> + Send + 'a>> {
+        self.0.invalidate_refused_token(refused_token)
+    }
+
     fn with_scopes(
         &self,
         scopes: &[&str],

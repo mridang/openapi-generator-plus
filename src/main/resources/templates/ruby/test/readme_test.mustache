@@ -22,6 +22,12 @@ describe 'README' do
     ['`offset`', '`page`', '`has_more`', '`next_url`'].each { |name| _(readme).must_include name }
   end
 
+  # bhv: metadata040
+  it 'the Makefile has the target names that every SDK shares' do
+    makefile = File.read(File.expand_path('../Makefile', __dir__.to_s))
+    %w[install build test lint format analyze docs clean].each { |target| _(makefile).must_include "\n#{target}:" }
+  end
+
   # bhv: langruby068
   it 'the README documents the schema constraints and uniqueItems ordering' do
     _(readme).must_include '### Schema constraints'

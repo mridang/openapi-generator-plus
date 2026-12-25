@@ -90,7 +90,7 @@ defmodule PetstoreClient.Api.DocumentsApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -150,7 +150,7 @@ defmodule PetstoreClient.Api.DocumentsApi do
   end
 
   @doc """
-  Same as `search_documents` but returns the full `ApiResult`.
+  The search_documents operation, with its status code, headers and body.
   """
   @spec search_documents_with_http_info(
           t(),

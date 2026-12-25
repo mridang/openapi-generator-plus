@@ -604,3 +604,30 @@ test('an unknown SSE field is ignored', function (): void {
     expect($events)->toHaveCount(1);
     expect($events[0]->data)->toBe('x');
 })->group('sse023');
+
+test('a bounded read of a stream returns a buffered response with the status, the headers and the text', function (): void {
+    $refused = static function (string $contentType, bool &$aborted): ByteStream {
+        $pending = ['abc', 'def'];
+
+        return new ByteStream(
+            503,
+            new ResponseHeaders(['content-type' => $contentType]),
+            static function () use (&$pending): ?string {
+                return array_shift($pending);
+            },
+            static function () use (&$aborted): void {
+                $aborted = true;
+            }
+        );
+    };
+    $aborted = false;
+
+    $text = $refused('text/plain', $aborted)->readBounded(4);
+
+    expect($text)->toBeInstanceOf(\{{invokerPackage}}\ApiHttpResponse::class);
+    expect([$text->statusCode, $text->body])->toBe([503, 'abcd']);
+    expect($text->headers->getFirstHeader('content-type'))->toBe('text/plain');
+    expect($aborted)->toBeTrue();
+    $binary = $refused('application/octet-stream', $aborted)->readBounded(4);
+    expect($binary->body)->toBe(base64_encode('abcd'));
+})->group('langphp860');

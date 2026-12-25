@@ -455,4 +455,29 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
       'client_secret="***" username="user@example.com" password="***">'
     )
   end
+
+  # bhv: authoauthtwopassword950
+  it 'the password authenticator sends its token parameters, hands its token to the listener and revokes it with its own client authentication' do
+    client = FakePasswordClient.new([
+                                      { status: 200, body: { 'access_token' => 'tok1', 'expires_in' => 3600 } },
+                                      { status: 200, body: {} }
+                                    ])
+    auth = Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator.new(
+      'https://api.example.com', 'my_client_id', 'my_client_secret', 'https://auth.example.com/token',
+      'user@example.com', 'secret_password', %w[read]
+    )
+    auth.api_client = client
+    auth.token_params = { 'audience' => 'a' }
+    saved = []
+    auth.token_listener = ->(token) { saved << token.access_token.expose }
+
+    auth.auth_headers
+    _(client.last_body).must_match(/&audience=a\z/)
+    auth.revoke_token('https://auth.example.com/revoke')
+
+    _(saved).must_equal ['tok1']
+    _(client.last_url).must_equal 'https://auth.example.com/revoke'
+    _(client.last_body).must_equal 'client_id=my_client_id&client_secret=my_client_secret&token=tok1&token_type_hint=access_token'
+    _(client.last_headers).wont_include 'Authorization'
+  end
 end

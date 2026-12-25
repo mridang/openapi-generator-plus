@@ -343,7 +343,7 @@ public sealed class TransportOptionsBuilder
     private int? _timeout = 60000;
     private bool _followRedirects = true;
     private int? _maxRedirects;
-    private string? _userAgent = "PetstoreClient/2.4.1 (csharp)";
+    private string? _userAgent = "PetstoreClient/" + Client.SdkVersion + " (csharp)";
     private readonly Dictionary<string, string> _defaultHeaders = [];
     private bool _injectRequestId;
     private string? _idempotencyHeader;

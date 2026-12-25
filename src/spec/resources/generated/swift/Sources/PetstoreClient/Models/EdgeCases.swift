@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// EdgeCases Edge-case property shapes mirrored from real protobuf-derived specs.
+/// Edge-case property shapes mirrored from real protobuf-derived specs.
 /// Typed enum for EdgeCases.phase.
 public enum EdgeCasesPhaseEnum: String, Codable, Sendable, CaseIterable, CustomStringConvertible {
   case inStock = "In-Stock"

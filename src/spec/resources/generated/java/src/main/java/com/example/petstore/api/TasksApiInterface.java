@@ -55,16 +55,16 @@ public interface TasksApiInterface {
   /**
    * Calls getCurrentTask.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Task}
    * @throws ApiException if fails to make API call
    */
   Task getCurrentTask(@Nullable GetCurrentTaskOptions options);
 
   /**
-   * Calls getCurrentTask.
+   * Calls getCurrentTask, with its status code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Task}
    * @throws ApiException if fails to make API call
    */

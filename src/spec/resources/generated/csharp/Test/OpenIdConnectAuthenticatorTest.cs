@@ -1675,4 +1675,36 @@ public class OpenIdConnectAuthenticatorTest
             auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken)
         );
     }
+
+    [Fact(
+        DisplayName = "a token restored before the first discovery lets the OpenID Connect authenticator authenticate without a code exchange, and a revoked one needs a new exchange"
+    )]
+    [Trait("bhv", "authoidc950")]
+    public async global::System.Threading.Tasks.Task ATokenRestoredBeforeTheFirstDiscoveryNeedsNoCodeExchangeAndARevokedOneNeedsANewOne()
+    {
+        var client = new FakeApiClient();
+        client.EnqueueWithCacheControl(
+            "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\",\"token_endpoint\":\"https://auth.example.com/token\"}",
+            "max-age=3600"
+        );
+        client.Enqueue("");
+        var auth = CreateAuthenticator();
+        auth.SetApiClient(client);
+        auth.RestoreToken(new OAuth2Token { AccessToken = "saved" });
+
+        var headers = await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
+        await auth.RevokeTokenAsync(
+            new Uri("https://auth.example.com/revoke"),
+            TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal("Bearer saved", headers["Authorization"]);
+        Assert.Equal(
+            "client_id=my-client-id&client_secret=my-client-secret&token=saved&token_type_hint=access_token",
+            client.LastBody
+        );
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken)
+        );
+    }
 }

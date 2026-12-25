@@ -3880,7 +3880,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert [<<_::binary-size(4096)>>] = Enum.take(stream, 1)
 
     assert {{moduleName}}.ByteStream.close(stream) == :ok
-    assert {{moduleName}}.ByteStream.closed?(stream)
+    assert_raise RuntimeError, "The byte stream is closed", fn -> Enum.to_list(stream) end
     assert {{moduleName}}.ByteStream.close(stream) == :ok
     assert response.close.() == :ok
     assert_receive :client_gone, 10_000, "the server saw the connection dropped and was not made to finish the body"

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.go;
 
+import io.github.mridang.codegen.generators.model.ModelProse;
 import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
@@ -524,6 +525,16 @@ public final class GoModelView {
 
         private DecidedModel.Field field() {
             return (DecidedModel.Field) Objects.requireNonNull(property.vendorExtensions.get("decided"), property.name);
+        }
+
+        /** The note on a read-only property. */
+        public List<String> readOnlyNotes() {
+            return ModelProse.readOnly(field().notedReadOnly());
+        }
+
+        /** The note on a write-only property. */
+        public List<String> writeOnlyNotes() {
+            return ModelProse.writeOnly(field().notedWriteOnly());
         }
 
         /** One item when the property is deprecated. */
