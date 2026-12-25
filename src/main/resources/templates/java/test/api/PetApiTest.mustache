@@ -2969,6 +2969,29 @@ class PetApiTest {
     }
 
     @Test
+    @Tag("options960")
+    @DisplayName("a hand written transport that knows nothing of the request controls still serves a call that omits a header")
+    void handWrittenTransportThatKnowsNothingOfTheRequestControlsStillServesACallThatOmitsAHeader() {
+        Map<String, String> sent = new HashMap<>();
+        Object[] bodies = new Object[1];
+        ApiClient handWritten = new ApiClient() {
+            @Override
+            public ApiHttpResponse sendRequest(String method, String url, Map<String, String> headers, Object body) {
+                sent.putAll(headers);
+                bodies[0] = body;
+                return new ApiHttpResponse(
+                        200, "{\"name\":\"rex\",\"photoUrls\":[]}", ApiHttpResponse.ResponseHeaders.empty());
+            }
+        };
+        Configuration config = Configuration.builder().baseUrl("http://localhost")
+                .defaultHeaders(Map.of("X-Config", "c", "X-Kept", "k")).build();
+        Pet pet = new PetApi(handWritten, config).addPet(tom(), new AddPetOptions().omitHeaders(List.of("x-config")));
+        assertThat(pet.name).isEqualTo("rex");
+        assertThat(sent).doesNotContainKey("X-Config").containsEntry("X-Kept", "k").doesNotContainKey("Content-Encoding");
+        assertThat(bodies[0]).isInstanceOf(String.class);
+    }
+
+    @Test
     @Tag("options961")
     @DisplayName("A header named in omitHeaders is still sent when the call sets it itself or when it is the credential of the client")
     void omitHeadersKeepsAHeaderOfTheCallItselfAndTheCredential() throws Exception {
@@ -3000,6 +3023,27 @@ class PetApiTest {
             petApi.addPet(tom(), new AddPetOptions().requestUrl(server.url + "/saved"));
             assertThat(server.seen.get(1).line()).isEqualTo("POST /saved");
             assertThat(server.seen.get(1).body()).contains("\"name\":\"tom\"");
+        }
+
+        /* An error of a stream names the path of the URL too, never its host or its query. */
+        HttpServer lines = HttpServer.create(new InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+        lines.createContext("/", exchange -> {
+            exchange.getResponseHeaders().set("Content-Type", "application/x-ndjson");
+            exchange.sendResponseHeaders(200, 0);
+            exchange.getResponseBody().write("{broken\n".getBytes(StandardCharsets.UTF_8));
+            exchange.close();
+        });
+        lines.start();
+        String home = "http://127.0.0.1:" + lines.getAddress().getPort();
+        try (DefaultApiClient client = new DefaultApiClient();
+                var orders = new StoreApi(client, Configuration.builder().baseUrl(home).build())
+                        .exportOrdersStream(new {{apiPackage}}.options.ExportOrdersOptions()
+                                .requestUrl(home + "/saved/lines?token=t"))) {
+            assertThatThrownBy(() -> orders.next())
+                    .isInstanceOfSatisfying({{invokerPackage}}.errors.SerializationException.class,
+                            failure -> assertThat(failure.getRequestPath()).isEqualTo("/saved/lines"));
+        } finally {
+            lines.stop(0);
         }
     }
 

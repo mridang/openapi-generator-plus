@@ -954,7 +954,7 @@ public abstract class BaseApi {
         decoder,
         limit != null ? limit : 1024 * 1024,
         located.method(),
-        located.path(),
+        requestPathOf(located.path()),
         recordSeparated);
   }
 
@@ -1031,7 +1031,10 @@ public abstract class BaseApi {
     }
     OutgoingRequest request = prepareCall(located, headerParams);
     encodeBody(request);
-    return new BuiltRequest(request.method, request.url, request.headers, request.body);
+    return request.body instanceof Map<?, ?>
+            || request.body instanceof ObjectSerializer.OrderedParts
+        ? BuiltRequest.ofParts(request.method, request.url, request.headers, request.body)
+        : new BuiltRequest(request.method, request.url, request.headers, request.body);
   }
 
   /**
@@ -1098,7 +1101,7 @@ public abstract class BaseApi {
     /**
      * The text of a gzipped body, sent in its place after a 415; null when it is not compressed.
      */
-    @Nullable Object plainBody;
+    @Nullable String plainBody;
 
     @Nullable java.util.function.Consumer<RetryInfo> retryListener;
 
@@ -1123,8 +1126,8 @@ public abstract class BaseApi {
     }
 
     /** Gives up the compression: the plain body replaces the gzipped one in every later send. */
-    Object sendPlainBody() {
-      Object plain = java.util.Objects.requireNonNull(plainBody);
+    String sendPlainBody() {
+      String plain = java.util.Objects.requireNonNull(plainBody);
       body = plain;
       plainBody = null;
       headers.keySet().removeIf("Content-Encoding"::equalsIgnoreCase);

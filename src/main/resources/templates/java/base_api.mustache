@@ -860,7 +860,7 @@ public abstract class BaseApi {
         Integer limit = options.getMaxEventBytes();
         return new JsonLinesStream<>(
                 stream, decoder, limit != null ? limit : 1024 * 1024, located.method(),
-                located.path(), recordSeparated);
+                requestPathOf(located.path()), recordSeparated);
     }
 
     /** Sends a call and returns its server-sent events as a lazy stream that reconnects. */
@@ -928,7 +928,9 @@ public abstract class BaseApi {
         }
         OutgoingRequest request = prepareCall(located, headerParams);
         encodeBody(request);
-        return new BuiltRequest(request.method, request.url, request.headers, request.body);
+        return request.body instanceof Map<?, ?> || request.body instanceof ObjectSerializer.OrderedParts
+                ? BuiltRequest.ofParts(request.method, request.url, request.headers, request.body)
+                : new BuiltRequest(request.method, request.url, request.headers, request.body);
     }
 
     /**
@@ -986,7 +988,7 @@ public abstract class BaseApi {
         /** The body the transport takes. */
         @Nullable Object body;
         /** The text of a gzipped body, sent in its place after a {{{requestControls.plainBodyStatus}}}; null when it is not compressed. */
-        @Nullable Object plainBody;
+        @Nullable String plainBody;
         @Nullable java.util.function.Consumer<RetryInfo> retryListener;
 
         OutgoingRequest(
@@ -1010,8 +1012,8 @@ public abstract class BaseApi {
         }
 
         /** Gives up the compression: the plain body replaces the gzipped one in every later send. */
-        Object sendPlainBody() {
-            Object plain = java.util.Objects.requireNonNull(plainBody);
+        String sendPlainBody() {
+            String plain = java.util.Objects.requireNonNull(plainBody);
             body = plain;
             plainBody = null;
             headers.keySet().removeIf("Content-Encoding"::equalsIgnoreCase);

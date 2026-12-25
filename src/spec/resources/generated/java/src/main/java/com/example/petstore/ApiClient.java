@@ -218,7 +218,7 @@ public interface ApiClient extends AutoCloseable {
       @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
       @Nullable java.util.function.Consumer<RetryInfo> retryListener,
       List<String> omitDefaultHeaders,
-      @Nullable java.util.function.Supplier<Object> plainBody) {
+      @Nullable java.util.function.Supplier<String> plainBody) {
     return sendRequest(
         method, url, headers, body, timeoutMillis, maxRetries, retryHeaders, retryListener);
   }
@@ -384,7 +384,7 @@ public interface ApiClient extends AutoCloseable {
       @Nullable java.util.function.Supplier<Map<String, String>> retryHeaders,
       @Nullable java.util.function.Consumer<RetryInfo> retryListener,
       List<String> omitDefaultHeaders,
-      @Nullable java.util.function.Supplier<Object> plainBody) {
+      @Nullable java.util.function.Supplier<String> plainBody) {
     return sendStreaming(
         method,
         url,
