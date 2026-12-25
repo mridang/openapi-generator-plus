@@ -1,8 +1,11 @@
 {{>api_info}}
 
+mod raw_server;
 mod testcontainers_helper;
 
 use std::collections::HashMap;
+
+use raw_server::in_process_with_dead_proxy;
 
 use {{packageName}}::*;
 
@@ -1386,21 +1389,14 @@ async fn a_server_certificate_from_a_trusted_ca_is_still_rejected_when_the_hostn
 /* bhv: misc271 */
 async fn with_no_proxy_configured_the_client_connects_directly_even_when_a_proxy_variable_is_set() {
     let chasm_url = testcontainers_helper::chasm_http_url();
-    let variables = ["HTTP_PROXY", "http_proxy", "HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy"];
-    for name in variables {
-        std::env::set_var(name, "http://127.0.0.1:1");
-    }
-    for name in ["NO_PROXY", "no_proxy"] {
-        std::env::remove_var(name);
+    if !in_process_with_dead_proxy("with_no_proxy_configured_the_client_connects_directly_even_when_a_proxy_variable_is_set") {
+        return;
     }
     let client = DefaultApiClient::new(None);
     let resp = client
         .send_request("GET", &format!("{}/test/echo", chasm_url), &HashMap::new(), None)
         .await
         .expect("a direct connection must succeed");
-    for name in variables {
-        std::env::remove_var(name);
-    }
     assert_eq!(200, resp.status_code());
 }
 

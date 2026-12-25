@@ -25,7 +25,7 @@ use petstore::JsonLinesStream;
 use petstore::Paginator;
 use petstore::SseStream;
 use petstore::StreamOptions;
-use raw_server::RawServer;
+use raw_server::{RawServer, RefusedPort};
 
 /* The signatures of the fakes name `crate::date_time`, which is the SDK's module; this file is its own
  * crate, so the path is made to resolve to the SDK's. */
@@ -184,7 +184,7 @@ fn close_on_a_client_with_a_supplied_transport_leaves_that_transport_usable() {
         .expect("no conflict");
     client.close();
     assert!(client.is_closed());
-    assert!(supplied.get("http://127.0.0.1:1/").build().is_ok());
+    assert!(supplied.get("http://api.invalid/").build().is_ok());
 }
 
 /* F862: credentials come from the argument first, then the environment (read
@@ -7286,8 +7286,9 @@ async fn the_call_hook_reaches_every_api_group_of_the_client() {
         .max_retries(0)
         .build()
         .expect("valid transport options");
+    let refused = RefusedPort::bind();
     let client = Client::new(
-        Box::new(BearerAuthenticator::new("http://127.0.0.1:1", "token").unwrap()),
+        Box::new(BearerAuthenticator::new(&refused.url(""), "token").unwrap()),
         Some(transport),
     )
     .with_call_hook(Arc::new(Counting(seen.clone())));
@@ -7305,17 +7306,9 @@ async fn the_call_hook_reaches_every_api_group_of_the_client() {
 #[test]
 /* bhv: misc187 */
 fn a_client_built_without_a_host_or_token_takes_each_from_the_environment_when_not_passed() {
-    let _guard = ENV_LOCK
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
-    std::env::set_var(
-        "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL",
-        "https://env.example.com",
-    );
-    std::env::set_var("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "env-token");
-    let built = Client::with_token(None, None, None);
-    std::env::remove_var("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL");
-    std::env::remove_var("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN");
+    let built = with_environment(Some("https://env.example.com"), Some("env-token"), || {
+        Client::with_token(None, None, None)
+    });
     built.expect("the environment supplies both the host and the token");
 }
 

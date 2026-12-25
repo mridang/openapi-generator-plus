@@ -16,7 +16,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use futures_util::StreamExt as _;
-use raw_server::RawServer;
+use raw_server::{RawServer, RefusedPort};
 
 use petstore::api::options::*;
 use petstore::api::*;
@@ -4717,10 +4717,10 @@ async fn a_hook_set_on_the_configuration_still_fires_when_the_caller_supplied_th
         .max_retries(0)
         .build()
         .expect("valid transport options");
+    let refused = RefusedPort::bind();
     let client = Client::with_http_client(
         Box::new(
-            petstore::auth::BearerAuthenticator::new("http://127.0.0.1:1", "token")
-                .expect("a token"),
+            petstore::auth::BearerAuthenticator::new(&refused.url(""), "token").expect("a token"),
         ),
         supplied,
         Some(transport),
@@ -4732,7 +4732,7 @@ async fn a_hook_set_on_the_configuration_still_fires_when_the_caller_supplied_th
         .pet
         .delete_pet(1, None)
         .await
-        .expect_err("nothing listens on port 1");
+        .expect_err("the connection is refused");
 
     assert!(
         err.downcast_ref::<NetworkException>().is_some(),
