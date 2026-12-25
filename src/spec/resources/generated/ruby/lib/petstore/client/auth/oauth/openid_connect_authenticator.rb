@@ -57,6 +57,8 @@ module Petstore::Client
           @scopes = (['openid'] + scopes.reject { |s| s == 'openid' }).freeze
           @api_client = nil
           @clock = ::Petstore::Client::SystemClock.new
+          # The session of the user, which outlives every delegate.
+          @token_manager = OAuth2TokenManager.new
           @delegate = nil
           @discovery_expiry = Time.at(0)
           @discovery_mutex = Mutex.new
@@ -85,6 +87,7 @@ module Petstore::Client
         def api_client=(client)
           @api_client = client
           @clock = ::Petstore::Client.clock_of(client)
+          @token_manager.api_client = client
         end
 
         # Build the authorization URL using the discovered authorization endpoint.
@@ -117,14 +120,57 @@ module Petstore::Client
           resolve_delegate.auth_headers
         end
 
+        # Set fields to add to every token request, refreshes included, such as the
+        # +audience+ some servers require. A field the grant itself sends keeps its
+        # value. The Hash is copied.
+        #
+        # @param params [Hash{String => String}] the names and values to add
+        # @return [void]
+        def token_params=(params)
+          @token_manager.token_params = params
+        end
+
+        # Set the callable told of every token this authenticator obtains, by a grant
+        # or a refresh, so that it can be saved for a later process; nil removes it. An
+        # error it raises fails the call that obtained the token; the token itself is
+        # kept and the next call uses it. It must not call the authenticator.
+        #
+        # @param listener [#call, nil] called with an {OAuth2Token}
+        # @return [void]
+        def token_listener=(listener)
+          @token_manager.token_listener = listener
+        end
+
+        # Use a token saved earlier, as if this authenticator had obtained it itself.
+        # No code exchange is needed then.
+        #
+        # @param token [OAuth2Token] the saved token
+        # @return [void]
+        def restore_token(token)
+          @token_manager.restore_token(token)
+        end
+
+        # Revoke the held tokens at +revocation_url+ (RFC 7009) and forget them,
+        # for a sign-out: a new code must be exchanged before the next request.
+        # It sends the refresh token, which ends its access tokens too, or the access
+        # token when there is no refresh token. When the server refuses, the token is
+        # kept.
+        #
+        # @param revocation_url [String] the revocation endpoint URL
+        # @return [void]
+        # @raise [::Petstore::Client::Errors::OAuth2ServerException] if the endpoint answers with a non-2xx status
+        def revoke_token(revocation_url)
+          params = { 'client_id' => @client_id, 'client_secret' => @client_secret }
+          @token_manager.revoke_token(revocation_url, params)
+        end
+
         # Drop the cached access token so the next request obtains a new one
         # (a refresh grant first). The API classes call this when a request
-        # answers 401 before replaying it once. Nothing happens before the
-        # first discovery, as there is no session yet.
+        # answers 401 before replaying it once.
         #
         # @return [void]
         def invalidate_access_token
-          @delegate&.invalidate_access_token
+          @token_manager.invalidate_access_token
         end
 
         # Drop the cached access token only when it is still +refused_token+, the
@@ -134,7 +180,7 @@ module Petstore::Client
         # @param refused_token [String]
         # @return [void]
         def invalidate_refused_token(refused_token)
-          @delegate&.invalidate_refused_token(refused_token)
+          @token_manager.invalidate_refused_token(refused_token)
         end
 
         # Mask the client secret so it never leaks through the default
@@ -155,9 +201,9 @@ module Petstore::Client
         # header from the discovery response; falls back to the RFC 8414
         # recommended default of 86400 seconds when absent.
         #
-        # Rediscovery refreshes the endpoints only: the replacement delegate
-        # is built around the previous delegate's token manager, so the
-        # exchanged session survives it. A failed rediscovery leaves the old
+        # Rediscovery refreshes the endpoints only: every delegate is built
+        # around the token manager of this authenticator, so the exchanged
+        # session, or a token restored before the first discovery, survives it. A failed rediscovery leaves the old
         # delegate and its expiry in place and raises; the next call retries.
         # The fetch is single-flight: one discovery request at a time, with
         # the expiry re-checked once the lock is held.
@@ -223,7 +269,7 @@ module Petstore::Client
             authorization_endpoint,
             token_endpoint,
             @redirect_uri, @scopes,
-            token_manager: current&.token_manager,
+            token_manager: @token_manager,
             pkce_verifier: current&.pkce_verifier
           )
           delegate.api_client = client

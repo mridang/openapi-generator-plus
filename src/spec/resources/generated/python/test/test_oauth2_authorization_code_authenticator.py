@@ -18,6 +18,8 @@ from urllib.parse import urlparse, parse_qs
 from petstore_client.auth.oauth.oauth2_authorization_code_authenticator import (
     OAuth2AuthorizationCodeAuthenticator,
 )
+from petstore_client.auth.oauth.oauth2_token import OAuth2Token
+from petstore_client.secret_string import SecretString
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.errors import OpenAPIException
 
@@ -794,3 +796,32 @@ class TestPkceAppendixB:
         )
 
         assert challenge == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+
+
+class TestSavedTokens:
+    @pytest.mark.bhv("authoauthtwoauthcode950")
+    def test_a_restored_token_lets_the_authorization_code_authenticator_authenticate_without_a_code_exchange_and_a_revoked_one_needs_a_new_exchange(
+        self,
+    ) -> None:
+        auth = _create_authenticator()
+        api_client = _ScriptedApiClient(
+            _code_reply(access_token="tok2", refresh_token="ref2", expires_in=3600),
+            ApiHttpResponse(200, "", ResponseHeaders()),
+        )
+        auth.set_api_client(api_client)
+        auth.restore_token(OAuth2Token(SecretString(""), SecretString("ref1")))
+        saved: List[OAuth2Token] = []
+        auth.set_token_listener(saved.append)
+
+        assert auth.get_auth_headers() == {"Authorization": "Bearer tok2"}
+        assert [token.refresh_token for token in saved] == [SecretString("ref2")]
+        auth.revoke_token("https://auth.example.com/revoke")
+
+        assert api_client.requests[1].body == (
+            "client_id=my_client_id&client_secret=my_secret&token=ref2&token_type_hint=refresh_token"
+        )
+        with pytest.raises(RuntimeError) as raised:
+            auth.get_auth_headers()
+        assert (
+            str(raised.value) == "Must call exchange_code() before making API requests"
+        )

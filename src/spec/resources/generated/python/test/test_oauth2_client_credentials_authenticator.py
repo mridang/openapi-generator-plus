@@ -18,6 +18,8 @@ from petstore_client.auth.oauth.client_auth_method import ClientAuthMethod
 from petstore_client.auth.oauth.oauth2_client_credentials_authenticator import (
     OAuth2ClientCredentialsAuthenticator,
 )
+from petstore_client.auth.oauth.oauth2_token import OAuth2Token
+from petstore_client.secret_string import SecretString
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.errors import ApiException, OAuth2ServerException
 from petstore_client.api.base_api import BaseApi
@@ -513,3 +515,36 @@ class TestInvalidateAccessToken:
         auth.get_auth_headers()
 
         assert len(api_client.requests) == 2
+
+
+class TestSavedTokens:
+    @pytest.mark.bhv("authoauthtwoclientcred950")
+    def test_the_client_credentials_authenticator_sends_its_token_parameters_hands_its_token_to_the_listener_and_revokes_it_with_its_own_client_authentication(
+        self,
+    ) -> None:
+        auth = dataclasses.replace(
+            _create_authenticator(), client_auth_method=ClientAuthMethod.BASIC
+        )
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                200, '{"access_token":"tok1","expires_in":3600}', ResponseHeaders()
+            ),
+            ApiHttpResponse(200, "", ResponseHeaders()),
+        )
+        auth.set_api_client(api_client)
+        auth.set_token_params({"audience": "a"})
+        saved: List[OAuth2Token] = []
+        auth.set_token_listener(saved.append)
+
+        auth.get_auth_headers()
+        auth.revoke_token("https://auth.example.com/revoke")
+
+        assert [token.access_token for token in saved] == [SecretString("tok1")]
+        grant, revocation = api_client.requests
+        assert grant.body.endswith("&audience=a")
+        assert revocation.url == "https://auth.example.com/revoke"
+        assert revocation.body == "token=tok1&token_type_hint=access_token"
+        assert (
+            revocation.headers.get("Authorization")
+            == "Basic " + base64.b64encode(b"my_client_id:my_client_secret").decode()
+        )

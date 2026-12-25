@@ -1,7 +1,7 @@
 {{>api_info}}
 
 from dataclasses import dataclass
-from typing import Optional
+from typing import Optional, Sequence
 
 from {{packageName}}.transport_options import _assert_valid_max_retries, _assert_valid_timeout
 
@@ -20,6 +20,14 @@ class RequestOptions:
     max_retries: Optional[int] = None
     """How many times the call is retried, at least 0; ``0`` turns retrying off."""
 
+    credential_origins: Optional[Sequence[str]] = None
+    """The origins an absolute URL may send the credential of the client to.
+
+    They come besides the origin of the base URL. An origin is the scheme, the host and
+    the port, such as ``https://files.example.com``. A request to any other origin goes
+    out without the credential.
+    """
+
     def __post_init__(self) -> None:
         """Reject a setting that is out of range, before any request is built.
 
@@ -29,3 +37,5 @@ class RequestOptions:
         _assert_valid_timeout(self.timeout)
         if self.max_retries is not None:
             _assert_valid_max_retries(self.max_retries)
+        if self.credential_origins is not None:
+            object.__setattr__(self, 'credential_origins', tuple(self.credential_origins))
