@@ -54,26 +54,6 @@ describe 'Client' do
     _(client).wont_be_nil
   end
 
-  # bhv: authbearer010
-  it 'a client built without a token reads it from the environment' do
-    prefix = Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX
-    variable = "#{prefix}_TOKEN"
-    saved = ENV.fetch(variable, nil)
-    begin
-      ENV[variable] = 'env-token'
-      _(Petstore::Client::Petstore.with_token('/api/v3')).wont_be_nil
-      ENV.delete(variable)
-      error = _(-> { Petstore::Client::Petstore.with_token('/api/v3') }).must_raise ArgumentError
-      _(error.message).must_equal "Missing Bearer token: pass it or set the environment variable #{variable}"
-    ensure
-      if saved.nil?
-        ENV.delete(variable)
-      else
-        ENV[variable] = saved
-      end
-    end
-  end
-
   # bhv: lifecycle017
   it 'a client built with a token provider asks it for the token' do
     tokens = %w[one two]
@@ -269,14 +249,14 @@ describe 'Client' do
 
   # bhv: lifecycle030
   it 'the base URL comes from the default authenticator then the first scheme credential' do
-    credential = Petstore::Client::Auth::BearerAuthenticator.new('http://127.0.0.1:1', 'scheme-token')
-    default = Petstore::Client::Auth::BearerAuthenticator.new('http://127.0.0.1:2', 'default-token')
+    credential = Petstore::Client::Auth::BearerAuthenticator.new('http://api.invalid', 'scheme-token')
+    default = Petstore::Client::Auth::BearerAuthenticator.new('http://other.invalid', 'default-token')
 
     with_default = Petstore::Client::Petstore.new(default, nil, pet_store_basic: credential)
     without_default = Petstore::Client::Petstore.new(nil, nil, pet_store_basic: credential)
 
-    _(api_groups_of(with_default).map { |api| api.config.base_url }.uniq).must_equal ['http://127.0.0.1:2']
-    _(api_groups_of(without_default).map { |api| api.config.base_url }.uniq).must_equal ['http://127.0.0.1:1']
+    _(api_groups_of(with_default).map { |api| api.config.base_url }.uniq).must_equal ['http://other.invalid']
+    _(api_groups_of(without_default).map { |api| api.config.base_url }.uniq).must_equal ['http://api.invalid']
   end
 
   # bhv: misc206
@@ -295,19 +275,19 @@ describe 'Client' do
 
   # bhv: misc065
   it 'scheme credentials are copied when the API is built so later map changes do not reach it' do
-    first = Petstore::Client::Auth::BearerAuthenticator.new('http://127.0.0.1:1', 'first-token')
-    second = Petstore::Client::Auth::BearerAuthenticator.new('http://127.0.0.1:2', 'second-token')
+    first = Petstore::Client::Auth::BearerAuthenticator.new('http://api.invalid', 'first-token')
+    second = Petstore::Client::Auth::BearerAuthenticator.new('http://other.invalid', 'second-token')
     credentials = { pet_store_basic: first }
 
     client = Petstore::Client::Petstore.new(nil, nil, **credentials)
     credentials[:pet_store_basic] = second
 
-    _(api_groups_of(client).map { |api| api.config.base_url }.uniq).must_equal ['http://127.0.0.1:1']
+    _(api_groups_of(client).map { |api| api.config.base_url }.uniq).must_equal ['http://api.invalid']
   end
 
   # bhv: misc075
   it 'a credential keyed to a scheme the API does not declare is refused when the client is built' do
-    credential = Petstore::Client::Auth::BearerAuthenticator.new('http://127.0.0.1:1', 'scheme-token')
+    credential = Petstore::Client::Auth::BearerAuthenticator.new('http://api.invalid', 'scheme-token')
     constructor = :new
 
     _ { Petstore::Client::Petstore.public_send(constructor, nil, nil, undeclared_scheme: credential) }.must_raise ArgumentError
@@ -315,8 +295,8 @@ describe 'Client' do
 
   # bhv: misc071
   it 'a client level credential that needs the HTTP transport receives the clients own transport' do
-    default = ClientTestHttpAwareCredential.new('http://127.0.0.1:2')
-    credential = ClientTestHttpAwareCredential.new('http://127.0.0.1:1')
+    default = ClientTestHttpAwareCredential.new('http://other.invalid')
+    credential = ClientTestHttpAwareCredential.new('http://api.invalid')
 
     client = Petstore::Client::Petstore.new(default, nil, pet_store_basic: credential)
 
@@ -326,55 +306,14 @@ describe 'Client' do
 
   # bhv: auth025
   it 'a credential that sends HTTP requests uses the clients transport' do
-    default = ClientTestHttpAwareCredential.new('http://127.0.0.1:2')
-    credential = ClientTestHttpAwareCredential.new('http://127.0.0.1:1')
+    default = ClientTestHttpAwareCredential.new('http://other.invalid')
+    credential = ClientTestHttpAwareCredential.new('http://api.invalid')
 
     client = Petstore::Client::Petstore.new(default, nil, pet_store_basic: credential)
 
     api_client = client.instance_variable_get(:@api_client)
     _(default.injected).must_be_same_as api_client
     _(credential.injected).must_be_same_as api_client
-  end
-
-  # bhv: lifecycle028
-  it 'an explicit host and token win over the environment' do
-    prefix = Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX
-    variable = "#{prefix}_TOKEN"
-    saved = ENV.fetch(variable, nil)
-    begin
-      ENV[variable] = 'env-token'
-      client = Petstore::Client::Petstore.with_token('https://arg.example.com', 'arg-token')
-      api = client.instance_variables.map { |name| client.instance_variable_get(name) }.grep(Petstore::Client::Api::BaseApi).first
-
-      _(api.config.base_url).must_equal 'https://arg.example.com'
-      _(api.instance_variable_get(:@authenticator).auth_headers['Authorization']).must_equal 'Bearer arg-token'
-    ensure
-      if saved.nil?
-        ENV.delete(variable)
-      else
-        ENV[variable] = saved
-      end
-    end
-  end
-
-  # bhv: lifecycle032
-  it 'a token passed to the client is preferred to the one in the environment' do
-    prefix = Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX
-    variable = "#{prefix}_TOKEN"
-    saved = ENV.fetch(variable, nil)
-    begin
-      ENV[variable] = 'env-token'
-      client = Petstore::Client::Petstore.with_token('/api/v3', 'arg-token')
-      api = client.instance_variables.map { |name| client.instance_variable_get(name) }.grep(Petstore::Client::Api::BaseApi).first
-
-      _(api.instance_variable_get(:@authenticator).auth_headers['Authorization']).must_equal 'Bearer arg-token'
-    ensure
-      if saved.nil?
-        ENV.delete(variable)
-      else
-        ENV[variable] = saved
-      end
-    end
   end
 
   def call_hook_groups_of(client)
@@ -461,24 +400,6 @@ describe 'Client' do
     Petstore::Client::Petstore.new(authenticator, transport).close
 
     _(conn.closes).must_be_empty
-  end
-
-  # bhv: config025
-  it 'an empty base URL or token environment value counts as unset and fails naming it' do
-    prefix = Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX
-    variable = "#{prefix}_TOKEN"
-    saved = ENV.fetch(variable, nil)
-    begin
-      ENV[variable] = ''
-      error = _(-> { Petstore::Client::Petstore.with_token('/api/v3') }).must_raise ArgumentError
-      _(error.message).must_equal "Missing Bearer token: pass it or set the environment variable #{variable}"
-    ensure
-      if saved.nil?
-        ENV.delete(variable)
-      else
-        ENV[variable] = saved
-      end
-    end
   end
 
   # bhv: lifecycle039
@@ -1343,5 +1264,88 @@ describe 'Client' do
   ensure
     server&.close
     other&.close
+  end
+end
+
+# These tests change the environment of the whole process, so they are not
+# parallelized: Minitest runs them before any test that is.
+describe 'Client', 'with credentials in the environment' do
+  # bhv: authbearer010
+  it 'a client built without a token reads it from the environment' do
+    prefix = Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX
+    variable = "#{prefix}_TOKEN"
+    saved = ENV.fetch(variable, nil)
+    begin
+      ENV[variable] = 'env-token'
+      _(Petstore::Client::Petstore.with_token('/api/v3')).wont_be_nil
+      ENV.delete(variable)
+      error = _(-> { Petstore::Client::Petstore.with_token('/api/v3') }).must_raise ArgumentError
+      _(error.message).must_equal "Missing Bearer token: pass it or set the environment variable #{variable}"
+    ensure
+      if saved.nil?
+        ENV.delete(variable)
+      else
+        ENV[variable] = saved
+      end
+    end
+  end
+
+  # bhv: lifecycle028
+  it 'an explicit host and token win over the environment' do
+    prefix = Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX
+    variable = "#{prefix}_TOKEN"
+    saved = ENV.fetch(variable, nil)
+    begin
+      ENV[variable] = 'env-token'
+      client = Petstore::Client::Petstore.with_token('https://arg.example.com', 'arg-token')
+      api = client.instance_variables.map { |name| client.instance_variable_get(name) }.grep(Petstore::Client::Api::BaseApi).first
+
+      _(api.config.base_url).must_equal 'https://arg.example.com'
+      _(api.instance_variable_get(:@authenticator).auth_headers['Authorization']).must_equal 'Bearer arg-token'
+    ensure
+      if saved.nil?
+        ENV.delete(variable)
+      else
+        ENV[variable] = saved
+      end
+    end
+  end
+
+  # bhv: lifecycle032
+  it 'a token passed to the client is preferred to the one in the environment' do
+    prefix = Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX
+    variable = "#{prefix}_TOKEN"
+    saved = ENV.fetch(variable, nil)
+    begin
+      ENV[variable] = 'env-token'
+      client = Petstore::Client::Petstore.with_token('/api/v3', 'arg-token')
+      api = client.instance_variables.map { |name| client.instance_variable_get(name) }.grep(Petstore::Client::Api::BaseApi).first
+
+      _(api.instance_variable_get(:@authenticator).auth_headers['Authorization']).must_equal 'Bearer arg-token'
+    ensure
+      if saved.nil?
+        ENV.delete(variable)
+      else
+        ENV[variable] = saved
+      end
+    end
+  end
+
+  # bhv: config025
+  it 'an empty base URL or token environment value counts as unset and fails naming it' do
+    prefix = Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX
+    variable = "#{prefix}_TOKEN"
+    saved = ENV.fetch(variable, nil)
+    begin
+      ENV[variable] = ''
+      error = _(-> { Petstore::Client::Petstore.with_token('/api/v3') }).must_raise ArgumentError
+      _(error.message).must_equal "Missing Bearer token: pass it or set the environment variable #{variable}"
+    ensure
+      if saved.nil?
+        ENV.delete(variable)
+      else
+        ENV[variable] = saved
+      end
+    end
   end
 end
