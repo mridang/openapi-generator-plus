@@ -245,6 +245,9 @@
 @callback PetstoreClient.Api.StoreApiBehaviour.export_orders_sequence_stream(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ExportOrdersSequenceOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.JsonLinesStream.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.StoreApiBehaviour.export_orders_stream!(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ExportOrdersOptions.t() | nil, keyword()) :: PetstoreClient.JsonLinesStream.t()
 @callback PetstoreClient.Api.StoreApiBehaviour.export_orders_stream(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ExportOrdersOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.JsonLinesStream.t()} | {:error, Exception.t()}
+@callback PetstoreClient.Api.StoreApiBehaviour.export_shelves!(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ExportShelvesOptions.t() | nil, keyword()) :: PetstoreClient.Models.ExportShelvesResponse.t()
+@callback PetstoreClient.Api.StoreApiBehaviour.export_shelves(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ExportShelvesOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.Models.ExportShelvesResponse.t()} | {:error, Exception.t()}
+@callback PetstoreClient.Api.StoreApiBehaviour.export_shelves_with_http_info(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ExportShelvesOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.StoreApiBehaviour.follow_orders!(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.FollowOrdersOptions.t() | nil, keyword()) :: PetstoreClient.Models.Order.t()
 @callback PetstoreClient.Api.StoreApiBehaviour.follow_orders(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.FollowOrdersOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.Models.Order.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.StoreApiBehaviour.follow_orders_stream!(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.FollowOrdersOptions.t() | nil, keyword()) :: PetstoreClient.SseStream.t()
@@ -418,6 +421,7 @@
 @type PetstoreClient.Api.Options.ExportOrderPartsOptions.t() :: %PetstoreClient.Api.Options.ExportOrderPartsOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_body: %{optional(String.t()) => term()} | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.ExportOrdersOptions.t() :: %PetstoreClient.Api.Options.ExportOrdersOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_body: %{optional(String.t()) => term()} | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.ExportOrdersSequenceOptions.t() :: %PetstoreClient.Api.Options.ExportOrdersSequenceOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_body: %{optional(String.t()) => term()} | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
+@type PetstoreClient.Api.Options.ExportShelvesOptions.t() :: %PetstoreClient.Api.Options.ExportShelvesOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_body: %{optional(String.t()) => term()} | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.FindPetsBornOnOptions.t() :: %PetstoreClient.Api.Options.FindPetsBornOnOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_body: %{optional(String.t()) => term()} | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.FindPetsByStatusOptions.t() :: %PetstoreClient.Api.Options.FindPetsByStatusOptions{born_after: Date.t() | nil, filter: map() | nil, headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, n2nd_page: integer() | nil, raw_body: %{optional(String.t()) => term()} | nil, raw_query: String.t() | nil, report_date: Date.t() | nil, status: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.FollowOrdersOptions.t() :: %PetstoreClient.Api.Options.FollowOrdersOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_body: %{optional(String.t()) => term()} | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
@@ -686,6 +690,7 @@
 @type PetstoreClient.Models.EpisodeEntry.TypeEnum.t() :: :episode
 @type PetstoreClient.Models.EpisodeEntry.t() :: %PetstoreClient.Models.EpisodeEntry{legacy_code: String.t(), type: PetstoreClient.Models.EpisodeEntry.TypeEnum.t()}
 @type PetstoreClient.Models.Error.t() :: %PetstoreClient.Models.Error{code: integer() | nil, message: String.t() | nil}
+@type PetstoreClient.Models.ExportShelvesResponse.t() :: term()
 @type PetstoreClient.Models.File.t() :: %PetstoreClient.Models.File{size: integer() | nil}
 @type PetstoreClient.Models.File2.t() :: %PetstoreClient.Models.File2{checksum: String.t() | nil}
 @type PetstoreClient.Models.FormatDefaults.t() :: %PetstoreClient.Models.FormatDefaults{alarm: Time.t() | nil, created_at: DateTime.t() | nil, created_on: Date.t() | nil, fee: Decimal.t() | nil, gateway: :inet.ip4_address() | nil, homepage: String.t() | nil, identifier: String.t() | nil, interval: Duration.t() | nil, relay: :inet.ip6_address() | nil, token: binary() | nil, total: Decimal.t() | nil}
@@ -1158,6 +1163,9 @@ def PetstoreClient.Api.StoreApi.export_orders_sequence_stream!/3 (t(), PetstoreC
 def PetstoreClient.Api.StoreApi.export_orders_sequence_stream/3 (t(), PetstoreClient.Api.Options.ExportOrdersSequenceOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.JsonLinesStream.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.StoreApi.export_orders_stream!/3 (t(), PetstoreClient.Api.Options.ExportOrdersOptions.t() | nil, keyword()) :: PetstoreClient.JsonLinesStream.t()
 def PetstoreClient.Api.StoreApi.export_orders_stream/3 (t(), PetstoreClient.Api.Options.ExportOrdersOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.JsonLinesStream.t()} | {:error, Exception.t()}
+def PetstoreClient.Api.StoreApi.export_shelves!/3 (t(), PetstoreClient.Api.Options.ExportShelvesOptions.t() | nil, keyword()) :: PetstoreClient.Models.ExportShelvesResponse.t()
+def PetstoreClient.Api.StoreApi.export_shelves/3 (t(), PetstoreClient.Api.Options.ExportShelvesOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.Models.ExportShelvesResponse.t()} | {:error, Exception.t()}
+def PetstoreClient.Api.StoreApi.export_shelves_with_http_info/3 (t(), PetstoreClient.Api.Options.ExportShelvesOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.StoreApi.follow_orders!/3 (t(), PetstoreClient.Api.Options.FollowOrdersOptions.t() | nil, keyword()) :: PetstoreClient.Models.Order.t()
 def PetstoreClient.Api.StoreApi.follow_orders/3 (t(), PetstoreClient.Api.Options.FollowOrdersOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.Models.Order.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.StoreApi.follow_orders_stream!/3 (t(), PetstoreClient.Api.Options.FollowOrdersOptions.t() | nil, keyword()) :: PetstoreClient.SseStream.t()
@@ -2018,6 +2026,11 @@ def PetstoreClient.Models.Error.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.Error.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.Error.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.Error.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.ExportShelvesResponse.as_reservation_receipt/1 (t()) :: PetstoreClient.Models.ReservationReceipt.t() | nil
+def PetstoreClient.Models.ExportShelvesResponse.build/1 (term()) :: term()
+def PetstoreClient.Models.ExportShelvesResponse.from_reservation_receipt/1 (PetstoreClient.Models.ReservationReceipt.t()) :: PetstoreClient.Models.ReservationReceipt.t()
+def PetstoreClient.Models.ExportShelvesResponse.openapi_one_of/0 () :: [atom(), ...]
+def PetstoreClient.Models.ExportShelvesResponse.reservation_receipt?/1 (t()) :: boolean()
 def PetstoreClient.Models.File.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.File.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.File.json_key_order/0 () :: [String.t()]
@@ -3236,6 +3249,7 @@ defmodule PetstoreClient.Api.Options.ExportOrderLinesOptions
 defmodule PetstoreClient.Api.Options.ExportOrderPartsOptions
 defmodule PetstoreClient.Api.Options.ExportOrdersOptions
 defmodule PetstoreClient.Api.Options.ExportOrdersSequenceOptions
+defmodule PetstoreClient.Api.Options.ExportShelvesOptions
 defmodule PetstoreClient.Api.Options.FindPetsBornOnOptions
 defmodule PetstoreClient.Api.Options.FindPetsByStatusOptions
 defmodule PetstoreClient.Api.Options.FollowOrdersOptions
@@ -3537,6 +3551,7 @@ defmodule PetstoreClient.Models.Environment
 defmodule PetstoreClient.Models.EpisodeEntry
 defmodule PetstoreClient.Models.EpisodeEntry.TypeEnum
 defmodule PetstoreClient.Models.Error
+defmodule PetstoreClient.Models.ExportShelvesResponse
 defmodule PetstoreClient.Models.File
 defmodule PetstoreClient.Models.File2
 defmodule PetstoreClient.Models.FormatDefaults
