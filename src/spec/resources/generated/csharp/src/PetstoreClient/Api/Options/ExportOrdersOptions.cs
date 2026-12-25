@@ -35,6 +35,15 @@ public sealed class ExportOrdersOptions
     public int? MaxRetries { get; init; }
 
     /// <summary>
+    /// Decides for this call only whether a failed attempt is sent again. It is asked before each
+    /// retry that is still possible, with the attempt that failed and whether the SDK would retry it
+    /// by its own rule, and its answer decides: false stops, true retries. It is not asked when no
+    /// retry is left, when the body can be sent only once, when the timeout leaves no time for the
+    /// wait, or after a timeout. What it throws ends the call. When null the rule of the SDK applies.
+    /// </summary>
+    public Func<RetryInfo, bool, bool>? ShouldRetry { get; init; }
+
+    /// <summary>
     /// Query text appended after the encoded query parameters exactly as written, for a
     /// parameter the specification does not declare. It may hold only URL query characters
     /// and complete percent-encodings.

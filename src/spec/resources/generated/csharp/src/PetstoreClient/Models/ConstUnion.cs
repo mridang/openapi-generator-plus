@@ -73,4 +73,32 @@ public abstract record ConstUnion
             );
         }
     }
+
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onConstChildA">Called with the held <c>ConstChildA</c>.</param>
+    /// <param name="onConstChildB">Called with the held <c>ConstChildB</c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(
+        Func<ConstChildA, TResult> onConstChildA,
+        Func<ConstChildB, TResult> onConstChildB
+    )
+    {
+        ArgumentNullException.ThrowIfNull(onConstChildA);
+        ArgumentNullException.ThrowIfNull(onConstChildB);
+        if (this is ConstChildA heldConstChildA)
+        {
+            return onConstChildA(heldConstChildA);
+        }
+        if (this is ConstChildB heldConstChildB)
+        {
+            return onConstChildB(heldConstChildB);
+        }
+        throw new InvalidOperationException("The ConstUnion union holds no declared variant");
+    }
 }

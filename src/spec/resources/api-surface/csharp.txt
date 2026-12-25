@@ -21,10 +21,10 @@ PetstoreClient.Api.BaseApi: protected PetstoreClient.Auth.IAuthenticator? Resolv
 PetstoreClient.Api.BaseApi: protected PetstoreClient.Auth.IAuthenticator? ResolveSchemeAuth(params string[] schemes)
 PetstoreClient.Api.BaseApi: protected PetstoreClient.Configuration Config { get; }
 PetstoreClient.Api.BaseApi: protected PetstoreClient.IApiClient ApiClient { get; }
-PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.ByteStream>> InvokeApiForStreamAsync(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, object?>? extraBody = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, System.Threading.CancellationToken cancellationToken = default)
-PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.ApiResult<T>> InvokeApiForResultAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, System.Type? returnType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, System.Func<int, string, T?>? decodeByStatus = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, object?>? extraBody = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, System.Threading.CancellationToken cancellationToken = default)
-PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<T>> InvokeApiForJsonLinesAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, object?>? extraBody = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, bool text = false, PetstoreClient.StreamOptions? streamOptions = null, bool recordSeparated = false, System.Threading.CancellationToken cancellationToken = default)
-PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.SseStream<T>> InvokeApiForSseAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, object?>? extraBody = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, string? terminator = null, bool text = false, PetstoreClient.StreamOptions? streamOptions = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.ByteStream>> InvokeApiForStreamAsync(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, object?>? extraBody = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, System.Func<PetstoreClient.RetryInfo, bool, bool>? shouldRetry = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.ApiResult<T>> InvokeApiForResultAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, System.Type? returnType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, System.Func<int, string, T?>? decodeByStatus = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, object?>? extraBody = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, System.Func<PetstoreClient.RetryInfo, bool, bool>? shouldRetry = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.JsonLinesStream<T>> InvokeApiForJsonLinesAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, object?>? extraBody = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, bool text = false, PetstoreClient.StreamOptions? streamOptions = null, bool recordSeparated = false, System.Func<PetstoreClient.RetryInfo, bool, bool>? shouldRetry = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<PetstoreClient.SseStream<T>> InvokeApiForSseAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, PetstoreClient.Auth.IAuthenticator? auth = null, bool rawBody = false, string? operationName = null, int? timeout = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? extraHeaders = null, int? maxRetries = null, string? rawQuery = null, System.Collections.Generic.IReadOnlyDictionary<string, object?>? extraBody = null, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Errors.ErrorFactory>? errorSchemas = null, string? operationId = null, string? urlTemplate = null, string? terminator = null, bool text = false, PetstoreClient.StreamOptions? streamOptions = null, System.Func<PetstoreClient.RetryInfo, bool, bool>? shouldRetry = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.BaseApi: protected System.Threading.Tasks.Task<T?> InvokeApiAsync<T>(string method, string path, System.Collections.Generic.Dictionary<string, object?> queryParams, System.Collections.Generic.Dictionary<string, string> headerParams, object? body, string[] accepts, string contentType, System.Type? returnType, PetstoreClient.Auth.IAuthenticator? auth = null)
 PetstoreClient.Api.BaseApi: protected static bool IsValidCookieName(string name)
 PetstoreClient.Api.BaseApi: protected static bool IsValidCookieValue(string value)
@@ -334,12 +334,14 @@ PetstoreClient.Api.NoticesApi: public System.Threading.Tasks.Task<PetstoreClient
 PetstoreClient.Api.Options.AUDITR153Options: public .ctor()
 PetstoreClient.Api.Options.AUDITR153Options: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AUDITR153Options: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.AUDITR153Options: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.AUDITR153Options: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AUDITR153Options: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AUDITR153Options: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.AcknowledgeNoticeOptions: public .ctor()
 PetstoreClient.Api.Options.AcknowledgeNoticeOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AcknowledgeNoticeOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.AcknowledgeNoticeOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.AcknowledgeNoticeOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AcknowledgeNoticeOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AcknowledgeNoticeOptions: public string? RawQuery { get; init; }
@@ -347,6 +349,7 @@ PetstoreClient.Api.Options.AcknowledgeNoticeOptions: public string? Reference { 
 PetstoreClient.Api.Options.AddPetLabelFormOptions: public .ctor()
 PetstoreClient.Api.Options.AddPetLabelFormOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AddPetLabelFormOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.AddPetLabelFormOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.AddPetLabelFormOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AddPetLabelFormOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AddPetLabelFormOptions: public required string Label { get; init; }
@@ -354,18 +357,21 @@ PetstoreClient.Api.Options.AddPetLabelFormOptions: public string? RawQuery { get
 PetstoreClient.Api.Options.AddPetLabelOptions: public .ctor()
 PetstoreClient.Api.Options.AddPetLabelOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AddPetLabelOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.AddPetLabelOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.AddPetLabelOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AddPetLabelOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AddPetLabelOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.AddPetOptions: public .ctor()
 PetstoreClient.Api.Options.AddPetOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AddPetOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.AddPetOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.AddPetOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AddPetOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AddPetOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.AddPetPhotosOptions: public .ctor()
 PetstoreClient.Api.Options.AddPetPhotosOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AddPetPhotosOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.AddPetPhotosOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.AddPetPhotosOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AddPetPhotosOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AddPetPhotosOptions: public required PetstoreClient.Models.PhotoMetadata Metadata { get; init; }
@@ -374,12 +380,14 @@ PetstoreClient.Api.Options.AddPetPhotosOptions: public string? RawQuery { get; i
 PetstoreClient.Api.Options.AddPetTreatmentOptions: public .ctor()
 PetstoreClient.Api.Options.AddPetTreatmentOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AddPetTreatmentOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.AddPetTreatmentOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.AddPetTreatmentOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AddPetTreatmentOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AddPetTreatmentOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.AppendPetNoteOptions: public .ctor()
 PetstoreClient.Api.Options.AppendPetNoteOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AppendPetNoteOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.AppendPetNoteOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.AppendPetNoteOptions: public bool? Pinned { get; init; }
 PetstoreClient.Api.Options.AppendPetNoteOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AppendPetNoteOptions: public int? Timeout { get; init; }
@@ -388,12 +396,14 @@ PetstoreClient.Api.Options.AppendPetNoteOptions: public string? RawQuery { get; 
 PetstoreClient.Api.Options.AttachNoticeImageOptions: public .ctor()
 PetstoreClient.Api.Options.AttachNoticeImageOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AttachNoticeImageOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.AttachNoticeImageOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.AttachNoticeImageOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AttachNoticeImageOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AttachNoticeImageOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.AttachPetFilesOptions: public .ctor()
 PetstoreClient.Api.Options.AttachPetFilesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AttachPetFilesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.AttachPetFilesOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.AttachPetFilesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AttachPetFilesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AttachPetFilesOptions: public required PetstoreClient.BodySource File { get; init; }
@@ -402,6 +412,7 @@ PetstoreClient.Api.Options.AttachPetFilesOptions: public string? RawQuery { get;
 PetstoreClient.Api.Options.AttachPetImageOptions: public .ctor()
 PetstoreClient.Api.Options.AttachPetImageOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AttachPetImageOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.AttachPetImageOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.AttachPetImageOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AttachPetImageOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AttachPetImageOptions: public required PetstoreClient.BodySource Image { get; init; }
@@ -412,36 +423,42 @@ PetstoreClient.Api.Options.AttachPetImageOptions: public string? RawQuery { get;
 PetstoreClient.Api.Options.AuditShelvesOptions: public .ctor()
 PetstoreClient.Api.Options.AuditShelvesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.AuditShelvesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.AuditShelvesOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.AuditShelvesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AuditShelvesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AuditShelvesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.CountShelvesOptions: public .ctor()
 PetstoreClient.Api.Options.CountShelvesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.CountShelvesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.CountShelvesOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.CountShelvesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.CountShelvesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.CountShelvesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.CreateAccountOptions: public .ctor()
 PetstoreClient.Api.Options.CreateAccountOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.CreateAccountOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.CreateAccountOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.CreateAccountOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.CreateAccountOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.CreateAccountOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.CreateAdoptionOptions: public .ctor()
 PetstoreClient.Api.Options.CreateAdoptionOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.CreateAdoptionOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.CreateAdoptionOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.CreateAdoptionOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.CreateAdoptionOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.CreateAdoptionOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.DeleteOrderOptions: public .ctor()
 PetstoreClient.Api.Options.DeleteOrderOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.DeleteOrderOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.DeleteOrderOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.DeleteOrderOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.DeleteOrderOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.DeleteOrderOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.DeletePetOptions: public .ctor()
 PetstoreClient.Api.Options.DeletePetOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.DeletePetOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.DeletePetOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.DeletePetOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.DeletePetOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.DeletePetOptions: public string? ApiKey { get; init; }
@@ -449,36 +466,42 @@ PetstoreClient.Api.Options.DeletePetOptions: public string? RawQuery { get; init
 PetstoreClient.Api.Options.DownloadPetDocumentOptions: public .ctor()
 PetstoreClient.Api.Options.DownloadPetDocumentOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.DownloadPetDocumentOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.DownloadPetDocumentOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.DownloadPetDocumentOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.DownloadPetDocumentOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.DownloadPetDocumentOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ExportOrderLinesOptions: public .ctor()
 PetstoreClient.Api.Options.ExportOrderLinesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ExportOrderLinesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ExportOrderLinesOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.ExportOrderLinesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ExportOrderLinesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ExportOrderLinesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ExportOrderPartsOptions: public .ctor()
 PetstoreClient.Api.Options.ExportOrderPartsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ExportOrderPartsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ExportOrderPartsOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.ExportOrderPartsOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ExportOrderPartsOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ExportOrderPartsOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ExportOrdersOptions: public .ctor()
 PetstoreClient.Api.Options.ExportOrdersOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ExportOrdersOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ExportOrdersOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.ExportOrdersOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ExportOrdersOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ExportOrdersOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ExportOrdersSequenceOptions: public .ctor()
 PetstoreClient.Api.Options.ExportOrdersSequenceOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ExportOrdersSequenceOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ExportOrdersSequenceOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.ExportOrdersSequenceOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ExportOrdersSequenceOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ExportOrdersSequenceOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.FindPetsBornOnOptions: public .ctor()
 PetstoreClient.Api.Options.FindPetsBornOnOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.FindPetsBornOnOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.FindPetsBornOnOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.FindPetsBornOnOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.FindPetsBornOnOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.FindPetsBornOnOptions: public string? RawQuery { get; init; }
@@ -488,6 +511,7 @@ PetstoreClient.Api.Options.FindPetsByStatusOptions: public System.Collections.Ge
 PetstoreClient.Api.Options.FindPetsByStatusOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.FindPetsByStatusOptions: public System.DateOnly? BornAfter { get; init; }
 PetstoreClient.Api.Options.FindPetsByStatusOptions: public System.DateOnly? ReportDate { get; init; }
+PetstoreClient.Api.Options.FindPetsByStatusOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.FindPetsByStatusOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.FindPetsByStatusOptions: public int? N2ndPage { get; init; }
 PetstoreClient.Api.Options.FindPetsByStatusOptions: public int? Timeout { get; init; }
@@ -496,12 +520,14 @@ PetstoreClient.Api.Options.FindPetsByStatusOptions: public string? Status { get;
 PetstoreClient.Api.Options.FollowOrdersOptions: public .ctor()
 PetstoreClient.Api.Options.FollowOrdersOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.FollowOrdersOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.FollowOrdersOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.FollowOrdersOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.FollowOrdersOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.FollowOrdersOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetAdoptionOptions: public .ctor()
 PetstoreClient.Api.Options.GetAdoptionOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetAdoptionOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetAdoptionOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetAdoptionOptions: public decimal? MaxFee { get; init; }
 PetstoreClient.Api.Options.GetAdoptionOptions: public decimal? MinFee { get; init; }
 PetstoreClient.Api.Options.GetAdoptionOptions: public int? MaxRetries { get; init; }
@@ -510,6 +536,7 @@ PetstoreClient.Api.Options.GetAdoptionOptions: public string? RawQuery { get; in
 PetstoreClient.Api.Options.GetAuditTrailOptions: public .ctor()
 PetstoreClient.Api.Options.GetAuditTrailOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetAuditTrailOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetAuditTrailOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetAuditTrailOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetAuditTrailOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetAuditTrailOptions: public string? RawQuery { get; init; }
@@ -518,54 +545,63 @@ PetstoreClient.Api.Options.GetBySwatchOptions: public PetstoreClient.Models.Swat
 PetstoreClient.Api.Options.GetBySwatchOptions: public PetstoreClient.Models.Swatch? QuerySwatch { get; init; }
 PetstoreClient.Api.Options.GetBySwatchOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetBySwatchOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetBySwatchOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetBySwatchOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetBySwatchOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetBySwatchOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetCurrentTaskOptions: public .ctor()
 PetstoreClient.Api.Options.GetCurrentTaskOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetCurrentTaskOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetCurrentTaskOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetCurrentTaskOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetCurrentTaskOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetCurrentTaskOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetDefaultsOptions: public .ctor()
 PetstoreClient.Api.Options.GetDefaultsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetDefaultsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetDefaultsOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetDefaultsOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetDefaultsOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetDefaultsOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetDepartmentOptions: public .ctor()
 PetstoreClient.Api.Options.GetDepartmentOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetDepartmentOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetDepartmentOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetDepartmentOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetDepartmentOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetDepartmentOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetExternalPetInfoOptions: public .ctor()
 PetstoreClient.Api.Options.GetExternalPetInfoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetExternalPetInfoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetExternalPetInfoOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetExternalPetInfoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetExternalPetInfoOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetExternalPetInfoOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetFallbackOptions: public .ctor()
 PetstoreClient.Api.Options.GetFallbackOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetFallbackOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetFallbackOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetFallbackOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetFallbackOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetFallbackOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetGroupedCategoriesOptions: public .ctor()
 PetstoreClient.Api.Options.GetGroupedCategoriesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetGroupedCategoriesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetGroupedCategoriesOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetGroupedCategoriesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetGroupedCategoriesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetGroupedCategoriesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetInventoryOptions: public .ctor()
 PetstoreClient.Api.Options.GetInventoryOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetInventoryOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetInventoryOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetInventoryOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetInventoryOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetInventoryOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetLedgerEntryOptions: public .ctor()
 PetstoreClient.Api.Options.GetLedgerEntryOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetLedgerEntryOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetLedgerEntryOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetLedgerEntryOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetLedgerEntryOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetLedgerEntryOptions: public string? AccountId2 { get; init; }
@@ -573,12 +609,14 @@ PetstoreClient.Api.Options.GetLedgerEntryOptions: public string? RawQuery { get;
 PetstoreClient.Api.Options.GetMatrixOptions: public .ctor()
 PetstoreClient.Api.Options.GetMatrixOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetMatrixOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetMatrixOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetMatrixOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetMatrixOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetMatrixOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetMemberOptions: public .ctor()
 PetstoreClient.Api.Options.GetMemberOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetMemberOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetMemberOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetMemberOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetMemberOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetMemberOptions: public string? RawQuery { get; init; }
@@ -588,6 +626,7 @@ PetstoreClient.Api.Options.GetMemo404ResponseHeaders: public string? XRequestId 
 PetstoreClient.Api.Options.GetMemoOptions: public .ctor()
 PetstoreClient.Api.Options.GetMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetMemoOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetMemoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetMemoOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetMemoOptions: public string? RawQuery { get; init; }
@@ -601,18 +640,21 @@ PetstoreClient.Api.Options.GetMemoServerResponseHeaders: public string? XTraceId
 PetstoreClient.Api.Options.GetMultiServerPetInfoOptions: public .ctor()
 PetstoreClient.Api.Options.GetMultiServerPetInfoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetMultiServerPetInfoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetMultiServerPetInfoOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetMultiServerPetInfoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetMultiServerPetInfoOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetMultiServerPetInfoOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetNativeAmountOptions: public .ctor()
 PetstoreClient.Api.Options.GetNativeAmountOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetNativeAmountOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetNativeAmountOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetNativeAmountOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetNativeAmountOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetNativeAmountOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetNativeValuesOptions: public .ctor()
 PetstoreClient.Api.Options.GetNativeValuesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetNativeValuesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetNativeValuesOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetNativeValuesOptions: public System.Net.IPAddress? Address4 { get; init; }
 PetstoreClient.Api.Options.GetNativeValuesOptions: public System.Net.IPAddress? XAddress6 { get; init; }
 PetstoreClient.Api.Options.GetNativeValuesOptions: public System.TimeSpan? Delay { get; init; }
@@ -625,12 +667,14 @@ PetstoreClient.Api.Options.GetNativeValuesOptions: public string? RawQuery { get
 PetstoreClient.Api.Options.GetOrderByIdOptions: public .ctor()
 PetstoreClient.Api.Options.GetOrderByIdOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetOrderByIdOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetOrderByIdOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetOrderByIdOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetOrderByIdOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetOrderByIdOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetOrderByTrackingIdOptions: public .ctor()
 PetstoreClient.Api.Options.GetOrderByTrackingIdOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetOrderByTrackingIdOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetOrderByTrackingIdOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetOrderByTrackingIdOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetOrderByTrackingIdOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetOrderByTrackingIdOptions: public required System.DateTimeOffset Since { get; init; }
@@ -639,24 +683,28 @@ PetstoreClient.Api.Options.GetOrderByTrackingIdOptions: public string? RawQuery 
 PetstoreClient.Api.Options.GetPetAvatarOptions: public .ctor()
 PetstoreClient.Api.Options.GetPetAvatarOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetPetAvatarOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarThumbnailOptions: public .ctor()
 PetstoreClient.Api.Options.GetPetAvatarThumbnailOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarThumbnailOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetPetAvatarThumbnailOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarThumbnailOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarThumbnailOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetPetAvatarThumbnailOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetPetByIdOptions: public .ctor()
 PetstoreClient.Api.Options.GetPetByIdOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetByIdOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetPetByIdOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetPetByIdOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetByIdOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetPetByIdOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetPetByNameOptions: public .ctor()
 PetstoreClient.Api.Options.GetPetByNameOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetByNameOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetPetByNameOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetPetByNameOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetByNameOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetPetByNameOptions: public required string Category { get; init; }
@@ -665,6 +713,7 @@ PetstoreClient.Api.Options.GetPetByNameOptions: public string? RawQuery { get; i
 PetstoreClient.Api.Options.GetPetByNoteOptions: public .ctor()
 PetstoreClient.Api.Options.GetPetByNoteOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetByNoteOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetPetByNoteOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetPetByNoteOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetByNoteOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetPetByNoteOptions: public required long? Rank { get; init; }
@@ -673,24 +722,28 @@ PetstoreClient.Api.Options.GetPetByNoteOptions: public string? RawQuery { get; i
 PetstoreClient.Api.Options.GetPetPassportOptions: public .ctor()
 PetstoreClient.Api.Options.GetPetPassportOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetPassportOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetPetPassportOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetPetPassportOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetPassportOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetPetPassportOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoJpegOptions: public .ctor()
 PetstoreClient.Api.Options.GetPetPhotoJpegOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoJpegOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetPetPhotoJpegOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoJpegOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoJpegOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoJpegOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoOptions: public .ctor()
 PetstoreClient.Api.Options.GetPetPhotoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetPetPhotoOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoPngOptions: public .ctor()
 PetstoreClient.Api.Options.GetPetPhotoPngOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoPngOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetPetPhotoPngOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoPngOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoPngOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetPetPhotoPngOptions: public string? RawQuery { get; init; }
@@ -698,6 +751,7 @@ PetstoreClient.Api.Options.GetPetSummaryOptions: public .ctor()
 PetstoreClient.Api.Options.GetPetSummaryOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetPetSummaryOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetPetSummaryOptions: public System.Collections.Generic.List<System.DateOnly>? Days { get; init; }
+PetstoreClient.Api.Options.GetPetSummaryOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetPetSummaryOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetPetSummaryOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetPetSummaryOptions: public required string Session { get; init; }
@@ -711,6 +765,7 @@ PetstoreClient.Api.Options.GetPetTagOptions: public System.Collections.Generic.I
 PetstoreClient.Api.Options.GetPetTagOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetPetTagOptions: public System.Collections.Generic.List<string>? Colors { get; init; }
 PetstoreClient.Api.Options.GetPetTagOptions: public System.Collections.Generic.List<string>? Sizes { get; init; }
+PetstoreClient.Api.Options.GetPetTagOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetPetTagOptions: public byte[]? Fingerprint { get; init; }
 PetstoreClient.Api.Options.GetPetTagOptions: public byte[]? XFingerprint { get; init; }
 PetstoreClient.Api.Options.GetPetTagOptions: public int? MaxRetries { get; init; }
@@ -721,18 +776,21 @@ PetstoreClient.Api.Options.GetPetTagOptions: public string? Revision { get; init
 PetstoreClient.Api.Options.GetProjectOptions: public .ctor()
 PetstoreClient.Api.Options.GetProjectOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetProjectOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetProjectOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetProjectOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetProjectOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetProjectOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetRangeOptions: public .ctor()
 PetstoreClient.Api.Options.GetRangeOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetRangeOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetRangeOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetRangeOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetRangeOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetRangeOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetStagingPetInfoOptions: public .ctor()
 PetstoreClient.Api.Options.GetStagingPetInfoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetStagingPetInfoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetStagingPetInfoOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetStagingPetInfoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetStagingPetInfoOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetStagingPetInfoOptions: public string? RawQuery { get; init; }
@@ -740,36 +798,42 @@ PetstoreClient.Api.Options.GetStockItemOptions: public .ctor()
 PetstoreClient.Api.Options.GetStockItemOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetStockItemOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetStockItemOptions: public System.DateTimeOffset? AsOf { get; init; }
+PetstoreClient.Api.Options.GetStockItemOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetStockItemOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetStockItemOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetStockItemOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetSwatchGroupsOptions: public .ctor()
 PetstoreClient.Api.Options.GetSwatchGroupsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetSwatchGroupsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetSwatchGroupsOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetSwatchGroupsOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetSwatchGroupsOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetSwatchGroupsOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetSwatchOptions: public .ctor()
 PetstoreClient.Api.Options.GetSwatchOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetSwatchOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetSwatchOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetSwatchOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetSwatchOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetSwatchOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetTimestampGroupsOptions: public .ctor()
 PetstoreClient.Api.Options.GetTimestampGroupsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetTimestampGroupsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetTimestampGroupsOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetTimestampGroupsOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetTimestampGroupsOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetTimestampGroupsOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetTreeOptions: public .ctor()
 PetstoreClient.Api.Options.GetTreeOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetTreeOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetTreeOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetTreeOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetTreeOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetTreeOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetUpstreamOptions: public .ctor()
 PetstoreClient.Api.Options.GetUpstreamOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetUpstreamOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.GetUpstreamOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetUpstreamOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetUpstreamOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetUpstreamOptions: public string? RawQuery { get; init; }
@@ -777,6 +841,7 @@ PetstoreClient.Api.Options.GetWorkspaceOptions: public .ctor()
 PetstoreClient.Api.Options.GetWorkspaceOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.GetWorkspaceOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.GetWorkspaceOptions: public System.Collections.Generic.List<string>? Expand { get; init; }
+PetstoreClient.Api.Options.GetWorkspaceOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.GetWorkspaceOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetWorkspaceOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetWorkspaceOptions: public required PetstoreClient.Models.GetWorkspaceWindowParameter Window { get; init; }
@@ -784,6 +849,7 @@ PetstoreClient.Api.Options.GetWorkspaceOptions: public string? RawQuery { get; i
 PetstoreClient.Api.Options.HeadMemoOptions: public .ctor()
 PetstoreClient.Api.Options.HeadMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.HeadMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.HeadMemoOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.HeadMemoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.HeadMemoOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.HeadMemoOptions: public string? RawQuery { get; init; }
@@ -792,12 +858,14 @@ PetstoreClient.Api.Options.HeadMemoResponseHeaders: public static PetstoreClient
 PetstoreClient.Api.Options.ListNativeAmountsOptions: public .ctor()
 PetstoreClient.Api.Options.ListNativeAmountsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListNativeAmountsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ListNativeAmountsOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.ListNativeAmountsOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ListNativeAmountsOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ListNativeAmountsOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ListPetArchiveOptions: public .ctor()
 PetstoreClient.Api.Options.ListPetArchiveOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetArchiveOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ListPetArchiveOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.ListPetArchiveOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ListPetArchiveOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ListPetArchiveOptions: public string? Cursor { get; init; }
@@ -806,6 +874,7 @@ PetstoreClient.Api.Options.ListPetCatalogOptions: public .ctor()
 PetstoreClient.Api.Options.ListPetCatalogOptions: public PetstoreClient.Models.Bucket? Bucket { get; init; }
 PetstoreClient.Api.Options.ListPetCatalogOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetCatalogOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ListPetCatalogOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.ListPetCatalogOptions: public int? Limit { get; init; }
 PetstoreClient.Api.Options.ListPetCatalogOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ListPetCatalogOptions: public int? Timeout { get; init; }
@@ -814,6 +883,7 @@ PetstoreClient.Api.Options.ListPetCatalogOptions: public string? RawQuery { get;
 PetstoreClient.Api.Options.ListPetEventsOptions: public .ctor()
 PetstoreClient.Api.Options.ListPetEventsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetEventsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ListPetEventsOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.ListPetEventsOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ListPetEventsOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ListPetEventsOptions: public string? RawQuery { get; init; }
@@ -821,6 +891,7 @@ PetstoreClient.Api.Options.ListPetEventsOptions: public string? Since { get; ini
 PetstoreClient.Api.Options.ListPetFeedOptions: public .ctor()
 PetstoreClient.Api.Options.ListPetFeedOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetFeedOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ListPetFeedOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.ListPetFeedOptions: public int? Limit { get; init; }
 PetstoreClient.Api.Options.ListPetFeedOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ListPetFeedOptions: public int? Timeout { get; init; }
@@ -830,6 +901,7 @@ PetstoreClient.Api.Options.ListPetFeedResponseHeaders: public string? Link { get
 PetstoreClient.Api.Options.ListPetMatchesOptions: public .ctor()
 PetstoreClient.Api.Options.ListPetMatchesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetMatchesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ListPetMatchesOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.ListPetMatchesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ListPetMatchesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ListPetMatchesOptions: public string? Cursor { get; init; }
@@ -837,6 +909,7 @@ PetstoreClient.Api.Options.ListPetMatchesOptions: public string? RawQuery { get;
 PetstoreClient.Api.Options.ListPetNextUrlOptions: public .ctor()
 PetstoreClient.Api.Options.ListPetNextUrlOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetNextUrlOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ListPetNextUrlOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.ListPetNextUrlOptions: public int? Limit { get; init; }
 PetstoreClient.Api.Options.ListPetNextUrlOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ListPetNextUrlOptions: public int? Timeout { get; init; }
@@ -844,6 +917,7 @@ PetstoreClient.Api.Options.ListPetNextUrlOptions: public string? RawQuery { get;
 PetstoreClient.Api.Options.ListPetNotesOptions: public .ctor()
 PetstoreClient.Api.Options.ListPetNotesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetNotesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ListPetNotesOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.ListPetNotesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ListPetNotesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ListPetNotesOptions: public string? Pos { get; init; }
@@ -851,6 +925,7 @@ PetstoreClient.Api.Options.ListPetNotesOptions: public string? RawQuery { get; i
 PetstoreClient.Api.Options.ListPetOffsetsOptions: public .ctor()
 PetstoreClient.Api.Options.ListPetOffsetsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetOffsetsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ListPetOffsetsOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.ListPetOffsetsOptions: public int? Limit { get; init; }
 PetstoreClient.Api.Options.ListPetOffsetsOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ListPetOffsetsOptions: public int? Offset { get; init; }
@@ -859,6 +934,7 @@ PetstoreClient.Api.Options.ListPetOffsetsOptions: public string? RawQuery { get;
 PetstoreClient.Api.Options.ListPetPageNumbersOptions: public .ctor()
 PetstoreClient.Api.Options.ListPetPageNumbersOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetPageNumbersOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ListPetPageNumbersOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.ListPetPageNumbersOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ListPetPageNumbersOptions: public int? Page { get; init; }
 PetstoreClient.Api.Options.ListPetPageNumbersOptions: public int? PerPage { get; init; }
@@ -867,6 +943,7 @@ PetstoreClient.Api.Options.ListPetPageNumbersOptions: public string? RawQuery { 
 PetstoreClient.Api.Options.ListPetsAfterOptions: public .ctor()
 PetstoreClient.Api.Options.ListPetsAfterOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ListPetsAfterOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ListPetsAfterOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.ListPetsAfterOptions: public int? Limit { get; init; }
 PetstoreClient.Api.Options.ListPetsAfterOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ListPetsAfterOptions: public int? Timeout { get; init; }
@@ -876,6 +953,7 @@ PetstoreClient.Api.Options.LookupAccountOptions: public .ctor()
 PetstoreClient.Api.Options.LookupAccountOptions: public PetstoreClient.SecretString? XAccountPin { get; init; }
 PetstoreClient.Api.Options.LookupAccountOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.LookupAccountOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.LookupAccountOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.LookupAccountOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.LookupAccountOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.LookupAccountOptions: public required PetstoreClient.SecretString Passphrase { get; init; }
@@ -883,6 +961,7 @@ PetstoreClient.Api.Options.LookupAccountOptions: public string? RawQuery { get; 
 PetstoreClient.Api.Options.OptionsMemoOptions: public .ctor()
 PetstoreClient.Api.Options.OptionsMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.OptionsMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.OptionsMemoOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.OptionsMemoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.OptionsMemoOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.OptionsMemoOptions: public string? RawQuery { get; init; }
@@ -891,6 +970,7 @@ PetstoreClient.Api.Options.OptionsMemoResponseHeaders: public string? Allow { ge
 PetstoreClient.Api.Options.PatchMemoOptions: public .ctor()
 PetstoreClient.Api.Options.PatchMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.PatchMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.PatchMemoOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.PatchMemoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.PatchMemoOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.PatchMemoOptions: public string? RawQuery { get; init; }
@@ -902,12 +982,14 @@ PetstoreClient.Api.Options.PatchMemoResponseHeaders: public static PetstoreClien
 PetstoreClient.Api.Options.PingHealthOptions: public .ctor()
 PetstoreClient.Api.Options.PingHealthOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.PingHealthOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.PingHealthOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.PingHealthOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.PingHealthOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.PingHealthOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.PlaceOrderOptions: public .ctor()
 PetstoreClient.Api.Options.PlaceOrderOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.PlaceOrderOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.PlaceOrderOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.PlaceOrderOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.PlaceOrderOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.PlaceOrderOptions: public string? RawQuery { get; init; }
@@ -915,6 +997,7 @@ PetstoreClient.Api.Options.PlanShelvesOptions: public .ctor()
 PetstoreClient.Api.Options.PlanShelvesOptions: public System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<PetstoreClient.Models.ShelfLabel>>? Labels { get; init; }
 PetstoreClient.Api.Options.PlanShelvesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.PlanShelvesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.PlanShelvesOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.PlanShelvesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.PlanShelvesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.PlanShelvesOptions: public required System.Collections.Generic.Dictionary<string, PetstoreClient.Models.ShelfSlot> Slots { get; init; }
@@ -922,36 +1005,42 @@ PetstoreClient.Api.Options.PlanShelvesOptions: public string? RawQuery { get; in
 PetstoreClient.Api.Options.PostNoteOptions: public .ctor()
 PetstoreClient.Api.Options.PostNoteOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.PostNoteOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.PostNoteOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.PostNoteOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.PostNoteOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.PostNoteOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.PostNoteXmlOptions: public .ctor()
 PetstoreClient.Api.Options.PostNoteXmlOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.PostNoteXmlOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.PostNoteXmlOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.PostNoteXmlOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.PostNoteXmlOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.PostNoteXmlOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ProbeHealthOptions: public .ctor()
 PetstoreClient.Api.Options.ProbeHealthOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ProbeHealthOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ProbeHealthOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.ProbeHealthOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ProbeHealthOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ProbeHealthOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ReadPetAsMachineOptions: public .ctor()
 PetstoreClient.Api.Options.ReadPetAsMachineOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ReadPetAsMachineOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ReadPetAsMachineOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.ReadPetAsMachineOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ReadPetAsMachineOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ReadPetAsMachineOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.RecordPetCatalogEntryOptions: public .ctor()
 PetstoreClient.Api.Options.RecordPetCatalogEntryOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.RecordPetCatalogEntryOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.RecordPetCatalogEntryOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.RecordPetCatalogEntryOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.RecordPetCatalogEntryOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.RecordPetCatalogEntryOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.RegisterPetWebhookOptions: public .ctor()
 PetstoreClient.Api.Options.RegisterPetWebhookOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.RegisterPetWebhookOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.RegisterPetWebhookOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.RegisterPetWebhookOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.RegisterPetWebhookOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.RegisterPetWebhookOptions: public object? Filter { get; init; }
@@ -961,12 +1050,14 @@ PetstoreClient.Api.Options.RegisterPetWebhookOptions: public string? RawQuery { 
 PetstoreClient.Api.Options.ReserveStockOptions: public .ctor()
 PetstoreClient.Api.Options.ReserveStockOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.ReserveStockOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ReserveStockOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.ReserveStockOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.ReserveStockOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.ReserveStockOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.SchedulePetReminderOptions: public .ctor()
 PetstoreClient.Api.Options.SchedulePetReminderOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SchedulePetReminderOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.SchedulePetReminderOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.SchedulePetReminderOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SchedulePetReminderOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SchedulePetReminderOptions: public long? SnoozeMinutes { get; init; }
@@ -976,6 +1067,7 @@ PetstoreClient.Api.Options.SearchDocumentsOptions: public .ctor()
 PetstoreClient.Api.Options.SearchDocumentsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SearchDocumentsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.SearchDocumentsOptions: public System.Collections.Generic.List<string>? ContentTypes { get; init; }
+PetstoreClient.Api.Options.SearchDocumentsOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.SearchDocumentsOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SearchDocumentsOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SearchDocumentsOptions: public string? RawQuery { get; init; }
@@ -985,6 +1077,7 @@ PetstoreClient.Api.Options.SearchPetsByOwnerOptions: public System.Collections.G
 PetstoreClient.Api.Options.SearchPetsByOwnerOptions: public System.Collections.Generic.List<PetstoreClient.Models.Tag>? Owners { get; init; }
 PetstoreClient.Api.Options.SearchPetsByOwnerOptions: public System.Collections.Generic.List<long>? Ids { get; init; }
 PetstoreClient.Api.Options.SearchPetsByOwnerOptions: public System.Collections.Generic.List<string>? Tags { get; init; }
+PetstoreClient.Api.Options.SearchPetsByOwnerOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.SearchPetsByOwnerOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SearchPetsByOwnerOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SearchPetsByOwnerOptions: public required string Owner { get; init; }
@@ -996,6 +1089,7 @@ PetstoreClient.Api.Options.SearchStoreOptions: public System.Collections.Generic
 PetstoreClient.Api.Options.SearchStoreOptions: public System.Collections.Generic.HashSet<string>? Labels { get; init; }
 PetstoreClient.Api.Options.SearchStoreOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SearchStoreOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.SearchStoreOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.SearchStoreOptions: public System.TimeOnly? At { get; init; }
 PetstoreClient.Api.Options.SearchStoreOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SearchStoreOptions: public int? Timeout { get; init; }
@@ -1003,24 +1097,28 @@ PetstoreClient.Api.Options.SearchStoreOptions: public string? RawQuery { get; in
 PetstoreClient.Api.Options.SetPetAvatarJpegOptions: public .ctor()
 PetstoreClient.Api.Options.SetPetAvatarJpegOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarJpegOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.SetPetAvatarJpegOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarJpegOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarJpegOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarJpegOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarOptions: public .ctor()
 PetstoreClient.Api.Options.SetPetAvatarOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.SetPetAvatarOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarPngOptions: public .ctor()
 PetstoreClient.Api.Options.SetPetAvatarPngOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarPngOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.SetPetAvatarPngOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarPngOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarPngOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarPngOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarThumbnailOptions: public .ctor()
 PetstoreClient.Api.Options.SetPetAvatarThumbnailOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarThumbnailOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.SetPetAvatarThumbnailOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarThumbnailOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarThumbnailOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SetPetAvatarThumbnailOptions: public string? RawQuery { get; init; }
@@ -1033,6 +1131,7 @@ PetstoreClient.Api.Options.SetPetPreferencesOptions: public System.Collections.G
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public System.Collections.Generic.List<string>? Tags { get; init; }
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public System.DateOnly? RenewalDate { get; init; }
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public System.DateTimeOffset? Reminder { get; init; }
+PetstoreClient.Api.Options.SetPetPreferencesOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public System.TimeSpan? Snooze { get; init; }
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public bool? Urgent { get; init; }
 PetstoreClient.Api.Options.SetPetPreferencesOptions: public double? Ratio { get; init; }
@@ -1046,18 +1145,21 @@ PetstoreClient.Api.Options.SetPetPreferencesOptions: public string? Route { get;
 PetstoreClient.Api.Options.SubmitAllowanceOptions: public .ctor()
 PetstoreClient.Api.Options.SubmitAllowanceOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SubmitAllowanceOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.SubmitAllowanceOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.SubmitAllowanceOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SubmitAllowanceOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SubmitAllowanceOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.SubmitTicket0Options: public .ctor()
 PetstoreClient.Api.Options.SubmitTicket0Options: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SubmitTicket0Options: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.SubmitTicket0Options: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.SubmitTicket0Options: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SubmitTicket0Options: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SubmitTicket0Options: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.SubmitTicketOptions: public .ctor()
 PetstoreClient.Api.Options.SubmitTicketOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.SubmitTicketOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.SubmitTicketOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.SubmitTicketOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.SubmitTicketOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.SubmitTicketOptions: public string? RawQuery { get; init; }
@@ -1067,42 +1169,49 @@ PetstoreClient.Api.Options.SubmitTicketResponseHeaders: public static PetstoreCl
 PetstoreClient.Api.Options.TakeLockOptions: public .ctor()
 PetstoreClient.Api.Options.TakeLockOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.TakeLockOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.TakeLockOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.TakeLockOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.TakeLockOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.TakeLockOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.TicketsSettingsOptions: public .ctor()
 PetstoreClient.Api.Options.TicketsSettingsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.TicketsSettingsOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.TicketsSettingsOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.TicketsSettingsOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.TicketsSettingsOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.TicketsSettingsOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.TraceMemoOptions: public .ctor()
 PetstoreClient.Api.Options.TraceMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.TraceMemoOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.TraceMemoOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.TraceMemoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.TraceMemoOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.TraceMemoOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.UpdatePetOptions: public .ctor()
 PetstoreClient.Api.Options.UpdatePetOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.UpdatePetOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.UpdatePetOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.UpdatePetOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.UpdatePetOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.UpdatePetOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.UpdatePetProfileOptions: public .ctor()
 PetstoreClient.Api.Options.UpdatePetProfileOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.UpdatePetProfileOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.UpdatePetProfileOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.UpdatePetProfileOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.UpdatePetProfileOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.UpdatePetProfileOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.UploadAdoptionContractOptions: public .ctor()
 PetstoreClient.Api.Options.UploadAdoptionContractOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.UploadAdoptionContractOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.UploadAdoptionContractOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.UploadAdoptionContractOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.UploadAdoptionContractOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.UploadAdoptionContractOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.UploadPetCertificateOptions: public .ctor()
 PetstoreClient.Api.Options.UploadPetCertificateOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.UploadPetCertificateOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.UploadPetCertificateOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.UploadPetCertificateOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.UploadPetCertificateOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.UploadPetCertificateOptions: public required PetstoreClient.BodySource File { get; init; }
@@ -1110,6 +1219,7 @@ PetstoreClient.Api.Options.UploadPetCertificateOptions: public string? RawQuery 
 PetstoreClient.Api.Options.UploadPetDocumentOctetOptions: public .ctor()
 PetstoreClient.Api.Options.UploadPetDocumentOctetOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOctetOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.UploadPetDocumentOctetOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOctetOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOctetOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOctetOptions: public string? RawQuery { get; init; }
@@ -1118,6 +1228,7 @@ PetstoreClient.Api.Options.UploadPetDocumentOptions: public PetstoreClient.Model
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public System.DateTimeOffset? TakenAt { get; init; }
+PetstoreClient.Api.Options.UploadPetDocumentOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public bool? IsPrimary { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public int? Timeout { get; init; }
@@ -1129,24 +1240,28 @@ PetstoreClient.Api.Options.UploadPetDocumentOptions: public string? RawQuery { g
 PetstoreClient.Api.Options.UploadPetScanOptions: public .ctor()
 PetstoreClient.Api.Options.UploadPetScanOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.UploadPetScanOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.UploadPetScanOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.UploadPetScanOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.UploadPetScanOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.UploadPetScanOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.WatchNoticesOptions: public .ctor()
 PetstoreClient.Api.Options.WatchNoticesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.WatchNoticesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.WatchNoticesOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.WatchNoticesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.WatchNoticesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.WatchNoticesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.WatchOrderEnvelopesOptions: public .ctor()
 PetstoreClient.Api.Options.WatchOrderEnvelopesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.WatchOrderEnvelopesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.WatchOrderEnvelopesOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.WatchOrderEnvelopesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.WatchOrderEnvelopesOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.WatchOrderEnvelopesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.WatchOrdersOptions: public .ctor()
 PetstoreClient.Api.Options.WatchOrdersOptions: public System.Collections.Generic.IReadOnlyDictionary<string, object?>? RawBody { get; init; }
 PetstoreClient.Api.Options.WatchOrdersOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.WatchOrdersOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.Api.Options.WatchOrdersOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.WatchOrdersOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.WatchOrdersOptions: public string? RawQuery { get; init; }
@@ -1606,8 +1721,8 @@ PetstoreClient.CallOutcome: public static bool op_Equality(PetstoreClient.CallOu
 PetstoreClient.CallOutcome: public static bool op_Inequality(PetstoreClient.CallOutcome? left, PetstoreClient.CallOutcome? right)
 PetstoreClient.CallOutcome: public void Deconstruct(out int StatusCode, out PetstoreClient.ResponseHeaders Headers, out System.Exception Error, out System.TimeSpan Duration)
 PetstoreClient.Client: public .ctor(PetstoreClient.Auth.IAuthenticator authenticator)
-PetstoreClient.Client: public .ctor(PetstoreClient.Auth.IAuthenticator authenticator, PetstoreClient.TransportOptions? transportOptions, PetstoreClient.ICallHook? callHook = null)
-PetstoreClient.Client: public .ctor(string host, PetstoreClient.Auth.PetStoreBasicAuthenticator? petStoreBasic = null, PetstoreClient.Auth.AdminBasicAuthenticator? adminBasic = null, PetstoreClient.Auth.ArchiveDigestAuthenticator? archiveDigest = null, PetstoreClient.Auth.PetStoreBearerAuthenticator? petStoreBearer = null, PetstoreClient.Auth.ServiceTokenAuthenticator? serviceToken = null, PetstoreClient.Auth.ApiKeyHeaderAuthenticator? apiKeyHeader = null, PetstoreClient.Auth.InternalApiKeyAuthenticator? internalApiKey = null, PetstoreClient.Auth.ApiKeyQueryAuthenticator? apiKeyQuery = null, PetstoreClient.Auth.SessionCookieAuthenticator? sessionCookie = null, PetstoreClient.Auth.ApiKeySchemeAuthenticator? apiKey = null, PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator? machineAuth = null, PetstoreClient.Auth.OAuth.LegacyAuthPasswordAuthenticator? legacyAuth = null, PetstoreClient.Auth.OAuth.UserAuthAuthorizationCodeAuthenticator? userAuth = null, PetstoreClient.Auth.OAuth.BrowserAuthImplicitAuthenticator? browserAuth = null, PetstoreClient.Auth.OAuth.DeviceAuthDeviceAuthorizationAuthenticator? deviceAuth = null, PetstoreClient.Auth.OAuth.AdoptionAuthAuthorizationCodeAuthenticator? adoptionAuth = null, PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator? pkceAuth = null, PetstoreClient.Auth.OAuth.AdoptionClientAuthClientCredentialsAuthenticator? adoptionClientAuth = null, PetstoreClient.Auth.OAuth.SsoAuthAuthenticator? ssoAuth = null, PetstoreClient.Auth.OAuth.PartnerAuthClientCredentialsAuthenticator? partnerAuth = null, PetstoreClient.TransportOptions? transportOptions = null, PetstoreClient.ICallHook? callHook = null)
+PetstoreClient.Client: public .ctor(PetstoreClient.Auth.IAuthenticator authenticator, PetstoreClient.TransportOptions? transportOptions, PetstoreClient.ICallHook? callHook = null, System.Collections.Generic.IReadOnlyDictionary<string, object?>? defaultQueryParams = null)
+PetstoreClient.Client: public .ctor(string host, PetstoreClient.Auth.PetStoreBasicAuthenticator? petStoreBasic = null, PetstoreClient.Auth.AdminBasicAuthenticator? adminBasic = null, PetstoreClient.Auth.ArchiveDigestAuthenticator? archiveDigest = null, PetstoreClient.Auth.PetStoreBearerAuthenticator? petStoreBearer = null, PetstoreClient.Auth.ServiceTokenAuthenticator? serviceToken = null, PetstoreClient.Auth.ApiKeyHeaderAuthenticator? apiKeyHeader = null, PetstoreClient.Auth.InternalApiKeyAuthenticator? internalApiKey = null, PetstoreClient.Auth.ApiKeyQueryAuthenticator? apiKeyQuery = null, PetstoreClient.Auth.SessionCookieAuthenticator? sessionCookie = null, PetstoreClient.Auth.ApiKeySchemeAuthenticator? apiKey = null, PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator? machineAuth = null, PetstoreClient.Auth.OAuth.LegacyAuthPasswordAuthenticator? legacyAuth = null, PetstoreClient.Auth.OAuth.UserAuthAuthorizationCodeAuthenticator? userAuth = null, PetstoreClient.Auth.OAuth.BrowserAuthImplicitAuthenticator? browserAuth = null, PetstoreClient.Auth.OAuth.DeviceAuthDeviceAuthorizationAuthenticator? deviceAuth = null, PetstoreClient.Auth.OAuth.AdoptionAuthAuthorizationCodeAuthenticator? adoptionAuth = null, PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator? pkceAuth = null, PetstoreClient.Auth.OAuth.AdoptionClientAuthClientCredentialsAuthenticator? adoptionClientAuth = null, PetstoreClient.Auth.OAuth.SsoAuthAuthenticator? ssoAuth = null, PetstoreClient.Auth.OAuth.PartnerAuthClientCredentialsAuthenticator? partnerAuth = null, PetstoreClient.TransportOptions? transportOptions = null, PetstoreClient.ICallHook? callHook = null, System.Collections.Generic.IReadOnlyDictionary<string, object?>? defaultQueryParams = null)
 PetstoreClient.Client: public PetstoreClient.Api.AdoptionsApi Adoptions { get; }
 PetstoreClient.Client: public PetstoreClient.Api.DocumentsApi Documents { get; }
 PetstoreClient.Client: public PetstoreClient.Api.HealthApi Health { get; }
@@ -1617,12 +1732,13 @@ PetstoreClient.Client: public PetstoreClient.Api.ProblemsApi Problems { get; }
 PetstoreClient.Client: public PetstoreClient.Api.StoreApi Store { get; }
 PetstoreClient.Client: public PetstoreClient.Api.TasksApi Tasks { get; }
 PetstoreClient.Client: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<object?>> RequestAsync(string method, string path, System.Collections.Generic.IReadOnlyDictionary<string, object?>? query = null, System.Collections.Generic.IReadOnlyDictionary<string, string>? headers = null, object? body = null, PetstoreClient.RequestOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
-PetstoreClient.Client: public static PetstoreClient.Client FromEnvironment(string? host = null, string? token = null, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>? tokenProvider = null, PetstoreClient.TransportOptions? transportOptions = null, PetstoreClient.ICallHook? callHook = null)
-PetstoreClient.Client: public static PetstoreClient.Client WithAuthenticator(PetstoreClient.Auth.IAuthenticator authenticator, PetstoreClient.TransportOptions? transportOptions = null, PetstoreClient.ICallHook? callHook = null)
-PetstoreClient.Client: public static PetstoreClient.Client WithToken(string host, string accessToken, PetstoreClient.TransportOptions? transportOptions = null, PetstoreClient.ICallHook? callHook = null)
+PetstoreClient.Client: public static PetstoreClient.Client FromEnvironment(string? host = null, string? token = null, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>? tokenProvider = null, PetstoreClient.TransportOptions? transportOptions = null, PetstoreClient.ICallHook? callHook = null, System.Collections.Generic.IReadOnlyDictionary<string, object?>? defaultQueryParams = null)
+PetstoreClient.Client: public static PetstoreClient.Client WithAuthenticator(PetstoreClient.Auth.IAuthenticator authenticator, PetstoreClient.TransportOptions? transportOptions = null, PetstoreClient.ICallHook? callHook = null, System.Collections.Generic.IReadOnlyDictionary<string, object?>? defaultQueryParams = null)
+PetstoreClient.Client: public static PetstoreClient.Client WithToken(string host, string accessToken, PetstoreClient.TransportOptions? transportOptions = null, PetstoreClient.ICallHook? callHook = null, System.Collections.Generic.IReadOnlyDictionary<string, object?>? defaultQueryParams = null)
 PetstoreClient.Client: public void Dispose()
-PetstoreClient.Configuration: public .ctor(string baseUrl = "/api/v3", System.Collections.Generic.Dictionary<string, string>? defaultHeaders = null, PetstoreClient.ICallHook? callHook = null, bool validateConstraints = false)
+PetstoreClient.Configuration: public .ctor(string baseUrl = "/api/v3", System.Collections.Generic.Dictionary<string, string>? defaultHeaders = null, PetstoreClient.ICallHook? callHook = null, bool validateConstraints = false, System.Collections.Generic.IReadOnlyDictionary<string, object?>? defaultQueryParams = null)
 PetstoreClient.Configuration: public PetstoreClient.ICallHook? CallHook { get; }
+PetstoreClient.Configuration: public System.Collections.Generic.IReadOnlyDictionary<string, object?> DefaultQueryParams { get; }
 PetstoreClient.Configuration: public System.Collections.Generic.IReadOnlyDictionary<string, string> DefaultHeaders { get; }
 PetstoreClient.Configuration: public bool ValidateConstraints { get; }
 PetstoreClient.Configuration: public override string ToString()
@@ -1635,6 +1751,7 @@ PetstoreClient.ConfigurationBuilder: public PetstoreClient.ConfigurationBuilder 
 PetstoreClient.ConfigurationBuilder: public PetstoreClient.ConfigurationBuilder CallHook(PetstoreClient.ICallHook? callHook)
 PetstoreClient.ConfigurationBuilder: public PetstoreClient.ConfigurationBuilder DefaultHeader(string name, string value)
 PetstoreClient.ConfigurationBuilder: public PetstoreClient.ConfigurationBuilder DefaultHeaders(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string, string>> headers)
+PetstoreClient.ConfigurationBuilder: public PetstoreClient.ConfigurationBuilder DefaultQueryParams(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string, object?>> parameters)
 PetstoreClient.ConfigurationBuilder: public PetstoreClient.ConfigurationBuilder Server(PetstoreClient.ServerConfiguration serverConfig, System.Collections.Generic.Dictionary<string, string>? variables = null)
 PetstoreClient.ConfigurationBuilder: public PetstoreClient.ConfigurationBuilder ValidateConstraints(bool validateConstraints)
 PetstoreClient.DefaultApiClient: public .ctor()
@@ -1642,10 +1759,12 @@ PetstoreClient.DefaultApiClient: public .ctor(PetstoreClient.TransportOptions tr
 PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body)
 PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect)
 PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, System.Threading.CancellationToken cancellationToken)
+PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, System.Action<PetstoreClient.RetryInfo>? onRetry, System.Func<PetstoreClient.RetryInfo, bool, bool>? shouldRetry, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, System.Action<PetstoreClient.RetryInfo>? onRetry, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, bool noDefaultHeaders, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, System.Threading.CancellationToken cancellationToken)
+PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiStreamResponse> SendStreamingAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, int? idleTimeout, System.Action<PetstoreClient.RetryInfo>? onRetry, System.Func<PetstoreClient.RetryInfo, bool, bool>? shouldRetry, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiStreamResponse> SendStreamingAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, int? idleTimeout, System.Action<PetstoreClient.RetryInfo>? onRetry, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.DefaultApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiStreamResponse> SendStreamingAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, int? idleTimeout, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.DefaultApiClient: public System.TimeProvider TimeProvider { get; }
@@ -1861,10 +1980,12 @@ PetstoreClient.Errors.UpstreamFailureException: public virtual PetstoreClient.Mo
 PetstoreClient.IApiClient: public System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body)
 PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect)
 PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, System.Threading.CancellationToken cancellationToken)
+PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, System.Action<PetstoreClient.RetryInfo>? onRetry, System.Func<PetstoreClient.RetryInfo, bool, bool>? shouldRetry, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, System.Action<PetstoreClient.RetryInfo>? onRetry, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, bool noRedirect, bool noDefaultHeaders, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, System.Threading.CancellationToken cancellationToken)
+PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiStreamResponse> SendStreamingAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, int? idleTimeout, System.Action<PetstoreClient.RetryInfo>? onRetry, System.Func<PetstoreClient.RetryInfo, bool, bool>? shouldRetry, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiStreamResponse> SendStreamingAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, int? idleTimeout, System.Action<PetstoreClient.RetryInfo>? onRetry, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.IApiClient: public default System.Threading.Tasks.Task<PetstoreClient.ApiStreamResponse> SendStreamingAsync(string method, System.Uri url, System.Collections.Generic.Dictionary<string, string> headers, object? body, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>>>? refreshHeaders, int? timeout, int? maxRetries, int? idleTimeout, System.Threading.CancellationToken cancellationToken)
 PetstoreClient.IApiClient: public default System.TimeProvider TimeProvider { get; }
@@ -1995,6 +2116,7 @@ PetstoreClient.Models.AdoptionResult: protected .ctor()
 PetstoreClient.Models.AdoptionResult: protected .ctor(PetstoreClient.Models.AdoptionResult original)
 PetstoreClient.Models.AdoptionResult: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.AdoptionResult: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.AdoptionResult: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.ApprovedAdoption, TResult?> onApprovedAdoption, System.Func<PetstoreClient.Models.RejectedAdoption, TResult?> onRejectedAdoption)
 PetstoreClient.Models.AdoptionResult: public override bool Equals(object? obj)
 PetstoreClient.Models.AdoptionResult: public override int GetHashCode()
 PetstoreClient.Models.AdoptionResult: public override string ToString()
@@ -2024,6 +2146,7 @@ PetstoreClient.Models.AliasContainers: public static bool op_Inequality(Petstore
 PetstoreClient.Models.AliasContainers: public virtual bool Equals(PetstoreClient.Models.AliasContainers? other)
 PetstoreClient.Models.AliasOfUnion: public .ctor(object value)
 PetstoreClient.Models.AliasOfUnion: public PetstoreClient.Models.Note? AsNote()
+PetstoreClient.Models.AliasOfUnion: public TResult? Match<TResult>(System.Func<string, TResult?> onString, System.Func<PetstoreClient.Models.Note, TResult?> onNote)
 PetstoreClient.Models.AliasOfUnion: public bool Equals(PetstoreClient.Models.AliasOfUnion? other)
 PetstoreClient.Models.AliasOfUnion: public bool IsNote()
 PetstoreClient.Models.AliasOfUnion: public bool IsString()
@@ -2181,6 +2304,7 @@ PetstoreClient.Models.Audit: public virtual bool Equals(PetstoreClient.Models.Au
 PetstoreClient.Models.AuditShelvesResponse: public .ctor(object value)
 PetstoreClient.Models.AuditShelvesResponse: public System.Collections.Generic.Dictionary<string, object>? AsDictionaryStringObject()
 PetstoreClient.Models.AuditShelvesResponse: public System.Collections.Generic.List<PetstoreClient.Models.ShelfSlot>? AsListShelfSlot()
+PetstoreClient.Models.AuditShelvesResponse: public TResult? Match<TResult>(System.Func<System.Collections.Generic.List<PetstoreClient.Models.ShelfSlot>, TResult?> onListShelfSlot, System.Func<System.Collections.Generic.Dictionary<string, object>, TResult?> onDictionaryStringObject)
 PetstoreClient.Models.AuditShelvesResponse: public bool Equals(PetstoreClient.Models.AuditShelvesResponse? other)
 PetstoreClient.Models.AuditShelvesResponse: public bool IsDictionaryStringObject()
 PetstoreClient.Models.AuditShelvesResponse: public bool IsListShelfSlot()
@@ -2258,6 +2382,7 @@ PetstoreClient.Models.CatalogEntry: protected .ctor()
 PetstoreClient.Models.CatalogEntry: protected .ctor(PetstoreClient.Models.CatalogEntry original)
 PetstoreClient.Models.CatalogEntry: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.CatalogEntry: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.CatalogEntry: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.TrackEntry, TResult?> onTrackEntry, System.Func<PetstoreClient.Models.EpisodeEntry, TResult?> onEpisodeEntry)
 PetstoreClient.Models.CatalogEntry: public override bool Equals(object? obj)
 PetstoreClient.Models.CatalogEntry: public override int GetHashCode()
 PetstoreClient.Models.CatalogEntry: public override string ToString()
@@ -2358,6 +2483,7 @@ PetstoreClient.Models.ConstUnion: protected .ctor()
 PetstoreClient.Models.ConstUnion: protected .ctor(PetstoreClient.Models.ConstUnion original)
 PetstoreClient.Models.ConstUnion: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.ConstUnion: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.ConstUnion: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.ConstChildA, TResult?> onConstChildA, System.Func<PetstoreClient.Models.ConstChildB, TResult?> onConstChildB)
 PetstoreClient.Models.ConstUnion: public override bool Equals(object? obj)
 PetstoreClient.Models.ConstUnion: public override int GetHashCode()
 PetstoreClient.Models.ConstUnion: public override string ToString()
@@ -2367,6 +2493,7 @@ PetstoreClient.Models.ConstUnion: public virtual bool Equals(PetstoreClient.Mode
 PetstoreClient.Models.CountShelvesResponse: public .ctor(object value)
 PetstoreClient.Models.CountShelvesResponse: public PetstoreClient.Models.ShelfCounts? AsShelfCounts()
 PetstoreClient.Models.CountShelvesResponse: public System.Collections.Generic.Dictionary<string, PetstoreClient.Models.ShelfSlot>? AsDictionaryStringShelfSlot()
+PetstoreClient.Models.CountShelvesResponse: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.ShelfCounts, TResult?> onShelfCounts, System.Func<System.Collections.Generic.Dictionary<string, PetstoreClient.Models.ShelfSlot>, TResult?> onDictionaryStringShelfSlot)
 PetstoreClient.Models.CountShelvesResponse: public bool Equals(PetstoreClient.Models.CountShelvesResponse? other)
 PetstoreClient.Models.CountShelvesResponse: public bool IsDictionaryStringShelfSlot()
 PetstoreClient.Models.CountShelvesResponse: public bool IsShelfCounts()
@@ -2482,6 +2609,7 @@ PetstoreClient.Models.DefaultsMeasure: protected virtual bool PrintMembers(Syste
 PetstoreClient.Models.DefaultsMeasure: public .ctor(System.Collections.Generic.IReadOnlyList<object> matchedInstances)
 PetstoreClient.Models.DefaultsMeasure: public .ctor(object value)
 PetstoreClient.Models.DefaultsMeasure: public System.Collections.Generic.IReadOnlyList<object> MatchedInstances { get; }
+PetstoreClient.Models.DefaultsMeasure: public TResult? Match<TResult>(System.Func<string, TResult?> onString, System.Func<long, TResult?> onLong)
 PetstoreClient.Models.DefaultsMeasure: public bool IsLong()
 PetstoreClient.Models.DefaultsMeasure: public bool IsString()
 PetstoreClient.Models.DefaultsMeasure: public long? AsLong()
@@ -2550,6 +2678,7 @@ PetstoreClient.Models.DossierEither: public .ctor(object value)
 PetstoreClient.Models.DossierEither: public PetstoreClient.Models.DossierLetter? AsDossierLetter()
 PetstoreClient.Models.DossierEither: public PetstoreClient.Models.DossierParcel? AsDossierParcel()
 PetstoreClient.Models.DossierEither: public System.Collections.Generic.IReadOnlyList<object> MatchedInstances { get; }
+PetstoreClient.Models.DossierEither: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.DossierLetter, TResult?> onDossierLetter, System.Func<PetstoreClient.Models.DossierParcel, TResult?> onDossierParcel)
 PetstoreClient.Models.DossierEither: public bool IsDossierLetter()
 PetstoreClient.Models.DossierEither: public bool IsDossierParcel()
 PetstoreClient.Models.DossierEither: public object? ActualInstance { get; }
@@ -2569,6 +2698,7 @@ PetstoreClient.Models.DossierEnvelope: public .ctor(object value)
 PetstoreClient.Models.DossierEnvelope: public PetstoreClient.Models.DossierLetter? AsDossierLetter()
 PetstoreClient.Models.DossierEnvelope: public PetstoreClient.Models.DossierParcel? AsDossierParcel()
 PetstoreClient.Models.DossierEnvelope: public System.Collections.Generic.IReadOnlyList<object> MatchedInstances { get; }
+PetstoreClient.Models.DossierEnvelope: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.DossierLetter, TResult?> onDossierLetter, System.Func<PetstoreClient.Models.DossierParcel, TResult?> onDossierParcel)
 PetstoreClient.Models.DossierEnvelope: public bool IsDossierLetter()
 PetstoreClient.Models.DossierEnvelope: public bool IsDossierParcel()
 PetstoreClient.Models.DossierEnvelope: public object? ActualInstance { get; }
@@ -2597,6 +2727,7 @@ PetstoreClient.Models.DossierHighlight: public virtual bool Equals(PetstoreClien
 PetstoreClient.Models.DossierHighlightSubject: public .ctor(object value)
 PetstoreClient.Models.DossierHighlightSubject: public PetstoreClient.Models.DossierLetter? AsDossierLetter()
 PetstoreClient.Models.DossierHighlightSubject: public PetstoreClient.Models.DossierParcel? AsDossierParcel()
+PetstoreClient.Models.DossierHighlightSubject: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.DossierLetter, TResult?> onDossierLetter, System.Func<PetstoreClient.Models.DossierParcel, TResult?> onDossierParcel)
 PetstoreClient.Models.DossierHighlightSubject: public bool Equals(PetstoreClient.Models.DossierHighlightSubject? other)
 PetstoreClient.Models.DossierHighlightSubject: public bool IsDossierLetter()
 PetstoreClient.Models.DossierHighlightSubject: public bool IsDossierParcel()
@@ -2696,6 +2827,7 @@ PetstoreClient.Models.DossierSeconds: protected virtual bool PrintMembers(System
 PetstoreClient.Models.DossierSeconds: public .ctor(System.Collections.Generic.IReadOnlyList<object> matchedInstances)
 PetstoreClient.Models.DossierSeconds: public .ctor(object value)
 PetstoreClient.Models.DossierSeconds: public System.Collections.Generic.IReadOnlyList<object> MatchedInstances { get; }
+PetstoreClient.Models.DossierSeconds: public TResult? Match<TResult>(System.Func<decimal, TResult?> onDecimal, System.Func<decimal, TResult?> onDecimal2)
 PetstoreClient.Models.DossierSeconds: public bool IsDecimal()
 PetstoreClient.Models.DossierSeconds: public bool IsDecimal2()
 PetstoreClient.Models.DossierSeconds: public decimal? AsDecimal()
@@ -2778,6 +2910,7 @@ PetstoreClient.Models.DossierTag: public static bool op_Inequality(PetstoreClien
 PetstoreClient.Models.DossierTag: public string? Text { get; init; }
 PetstoreClient.Models.DossierTag: public virtual bool Equals(PetstoreClient.Models.DossierTag? other)
 PetstoreClient.Models.DossierVerdict: public .ctor(object value)
+PetstoreClient.Models.DossierVerdict: public TResult? Match<TResult>(System.Func<string, TResult?> onString, System.Func<string, TResult?> onString2)
 PetstoreClient.Models.DossierVerdict: public bool Equals(PetstoreClient.Models.DossierVerdict? other)
 PetstoreClient.Models.DossierVerdict: public bool IsString()
 PetstoreClient.Models.DossierVerdict: public bool IsString2()
@@ -2996,6 +3129,7 @@ PetstoreClient.Models.IPAM: public static bool op_Inequality(PetstoreClient.Mode
 PetstoreClient.Models.IPAM: public string? Driver { get; init; }
 PetstoreClient.Models.IPAM: public virtual bool Equals(PetstoreClient.Models.IPAM? other)
 PetstoreClient.Models.IdOrCode: public .ctor(object value)
+PetstoreClient.Models.IdOrCode: public TResult? Match<TResult>(System.Func<string, TResult?> onString, System.Func<string, TResult?> onString2)
 PetstoreClient.Models.IdOrCode: public bool Equals(PetstoreClient.Models.IdOrCode? other)
 PetstoreClient.Models.IdOrCode: public bool IsString()
 PetstoreClient.Models.IdOrCode: public bool IsString2()
@@ -3014,6 +3148,7 @@ PetstoreClient.Models.JournalEntry: public .ctor(object value)
 PetstoreClient.Models.JournalEntry: public PetstoreClient.Models.LinesEntry? AsLinesEntry()
 PetstoreClient.Models.JournalEntry: public PetstoreClient.Models.TextEntry? AsTextEntry()
 PetstoreClient.Models.JournalEntry: public System.Collections.Generic.IReadOnlyList<object> MatchedInstances { get; }
+PetstoreClient.Models.JournalEntry: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.TextEntry, TResult?> onTextEntry, System.Func<PetstoreClient.Models.LinesEntry, TResult?> onLinesEntry)
 PetstoreClient.Models.JournalEntry: public bool IsLinesEntry()
 PetstoreClient.Models.JournalEntry: public bool IsTextEntry()
 PetstoreClient.Models.JournalEntry: public object? ActualInstance { get; }
@@ -3039,6 +3174,7 @@ PetstoreClient.Models.Label: public virtual bool Equals(PetstoreClient.Models.La
 PetstoreClient.Models.LabelFilter: public .ctor(object value)
 PetstoreClient.Models.LabelFilter: public PetstoreClient.Models.LabelMatch? AsLabelMatch()
 PetstoreClient.Models.LabelFilter: public PetstoreClient.Models.LabelNot? AsLabelNot()
+PetstoreClient.Models.LabelFilter: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.LabelMatch, TResult?> onLabelMatch, System.Func<PetstoreClient.Models.LabelNot, TResult?> onLabelNot)
 PetstoreClient.Models.LabelFilter: public bool Equals(PetstoreClient.Models.LabelFilter? other)
 PetstoreClient.Models.LabelFilter: public bool IsLabelMatch()
 PetstoreClient.Models.LabelFilter: public bool IsLabelNot()
@@ -3073,6 +3209,7 @@ PetstoreClient.Models.LabelNot: public static bool op_Inequality(PetstoreClient.
 PetstoreClient.Models.LabelNot: public virtual bool Equals(PetstoreClient.Models.LabelNot? other)
 PetstoreClient.Models.LabelOrNote: public .ctor(object value)
 PetstoreClient.Models.LabelOrNote: public PetstoreClient.Models.Note? AsNote()
+PetstoreClient.Models.LabelOrNote: public TResult? Match<TResult>(System.Func<string, TResult?> onString, System.Func<PetstoreClient.Models.Note, TResult?> onNote)
 PetstoreClient.Models.LabelOrNote: public bool Equals(PetstoreClient.Models.LabelOrNote? other)
 PetstoreClient.Models.LabelOrNote: public bool IsNote()
 PetstoreClient.Models.LabelOrNote: public bool IsString()
@@ -3207,6 +3344,7 @@ PetstoreClient.Models.Model2faSettingsValueValue: public .ctor(object value)
 PetstoreClient.Models.Model2faSettingsValueValue: public PetstoreClient.Models.Note? AsNote()
 PetstoreClient.Models.Model2faSettingsValueValue: public PetstoreClient.Models.Tagged? AsTagged()
 PetstoreClient.Models.Model2faSettingsValueValue: public System.Collections.Generic.IReadOnlyList<object> MatchedInstances { get; }
+PetstoreClient.Models.Model2faSettingsValueValue: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.Note, TResult?> onNote, System.Func<PetstoreClient.Models.Tagged, TResult?> onTagged)
 PetstoreClient.Models.Model2faSettingsValueValue: public bool IsNote()
 PetstoreClient.Models.Model2faSettingsValueValue: public bool IsTagged()
 PetstoreClient.Models.Model2faSettingsValueValue: public object? ActualInstance { get; }
@@ -3414,6 +3552,7 @@ PetstoreClient.Models.Parcel: protected .ctor()
 PetstoreClient.Models.Parcel: protected .ctor(PetstoreClient.Models.Parcel original)
 PetstoreClient.Models.Parcel: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.Parcel: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.Parcel: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.Letter, TResult?> onLetter, System.Func<PetstoreClient.Models.Packet, TResult?> onPacket)
 PetstoreClient.Models.Parcel: public override bool Equals(object? obj)
 PetstoreClient.Models.Parcel: public override int GetHashCode()
 PetstoreClient.Models.Parcel: public override string ToString()
@@ -3447,6 +3586,7 @@ PetstoreClient.Models.ParcelListParcelsItem: public virtual bool Equals(Petstore
 PetstoreClient.Models.ParcelSeal: public .ctor(object value)
 PetstoreClient.Models.ParcelSeal: public PetstoreClient.Models.ParcelSealKeyed? AsParcelSealKeyed()
 PetstoreClient.Models.ParcelSeal: public System.Collections.Generic.Dictionary<string, object>? AsObject()
+PetstoreClient.Models.ParcelSeal: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.ParcelSealKeyed, TResult?> onParcelSealKeyed, System.Func<System.Collections.Generic.Dictionary<string, object>, TResult?> onObject)
 PetstoreClient.Models.ParcelSeal: public bool Equals(PetstoreClient.Models.ParcelSeal? other)
 PetstoreClient.Models.ParcelSeal: public bool IsObject()
 PetstoreClient.Models.ParcelSeal: public bool IsParcelSealKeyed()
@@ -3561,6 +3701,7 @@ PetstoreClient.Models.PetFood: protected .ctor()
 PetstoreClient.Models.PetFood: protected .ctor(PetstoreClient.Models.PetFood original)
 PetstoreClient.Models.PetFood: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.PetFood: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.PetFood: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.DryFood, TResult?> onDryFood, System.Func<PetstoreClient.Models.WetFood, TResult?> onWetFood)
 PetstoreClient.Models.PetFood: public override bool Equals(object? obj)
 PetstoreClient.Models.PetFood: public override int GetHashCode()
 PetstoreClient.Models.PetFood: public override string ToString()
@@ -3747,6 +3888,7 @@ PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecor
 PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: public string? Note { get; init; }
 PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: public virtual bool Equals(PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields? other)
 PetstoreClient.Models.PetTreatUpdate: public .ctor(object value)
+PetstoreClient.Models.PetTreatUpdate: public TResult? Match<TResult>(System.Func<string, TResult?> onString, System.Func<long, TResult?> onLong)
 PetstoreClient.Models.PetTreatUpdate: public bool Equals(PetstoreClient.Models.PetTreatUpdate? other)
 PetstoreClient.Models.PetTreatUpdate: public bool IsLong()
 PetstoreClient.Models.PetTreatUpdate: public bool IsString()
@@ -3765,6 +3907,7 @@ PetstoreClient.Models.PetTreatment: public .ctor(object value)
 PetstoreClient.Models.PetTreatment: public PetstoreClient.Models.Medication? AsMedication()
 PetstoreClient.Models.PetTreatment: public PetstoreClient.Models.Surgery? AsSurgery()
 PetstoreClient.Models.PetTreatment: public System.Collections.Generic.IReadOnlyList<object> MatchedInstances { get; }
+PetstoreClient.Models.PetTreatment: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.Medication, TResult?> onMedication, System.Func<PetstoreClient.Models.Surgery, TResult?> onSurgery)
 PetstoreClient.Models.PetTreatment: public bool IsMedication()
 PetstoreClient.Models.PetTreatment: public bool IsSurgery()
 PetstoreClient.Models.PetTreatment: public object? ActualInstance { get; }
@@ -3921,6 +4064,7 @@ PetstoreClient.Models.Priority: Number1 = 1
 PetstoreClient.Models.Priority: Number2 = 2
 PetstoreClient.Models.Priority: Number3 = 3
 PetstoreClient.Models.ProbeHealthProbeParameter: public .ctor(object value)
+PetstoreClient.Models.ProbeHealthProbeParameter: public TResult? Match<TResult>(System.Func<string, TResult?> onString, System.Func<long, TResult?> onLong)
 PetstoreClient.Models.ProbeHealthProbeParameter: public bool Equals(PetstoreClient.Models.ProbeHealthProbeParameter? other)
 PetstoreClient.Models.ProbeHealthProbeParameter: public bool IsLong()
 PetstoreClient.Models.ProbeHealthProbeParameter: public bool IsString()
@@ -3994,6 +4138,7 @@ PetstoreClient.Models.ReadingInlineLevel: protected virtual bool PrintMembers(Sy
 PetstoreClient.Models.ReadingInlineLevel: public .ctor(System.Collections.Generic.IReadOnlyList<object> matchedInstances)
 PetstoreClient.Models.ReadingInlineLevel: public .ctor(object value)
 PetstoreClient.Models.ReadingInlineLevel: public System.Collections.Generic.IReadOnlyList<object> MatchedInstances { get; }
+PetstoreClient.Models.ReadingInlineLevel: public TResult? Match<TResult>(System.Func<string, TResult?> onString, System.Func<long, TResult?> onLong)
 PetstoreClient.Models.ReadingInlineLevel: public bool IsLong()
 PetstoreClient.Models.ReadingInlineLevel: public bool IsString()
 PetstoreClient.Models.ReadingInlineLevel: public long? AsLong()
@@ -4013,6 +4158,7 @@ PetstoreClient.Models.ReadingLevel: protected virtual bool PrintMembers(System.T
 PetstoreClient.Models.ReadingLevel: public .ctor(System.Collections.Generic.IReadOnlyList<object> matchedInstances)
 PetstoreClient.Models.ReadingLevel: public .ctor(object value)
 PetstoreClient.Models.ReadingLevel: public System.Collections.Generic.IReadOnlyList<object> MatchedInstances { get; }
+PetstoreClient.Models.ReadingLevel: public TResult? Match<TResult>(System.Func<string, TResult?> onString, System.Func<long, TResult?> onLong)
 PetstoreClient.Models.ReadingLevel: public bool IsLong()
 PetstoreClient.Models.ReadingLevel: public bool IsString()
 PetstoreClient.Models.ReadingLevel: public long? AsLong()
@@ -4034,6 +4180,7 @@ PetstoreClient.Models.ReadingShape: public .ctor(object value)
 PetstoreClient.Models.ReadingShape: public System.Collections.Generic.Dictionary<string, string>? AsDictionaryStringString()
 PetstoreClient.Models.ReadingShape: public System.Collections.Generic.IReadOnlyList<object> MatchedInstances { get; }
 PetstoreClient.Models.ReadingShape: public System.Collections.Generic.List<string>? AsListString()
+PetstoreClient.Models.ReadingShape: public TResult? Match<TResult>(System.Func<System.Collections.Generic.List<string>, TResult?> onListString, System.Func<System.Collections.Generic.Dictionary<string, string>, TResult?> onDictionaryStringString)
 PetstoreClient.Models.ReadingShape: public bool IsDictionaryStringString()
 PetstoreClient.Models.ReadingShape: public bool IsListString()
 PetstoreClient.Models.ReadingShape: public object? ActualInstance { get; }
@@ -4046,6 +4193,7 @@ PetstoreClient.Models.ReadingShape: public static bool op_Equality(PetstoreClien
 PetstoreClient.Models.ReadingShape: public static bool op_Inequality(PetstoreClient.Models.ReadingShape? left, PetstoreClient.Models.ReadingShape? right)
 PetstoreClient.Models.ReadingShape: public virtual bool Equals(PetstoreClient.Models.ReadingShape? other)
 PetstoreClient.Models.Reference: public .ctor(object value)
+PetstoreClient.Models.Reference: public TResult? Match<TResult>(System.Func<long, TResult?> onLong, System.Func<string, TResult?> onString)
 PetstoreClient.Models.Reference: public bool Equals(PetstoreClient.Models.Reference? other)
 PetstoreClient.Models.Reference: public bool IsLong()
 PetstoreClient.Models.Reference: public bool IsString()
@@ -4137,6 +4285,7 @@ PetstoreClient.Models.ReservationReceipt: public virtual bool Equals(PetstoreCli
 PetstoreClient.Models.ReserveStockResponse: public .ctor(object value)
 PetstoreClient.Models.ReserveStockResponse: public PetstoreClient.Models.Reservation? AsReservation()
 PetstoreClient.Models.ReserveStockResponse: public PetstoreClient.Models.ReservationReceipt? AsReservationReceipt()
+PetstoreClient.Models.ReserveStockResponse: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.Reservation, TResult?> onReservation, System.Func<PetstoreClient.Models.ReservationReceipt, TResult?> onReservationReceipt)
 PetstoreClient.Models.ReserveStockResponse: public bool Equals(PetstoreClient.Models.ReserveStockResponse? other)
 PetstoreClient.Models.ReserveStockResponse: public bool IsReservation()
 PetstoreClient.Models.ReserveStockResponse: public bool IsReservationReceipt()
@@ -4193,6 +4342,7 @@ PetstoreClient.Models.Result: public static bool op_Equality(PetstoreClient.Mode
 PetstoreClient.Models.Result: public static bool op_Inequality(PetstoreClient.Models.Result? left, PetstoreClient.Models.Result? right)
 PetstoreClient.Models.Result: public virtual bool Equals(PetstoreClient.Models.Result? other)
 PetstoreClient.Models.RetentionLength: public .ctor(object value)
+PetstoreClient.Models.RetentionLength: public TResult? Match<TResult>(System.Func<string, TResult?> onString, System.Func<string, TResult?> onString2)
 PetstoreClient.Models.RetentionLength: public bool Equals(PetstoreClient.Models.RetentionLength? other)
 PetstoreClient.Models.RetentionLength: public bool IsString()
 PetstoreClient.Models.RetentionLength: public bool IsString2()
@@ -4259,6 +4409,7 @@ PetstoreClient.Models.SetPetAvatarRequest: public static bool op_Inequality(Pets
 PetstoreClient.Models.SetPetAvatarRequest: public virtual bool Equals(PetstoreClient.Models.SetPetAvatarRequest? other)
 PetstoreClient.Models.SetPetAvatarThumbnailRequest: public .ctor(object value)
 PetstoreClient.Models.SetPetAvatarThumbnailRequest: public System.Collections.Generic.List<byte[]>? AsListByte()
+PetstoreClient.Models.SetPetAvatarThumbnailRequest: public TResult? Match<TResult>(System.Func<byte[], TResult?> onByte, System.Func<System.Collections.Generic.List<byte[]>, TResult?> onListByte)
 PetstoreClient.Models.SetPetAvatarThumbnailRequest: public bool Equals(PetstoreClient.Models.SetPetAvatarThumbnailRequest? other)
 PetstoreClient.Models.SetPetAvatarThumbnailRequest: public bool IsByte()
 PetstoreClient.Models.SetPetAvatarThumbnailRequest: public bool IsListByte()
@@ -4386,6 +4537,7 @@ PetstoreClient.Models.SlotChoice2: public .ctor(object value)
 PetstoreClient.Models.SlotChoice2: public PetstoreClient.Models.SlotChoice? AsSlotChoice()
 PetstoreClient.Models.SlotChoice2: public System.Collections.Generic.Dictionary<string, object>? AsObject()
 PetstoreClient.Models.SlotChoice2: public System.Collections.Generic.IReadOnlyList<object> MatchedInstances { get; }
+PetstoreClient.Models.SlotChoice2: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.SlotChoice, TResult?> onSlotChoice, System.Func<System.Collections.Generic.Dictionary<string, object>, TResult?> onObject)
 PetstoreClient.Models.SlotChoice2: public bool IsObject()
 PetstoreClient.Models.SlotChoice2: public bool IsSlotChoice()
 PetstoreClient.Models.SlotChoice2: public object? ActualInstance { get; }
@@ -4400,6 +4552,7 @@ PetstoreClient.Models.SlotChoice2: public virtual bool Equals(PetstoreClient.Mod
 PetstoreClient.Models.SlotChoice: public .ctor(object value)
 PetstoreClient.Models.SlotChoice: public PetstoreClient.Models.NumberChoice? AsNumberChoice()
 PetstoreClient.Models.SlotChoice: public PetstoreClient.Models.TextChoice? AsTextChoice()
+PetstoreClient.Models.SlotChoice: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.TextChoice, TResult?> onTextChoice, System.Func<PetstoreClient.Models.NumberChoice, TResult?> onNumberChoice)
 PetstoreClient.Models.SlotChoice: public bool Equals(PetstoreClient.Models.SlotChoice? other)
 PetstoreClient.Models.SlotChoice: public bool IsNumberChoice()
 PetstoreClient.Models.SlotChoice: public bool IsTextChoice()
@@ -4589,6 +4742,7 @@ PetstoreClient.Models.Tagged: public virtual bool Equals(PetstoreClient.Models.T
 PetstoreClient.Models.Tally: public .ctor(object value)
 PetstoreClient.Models.Tally: public PetstoreClient.Models.Medication? AsMedication()
 PetstoreClient.Models.Tally: public System.Collections.Generic.Dictionary<string, int>? AsDictionaryStringInt()
+PetstoreClient.Models.Tally: public TResult? Match<TResult>(System.Func<System.Collections.Generic.Dictionary<string, int>, TResult?> onDictionaryStringInt, System.Func<PetstoreClient.Models.Medication, TResult?> onMedication)
 PetstoreClient.Models.Tally: public bool Equals(PetstoreClient.Models.Tally? other)
 PetstoreClient.Models.Tally: public bool IsDictionaryStringInt()
 PetstoreClient.Models.Tally: public bool IsMedication()
@@ -4662,6 +4816,7 @@ PetstoreClient.Models.TicketMood: Urgent = 1
 PetstoreClient.Models.TicketProof: public .ctor(object value)
 PetstoreClient.Models.TicketProof: public PetstoreClient.Models.TicketKeyProof? AsTicketKeyProof()
 PetstoreClient.Models.TicketProof: public System.Collections.Generic.Dictionary<string, object>? AsObject()
+PetstoreClient.Models.TicketProof: public TResult? Match<TResult>(System.Func<System.Collections.Generic.Dictionary<string, object>, TResult?> onObject, System.Func<PetstoreClient.Models.TicketKeyProof, TResult?> onTicketKeyProof)
 PetstoreClient.Models.TicketProof: public bool Equals(PetstoreClient.Models.TicketProof? other)
 PetstoreClient.Models.TicketProof: public bool IsObject()
 PetstoreClient.Models.TicketProof: public bool IsTicketKeyProof()
@@ -4687,6 +4842,7 @@ PetstoreClient.Models.TicketSettings: public virtual bool Equals(PetstoreClient.
 PetstoreClient.Models.TicketSettingsPace: public .ctor(object value)
 PetstoreClient.Models.TicketSettingsPace: public PetstoreClient.Models.TicketMood? AsTicketMood()
 PetstoreClient.Models.TicketSettingsPace: public PetstoreClient.Models.TicketTempo? AsTicketTempo()
+PetstoreClient.Models.TicketSettingsPace: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.TicketMood, TResult?> onTicketMood, System.Func<PetstoreClient.Models.TicketTempo, TResult?> onTicketTempo)
 PetstoreClient.Models.TicketSettingsPace: public bool Equals(PetstoreClient.Models.TicketSettingsPace? other)
 PetstoreClient.Models.TicketSettingsPace: public bool IsTicketMood()
 PetstoreClient.Models.TicketSettingsPace: public bool IsTicketTempo()
@@ -4703,6 +4859,7 @@ PetstoreClient.Models.Tier: Small = 0
 PetstoreClient.Models.TitledDiscriminatedMembers: public .ctor(object value)
 PetstoreClient.Models.TitledDiscriminatedMembers: public PetstoreClient.Models.DryFood? AsDryFood()
 PetstoreClient.Models.TitledDiscriminatedMembers: public PetstoreClient.Models.WetFood? AsWetFood()
+PetstoreClient.Models.TitledDiscriminatedMembers: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.DryFood, TResult?> onDryFood, System.Func<PetstoreClient.Models.WetFood, TResult?> onWetFood)
 PetstoreClient.Models.TitledDiscriminatedMembers: public bool Equals(PetstoreClient.Models.TitledDiscriminatedMembers? other)
 PetstoreClient.Models.TitledDiscriminatedMembers: public bool IsDryFood()
 PetstoreClient.Models.TitledDiscriminatedMembers: public bool IsWetFood()
@@ -4714,6 +4871,7 @@ PetstoreClient.Models.TitledDiscriminatedMembers: public static PetstoreClient.M
 PetstoreClient.Models.TitledMembers: public .ctor(object value)
 PetstoreClient.Models.TitledMembers: public PetstoreClient.Models.Note? AsNote()
 PetstoreClient.Models.TitledMembers: public PetstoreClient.Models.Tagged? AsTagged()
+PetstoreClient.Models.TitledMembers: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.Note, TResult?> onNote, System.Func<PetstoreClient.Models.Tagged, TResult?> onTagged)
 PetstoreClient.Models.TitledMembers: public bool Equals(PetstoreClient.Models.TitledMembers? other)
 PetstoreClient.Models.TitledMembers: public bool IsNote()
 PetstoreClient.Models.TitledMembers: public bool IsTagged()
@@ -4747,6 +4905,7 @@ PetstoreClient.Models.TracingConfiguration2: public string? WorkflowName { get; 
 PetstoreClient.Models.TracingConfiguration2: public virtual bool Equals(PetstoreClient.Models.TracingConfiguration2? other)
 PetstoreClient.Models.TracingConfiguration: public .ctor(object value)
 PetstoreClient.Models.TracingConfiguration: public PetstoreClient.Models.TracingConfiguration2? AsTracingConfiguration2()
+PetstoreClient.Models.TracingConfiguration: public TResult? Match<TResult>(System.Func<string, TResult?> onString, System.Func<PetstoreClient.Models.TracingConfiguration2, TResult?> onTracingConfiguration2)
 PetstoreClient.Models.TracingConfiguration: public bool Equals(PetstoreClient.Models.TracingConfiguration? other)
 PetstoreClient.Models.TracingConfiguration: public bool IsString()
 PetstoreClient.Models.TracingConfiguration: public bool IsTracingConfiguration2()
@@ -4776,6 +4935,7 @@ PetstoreClient.Models.TrackEntry: public virtual bool Equals(PetstoreClient.Mode
 PetstoreClient.Models.TreatmentChoice: public .ctor(object value)
 PetstoreClient.Models.TreatmentChoice: public PetstoreClient.Models.Medication? AsMedication()
 PetstoreClient.Models.TreatmentChoice: public PetstoreClient.Models.Surgery? AsSurgery()
+PetstoreClient.Models.TreatmentChoice: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.Medication, TResult?> onMedication, System.Func<PetstoreClient.Models.Surgery, TResult?> onSurgery)
 PetstoreClient.Models.TreatmentChoice: public bool Equals(PetstoreClient.Models.TreatmentChoice? other)
 PetstoreClient.Models.TreatmentChoice: public bool IsMedication()
 PetstoreClient.Models.TreatmentChoice: public bool IsSurgery()
@@ -4792,6 +4952,7 @@ PetstoreClient.Models.TreatmentRecord: public .ctor(object value)
 PetstoreClient.Models.TreatmentRecord: public PetstoreClient.Models.Medication? AsMedication()
 PetstoreClient.Models.TreatmentRecord: public PetstoreClient.Models.Surgery? AsSurgery()
 PetstoreClient.Models.TreatmentRecord: public System.Collections.Generic.IReadOnlyList<object> MatchedInstances { get; }
+PetstoreClient.Models.TreatmentRecord: public TResult? Match<TResult>(System.Func<PetstoreClient.Models.Surgery, TResult?> onSurgery, System.Func<PetstoreClient.Models.Medication, TResult?> onMedication)
 PetstoreClient.Models.TreatmentRecord: public bool IsMedication()
 PetstoreClient.Models.TreatmentRecord: public bool IsSurgery()
 PetstoreClient.Models.TreatmentRecord: public object? ActualInstance { get; }
@@ -5020,6 +5181,7 @@ PetstoreClient.Models.WorkspaceChannels: public .ctor(System.Collections.Generic
 PetstoreClient.Models.WorkspaceChannels: public .ctor(object value)
 PetstoreClient.Models.WorkspaceChannels: public System.Collections.Generic.IReadOnlyList<object> MatchedInstances { get; }
 PetstoreClient.Models.WorkspaceChannels: public System.Collections.Generic.List<string>? AsListString()
+PetstoreClient.Models.WorkspaceChannels: public TResult? Match<TResult>(System.Func<System.Collections.Generic.List<string>, TResult?> onListString, System.Func<bool, TResult?> onBool)
 PetstoreClient.Models.WorkspaceChannels: public bool IsBool()
 PetstoreClient.Models.WorkspaceChannels: public bool IsListString()
 PetstoreClient.Models.WorkspaceChannels: public bool? AsBool()
@@ -5081,6 +5243,7 @@ PetstoreClient.PatchValue<T>: public static PetstoreClient.PatchValue<T?> op_Imp
 PetstoreClient.PatchValue<T>: public static bool op_Equality(PetstoreClient.PatchValue<T?> left, PetstoreClient.PatchValue<T?> right)
 PetstoreClient.PatchValue<T>: public static bool op_Inequality(PetstoreClient.PatchValue<T?> left, PetstoreClient.PatchValue<T?> right)
 PetstoreClient.RequestOptions: public .ctor()
+PetstoreClient.RequestOptions: public System.Func<PetstoreClient.RetryInfo, bool, bool>? ShouldRetry { get; init; }
 PetstoreClient.RequestOptions: public int? MaxRetries { get; init; }
 PetstoreClient.RequestOptions: public int? Timeout { get; init; }
 PetstoreClient.ResponseHeaders: public PetstoreClient.ResponseHeaders Without(string name)

@@ -448,6 +448,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -535,6 +536,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -639,6 +641,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -775,6 +778,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -877,6 +881,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -961,6 +966,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -1088,6 +1094,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -1228,6 +1235,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -1317,6 +1325,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -1440,6 +1449,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -1550,6 +1560,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -1648,6 +1659,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -1802,6 +1814,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -1915,6 +1928,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -2028,6 +2042,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -2120,6 +2135,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -2222,6 +2238,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -2348,6 +2365,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -2522,6 +2540,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -2663,6 +2682,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -2765,6 +2785,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -2875,6 +2896,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -2985,6 +3007,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -3095,6 +3118,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -3302,6 +3326,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -3569,6 +3594,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -3682,6 +3708,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -3777,6 +3804,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -3902,6 +3930,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -4029,6 +4058,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -4168,6 +4198,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: pageUrl == null ? options?.RawQuery : null
             )
@@ -4291,6 +4322,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -4402,6 +4434,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: pageUrl == null ? options?.RawQuery : null
             )
@@ -4526,6 +4559,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -4668,6 +4702,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -4811,6 +4846,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -4954,6 +4990,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -5050,6 +5087,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -5114,6 +5152,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -5221,6 +5260,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -5305,6 +5345,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -5438,6 +5479,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -5572,6 +5614,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -5750,6 +5793,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -5866,6 +5910,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -5950,6 +5995,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -6034,6 +6080,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -6122,6 +6169,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -6313,6 +6361,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -6421,6 +6470,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -6502,6 +6552,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -6622,6 +6673,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -6766,6 +6818,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -6873,6 +6926,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -7019,6 +7073,7 @@ public class PetApi : BaseApi, IPetApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )

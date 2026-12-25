@@ -68,6 +68,36 @@ public class AuditShelvesResponse(object value)
         return ActualInstance is Dictionary<string, object> variant ? variant : null;
     }
 
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onListShelfSlot">Called with the held <c><![CDATA[List<ShelfSlot>]]></c>.</param>
+    /// <param name="onDictionaryStringObject">Called with the held <c><![CDATA[Dictionary<string, object>]]></c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(
+        Func<List<ShelfSlot>, TResult> onListShelfSlot,
+        Func<Dictionary<string, object>, TResult> onDictionaryStringObject
+    )
+    {
+        ArgumentNullException.ThrowIfNull(onListShelfSlot);
+        ArgumentNullException.ThrowIfNull(onDictionaryStringObject);
+        if (AsListShelfSlot() is { } heldListShelfSlot)
+        {
+            return onListShelfSlot(heldListShelfSlot);
+        }
+        if (AsDictionaryStringObject() is { } heldDictionaryStringObject)
+        {
+            return onDictionaryStringObject(heldDictionaryStringObject);
+        }
+        throw new InvalidOperationException(
+            "The AuditShelvesResponse union holds no declared variant"
+        );
+    }
+
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
         false || ActualInstance is List<ShelfSlot> || ActualInstance is Dictionary<string, object>;
 

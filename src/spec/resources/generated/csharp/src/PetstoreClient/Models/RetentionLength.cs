@@ -65,6 +65,31 @@ public class RetentionLength(object value)
         return ActualInstance is string variant ? variant : null;
     }
 
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onString">Called with the held <c>string</c>.</param>
+    /// <param name="onString2">Called with the held <c>string</c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(Func<string, TResult> onString, Func<string, TResult> onString2)
+    {
+        ArgumentNullException.ThrowIfNull(onString);
+        ArgumentNullException.ThrowIfNull(onString2);
+        if (AsString() is { } heldString)
+        {
+            return onString(heldString);
+        }
+        if (AsString2() is { } heldString2)
+        {
+            return onString2(heldString2);
+        }
+        throw new InvalidOperationException("The RetentionLength union holds no declared variant");
+    }
+
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
         false || ActualInstance is string || ActualInstance is string;
 

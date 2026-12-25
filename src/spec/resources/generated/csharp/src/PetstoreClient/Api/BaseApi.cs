@@ -250,6 +250,7 @@ public abstract class BaseApi
     /// The spec path template of the operation, handed to the call hook; null falls
     /// back to <paramref name="path"/>.
     /// </param>
+    /// <param name="shouldRetry">Decides for this call whether a failed attempt is sent again, or null for the rule of the SDK.</param>
     /// <param name="cancellationToken">Token that cancels the request.</param>
     protected global::System.Threading.Tasks.Task<ApiResult<T>> InvokeApiForResultAsync<T>(
         string method,
@@ -272,6 +273,7 @@ public abstract class BaseApi
         IReadOnlyDictionary<string, ErrorFactory>? errorSchemas = null,
         string? operationId = null,
         string? urlTemplate = null,
+        Func<RetryInfo, bool, bool>? shouldRetry = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -292,6 +294,7 @@ public abstract class BaseApi
             timeout,
             extraHeaders,
             maxRetries,
+            shouldRetry,
             rawQuery,
             extraBody,
             errorSchemas,
@@ -332,6 +335,7 @@ public abstract class BaseApi
     /// <param name="errorSchemas">The operation's error factories by declared status, or null.</param>
     /// <param name="operationId">The operation id exactly as the spec writes it, handed to the call hook.</param>
     /// <param name="urlTemplate">The spec path template of the operation, handed to the call hook.</param>
+    /// <param name="shouldRetry">Decides for this call whether a failed attempt is sent again, or null for the rule of the SDK.</param>
     /// <param name="cancellationToken">Token that cancels the request and, later, the open stream.</param>
     /// <returns>The result whose data is the open <see cref="ByteStream"/>; its raw body is empty.</returns>
     protected global::System.Threading.Tasks.Task<ApiResult<ByteStream>> InvokeApiForStreamAsync(
@@ -353,6 +357,7 @@ public abstract class BaseApi
         IReadOnlyDictionary<string, ErrorFactory>? errorSchemas = null,
         string? operationId = null,
         string? urlTemplate = null,
+        Func<RetryInfo, bool, bool>? shouldRetry = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -373,6 +378,7 @@ public abstract class BaseApi
             timeout,
             extraHeaders,
             maxRetries,
+            shouldRetry,
             rawQuery,
             extraBody,
             errorSchemas,
@@ -414,6 +420,7 @@ public abstract class BaseApi
     /// <param name="urlTemplate">The spec path template of the operation, handed to the call hook.</param>
     /// <param name="text">True when each line is delivered as text and not decoded.</param>
     /// <param name="streamOptions">The stream settings, or null for the defaults.</param>
+    /// <param name="shouldRetry">Decides for this call whether a failed attempt is sent again, or null for the rule of the SDK.</param>
     /// <param name="cancellationToken">Token that cancels the request and, later, the open stream.</param>
     /// <param name="recordSeparated">True when the body is a JSON text sequence (RFC 7464), not JSON Lines.</param>
     /// <returns>The open stream of items.</returns>
@@ -441,6 +448,7 @@ public abstract class BaseApi
         bool text = false,
         StreamOptions? streamOptions = null,
         bool recordSeparated = false,
+        Func<RetryInfo, bool, bool>? shouldRetry = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -462,6 +470,7 @@ public abstract class BaseApi
                 timeout,
                 extraHeaders,
                 maxRetries,
+                shouldRetry,
                 rawQuery,
                 extraBody,
                 errorSchemas,
@@ -517,6 +526,7 @@ public abstract class BaseApi
     /// <param name="terminator">A data value that ends the stream and is not delivered, or null.</param>
     /// <param name="text">True when the data is delivered as text and not decoded.</param>
     /// <param name="streamOptions">The stream settings, or null for the defaults.</param>
+    /// <param name="shouldRetry">Decides for this call whether a failed attempt is sent again, or null for the rule of the SDK.</param>
     /// <param name="cancellationToken">Token that cancels the first request and, later, the open stream.</param>
     /// <returns>The open stream of events.</returns>
     protected global::System.Threading.Tasks.Task<SseStream<T>> InvokeApiForSseAsync<T>(
@@ -541,6 +551,7 @@ public abstract class BaseApi
         string? terminator = null,
         bool text = false,
         StreamOptions? streamOptions = null,
+        Func<RetryInfo, bool, bool>? shouldRetry = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -585,6 +596,7 @@ public abstract class BaseApi
                     timeout,
                     extraHeaders,
                     maxRetries,
+                    shouldRetry,
                     rawQuery,
                     extraBody,
                     errorSchemas,
@@ -821,6 +833,7 @@ public abstract class BaseApi
         int? timeout,
         IReadOnlyDictionary<string, string>? extraHeaders,
         int? maxRetries,
+        Func<RetryInfo, bool, bool>? shouldRetry,
         string? rawQuery,
         IReadOnlyDictionary<string, object?>? extraBody,
         IReadOnlyDictionary<string, ErrorFactory>? errorSchemas,
@@ -943,17 +956,9 @@ public abstract class BaseApi
         {
             url += (url.Contains('?', StringComparison.Ordinal) ? "&" : "?") + query;
         }
-        if (!string.IsNullOrEmpty(rawQuery))
-        {
-            /* D208: the raw query goes after the encoded query exactly as written. */
-            int mark = url.IndexOf('?', StringComparison.Ordinal);
-            url +=
-                (
-                    mark < 0 ? "?"
-                    : mark == url.Length - 1 ? ""
-                    : "&"
-                ) + rawQuery;
-        }
+        url = WithDefaultQuery(url, rawQuery);
+        /* D208: the raw query goes after the encoded query exactly as written. */
+        url = AppendQuery(url, rawQuery);
 
         /* Every multipart/* body (form-data, mixed, ...) is a form-style
            Dictionary sent as parts. Only multipart/form-data leaves the
@@ -1332,6 +1337,7 @@ public abstract class BaseApi
                         maxRetries,
                         idleTimeout,
                         onRetry,
+                        shouldRetry,
                         cancellationToken
                     )
                     .ConfigureAwait(false);
@@ -1353,6 +1359,7 @@ public abstract class BaseApi
                         timeout,
                         maxRetries,
                         onRetry,
+                        shouldRetry,
                         cancellationToken
                     )
                     .ConfigureAwait(false);
@@ -1417,6 +1424,7 @@ public abstract class BaseApi
                                 maxRetries,
                                 idleTimeout,
                                 onRetry,
+                                shouldRetry,
                                 cancellationToken
                             )
                             .ConfigureAwait(false);
@@ -1438,6 +1446,7 @@ public abstract class BaseApi
                                 timeout,
                                 maxRetries,
                                 onRetry,
+                                shouldRetry,
                                 cancellationToken
                             )
                             .ConfigureAwait(false);
@@ -1768,6 +1777,7 @@ public abstract class BaseApi
         int? timeout,
         int? maxRetries,
         Action<RetryInfo>? onRetry,
+        Func<RetryInfo, bool, bool>? shouldRetry,
         CancellationToken cancellationToken
     )
     {
@@ -1784,6 +1794,7 @@ public abstract class BaseApi
                     timeout,
                     maxRetries,
                     onRetry,
+                    shouldRetry,
                     cancellationToken
                 )
                 .ConfigureAwait(false);
@@ -1811,6 +1822,7 @@ public abstract class BaseApi
         int? maxRetries,
         int? idleTimeout,
         Action<RetryInfo>? onRetry,
+        Func<RetryInfo, bool, bool>? shouldRetry,
         CancellationToken cancellationToken
     )
     {
@@ -1827,6 +1839,7 @@ public abstract class BaseApi
                     maxRetries,
                     idleTimeout,
                     onRetry,
+                    shouldRetry,
                     cancellationToken
                 )
                 .ConfigureAwait(false);
@@ -2050,6 +2063,91 @@ public abstract class BaseApi
             "No binary payload found in request body for raw octet-stream upload",
             nameof(formBody)
         );
+    }
+
+    /// <summary>
+    /// Adds the default query parameters of the client to a URL, in their own order (D1100). One
+    /// whose name the URL or the raw query of the call already carries is left out, so what the
+    /// call sends wins.
+    /// </summary>
+    private string WithDefaultQuery(string url, string? rawQuery)
+    {
+        if (Config.DefaultQueryParams.Count == 0)
+        {
+            return url;
+        }
+        int mark = url.IndexOf('?', StringComparison.Ordinal);
+        string text = (mark < 0 ? "" : url[(mark + 1)..]) + "&" + rawQuery;
+        HashSet<string> sent = new(
+            text.Split('&').Select(pair => pair.Split('=', 2)[0]),
+            StringComparer.Ordinal
+        );
+        Dictionary<string, object?> missing = PresentQuery(
+            Config.DefaultQueryParams.Where(p =>
+                !sent.Contains(p.Key) && !sent.Contains(Uri.EscapeDataString(p.Key))
+            )
+        );
+        return AppendQuery(url, BuildQueryString(missing));
+    }
+
+    /// <summary>
+    /// Appends query text to a URL exactly as written: after an ampersand when the URL already has a
+    /// non-empty query, after a question mark otherwise; nothing for a null or empty one.
+    /// </summary>
+    private static string AppendQuery(string url, string? query)
+    {
+        if (string.IsNullOrEmpty(query))
+        {
+            return url;
+        }
+        int mark = url.IndexOf('?', StringComparison.Ordinal);
+        return url
+            + (
+                mark < 0 ? "?"
+                : mark == url.Length - 1 ? ""
+                : "&"
+            )
+            + query;
+    }
+
+    /// <summary>
+    /// The query values by name without the absent ones: a null value, or a null item of a list.
+    /// </summary>
+    private protected static Dictionary<string, object?> PresentQuery(
+        IEnumerable<KeyValuePair<string, object?>> query
+    )
+    {
+        Dictionary<string, object?> present = [];
+        foreach (KeyValuePair<string, object?> entry in query)
+        {
+            object? value = QueryValue(entry.Value);
+            if (value is not null)
+            {
+                present[entry.Key] = value;
+            }
+        }
+        return present;
+    }
+
+    private static object? QueryValue(object? value)
+    {
+        if (value is null)
+        {
+            return null;
+        }
+        if (value is System.Collections.IEnumerable items && !ObjectSerializer.IsScalar(value))
+        {
+            List<string> texts = [];
+            foreach (object? item in items)
+            {
+                if (item is not null)
+                {
+                    texts.Add(ObjectSerializer.Stringify(item));
+                }
+            }
+            return texts;
+        }
+        return ObjectSerializer.Stringify(value);
     }
 
     private static string BuildQueryString(Dictionary<string, object?> queryParams)

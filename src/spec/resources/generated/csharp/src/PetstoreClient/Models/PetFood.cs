@@ -68,4 +68,32 @@ public abstract record PetFood
             );
         }
     }
+
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onDryFood">Called with the held <c>DryFood</c>.</param>
+    /// <param name="onWetFood">Called with the held <c>WetFood</c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(
+        Func<DryFood, TResult> onDryFood,
+        Func<WetFood, TResult> onWetFood
+    )
+    {
+        ArgumentNullException.ThrowIfNull(onDryFood);
+        ArgumentNullException.ThrowIfNull(onWetFood);
+        if (this is DryFood heldDryFood)
+        {
+            return onDryFood(heldDryFood);
+        }
+        if (this is WetFood heldWetFood)
+        {
+            return onWetFood(heldWetFood);
+        }
+        throw new InvalidOperationException("The PetFood union holds no declared variant");
+    }
 }

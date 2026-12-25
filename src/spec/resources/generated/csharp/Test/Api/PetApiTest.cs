@@ -2287,6 +2287,62 @@ public class PetApiTest
     }
 
     [Fact(
+        DisplayName = "the default query parameters are added to every request after the parameters of the call and before its raw query"
+    )]
+    [Trait("bhv", "options1100")]
+    public async global::System.Threading.Tasks.Task TheDefaultQueryParametersAreAddedToEveryRequest()
+    {
+        using RawServer server = EmptyListServer();
+        var defaults = new Dictionary<string, object?>
+        {
+            ["tenant"] = "a b",
+            ["version"] = 2,
+            ["beta"] = true,
+            ["tag"] = new List<string?> { "x", null, "y" },
+            ["none"] = null,
+        };
+        var api = new PetApi(
+            new DefaultApiClient(),
+            Configuration.Builder().BaseUrl(server.Url("")).DefaultQueryParams(defaults).Build()
+        );
+
+        await api.FindPetsByStatusAsync(
+            new FindPetsByStatusOptions { Status = "sold", RawQuery = "z=1" }
+        );
+        await api.FindPetsByStatusAsync();
+
+        Assert.Equal(
+            "status=sold&tenant=a%20b&version=2&beta=true&tag=x&tag=y&z=1",
+            WireQuery(server.Heads[0])
+        );
+        Assert.Equal("tenant=a%20b&version=2&beta=true&tag=x&tag=y", WireQuery(server.Heads[1]));
+    }
+
+    [Fact(
+        DisplayName = "a default query parameter is left out when the call sends the same name as a parameter or in its raw query"
+    )]
+    [Trait("bhv", "options1101")]
+    public async global::System.Threading.Tasks.Task ADefaultQueryParameterIsLeftOutWhenTheCallSendsTheSameName()
+    {
+        using RawServer server = EmptyListServer();
+        var defaults = new Dictionary<string, object?>
+        {
+            ["status"] = "pending",
+            ["tenant"] = "one",
+        };
+        var api = new PetApi(
+            new DefaultApiClient(),
+            Configuration.Builder().BaseUrl(server.Url("")).DefaultQueryParams(defaults).Build()
+        );
+
+        await api.FindPetsByStatusAsync(
+            new FindPetsByStatusOptions { Status = "sold", RawQuery = "tenant=two" }
+        );
+
+        Assert.Equal("status=sold&tenant=two", WireQuery(server.Heads[0]));
+    }
+
+    [Fact(
         DisplayName = "a rawBody on a call with a JSON object body is merged after the documented properties in the order of the map, and a key named like a documented property replaces its value in place"
     )]
     [Trait("bhv", "options802")]

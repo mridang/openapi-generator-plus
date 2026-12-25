@@ -478,7 +478,8 @@ public class {{classname}} : BaseApi, {{apiInterfaceName}}
                 {{{.}}}{{/vendorExtensions.cs.streamArguments}},
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
+                maxRetries: {{{vendorExtensions.cs.maxRetriesValue}}},
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: {{{vendorExtensions.cs.rawQueryValue}}}{{#vendorExtensions.cs.when.callTypedErrors}},
                 errorSchemas: new Dictionary<string, ErrorFactory>

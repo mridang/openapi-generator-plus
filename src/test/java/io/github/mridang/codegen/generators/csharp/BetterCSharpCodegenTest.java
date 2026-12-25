@@ -829,6 +829,15 @@ class BetterCSharpCodegenTest {
   }
 
   @Test
+  @DisplayName("the retry count is the one of the options, or 0 when the document turns retries off")
+  void maxRetriesValueIsDecidedPerOperation() {
+    final org.openapitools.codegen.CodegenOperation once = new org.openapitools.codegen.CodegenOperation();
+    assertEquals("options?.MaxRetries", operationTextWith(once, new HashMap<>()).maxRetriesValue());
+    once.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+    assertEquals("0", operationTextWith(once, new HashMap<>()).maxRetriesValue());
+  }
+
+  @Test
   @DisplayName("a stream adds its terminator, text flag, stream options and record separation, in call order")
   void streamArgumentsAreDecidedPerOperation() {
     final org.openapitools.codegen.CodegenOperation sse =
@@ -1493,6 +1502,17 @@ class BetterCSharpCodegenTest {
       final BetterCSharpCodegen.ModelText one = view(
           decide(schemas("Id", oneOf(null, string(null), primitive("integer", "int64"))), "Id"), new CodegenModel());
       assertEquals(2, one.variantRows().size());
+    }
+
+    @Test
+    void aUnionHasOneMatchCasePerVariantAndAPlainModelHasNone() {
+      final BetterCSharpCodegen.ModelText one = view(
+          decide(schemas("Id", oneOf(null, string(null), primitive("integer", "int64"))), "Id"), new CodegenModel());
+      final List<?> cases = (List<?>) java.util.Objects.requireNonNull(one.matches().get(0).get("matchCases"));
+      assertEquals(List.of("AsString() is { } heldString", "AsLong() is { } heldLong"),
+          cases.stream().map(row -> ((Map<?, ?>) row).get("test")).toList());
+      assertEquals(List.of(",", ")"), cases.stream().map(row -> ((Map<?, ?>) row).get("end")).toList());
+      assertEquals(List.of(), base("Animal").matches());
     }
 
     @Test

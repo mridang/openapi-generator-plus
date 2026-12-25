@@ -136,6 +136,7 @@ public class NoticesApi : BaseApi, INoticesApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )
@@ -246,6 +247,7 @@ public class NoticesApi : BaseApi, INoticesApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                shouldRetry: options?.ShouldRetry,
                 extraBody: options?.RawBody,
                 rawQuery: options?.RawQuery
             )

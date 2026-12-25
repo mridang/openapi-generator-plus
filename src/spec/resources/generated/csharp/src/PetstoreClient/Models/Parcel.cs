@@ -82,4 +82,29 @@ public abstract record Parcel
             );
         }
     }
+
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onLetter">Called with the held <c>Letter</c>.</param>
+    /// <param name="onPacket">Called with the held <c>Packet</c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(Func<Letter, TResult> onLetter, Func<Packet, TResult> onPacket)
+    {
+        ArgumentNullException.ThrowIfNull(onLetter);
+        ArgumentNullException.ThrowIfNull(onPacket);
+        if (this is Letter heldLetter)
+        {
+            return onLetter(heldLetter);
+        }
+        if (this is Packet heldPacket)
+        {
+            return onPacket(heldPacket);
+        }
+        throw new InvalidOperationException("The Parcel union holds no declared variant");
+    }
 }

@@ -58,13 +58,20 @@ public sealed class Configuration
     public bool ValidateConstraints { get; }
 
     /// <summary>
+    /// The query parameters added to every request that does not send them itself, by name, in the
+    /// order they are sent.
+    /// </summary>
+    public IReadOnlyDictionary<string, object?> DefaultQueryParams { get; }
+
+    /// <summary>
     /// Creates a new Configuration with the specified values.
     /// </summary>
     public Configuration(
         string baseUrl = "/api/v3",
         Dictionary<string, string>? defaultHeaders = null,
         ICallHook? callHook = null,
-        bool validateConstraints = false
+        bool validateConstraints = false,
+        IReadOnlyDictionary<string, object?>? defaultQueryParams = null
     )
     {
         BaseUrl = baseUrl;
@@ -72,6 +79,9 @@ public sealed class Configuration
         ValidateConstraints = validateConstraints;
         DefaultHeaders = new ReadOnlyDictionary<string, string>(
             new Dictionary<string, string>(defaultHeaders ?? [])
+        );
+        DefaultQueryParams = new ReadOnlyDictionary<string, object?>(
+            new Dictionary<string, object?>(defaultQueryParams ?? new Dictionary<string, object?>())
         );
     }
 
@@ -96,11 +106,16 @@ public sealed class Configuration
 
     /// <summary>
     /// Returns a string representation with the value of every credential-bearing default
-    /// header replaced by <c>***</c>, so no secret reaches logs or debugger output.
+    /// header and default query parameter replaced by <c>***</c>, so no secret reaches logs or debugger output.
     /// </summary>
     public override string ToString()
     {
-        return $"{GetType().Name}(BaseUrl={BaseUrl}, DefaultHeaders={TransportOptions.RedactHeaders(DefaultHeaders)})";
+        string query = TransportOptions.RedactHeaders(
+            DefaultQueryParams.Select(p =>
+                KeyValuePair.Create(p.Key, ObjectSerializer.Describe(p.Value))
+            )
+        );
+        return $"{GetType().Name}(BaseUrl={BaseUrl}, DefaultHeaders={TransportOptions.RedactHeaders(DefaultHeaders)}, DefaultQueryParams={query})";
     }
 }
 
@@ -113,6 +128,7 @@ public sealed class ConfigurationBuilder
     private readonly Dictionary<string, string> _defaultHeaders = [];
     private ICallHook? _callHook;
     private bool _validateConstraints;
+    private readonly Dictionary<string, object?> _defaultQueryParams = [];
 
     /// <summary>Set the base URL for all API requests.</summary>
     /// <param name="baseUrl">The base URL.</param>
@@ -170,6 +186,30 @@ public sealed class ConfigurationBuilder
     }
 
     /// <summary>
+    /// Set query parameters that every request carries, for example a tenant or an API version.
+    ///
+    /// A parameter the call sends itself, as a documented parameter or in its raw query, wins over
+    /// the default of the same name. The defaults go to every URL the client calls, like a default
+    /// header; the OAuth2 token requests do not carry them.
+    /// </summary>
+    /// <param name="parameters">
+    /// The values by name, sent in the order of the map: a string, number or boolean, or a list of
+    /// them (the name repeats). A null value is left out.
+    /// </param>
+    /// <returns>This builder.</returns>
+    public ConfigurationBuilder DefaultQueryParams(
+        IEnumerable<KeyValuePair<string, object?>> parameters
+    )
+    {
+        ArgumentNullException.ThrowIfNull(parameters);
+        foreach (KeyValuePair<string, object?> parameter in parameters)
+        {
+            _defaultQueryParams[parameter.Key] = parameter.Value;
+        }
+        return this;
+    }
+
+    /// <summary>
     /// Set the hook that runs around every operation call. Use
     /// <see cref="ICallHook.Chain"/> to run several.
     /// </summary>
@@ -205,7 +245,8 @@ public sealed class ConfigurationBuilder
             baseUrl: _baseUrl,
             defaultHeaders: new Dictionary<string, string>(_defaultHeaders),
             callHook: _callHook,
-            validateConstraints: _validateConstraints
+            validateConstraints: _validateConstraints,
+            defaultQueryParams: _defaultQueryParams
         );
     }
 }

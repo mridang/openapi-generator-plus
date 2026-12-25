@@ -7066,6 +7066,113 @@ public class DefaultApiClientUnitTest
         Assert.Equal(2, handler.Requests.Count);
     }
 
+    private static async global::System.Threading.Tasks.Task<int> SentWith(
+        string method,
+        Func<int, HttpResponseMessage> answer,
+        Func<RetryInfo, bool, bool> shouldRetry
+    )
+    {
+        var handler = new SequenceHandler(answer);
+        var client = new DefaultApiClient(
+            new HttpClient(handler),
+            TransportOptions.Builder().Build()
+        );
+        _ = await client.SendRequestAsync(
+            method,
+            new Uri("http://example.com/retry"),
+            new Dictionary<string, string>(),
+            null,
+            false,
+            null,
+            null,
+            null,
+            null,
+            shouldRetry,
+            CancellationToken.None
+        );
+        return handler.Requests.Count;
+    }
+
+    [Fact(DisplayName = "a shouldRetry that answers false stops a retry the SDK would make")]
+    [Trait("bhv", "retries1101")]
+    public async global::System.Threading.Tasks.Task AShouldRetryThatAnswersFalseStopsARetryTheSDKWouldMake()
+    {
+        Assert.Equal(1, await SentWith("GET", _ => Respond(503), (_, _) => false));
+        Assert.Equal(3, await SentWith("GET", _ => Respond(503), (_, byDefault) => byDefault));
+    }
+
+    [Fact(
+        DisplayName = "a shouldRetry that answers true retries a status the SDK would not up to max retries"
+    )]
+    [Trait("bhv", "retries1102")]
+    public async global::System.Threading.Tasks.Task AShouldRetryThatAnswersTrueRetriesAStatusTheSDKWouldNotUpToMaxRetries()
+    {
+        Assert.Equal(3, await SentWith("POST", _ => Respond(423), (_, _) => true));
+        Assert.Equal(1, await SentWith("POST", _ => Respond(423), (_, byDefault) => byDefault));
+    }
+
+    [Fact(
+        DisplayName = "a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left"
+    )]
+    [Trait("bhv", "retries1103")]
+    public async global::System.Threading.Tasks.Task AShouldRetryIsGivenEachFailedAttemptAndTheDecisionOfTheSDK()
+    {
+        List<string> asked = [];
+        foreach (int status in new[] { 503, 404, 200 })
+        {
+            _ = await SentWith(
+                "GET",
+                _ => Respond(status),
+                (retry, byDefault) =>
+                {
+                    asked.Add($"{retry.Attempt} {retry.StatusCode} {(byDefault ? "yes" : "no")}");
+                    return true;
+                }
+            );
+        }
+
+        Assert.Equal(["1 503 yes", "2 503 yes", "1 404 no", "2 404 no"], asked);
+    }
+
+    [Fact(
+        DisplayName = "a shouldRetry can retry a dropped connection of a POST which the SDK does not retry"
+    )]
+    [Trait("bhv", "retries1104")]
+    public async global::System.Threading.Tasks.Task AShouldRetryCanRetryADroppedConnectionOfAPOST()
+    {
+        List<string> asked = [];
+
+        int sent = await SentWith(
+            "POST",
+            n => n == 0 ? throw new HttpRequestException("connection dropped") : Respond(200, null),
+            (retry, byDefault) =>
+            {
+                asked.Add(
+                    $"{retry.StatusCode} {(retry.Error is null ? "none" : "error")} {(byDefault ? "yes" : "no")}"
+                );
+                return true;
+            }
+        );
+
+        Assert.Equal(2, sent);
+        Assert.Equal(["0 error no"], asked);
+    }
+
+    [Fact(DisplayName = "an error that shouldRetry throws ends the call and reaches the caller")]
+    [Trait("bhv", "retries1105")]
+    public async global::System.Threading.Tasks.Task AnErrorThatShouldRetryThrowsEndsTheCallAndReachesTheCaller()
+    {
+        var thrown = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            SentWith(
+                "GET",
+                _ => Respond(503),
+                (_, _) => throw new InvalidOperationException("no decision")
+            )
+        );
+
+        Assert.Equal("no decision", thrown.Message);
+    }
+
     [Fact(DisplayName = "a per call max retries of 0 disables the retries the transport allows")]
     [Trait("bhv", "retries014")]
     public async global::System.Threading.Tasks.Task APerCallMaxRetriesOf0DisablesTheRetriesTheTransportAllows()

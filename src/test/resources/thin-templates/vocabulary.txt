@@ -367,6 +367,7 @@ collection vendorExtensions.decided.variants
 collection vendorExtensions.cs.integerEnums
 collection vendorExtensions.cs.textEnums
 collection vendorExtensions.cs.derivedVariants
+collection vendorExtensions.cs.matches
 collection vendorExtensions.cs.variantRows
 collection typeTexts
 collection vendorExtensions.cs.inheritedDefaults

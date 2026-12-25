@@ -65,6 +65,31 @@ public class TitledMembers(object value)
         return ActualInstance is Tagged variant ? variant : null;
     }
 
+    /// <summary>
+    /// Calls the function of the variant this union holds and returns its result. There is one
+    /// function per variant, so a variant that the document gains later is a compile error here and
+    /// never a case that is silently missed. The first declared variant that holds is the one called.
+    /// </summary>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="onNote">Called with the held <c>Note</c>.</param>
+    /// <param name="onTagged">Called with the held <c>Tagged</c>.</param>
+    /// <returns>What the called function returned.</returns>
+    /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
+    public TResult Match<TResult>(Func<Note, TResult> onNote, Func<Tagged, TResult> onTagged)
+    {
+        ArgumentNullException.ThrowIfNull(onNote);
+        ArgumentNullException.ThrowIfNull(onTagged);
+        if (AsNote() is { } heldNote)
+        {
+            return onNote(heldNote);
+        }
+        if (AsTagged() is { } heldTagged)
+        {
+            return onTagged(heldTagged);
+        }
+        throw new InvalidOperationException("The TitledMembers union holds no declared variant");
+    }
+
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
         false || ActualInstance is Note || ActualInstance is Tagged;
 

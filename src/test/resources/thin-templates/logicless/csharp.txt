@@ -419,3 +419,6 @@ loop vendorExtensions.cs.converterLines
 loop vendorExtensions.cs.baseConstructorLines
 loop vendorExtensions.cs.openPropertyDocLines
 loop vendorExtensions.cs.structuralEqualsCalls
+template csharp/models/union_match.mustache
+loop vendorExtensions.cs.matches
+loop matchCases

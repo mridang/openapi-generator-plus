@@ -1185,16 +1185,29 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return out;
         }
 
-
-
-
-
-
-
-
-
-
-
+        /**
+         * The {@code Match} method of a union (D1103), as a list that is empty for any other model. C#
+         * keeps the element type of a list or a map at run time, so every wrapping union has one. A
+         * discriminated union is the base of its variants, so only a variant that derives from it can
+         * be the value, and it is tested on the union itself.
+         */
+        public List<Map<String, Object>> matches() {
+            final boolean derived = decided().exclusiveUnion() && discriminated();
+            final List<DecidedModel.Variant> variants = derived ? derivedVariants() : decided().variants();
+            if (decided().kind() != DecidedModel.Kind.UNION || variants.isEmpty()) {
+                return List.of();
+            }
+            final List<Map<String, Object>> cases = new ArrayList<>();
+            for (final DecidedModel.Variant variant : variants) {
+                cases.add(Map.of("name", variant.name(), "typeText", variant.typeText(),
+                        "typeTexts", List.of(CSharpXmlText.of(variant.typeText())),
+                        "test", derived
+                                ? "this is " + variant.typeText() + " held" + variant.name()
+                                : "As" + variant.name() + "() is { } held" + variant.name(),
+                        "end", cases.size() == variants.size() - 1 ? ")" : ","));
+            }
+            return List.of(Map.of("matchCases", cases));
+        }
 
         /** The base record, when there is one. */
         public List<String> parents() {
@@ -1857,6 +1870,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         public String rawQueryValue() {
             return (urlPagedMethods() ? "pageUrl == null ? options?.RawQuery : null" : "")
                     + (plainMethods() ? "options?.RawQuery" : "");
+        }
+
+        /** The value of the maxRetries argument: the count of the options, or 0 when the document turns retries off (D1102). */
+        public String maxRetriesValue() {
+            return call().callNeverRetries() ? "0" : "options?.MaxRetries";
         }
 
         /** The body argument of the transport call: the form body, the body as it is, its ordered parts, or null. */

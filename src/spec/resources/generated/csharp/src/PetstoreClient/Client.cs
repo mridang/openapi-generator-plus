@@ -96,7 +96,7 @@ public sealed class Client : IClient
     /// </summary>
     /// <param name="authenticator">Provides host URL and auth headers.</param>
     public Client(IAuthenticator authenticator)
-        : this(authenticator, TransportOptions.Builder().Build(), null) { }
+        : this(authenticator, TransportOptions.Builder().Build()) { }
 
     /// <summary>
     /// Creates a new client with the given authenticator and transport options.
@@ -109,17 +109,23 @@ public sealed class Client : IClient
     /// <param name="authenticator">Provides host URL and auth headers.</param>
     /// <param name="transportOptions">HTTP transport configuration (proxy, TLS, timeouts, etc.).</param>
     /// <param name="callHook">The hook that runs around every operation call, or null for none.</param>
+    /// <param name="defaultQueryParams">
+    /// Query parameters that every request of the client carries, for example a tenant or an API
+    /// version, or null for none. One the call sends itself under the same name wins.
+    /// </param>
     public Client(
         IAuthenticator authenticator,
         TransportOptions? transportOptions,
-        ICallHook? callHook = null
+        ICallHook? callHook = null,
+        IReadOnlyDictionary<string, object?>? defaultQueryParams = null
     )
         : this(
             HostOf(authenticator),
             authenticator,
             NoSchemeAuthenticators,
             transportOptions,
-            callHook
+            callHook,
+            defaultQueryParams
         ) { }
 
     /// <summary>
@@ -151,6 +157,10 @@ public sealed class Client : IClient
     /// <param name="partnerAuth">Credential for the <c>partnerAuth</c> security scheme, or null for none.</param>
     /// <param name="transportOptions">Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).</param>
     /// <param name="callHook">The hook that runs around every operation call, or null for none.</param>
+    /// <param name="defaultQueryParams">
+    /// Query parameters that every request of the client carries, for example a tenant or an API
+    /// version, or null for none. One the call sends itself under the same name wins.
+    /// </param>
     public Client(
         string host,
         PetstoreClient.Auth.PetStoreBasicAuthenticator? petStoreBasic = null,
@@ -175,7 +185,8 @@ public sealed class Client : IClient
         PetstoreClient.Auth.OAuth.SsoAuthAuthenticator? ssoAuth = null,
         PetstoreClient.Auth.OAuth.PartnerAuthClientCredentialsAuthenticator? partnerAuth = null,
         TransportOptions? transportOptions = null,
-        ICallHook? callHook = null
+        ICallHook? callHook = null,
+        IReadOnlyDictionary<string, object?>? defaultQueryParams = null
     )
         : this(
             host,
@@ -203,7 +214,8 @@ public sealed class Client : IClient
                 ("partnerAuth", partnerAuth)
             ),
             transportOptions,
-            callHook
+            callHook,
+            defaultQueryParams
         ) { }
 
     private Client(
@@ -211,7 +223,8 @@ public sealed class Client : IClient
         IAuthenticator? authenticator,
         IReadOnlyDictionary<string, IAuthenticator> schemeAuthenticators,
         TransportOptions? transportOptions,
-        ICallHook? callHook
+        ICallHook? callHook,
+        IReadOnlyDictionary<string, object?>? defaultQueryParams
     )
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -231,7 +244,12 @@ public sealed class Client : IClient
             }
         }
 
-        Configuration config = Configuration.Builder().BaseUrl(host).CallHook(callHook).Build();
+        Configuration config = Configuration
+            .Builder()
+            .BaseUrl(host)
+            .CallHook(callHook)
+            .DefaultQueryParams(defaultQueryParams ?? new Dictionary<string, object?>())
+            .Build();
         Adoptions = new AdoptionsApi(_apiClient, config, authenticator, schemeAuthenticators);
         Documents = new DocumentsApi(_apiClient, config, authenticator, schemeAuthenticators);
         Health = new HealthApi(_apiClient, config, authenticator, schemeAuthenticators);
@@ -274,18 +292,24 @@ public sealed class Client : IClient
     /// <param name="accessToken">Bearer token.</param>
     /// <param name="transportOptions">Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).</param>
     /// <param name="callHook">The hook that runs around every operation call, or null for none.</param>
+    /// <param name="defaultQueryParams">
+    /// Query parameters that every request of the client carries, for example a tenant or an API
+    /// version, or null for none. One the call sends itself under the same name wins.
+    /// </param>
     /// <returns>Configured client instance.</returns>
     public static Client WithToken(
         string host,
         string accessToken,
         TransportOptions? transportOptions = null,
-        ICallHook? callHook = null
+        ICallHook? callHook = null,
+        IReadOnlyDictionary<string, object?>? defaultQueryParams = null
     )
     {
         return new Client(
             new BearerAuthenticator(host, accessToken),
             transportOptions ?? TransportOptions.Builder().Build(),
-            callHook
+            callHook,
+            defaultQueryParams
         );
     }
 
@@ -302,6 +326,10 @@ public sealed class Client : IClient
     /// <param name="tokenProvider">Callback that returns the current bearer token before each request.</param>
     /// <param name="transportOptions">Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).</param>
     /// <param name="callHook">The hook that runs around every operation call, or null for none.</param>
+    /// <param name="defaultQueryParams">
+    /// Query parameters that every request of the client carries, for example a tenant or an API
+    /// version, or null for none. One the call sends itself under the same name wins.
+    /// </param>
     /// <returns>Configured client instance.</returns>
     /// <exception cref="InvalidOperationException">Thrown when no host or no credential is available.</exception>
     /// <exception cref="ArgumentException">Thrown when both a token and a token provider are passed.</exception>
@@ -310,7 +338,8 @@ public sealed class Client : IClient
         string? token = null,
         Func<CancellationToken, global::System.Threading.Tasks.Task<string>>? tokenProvider = null,
         TransportOptions? transportOptions = null,
-        ICallHook? callHook = null
+        ICallHook? callHook = null,
+        IReadOnlyDictionary<string, object?>? defaultQueryParams = null
     )
     {
         string? resolvedHost = FirstSet(host, "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL");
@@ -336,7 +365,8 @@ public sealed class Client : IClient
             return new Client(
                 new BearerAuthenticator(resolvedHost, token),
                 transportOptions,
-                callHook
+                callHook,
+                defaultQueryParams
             );
         }
         if (tokenProvider is not null)
@@ -344,7 +374,8 @@ public sealed class Client : IClient
             return new Client(
                 new BearerAuthenticator(resolvedHost, tokenProvider),
                 transportOptions,
-                callHook
+                callHook,
+                defaultQueryParams
             );
         }
         string? fromEnvironment = FirstSet(null, "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN");
@@ -353,7 +384,8 @@ public sealed class Client : IClient
             return new Client(
                 new BearerAuthenticator(resolvedHost, fromEnvironment),
                 transportOptions,
-                callHook
+                callHook,
+                defaultQueryParams
             );
         }
         throw new InvalidOperationException(
@@ -384,25 +416,31 @@ public sealed class Client : IClient
     /// <param name="authenticator">Provides host URL and auth headers.</param>
     /// <param name="transportOptions">Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).</param>
     /// <param name="callHook">The hook that runs around every operation call, or null for none.</param>
+    /// <param name="defaultQueryParams">
+    /// Query parameters that every request of the client carries, for example a tenant or an API
+    /// version, or null for none. One the call sends itself under the same name wins.
+    /// </param>
     /// <returns>Configured client instance.</returns>
     public static Client WithAuthenticator(
         IAuthenticator authenticator,
         TransportOptions? transportOptions = null,
-        ICallHook? callHook = null
+        ICallHook? callHook = null,
+        IReadOnlyDictionary<string, object?>? defaultQueryParams = null
     )
     {
         return new Client(
             authenticator,
             transportOptions ?? TransportOptions.Builder().Build(),
-            callHook
+            callHook,
+            defaultQueryParams
         );
     }
 
     /// <summary>
     /// Sends a request to an endpoint the document does not describe. It goes through the same
-    /// authentication, default headers, call hook, retries, redirects, timeout and errors as a
-    /// documented call, and returns the status, the headers, the raw body and the decoded JSON of
-    /// the response.
+    /// authentication, default headers and query parameters, call hook, retries, redirects, timeout
+    /// and errors as a documented call, and returns the status, the headers, the raw body and the
+    /// decoded JSON of the response.
     /// </summary>
     /// <param name="method">
     /// One of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case; it is sent in upper case.
@@ -420,7 +458,7 @@ public sealed class Client : IClient
     /// Any JSON value, sent as JSON with <c>Content-Type: application/json</c> unless the headers
     /// name their own content type. A null body sends no body.
     /// </param>
-    /// <param name="options">The timeout and the retry count of this call, or null for the transport's.</param>
+    /// <param name="options">The timeout and the retries of this call, or null for the transport's.</param>
     /// <param name="cancellationToken">Token that cancels the request.</param>
     /// <returns>
     /// The status code, the headers, the raw body, and in <c>Data</c> the decoded JSON of the
@@ -511,18 +549,9 @@ public sealed class Client : IClient
                     nameof(path)
                 );
             }
-            Dictionary<string, object?> queryParams = [];
-            if (query is not null)
-            {
-                foreach (KeyValuePair<string, object?> entry in query)
-                {
-                    object? value = QueryValue(entry.Value);
-                    if (value is not null)
-                    {
-                        queryParams[entry.Key] = value;
-                    }
-                }
-            }
+            Dictionary<string, object?> queryParams = PresentQuery(
+                query ?? new Dictionary<string, object?>()
+            );
             Dictionary<string, string> headerParams = [];
             ApiResult<object?> result = await InvokeApiForResultAsync<object?>(
                     upper,
@@ -539,6 +568,7 @@ public sealed class Client : IClient
                     timeout: options?.Timeout,
                     extraHeaders: headers,
                     maxRetries: options?.MaxRetries,
+                    shouldRetry: options?.ShouldRetry,
                     cancellationToken: cancellationToken
                 )
                 .ConfigureAwait(false);
@@ -558,27 +588,6 @@ public sealed class Client : IClient
                 result.RawBody,
                 result.Headers
             );
-        }
-
-        private static object? QueryValue(object? value)
-        {
-            if (value is null)
-            {
-                return null;
-            }
-            if (value is System.Collections.IEnumerable items && !ObjectSerializer.IsScalar(value))
-            {
-                List<string> texts = [];
-                foreach (object? item in items)
-                {
-                    if (item is not null)
-                    {
-                        texts.Add(ObjectSerializer.Stringify(item));
-                    }
-                }
-                return texts;
-            }
-            return ObjectSerializer.Stringify(value);
         }
 
         private static object? Decode(string text)
