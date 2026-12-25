@@ -11,8 +11,15 @@ package com.example.petstore.auth.oauth
 
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiHttpResponse
+import com.example.petstore.Client
+import com.example.petstore.FakeEngine
 import com.example.petstore.ResponseHeaders
+import com.example.petstore.TransportOptions
 import com.example.petstore.auth.CredentialEnvironment
+import com.example.petstore.respond
+import io.ktor.client.HttpClient
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
@@ -630,4 +637,29 @@ class OAuth2ClientCredentialsAuthenticatorTest {
                 client.lastHeaders["Authorization"],
             )
         }
+
+    @Test
+    @Tag("authintegration950")
+    @DisplayName("an error of the token listener on the renewal after a 401 reaches the caller and is not reported as the 401")
+    fun anErrorOfTheTokenListenerOnTheRenewalAfterA401ReachesTheCaller() {
+        var tokens = 0
+        val engine =
+            FakeEngine { request ->
+                if (request.url.encodedPath == "/token") {
+                    respond("""{"access_token":"tok${++tokens}"}""", HttpStatusCode.OK, headersOf("Content-Type", "application/json"))
+                } else {
+                    respond("", HttpStatusCode.Unauthorized)
+                }
+            }
+        val auth = OAuth2ClientCredentialsAuthenticator("http://localhost", "id", "sec", "http://localhost/token", emptyList())
+        auth.setTokenListener { if (it.accessToken.expose() == "tok2") throw IllegalStateException("the disk is full") }
+        val client = Client(auth, TransportOptions.builder().httpClient(HttpClient(engine) { followRedirects = false }).build())
+
+        val raised =
+            assertThrowsExactly(IllegalStateException::class.java) {
+                runBlocking { client.request("GET", "/v1/things") }
+            }
+
+        assertEquals("the disk is full", raised.message)
+    }
 }

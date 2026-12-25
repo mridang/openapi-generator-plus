@@ -28,6 +28,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -1932,6 +1933,88 @@ class OAuth2TokenManagerTest {
             last.apiClient = client
             last.revokeToken(revocationUrl)
             assertEquals("token=tok1&token_type_hint=access_token", client.lastBody)
+        }
+
+    /** Holds each request until the test answers it, so that a test can act while one is in flight. */
+    private class PausedApiClient : ApiClient {
+        val entered = Channel<String>(Channel.UNLIMITED)
+        val answers = Channel<String>(Channel.UNLIMITED)
+
+        override suspend fun sendRequest(
+            method: String,
+            url: String,
+            headers: Map<String, String>,
+            body: Any?,
+            noRedirect: Boolean,
+        ): ApiHttpResponse {
+            entered.send(body.toString())
+            return ApiHttpResponse(200, answers.receive(), ResponseHeaders.of(emptyMap()))
+        }
+    }
+
+    @Test
+    @Tag("authoauthtwotokenmgr956")
+    @DisplayName("a token restored while a token request is in flight is the session that is kept, and the answer of that request does not replace it")
+    fun aTokenRestoredWhileATokenRequestIsInFlightIsTheSessionThatIsKept() =
+        runBlocking<Unit> {
+            val client = PausedApiClient()
+            val manager = OAuth2TokenManager()
+            manager.apiClient = client
+            val told = mutableListOf<String>()
+            manager.setTokenListener { told.add(it.accessToken.expose()) }
+            val requests =
+                listOf<suspend () -> String>(
+                    { manager.getAccessToken(tokenUrl, clientCredentialsGrant) },
+                    { manager.exchange(tokenUrl, mapOf("grant_type" to "authorization_code", "code" to "c")) },
+                )
+
+            for (request in requests) {
+                val running = async { request() }
+                client.entered.receive()
+                manager.restoreToken(OAuth2Token(SecretString("restored")))
+                client.answers.send("""{"access_token":"late","refresh_token":"late-refresh"}""")
+
+                assertEquals("late", running.await())
+                assertEquals("restored", manager.getAccessToken(tokenUrl, clientCredentialsGrant))
+                assertNull(manager.getRefreshToken())
+                manager.invalidateAccessToken()
+            }
+            assertEquals(emptyList<String>(), told)
+
+            val rejected = async { runCatching { manager.exchange(tokenUrl, mapOf("grant_type" to "authorization_code", "code" to "c")) } }
+            client.entered.receive()
+            manager.restoreToken(OAuth2Token(SecretString("restored-last")))
+            client.answers.send("not json")
+
+            assertTrue(rejected.await().exceptionOrNull() is OAuth2TokenException)
+            assertEquals("restored-last", manager.getAccessToken(tokenUrl, clientCredentialsGrant))
+        }
+
+    @Test
+    @Tag("authoauthtwotokenmgr957")
+    @DisplayName("a call that waited for a revocation does not refresh with the revoked refresh token")
+    fun aCallThatWaitedForARevocationDoesNotRefreshWithTheRevokedToken() =
+        runBlocking<Unit> {
+            val client = PausedApiClient()
+            val manager = OAuth2TokenManager()
+            manager.apiClient = client
+            manager.restoreToken(OAuth2Token(SecretString(""), SecretString("revoked")))
+            val revocation = async { manager.revokeToken(revocationUrl) }
+            client.entered.receive()
+            // The params hold the refresh token as it was before the revocation.
+            val waiting =
+                async {
+                    runCatching { manager.getAccessToken(tokenUrl, mapOf("grant_type" to "refresh_token", "refresh_token" to "revoked")) }
+                }
+            kotlinx.coroutines.yield()
+            client.answers.send("")
+            client.answers.send("""{"access_token":"wrong"}""")
+            revocation.await()
+
+            val failure = waiting.await().exceptionOrNull()
+            assertTrue(failure is OAuth2TokenException, "$failure")
+            assertEquals("The access token has expired and no refresh token is held", failure!!.message)
+            assertTrue(client.entered.tryReceive().isFailure)
         }
 
     private fun deviceAuthenticator(

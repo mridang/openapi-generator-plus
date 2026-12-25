@@ -310,17 +310,11 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         await auth.ExchangeCodeAsync("second-code");
 
         auth.InvalidateAccessToken();
-        try
-        {
-            await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
-        }
-        catch (InvalidOperationException) { }
-
-        Assert.DoesNotContain(
-            "refresh_token=ref1",
-            client.LastBody ?? string.Empty,
-            StringComparison.Ordinal
+        await Assert.ThrowsAsync<OAuth2TokenException>(() =>
+            auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken)
         );
+
+        Assert.Equal(2, client.CallCount);
     }
 
     [Fact(DisplayName = "exchanges code with correct grant type")]
@@ -813,16 +807,17 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
             "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":3600}"
         );
         client.Enqueue("{\"access_token\":\"tok2\",\"expires_in\":0}");
-        client.Enqueue("{\"access_token\":\"tok3\",\"expires_in\":3600}");
         var auth = CreateAuthenticator();
         auth.SetApiClient(client);
 
         await auth.ExchangeCodeAsync("a");
         await auth.ExchangeCodeAsync("b");
-        await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
+        var failure = await Assert.ThrowsAsync<OAuth2TokenException>(() =>
+            auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken)
+        );
 
-        Assert.Contains("refresh_token=&", client.LastBody!, StringComparison.Ordinal);
-        Assert.DoesNotContain("ref1", client.LastBody!, StringComparison.Ordinal);
+        Assert.Equal("The access token has expired and no refresh token is held", failure.Message);
+        Assert.Equal(2, client.CallCount);
     }
 
     [Fact(DisplayName = "failed exchange keeps the previous session")]

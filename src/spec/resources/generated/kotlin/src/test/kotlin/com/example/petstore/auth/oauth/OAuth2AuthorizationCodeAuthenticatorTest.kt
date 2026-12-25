@@ -301,16 +301,19 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","refresh_token":"ref1","expires_in":0}""")
         client.enqueue("""{"access_token":"tok2","expires_in":0}""")
-        client.enqueue("""{"access_token":"tok3","expires_in":3600}""")
 
         val auth = createAuthenticator()
         auth.setApiClient(client)
 
         runBlocking { auth.exchangeCode("first-code") }
         runBlocking { auth.exchangeCode("second-code") }
-        runBlocking { auth.getAuthHeaders() }
+        val failure =
+            assertThrowsExactly(com.example.petstore.errors.OAuth2TokenException::class.java) {
+                runBlocking { auth.getAuthHeaders() }
+            }
 
-        assertFalse(client.lastBody!!.contains("ref1"), client.lastBody)
+        assertEquals("The access token has expired and no refresh token is held", failure.message)
+        assertEquals(2, client.requestCount)
     }
 
     @Test

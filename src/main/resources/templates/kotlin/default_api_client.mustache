@@ -331,12 +331,6 @@ class DefaultApiClient internal constructor(
         var attempt = 0
         var attemptHeaders = headers
         while (true) {
-            /* A retry is sent with the headers the call rebuilds now, so a credential refreshed
-             * since the first attempt is the one that goes out (the first attempt keeps the headers
-             * it was given). */
-            if (attempt > 0) {
-                callSettings?.retryHeaders?.let { attemptHeaders = it() }
-            }
             val response =
                 try {
                     sendOnce(method, url, attemptHeaders, body, noRedirect, noDefaultHeaders, budget, stream)
@@ -350,6 +344,7 @@ class DefaultApiClient internal constructor(
                     val pause = retryPause(attempt, maxRetries, null, budget) ?: throw e
                     callSettings?.retryListener?.invoke(retryInfo(attempt, pause, 0, e))
                     clock.sleep(pause.milliseconds)
+                    attemptHeaders = nextHeaders(callSettings, attemptHeaders) ?: throw e
                     attempt++
                     continue
                 }
@@ -362,10 +357,40 @@ class DefaultApiClient internal constructor(
             if (pause == null) {
                 return response
             }
-            response.discard()
-            callSettings?.retryListener?.invoke(retryInfo(attempt, pause, response.statusCode, null))
-            clock.sleep(pause.milliseconds)
+            var reported = false
+            try {
+                callSettings?.retryListener?.invoke(retryInfo(attempt, pause, response.statusCode, null))
+                clock.sleep(pause.milliseconds)
+                val next = nextHeaders(callSettings, attemptHeaders)
+                if (next == null) {
+                    reported = true
+                    return response
+                }
+                attemptHeaders = next
+            } finally {
+                if (!reported) {
+                    response.discard()
+                }
+            }
             attempt++
+        }
+    }
+
+    /**
+     * The headers of a retry: those the call rebuilds now, so a credential refreshed since the first
+     * attempt is the one that goes out, else [current]. Null when the SDK failed to obtain the
+     * credential, which leaves the failure that asked for the retry as the answer. Any other error is
+     * the caller's own, of a token listener or a token provider, and is thrown unchanged.
+     */
+    private suspend fun nextHeaders(
+        settings: CallSettings?,
+        current: Map<String, String>,
+    ): Map<String, String>? {
+        val rebuild = settings?.retryHeaders ?: return current
+        return try {
+            rebuild()
+        } catch (_: {{invokerPackage}}.errors.{{rootErrorClassName}}) {
+            null
         }
     }
 
