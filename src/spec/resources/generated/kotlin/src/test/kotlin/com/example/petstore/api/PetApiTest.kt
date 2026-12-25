@@ -17,6 +17,7 @@ import com.example.petstore.api.options.AttachPetFilesOptions
 import com.example.petstore.api.options.AttachPetImageOptions
 import com.example.petstore.api.options.DeletePetOptions
 import com.example.petstore.api.options.FindPetsByStatusOptions
+import com.example.petstore.api.options.GetPetByIdOptions
 import com.example.petstore.api.options.GetPetByNameOptions
 import com.example.petstore.api.options.GetPetByNoteOptions
 import com.example.petstore.api.options.GetPetPhotoOptions
@@ -2178,7 +2179,8 @@ class PetApiTest {
             // There is no per-call scheme override, so no Options object exposes
             // an auth field. An unsecured operation with path params only
             // (getPetById) still takes an Options object, which holds just the
-            // per-call timeout, headers, maxRetries, rawQuery and rawBody (F827, D208, D405).
+            // per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and
+            // requestUrl (F827, D208, D405, D961, D966).
             val opts = FindPetsByStatusOptions(status = "available")
             assertNotNull(opts)
             val callSettingsOnly =
@@ -2186,14 +2188,14 @@ class PetApiTest {
                     .GetPetByIdOptions(timeout = 1000L, maxRetries = 0)
             assertEquals(1000L, callSettingsOnly.timeout)
             assertEquals(
-                listOf("headers", "maxRetries", "rawBody", "rawQuery", "timeout"),
+                listOf("headers", "maxRetries", "omitHeaders", "rawBody", "rawQuery", "requestUrl", "timeout"),
                 com.example.petstore.api.options.GetPetByIdOptions::class.java.declaredFields
                     .map { it.name }
                     .sorted(),
             )
             // AddPetOptions (secured op) carries no auth field either.
             assertEquals(
-                listOf("headers", "maxRetries", "rawBody", "rawQuery", "timeout"),
+                listOf("headers", "maxRetries", "omitHeaders", "rawBody", "rawQuery", "requestUrl", "timeout"),
                 AddPetOptions::class.java.declaredFields
                     .map { it.name }
                     .sorted(),
@@ -3332,6 +3334,483 @@ class PetApiTest {
 
             assertThrows(com.example.petstore.errors.SerializationException::class.java) {
                 runBlocking { api.getPetById(1L) }
+            }
+        }
+    }
+
+    // One request a [PetRecorder] saw: the method and the target, the headers and the body.
+    private class PetExchange(
+        val line: String,
+        private val headers: com.sun.net.httpserver.Headers,
+        val body: String,
+    ) {
+        fun header(name: String): String? = headers.getFirst(name)
+    }
+
+    // A server that answers every request with a pet, after the statuses it is given, and keeps the requests.
+    private class PetRecorder(
+        vararg statuses: Int,
+    ) : AutoCloseable {
+        val seen: MutableList<PetExchange> = java.util.concurrent.CopyOnWriteArrayList()
+        private val server =
+            com.sun.net.httpserver.HttpServer.create(
+                java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0),
+                0,
+            )
+        val url = "http://127.0.0.1:${server.address.port}"
+
+        init {
+            server.createContext("/") { exchange ->
+                val status = statuses.getOrElse(seen.size) { 200 }
+                val sent = String(exchange.requestBody.readAllBytes(), Charsets.UTF_8)
+                seen.add(PetExchange("${exchange.requestMethod} ${exchange.requestURI}", exchange.requestHeaders, sent))
+                val pet = """{"id":7,"name":"rex","photoUrls":[]}""".toByteArray()
+                exchange.responseHeaders.set("Content-Type", "application/json")
+                exchange.responseHeaders.set("Retry-After-Ms", "0")
+                exchange.sendResponseHeaders(status, pet.size.toLong())
+                exchange.responseBody.write(pet)
+                exchange.close()
+            }
+            server.start()
+        }
+
+        /** The values of one header in every request that carried it. */
+        fun values(name: String): List<String> = seen.mapNotNull { it.header(name) }
+
+        override fun close() = server.stop(0)
+    }
+
+    @Nested
+    @DisplayName("request controls")
+    inner class RequestControls {
+        // A pet API with a bearer credential, a default header in the transport and the given ones in the configuration.
+        private fun controlled(
+            server: PetRecorder,
+            defaults: Map<String, String> = emptyMap(),
+            hook: CallHook? = null,
+        ): PetApi =
+            PetApi(
+                DefaultApiClient(TransportOptions.builder().defaultHeaders(mapOf("X-Transport" to "t")).build()),
+                Configuration
+                    .builder()
+                    .baseUrl("${server.url}/v1")
+                    .defaultHeaders(defaults)
+                    .callHook(hook)
+                    .build(),
+                null,
+                mapOf("petStoreBearer" to PetStoreBearerAuthenticator(server.url, "t0")),
+            )
+
+        private fun tom() = Pet(name = "tom", photoUrls = emptySet())
+
+        private fun boundaryOf(contentType: String?): String = contentType.orEmpty().substringAfter("boundary=").trim('"')
+
+        private suspend fun read(source: BodySource): String {
+            val out = java.io.ByteArrayOutputStream()
+            source.chunks().collect { out.write(it) }
+            return String(out.toByteArray(), Charsets.UTF_8)
+        }
+
+        @Test
+        @Tag("options960")
+        @DisplayName("A default header named in omitHeaders, in any case and from the configuration or the transport options, is left out of that call and all its retries, and the next call sends it again")
+        fun aDefaultHeaderNamedInOmitHeadersIsLeftOutOfThatCallAndItsRetries() =
+            runBlocking<Unit> {
+                PetRecorder(503).use { server ->
+                    val api = controlled(server, mapOf("X-Config" to "c", "X-Kept" to "k"))
+                    api.getPetById(7L, options = GetPetByIdOptions(omitHeaders = listOf("x-CONFIG", "x-transport", "X-Unknown")))
+                    assertEquals(2, server.seen.size)
+                    assertEquals(emptyList<String>(), server.values("X-Config"))
+                    assertEquals(emptyList<String>(), server.values("X-Transport"))
+                    assertEquals(listOf("k", "k"), server.values("X-Kept"))
+
+                    api.getPetById(7L)
+                    assertEquals(listOf("c"), server.values("X-Config"))
+                    assertEquals(listOf("t"), server.values("X-Transport"))
+                }
+                // A request to an undocumented endpoint takes the names too.
+                PetRecorder().use { server ->
+                    controlled(server, mapOf("X-Config" to "c", "X-Kept" to "k"))
+                        .sendUndocumented("GET", "/ping", null, null, null, RequestOptions(omitHeaders = listOf("X-Config", "X-Transport")))
+                    assertEquals(listOf<String?>(null, null, "k"), listOf("X-Config", "X-Transport", "X-Kept").map { server.seen[0].header(it) })
+                }
+                // A transport written by hand before the option existed gets the call without the configured header.
+                val old = CapturingApiClient()
+                PetApi(
+                    old,
+                    Configuration
+                        .builder()
+                        .baseUrl("http://localhost")
+                        .defaultHeaders(mapOf("X-Config" to "c", "X-Kept" to "k"))
+                        .build(),
+                ).deletePet(7L, options = DeletePetOptions(omitHeaders = listOf("x-config")))
+                assertNull(old.capturedHeaders["X-Config"])
+                assertEquals("k", old.capturedHeaders["X-Kept"])
+            }
+
+        @Test
+        @Tag("options961")
+        @DisplayName("A header named in omitHeaders is still sent when the call sets it itself or when it is the credential of the client")
+        fun omitHeadersKeepsAHeaderOfTheCallItselfAndTheCredential() =
+            runBlocking<Unit> {
+                PetRecorder().use { server ->
+                    controlled(server, mapOf("X-Config" to "c", "Authorization" to "default")).getPetById(
+                        7L,
+                        options =
+                            GetPetByIdOptions(
+                                headers = mapOf("X-Config" to "mine"),
+                                omitHeaders = listOf("X-Config", "Authorization", "Accept", "User-Agent"),
+                            ),
+                    )
+                    val sent = server.seen.single()
+                    assertEquals("mine", sent.header("X-Config"))
+                    assertEquals("Bearer t0", sent.header("Authorization"))
+                    assertNotNull(sent.header("Accept"))
+                    assertNotNull(sent.header("User-Agent"))
+                }
+            }
+
+        @Test
+        @Tag("options962")
+        @DisplayName("A call with requestUrl is sent to that URL in place of the base URL, the path and the documented query, and returns the typed model of the operation")
+        fun aCallWithARequestUrlIsSentThereAndReturnsTheTypedModel() =
+            runBlocking<Unit> {
+                PetRecorder().use { server ->
+                    val api = controlled(server)
+                    val pet =
+                        api.getPetById(
+                            1L,
+                            options = GetPetByIdOptions(requestUrl = "${server.url}/saved/link?token=a%2Fb#part", rawQuery = "extra=1"),
+                        )
+                    assertEquals("rex", pet.name)
+                    assertEquals("GET /saved/link?token=a%2Fb&extra=1", server.seen[0].line)
+                    assertEquals("Bearer t0", server.seen[0].header("Authorization"))
+
+                    api.addPet(tom(), AddPetOptions(requestUrl = "${server.url}/saved"))
+                    assertEquals("POST /saved", server.seen[1].line)
+                    assertTrue(server.seen[1].body.contains("\"name\":\"tom\""))
+
+                    api.findPetsByStatusAsRequest(FindPetsByStatusOptions(requestUrl = "${server.url}/delta", status = "sold")).let {
+                        assertEquals("${server.url}/delta", it.url, "the documented query is not sent")
+                    }
+                }
+            }
+
+        @Test
+        @Tag("options963")
+        @DisplayName("A call with requestUrl on another origin than the base URL goes out without the credential of the client, and so does one whose URL holds user information")
+        fun aCallWithARequestUrlOnAnotherOriginGoesOutWithoutTheCredential() =
+            runBlocking<Unit> {
+                PetRecorder().use { home ->
+                    PetRecorder().use { other ->
+                        val api = controlled(home)
+                        api.getPetById(7L, options = GetPetByIdOptions(requestUrl = "${other.url}/pet/7"))
+                        assertEquals(1, other.seen.size)
+                        assertEquals(emptyList<String>(), other.values("Authorization"))
+
+                        val named = home.url.replace("http://", "http://user:pass@")
+                        api.getPetById(7L, options = GetPetByIdOptions(requestUrl = "$named/pet/7"))
+                        assertEquals(1, home.seen.size)
+                        assertTrue(home.values("Authorization").none { it.startsWith("Bearer ") })
+
+                        // A query credential stays at home too.
+                        val keyed = PetApi(DefaultApiClient(), Configuration.builder().baseUrl(home.url).build(), TestAuthenticator(emptyMap(), mapOf("key" to "k"), mapOf("sid" to "s")))
+                        assertEquals("${home.url}/x?key=k", keyed.findPetsByStatusAsRequest(FindPetsByStatusOptions(requestUrl = "${home.url}/x")).url)
+                        val foreign = keyed.findPetsByStatusAsRequest(FindPetsByStatusOptions(requestUrl = "${other.url}/x"))
+                        assertEquals("${other.url}/x", foreign.url)
+                        assertNull(foreign.headers["Cookie"])
+                    }
+                }
+                val api = PetApi()
+                val home = "https://api.example.test"
+                for (own in listOf("/pet/7", "HTTPS://API.example.test:443/x", "https://api.example.test", "https://api.example.test?next=1")) {
+                    assertTrue(api.credentialAllowed(own, "$home/v1", emptyList()), own)
+                }
+                assertTrue(api.credentialAllowed("https://files.example.test/x", home, listOf("https://files.example.test")))
+                assertTrue(api.credentialAllowed("http://my_host:8080/x", "http://my_host:8080", emptyList()))
+                for (
+                foreign in listOf(
+                    "http://api.example.test/x",
+                    "https://api.example.test:8443/x",
+                    "https://files.example.test/x",
+                    "https://user@api.example.test/x",
+                    "https://other.test\\@api.example.test/x",
+                    "https://api.example.test\\.other.test/x",
+                    "https://api.example.test.other.test/x",
+                )
+                ) {
+                    assertFalse(api.credentialAllowed(foreign, home, emptyList()), foreign)
+                }
+            }
+
+        @Test
+        @Tag("options964")
+        @DisplayName("A requestUrl that is not an absolute http or https URL is refused before any request with the canonical message")
+        fun aRequestUrlThatIsNotAnAbsoluteHttpUrlIsRefusedBeforeAnyRequest() {
+            PetRecorder().use { server ->
+                val api = controlled(server)
+                for (text in listOf("", "/pet/7", "pet/7", "ftp://example.test/a", "https://", "https:///a", "//example.test/a", "http://a b/")) {
+                    val options = GetPetByIdOptions(requestUrl = text)
+                    for (call in listOf<suspend () -> Any>({ api.getPetById(7L, options = options) }, { api.getPetByIdAsRequest(7L, options = options) })) {
+                        val refused = assertThrowsExactly(IllegalArgumentException::class.java) { runBlocking { call() } }
+                        assertEquals("requestUrl must be an absolute http or https URL", refused.message, text)
+                    }
+                }
+                assertTrue(server.seen.isEmpty())
+            }
+        }
+
+        @Test
+        @Tag("operations960")
+        @DisplayName("A multipart file part is sent under the filename and the media type that its BodySource carries, a filename alone picks the media type of its extension, and a source with neither keeps the field name")
+        fun aFilePartTakesItsFilenameAndMediaTypeFromItsBodySource() =
+            runBlocking<Unit> {
+                val source = BodySource.of("data".toByteArray())
+                val named = source.withFilename("invoice.pdf")
+                val both = source.withFilename("scan.bin").withContentType("image/x-scan")
+                val expected =
+                    listOf(
+                        source to listOf("file", "application/octet-stream"),
+                        named to listOf("invoice.pdf", "application/pdf"),
+                        both to listOf("scan.bin", "image/x-scan"),
+                        source.withContentType("image/x-scan").withFilename("scan.bin") to listOf("scan.bin", "image/x-scan"),
+                        source.withContentType("image/x-scan") to listOf("file", "image/x-scan"),
+                        both.withFilename("").withContentType("") to listOf("file", "application/octet-stream"),
+                        BodySource.once("data".byteInputStream(), 4).withFilename("invoice.pdf") to listOf("invoice.pdf", "application/pdf"),
+                    )
+                for ((file, part) in expected) {
+                    PetRecorder().use { server ->
+                        controlled(server).attachPetFiles(1L, AttachPetFilesOptions(_file = file))
+                        val body = server.seen.single().body
+                        assertTrue(
+                            body.contains("; name=\"file\"; filename=\"${part[0]}\"\r\nContent-Type: ${part[1]}\r\n\r\ndata\r\n"),
+                            body,
+                        )
+                    }
+                }
+                assertEquals(listOf<String?>(null, null), listOf(source.filename, source.contentType), "the source is unchanged")
+                assertEquals(listOf<String?>("scan.bin", "image/x-scan"), listOf(both.filename, both.contentType))
+            }
+
+        @Test
+        @Tag("operations960")
+        @DisplayName("A multipart file part is sent under the filename and the media type that its BodySource carries, a filename alone picks the media type of its extension, and a source with neither keeps the field name")
+        fun aListPartANestedPartAndAnUnnamedPartTakeTheFilenameAndTheMediaTypeToo() =
+            runBlocking<Unit> {
+                val source = BodySource.of("data".toByteArray())
+                val named = source.withFilename("invoice.pdf")
+                val both = source.withFilename("scan.bin").withContentType("image/x-scan")
+                PetRecorder().use { server ->
+                    DefaultApiClient().use { client ->
+                        // The source wins over the type that the specification declares.
+                        val listed = mapOf("files" to ValueSerializer.encodedPart(listOf(named, both), "text/plain", emptyMap()))
+                        client.sendRequest("POST", server.url, mapOf("Content-Type" to "multipart/form-data"), listed)
+                        val ordered = ValueSerializer.orderedParts(listOf(named, both, source), emptyList(), null)
+                        client.sendRequest("POST", server.url, mapOf("Content-Type" to "multipart/mixed"), ordered)
+                        val positions = ValueSerializer.nestedEncoding(emptyMap(), emptyList(), ValueSerializer.partEncoding(null, emptyList()))
+                        val inner = ValueSerializer.partEncoding("multipart/mixed", emptyList(), positions)
+                        val nested = ValueSerializer.orderedParts(listOf(listOf(named)), listOf(inner), null)
+                        client.sendRequest("POST", server.url, mapOf("Content-Type" to "multipart/mixed"), nested)
+                    }
+                    val wanted =
+                        listOf(
+                            listOf("filename=\"invoice.pdf\"\r\nContent-Type: text/plain\r\n", "filename=\"scan.bin\"\r\nContent-Type: image/x-scan\r\n"),
+                            listOf(
+                                "form-data; filename=\"invoice.pdf\"\r\nContent-Type: application/pdf\r\n",
+                                "form-data; filename=\"scan.bin\"\r\nContent-Type: image/x-scan\r\n",
+                                "form-data\r\nContent-Type: application/octet-stream\r\n",
+                            ),
+                            listOf("form-data; filename=\"invoice.pdf\"\r\nContent-Type: application/pdf\r\n"),
+                        )
+                    for ((index, heads) in wanted.withIndex()) {
+                        for (part in heads) {
+                            assertTrue(server.seen[index].body.contains(part), server.seen[index].body)
+                        }
+                    }
+                }
+            }
+
+        @Test
+        @Tag("operations961")
+        @DisplayName("A filename or a media type of a BodySource that holds a CR, LF or NUL is refused before any request is sent")
+        fun aFilenameOrAMediaTypeWithALineBreakOrNulIsRefusedBeforeAnyRequest() {
+            val source = BodySource.of("data".toByteArray())
+            PetRecorder().use { server ->
+                val api = controlled(server)
+                for (bad in listOf("a\rb", "a\nb", "a\u0000b")) {
+                    for (file in listOf(source.withFilename(bad), source.withContentType(bad))) {
+                        val refused =
+                            assertThrowsExactly(IllegalArgumentException::class.java) {
+                                runBlocking { api.attachPetFiles(1L, AttachPetFilesOptions(_file = file)) }
+                            }
+                        assertTrue(refused.message.orEmpty().endsWith("must not contain CR, LF, or NUL characters"), refused.message)
+                    }
+                }
+                assertTrue(server.seen.isEmpty())
+            }
+        }
+
+        @Test
+        @Tag("operations962")
+        @DisplayName("The AsRequest method of an operation returns the method, the URL, the headers with the credential and the body of the call, sends no request and does not call the hook")
+        fun theAsRequestMethodReturnsTheRequestOfTheCallAndSendsNothing() =
+            runBlocking<Unit> {
+                PetRecorder().use { server ->
+                    var started = 0
+                    val api = controlled(server, mapOf("X-Config" to "c"), { _, _ -> null.also { started++ } })
+                    val built = api.addPetAsRequest(tom())
+                    assertTrue(server.seen.isEmpty())
+                    assertEquals(0, started)
+                    assertEquals("POST", built.method)
+                    assertEquals("${server.url}/v1/pet", built.url)
+                    assertEquals("Bearer t0", built.headers["Authorization"])
+                    assertEquals("c", built.headers["X-Config"])
+
+                    // The transport makes the same request of it as the operation does.
+                    DefaultApiClient().use { it.sendRequest(built.method, built.url, built.headers, built.body) }
+                    api.addPet(tom())
+                    assertEquals(1, started)
+                    val (first, second) = server.seen
+                    assertEquals(second.line, first.line)
+                    assertTrue(first.body.isNotEmpty())
+                    assertEquals(second.body, first.body)
+                    assertEquals(second.header("Content-Type"), first.header("Content-Type"))
+
+                    assertNull(api.getPetByIdAsRequest(7L).body)
+                    assertThrows(IllegalArgumentException::class.java) { runBlocking { api.getPetByNameAsRequest("", GetPetByNameOptions(category = "c", xCorrelationId = "x")) } }
+                }
+                builtMultipartRequestHoldsOneSource()
+                builtRequestHasTheAttemptNumberTheCompressionAndTheHeadersOfAnEventStream()
+            }
+
+        // A multipart body is one finished source: the four values make the same bytes on the wire, under the boundary
+        // that the headers name, as often as every file part can be read.
+        private suspend fun builtMultipartRequestHoldsOneSource() {
+            val file = BodySource.of("data".toByteArray()).withFilename("invoice.pdf")
+            PetRecorder().use { server ->
+                val api = controlled(server)
+                val form = AttachPetFilesOptions(_file = file, caption = "hello")
+                val built = api.attachPetFilesAsRequest(1L, form)
+                val contentType = built.headers["Content-Type"]
+                assertTrue(contentType.orEmpty().startsWith("multipart/mixed; boundary="), contentType)
+                val body = built.body as BodySource
+                val encoded = read(body)
+                assertEquals(encoded.length.toLong(), body.length())
+                assertTrue(encoded.contains("filename=\"invoice.pdf\"\r\nContent-Type: application/pdf\r\n\r\ndata\r\n"), encoded)
+
+                DefaultApiClient().use { client ->
+                    client.sendRequest(built.method, built.url, built.headers, built.body)
+                    api.attachPetFiles(1L, form)
+                    val (first, second) = server.seen
+                    assertEquals(encoded, first.body)
+                    assertEquals(contentType, first.header("Content-Type"))
+                    assertEquals(second.header("Content-Length"), first.header("Content-Length"))
+                    assertEquals(
+                        encoded,
+                        second.body.replace(boundaryOf(second.header("Content-Type")), boundaryOf(contentType)),
+                    )
+
+                    val once = api.attachPetFilesAsRequest(1L, AttachPetFilesOptions(_file = BodySource.once("x".byteInputStream())))
+                    val single = once.body as BodySource
+                    assertFalse(single.isReplayable)
+                    assertNull(single.length())
+                    client.sendRequest(once.method, once.url, once.headers, once.body)
+                    assertTrue(server.seen[2].body.contains("\r\n\r\nx\r\n"), server.seen[2].body)
+                    assertThrowsExactly(IllegalStateException::class.java) { runBlocking { read(single) } }
+                }
+            }
+        }
+
+        // The attempt number and the compression are in place, and so are the headers of an event stream.
+        private suspend fun builtRequestHasTheAttemptNumberTheCompressionAndTheHeadersOfAnEventStream() {
+            val transport =
+                TransportOptions
+                    .builder()
+                    .attemptHeader("X-Attempt-Number")
+                    .compressRequests(true)
+                    .build()
+            DefaultApiClient(transport).use { client ->
+                val config = Configuration.builder().baseUrl("https://api.example.test").build()
+                val built = PetApi(client, config).addPetAsRequest(tom())
+                assertEquals("1", built.headers["X-Attempt-Number"])
+                assertEquals("gzip", built.headers["Content-Encoding"])
+                val text =
+                    java.util.zip
+                        .GZIPInputStream((built.body as ByteArray).inputStream())
+                        .use { String(it.readAllBytes(), Charsets.UTF_8) }
+                assertTrue(text.contains("\"name\":\"tom\""), text)
+
+                val store = StoreApi(client, config)
+                val watch = store.watchNoticesStreamAsRequest(streamOptions = StreamOptions(lastEventId = "e7"))
+                assertEquals(
+                    listOf<String?>("text/event-stream", "no-cache", "identity", "e7"),
+                    listOf("Accept", "Cache-Control", "Accept-Encoding", "Last-Event-ID").map { watch.headers[it] },
+                )
+                val fresh = store.watchNoticesStreamAsRequest()
+                assertEquals("no-cache", fresh.headers["Cache-Control"])
+                assertFalse("Last-Event-ID" in fresh.headers)
+            }
+        }
+
+        @Test
+        @Tag("operations963")
+        @DisplayName("The printed form of a built request shows the method and the URL without its query, and never a header or the body")
+        fun thePrintedFormOfABuiltRequestShowsNoQueryNoHeaderAndNoBody() =
+            runBlocking<Unit> {
+                PetRecorder().use { server ->
+                    val built = controlled(server).addPetAsRequest(tom(), AddPetOptions(rawQuery = "key=secret"))
+                    assertTrue(built.url.endsWith("?key=secret"), built.url)
+                    assertEquals("BuiltRequest(method=POST, url=${server.url}/v1/pet)", built.toString())
+                }
+            }
+
+        @Test
+        @Tag("streaming960")
+        @DisplayName("The WithStreamingResponse method of a JSON operation returns when the headers arrive with the status, the headers and the unread body")
+        fun theWithStreamingResponseMethodReturnsWhenTheHeadersArriveWithTheBodyUnread() =
+            runBlocking<Unit> {
+                val release = java.util.concurrent.CountDownLatch(1)
+                val server =
+                    com.sun.net.httpserver.HttpServer.create(
+                        java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0),
+                        0,
+                    )
+                server.createContext("/") { exchange ->
+                    exchange.responseHeaders.set("Content-Type", "application/json")
+                    exchange.responseHeaders.set("X-Rate", "9")
+                    exchange.sendResponseHeaders(200, 0)
+                    exchange.responseBody.write("""{"id":7,""".toByteArray())
+                    exchange.responseBody.flush()
+                    release.await()
+                    exchange.responseBody.write(""""name":"rex","photoUrls":[]}""".toByteArray())
+                    exchange.close()
+                }
+                server.start()
+                try {
+                    val config = Configuration.builder().baseUrl("http://127.0.0.1:${server.address.port}").build()
+                    PetApi(DefaultApiClient(), config).getPetByIdWithStreamingResponse(7L).use { stream ->
+                        // The rest of the body is written only now, so the call did not wait for it.
+                        release.countDown()
+                        assertEquals(200, stream.statusCode)
+                        assertEquals("9", stream.headers["x-rate"])
+                        assertEquals("""{"id":7,"name":"rex","photoUrls":[]}""", String(stream.readAll(), Charsets.UTF_8))
+                    }
+                } finally {
+                    release.countDown()
+                    server.stop(0)
+                }
+            }
+
+        @Test
+        @Tag("streaming961")
+        @DisplayName("The WithStreamingResponse method raises the typed error of a status outside 2xx, and no stream is returned")
+        fun theWithStreamingResponseMethodRaisesTheTypedErrorOfAStatusOutside2xx() {
+            PetRecorder(404).use { server ->
+                val failure =
+                    assertThrowsExactly(com.example.petstore.errors.NotFoundException::class.java) {
+                        runBlocking { controlled(server).getPetByIdWithStreamingResponse(7L) }
+                    }
+                assertTrue(failure.responseBody.orEmpty().contains("rex"))
             }
         }
     }

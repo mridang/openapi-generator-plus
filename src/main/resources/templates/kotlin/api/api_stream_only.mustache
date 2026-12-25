@@ -38,32 +38,8 @@
     {{{.}}}
 {{/vendorExtensions.kt.deprecatedAnnotations}}
     override suspend fun {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}, streamOptions: StreamOptions?): {{{returnType}}} {
-{{>api/operation_prelude}}
         return {{{vendorExtensions.kotlinStreamInvoker}}}<{{{vendorExtensions.op.streamItem}}}>(
-                "{{httpMethod}}",
-                path,
-                queryParams,
-                headerParams,
-                {{{vendorExtensions.kotlinBodyArgument}}},
-                arrayOf({{#vendorExtensions.kt.produces}}{{separator}}"{{{mediaType}}}"{{/vendorExtensions.kt.produces}}),
-                {{{vendorExtensions.kt.contentTypeArgument}}},
-                {{{vendorExtensions.kt.authArgument}}},
-                callTimeout = callTimeout,
-                callHeaders = callHeaders,
-                callMaxRetries = callMaxRetries,
-                callRawQuery = callRawQuery,
-                callRawBody = callRawBody,
-{{#vendorExtensions.kt.typedErrors}}
-                errorSchemas = mapOf(
-{{#vendorExtensions.kt.errorSchemas}}
-                    "{{{status}}}" to {{{invokerPackage}}}.errors.ErrorFactory { method, requestPath, status, headers, body ->
-                        {{{invokerPackage}}}.errors.{{{schemaClassName}}}.fromErrorResponse(method, requestPath, status, headers, body)
-                    }{{separator}}
-{{/vendorExtensions.kt.errorSchemas}}
-                ),
-{{/vendorExtensions.kt.typedErrors}}
-                operationId = "{{{vendorExtensions.decided.opIdLiteral}}}",
-                urlTemplate = "{{{vendorExtensions.decided.opUrlTemplate}}}",
+                {{{vendorExtensions.kt.describedCall}}},
                 decoder = {{{vendorExtensions.kt.decoder}}},
 {{#vendorExtensions.kt.terminatorArgument}}
                 {{{.}}}
@@ -74,3 +50,4 @@
                 streamOptions = streamOptions,
         )
     }
+{{>api/api_request}}

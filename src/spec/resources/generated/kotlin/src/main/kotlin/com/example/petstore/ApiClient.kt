@@ -141,4 +141,35 @@ interface ApiClient : AutoCloseable {
      */
     val idempotencyHeader: String?
         get() = null
+
+    /**
+     * [idempotencyHeader] for a call that leaves out some default headers: a default header that the
+     * call omits no longer holds the key back. The default implementation ignores the names.
+     *
+     * @param omitDefaultHeaders the names, in any letter case, of the default headers the call leaves out
+     * @return the header name, or `null` when no key is added
+     */
+    fun idempotencyHeader(omitDefaultHeaders: List<String>): String? = idempotencyHeader
+
+    /**
+     * The name of the header an operation puts the number of its attempt in, or `null` (the default)
+     * for no number. [DefaultApiClient] returns [TransportOptions.attemptHeader], unless a default
+     * header of its own that the call does not leave out has that name, and writes the number of each
+     * retry. A transport of your own that returns a name is handed `1` and numbers its own retries.
+     *
+     * @param omitDefaultHeaders the names, in any letter case, of the default headers the call leaves out
+     * @return the header name, or `null` when the attempts are not numbered
+     */
+    fun attemptHeader(omitDefaultHeaders: List<String>): String? = null
+
+    /**
+     * Whether an operation gzips the body it serialised before it hands it to this transport, `false`
+     * by default. [DefaultApiClient] returns [TransportOptions.compressRequests], unless a default
+     * header of its own that the call does not leave out is a `Content-Encoding`. When the server
+     * answers 415, the request is sent once more with the plain body.
+     *
+     * @param omitDefaultHeaders the names, in any letter case, of the default headers the call leaves out
+     * @return `true` when the bodies are gzipped
+     */
+    fun compressRequests(omitDefaultHeaders: List<String>): Boolean = false
 }

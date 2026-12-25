@@ -48,4 +48,19 @@ class GetPetTagOptions(
      * as the whole body; a body that is not a JSON object refuses the call.
      */
     val rawBody: Map<String, Any?>? = null,
+    /**
+     * The names of default headers to leave out of this call: it is sent as if neither the
+     * configuration nor the transport options held a header of these names, in any case. A header the
+     * call sets itself, and the credential of the client, are still sent. A name that no default header
+     * has does nothing.
+     */
+    val omitHeaders: List<String>? = null,
+    /**
+     * An absolute `http` or `https` URL that the server returned, such as a saved link or a delta link,
+     * to send this call to; the typed result of the operation is still returned. The URL takes the place
+     * of the base URL, the path and the documented query, so the path and query arguments of the call are
+     * not sent. The credential of the client is sent only when the URL has the origin (scheme, host and
+     * port) of the base URL. On a `Pages` method the URL is the first page.
+     */
+    val requestUrl: String? = null,
 )

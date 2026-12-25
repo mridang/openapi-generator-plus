@@ -1,0 +1,15 @@
+{{#vendorExtensions.kt.serverOverrides}}
+
+    /** Same as [{{vendorExtensions.op.streamingResponseName}}] but sends the request to the default server. */
+{{#vendorExtensions.kt.deprecatedAnnotations}}
+    {{{.}}}
+{{/vendorExtensions.kt.deprecatedAnnotations}}
+    suspend fun {{vendorExtensions.op.streamingResponseName}}({{#vendorExtensions.kt.signatureNoServer}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullDefault}}}{{/vendorExtensions.kt.signatureNoServer}}{{{vendorExtensions.kt.requestContentParameter}}}): ByteStream =
+        {{vendorExtensions.op.streamingResponseName}}({{#vendorExtensions.kt.signatureNoServer}}{{separator}}{{argument.paramName}} = {{argument.paramName}}{{/vendorExtensions.kt.signatureNoServer}}, server = null{{{vendorExtensions.kt.requestContentNamed}}})
+{{/vendorExtensions.kt.serverOverrides}}
+
+    /** The `{{operationId}}` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+{{#vendorExtensions.kt.deprecatedAnnotations}}
+    {{{.}}}
+{{/vendorExtensions.kt.deprecatedAnnotations}}
+    suspend fun {{vendorExtensions.op.streamingResponseName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{typeOwner}}{{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullDefault}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.requestContentParameter}}}): ByteStream

@@ -74,8 +74,18 @@ final class KotlinApiViews {
                 ? java.util.Objects.toString(op.returnType, "") : null));
         out.put("contentTypeParameter", contentTypeParameter(selects));
         out.put("contentTypeCallArgument", contentTypeCallArgument(selects));
-        out.put("nameArguments", OptionalBlock.of(
-                call.callStreamsBinary() ? null : "\"" + view.get("callName") + "\","));
+        out.put("nameArguments", OptionalBlock.of(call.callStreamsBinary() || call.callStreamOnly()
+                ? null : "operation = \"" + view.get("callName") + "\","));
+        final String describedName = describedName(java.util.Objects.toString(view.get("helperName"), ""));
+        final String describedCall = describedCall(describedName, call.callSignature(), selects);
+        final boolean events = call.callStreamOnly();
+        out.put("describedName", describedName);
+        out.put("describedCall", describedCall);
+        out.put("sentName", events ? view.get("streamMethodName") : op.operationId);
+        out.put("streamOptionsParameter", events ? ", streamOptions: StreamOptions?" : "");
+        out.put("streamOptionsDefault", events ? ", streamOptions: StreamOptions? = null" : "");
+        out.put("streamOptionsNamed", events ? ", streamOptions = streamOptions" : "");
+        out.put("buildArguments", events ? describedCall + ", streamOptions" : describedCall);
         stream(out, call, sseTerminator, java.util.Objects.toString(op.vendorExtensions.get("kotlinStreamItem"), ""));
         authentication(out, call, view.get("scopedCalls"));
         final boolean servers = op.servers != null && !op.servers.isEmpty();
@@ -132,8 +142,8 @@ final class KotlinApiViews {
      */
     static String optionsDocLine(boolean hasOptions) {
         return hasOptions
-                ? "options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody"
-                : "the per-call timeout, headers, maxRetries, rawQuery and rawBody";
+                ? "options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl"
+                : "the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl";
     }
 
     /**
@@ -146,9 +156,48 @@ final class KotlinApiViews {
      */
     static String invoker(boolean streamsBinary, boolean returns) {
         if (streamsBinary) {
-            return "invokeApiForStream";
+            return "invokeForStream";
         }
-        return returns ? "invokeApiForResult" : "invokeApiForResult<Unit>";
+        return returns ? "invokeForResult" : "invokeForResult<Unit>";
+    }
+
+    /**
+     * The private function that checks the arguments of an operation and describes its call.
+     *
+     * @param helperName the name the private members of the operation are built from
+     * @return the function name
+     */
+    static String describedName(String helperName) {
+        return helperName + "Described";
+    }
+
+    /**
+     * The expression that describes a call from the arguments of a method.
+     *
+     * @param name the describing function
+     * @param arguments the arguments of the operation, in order
+     * @param selects whether the caller picks the content type at run time
+     * @return the Kotlin call
+     */
+    static String describedCall(String name, List<DecidedOperationView.Argument> arguments, boolean selects) {
+        final List<String> passed = new ArrayList<>();
+        for (final DecidedOperationView.Argument argument : arguments) {
+            passed.add(String.valueOf(argument.get("paramName")));
+        }
+        if (selects) {
+            passed.add("requestContentType");
+        }
+        return name + "(" + String.join(", ", passed) + ")";
+    }
+
+    /**
+     * What the page fetch of a list adds to its described call: the page that a next link named.
+     *
+     * @param urlPaged whether the operation is paged by URL
+     * @return the Kotlin call, or nothing
+     */
+    static String pageCall(boolean urlPaged) {
+        return urlPaged ? ".atPage(pageUrl)" : "";
     }
 
     /**
@@ -245,16 +294,6 @@ final class KotlinApiViews {
      */
     static String nextUrlSuffix(boolean nextUrlIsUri) {
         return nextUrlIsUri ? "?.toString()" : "";
-    }
-
-    /**
-     * The raw-query argument of a call: a paged call after its first page passes no raw query.
-     *
-     * @param urlPaged whether the operation is paged by URL
-     * @return the Kotlin argument text
-     */
-    static String rawQueryArgument(boolean urlPaged) {
-        return urlPaged ? "if (pageUrl != null) null else callRawQuery" : "callRawQuery";
     }
 
     /**
@@ -396,7 +435,20 @@ final class KotlinApiViews {
         }
         final String position = OptionalBlock.isSet(paged.get("isOffset")) ? "pageOffset"
                 : OptionalBlock.isSet(paged.get("isPage")) ? "pageNumber" : "pageCursor";
-        return paged.get("requestParamName") + " = " + position + ")";
+        return pagePosition(paged.get("requestParamName"), position);
+    }
+
+    /**
+     * The arguments of the copied options of one page: its position, and the request URL of the call for
+     * the first page only.
+     *
+     * @param parameter the option that holds the position
+     * @param position the variable that holds the position of the page
+     * @return the arguments and the parenthesis that closes the copy
+     */
+    static String pagePosition(@Nullable Object parameter, String position) {
+        return parameter + " = " + position + ", requestUrl = pageOptions.requestUrl.takeIf { " + position
+                + " == pageOptions." + parameter + " })";
     }
 
     private List<Map<String, Object>> parameters(List<CodegenParameter> params) {
@@ -534,7 +586,7 @@ final class KotlinApiViews {
         out.put("link", OptionalBlock.when(OptionalBlock.isSet(paged.get("isLink"))));
         out.put("nextUrl", OptionalBlock.when(OptionalBlock.isSet(paged.get("isBody"))));
         out.put("urlPaged", OptionalBlock.when(OptionalBlock.isSet(paged.get("isUrlPaged"))));
-        out.put("rawQueryArgument", rawQueryArgument(OptionalBlock.isSet(paged.get("isUrlPaged"))));
+        out.put("pageCall", pageCall(OptionalBlock.isSet(paged.get("isUrlPaged"))));
         out.put("cursorPaged", OptionalBlock.when(!OptionalBlock.isSet(paged.get("isUrlPaged"))));
         out.put("moreFlagPropertyNames", OptionalBlock.of(OptionalBlock.isSet(paged.get("hasHasMore"))
                 ? java.util.Objects.toString(paged.get("hasMorePropertyName"), "") : null));
@@ -577,7 +629,7 @@ final class KotlinApiViews {
         final List<String> lines = new ArrayList<>();
         for (final String[] stream : List.of(
                 new String[] {"hasBodySource", "BodySource"},
-                new String[] {"hasBinaryStream", "ByteStream"},
+                new String[] {"hasByteStream", "ByteStream"},
                 new String[] {"hasJsonLinesStream", "JsonLinesStream"},
                 new String[] {"hasPagedOps", "Paginator"},
                 new String[] {"hasSseStream", "SseStream"},

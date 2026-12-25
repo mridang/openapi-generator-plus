@@ -105,7 +105,7 @@ class BetterKotlinCodegenTest {
                 "decided", new io.github.mridang.codegen.generators.operation.DecidedOperationView(op, Map.of()::get));
         new BetterKotlinCodegen().viewCall(op, "ThingApi");
         assertEquals("thing", op.vendorExtensions.get("kotlinBodyArgument"));
-        assertEquals("invokeApiForJsonLines", op.vendorExtensions.get("kotlinStreamInvoker"));
+        assertEquals("invokeForJsonLines", op.vendorExtensions.get("kotlinStreamInvoker"));
         assertEquals("Thing", op.vendorExtensions.get("kotlinStreamItem"));
         org.junit.jupiter.api.Assertions.assertSame(op.vendorExtensions.get("kt"), server.vendorExtensions.get("kt"));
     }

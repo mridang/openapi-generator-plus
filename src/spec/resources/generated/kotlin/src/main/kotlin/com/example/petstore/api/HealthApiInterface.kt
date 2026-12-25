@@ -12,13 +12,15 @@
 package com.example.petstore.api
 
 import com.example.petstore.ApiResult
+import com.example.petstore.BuiltRequest
+import com.example.petstore.ByteStream
 import com.example.petstore.api.options.PingHealthOptions
 import com.example.petstore.api.options.ProbeHealthOptions
 import com.example.petstore.models.ProbeHealthProbeParameter
 
 /**
  * HealthApiInterface is the contract of [HealthApi]: every operation of the Health
- * API group and its `WithHttpInfo` variant. Depend on it instead of the class to substitute a
+ * API group and its variants. Depend on it instead of the class to substitute a
  * hand-written fake in your own tests. A fake overrides the full form of each operation; the
  * default values of the parameters live here, so an override does not restate them.
  */
@@ -28,6 +30,12 @@ interface HealthApiInterface {
 
     /** The `pingHealth` operation with its status code, headers and body. */
     suspend fun pingHealthWithHttpInfo(options: PingHealthOptions? = null): ApiResult<String>
+
+    /** The request that `pingHealth` would send first, built and not sent. */
+    suspend fun pingHealthAsRequest(options: PingHealthOptions? = null): BuiltRequest
+
+    /** The `pingHealth` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun pingHealthWithStreamingResponse(options: PingHealthOptions? = null): ByteStream
 
     /** The `probeHealth` operation. */
     suspend fun probeHealth(
@@ -40,4 +48,16 @@ interface HealthApiInterface {
         probe: ProbeHealthProbeParameter,
         options: ProbeHealthOptions? = null,
     ): ApiResult<String>
+
+    /** The request that `probeHealth` would send first, built and not sent. */
+    suspend fun probeHealthAsRequest(
+        probe: ProbeHealthProbeParameter,
+        options: ProbeHealthOptions? = null,
+    ): BuiltRequest
+
+    /** The `probeHealth` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun probeHealthWithStreamingResponse(
+        probe: ProbeHealthProbeParameter,
+        options: ProbeHealthOptions? = null,
+    ): ByteStream
 }

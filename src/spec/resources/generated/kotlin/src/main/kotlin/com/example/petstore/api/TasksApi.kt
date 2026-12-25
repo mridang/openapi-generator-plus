@@ -13,6 +13,8 @@ package com.example.petstore.api
 
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiResult
+import com.example.petstore.BuiltRequest
+import com.example.petstore.ByteStream
 import com.example.petstore.Configuration
 import com.example.petstore.api.options.GetCurrentTaskOptions
 import com.example.petstore.auth.Authenticator
@@ -41,7 +43,7 @@ class TasksApi :
 
     /**
      *
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody, omitHeaders and requestUrl
      * @return Task
      * @throws ApiException if fails to make API call
      */
@@ -58,34 +60,41 @@ class TasksApi :
         }
 
     /** Same as [getCurrentTask] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun getCurrentTaskWithHttpInfo(options: GetCurrentTaskOptions?): ApiResult<Task> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
+    override suspend fun getCurrentTaskWithHttpInfo(options: GetCurrentTaskOptions?): ApiResult<Task> =
+        invokeForResult<Task>(
+            getCurrentTaskDescribed(options),
+        )
+
+    /** Builds the request of [getCurrentTask] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getCurrentTaskAsRequest(options: GetCurrentTaskOptions?): BuiltRequest = buildRequest(getCurrentTaskDescribed(options))
+
+    // Checks the arguments of getCurrentTask and describes its call, for every method that sends or builds it.
+    private fun getCurrentTaskDescribed(options: GetCurrentTaskOptions?): DescribedCall {
         var path = "/tasks/current"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            Task,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "TasksApi.getCurrentTask",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            operation = "TasksApi.getCurrentTask",
             operationId = "getCurrentTask",
             urlTemplate = "/tasks/current",
         )
     }
+
+    /** Same as [getCurrentTask] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getCurrentTaskWithStreamingResponse(options: GetCurrentTaskOptions?): ByteStream = openStream(getCurrentTaskDescribed(options))
 }

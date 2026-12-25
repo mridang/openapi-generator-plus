@@ -13,6 +13,7 @@ package com.example.petstore.api
 
 import com.example.petstore.ApiResult
 import com.example.petstore.BodySource
+import com.example.petstore.BuiltRequest
 import com.example.petstore.ByteStream
 import com.example.petstore.Paginator
 import com.example.petstore.api.options.AddPetLabelFormOptions
@@ -96,7 +97,7 @@ import kotlin.collections.List
 
 /**
  * PetApiInterface is the contract of [PetApi]: every operation of the Pet
- * API group and its `WithHttpInfo` variant. Depend on it instead of the class to substitute a
+ * API group and its variants. Depend on it instead of the class to substitute a
  * hand-written fake in your own tests. A fake overrides the full form of each operation; the
  * default values of the parameters live here, so an override does not restate them.
  */
@@ -113,6 +114,18 @@ interface PetApiInterface {
         options: AddPetOptions? = null,
     ): ApiResult<Pet>
 
+    /** The request that `addPet` would send first, built and not sent. */
+    suspend fun addPetAsRequest(
+        pet: Pet,
+        options: AddPetOptions? = null,
+    ): BuiltRequest
+
+    /** The `addPet` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun addPetWithStreamingResponse(
+        pet: Pet,
+        options: AddPetOptions? = null,
+    ): ByteStream
+
     /** The `addPetLabel` operation. */
     suspend fun addPetLabel(
         petId: Long,
@@ -127,6 +140,13 @@ interface PetApiInterface {
         options: AddPetLabelOptions? = null,
     ): ApiResult<Unit>
 
+    /** The request that `addPetLabel` would send first, built and not sent. */
+    suspend fun addPetLabelAsRequest(
+        petId: Long,
+        petLabel: PetLabel,
+        options: AddPetLabelOptions? = null,
+    ): BuiltRequest
+
     /** The `addPetLabelForm` operation. */
     suspend fun addPetLabelForm(
         petId: Long,
@@ -139,6 +159,12 @@ interface PetApiInterface {
         options: AddPetLabelFormOptions,
     ): ApiResult<Unit>
 
+    /** The request that `addPetLabelForm` would send first, built and not sent. */
+    suspend fun addPetLabelFormAsRequest(
+        petId: Long,
+        options: AddPetLabelFormOptions,
+    ): BuiltRequest
+
     /** The `addPetPhotos` operation. */
     suspend fun addPetPhotos(
         petId: Long,
@@ -150,6 +176,18 @@ interface PetApiInterface {
         petId: Long,
         options: AddPetPhotosOptions,
     ): ApiResult<List<Photo>>
+
+    /** The request that `addPetPhotos` would send first, built and not sent. */
+    suspend fun addPetPhotosAsRequest(
+        petId: Long,
+        options: AddPetPhotosOptions,
+    ): BuiltRequest
+
+    /** The `addPetPhotos` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun addPetPhotosWithStreamingResponse(
+        petId: Long,
+        options: AddPetPhotosOptions,
+    ): ByteStream
 
     /** The `addPetTreatment` operation. */
     suspend fun addPetTreatment(
@@ -165,6 +203,20 @@ interface PetApiInterface {
         options: AddPetTreatmentOptions? = null,
     ): ApiResult<PetTreatment>
 
+    /** The request that `addPetTreatment` would send first, built and not sent. */
+    suspend fun addPetTreatmentAsRequest(
+        petId: Long,
+        petTreatment: PetTreatment,
+        options: AddPetTreatmentOptions? = null,
+    ): BuiltRequest
+
+    /** The `addPetTreatment` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun addPetTreatmentWithStreamingResponse(
+        petId: Long,
+        petTreatment: PetTreatment,
+        options: AddPetTreatmentOptions? = null,
+    ): ByteStream
+
     /** The `appendPetNote` operation. */
     suspend fun appendPetNote(
         petId: Long,
@@ -176,6 +228,12 @@ interface PetApiInterface {
         petId: Long,
         options: AppendPetNoteOptions? = null,
     ): ApiResult<Unit>
+
+    /** The request that `appendPetNote` would send first, built and not sent. */
+    suspend fun appendPetNoteAsRequest(
+        petId: Long,
+        options: AppendPetNoteOptions? = null,
+    ): BuiltRequest
 
     /** The `attachPetFiles` operation. */
     suspend fun attachPetFiles(
@@ -189,6 +247,18 @@ interface PetApiInterface {
         options: AttachPetFilesOptions,
     ): ApiResult<ApiResponse>
 
+    /** The request that `attachPetFiles` would send first, built and not sent. */
+    suspend fun attachPetFilesAsRequest(
+        petId: Long,
+        options: AttachPetFilesOptions,
+    ): BuiltRequest
+
+    /** The `attachPetFiles` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun attachPetFilesWithStreamingResponse(
+        petId: Long,
+        options: AttachPetFilesOptions,
+    ): ByteStream
+
     /** The `attachPetImage` operation. */
     suspend fun attachPetImage(
         petId: Long,
@@ -200,6 +270,18 @@ interface PetApiInterface {
         petId: Long,
         options: AttachPetImageOptions,
     ): ApiResult<ApiResponse>
+
+    /** The request that `attachPetImage` would send first, built and not sent. */
+    suspend fun attachPetImageAsRequest(
+        petId: Long,
+        options: AttachPetImageOptions,
+    ): BuiltRequest
+
+    /** The `attachPetImage` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun attachPetImageWithStreamingResponse(
+        petId: Long,
+        options: AttachPetImageOptions,
+    ): ByteStream
 
     /** The `createAdoption` operation. */
     suspend fun createAdoption(
@@ -213,6 +295,18 @@ interface PetApiInterface {
         options: CreateAdoptionOptions? = null,
     ): ApiResult<Adoption>
 
+    /** The request that `createAdoption` would send first, built and not sent. */
+    suspend fun createAdoptionAsRequest(
+        adoption: Adoption,
+        options: CreateAdoptionOptions? = null,
+    ): BuiltRequest
+
+    /** The `createAdoption` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun createAdoptionWithStreamingResponse(
+        adoption: Adoption,
+        options: CreateAdoptionOptions? = null,
+    ): ByteStream
+
     /** The `deletePet` operation. */
     suspend fun deletePet(
         petId: Long,
@@ -224,6 +318,12 @@ interface PetApiInterface {
         petId: Long,
         options: DeletePetOptions? = null,
     ): ApiResult<Unit>
+
+    /** The request that `deletePet` would send first, built and not sent. */
+    suspend fun deletePetAsRequest(
+        petId: Long,
+        options: DeletePetOptions? = null,
+    ): BuiltRequest
 
     /** The `downloadPetDocument` operation. */
     suspend fun downloadPetDocument(
@@ -239,6 +339,13 @@ interface PetApiInterface {
         options: DownloadPetDocumentOptions? = null,
     ): ApiResult<ByteStream>
 
+    /** The request that `downloadPetDocument` would send first, built and not sent. */
+    suspend fun downloadPetDocumentAsRequest(
+        petId: Long,
+        documentId: Long,
+        options: DownloadPetDocumentOptions? = null,
+    ): BuiltRequest
+
     /** The `findPetsBornOn` operation. */
     suspend fun findPetsBornOn(
         bornOn: LocalDate,
@@ -251,6 +358,18 @@ interface PetApiInterface {
         options: FindPetsBornOnOptions? = null,
     ): ApiResult<List<Pet>>
 
+    /** The request that `findPetsBornOn` would send first, built and not sent. */
+    suspend fun findPetsBornOnAsRequest(
+        bornOn: LocalDate,
+        options: FindPetsBornOnOptions? = null,
+    ): BuiltRequest
+
+    /** The `findPetsBornOn` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun findPetsBornOnWithStreamingResponse(
+        bornOn: LocalDate,
+        options: FindPetsBornOnOptions? = null,
+    ): ByteStream
+
     /** The `findPetsByStatus` operation. */
     @Deprecated("This operation is deprecated.")
     suspend fun findPetsByStatus(options: FindPetsByStatusOptions? = null): List<Pet>
@@ -258,6 +377,14 @@ interface PetApiInterface {
     /** The `findPetsByStatus` operation with its status code, headers and body. */
     @Deprecated("This operation is deprecated.")
     suspend fun findPetsByStatusWithHttpInfo(options: FindPetsByStatusOptions? = null): ApiResult<List<Pet>>
+
+    /** The request that `findPetsByStatus` would send first, built and not sent. */
+    @Deprecated("This operation is deprecated.")
+    suspend fun findPetsByStatusAsRequest(options: FindPetsByStatusOptions? = null): BuiltRequest
+
+    /** The `findPetsByStatus` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    @Deprecated("This operation is deprecated.")
+    suspend fun findPetsByStatusWithStreamingResponse(options: FindPetsByStatusOptions? = null): ByteStream
 
     /** Same as [getExternalPetInfo] but sends the request to the default server. */
     suspend fun getExternalPetInfo(
@@ -285,6 +412,32 @@ interface PetApiInterface {
         options: GetExternalPetInfoOptions? = null,
     ): ApiResult<Pet>
 
+    /** Same as [getExternalPetInfoAsRequest] but builds the request for the default server. */
+    suspend fun getExternalPetInfoAsRequest(
+        petId: Long,
+        options: GetExternalPetInfoOptions? = null,
+    ): BuiltRequest = getExternalPetInfoAsRequest(petId = petId, options = options, server = null)
+
+    /** The request that `getExternalPetInfo` would send first, built and not sent. */
+    suspend fun getExternalPetInfoAsRequest(
+        petId: Long,
+        server: PetApi.GetExternalPetInfoServer? = null,
+        options: GetExternalPetInfoOptions? = null,
+    ): BuiltRequest
+
+    /** Same as [getExternalPetInfoWithStreamingResponse] but sends the request to the default server. */
+    suspend fun getExternalPetInfoWithStreamingResponse(
+        petId: Long,
+        options: GetExternalPetInfoOptions? = null,
+    ): ByteStream = getExternalPetInfoWithStreamingResponse(petId = petId, options = options, server = null)
+
+    /** The `getExternalPetInfo` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun getExternalPetInfoWithStreamingResponse(
+        petId: Long,
+        server: PetApi.GetExternalPetInfoServer? = null,
+        options: GetExternalPetInfoOptions? = null,
+    ): ByteStream
+
     /** Same as [getMultiServerPetInfo] but sends the request to the default server. */
     suspend fun getMultiServerPetInfo(
         petId: Long,
@@ -311,6 +464,32 @@ interface PetApiInterface {
         options: GetMultiServerPetInfoOptions? = null,
     ): ApiResult<Pet>
 
+    /** Same as [getMultiServerPetInfoAsRequest] but builds the request for the default server. */
+    suspend fun getMultiServerPetInfoAsRequest(
+        petId: Long,
+        options: GetMultiServerPetInfoOptions? = null,
+    ): BuiltRequest = getMultiServerPetInfoAsRequest(petId = petId, options = options, server = null)
+
+    /** The request that `getMultiServerPetInfo` would send first, built and not sent. */
+    suspend fun getMultiServerPetInfoAsRequest(
+        petId: Long,
+        server: PetApi.GetMultiServerPetInfoServer? = null,
+        options: GetMultiServerPetInfoOptions? = null,
+    ): BuiltRequest
+
+    /** Same as [getMultiServerPetInfoWithStreamingResponse] but sends the request to the default server. */
+    suspend fun getMultiServerPetInfoWithStreamingResponse(
+        petId: Long,
+        options: GetMultiServerPetInfoOptions? = null,
+    ): ByteStream = getMultiServerPetInfoWithStreamingResponse(petId = petId, options = options, server = null)
+
+    /** The `getMultiServerPetInfo` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun getMultiServerPetInfoWithStreamingResponse(
+        petId: Long,
+        server: PetApi.GetMultiServerPetInfoServer? = null,
+        options: GetMultiServerPetInfoOptions? = null,
+    ): ByteStream
+
     /** The `getPetAvatar` operation. */
     suspend fun getPetAvatar(
         petId: Long,
@@ -323,6 +502,12 @@ interface PetApiInterface {
         options: GetPetAvatarOptions? = null,
     ): ApiResult<ByteStream>
 
+    /** The request that `getPetAvatar` would send first, built and not sent. */
+    suspend fun getPetAvatarAsRequest(
+        petId: Long,
+        options: GetPetAvatarOptions? = null,
+    ): BuiltRequest
+
     /** The `getPetAvatarThumbnail` operation. */
     suspend fun getPetAvatarThumbnail(
         petId: Long,
@@ -334,6 +519,18 @@ interface PetApiInterface {
         petId: Long,
         options: GetPetAvatarThumbnailOptions? = null,
     ): ApiResult<ByteArray>
+
+    /** The request that `getPetAvatarThumbnail` would send first, built and not sent. */
+    suspend fun getPetAvatarThumbnailAsRequest(
+        petId: Long,
+        options: GetPetAvatarThumbnailOptions? = null,
+    ): BuiltRequest
+
+    /** The `getPetAvatarThumbnail` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun getPetAvatarThumbnailWithStreamingResponse(
+        petId: Long,
+        options: GetPetAvatarThumbnailOptions? = null,
+    ): ByteStream
 
     /** Same as [getPetById] but sends the request to the default server. */
     @Deprecated("This operation is deprecated.")
@@ -365,6 +562,36 @@ interface PetApiInterface {
         options: GetPetByIdOptions? = null,
     ): ApiResult<Pet>
 
+    /** Same as [getPetByIdAsRequest] but builds the request for the default server. */
+    @Deprecated("This operation is deprecated.")
+    suspend fun getPetByIdAsRequest(
+        petId: Long,
+        options: GetPetByIdOptions? = null,
+    ): BuiltRequest = getPetByIdAsRequest(petId = petId, options = options, server = null)
+
+    /** The request that `getPetById` would send first, built and not sent. */
+    @Deprecated("This operation is deprecated.")
+    suspend fun getPetByIdAsRequest(
+        petId: Long,
+        server: PetApi.GetPetByIdServer? = null,
+        options: GetPetByIdOptions? = null,
+    ): BuiltRequest
+
+    /** Same as [getPetByIdWithStreamingResponse] but sends the request to the default server. */
+    @Deprecated("This operation is deprecated.")
+    suspend fun getPetByIdWithStreamingResponse(
+        petId: Long,
+        options: GetPetByIdOptions? = null,
+    ): ByteStream = getPetByIdWithStreamingResponse(petId = petId, options = options, server = null)
+
+    /** The `getPetById` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    @Deprecated("This operation is deprecated.")
+    suspend fun getPetByIdWithStreamingResponse(
+        petId: Long,
+        server: PetApi.GetPetByIdServer? = null,
+        options: GetPetByIdOptions? = null,
+    ): ByteStream
+
     /** The `getPetByName` operation. */
     suspend fun getPetByName(
         name: String,
@@ -377,11 +604,29 @@ interface PetApiInterface {
         options: GetPetByNameOptions,
     ): ApiResult<Pet>
 
+    /** The request that `getPetByName` would send first, built and not sent. */
+    suspend fun getPetByNameAsRequest(
+        name: String,
+        options: GetPetByNameOptions,
+    ): BuiltRequest
+
+    /** The `getPetByName` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun getPetByNameWithStreamingResponse(
+        name: String,
+        options: GetPetByNameOptions,
+    ): ByteStream
+
     /** The `getPetByNote` operation. */
     suspend fun getPetByNote(options: GetPetByNoteOptions): Pet
 
     /** The `getPetByNote` operation with its status code, headers and body. */
     suspend fun getPetByNoteWithHttpInfo(options: GetPetByNoteOptions): ApiResult<Pet>
+
+    /** The request that `getPetByNote` would send first, built and not sent. */
+    suspend fun getPetByNoteAsRequest(options: GetPetByNoteOptions): BuiltRequest
+
+    /** The `getPetByNote` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun getPetByNoteWithStreamingResponse(options: GetPetByNoteOptions): ByteStream
 
     /** The `getPetPassport` operation. */
     suspend fun getPetPassport(
@@ -394,6 +639,18 @@ interface PetApiInterface {
         petId: Long,
         options: GetPetPassportOptions? = null,
     ): ApiResult<PetPassport>
+
+    /** The request that `getPetPassport` would send first, built and not sent. */
+    suspend fun getPetPassportAsRequest(
+        petId: Long,
+        options: GetPetPassportOptions? = null,
+    ): BuiltRequest
+
+    /** The `getPetPassport` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun getPetPassportWithStreamingResponse(
+        petId: Long,
+        options: GetPetPassportOptions? = null,
+    ): ByteStream
 
     /** The `getPetPhoto` operation. */
     suspend fun getPetPhoto(
@@ -409,6 +666,13 @@ interface PetApiInterface {
         options: GetPetPhotoOptions? = null,
     ): ApiResult<ByteStream>
 
+    /** The request that `getPetPhoto` would send first, built and not sent. */
+    suspend fun getPetPhotoAsRequest(
+        petId: Long,
+        photoId: Long,
+        options: GetPetPhotoOptions? = null,
+    ): BuiltRequest
+
     /** The `getPetPhotoJpeg` operation. */
     suspend fun getPetPhotoJpeg(
         petId: Long,
@@ -422,6 +686,13 @@ interface PetApiInterface {
         photoId: Long,
         options: GetPetPhotoJpegOptions? = null,
     ): ApiResult<ByteStream>
+
+    /** The request that `getPetPhotoJpeg` would send first, built and not sent. */
+    suspend fun getPetPhotoJpegAsRequest(
+        petId: Long,
+        photoId: Long,
+        options: GetPetPhotoJpegOptions? = null,
+    ): BuiltRequest
 
     /** The `getPetPhotoPng` operation. */
     suspend fun getPetPhotoPng(
@@ -437,6 +708,13 @@ interface PetApiInterface {
         options: GetPetPhotoPngOptions? = null,
     ): ApiResult<ByteStream>
 
+    /** The request that `getPetPhotoPng` would send first, built and not sent. */
+    suspend fun getPetPhotoPngAsRequest(
+        petId: Long,
+        photoId: Long,
+        options: GetPetPhotoPngOptions? = null,
+    ): BuiltRequest
+
     /** The `getPetSummary` operation. */
     suspend fun getPetSummary(
         petId: Long,
@@ -451,6 +729,20 @@ interface PetApiInterface {
         options: GetPetSummaryOptions,
     ): ApiResult<String>
 
+    /** The request that `getPetSummary` would send first, built and not sent. */
+    suspend fun getPetSummaryAsRequest(
+        petId: Long,
+        asOf: LocalDate,
+        options: GetPetSummaryOptions,
+    ): BuiltRequest
+
+    /** The `getPetSummary` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun getPetSummaryWithStreamingResponse(
+        petId: Long,
+        asOf: LocalDate,
+        options: GetPetSummaryOptions,
+    ): ByteStream
+
     /** The `getPetTag` operation. */
     suspend fun getPetTag(
         petId: Long,
@@ -464,6 +756,20 @@ interface PetApiInterface {
         tagName: String,
         options: GetPetTagOptions? = null,
     ): ApiResult<Pet>
+
+    /** The request that `getPetTag` would send first, built and not sent. */
+    suspend fun getPetTagAsRequest(
+        petId: Long,
+        tagName: String,
+        options: GetPetTagOptions? = null,
+    ): BuiltRequest
+
+    /** The `getPetTag` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun getPetTagWithStreamingResponse(
+        petId: Long,
+        tagName: String,
+        options: GetPetTagOptions? = null,
+    ): ByteStream
 
     /** Same as [getStagingPetInfo] but sends the request to the default server. */
     suspend fun getStagingPetInfo(
@@ -491,17 +797,55 @@ interface PetApiInterface {
         options: GetStagingPetInfoOptions? = null,
     ): ApiResult<Pet>
 
+    /** Same as [getStagingPetInfoAsRequest] but builds the request for the default server. */
+    suspend fun getStagingPetInfoAsRequest(
+        petId: Long,
+        options: GetStagingPetInfoOptions? = null,
+    ): BuiltRequest = getStagingPetInfoAsRequest(petId = petId, options = options, server = null)
+
+    /** The request that `getStagingPetInfo` would send first, built and not sent. */
+    suspend fun getStagingPetInfoAsRequest(
+        petId: Long,
+        server: PetApi.GetStagingPetInfoServer? = null,
+        options: GetStagingPetInfoOptions? = null,
+    ): BuiltRequest
+
+    /** Same as [getStagingPetInfoWithStreamingResponse] but sends the request to the default server. */
+    suspend fun getStagingPetInfoWithStreamingResponse(
+        petId: Long,
+        options: GetStagingPetInfoOptions? = null,
+    ): ByteStream = getStagingPetInfoWithStreamingResponse(petId = petId, options = options, server = null)
+
+    /** The `getStagingPetInfo` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun getStagingPetInfoWithStreamingResponse(
+        petId: Long,
+        server: PetApi.GetStagingPetInfoServer? = null,
+        options: GetStagingPetInfoOptions? = null,
+    ): ByteStream
+
     /** The `listPetArchive` operation. */
     suspend fun listPetArchive(options: ListPetArchiveOptions? = null): PetArchivePage
 
     /** The `listPetArchive` operation with its status code, headers and body. */
     suspend fun listPetArchiveWithHttpInfo(options: ListPetArchiveOptions? = null): ApiResult<PetArchivePage>
 
+    /** The request that `listPetArchive` would send first, built and not sent. */
+    suspend fun listPetArchiveAsRequest(options: ListPetArchiveOptions? = null): BuiltRequest
+
+    /** The `listPetArchive` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun listPetArchiveWithStreamingResponse(options: ListPetArchiveOptions? = null): ByteStream
+
     /** The `listPetCatalog` operation. */
     suspend fun listPetCatalog(options: ListPetCatalogOptions? = null): PetCatalogPage
 
     /** The `listPetCatalog` operation with its status code, headers and body. */
     suspend fun listPetCatalogWithHttpInfo(options: ListPetCatalogOptions? = null): ApiResult<PetCatalogPage>
+
+    /** The request that `listPetCatalog` would send first, built and not sent. */
+    suspend fun listPetCatalogAsRequest(options: ListPetCatalogOptions? = null): BuiltRequest
+
+    /** The `listPetCatalog` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun listPetCatalogWithStreamingResponse(options: ListPetCatalogOptions? = null): ByteStream
 
     /**
      * The `listPetCatalog` operation as a lazy [Paginator]: nothing is sent until you collect its
@@ -515,6 +859,12 @@ interface PetApiInterface {
     /** The `listPetEvents` operation with its status code, headers and body. */
     suspend fun listPetEventsWithHttpInfo(options: ListPetEventsOptions? = null): ApiResult<PetEventPage>
 
+    /** The request that `listPetEvents` would send first, built and not sent. */
+    suspend fun listPetEventsAsRequest(options: ListPetEventsOptions? = null): BuiltRequest
+
+    /** The `listPetEvents` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun listPetEventsWithStreamingResponse(options: ListPetEventsOptions? = null): ByteStream
+
     /**
      * The `listPetEvents` operation as a lazy [Paginator]: nothing is sent until you collect its
      * items or its pages, and each page is an ordinary call of [listPetEventsWithHttpInfo].
@@ -526,6 +876,12 @@ interface PetApiInterface {
 
     /** The `listPetFeed` operation with its status code, headers and body. */
     suspend fun listPetFeedWithHttpInfo(options: ListPetFeedOptions? = null): ApiResult<List<Pet>>
+
+    /** The request that `listPetFeed` would send first, built and not sent. */
+    suspend fun listPetFeedAsRequest(options: ListPetFeedOptions? = null): BuiltRequest
+
+    /** The `listPetFeed` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun listPetFeedWithStreamingResponse(options: ListPetFeedOptions? = null): ByteStream
 
     /**
      * The `listPetFeed` operation as a lazy [Paginator]: nothing is sent until you collect its
@@ -539,11 +895,23 @@ interface PetApiInterface {
     /** The `listPetMatches` operation with its status code, headers and body. */
     suspend fun listPetMatchesWithHttpInfo(options: ListPetMatchesOptions? = null): ApiResult<PetMatchPage>
 
+    /** The request that `listPetMatches` would send first, built and not sent. */
+    suspend fun listPetMatchesAsRequest(options: ListPetMatchesOptions? = null): BuiltRequest
+
+    /** The `listPetMatches` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun listPetMatchesWithStreamingResponse(options: ListPetMatchesOptions? = null): ByteStream
+
     /** The `listPetNextUrl` operation. */
     suspend fun listPetNextUrl(options: ListPetNextUrlOptions? = null): PetNextUrlPage
 
     /** The `listPetNextUrl` operation with its status code, headers and body. */
     suspend fun listPetNextUrlWithHttpInfo(options: ListPetNextUrlOptions? = null): ApiResult<PetNextUrlPage>
+
+    /** The request that `listPetNextUrl` would send first, built and not sent. */
+    suspend fun listPetNextUrlAsRequest(options: ListPetNextUrlOptions? = null): BuiltRequest
+
+    /** The `listPetNextUrl` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun listPetNextUrlWithStreamingResponse(options: ListPetNextUrlOptions? = null): ByteStream
 
     /**
      * The `listPetNextUrl` operation as a lazy [Paginator]: nothing is sent until you collect its
@@ -557,6 +925,12 @@ interface PetApiInterface {
     /** The `listPetNotes` operation with its status code, headers and body. */
     suspend fun listPetNotesWithHttpInfo(options: ListPetNotesOptions? = null): ApiResult<PetNotePage>
 
+    /** The request that `listPetNotes` would send first, built and not sent. */
+    suspend fun listPetNotesAsRequest(options: ListPetNotesOptions? = null): BuiltRequest
+
+    /** The `listPetNotes` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun listPetNotesWithStreamingResponse(options: ListPetNotesOptions? = null): ByteStream
+
     /**
      * The `listPetNotes` operation as a lazy [Paginator]: nothing is sent until you collect its
      * items or its pages, and each page is an ordinary call of [listPetNotesWithHttpInfo].
@@ -568,6 +942,12 @@ interface PetApiInterface {
 
     /** The `listPetOffsets` operation with its status code, headers and body. */
     suspend fun listPetOffsetsWithHttpInfo(options: ListPetOffsetsOptions? = null): ApiResult<PetOffsetPage>
+
+    /** The request that `listPetOffsets` would send first, built and not sent. */
+    suspend fun listPetOffsetsAsRequest(options: ListPetOffsetsOptions? = null): BuiltRequest
+
+    /** The `listPetOffsets` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun listPetOffsetsWithStreamingResponse(options: ListPetOffsetsOptions? = null): ByteStream
 
     /**
      * The `listPetOffsets` operation as a lazy [Paginator]: nothing is sent until you collect its
@@ -581,6 +961,12 @@ interface PetApiInterface {
     /** The `listPetPageNumbers` operation with its status code, headers and body. */
     suspend fun listPetPageNumbersWithHttpInfo(options: ListPetPageNumbersOptions? = null): ApiResult<PetPageNumberPage>
 
+    /** The request that `listPetPageNumbers` would send first, built and not sent. */
+    suspend fun listPetPageNumbersAsRequest(options: ListPetPageNumbersOptions? = null): BuiltRequest
+
+    /** The `listPetPageNumbers` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun listPetPageNumbersWithStreamingResponse(options: ListPetPageNumbersOptions? = null): ByteStream
+
     /**
      * The `listPetPageNumbers` operation as a lazy [Paginator]: nothing is sent until you collect its
      * items or its pages, and each page is an ordinary call of [listPetPageNumbersWithHttpInfo].
@@ -592,6 +978,12 @@ interface PetApiInterface {
 
     /** The `listPetsAfter` operation with its status code, headers and body. */
     suspend fun listPetsAfterWithHttpInfo(options: ListPetsAfterOptions? = null): ApiResult<PetAfterPage>
+
+    /** The request that `listPetsAfter` would send first, built and not sent. */
+    suspend fun listPetsAfterAsRequest(options: ListPetsAfterOptions? = null): BuiltRequest
+
+    /** The `listPetsAfter` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun listPetsAfterWithStreamingResponse(options: ListPetsAfterOptions? = null): ByteStream
 
     /**
      * The `listPetsAfter` operation as a lazy [Paginator]: nothing is sent until you collect its
@@ -611,6 +1003,12 @@ interface PetApiInterface {
         options: PostNoteOptions? = null,
     ): ApiResult<Unit>
 
+    /** The request that `postNote` would send first, built and not sent. */
+    suspend fun postNoteAsRequest(
+        postNoteRequest: PostNoteRequest,
+        options: PostNoteOptions? = null,
+    ): BuiltRequest
+
     /** The `postNoteXml` operation. */
     suspend fun postNoteXml(
         postNoteRequest: PostNoteRequest,
@@ -623,6 +1021,12 @@ interface PetApiInterface {
         options: PostNoteXmlOptions? = null,
     ): ApiResult<Unit>
 
+    /** The request that `postNoteXml` would send first, built and not sent. */
+    suspend fun postNoteXmlAsRequest(
+        postNoteRequest: PostNoteRequest,
+        options: PostNoteXmlOptions? = null,
+    ): BuiltRequest
+
     /** The `readPetAsMachine` operation. */
     suspend fun readPetAsMachine(
         petId: Long,
@@ -634,6 +1038,18 @@ interface PetApiInterface {
         petId: Long,
         options: ReadPetAsMachineOptions? = null,
     ): ApiResult<Pet>
+
+    /** The request that `readPetAsMachine` would send first, built and not sent. */
+    suspend fun readPetAsMachineAsRequest(
+        petId: Long,
+        options: ReadPetAsMachineOptions? = null,
+    ): BuiltRequest
+
+    /** The `readPetAsMachine` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun readPetAsMachineWithStreamingResponse(
+        petId: Long,
+        options: ReadPetAsMachineOptions? = null,
+    ): ByteStream
 
     /** The `recordPetCatalogEntry` operation. */
     suspend fun recordPetCatalogEntry(
@@ -649,6 +1065,13 @@ interface PetApiInterface {
         options: RecordPetCatalogEntryOptions? = null,
     ): ApiResult<Unit>
 
+    /** The request that `recordPetCatalogEntry` would send first, built and not sent. */
+    suspend fun recordPetCatalogEntryAsRequest(
+        petId: Long,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: RecordPetCatalogEntryOptions? = null,
+    ): BuiltRequest
+
     /** The `registerPetWebhook` operation. */
     suspend fun registerPetWebhook(
         petId: Long,
@@ -660,6 +1083,12 @@ interface PetApiInterface {
         petId: Long,
         options: RegisterPetWebhookOptions,
     ): ApiResult<Unit>
+
+    /** The request that `registerPetWebhook` would send first, built and not sent. */
+    suspend fun registerPetWebhookAsRequest(
+        petId: Long,
+        options: RegisterPetWebhookOptions,
+    ): BuiltRequest
 
     /** The `schedulePetReminder` operation. */
     suspend fun schedulePetReminder(
@@ -675,11 +1104,24 @@ interface PetApiInterface {
         petLabel: PetLabel? = null,
     ): ApiResult<Unit>
 
+    /** The request that `schedulePetReminder` would send first, built and not sent. */
+    suspend fun schedulePetReminderAsRequest(
+        petId: Long,
+        options: SchedulePetReminderOptions,
+        petLabel: PetLabel? = null,
+    ): BuiltRequest
+
     /** The `searchPetsByOwner` operation. */
     suspend fun searchPetsByOwner(options: SearchPetsByOwnerOptions): PetNotePage
 
     /** The `searchPetsByOwner` operation with its status code, headers and body. */
     suspend fun searchPetsByOwnerWithHttpInfo(options: SearchPetsByOwnerOptions): ApiResult<PetNotePage>
+
+    /** The request that `searchPetsByOwner` would send first, built and not sent. */
+    suspend fun searchPetsByOwnerAsRequest(options: SearchPetsByOwnerOptions): BuiltRequest
+
+    /** The `searchPetsByOwner` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun searchPetsByOwnerWithStreamingResponse(options: SearchPetsByOwnerOptions): ByteStream
 
     /**
      * The `searchPetsByOwner` operation as a lazy [Paginator]: nothing is sent until you collect its
@@ -701,6 +1143,13 @@ interface PetApiInterface {
         options: SetPetAvatarOptions? = null,
     ): ApiResult<Unit>
 
+    /** The request that `setPetAvatar` would send first, built and not sent. */
+    suspend fun setPetAvatarAsRequest(
+        petId: Long,
+        setPetAvatarRequest: SetPetAvatarRequest,
+        options: SetPetAvatarOptions? = null,
+    ): BuiltRequest
+
     /** The `setPetAvatarJpeg` operation. */
     suspend fun setPetAvatarJpeg(
         petId: Long,
@@ -714,6 +1163,13 @@ interface PetApiInterface {
         body: BodySource,
         options: SetPetAvatarJpegOptions? = null,
     ): ApiResult<Unit>
+
+    /** The request that `setPetAvatarJpeg` would send first, built and not sent. */
+    suspend fun setPetAvatarJpegAsRequest(
+        petId: Long,
+        body: BodySource,
+        options: SetPetAvatarJpegOptions? = null,
+    ): BuiltRequest
 
     /** The `setPetAvatarPng` operation. */
     suspend fun setPetAvatarPng(
@@ -729,6 +1185,13 @@ interface PetApiInterface {
         options: SetPetAvatarPngOptions? = null,
     ): ApiResult<Unit>
 
+    /** The request that `setPetAvatarPng` would send first, built and not sent. */
+    suspend fun setPetAvatarPngAsRequest(
+        petId: Long,
+        body: BodySource,
+        options: SetPetAvatarPngOptions? = null,
+    ): BuiltRequest
+
     /** The `setPetAvatarThumbnail` operation. */
     suspend fun setPetAvatarThumbnail(
         petId: Long,
@@ -743,6 +1206,13 @@ interface PetApiInterface {
         options: SetPetAvatarThumbnailOptions? = null,
     ): ApiResult<Unit>
 
+    /** The request that `setPetAvatarThumbnail` would send first, built and not sent. */
+    suspend fun setPetAvatarThumbnailAsRequest(
+        petId: Long,
+        setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
+        options: SetPetAvatarThumbnailOptions? = null,
+    ): BuiltRequest
+
     /** The `setPetPreferences` operation. */
     suspend fun setPetPreferences(
         petId: Long,
@@ -754,6 +1224,18 @@ interface PetApiInterface {
         petId: Long,
         options: SetPetPreferencesOptions,
     ): ApiResult<ApiResponse>
+
+    /** The request that `setPetPreferences` would send first, built and not sent. */
+    suspend fun setPetPreferencesAsRequest(
+        petId: Long,
+        options: SetPetPreferencesOptions,
+    ): BuiltRequest
+
+    /** The `setPetPreferences` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun setPetPreferencesWithStreamingResponse(
+        petId: Long,
+        options: SetPetPreferencesOptions,
+    ): ByteStream
 
     /** The `updatePet` operation. */
     suspend fun updatePet(
@@ -769,6 +1251,20 @@ interface PetApiInterface {
         options: UpdatePetOptions? = null,
     ): ApiResult<Pet>
 
+    /** The request that `updatePet` would send first, built and not sent. */
+    suspend fun updatePetAsRequest(
+        petId: Long,
+        pet: Pet,
+        options: UpdatePetOptions? = null,
+    ): BuiltRequest
+
+    /** The `updatePet` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun updatePetWithStreamingResponse(
+        petId: Long,
+        pet: Pet,
+        options: UpdatePetOptions? = null,
+    ): ByteStream
+
     /** The `updatePetProfile` operation. */
     suspend fun updatePetProfile(
         petId: Long,
@@ -783,6 +1279,13 @@ interface PetApiInterface {
         options: UpdatePetProfileOptions? = null,
     ): ApiResult<Unit>
 
+    /** The request that `updatePetProfile` would send first, built and not sent. */
+    suspend fun updatePetProfileAsRequest(
+        petId: Long,
+        petProfileUpdate: PetProfileUpdate,
+        options: UpdatePetProfileOptions? = null,
+    ): BuiltRequest
+
     /** The `uploadPetCertificate` operation. */
     suspend fun uploadPetCertificate(
         petId: Long,
@@ -795,6 +1298,18 @@ interface PetApiInterface {
         options: UploadPetCertificateOptions,
     ): ApiResult<ApiResponse>
 
+    /** The request that `uploadPetCertificate` would send first, built and not sent. */
+    suspend fun uploadPetCertificateAsRequest(
+        petId: Long,
+        options: UploadPetCertificateOptions,
+    ): BuiltRequest
+
+    /** The `uploadPetCertificate` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun uploadPetCertificateWithStreamingResponse(
+        petId: Long,
+        options: UploadPetCertificateOptions,
+    ): ByteStream
+
     /** The `uploadPetDocument` operation. */
     suspend fun uploadPetDocument(
         petId: Long,
@@ -806,6 +1321,18 @@ interface PetApiInterface {
         petId: Long,
         options: UploadPetDocumentOptions,
     ): ApiResult<ApiResponse>
+
+    /** The request that `uploadPetDocument` would send first, built and not sent. */
+    suspend fun uploadPetDocumentAsRequest(
+        petId: Long,
+        options: UploadPetDocumentOptions,
+    ): BuiltRequest
+
+    /** The `uploadPetDocument` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun uploadPetDocumentWithStreamingResponse(
+        petId: Long,
+        options: UploadPetDocumentOptions,
+    ): ByteStream
 
     /** The `uploadPetDocumentOctet` operation. */
     suspend fun uploadPetDocumentOctet(
@@ -820,6 +1347,20 @@ interface PetApiInterface {
         body: BodySource,
         options: UploadPetDocumentOctetOptions? = null,
     ): ApiResult<ApiResponse>
+
+    /** The request that `uploadPetDocumentOctet` would send first, built and not sent. */
+    suspend fun uploadPetDocumentOctetAsRequest(
+        petId: Long,
+        body: BodySource,
+        options: UploadPetDocumentOctetOptions? = null,
+    ): BuiltRequest
+
+    /** The `uploadPetDocumentOctet` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun uploadPetDocumentOctetWithStreamingResponse(
+        petId: Long,
+        body: BodySource,
+        options: UploadPetDocumentOctetOptions? = null,
+    ): ByteStream
 
     /** The `uploadPetScan` operation. */
     suspend fun uploadPetScan(
@@ -836,4 +1377,12 @@ interface PetApiInterface {
         options: UploadPetScanOptions? = null,
         requestContentType: String? = null,
     ): ApiResult<ByteStream>
+
+    /** The request that `uploadPetScan` would send first, built and not sent. */
+    suspend fun uploadPetScanAsRequest(
+        petId: Long,
+        body: BodySource,
+        options: UploadPetScanOptions? = null,
+        requestContentType: String? = null,
+    ): BuiltRequest
 }

@@ -12,12 +12,14 @@
 package com.example.petstore.api
 
 import com.example.petstore.ApiResult
+import com.example.petstore.BuiltRequest
+import com.example.petstore.ByteStream
 import com.example.petstore.api.options.SearchDocumentsOptions
 import com.example.petstore.models.DocumentShapes
 
 /**
  * DocumentsApiInterface is the contract of [DocumentsApi]: every operation of the Documents
- * API group and its `WithHttpInfo` variant. Depend on it instead of the class to substitute a
+ * API group and its variants. Depend on it instead of the class to substitute a
  * hand-written fake in your own tests. A fake overrides the full form of each operation; the
  * default values of the parameters live here, so an override does not restate them.
  */
@@ -27,4 +29,10 @@ interface DocumentsApiInterface {
 
     /** The `searchDocuments` operation with its status code, headers and body. */
     suspend fun searchDocumentsWithHttpInfo(options: SearchDocumentsOptions? = null): ApiResult<DocumentShapes>
+
+    /** The request that `searchDocuments` would send first, built and not sent. */
+    suspend fun searchDocumentsAsRequest(options: SearchDocumentsOptions? = null): BuiltRequest
+
+    /** The `searchDocuments` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun searchDocumentsWithStreamingResponse(options: SearchDocumentsOptions? = null): ByteStream
 }

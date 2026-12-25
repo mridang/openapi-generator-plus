@@ -13,13 +13,15 @@ package com.example.petstore.api
 
 import com.example.petstore.ApiResult
 import com.example.petstore.BodySource
+import com.example.petstore.BuiltRequest
+import com.example.petstore.ByteStream
 import com.example.petstore.api.options.AcknowledgeNoticeOptions
 import com.example.petstore.api.options.AttachNoticeImageOptions
 import com.example.petstore.models.NoticeAcknowledgement
 
 /**
  * NoticesApiInterface is the contract of [NoticesApi]: every operation of the Notices
- * API group and its `WithHttpInfo` variant. Depend on it instead of the class to substitute a
+ * API group and its variants. Depend on it instead of the class to substitute a
  * hand-written fake in your own tests. A fake overrides the full form of each operation; the
  * default values of the parameters live here, so an override does not restate them.
  */
@@ -29,6 +31,12 @@ interface NoticesApiInterface {
 
     /** The `acknowledgeNotice` operation with its status code, headers and body. */
     suspend fun acknowledgeNoticeWithHttpInfo(options: AcknowledgeNoticeOptions? = null): ApiResult<NoticeAcknowledgement>
+
+    /** The request that `acknowledgeNotice` would send first, built and not sent. */
+    suspend fun acknowledgeNoticeAsRequest(options: AcknowledgeNoticeOptions? = null): BuiltRequest
+
+    /** The `acknowledgeNotice` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    suspend fun acknowledgeNoticeWithStreamingResponse(options: AcknowledgeNoticeOptions? = null): ByteStream
 
     /** The `attachNoticeImage` operation. */
     suspend fun attachNoticeImage(
@@ -43,4 +51,11 @@ interface NoticesApiInterface {
         options: AttachNoticeImageOptions? = null,
         requestContentType: String? = null,
     ): ApiResult<Unit>
+
+    /** The request that `attachNoticeImage` would send first, built and not sent. */
+    suspend fun attachNoticeImageAsRequest(
+        body: BodySource,
+        options: AttachNoticeImageOptions? = null,
+        requestContentType: String? = null,
+    ): BuiltRequest
 }

@@ -1021,6 +1021,289 @@ class BaseApiTest {
         }
     }
 
+    /* A local server that answers with the given statuses in turn (the last one repeats) and keeps every request. */
+    private class ScriptedServer(
+        private val statuses: List<Int>,
+        private val location: String = "/other",
+    ) : AutoCloseable {
+        val requests: MutableList<com.sun.net.httpserver.Headers> = java.util.concurrent.CopyOnWriteArrayList()
+        val bodies: MutableList<ByteArray> = java.util.concurrent.CopyOnWriteArrayList()
+        private val server =
+            com.sun.net.httpserver.HttpServer.create(
+                java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0,
+            )
+        val url = "http://127.0.0.1:${server.address.port}"
+
+        init {
+            server.createContext("/") { exchange ->
+                bodies.add(exchange.requestBody.readAllBytes())
+                requests.add(exchange.requestHeaders)
+                val answer = "{}".toByteArray()
+                exchange.responseHeaders.set("Content-Type", "application/json")
+                exchange.responseHeaders.set("Retry-After-Ms", "0")
+                exchange.responseHeaders.set("Location", location)
+                exchange.sendResponseHeaders(statuses[minOf(requests.size - 1, statuses.size - 1)], answer.size.toLong())
+                exchange.responseBody.write(answer)
+                exchange.close()
+            }
+            server.start()
+        }
+
+        /** The values of one header in every request that carried it. */
+        fun received(name: String): List<String> = requests.mapNotNull { it.getFirst(name) }
+
+        fun text(index: Int): String = String(bodies[index], Charsets.UTF_8)
+
+        override fun close() = server.stop(0)
+    }
+
+    @Nested
+    @DisplayName("request controls")
+    inner class RequestControls {
+        private val attempt = "{{{requestControls.exampleAttemptHeader}}}"
+
+        private fun numbered() = TransportOptions.builder().attemptHeader(attempt)
+
+        private fun compressing() = TransportOptions.builder().compressRequests(true)
+
+        private fun configured(
+            server: ScriptedServer,
+            headers: Map<String, String> = emptyMap(),
+            hook: CallHook? = null,
+        ) = Configuration.builder().baseUrl(server.url).defaultHeaders(headers).callHook(hook).build()
+
+        /* One call of a client of its own, whose headers and body are given. */
+        private fun send(
+            options: TransportOptions,
+            config: Configuration,
+            method: String,
+            body: Any? = null,
+            contentType: String = "application/json",
+            callHeaders: Map<String, String>? = null,
+            auth: Authenticator? = null,
+        ) = DefaultApiClient(options).use { client -> sendThrough(client, config, method, body, contentType, callHeaders, auth) }
+
+        private fun sendThrough(
+            client: ApiClient,
+            config: Configuration,
+            method: String,
+            body: Any? = null,
+            contentType: String = "application/json",
+            callHeaders: Map<String, String>? = null,
+            auth: Authenticator? = null,
+        ) {
+            val api =
+                object : {{apiPackage}}.BaseApi(client, config) {
+                    suspend fun call() =
+                        invokeApi(
+                            method, "/items/7", mutableMapOf(), mutableMapOf(), body, arrayOf("application/json"),
+                            contentType, auth, callHeaders = callHeaders,
+                        )
+                }
+            runBlocking { api.call() }
+        }
+
+        private fun gunzip(body: ByteArray): String =
+            java.util.zip.GZIPInputStream(body.inputStream()).use { String(it.readAllBytes(), Charsets.UTF_8) }
+
+        private fun pet() = {{modelPackage}}.Pet(name = "rex", photoUrls = emptySet())
+
+        @Test
+        @Tag("retries960")
+        @DisplayName("With attemptHeader set every send carries the number of its attempt, 1 for the first, and it equals the number that the retry notification reports")
+        fun everySendCarriesTheNumberOfItsAttemptWhichTheRetryNotificationReports() {
+            for (stream in listOf(false, true)) {
+                val hook = RetryRecordingHook()
+                val seen = mutableListOf<String?>()
+                val recorder = CallHook { info, headers ->
+                    seen.add(headers[attempt])
+                    hook.start(info, headers)
+                }
+                ScriptedServer(listOf(503, 503, 200)).use { server ->
+                    DefaultApiClient(numbered().build()).use { client ->
+                        val api = PetApi(client, configured(server, hook = recorder))
+                        runBlocking {
+                            if (stream) {
+                                api.addPetWithStreamingResponse(pet()).close()
+                            } else {
+                                api.deletePet(7L)
+                            }
+                        }
+                    }
+                    assertEquals(listOf("1", "2", "3"), server.received(attempt))
+                    assertEquals(listOf(1, 2), hook.retries.map { it.attempt })
+                    assertEquals(listOf<String?>("1"), seen, "the hook sees the first number")
+                }
+            }
+            // The replay after a 401 starts at 1 again, and a redirect hop has the number of its attempt.
+            ScriptedServer(listOf(200)).use { target ->
+                ScriptedServer(listOf(503, 401, 503, 307), "${target.url}/moved").use { server ->
+                    send(numbered().build(), configured(server), "GET", auth = RotatingOAuthAuthenticator())
+                    assertEquals(listOf("1", "2", "1", "2"), server.received(attempt))
+                    assertEquals(listOf("2"), target.received(attempt))
+                }
+            }
+            // The number belongs on every hop, whatever the header is called.
+            ScriptedServer(listOf(200)).use { target ->
+                ScriptedServer(listOf(307), "${target.url}/moved").use { server ->
+                    send(TransportOptions.builder().attemptHeader("X-Attempt-Key").build(), configured(server), "GET")
+                    assertEquals(listOf("1"), target.received("X-Attempt-Key"))
+                }
+            }
+        }
+
+        @Test
+        @Tag("retries961")
+        @DisplayName("Without attemptHeader no attempt number is sent, and a header of that name that the caller sends is kept on every attempt")
+        fun noAttemptNumberIsSentByDefaultAndAHeaderOfTheCallerIsKept() {
+            ScriptedServer(listOf(503, 200)).use { server ->
+                send(TransportOptions.builder().build(), configured(server), "GET")
+                assertEquals(2, server.requests.size)
+                assertEquals(emptyList<String>(), server.received(attempt))
+            }
+            val mine = mapOf(attempt.uppercase() to "mine")
+            ScriptedServer(listOf(503, 200, 503, 200, 503, 200)).use { server ->
+                send(numbered().defaultHeaders(mine).build(), configured(server), "GET")
+                send(numbered().build(), configured(server, mine), "GET")
+                send(numbered().build(), configured(server), "GET", callHeaders = mine)
+                assertEquals(List(6) { "mine" }, server.received(attempt))
+            }
+        }
+
+        @Test
+        @Tag("transport960")
+        @DisplayName("With compressRequests on a serialised body is sent gzipped with Content-Encoding gzip and holds the same text, and without the option or without a body nothing is compressed")
+        fun aSerialisedBodyIsSentGzippedOnlyWithTheOptionAndOnlyWhenThereIsOne() {
+            val note = "gzip ".repeat(200)
+            val body = mapOf("note" to note)
+            val plain = """{"note":"$note"}"""
+            ScriptedServer(listOf(503, 200)).use { server ->
+                send(compressing().build(), configured(server), "PUT", body)
+                assertEquals(listOf("gzip", "gzip"), server.received("Content-Encoding"))
+                assertEquals(listOf("application/json", "application/json"), server.received("Content-Type"))
+                assertEquals(plain, gunzip(server.bodies[0]))
+                assertArrayEquals(server.bodies[0], server.bodies[1])
+                assertTrue(server.bodies[0].size < plain.length, "the body is shorter")
+                assertEquals(server.bodies[0].size.toString(), server.received("Content-Length")[0])
+            }
+            ScriptedServer(listOf(200)).use { server ->
+                send(TransportOptions.builder().build(), configured(server), "PUT", body)
+                assertEquals(plain, server.text(0))
+                send(compressing().build(), configured(server), "PUT")
+                send(compressing().build(), configured(server), "PUT", "", "text/plain")
+                assertEquals(3, server.requests.size)
+                assertEquals(emptyList<String>(), server.received("Content-Encoding"))
+
+                send(compressing().build(), configured(server), "POST", body, "application/x-www-form-urlencoded")
+                assertTrue(gunzip(server.bodies[3]).startsWith("note=gzip+gzip+"), "a form is compressed too")
+
+                // An HttpClient of the caller is a transport like the one the SDK builds.
+                HttpClient(io.ktor.client.engine.cio.CIO) { followRedirects = false }.use { http ->
+                    send(compressing().httpClient(http).build(), configured(server), "PUT", body)
+                }
+                assertEquals(plain, gunzip(server.bodies[4]))
+            }
+            // The body does not cross a 303, so its encoding does not either.
+            ScriptedServer(listOf(303, 200)).use { server ->
+                send(compressing().build(), configured(server), "POST", body)
+                assertEquals(2, server.requests.size)
+                assertEquals(listOf("gzip"), server.received("Content-Encoding"))
+            }
+            // A transport written by hand before the option existed is handed the plain text.
+            val old = CapturingApiClient()
+            sendThrough(old, Configuration.builder().baseUrl("http://localhost").build(), "PUT", body)
+            assertEquals(plain, old.capturedBody)
+        }
+
+        @Test
+        @Tag("transport961")
+        @DisplayName("A 415 on a compressed body is answered by one more send of the plain body whatever the method and the retry limit, and a 415 on the plain body is the error of the call")
+        fun aRefusedCompressedBodyIsAnsweredByOneSendOfThePlainBody() {
+            val body = mapOf("name" to "rex")
+            val plain = """{"name":"rex"}"""
+            ScriptedServer(listOf({{{requestControls.plainBodyStatus}}}, 200)).use { server ->
+                val hook = RetryRecordingHook()
+                send(compressing().attemptHeader(attempt).maxRetries(0).build(), configured(server, hook = hook), "POST", body)
+                assertEquals(2, server.requests.size)
+                assertEquals(listOf("gzip"), server.received("Content-Encoding"))
+                assertEquals(plain, server.text(1))
+                assertEquals(listOf("1", "1"), server.received(attempt), "no retry is counted")
+                assertEquals(emptyList<RetryInfo>(), hook.retries)
+            }
+            ScriptedServer(listOf({{{requestControls.plainBodyStatus}}})).use { server ->
+                assertThrowsExactly(UnsupportedMediaTypeException::class.java) {
+                    send(compressing().build(), configured(server), "PUT", body)
+                }
+                assertEquals(2, server.requests.size, "a refusal of the plain body is the error of the call")
+            }
+            // The rest of the call sends the plain body: its retry, the replay after a 401 and the retry of that.
+            ScriptedServer(listOf({{{requestControls.plainBodyStatus}}}, 503, 401, 503, 200)).use { server ->
+                send(
+                    compressing().attemptHeader(attempt).build(), configured(server), "PUT", body,
+                    auth = RotatingOAuthAuthenticator(),
+                )
+                assertEquals(listOf("gzip"), server.received("Content-Encoding"))
+                assertEquals(listOf("1", "1", "2", "1", "2"), server.received(attempt))
+                assertEquals(List(4) { plain }, (1..4).map { server.text(it) })
+            }
+            // A streamed call is answered the same way.
+            ScriptedServer(listOf({{{requestControls.plainBodyStatus}}}, 200)).use { server ->
+                DefaultApiClient(compressing().build()).use { client ->
+                    runBlocking { PetApi(client, configured(server)).addPetWithStreamingResponse(pet()).close() }
+                }
+                assertEquals(listOf("gzip"), server.received("Content-Encoding"))
+                assertEquals(2, server.requests.size)
+            }
+            // A transport of the caller that asks for compression gets the plain body handed after a refusal.
+            val sent = mutableListOf<Pair<String?, Any?>>()
+            val own =
+                object : CapturingApiClient() {
+                    override fun compressRequests(omitDefaultHeaders: List<String>) = true
+
+                    override suspend fun sendRequest(
+                        method: String,
+                        url: String,
+                        headers: Map<String, String>,
+                        body: Any?,
+                        noRedirect: Boolean,
+                    ): ApiHttpResponse {
+                        sent.add(headers["Content-Encoding"] to body)
+                        return ApiHttpResponse(if (sent.size == 1) {{{requestControls.plainBodyStatus}}} else 200, "{}", ResponseHeaders.of(emptyMap()))
+                    }
+                }
+            sendThrough(own, Configuration.builder().baseUrl("http://localhost").build(), "PUT", body)
+            assertEquals(listOf("gzip", null), sent.map { it.first })
+            assertEquals(plain, sent[1].second)
+        }
+
+        @Test
+        @Tag("transport962")
+        @DisplayName("A BodySource, a multipart body and a call that carries its own Content-Encoding are not compressed")
+        fun aStreamedBodyAndACallWithItsOwnContentEncodingAreNotCompressed() {
+            val text = "plain ".repeat(200)
+            val bytes = text.toByteArray()
+            ScriptedServer(listOf(200)).use { server ->
+                send(compressing().build(), configured(server), "PUT", BodySource.of(bytes), "application/octet-stream")
+                assertArrayEquals(bytes, server.bodies[0])
+                send(
+                    compressing().build(), configured(server), "POST",
+                    mapOf("note" to text, "file" to BodySource.of(bytes)), "multipart/form-data",
+                )
+                assertTrue(server.text(1).contains(text))
+                assertEquals(emptyList<String>(), server.received("Content-Encoding"))
+            }
+            val mine = mapOf("content-encoding" to "x-mine")
+            val body = mapOf("name" to "rex")
+            ScriptedServer(listOf(200)).use { server ->
+                send(compressing().defaultHeaders(mine).build(), configured(server), "PUT", body)
+                send(compressing().build(), configured(server, mine), "PUT", body)
+                send(compressing().build(), configured(server), "PUT", body, callHeaders = mine)
+                assertEquals(List(3) { "x-mine" }, server.received("Content-Encoding"))
+                assertEquals(List(3) { """{"name":"rex"}""" }, (0..2).map { server.text(it) })
+            }
+        }
+    }
+
     @Nested
     @DisplayName("request context on errors and per-call settings")
     inner class RequestContextAndPerCallSettings {
@@ -4517,6 +4800,30 @@ class BaseApiTest {
                 val sizes = mutableListOf<Int>()
                 runBlocking { petApi(server).listPetCatalogPages().items().take(3).collect { sizes.add(server.seen.size) } }
                 assertEquals(listOf(1, 1, 2), sizes, "the third item needed the second page and nothing was read ahead")
+            }
+        }
+
+        @Test
+        @Tag("pagination960")
+        @DisplayName("A requestUrl on a Pages method is the first page only, and the next page is requested as the document says")
+        fun aRequestUrlIsTheFirstPageOnlyAndTheNextPageIsRequestedAsTheDocumentSays() {
+            catalogServer(3, 1).use { server ->
+                val paginator =
+                    petApi(server).listPetCatalogPages(ListPetCatalogOptions(requestUrl = "${server.url()}/saved/list?cursor=c1"))
+                // Every collection starts again from the URL.
+                repeat(2) {
+                    server.seen.clear()
+                    assertEquals(listOf("p1-0", "p2-0"), runBlocking { names(paginator.items()) })
+                    assertEquals(listOf<String?>("c1", "c2"), paramsSeen(server, "cursor"))
+                    assertEquals("/saved/list", server.seen[0].path)
+                    assertNotEquals("/saved/list", server.seen[1].path, "the second page is the documented URL")
+                }
+            }
+            sameOriginFeed(3).use { server ->
+                val first = ListPetFeedOptions(requestUrl = "${server.url()}/saved/feed?page=1", rawQuery = "extra=1")
+                assertEquals(listOf("f1", "f2"), runBlocking { names(petApi(server).listPetFeedPages(first).items()) })
+                assertEquals(listOf("/saved/feed", "/pet/feed"), server.seen.map { it.path }, "the next link is followed")
+                assertEquals(listOf<String?>("1", null), paramsSeen(server, "extra"))
             }
         }
 
