@@ -1586,6 +1586,25 @@ func TestClient_TheRequestMethodRefusesAnUnknownHTTPMethodAndAPathThatNeitherSta
 	}
 }
 
+// The request method sends the default query parameters, also to an absolute URL, and its own query wins over a default of the same name.
+// bhv: options1102
+func TestClient_TheRequestMethodSendsTheDefaultQueryParametersAndLetsItsOwnQueryWin(t *testing.T) {
+	t.Parallel()
+	client, calls, address := newUndocumentedClient(t, nil, answerJSON(`{}`), {{packageName}}.WithDefaultQueryParams(map[string]any{"version": 2, "tenant": "one"}))
+
+	if _, err := client.Request(context.Background(), "GET", "/x", map[string]any{"version": 3}, nil, nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if _, err := client.Request(context.Background(), "GET", address+"/y", nil, nil, nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	got := calls()
+	if len(got) != 2 || got[0].rawQuery != "version=3&tenant=one" || got[1].path != "/y" || got[1].rawQuery != "tenant=one&version=2" {
+		t.Errorf("expected the queries version=3&tenant=one and tenant=one&version=2, got %v", got)
+	}
+}
+
 // The request method reports the call to the call hook with the operation id request and the path as the URL template.
 // bhv: options811
 func TestClient_TheRequestMethodReportsTheCallToTheCallHookWithTheOperationIdRequestAndThePathAsTheURLTemplate(t *testing.T) {

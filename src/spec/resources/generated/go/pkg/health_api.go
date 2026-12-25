@@ -51,7 +51,7 @@ var _ HealthApiInterface = (*HealthApi)(nil)
 // PingHealth Reports that the service is up, with a body that names no model
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithShouldRetry, WithRawQuery.
 //
 // Response 200 example: Example
 // pong
@@ -184,7 +184,7 @@ func (a *HealthApi) PingHealthWithHTTPInfo(ctx context.Context, callOptions ...R
 // ProbeHealth Probes one component, whose path parameter is an inline union with no schema name
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithShouldRetry, WithRawQuery.
 //
 // Response 200 example: Example
 // ok
