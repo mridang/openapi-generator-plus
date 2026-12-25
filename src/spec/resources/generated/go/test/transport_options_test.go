@@ -1247,3 +1247,28 @@ func TestTransportOptions_AnIdempotencyHeaderIsOffByDefaultAndANameThatIsNotAVal
 		}
 	}
 }
+
+// bhv: retries962
+func TestTransportOptions_AnAttemptHeaderIsOffByDefaultAndANameThatIsNotAValidHeaderNameIsRefused(t *testing.T) {
+	t.Parallel()
+	off, err := petstore.NewTransportOptionsBuilder().Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if off.AttemptHeader() != "" || off.CompressRequests() {
+		t.Errorf("expected both options off by default, got %q and %t", off.AttemptHeader(), off.CompressRequests())
+	}
+	on, err := petstore.NewTransportOptionsBuilder().AttemptHeader("X-Attempt-Number").CompressRequests(true).Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if text := on.String(); !strings.Contains(text, `attemptHeader: "X-Attempt-Number", compressRequests: true`) {
+		t.Errorf("expected the printed options to show both, got %s", text)
+	}
+	for _, name := range []string{"", "Attempt Number", "Attempt:", "Attempt\r\nX-Evil"} {
+		_, err := petstore.NewTransportOptionsBuilder().AttemptHeader(name).Build()
+		if want := "invalid attemptHeader: must be a valid HTTP header name (got '" + name + "')"; !errors.Is(err, petstore.ErrInvalidAttemptHeader) || err.Error() != want {
+			t.Errorf("%q: expected %q, got %v", name, want, err)
+		}
+	}
+}

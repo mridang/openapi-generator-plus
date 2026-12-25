@@ -34,54 +34,21 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.httpInfoName}}(ctx cont
 /* {{vendorExtensions.op.pageFetchName}} sends one page of the list: the first when pageURL is nil,
  * else the URL the Link header of the page before it named. */
 func (a *{{operations.classname}}) {{vendorExtensions.op.pageFetchName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL *string, callOptions ...RequestOption) (_ *ApiResult[{{{vendorExtensions.go.resultType}}}], callErr error) {
+	callOptions = followPage(callOptions, pageURL)
 {{/vendorExtensions.go.when.urlPagedFlag}}
 {{#vendorExtensions.go.directlySentLines}}
 func (a *{{operations.classname}}) {{vendorExtensions.op.httpInfoName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *ApiResult[{{{vendorExtensions.go.resultType}}}], callErr error) {
 {{/vendorExtensions.go.directlySentLines}}
-{{>api/operation_prelude}}
-{{#vendorExtensions.go.when.urlPagedFlag}}
-	if pageURL != nil {
-		path = *pageURL
-		queryParams = make(map[string]any)
-		/* The URL a Link header or a body named already holds the whole query. */
-		settings.rawQuery = ""
+	params, err := a.{{vendorExtensions.go.paramsName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions)
+	if err != nil {
+		return nil, err
 	}
-{{/vendorExtensions.go.when.urlPagedFlag}}
-	{{{vendorExtensions.go.callHead}}}invokeApiParams{
-		ctx:          ctx,
-		settings:     settings,
-		operationID:  "{{{vendorExtensions.decided.opIdLiteral}}}",
-		urlTemplate:  "{{{vendorExtensions.decided.opUrlTemplate}}}",
-		call:         call,
-		order:        []string{ {{#queryParams}}"{{{vendorExtensions.wireLiteral}}}", {{/queryParams}}{{#formParams}}"{{{vendorExtensions.wireLiteral}}}", {{/formParams}}},
-		method:       "{{httpMethod}}",
-		path:         path,
-		queryParams:  queryParams,
-		headerParams: headerParams,
-		body:         requestBody,
-		accepts:      []string{ {{#vendorExtensions.go.accepts}}"{{{mediaType}}}"{{separator}}{{/vendorExtensions.go.accepts}} },
-		contentType:  {{{vendorExtensions.go.contentTypeHead}}}{{#vendorExtensions.go.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.go.fixedContentTypes}},
-		returnType:   "{{#vendorExtensions.go.returning}}{{{.}}}{{/vendorExtensions.go.returning}}",
-		{{! An operation declared `security: []` has no auth
-		    methods. It must pass the noAuth sentinel (not nil) so base_api applies
-		    NO authentication instead of falling back to the client-level
-		    authenticator and leaking its credential. A secured op passes the
-		    per-call override (or nil for no-override), unchanged. }}
-{{#vendorExtensions.go.rawBodyLines}}
-		rawBody:      true,
-{{/vendorExtensions.go.rawBodyLines}}
-		auth:         {{{vendorExtensions.go.authArgument}}},
-		schemes:      []string{ {{#vendorExtensions.go.schemes}}"{{{name}}}"{{separator}}{{/vendorExtensions.go.schemes}} },
-		schemeGroups: [][]string{ {{#vendorExtensions.go.schemeGroups}}{ {{#schemeIds}}"{{{schemeId}}}"{{separator}}{{/schemeIds}} }, {{/vendorExtensions.go.schemeGroups}} },{{#vendorExtensions.op.scopedCalls}}
-		scopes:       map[string][]string{ {{#schemes}}"{{{schemeLiteral}}}": { {{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}} }{{{separator}}}{{/schemes}} },{{/vendorExtensions.op.scopedCalls}}
-{{#vendorExtensions.decided.when.opHasErrorSchemaResponses}}
-		errorFactories: map[string]errorFactory{
-{{#vendorExtensions.decided.opErrorSchemaResponses}}
-			"{{{status}}}": New{{{schemaClassName}}}FromResponse,
-{{/vendorExtensions.decided.opErrorSchemaResponses}}
-		},
-{{/vendorExtensions.decided.when.opHasErrorSchemaResponses}}
-	})
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	{{{vendorExtensions.go.callHead}}}*params)
 	if err != nil {
 		return nil, err
 	}
@@ -109,6 +76,10 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.httpInfoName}}(ctx cont
 	}, nil
 {{/vendorExtensions.go.when.emptyResults}}
 }
+{{>api/api_request}}
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/api_streaming_response}}
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}
 {{#vendorExtensions.decided.when.opHasPagesMethod}}
 {{>api/operation_pages}}
 {{/vendorExtensions.decided.when.opHasPagesMethod}}

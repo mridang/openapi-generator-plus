@@ -2584,6 +2584,10 @@ operations502 | An operation whose success response declares a media type with a
 operations503 | The method of an operation that keeps the plain name still sends every declared success media type in Accept, in declaration order, beside the methods named for the other types
 operations850 | An operation whose request body is declared under a media range (image/*) sends the concrete Content-Type the caller picks inside the range, application/octet-stream when it picks none, and the declared Accept (*/*); the bytes go out and come back verbatim, and a type outside the range or a range itself is refused with the canonical unsupported request content-type error
 operations900 | A multipart file part is streamed from a single-use source: a 3 MiB file part and a caption sent to attachPetFiles arrive with the exact file bytes and the caption
+operations960 | A multipart file part is sent under the filename and the media type that its BodySource carries, a filename alone picks the media type of its extension, and a source with neither keeps the field name
+operations961 | A filename or a media type of a BodySource that holds a CR, LF or NUL is refused before any request is sent
+operations962 | The AsRequest method of an operation returns the method, the URL, the headers with the credential and the body of the call, sends no request and does not call the hook
+operations963 | The printed form of a built request shows the method and the URL without its query, and never a header or the body
 options001 | Config default header overrides operation-negotiated Accept
 options002 | Null options omit an allowEmptyValue query parameter
 options003 | Server variable overrides resolve in base URL
@@ -2664,6 +2668,11 @@ options810 | The request method refuses an unknown HTTP method and a path that n
 options811 | The request method reports the call to the call hook with the operation id request and the path as the URL template.
 options812 | The request method ends a call that was cancelled before or during the request with the cancellation error of the language, and a per-call timeout shorter than the answer raises the network timeout error.
 options813 | The request method sends an absolute URL as it is, and a path with a query keeps it and appends the query it was given with an ampersand.
+options960 | A default header named in omitHeaders, in any case and from the configuration or the transport options, is left out of that call and all its retries, and the next call sends it again
+options961 | A header named in omitHeaders is still sent when the call sets it itself or when it is the credential of the client
+options962 | A call with requestUrl is sent to that URL in place of the base URL, the path and the documented query, and returns the typed model of the operation
+options963 | A call with requestUrl on another origin than the base URL goes out without the credential of the client, and so does one whose URL holds user information
+options964 | A requestUrl that is not an absolute http or https URL is refused before any request with the canonical message
 pagination001 | A paged operation reads no page until the first item or page is requested
 pagination002 | A token-cursor operation yields every item of every page in order and sends the next page's cursor
 pagination003 | The next request is sent only when the consumer asks for more items
@@ -2699,6 +2708,7 @@ pagination032 | An operation that is streamed is never also given a paged method
 pagination033 | A Link header sent on several lines is read whole, so a rel=next on the second line is followed
 pagination034 | An empty or blank next URL in the body ends the list after one request
 pagination035 | White space around a next link is trimmed, line breaks included
+pagination960 | A requestUrl on a Pages method is the first page only, and the next page is requested as the document says
 readme001 | The README names the environment variable of every credential of every security scheme
 redirects001 | 302 https->http with a body is refused (the body is never replayed in plain text and the call fails)
 redirects002 | A redirect chain inside the budget completes
@@ -2816,6 +2826,9 @@ retries066 | With an idempotency header named in the transport options, a call w
 retries067 | An idempotency key the caller sends in the default or the per-call headers is kept, whatever the case of its name, and is repeated on every retry; the client adds none of its own
 retries068 | Without an idempotency header in the transport options no key is added, a safe method gets none, and a second call gets a new key
 retries069 | An idempotency header name that is not a valid header name is refused when the transport options are built
+retries960 | With attemptHeader set every send carries the number of its attempt, 1 for the first, and it equals the number that the retry notification reports
+retries961 | Without attemptHeader no attempt number is sent, and a header of that name that the caller sends is kept on every attempt
+retries962 | An attemptHeader that is not a valid header name is refused when the transport options are built
 secretparam001 | A password parameter is sent as its plain value and shows the placeholder in its text
 secretstring001 | Every default text form of a secret prints the placeholder and never the value | multi
 secretstring002 | Only the accessor reveals the value of a secret | multi
@@ -3472,6 +3485,8 @@ streaming045 | A JSON stream is read in the framing of its response Content-Type
 streaming046 | A negative length given to a request body is refused with one text and the argument error of the language.
 streaming800 | Cancelling the client-level cancellation token while a streamed body is open aborts the next read with the cancellation error, never a timeout
 streaming801 | A null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record | multi
+streaming960 | The WithStreamingResponse method of a JSON operation returns when the headers arrive with the status, the headers and the unread body
+streaming961 | The WithStreamingResponse method raises the typed error of a status outside 2xx, and no stream is returned
 telemetry001 | The span is named with the spec operation id and has kind client
 telemetry002 | A 2xx sets http.request.method, url.template, server.address and http.response.status_code and leaves the span status unset
 telemetry003 | A 4xx or 5xx sets error.type to the status code as text and marks the span as an error
@@ -3607,6 +3622,9 @@ transport097 | Keeps each Set-Cookie response line as its own value, intact, in 
 transport800 | One client instance shared by 50 concurrent calls, each sending its own distinct header, returns every call the response to its own request: no call sees another call's request or response
 transport801 | A decoder registered in the transport options under a Content-Encoding name is advertised in Accept-Encoding after the built-in codecs and decodes a response sent with that encoding
 transport802 | A content decoder registered under a name that is not an HTTP token, or under identity, is refused with an error naming the bad name
+transport960 | With compressRequests on a serialised body is sent gzipped with Content-Encoding gzip and holds the same text, and without the option or without a body nothing is compressed
+transport961 | A 415 on a compressed body is answered by one more send of the plain body whatever the method and the retry limit, and a 415 on the plain body is the error of the call
+transport962 | A BodySource, a multipart body and a call that carries its own Content-Encoding are not compressed
 unions001 | A factory wraps its variant and only its is accessor answers true
 unions002 | A shared property keeps the value of the later declared variant, emitted once
 unions003 | A single-variant anyOf is its own actual and matched instance

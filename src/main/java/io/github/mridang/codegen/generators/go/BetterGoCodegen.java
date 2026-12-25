@@ -499,6 +499,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 filePlan.add("otelhook.mustache", "pkg/otelhook", "otelhook.go");
                 filePlan.add("api_response.mustache", "pkg", "api_http_response.go");
                 filePlan.add("api_result.mustache", "pkg", "api_result.go");
+                filePlan.add("built_request.mustache", "pkg", "built_request.go");
                 filePlan.add(
                         "api_stream_response.mustache", "pkg", "api_stream_response.go");
                 filePlan.add("body_source_alias.mustache", "pkg", "body_source.go");

@@ -27,6 +27,7 @@ import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.files.GenerationThreads;
 import io.github.mridang.codegen.generators.files.LineLengthGuard;
 import io.github.mridang.codegen.generators.files.ProjectMetadata;
+import io.github.mridang.codegen.generators.files.RequestControls;
 import io.github.mridang.codegen.generators.model.EnumKinds;
 import io.github.mridang.codegen.generators.model.EnumMembers;
 import io.github.mridang.codegen.generators.model.EnumValueKind;
@@ -911,6 +912,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put("generateUnitTests", generateUnitTests);
         additionalProperties.put(TransportDefaults.KEY, new TransportDefaults());
         additionalProperties.put(IdempotencyRules.KEY, new IdempotencyRules());
+        additionalProperties.put(RequestControls.KEY, new RequestControls());
         additionalProperties.put(DecodePathSyntax.KEY, new DecodePathSyntax());
         additionalProperties.put("hasUnitTests", emitUnitTests());
         additionalProperties.put("emitUnitTests", emitUnitTests());
@@ -5561,6 +5563,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // name would share the file name and the library's exported name.
         names.add("ApiClient");
         names.add("Configuration");
+        // The request an operation builds without sending it (D964), exported beside the models.
+        names.add("BuiltRequest");
         // The pagination helpers: dart writes a Page and a Paginator file of its own.
         names.add("Page");
         names.add("Paginator");
@@ -5811,6 +5815,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("hasStreamRequestBody", stream.requestBody());
         d.put("streamMethodName", streamMethodName(stream));
         d.put("httpInfoName", CodeNames.httpInfoName(httpInfoMethod(op), httpInfoSuffix()));
+        // Every operation can hand over its finished request (D964); one that decodes a body can hand over
+        // its unread response instead (D965). An operation that already returns a stream needs no second one.
+        d.put("asRequestName", CodeNames.companionName(
+                stream.events() ? streamMethodName(stream) : httpInfoMethod(op), httpInfoSuffix(), "AsRequest"));
+        d.put("streamingResponseName",
+                CodeNames.companionName(httpInfoMethod(op), httpInfoSuffix(), "WithStreamingResponse"));
+        d.put("hasStreamingResponse", op.returnType != null && !stream.binary() && !stream.events());
         // A stream method of a mixed operation shares the operation id of its buffered method, so the private
         // members a template names after the id take this name instead.
         d.put("helperName", streamTwinPlains.containsKey(op) ? streamMethodName(stream) : op.operationId);

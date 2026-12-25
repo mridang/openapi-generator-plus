@@ -167,9 +167,24 @@ public final class GoOperationView {
         return unflaggedPages() ? "nil" : "";
     }
 
-    /** The two method names of a plain operation in the list the client test checks, or nothing when it only streams. */
+    /** The methods that hand over the request and the unread response, for the list the client test checks. */
+    private String companionMethodNames() {
+        return "\"" + decisions().get("asRequestName") + "\", "
+                + (OptionalBlock.isSet(decisions().get("hasStreamingResponse"))
+                        ? "\"" + decisions().get("streamingResponseName") + "\", " : "");
+    }
+
+    /** The method names of an operation in the list the client test checks, beside the name of its stream method. */
     public String plainMethodNames() {
-        return plainMethodsFlag() ? "\"" + op.operationId + "\", \"" + decisions().get("httpInfoName") + "\", " : "";
+        return plainMethodsFlag() ? "\"" + op.operationId + "\", \"" + decisions().get("httpInfoName") + "\", "
+                + companionMethodNames() : "\"" + decisions().get("asRequestName") + "\", ";
+    }
+
+    /** The name of the private method that checks the arguments of the operation and describes its call. */
+    public String paramsName() {
+        final String method = Objects.toString(decisions().get("helperName"), "");
+        return method.isEmpty() ? "" : method.substring(0, 1).toLowerCase(java.util.Locale.ROOT)
+                + method.substring(1) + "Params";
     }
 
     /** The blank the skills print for a discarded value: the value's place, or nothing when there is none. */

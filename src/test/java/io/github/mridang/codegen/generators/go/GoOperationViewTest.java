@@ -458,15 +458,22 @@ class GoOperationViewTest {
   }
 
   @Test
-  void aPlainOperationNamesItsTwoMethodsInTheClientTest() {
+  void anOperationNamesEveryPublicMethodItHasInTheClientTest() {
     final org.openapitools.codegen.CodegenOperation operation = new org.openapitools.codegen.CodegenOperation();
     operation.operationId = "ping";
-    operation.vendorExtensions.put("op", java.util.Map.of("httpInfoName", "pingWithHTTPInfo"));
+    final java.util.Map<String, Object> decisions = new java.util.HashMap<>(java.util.Map.of(
+        "httpInfoName", "pingWithHTTPInfo", "asRequestName", "pingAsRequest",
+        "streamingResponseName", "pingWithStreamingResponse", "hasStreamingResponse", true));
+    operation.vendorExtensions.put("op", decisions);
     final GoOperationView view = new GoOperationView(operation, new io.github.mridang.codegen.generators.model.DocText(
         new BetterGoCodegen().modelDescriptor()), null);
-    assertThat(view.plainMethodNames()).isEqualTo("\"ping\", \"pingWithHTTPInfo\", ");
-    assertThat(decidedBy(java.util.Map.of("streamOnly", true, "streamMethodName", "PingStream"), null, false)
-        .plainMethodNames()).isEmpty();
+    assertThat(view.plainMethodNames())
+        .isEqualTo("\"ping\", \"pingWithHTTPInfo\", \"pingAsRequest\", \"pingWithStreamingResponse\", ");
+    decisions.put("hasStreamingResponse", false);
+    assertThat(view.plainMethodNames()).isEqualTo("\"ping\", \"pingWithHTTPInfo\", \"pingAsRequest\", ");
+    assertThat(decidedBy(java.util.Map.of("streamOnly", true, "streamMethodName", "PingStream",
+        "asRequestName", "PingStreamAsRequest"), null, false)
+        .plainMethodNames()).isEqualTo("\"PingStreamAsRequest\", ");
   }
 
   @Test

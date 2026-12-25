@@ -119,6 +119,13 @@ type {{operations.apiInterfaceName}} interface {
 {{/vendorExtensions.go.interfaceDeprecations}}
 	{{vendorExtensions.op.httpInfoName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{{vendorExtensions.go.resultType}}}], error)
 {{/vendorExtensions.go.when.unary}}
+{{#vendorExtensions.go.interfaceDeprecations}}
+	// {{{.}}}
+{{/vendorExtensions.go.interfaceDeprecations}}
+	{{vendorExtensions.op.asRequestName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*BuiltRequest, error)
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/api_streaming_response_interface}}
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}
 {{#vendorExtensions.decided.when.opHasPagesMethod}}
 {{>api/operation_pages_interface}}
 {{/vendorExtensions.decided.when.opHasPagesMethod}}
@@ -154,7 +161,7 @@ var _ {{operations.apiInterfaceName}} = (*{{operations.classname}})(nil)
 {{#vendorExtensions.go.serverDocLines}}
 // {{{.}}}
 {{/vendorExtensions.go.serverDocLines}}
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery{{{vendorExtensions.go.callOptionsNote}}}.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithOmitHeaders, WithMaxRetries, WithRawQuery, WithRequestURL{{{vendorExtensions.go.callOptionsNote}}}.
 {{#allParams}}
 {{#vendorExtensions.decided.namedExamples}}
 // Example for `{{paramName}}` — {{{summary}}}: {{{value}}}

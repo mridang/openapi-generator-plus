@@ -161,7 +161,7 @@ To see every send of a call rather than the call as a whole (for example each re
 
 ### Serving another region or tenant
 
-A client is cheap, and its host, credentials, retry settings and connections belong to it. To call another region or another tenant, build another client; there is no per-call server URL or per-call HTTP client, and the per-call options stay `timeout`, `headers`, `maxRetries`, `rawQuery` (D208), `rawBody` (D405) and `cancellationToken`.
+A client is cheap, and its host, credentials, retry settings and connections belong to it. To call another region or another tenant, build another client; there is no per-call server URL or per-call HTTP client, and the per-call options are `timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery`, `requestUrl` and `cancellationToken` (D208, D405, D961, D966). `requestUrl` runs one call against a URL that a server returned; it is not a way to reach another region, because the credential stays at the origin of the base URL.
 
 ```dart
 final eu = Client.withToken(host: 'https://eu.api.example.com', accessToken: 'eu-token');

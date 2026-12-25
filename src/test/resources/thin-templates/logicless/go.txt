@@ -451,6 +451,10 @@ template go/api/api_decoded_results.mustache
 template go/api/operation_prelude_optional_values.mustache
 template go/api/operation_prelude_required_values.mustache
 template go/models/model_open.mustache
+template go/api/api_request.mustache
+template go/api/api_streaming_response.mustache
+template go/api/api_streaming_response_interface.mustache
+template go/built_request.mustache
 loop vendorExtensions.go.orderedTable
 loop vendorExtensions.go.checkedParts
 loop vendorExtensions.go.interfaceDeprecations

@@ -1,0 +1,22 @@
+
+// {{vendorExtensions.op.streamingResponseName}} performs the {{operationId}} operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+{{#vendorExtensions.go.when.deprecations}}
+//
+// Deprecated: This operation is deprecated.
+{{/vendorExtensions.go.when.deprecations}}
+func (a *{{operations.classname}}) {{vendorExtensions.op.streamingResponseName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.{{vendorExtensions.go.paramsName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions)
+	if err != nil {
+		return nil, err
+	}
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
