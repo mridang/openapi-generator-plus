@@ -32,6 +32,7 @@ import type { Clock } from "./clock.js";
  * - `refreshAuthHeaders` -- called before each automatic retry for fresh
  *   authentication headers.
  * - `onRetry` -- told of each automatic retry before its wait.
+ * - `shouldRetry` -- decides whether a failed attempt is sent again.
  * - `timeout` -- the end-to-end timeout of this request in milliseconds,
  *   replacing `TransportOptions.timeout`; `null` waits indefinitely.
  * - `maxRetries` -- the retries after the first attempt for this request,
@@ -55,6 +56,13 @@ export interface SendRequestOptions {
    * passes it when the call hook returned an observer that has a `retry`.
    */
   readonly onRetry?: (info: RetryInfo) => void;
+  /**
+   * The caller's retry decision for this one request. The transport asks it before each retry that
+   * is still possible, with what `onRetry` would be told and whether the SDK would retry by its own
+   * rule; its answer decides, and what it throws ends the call. A transport that owns its retry
+   * loop and ignores it keeps its own rule.
+   */
+  readonly shouldRetry?: (retry: RetryInfo, byDefault: boolean) => boolean;
 }
 
 /**
@@ -85,6 +93,8 @@ export interface SendStreamingOptions extends SendRequestOptions {
  * - `maxRetries` -- the retries after the first attempt for this call,
  *   replacing the transport's default; `0` disables retries. A non-negative
  *   integer.
+ * - `shouldRetry` -- decides for this call only whether a failed attempt is
+ *   sent again.
  * - `headers` -- extra headers sent with this call. They replace a header of
  *   the same name from the client defaults or the operation, but never the
  *   authentication headers.
@@ -97,6 +107,14 @@ export interface RequestOptions {
   readonly signal?: AbortSignal;
   readonly timeout?: number | null;
   readonly maxRetries?: number;
+  /**
+   * Decides for this call only whether a failed attempt is sent again. It is asked before each
+   * retry that is still possible, with the attempt that failed and whether the SDK would retry it
+   * by its own rule, and its answer decides: `false` stops, `true` retries. It is not asked when no
+   * retry is left, when the body can be sent only once, when the timeout leaves no time for the
+   * wait, or after a timeout. What it throws ends the call.
+   */
+  readonly shouldRetry?: (retry: RetryInfo, byDefault: boolean) => boolean;
   readonly headers?: Readonly<Record<string, string>>;
   /**
    * Query text appended after the encoded query parameters exactly as written, for a parameter the

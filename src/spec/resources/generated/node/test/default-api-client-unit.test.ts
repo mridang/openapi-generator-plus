@@ -4970,6 +4970,94 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(calls).toHaveLength(1);
   });
 
+  // bhv: retries1101
+  it("a shouldRetry that answers false stops a retry the SDK would make", async () => {
+    await send(clientPlaying([reply(503)]), { shouldRetry: () => false });
+    expect(calls).toHaveLength(1);
+
+    calls = [];
+    await send(clientPlaying([reply(503)]), {
+      shouldRetry: (_retry, byDefault) => byDefault,
+    });
+    expect(calls).toHaveLength(3);
+  });
+
+  // bhv: retries1102
+  it("a shouldRetry that answers true retries a status the SDK would not up to max retries", async () => {
+    await clientPlaying([reply(423)]).sendRequest(
+      "POST",
+      "http://api.example/items",
+      {},
+      null,
+      { shouldRetry: () => true },
+    );
+    expect(calls).toHaveLength(3);
+
+    calls = [];
+    await clientPlaying([reply(423)]).sendRequest(
+      "POST",
+      "http://api.example/items",
+      {},
+      null,
+      {
+        shouldRetry: (_retry, byDefault) => byDefault,
+      },
+    );
+    expect(calls).toHaveLength(1);
+  });
+
+  // bhv: retries1103
+  it("a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left", async () => {
+    const asked: Array<[number, number, boolean]> = [];
+    for (const status of [503, 404, 200]) {
+      await send(clientPlaying([reply(status)]), {
+        shouldRetry: (retry, byDefault) => {
+          asked.push([retry.attempt, retry.statusCode, byDefault]);
+          return true;
+        },
+      });
+    }
+
+    expect(asked).toEqual([
+      [1, 503, true],
+      [2, 503, true],
+      [1, 404, false],
+      [2, 404, false],
+    ]);
+  });
+
+  // bhv: retries1104
+  it("a shouldRetry can retry a dropped connection of a POST which the SDK does not retry", async () => {
+    const asked: Array<[number, boolean, boolean]> = [];
+    const error = await clientPlaying([new TypeError("fetch failed")])
+      .sendRequest("POST", "http://api.example/items", {}, "{}", {
+        maxRetries: 1,
+        shouldRetry: (retry, byDefault) => {
+          asked.push([retry.statusCode, retry.error != null, byDefault]);
+          return true;
+        },
+      })
+      .catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(NetworkException);
+    expect(asked).toEqual([[0, true, false]]);
+    expect(calls).toHaveLength(2);
+  });
+
+  // bhv: retries1105
+  it("an error that shouldRetry throws ends the call and reaches the caller", async () => {
+    const failure = new RangeError("no decision");
+
+    const error = await send(clientPlaying([reply(503)]), {
+      shouldRetry: () => {
+        throw failure;
+      },
+    }).catch((e: unknown) => e);
+
+    expect(error).toBe(failure);
+    expect(calls).toHaveLength(1);
+  });
+
   // bhv: retries014
   it("a per call maxRetries of 0 disables the retries the transport allows", async () => {
     const response = await send(clientPlaying([reply(503)]), { maxRetries: 0 });

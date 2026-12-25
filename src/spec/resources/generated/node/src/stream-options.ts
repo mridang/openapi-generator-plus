@@ -13,7 +13,7 @@ import type { RequestOptions } from "./api-client.js";
  * Settings of one JSON Lines or server-sent events call, passed last to its
  * `...Stream` method in place of the plain per-call options: it takes
  * everything {@link RequestOptions} does (`signal`, `timeout`, `maxRetries`,
- * `headers`) and adds the settings of the stream. A setting left out keeps its
+ * `shouldRetry`, `headers`) and adds the settings of the stream. A setting left out keeps its
  * default.
  *
  * - `idleTimeout` -- the longest the body may stay silent, in milliseconds, for

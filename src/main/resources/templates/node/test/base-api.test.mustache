@@ -2405,6 +2405,8 @@ describe('BaseApi per-call request options', () => {
 
   // bhv: misc055
   test('an invalid per call timeout retry count or header set is refused with an argument error', async () => {
+    const shouldRetry = true as unknown as () => boolean;
+    await expect(send(new RecordingApiClient(), { shouldRetry })).rejects.toThrow(/Invalid shouldRetry/);
     const headers = { 'X-Count': 3 } as unknown as Record<string, string>;
     await expect(send(new RecordingApiClient(), { headers })).rejects.toThrow(/Invalid per-call header/);
   });
