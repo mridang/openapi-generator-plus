@@ -758,8 +758,9 @@ fn operations_without_a_body_do_not_mention_a_content_type_selector() {
 /* bhv: langrust051 */
 fn parameter_description_text_keeps_its_backtick_markup() {
     let source = include_str!("../src/api/store_api.rs");
-    assert!(source
-        .contains("    /// * `q`: JSON-encoded query parameter (OAS `content`, not `schema`)\n"));
+    assert!(source.contains(
+        "    /// * `q`: JSON-encoded query parameter (OAS `content`, not `schema`) (optional)\n"
+    ));
 }
 
 /* F1062: an operation with several 2xx schemas decodes the body as the variant

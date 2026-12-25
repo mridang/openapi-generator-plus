@@ -2900,8 +2900,9 @@ fn no_operation_options_object_offers_a_per_call_authenticator() {
         .map(str::trim)
         .collect();
     assert!(
-        doc_block
-            .contains(&"/// * `options`: Options for query, header, form, and cookie parameters."),
+        doc_block.contains(
+            &"/// * `options`: The per-call timeout, retry count, headers and raw query."
+        ),
         "add_pet must document options without an authenticator"
     );
     assert!(
@@ -2924,7 +2925,9 @@ fn operation_documentation_text_is_emitted_without_escaping() {
         "operation summary and notes must be raw prose"
     );
     assert!(
-        source.contains("    /// * `session`: Session token: \"a\\<b\\>\" & it's required\n"),
+        source.contains(
+            "    /// * `session`: Session token: \"a\\<b\\>\" & it's required (required)\n"
+        ),
         "parameter description must be raw prose"
     );
     let options = include_str!("../src/api/options/get_pet_summary_options.rs");

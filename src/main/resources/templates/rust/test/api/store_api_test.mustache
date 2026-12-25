@@ -656,7 +656,7 @@ fn operations_without_a_body_do_not_mention_a_content_type_selector() {
 fn parameter_description_text_keeps_its_backtick_markup() {
     let source = include_str!("../src/api/store_api.rs");
     assert!(source.contains(
-        "    /// * `q`: JSON-encoded query parameter (OAS `content`, not `schema`)\n"
+        "    /// * `q`: JSON-encoded query parameter (OAS `content`, not `schema`) (optional)\n"
     ));
 }
 
