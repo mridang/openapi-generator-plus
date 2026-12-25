@@ -1,0 +1,73 @@
+
+    def _{{vendorExtensions.op.helperName}}_call(
+        self,
+{{>api/operation_args}}    ) -> _ApiCall:
+        """Check the arguments of ``{{vendorExtensions.op.helperName}}`` and describe its call."""
+{{>api/operation_prelude}}
+{{#vendorExtensions.py.when.multipleSuccessesFlag}}
+        def decode_success(status_code: int, body: str) -> Any:
+            """Decode the body by the status code the server answered with."""
+{{#vendorExtensions.py.successResponses}}
+            if {{{statusTest}}}:
+                return {{{vendorExtensions.op.successUnionType}}}(self._object_serializer.deserialize(body, '{{{returnType}}}'))
+{{/vendorExtensions.py.successResponses}}
+            return self._object_serializer.deserialize(body, '{{{vendorExtensions.op.successUnionType}}}')
+
+{{/vendorExtensions.py.when.multipleSuccessesFlag}}
+{{#vendorExtensions.py.typedErrorImport}}
+        from .. import errors as _errors
+
+{{/vendorExtensions.py.typedErrorImport}}
+        return _ApiCall(
+            '{{httpMethod}}',
+            path,
+            query_params,
+            header_params,
+            body,
+            [{{#vendorExtensions.py.produces}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.produces}}],
+            {{{vendorExtensions.py.contentTypeArgument}}},
+{{#vendorExtensions.py.decodedReturnTypeArgument}}
+            {{{.}}},
+{{/vendorExtensions.py.decodedReturnTypeArgument}}
+            auth={{{vendorExtensions.py.authenticatorArgument}}},
+{{#vendorExtensions.py.rawBodyArgument}}
+            raw_body=True,
+{{/vendorExtensions.py.rawBodyArgument}}
+            operation_name='{{operationId}}',
+            operation_id='{{{vendorExtensions.decided.opIdLiteral}}}',
+            url_template='{{{vendorExtensions.decided.opUrlTemplate}}}',
+            request_options=options,
+{{#vendorExtensions.py.decodeSuccessArgument}}
+            decode_success=decode_success,
+{{/vendorExtensions.py.decodeSuccessArgument}}
+{{#vendorExtensions.py.when.typedErrors}}
+            error_schemas={
+{{#vendorExtensions.op.errorSchemaResponses}}
+                '{{{status}}}': _errors.{{{schemaClassName}}}.from_error_response,
+{{/vendorExtensions.op.errorSchemaResponses}}
+            },
+{{/vendorExtensions.py.when.typedErrors}}
+        )
+
+    async def {{vendorExtensions.op.asRequestName}}(
+        self,
+{{>api/operation_args}}    ) -> BuiltRequest:
+        """Build the request of ``{{vendorExtensions.op.helperName}}`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+{{#vendorExtensions.py.when.deprecations}}
+
+        .. deprecated::
+            This operation is deprecated.
+{{/vendorExtensions.py.when.deprecations}}
+        """
+        call = self._{{vendorExtensions.op.helperName}}_call(
+{{>api/operation_forward}}        )
+        return await self._build_request(call)
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/api_streaming_response}}
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}

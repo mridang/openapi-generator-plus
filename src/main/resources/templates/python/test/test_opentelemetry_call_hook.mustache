@@ -13,7 +13,7 @@ from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from opentelemetry.trace import SpanKind, StatusCode
 
-from {{packageName}}.api.base_api import BaseApi
+from {{packageName}}.api.base_api import BaseApi, _ApiCall
 from {{packageName}}.api_http_response import ApiHttpResponse, ResponseHeaders
 from {{packageName}}.call_hook import CallHook, CallInfo
 from {{packageName}}.clock import SystemClock
@@ -53,7 +53,7 @@ class _Transport(DefaultApiClient):
         handle: Any = None,
         deadline: Optional[float] = None,
         *,
-        no_default_headers: bool = False,
+        no_default_headers: bool = False, omit_default_headers: Any = (),
     ) -> ApiHttpResponse:
         self.sent.append(dict(headers))
         if self.blocking:
@@ -84,15 +84,15 @@ class _Ticking(_Transport):
         handle: Any = None,
         deadline: Optional[float] = None,
         *,
-        no_default_headers: bool = False,
+        no_default_headers: bool = False, omit_default_headers: Any = (),
     ) -> ApiHttpResponse:
         self._fake_clock.advance(self._seconds)
-        return super().send_request(method, url, headers, body, no_redirect, handle, deadline, no_default_headers=no_default_headers)
+        return super().send_request(method, url, headers, body, no_redirect, handle, deadline, no_default_headers=no_default_headers, omit_default_headers=omit_default_headers)
 
 
 class _Api(BaseApi):
     async def get(self, **extra: Any) -> Any:
-        return await self._invoke_api_for_result(
+        return await self._invoke_api_for_result(_ApiCall(
             'GET',
             '/items/7',
             extra.pop('query_params', {}),
@@ -103,7 +103,7 @@ class _Api(BaseApi):
             extra.pop('return_type', None),
             operation_id='getItem',
             url_template='/items/{id}',
-        )
+        ))
 
 
 class _Recorded:

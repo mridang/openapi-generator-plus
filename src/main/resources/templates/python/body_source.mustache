@@ -1,6 +1,7 @@
 {{>api_info}}
 
 import asyncio
+import copy
 import os
 import threading
 from types import TracebackType
@@ -154,8 +155,10 @@ class BodySource:
         self._stream = stream
         self._length = length
         self._parts = parts
-        self._lock = threading.Lock()
-        self._taken = False
+        self._filename: Optional[str] = None
+        self._content_type: Optional[str] = None
+        # Taken by the one send of a single-use body; a copy shares it, because it shares the stream.
+        self._unread = threading.Lock()
         self._loop: Optional[asyncio.AbstractEventLoop] = None
 
     @staticmethod
@@ -210,6 +213,43 @@ class BodySource:
         """
         return BodySource('single use', stream=stream, length=_checked_length(length))
 
+    def with_filename(self, filename: str) -> 'BodySource':
+        """A copy of this body that is sent under ``filename`` when it is a multipart file part.
+
+        The media type of the part follows from the extension of the name, unless the
+        specification declares one or :meth:`with_content_type` sets it. An empty name is no
+        name. A raw binary request body ignores it.
+
+        Args:
+            filename: The name the part is sent under.
+        """
+        copied = copy.copy(self)
+        copied._filename = filename or None
+        return copied
+
+    def with_content_type(self, content_type: str) -> 'BodySource':
+        """A copy of this body that is sent with this media type when it is a multipart file part.
+
+        It replaces the type the specification declares and the type of the filename. An empty
+        type is no type. A raw binary request body ignores it.
+
+        Args:
+            content_type: The media type of the part.
+        """
+        copied = copy.copy(self)
+        copied._content_type = content_type or None
+        return copied
+
+    @property
+    def filename(self) -> Optional[str]:
+        """The name set with :meth:`with_filename`, or ``None``: the part is then sent under the name of its field."""
+        return self._filename
+
+    @property
+    def content_type(self) -> Optional[str]:
+        """The media type set with :meth:`with_content_type`, or ``None``."""
+        return self._content_type
+
     @staticmethod
     def _composed(pieces: List[Union[bytes, 'BodySource']]) -> 'BodySource':
         """A multipart body made of in-memory bytes and file-part sources, read as it is sent.
@@ -222,14 +262,16 @@ class BodySource:
         replayable = all(isinstance(piece, bytes) or piece.replayable for piece in pieces)
         return BodySource('multipart' if replayable else 'single use', parts=pieces, length=known)
 
+    def _take(self) -> None:
+        """Claim the one send of a single-use body."""
+        if not self._unread.acquire(blocking=False):
+            raise RuntimeError('A single use request body can be sent only once')
+
     def _open_parts(self) -> OpenedBody:
         """Open a composed body for one send: each source is opened in turn and read in chunks."""
         assert self._parts is not None
         if not self.replayable:
-            with self._lock:
-                if self._taken:
-                    raise RuntimeError('A single use request body can be sent only once')
-                self._taken = True
+            self._take()
         opened: List[OpenedBody] = []
 
         def chunks() -> Iterator[bytes]:
@@ -301,10 +343,7 @@ class BodySource:
             if made is None:
                 raise ValueError('The stream factory of a request body returned None')
             return self._adapt(made, owned=True)
-        with self._lock:
-            if self._taken:
-                raise RuntimeError('A single use request body can be sent only once')
-            self._taken = True
+        self._take()
         assert self._stream is not None
         return self._adapt(self._stream, owned=False)
 

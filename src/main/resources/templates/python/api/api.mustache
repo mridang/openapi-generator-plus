@@ -14,7 +14,8 @@ from pydantic import AwareDatetime, StrictBool, StrictFloat, StrictStr
 from ..api_client import ApiClient
 from ..api_result import ApiResult
 from ..configuration import Configuration
-from .base_api import BaseApi, _is_valid_cookie_value
+from ..built_request import BuiltRequest
+from .base_api import BaseApi, _ApiCall, _is_valid_cookie_value
 {{#pyFile.authNoneImport}}
 from .base_api import NO_AUTH
 {{/pyFile.authNoneImport}}
@@ -71,7 +72,7 @@ class {{serverVariantTypeName}}({{serverTypeName}}):
 
 class {{apiInterfaceName}}(Protocol):
     """The contract of :class:`{{classname}}`: every operation of the {{pyFile.tagName}} API group and its
-    ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
+    variants. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
 {{#operation}}
@@ -110,6 +111,7 @@ class {{apiInterfaceName}}(Protocol):
         """The ``{{vendorExtensions.op.streamMethodName}}`` operation: its {{{vendorExtensions.py.sseText}}}{{{vendorExtensions.py.jsonLinesText}}} as a stream.{{{vendorExtensions.py.deprecatedSentence}}}"""
         ...
 {{/vendorExtensions.py.when.streamOnly}}
+{{>api/api_request_protocol}}
 {{#vendorExtensions.py.when.paginated}}
 {{>api/operation_pages_protocol}}
 {{/vendorExtensions.py.when.paginated}}
