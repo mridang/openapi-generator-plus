@@ -16,6 +16,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"math"
 	"net"
@@ -6252,5 +6253,251 @@ func TestBaseApi_APerCallCookieHeaderIsJoinedWithTheCookieOfTheAuthenticator(t *
 	}
 	if got := (*seen)[0].Values("Cookie"); len(got) != 1 || got[0] != "x=1; sid=abc" {
 		t.Errorf("expected the cookie of the call and then the credential, got %q", got)
+	}
+}
+
+/* The two recipes of the README, run by the tests of the challenge callback. */
+// Your own sign-in: it sends the user to the authorization server and returns the new access token.
+type SignIn func(ctx context.Context, acrValues string, maxAge *int, scope string) (string, error)
+
+func newStepUpClient(host, token string, signIn SignIn) (*petstore.Client, error) {
+	authenticator, err := auth.NewBearerAuthenticator(host, token)
+	if err != nil {
+		return nil, err
+	}
+	authenticator.SetChallengeCallback(func(ctx context.Context, challenge auth.AuthenticationChallenge, call petstore.CallInfo, authServer *auth.AuthServerClient) (auth.Authenticator, error) {
+		// Any other challenge keeps its error.
+		if challenge.Error != "insufficient_user_authentication" && challenge.Error != "insufficient_scope" {
+			return nil, nil
+		}
+		newToken, err := signIn(ctx, challenge.AcrValues, challenge.MaxAge, challenge.Scope)
+		if err != nil {
+			return nil, err
+		}
+		return auth.NewBearerAuthenticator(host, newToken)
+	})
+	return petstore.NewClientWithAuthenticator(authenticator, nil), nil
+}
+
+func backchannelSignIn(host, backchannelURL, tokenURL, clientID, clientSecret, loginHint string) auth.ChallengeCallback {
+	return func(ctx context.Context, challenge auth.AuthenticationChallenge, call petstore.CallInfo, authServer *auth.AuthServerClient) (auth.Authenticator, error) {
+		// Any other challenge keeps its error.
+		if challenge.Error != "insufficient_user_authentication" {
+			return nil, nil
+		}
+
+		// Ask the authorization server to contact the user.
+		request := map[string]string{
+			"client_id":       clientID,
+			"client_secret":   clientSecret,
+			"login_hint":      loginHint,
+			"scope":           "openid",
+			"binding_message": "Approve " + call.OperationID,
+		}
+		if challenge.AcrValues != "" {
+			request["acr_values"] = challenge.AcrValues
+		}
+		started, err := authServer.PostForm(ctx, backchannelURL, request)
+		if err != nil {
+			return nil, err
+		}
+
+		// Poll the token endpoint until the user has answered.
+		poll := map[string]string{
+			"grant_type":    "urn:openid:params:grant-type:ciba",
+			"auth_req_id":   fmt.Sprint(started["auth_req_id"]),
+			"client_id":     clientID,
+			"client_secret": clientSecret,
+		}
+		interval := 5 * time.Second
+		if seconds, ok := started["interval"].(float64); ok {
+			interval = time.Duration(seconds) * time.Second
+		}
+		for {
+			if err := call.Clock.Sleep(ctx, interval); err != nil {
+				return nil, err
+			}
+			token, err := authServer.PostForm(ctx, tokenURL, poll)
+			if err == nil {
+				return auth.NewBearerAuthenticator(host, fmt.Sprint(token["access_token"]))
+			}
+			var refusal *petstore.OAuth2ServerException
+			if !errors.As(err, &refusal) {
+				return nil, err
+			}
+			switch refusal.Code() {
+			case "slow_down":
+				// The server asks for five more seconds between two polls.
+				interval += 5 * time.Second
+			case "expired_token":
+				// The user did not answer in time, so the caller gets the error of the API.
+				return nil, nil
+			case "authorization_pending":
+			default:
+				// Any other refusal, such as access_denied, reaches the caller.
+				return nil, err
+			}
+		}
+	}
+}
+
+// recipeServer is an API and an authorization server on one local port. The API
+// accepts one token and refuses every other one with a challenge.
+type recipeServer struct {
+	*httptest.Server
+	mu    sync.Mutex
+	sent  []string            // the Authorization header of each request to the API
+	forms map[string][]string // the form bodies posted to a path
+}
+
+func newRecipeServer(t *testing.T, token string, status int, challenge string, pollAnswers ...string) *recipeServer {
+	t.Helper()
+	server := &recipeServer{forms: map[string][]string{}}
+	server.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		server.mu.Lock()
+		defer server.mu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/bc-authorize":
+			server.forms[r.URL.Path] = append(server.forms[r.URL.Path], string(body))
+			_, _ = io.WriteString(w, `{"auth_req_id":"req-1","expires_in":120,"interval":2}`)
+		case "/token":
+			answer := pollAnswers[len(server.forms[r.URL.Path])]
+			server.forms[r.URL.Path] = append(server.forms[r.URL.Path], string(body))
+			if approved, ok := strings.CutPrefix(answer, "token:"); ok {
+				_, _ = io.WriteString(w, `{"access_token":"`+approved+`"}`)
+				return
+			}
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = io.WriteString(w, `{"error":"`+answer+`"}`)
+		default:
+			server.sent = append(server.sent, r.Header.Get("Authorization"))
+			if r.Header.Get("Authorization") != "Bearer "+token {
+				w.Header().Set("WWW-Authenticate", challenge)
+				w.WriteHeader(status)
+			}
+			_, _ = io.WriteString(w, `{}`)
+		}
+	}))
+	t.Cleanup(server.Close)
+	return server
+}
+
+const (
+	stepUpChallenge    = `Bearer error="insufficient_user_authentication", acr_values="urn:mfa", max_age="300"`
+	moreScopeChallenge = `Bearer error="insufficient_scope", scope="items:read items:write"`
+)
+
+// bhv: challenge016
+func TestBaseApi_TheStepUpRecipeOfTheReadmeSignsTheUserInAgainForMoreAuthenticationAndMoreScopes(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		status    int
+		challenge string
+		signIns   []string
+		sent      []string
+	}{
+		{401, stepUpChallenge, []string{"urn:mfa 300 "}, []string{"Bearer weak", "Bearer stronger"}},
+		{403, moreScopeChallenge, []string{" none items:read items:write"}, []string{"Bearer weak", "Bearer stronger"}},
+		{401, `Bearer error="invalid_token"`, nil, []string{"Bearer weak"}},
+	} {
+		server := newRecipeServer(t, "stronger", tc.status, tc.challenge)
+		var signIns []string
+		client, err := newStepUpClient(server.URL, "weak", func(_ context.Context, acrValues string, maxAge *int, scope string) (string, error) {
+			seconds := "none"
+			if maxAge != nil {
+				seconds = fmt.Sprint(*maxAge)
+			}
+			signIns = append(signIns, acrValues+" "+seconds+" "+scope)
+			return "stronger", nil
+		})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		_, err = client.Request(context.Background(), "GET", "/items/7", nil, nil, nil)
+		_ = client.Close()
+		if tc.signIns == nil {
+			var refused *apierrors.UnauthorizedException
+			if !errors.As(err, &refused) {
+				t.Errorf("%s: expected the error of the API, got %v", tc.challenge, err)
+			}
+		} else if err != nil {
+			t.Errorf("%s: unexpected error: %v", tc.challenge, err)
+		}
+		if !reflect.DeepEqual(signIns, tc.signIns) {
+			t.Errorf("%s: expected the sign-ins %q, got %q", tc.challenge, tc.signIns, signIns)
+		}
+		if !reflect.DeepEqual(server.sent, tc.sent) {
+			t.Errorf("%s: expected the credentials %q, got %q", tc.challenge, tc.sent, server.sent)
+		}
+	}
+}
+
+// backchannelClient is a client whose callback is the CIBA recipe, on a clock that
+// never waits.
+func backchannelClient(t *testing.T, server *recipeServer) (*petstore.Client, *sleepRecordingClock) {
+	t.Helper()
+	authenticator, err := auth.NewBearerAuthenticator(server.URL, "old")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	authenticator.SetChallengeCallback(backchannelSignIn(
+		server.URL, server.URL+"/bc-authorize", server.URL+"/token", "my-client", "my-secret", "ada@example.com"))
+	clk := newSleepRecordingClock()
+	client := petstore.NewClientWithAuthenticator(authenticator, nil, petstore.WithClock(clk))
+	t.Cleanup(func() { _ = client.Close() })
+	return client, clk
+}
+
+// bhv: challenge017
+func TestBaseApi_TheCIBARecipeOfTheReadmePollsAtThePaceOfTheServerAndSendsTheCallWithTheNewToken(t *testing.T) {
+	t.Parallel()
+	server := newRecipeServer(t, "approved", 401, stepUpChallenge, "authorization_pending", "slow_down", "token:approved")
+	client, clk := backchannelClient(t, server)
+
+	result, err := client.Request(context.Background(), "GET", "/items/7", nil, nil, nil)
+	if err != nil || result.StatusCode != 200 {
+		t.Fatalf("expected a 200, got %v (%v)", result, err)
+	}
+
+	start := "client_id=my-client&client_secret=my-secret&scope=openid&acr_values=urn%3Amfa&binding_message=Approve+request&login_hint=ada%40example.com"
+	if got := server.forms["/bc-authorize"]; !reflect.DeepEqual(got, []string{start}) {
+		t.Errorf("unexpected authentication requests %q", got)
+	}
+	poll := "grant_type=urn%3Aopenid%3Aparams%3Agrant-type%3Aciba&client_id=my-client&client_secret=my-secret&auth_req_id=req-1"
+	if got := server.forms["/token"]; !reflect.DeepEqual(got, []string{poll, poll, poll}) {
+		t.Errorf("unexpected polls %q", got)
+	}
+	if !reflect.DeepEqual(server.sent, []string{"Bearer old", "Bearer approved"}) {
+		t.Errorf("unexpected credentials %q", server.sent)
+	}
+	if got := clk.sleeps(); !reflect.DeepEqual(got, []time.Duration{2 * time.Second, 2 * time.Second, 7 * time.Second}) {
+		t.Errorf("unexpected waits %v", got)
+	}
+}
+
+// bhv: challenge018
+func TestBaseApi_TheCIBARecipeOfTheReadmeLeavesTheErrorOfTheAPIWhenTheUserDoesNotAnswerInTime(t *testing.T) {
+	t.Parallel()
+	server := newRecipeServer(t, "approved", 401, stepUpChallenge, "authorization_pending", "expired_token", "access_denied")
+	client, _ := backchannelClient(t, server)
+
+	_, err := client.Request(context.Background(), "GET", "/items/7", nil, nil, nil)
+	var refused *apierrors.UnauthorizedException
+	if !errors.As(err, &refused) {
+		t.Errorf("expected the error of the API, got %v", err)
+	}
+	if got := len(server.forms["/token"]); got != 2 {
+		t.Errorf("expected 2 polls, got %d", got)
+	}
+
+	_, err = client.Request(context.Background(), "GET", "/items/7", nil, nil, nil)
+	var denied *apierrors.OAuth2ServerException
+	if !errors.As(err, &denied) || denied.Code() != "access_denied" {
+		t.Errorf("expected the refusal of the user, got %v", err)
+	}
+	if !reflect.DeepEqual(server.sent, []string{"Bearer old", "Bearer old"}) {
+		t.Errorf("unexpected credentials %q", server.sent)
 	}
 }

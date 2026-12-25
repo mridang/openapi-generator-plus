@@ -23,6 +23,7 @@ import (
 	"sync"
 
 	"petstore/pkg/auth"
+	"petstore/pkg/internal/authform"
 )
 
 // ErrAuthCodeNotExchanged is returned by AuthHeadersOrError when the caller
@@ -109,15 +110,16 @@ func NewOAuth2AuthorizationCodeAuthenticator(host, clientID, clientSecret, autho
 		refreshURL = tokenURL
 	}
 	return &OAuth2AuthorizationCodeAuthenticator{
-		host:             host,
-		clientID:         clientID,
-		clientSecret:     clientSecret,
-		authorizationURL: authorizationURL,
-		tokenURL:         tokenURL,
-		refreshURL:       refreshURL,
-		redirectURI:      redirectURI,
-		scopes:           scopes,
-		tokenManager:     NewOAuth2TokenManager(),
+		BaseAuthenticator: auth.NewBaseAuthenticator(),
+		host:              host,
+		clientID:          clientID,
+		clientSecret:      clientSecret,
+		authorizationURL:  authorizationURL,
+		tokenURL:          tokenURL,
+		refreshURL:        refreshURL,
+		redirectURI:       redirectURI,
+		scopes:            scopes,
+		tokenManager:      NewOAuth2TokenManager(),
 	}
 }
 
@@ -230,7 +232,7 @@ func (a *OAuth2AuthorizationCodeAuthenticator) BuildAuthorizationURL(state strin
 	}
 	// url.QueryEscape emits '+' for a space; RFC 3986 requires %20 in a query
 	// component (a strict server reads '+' as a literal plus), matching the other SDKs.
-	return a.authorizationURL + separator + strings.ReplaceAll(encodeOrderedQuery(params), "+", "%20")
+	return a.authorizationURL + separator + strings.ReplaceAll(authform.EncodeOrdered(params), "+", "%20")
 }
 
 // ErrAuthCodeEmpty is returned by ExchangeCode when the supplied authorization

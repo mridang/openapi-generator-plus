@@ -551,6 +551,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                         "pkg/internal/clock",
                         "clock.go");
                 filePlan.add(
+                        "internal/callinfo.mustache",
+                        "pkg/internal/callinfo",
+                        "callinfo.go");
+                filePlan.add(
                         "internal/tuple.mustache",
                         "pkg/tuple",
                         "tuple.go");
@@ -739,6 +743,18 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @Override
     protected String toAuthFilename(String stem) {
         return stem + ".go";
+    }
+
+    /**
+     * The packages that keep the callback free of an import cycle and out of the public API: the
+     * form request that the token manager shares, and the way from the dispatch to the responder.
+     */
+    @Override
+    protected void planChallengeFiles() {
+        super.planChallengeFiles();
+        filePlan.add("internal/authform.mustache", "pkg/internal/authform", "authform.go");
+        filePlan.add(
+                "internal/challengeseam.mustache", "pkg/internal/challengeseam", "challengeseam.go");
     }
 
     /**

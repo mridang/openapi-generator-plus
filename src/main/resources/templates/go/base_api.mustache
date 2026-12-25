@@ -28,6 +28,7 @@ import (
 
 	"{{packageName}}/pkg/auth"
 	errors_pkg "{{packageName}}/pkg/errors"
+	"{{packageName}}/pkg/internal/challengeseam"
 	"{{packageName}}/pkg/internal/clock"
 )
 
@@ -531,6 +532,13 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		}
 	}
 
+	/* The credentials a challenge callback gave replace their authenticator before
+	 * anything else looks at it. */
+	challenged := challengedCallOf(effectiveAuth)
+	if challenged != nil {
+		effectiveAuth = currentCredentials(challenged.configured)
+	}
+
 	/* The call context, then the per-call settings on top of the client's: a
 	 * per-call timeout bounds the whole call, retries included, and replaces the
 	 * transport's own timeout for it. */
@@ -554,6 +562,10 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		callTimeout, callMaxRetries, callHeaders = params.settings.timeout, params.settings.maxRetries, params.settings.headers
 		omitted = params.settings.omitHeaders
 		decideRetry, callRawQuery = params.settings.shouldRetry, params.settings.rawQuery
+	}
+	/* What a call hook and a challenge callback are told of the call. */
+	callInfo := func() CallInfo {
+		return newCallInfo(params.operationID, params.method, params.urlTemplate, requestURL, clk)
 	}
 	/* The path of the full request URL: a relative base URL's path prefix is part of it. */
 	requestPath := requestPathOf(requestURL)
@@ -760,8 +772,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		 * headers the fresh authentication of that attempt set. */
 		if hook != nil && params.call != nil {
 			if !params.call.started {
-				info := newCallInfo(params.operationID, params.method, params.urlTemplate, requestURL, clk)
-				if startErr := params.call.begin(ctx, hook, info, headers, clk); startErr != nil {
+				if startErr := params.call.begin(ctx, hook, callInfo(), headers, clk); startErr != nil {
 					return "", nil, startErr
 				}
 			} else {
@@ -850,11 +861,15 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	if callTimeout != nil {
 		timeout = *callTimeout
 	}
+	endBudget := func() {}
+	defer func() { endBudget() }()
+	startBudget := func(left time.Duration) {
+		endBudget()
+		ctx, endBudget = clock.WithTimeout(streamCtx, clk, left)
+		budgetDeadline = clk.Now().Add(left)
+	}
 	if timeout > 0 && (maxRetries > 0 || callTimeout != nil) {
-		var cancel context.CancelFunc
-		ctx, cancel = clock.WithTimeout(ctx, clk, timeout)
-		defer cancel()
-		budgetDeadline = clk.Now().Add(timeout)
+		startBudget(timeout)
 	}
 	limit := &callLimit{timeout: timeout, caller: streamCtx}
 	invalidator, canReplay := effectiveAuth.(auth.AccessTokenInvalidator)
@@ -881,6 +896,31 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			params.call.retry(info)
 		}
 		return true
+	}
+	/* Gives the challenge of a refused call to the callback of its authenticator, and
+	 * reports whether to send the call once more, with the credentials it gave. The
+	 * callback gets the context of the caller, and its time is left out of the budget
+	 * of the call: a person may have to answer. */
+	answeredByCallback := func(response *ApiHttpResponse) (bool, error) {
+		if challenged == nil || replayed || ownAuthorization {
+			return false, nil
+		}
+		askedAt := clk.Now()
+		authServer := auth.NewAuthServerClient(&authApiClientAdapter{inner: b.apiClient, clock: clk})
+		given, err := challenged.answer(streamCtx, response, !streamBody, callInfo(), authServer)
+		if err != nil {
+			return false, err
+		}
+		if !budgetDeadline.IsZero() {
+			startBudget(budgetDeadline.Sub(askedAt))
+		}
+		if !given {
+			return false, nil
+		}
+		effectiveAuth = currentCredentials(challenged.configured)
+		replayed = true
+		attempt = 1
+		return true, nil
 	}
 	var lastFailure error
 	for {
@@ -975,6 +1015,18 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			lastFailure = failure
 			continue
 		}
+		/* The challenge callback comes before the Digest answer and the renewal of a
+		 * token, so a challenge is answered once. */
+		if response.StatusCode == {{{challenges.unauthorizedStatus}}} {
+			answered, callbackErr := answeredByCallback(response)
+			if callbackErr != nil {
+				return nil, nil, callbackErr
+			}
+			if answered {
+				lastFailure = failure
+				continue
+			}
+		}
 		/* A 401 with a challenge the challenge authenticator accepts is
 		 * answered: the request is replayed once with the answer. A body that
 		 * cannot be replayed is not sent again. */
@@ -1011,8 +1063,117 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 				continue
 			}
 		}
+		/* A {{{challenges.forbiddenStatus}}} is final for the SDK; a WithShouldRetry function of the caller that
+		 * sends it again goes first. */
+		if response.StatusCode == {{{challenges.forbiddenStatus}}} {
+			answered, callbackErr := answeredByCallback(response)
+			if callbackErr != nil {
+				return nil, nil, callbackErr
+			}
+			if answered {
+				lastFailure = failure
+				continue
+			}
+		}
 		return nil, nil, failure
 	}
+}
+
+// challengeResponder is the state of the challenge callback of an authenticator,
+// which the auth package keeps to itself.
+type challengeResponder interface {
+	Snapshot() (given Authenticator, runs uint64)
+	Forget(runsWhenSent uint64)
+	Answer(ctx context.Context, challenge auth.AuthenticationChallenge, call CallInfo, authServer *auth.AuthServerClient, owner Authenticator, runsWhenSent uint64) (bool, error)
+}
+
+// responderOf returns the state of the challenge callback of an authenticator, and
+// false when no callback is set on it.
+func responderOf(authenticator Authenticator) (challengeResponder, bool) {
+	responder, ok := challengeseam.ResponderOf(authenticator).(challengeResponder)
+	return responder, ok
+}
+
+// challengedCall is the authenticator of a call whose challenge callback is set.
+type challengedCall struct {
+	configured Authenticator // what the call resolved to, all the schemes of its requirement
+	owner      Authenticator // the member of it the callback is set on
+	responder  challengeResponder
+	runs       uint64 // the number of finished runs before the credentials were read
+}
+
+// challengedCallOf returns the first credential of a call that has a callback, or
+// nil when none has.
+func challengedCallOf(configured Authenticator) *challengedCall {
+	for _, member := range membersOf(configured) {
+		if responder, ok := responderOf(member); ok {
+			_, runs := responder.Snapshot()
+			return &challengedCall{configured: configured, owner: member, responder: responder, runs: runs}
+		}
+	}
+	return nil
+}
+
+// membersOf returns the credentials an authenticator sends together.
+func membersOf(authenticator Authenticator) []Authenticator {
+	switch composite := authenticator.(type) {
+	case *allOfInvalidatingAuthenticator:
+		return composite.members
+	case *allOfAuthenticator:
+		return composite.members
+	}
+	return []Authenticator{authenticator}
+}
+
+// currentCredentials returns the credentials to send now: those a challenge
+// callback gave in place of their authenticator.
+func currentCredentials(configured Authenticator) Authenticator {
+	members := membersOf(configured)
+	current := make([]Authenticator, len(members))
+	for i, member := range members {
+		current[i] = member
+		if responder, ok := responderOf(member); ok {
+			if given, _ := responder.Snapshot(); given != nil {
+				current[i] = given
+			}
+		}
+	}
+	if len(current) == 1 {
+		return current[0]
+	}
+	return newAllOfAuthenticator(current)
+}
+
+// answer gives the challenge of a refused call to the callback and reports whether
+// there are new credentials to send it with. A body that cannot be sent again is
+// not worth a sign-in. Credentials the callback gave earlier are dropped when a {{{challenges.unauthorizedStatus}}}
+// refuses them and nothing replaces them.
+func (c *challengedCall) answer(ctx context.Context, response *ApiHttpResponse, replayable bool, call CallInfo, authServer *auth.AuthServerClient) (bool, error) {
+	if challenge, ok := challengeToAnswer(response.Headers); ok && replayable {
+		given, err := c.responder.Answer(ctx, challenge, call, authServer, c.owner, c.runs)
+		if given || err != nil {
+			return given, err
+		}
+	}
+	if response.StatusCode == {{{challenges.unauthorizedStatus}}} {
+		c.responder.Forget(c.runs)
+	}
+	return false, nil
+}
+
+// challengeToAnswer returns the first challenge of a response that names an error,
+// else the first one, and false when there is none.
+func challengeToAnswer(headers ResponseHeaders) (auth.AuthenticationChallenge, bool) {
+	challenges := auth.ParseAuthenticationChallenges(strings.Join(headers.Values("WWW-Authenticate"), ", "))
+	for _, challenge := range challenges {
+		if _, named := challenge.Parameters["error"]; named {
+			return challenge, true
+		}
+	}
+	if len(challenges) == 0 {
+		return auth.AuthenticationChallenge{}, false
+	}
+	return challenges[0], true
 }
 
 /* Retry policy (F823). The numbers are the shared decision: a request is

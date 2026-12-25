@@ -17,7 +17,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"net/url"
 	"regexp"
 	"sort"
 	"strconv"
@@ -27,6 +26,7 @@ import (
 
 	"petstore/pkg/auth"
 	errors_pkg "petstore/pkg/errors"
+	"petstore/pkg/internal/authform"
 	"petstore/pkg/internal/clock"
 	"petstore/pkg/secret"
 )
@@ -698,14 +698,6 @@ func (m *OAuth2TokenManager) postForm(ctx context.Context, endpoint string, para
 		return "", ErrApiClientNotInjected
 	}
 
-	headers := map[string]string{
-		"Content-Type": "application/x-www-form-urlencoded",
-		"Accept":       "application/json",
-	}
-	for k, v := range extraHeaders {
-		headers[k] = v
-	}
-
 	/* Gap 3.2: refuse 307 / 308 on the token POST. RFC 7231 §6.4.7 /
 	 * RFC 7538 require the runtime to replay method and body when
 	 * following 307 / 308 — for a token POST that would forward the
@@ -716,96 +708,13 @@ func (m *OAuth2TokenManager) postForm(ctx context.Context, endpoint string, para
 	 * NoRedirect makes the transport surface the 3xx verbatim so the
 	 * caller fails closed with an OAuth2 server error rather than
 	 * silently leaking the credential. */
-	resp, err := client.SendRequestWithOptions(
-		"POST", endpoint, headers, []byte(encodeTokenForm(params)),
-		&auth.RequestOptions{NoRedirect: true, Context: ctx})
-	if err != nil {
-		/* A transport failure is already a *NetworkException or
-		 * *NetworkTimeoutException; return it unchanged. */
-		return "", err
-	}
-
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		/* Any non-2xx answer is an *OAuth2ServerException carrying its status,
-		 * including a 3xx: RFC 6749 §3.2 forbids redirects at the token
-		 * endpoint, and with NoRedirect set the transport surfaces the 3xx
-		 * verbatim instead of replaying the credential-bearing POST.
-		 *
-		 * RFC 6749 §5.2: OAuth2 error responses are JSON bodies with
-		 * `error` (required), `error_description`, `error_uri`. Parse
-		 * them into a typed *OAuth2ServerException so callers can recover
-		 * via errors.As. Fall back to the raw body when the response is
-		 * not a valid error object. */
-		return "", parseOAuth2ServerException(resp.StatusCode, resp.Body)
-	}
-
-	return resp.Body, nil
-}
-
-// tokenFormKeyOrder is the fixed order of the token-request body keys shared
-// by every SDK; keys outside it follow, sorted.
-var tokenFormKeyOrder = []string{
-	"grant_type", "code", "refresh_token", "username", "password",
-	"client_id", "client_secret", "redirect_uri", "scope",
-}
-
-// encodeTokenForm form-urlencodes the token-request params in the shared key
-// order instead of url.Values.Encode's alphabetical order, so the body is the
-// same bytes in every SDK.
-func encodeTokenForm(params map[string]string) string {
-	pairs := make([][2]string, 0, len(params))
-	known := make(map[string]bool, len(tokenFormKeyOrder))
-	for _, key := range tokenFormKeyOrder {
-		known[key] = true
-		if v, ok := params[key]; ok {
-			pairs = append(pairs, [2]string{key, v})
+	return authform.Post(params, extraHeaders, func(headers map[string]string, body []byte) (int, string, error) {
+		resp, err := client.SendRequestWithOptions("POST", endpoint, headers, body, &auth.RequestOptions{NoRedirect: true, Context: ctx})
+		if err != nil {
+			return 0, "", err
 		}
-	}
-	rest := make([]string, 0, len(params))
-	for key := range params {
-		if !known[key] {
-			rest = append(rest, key)
-		}
-	}
-	sort.Strings(rest)
-	for _, key := range rest {
-		pairs = append(pairs, [2]string{key, params[key]})
-	}
-	return encodeOrderedQuery(pairs)
-}
-
-// encodeOrderedQuery joins the pairs as key=value with '&' in the given order,
-// escaping each side with url.QueryEscape (a space becomes '+').
-func encodeOrderedQuery(pairs [][2]string) string {
-	var b strings.Builder
-	for i, pair := range pairs {
-		if i > 0 {
-			b.WriteByte('&')
-		}
-		b.WriteString(url.QueryEscape(pair[0]))
-		b.WriteByte('=')
-		b.WriteString(url.QueryEscape(pair[1]))
-	}
-	return b.String()
-}
-
-// parseOAuth2ServerException parses an RFC 6749 §5.2 OAuth2 error response body
-// into a typed *OAuth2ServerException. Falls back to a generic error using the
-// raw body when the body is not a valid OAuth2 error object.
-func parseOAuth2ServerException(statusCode int, body string) *errors_pkg.OAuth2ServerException {
-	/* Parse dynamically rather than into a typed struct: a non-string
-	 * error_description or error_uri must be ignored on its own, not make the
-	 * whole decode fail and discard a valid error code. `error` itself must be a
-	 * non-empty JSON string. */
-	var parsed map[string]any
-	if err := json.Unmarshal([]byte(body), &parsed); err == nil {
-		if code, ok := parsed["error"].(string); ok && code != "" {
-			description, _ := parsed["error_description"].(string)
-			uri, _ := parsed["error_uri"].(string)
-			return errors_pkg.NewOAuth2ServerException(statusCode, code, description, uri, body)
-		}
-	}
-	return errors_pkg.NewOAuth2ServerException(statusCode, "", "", "", body)
+		return resp.StatusCode, resp.Body, nil
+	})
 }
 
 // maxExpiresInSeconds caps a server-supplied expires_in at one year. A larger

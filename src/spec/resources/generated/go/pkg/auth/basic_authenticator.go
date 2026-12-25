@@ -66,9 +66,10 @@ func NewBasicAuthenticator(host, username, password string) (*BasicAuthenticator
 		}
 	}
 	return &BasicAuthenticator{
-		host:     host,
-		username: username,
-		password: secret.NewSecretString(password),
+		BaseAuthenticator: NewBaseAuthenticator(),
+		host:              host,
+		username:          username,
+		password:          secret.NewSecretString(password),
 	}, nil
 }
 
