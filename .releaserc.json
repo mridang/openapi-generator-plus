@@ -6,7 +6,7 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "./gradlew assemble"
+        "prepareCmd": "./gradlew assemble nativeDist"
       }
     ],
     [
@@ -21,6 +21,19 @@
       }
     ],
     [
+      "@codedependant/semantic-release-docker",
+      {
+        "dockerRegistry": "ghcr.io",
+        "dockerProject": "mridang",
+        "dockerImage": "kaminoid",
+        "dockerFile": "Dockerfile.native",
+        "dockerTags": [
+          "{{version}}-native",
+          "native"
+        ]
+      }
+    ],
+    [
       "@semantic-release/github",
       {
         "successComment": false,
@@ -28,6 +41,9 @@
         "assets": [
           {
             "path": "build/libs/*.jar"
+          },
+          {
+            "path": "build/native-dist/*"
           }
         ]
       }

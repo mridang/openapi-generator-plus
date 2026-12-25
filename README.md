@@ -20,7 +20,7 @@ A pre-built Docker image is published to the GitHub Container Registry and is th
 docker pull ghcr.io/mridang/kaminoid:latest
 ```
 
-The generator is also a single native binary that needs no Java and no Docker, built with GraalVM for Linux (x64 and arm64), macOS (arm64 and, as a best effort with an older GraalVM, x64) and Windows (x64). Each release that has them carries one archive per platform with a `.sha256` file beside it:
+The generator is also a single native binary for Linux x64 that needs no Java and no Docker, built with GraalVM. Each release that has it carries the archive with a `.sha256` file beside it:
 
 ```shell
 version=1.11.0
@@ -32,7 +32,7 @@ tar -xzf "${name}.tar.gz"
 "./${name}/kaminoid" generate --input-spec spec.json --output client --generator-name java-plus
 ```
 
-`gh attestation verify "${name}.tar.gz" --repo mridang/kaminoid` proves which workflow run built it. The same binary is published as a small image without a JVM, `ghcr.io/mridang/kaminoid:native` or `:<version>-native`, for linux/amd64 and linux/arm64, which takes the same arguments as the image above. Both write exactly the files the JVM writes; what differs in how they are run is in [docs/how-it-works.md](docs/how-it-works.md#the-native-command-line).
+The same binary is published as a small image without a JVM, `ghcr.io/mridang/kaminoid:native` or `:<version>-native`, for linux/amd64, which takes the same arguments as the image above. Both write exactly the files the JVM writes; what differs in how they are run is in [docs/how-it-works.md](docs/how-it-works.md#the-native-command-line).
 
 To try the generator without installing anything, use the [playground](docs/playground.md): it runs in the browser as WebAssembly, and the document is not uploaded. It does not format the generated code.
 
