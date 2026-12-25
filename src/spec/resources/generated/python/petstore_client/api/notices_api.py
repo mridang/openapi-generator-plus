@@ -13,11 +13,13 @@ from typing import Any, Dict, Mapping, Optional, Protocol
 
 from petstore_client.models.notice_acknowledgement import NoticeAcknowledgement
 from petstore_client.body_source import BodySource
+from petstore_client.byte_stream import ByteStream
 
 from ..api_client import ApiClient
 from ..api_result import ApiResult
 from ..configuration import Configuration
-from .base_api import BaseApi
+from ..built_request import BuiltRequest
+from .base_api import BaseApi, _ApiCall
 from .base_api import NO_AUTH
 from ..auth.authenticator import Authenticator
 from ..errors import ApiException
@@ -27,7 +29,7 @@ from .options.attach_notice_image_options import AttachNoticeImageOptions
 
 class NoticesApiProtocol(Protocol):
     """The contract of :class:`NoticesApi`: every operation of the Notices API group and its
-    ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
+    variants. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
 
@@ -43,6 +45,20 @@ class NoticesApiProtocol(Protocol):
         options: Optional[AcknowledgeNoticeOptions] = None,
     ) -> "ApiResult[NoticeAcknowledgement]":
         """The ``acknowledge_notice`` operation with its status code, headers and body."""
+        ...
+
+    async def acknowledge_notice_as_request(
+        self,
+        options: Optional[AcknowledgeNoticeOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``acknowledge_notice`` operation, not sent."""
+        ...
+
+    async def acknowledge_notice_with_streaming_response(
+        self,
+        options: Optional[AcknowledgeNoticeOptions] = None,
+    ) -> ByteStream:
+        """The ``acknowledge_notice`` operation with its unread response body."""
         ...
 
     async def attach_notice_image(
@@ -61,6 +77,15 @@ class NoticesApiProtocol(Protocol):
         request_content_type: Optional[str] = None,
     ) -> "ApiResult[None]":
         """The ``attach_notice_image`` operation with its status code, headers and body."""
+        ...
+
+    async def attach_notice_image_as_request(
+        self,
+        body: BodySource,
+        options: Optional[AttachNoticeImageOptions] = None,
+        request_content_type: Optional[str] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``attach_notice_image`` operation, not sent."""
         ...
 
 
@@ -114,13 +139,23 @@ class NoticesApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._acknowledge_notice_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _acknowledge_notice_call(
+        self,
+        options: Optional[AcknowledgeNoticeOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``acknowledge_notice`` and describe its call."""
         path = "/notices/acknowledgement"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body: Dict[str, Any] = {}
         if options is not None and options.reference is not None:
             body["reference"] = options.reference
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -129,12 +164,46 @@ class NoticesApi(BaseApi):
             ["application/json"],
             "application/x-www-form-urlencoded",
             "NoticeAcknowledgement",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="acknowledge_notice",
             operation_id="acknowledgeNotice",
             url_template="/notices/acknowledgement",
             request_options=options,
         )
+
+    async def acknowledge_notice_as_request(
+        self,
+        options: Optional[AcknowledgeNoticeOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``acknowledge_notice`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._acknowledge_notice_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def acknowledge_notice_with_streaming_response(
+        self,
+        options: Optional[AcknowledgeNoticeOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``acknowledge_notice`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._acknowledge_notice_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def attach_notice_image(
         self,
@@ -169,6 +238,20 @@ class NoticesApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._attach_notice_image_call(
+            body=body,
+            options=options,
+            request_content_type=request_content_type,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _attach_notice_image_call(
+        self,
+        body: BodySource,
+        options: Optional[AttachNoticeImageOptions] = None,
+        request_content_type: Optional[str] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``attach_notice_image`` and describe its call."""
         if body is None:
             raise ValueError(
                 "Missing the required parameter 'body' when calling NoticesApi.attach_notice_image"
@@ -209,7 +292,7 @@ class NoticesApi(BaseApi):
                     f"attach_notice_image; declared types are [{', '.join(_declared_consumes)}]"
                 )
             content_type = request_content_type
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "PUT",
             path,
             query_params,
@@ -218,10 +301,31 @@ class NoticesApi(BaseApi):
             [],
             content_type,
             None,
-            NO_AUTH,
+            auth=NO_AUTH,
             raw_body=True,
             operation_name="attach_notice_image",
             operation_id="attachNoticeImage",
             url_template="/notices/attachment",
             request_options=options,
         )
+
+    async def attach_notice_image_as_request(
+        self,
+        body: BodySource,
+        options: Optional[AttachNoticeImageOptions] = None,
+        request_content_type: Optional[str] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``attach_notice_image`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._attach_notice_image_call(
+            body=body,
+            options=options,
+            request_content_type=request_content_type,
+        )
+        return await self._build_request(call)

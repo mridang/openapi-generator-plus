@@ -1,6 +1,6 @@
 {{>api_info}}
 
-from typing import Any, Dict, Optional, Protocol, runtime_checkable
+from typing import Any, Dict, Optional, Protocol, Sequence, runtime_checkable
 
 from {{packageName}}.api_http_response import ApiHttpResponse
 from {{packageName}}.api_stream_response import ApiStreamResponse
@@ -28,6 +28,7 @@ class ApiClient(Protocol):
         no_redirect: bool = False,
         *,
         no_default_headers: bool = False,
+        omit_default_headers: Sequence[str] = (),
     ) -> ApiHttpResponse:
         """Send an HTTP request and return the response.
 
@@ -52,6 +53,9 @@ class ApiClient(Protocol):
             no transport-level default headers on this request, so credentials
             meant for the API never reach an identity provider or token endpoint.
             It does not change redirect handling.
+        :param omit_default_headers: The names, compared without case, of the transport-level
+            default headers that are left off this request. The SDK passes it only for a call
+            that sets ``omit_headers``.
         :return: ApiHttpResponse containing status code, body, and headers
         """
         ...
@@ -78,6 +82,8 @@ class StreamingApiClient(Protocol):
         headers: Dict[str, str],
         body: Any = None,
         idle_timeout: Optional[int] = None,
+        *,
+        omit_default_headers: Sequence[str] = (),
     ) -> ApiStreamResponse:
         """Send an HTTP request and return as soon as the response headers are accepted,
         with the body not read yet.
@@ -96,6 +102,7 @@ class StreamingApiClient(Protocol):
             whether a redirect may send it again
         :param idle_timeout: The longest silence in the body in milliseconds, ``0`` to
             disable it, or ``None`` for the transport's setting
+        :param omit_default_headers: As in :meth:`ApiClient.send_request`
         :return: ApiStreamResponse with the status code, the response headers and the open body
         """
         ...

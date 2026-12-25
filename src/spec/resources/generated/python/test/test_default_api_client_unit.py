@@ -268,7 +268,7 @@ class TestDefaultApiClientUnit:
         self,
     ) -> None:
         import asyncio
-        from petstore_client.api.base_api import BaseApi
+        from petstore_client.api.base_api import BaseApi, _ApiCall
         from petstore_client.configuration import Configuration
 
         class _Options:
@@ -277,6 +277,8 @@ class TestDefaultApiClientUnit:
             max_retries = None
             raw_query = None
             raw_body = None
+            omit_headers = None
+            request_url = None
 
         client = DefaultApiClient(
             TransportOptions.builder().default_header("X-Client", "kept").build()
@@ -284,15 +286,16 @@ class TestDefaultApiClientUnit:
         api = BaseApi(api_client=client, config=Configuration(base_url=self.base_url))
         result = asyncio.run(
             api._invoke_api_for_result(
-                "GET",
-                "/echo",
-                {},
-                {},
-                None,
-                ["application/json"],
-                "application/json",
-                None,
-                request_options=_Options(),
+                _ApiCall(
+                    "GET",
+                    "/echo",
+                    {},
+                    {},
+                    None,
+                    ["application/json"],
+                    "application/json",
+                    request_options=_Options(),
+                )
             )
         )
         headers = json.loads(result.raw_body)["headers"]
@@ -1533,6 +1536,78 @@ class TestMultipartBinaryPreservation:
         second = body.index(b'; name="a"')
         third = body.index(b'; name="m"')
         assert first < second < third
+
+    @pytest.mark.bhv("operations960")
+    def test_list_ordered_nested_and_encoded_file_parts_take_the_name_and_media_type_of_their_body_source(
+        self,
+    ) -> None:
+        from petstore_client.value_serializer import ValueSerializer
+
+        source = BodySource.of(b"data")
+        invoice = source.with_filename("invoice.pdf")
+        scan = invoice.with_content_type("image/x-scan")
+        pdf = b'filename="invoice.pdf"\r\nContent-Type: application/pdf\r\n'
+        own = b'filename="invoice.pdf"\r\nContent-Type: image/x-scan\r\n'
+
+        listed = _multipart_bytes(
+            DefaultApiClient._build_multipart_body({"files": [invoice, scan]}, "b")
+        )
+        assert b'name="files"; ' + pdf in listed
+        assert b'name="files"; ' + own in listed
+
+        # The type of the source replaces the one the Encoding Object declares, and its own headers stay.
+        declared = ValueSerializer.part_encoding("image/png", [("X-Part", "1")])
+        encoded = _multipart_bytes(
+            DefaultApiClient._build_multipart_body(
+                {
+                    "a": ValueSerializer.encoded_part(
+                        invoice, "image/png", {"X-Part": "1"}
+                    ),
+                    "b": ValueSerializer.encoded_part(
+                        scan, "image/png", {"X-Part": "1"}
+                    ),
+                },
+                "b",
+            )
+        )
+        assert (
+            b'name="a"; '
+            + pdf.replace(b"application/pdf", b"image/png")
+            + b"X-Part: 1\r\n"
+            in encoded
+        )
+        assert b'name="b"; ' + own + b"X-Part: 1\r\n" in encoded
+
+        nested = ValueSerializer.part_encoding(
+            "multipart/mixed", [], ValueSerializer.nested_encoding({}, [declared], None)
+        )
+        ordered = ValueSerializer.ordered_parts(
+            [source, invoice, scan, [scan, invoice]], [], None
+        )
+        ordered.parts[3] = ValueSerializer.encoded_part(
+            ordered.parts[3], nested.content_type, nested.headers, nested.nested
+        )
+        body = _multipart_bytes(
+            DefaultApiClient._build_ordered_multipart_body(ordered.parts, "b")
+        )
+        assert (
+            b"Content-Disposition: form-data\r\nContent-Type: application/octet-stream\r\n"
+            in body
+        )
+        assert body.count(b"Content-Disposition: form-data; " + pdf) == 2
+        assert body.count(b"Content-Disposition: form-data; " + own) == 2
+        assert b"Content-Disposition: form-data; " + own + b"X-Part: 1\r\n" in body
+
+    @pytest.mark.bhv("operations960")
+    def test_a_named_copy_of_a_single_use_body_shares_its_one_send(self) -> None:
+        source = BodySource.once(io.BytesIO(b"data"))
+        named = source.with_filename("invoice.pdf").with_content_type("application/pdf")
+        with named.open() as opened:
+            assert b"".join(opened) == b"data"
+        with pytest.raises(
+            RuntimeError, match="A single use request body can be sent only once"
+        ):
+            source.open()
 
 
 class _FakeResp:

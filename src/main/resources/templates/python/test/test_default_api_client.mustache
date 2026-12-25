@@ -9,7 +9,7 @@ from urllib3._collections import HTTPHeaderDict
 from typing import Any
 from urllib.parse import urlsplit
 
-from {{packageName}}.api.base_api import BaseApi
+from {{packageName}}.api.base_api import BaseApi, _ApiCall
 from {{packageName}}.configuration import Configuration
 from {{packageName}}.default_api_client import DefaultApiClient
 from {{packageName}}.errors import ApiException, NetworkException
@@ -1281,7 +1281,7 @@ class TestCancellation:
         client = DefaultApiClient(TransportOptions.builder().timeout(20000).build())
         api = BaseApi(api_client=client, config=Configuration(base_url=chasm_http_url))
         task = asyncio.ensure_future(
-            api._invoke_api('GET', '/test/slow', {}, {}, None, ['application/json'], 'application/json', None)
+            api._invoke_api(_ApiCall('GET', '/test/slow', {}, {}, None, ['application/json'], 'application/json'))
         )
         await asyncio.sleep(0.5)
         assert len(client._inflight) == 1

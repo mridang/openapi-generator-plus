@@ -8,7 +8,7 @@ from decimal import Decimal
 import pytest
 from faker import Faker
 from pydantic import ValidationError
-from petstore_client.api.base_api import BaseApi
+from petstore_client.api.base_api import BaseApi, _ApiCall
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.configuration import Configuration
 from petstore_client.secret_string import SecretString
@@ -524,6 +524,7 @@ class _FixedReplyClient:
         no_redirect: bool = False,
         *,
         no_default_headers: bool = False,
+        omit_default_headers: Any = (),
     ) -> ApiHttpResponse:
         return ApiHttpResponse(
             status_code=200,
@@ -749,14 +750,16 @@ class TestDecodeFailurePath:
         )
         with pytest.raises(SerializationException) as failure:
             await api._invoke_api(
-                "GET",
-                "/items",
-                {},
-                {},
-                None,
-                ["application/json"],
-                "application/json",
-                type_name,
+                _ApiCall(
+                    "GET",
+                    "/items",
+                    {},
+                    {},
+                    None,
+                    ["application/json"],
+                    "application/json",
+                    type_name,
+                )
             )
         assert str(failure.value) == text
         assert failure.value.status_code == 200

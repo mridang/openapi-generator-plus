@@ -35,6 +35,7 @@ from petstore_client.models.workspace import Workspace
 from petstore_client._types import Int32
 from petstore_client._types import Int64
 from petstore_client._types import JsonNumber
+from petstore_client.byte_stream import ByteStream
 from petstore_client.json_lines_stream import JsonLinesStream
 from petstore_client.sse_stream import SseStream
 from petstore_client.stream_options import StreamOptions
@@ -43,7 +44,8 @@ import uuid
 from ..api_client import ApiClient
 from ..api_result import ApiResult
 from ..configuration import Configuration
-from .base_api import BaseApi
+from ..built_request import BuiltRequest
+from .base_api import BaseApi, _ApiCall
 from .base_api import NO_AUTH
 from ..value_serializer import ValueSerializer
 from ..auth.authenticator import Authenticator
@@ -118,7 +120,7 @@ class GetMemoServerMemos(GetMemoServer):
 
 class StoreApiProtocol(Protocol):
     """The contract of :class:`StoreApi`: every operation of the Store API group and its
-    ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
+    variants. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
 
@@ -136,6 +138,20 @@ class StoreApiProtocol(Protocol):
         """The ``audit_shelves`` operation with its status code, headers and body."""
         ...
 
+    async def audit_shelves_as_request(
+        self,
+        options: Optional[AuditShelvesOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``audit_shelves`` operation, not sent."""
+        ...
+
+    async def audit_shelves_with_streaming_response(
+        self,
+        options: Optional[AuditShelvesOptions] = None,
+    ) -> ByteStream:
+        """The ``audit_shelves`` operation with its unread response body."""
+        ...
+
     async def auditr153(
         self,
         options: Optional[Auditr153Options] = None,
@@ -150,6 +166,13 @@ class StoreApiProtocol(Protocol):
         """The ``auditr153`` operation with its status code, headers and body."""
         ...
 
+    async def auditr153_as_request(
+        self,
+        options: Optional[Auditr153Options] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``auditr153`` operation, not sent."""
+        ...
+
     async def count_shelves(
         self,
         options: Optional[CountShelvesOptions] = None,
@@ -162,6 +185,20 @@ class StoreApiProtocol(Protocol):
         options: Optional[CountShelvesOptions] = None,
     ) -> "ApiResult[CountShelvesResponse]":
         """The ``count_shelves`` operation with its status code, headers and body."""
+        ...
+
+    async def count_shelves_as_request(
+        self,
+        options: Optional[CountShelvesOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``count_shelves`` operation, not sent."""
+        ...
+
+    async def count_shelves_with_streaming_response(
+        self,
+        options: Optional[CountShelvesOptions] = None,
+    ) -> ByteStream:
+        """The ``count_shelves`` operation with its unread response body."""
         ...
 
     async def create_account(
@@ -180,6 +217,22 @@ class StoreApiProtocol(Protocol):
         """The ``create_account`` operation with its status code, headers and body."""
         ...
 
+    async def create_account_as_request(
+        self,
+        account: Account,
+        options: Optional[CreateAccountOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``create_account`` operation, not sent."""
+        ...
+
+    async def create_account_with_streaming_response(
+        self,
+        account: Account,
+        options: Optional[CreateAccountOptions] = None,
+    ) -> ByteStream:
+        """The ``create_account`` operation with its unread response body."""
+        ...
+
     async def delete_order(
         self,
         order_id: Int64,
@@ -196,12 +249,27 @@ class StoreApiProtocol(Protocol):
         """The ``delete_order`` operation with its status code, headers and body."""
         ...
 
+    async def delete_order_as_request(
+        self,
+        order_id: Int64,
+        options: Optional[DeleteOrderOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``delete_order`` operation, not sent."""
+        ...
+
     async def export_order_lines_stream(
         self,
         options: Optional[ExportOrderLinesOptions] = None,
         stream_options: Optional[StreamOptions] = None,
     ) -> JsonLinesStream[Order]:
         """The ``export_order_lines_stream`` operation: its JSON Lines items as a stream."""
+        ...
+
+    async def export_order_lines_stream_as_request(
+        self,
+        options: Optional[ExportOrderLinesOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``export_order_lines`` operation, not sent."""
         ...
 
     async def export_order_parts_stream(
@@ -212,6 +280,13 @@ class StoreApiProtocol(Protocol):
         """The ``export_order_parts_stream`` operation: its JSON Lines items as a stream."""
         ...
 
+    async def export_order_parts_stream_as_request(
+        self,
+        options: Optional[ExportOrderPartsOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``export_order_parts`` operation, not sent."""
+        ...
+
     async def export_orders_stream(
         self,
         options: Optional[ExportOrdersOptions] = None,
@@ -220,12 +295,26 @@ class StoreApiProtocol(Protocol):
         """The ``export_orders_stream`` operation: its JSON Lines items as a stream."""
         ...
 
+    async def export_orders_stream_as_request(
+        self,
+        options: Optional[ExportOrdersOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``export_orders`` operation, not sent."""
+        ...
+
     async def export_orders_sequence_stream(
         self,
         options: Optional[ExportOrdersSequenceOptions] = None,
         stream_options: Optional[StreamOptions] = None,
     ) -> JsonLinesStream[Order]:
         """The ``export_orders_sequence_stream`` operation: its JSON Lines items as a stream."""
+        ...
+
+    async def export_orders_sequence_stream_as_request(
+        self,
+        options: Optional[ExportOrdersSequenceOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``export_orders_sequence`` operation, not sent."""
         ...
 
     async def follow_orders(
@@ -242,12 +331,33 @@ class StoreApiProtocol(Protocol):
         """The ``follow_orders`` operation with its status code, headers and body."""
         ...
 
+    async def follow_orders_as_request(
+        self,
+        options: Optional[FollowOrdersOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``follow_orders`` operation, not sent."""
+        ...
+
+    async def follow_orders_with_streaming_response(
+        self,
+        options: Optional[FollowOrdersOptions] = None,
+    ) -> ByteStream:
+        """The ``follow_orders`` operation with its unread response body."""
+        ...
+
     async def follow_orders_stream(
         self,
         options: Optional[FollowOrdersOptions] = None,
         stream_options: Optional[StreamOptions] = None,
     ) -> SseStream[Order]:
         """The ``follow_orders_stream`` operation: its server-sent events as a stream."""
+        ...
+
+    async def follow_orders_stream_as_request(
+        self,
+        options: Optional[FollowOrdersOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``follow_orders_stream`` operation, not sent."""
         ...
 
     async def get_audit_trail(
@@ -262,6 +372,20 @@ class StoreApiProtocol(Protocol):
         options: Optional[GetAuditTrailOptions] = None,
     ) -> "ApiResult[ApiResponse]":
         """The ``get_audit_trail`` operation with its status code, headers and body."""
+        ...
+
+    async def get_audit_trail_as_request(
+        self,
+        options: Optional[GetAuditTrailOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_audit_trail`` operation, not sent."""
+        ...
+
+    async def get_audit_trail_with_streaming_response(
+        self,
+        options: Optional[GetAuditTrailOptions] = None,
+    ) -> ByteStream:
+        """The ``get_audit_trail`` operation with its unread response body."""
         ...
 
     async def get_by_swatch(
@@ -280,6 +404,22 @@ class StoreApiProtocol(Protocol):
         """The ``get_by_swatch`` operation with its status code, headers and body."""
         ...
 
+    async def get_by_swatch_as_request(
+        self,
+        path_swatch: Swatch,
+        options: Optional[GetBySwatchOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_by_swatch`` operation, not sent."""
+        ...
+
+    async def get_by_swatch_with_streaming_response(
+        self,
+        path_swatch: Swatch,
+        options: Optional[GetBySwatchOptions] = None,
+    ) -> ByteStream:
+        """The ``get_by_swatch`` operation with its unread response body."""
+        ...
+
     async def get_defaults(
         self,
         options: Optional[GetDefaultsOptions] = None,
@@ -292,6 +432,20 @@ class StoreApiProtocol(Protocol):
         options: Optional[GetDefaultsOptions] = None,
     ) -> "ApiResult[Defaults]":
         """The ``get_defaults`` operation with its status code, headers and body."""
+        ...
+
+    async def get_defaults_as_request(
+        self,
+        options: Optional[GetDefaultsOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_defaults`` operation, not sent."""
+        ...
+
+    async def get_defaults_with_streaming_response(
+        self,
+        options: Optional[GetDefaultsOptions] = None,
+    ) -> ByteStream:
+        """The ``get_defaults`` operation with its unread response body."""
         ...
 
     async def get_department(
@@ -308,6 +462,20 @@ class StoreApiProtocol(Protocol):
         """The ``get_department`` operation with its status code, headers and body."""
         ...
 
+    async def get_department_as_request(
+        self,
+        options: Optional[GetDepartmentOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_department`` operation, not sent."""
+        ...
+
+    async def get_department_with_streaming_response(
+        self,
+        options: Optional[GetDepartmentOptions] = None,
+    ) -> ByteStream:
+        """The ``get_department`` operation with its unread response body."""
+        ...
+
     async def get_grouped_categories(
         self,
         options: Optional[GetGroupedCategoriesOptions] = None,
@@ -322,6 +490,20 @@ class StoreApiProtocol(Protocol):
         """The ``get_grouped_categories`` operation with its status code, headers and body."""
         ...
 
+    async def get_grouped_categories_as_request(
+        self,
+        options: Optional[GetGroupedCategoriesOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_grouped_categories`` operation, not sent."""
+        ...
+
+    async def get_grouped_categories_with_streaming_response(
+        self,
+        options: Optional[GetGroupedCategoriesOptions] = None,
+    ) -> ByteStream:
+        """The ``get_grouped_categories`` operation with its unread response body."""
+        ...
+
     async def get_inventory(
         self,
         options: Optional[GetInventoryOptions] = None,
@@ -334,6 +516,20 @@ class StoreApiProtocol(Protocol):
         options: Optional[GetInventoryOptions] = None,
     ) -> "ApiResult[Dict[str, Int32]]":
         """The ``get_inventory`` operation with its status code, headers and body."""
+        ...
+
+    async def get_inventory_as_request(
+        self,
+        options: Optional[GetInventoryOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_inventory`` operation, not sent."""
+        ...
+
+    async def get_inventory_with_streaming_response(
+        self,
+        options: Optional[GetInventoryOptions] = None,
+    ) -> ByteStream:
+        """The ``get_inventory`` operation with its unread response body."""
         ...
 
     async def get_ledger_entry(
@@ -354,6 +550,24 @@ class StoreApiProtocol(Protocol):
         """The ``get_ledger_entry`` operation with its status code, headers and body."""
         ...
 
+    async def get_ledger_entry_as_request(
+        self,
+        account_id: StrictStr,
+        path_param: StrictStr,
+        options: Optional[GetLedgerEntryOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_ledger_entry`` operation, not sent."""
+        ...
+
+    async def get_ledger_entry_with_streaming_response(
+        self,
+        account_id: StrictStr,
+        path_param: StrictStr,
+        options: Optional[GetLedgerEntryOptions] = None,
+    ) -> ByteStream:
+        """The ``get_ledger_entry`` operation with its unread response body."""
+        ...
+
     async def get_matrix(
         self,
         options: Optional[GetMatrixOptions] = None,
@@ -366,6 +580,20 @@ class StoreApiProtocol(Protocol):
         options: Optional[GetMatrixOptions] = None,
     ) -> "ApiResult[List[List[Int32]]]":
         """The ``get_matrix`` operation with its status code, headers and body."""
+        ...
+
+    async def get_matrix_as_request(
+        self,
+        options: Optional[GetMatrixOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_matrix`` operation, not sent."""
+        ...
+
+    async def get_matrix_with_streaming_response(
+        self,
+        options: Optional[GetMatrixOptions] = None,
+    ) -> ByteStream:
+        """The ``get_matrix`` operation with its unread response body."""
         ...
 
     async def get_memo(
@@ -386,6 +614,24 @@ class StoreApiProtocol(Protocol):
         """The ``get_memo`` operation with its status code, headers and body."""
         ...
 
+    async def get_memo_as_request(
+        self,
+        memo_id: StrictStr,
+        server: Optional["GetMemoServer"] = None,
+        options: Optional[GetMemoOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_memo`` operation, not sent."""
+        ...
+
+    async def get_memo_with_streaming_response(
+        self,
+        memo_id: StrictStr,
+        server: Optional["GetMemoServer"] = None,
+        options: Optional[GetMemoOptions] = None,
+    ) -> ByteStream:
+        """The ``get_memo`` operation with its unread response body."""
+        ...
+
     async def get_native_amount(
         self,
         options: Optional[GetNativeAmountOptions] = None,
@@ -400,6 +646,20 @@ class StoreApiProtocol(Protocol):
         """The ``get_native_amount`` operation with its status code, headers and body."""
         ...
 
+    async def get_native_amount_as_request(
+        self,
+        options: Optional[GetNativeAmountOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_native_amount`` operation, not sent."""
+        ...
+
+    async def get_native_amount_with_streaming_response(
+        self,
+        options: Optional[GetNativeAmountOptions] = None,
+    ) -> ByteStream:
+        """The ``get_native_amount`` operation with its unread response body."""
+        ...
+
     async def get_native_values(
         self,
         options: Optional[GetNativeValuesOptions] = None,
@@ -412,6 +672,20 @@ class StoreApiProtocol(Protocol):
         options: Optional[GetNativeValuesOptions] = None,
     ) -> "ApiResult[NativeValues]":
         """The ``get_native_values`` operation with its status code, headers and body."""
+        ...
+
+    async def get_native_values_as_request(
+        self,
+        options: Optional[GetNativeValuesOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_native_values`` operation, not sent."""
+        ...
+
+    async def get_native_values_with_streaming_response(
+        self,
+        options: Optional[GetNativeValuesOptions] = None,
+    ) -> ByteStream:
+        """The ``get_native_values`` operation with its unread response body."""
         ...
 
     async def get_order_by_id(
@@ -430,6 +704,22 @@ class StoreApiProtocol(Protocol):
         """The ``get_order_by_id`` operation with its status code, headers and body."""
         ...
 
+    async def get_order_by_id_as_request(
+        self,
+        order_id: Int64,
+        options: Optional[GetOrderByIdOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_order_by_id`` operation, not sent."""
+        ...
+
+    async def get_order_by_id_with_streaming_response(
+        self,
+        order_id: Int64,
+        options: Optional[GetOrderByIdOptions] = None,
+    ) -> ByteStream:
+        """The ``get_order_by_id`` operation with its unread response body."""
+        ...
+
     async def get_order_by_tracking_id(
         self,
         tracking_id: uuid.UUID,
@@ -446,6 +736,22 @@ class StoreApiProtocol(Protocol):
         """The ``get_order_by_tracking_id`` operation with its status code, headers and body."""
         ...
 
+    async def get_order_by_tracking_id_as_request(
+        self,
+        tracking_id: uuid.UUID,
+        options: GetOrderByTrackingIdOptions,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_order_by_tracking_id`` operation, not sent."""
+        ...
+
+    async def get_order_by_tracking_id_with_streaming_response(
+        self,
+        tracking_id: uuid.UUID,
+        options: GetOrderByTrackingIdOptions,
+    ) -> ByteStream:
+        """The ``get_order_by_tracking_id`` operation with its unread response body."""
+        ...
+
     async def get_stock_item(
         self,
         options: Optional[GetStockItemOptions] = None,
@@ -458,6 +764,20 @@ class StoreApiProtocol(Protocol):
         options: Optional[GetStockItemOptions] = None,
     ) -> "ApiResult[StockItem]":
         """The ``get_stock_item`` operation with its status code, headers and body."""
+        ...
+
+    async def get_stock_item_as_request(
+        self,
+        options: Optional[GetStockItemOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_stock_item`` operation, not sent."""
+        ...
+
+    async def get_stock_item_with_streaming_response(
+        self,
+        options: Optional[GetStockItemOptions] = None,
+    ) -> ByteStream:
+        """The ``get_stock_item`` operation with its unread response body."""
         ...
 
     async def get_swatch(
@@ -474,6 +794,20 @@ class StoreApiProtocol(Protocol):
         """The ``get_swatch`` operation with its status code, headers and body."""
         ...
 
+    async def get_swatch_as_request(
+        self,
+        options: Optional[GetSwatchOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_swatch`` operation, not sent."""
+        ...
+
+    async def get_swatch_with_streaming_response(
+        self,
+        options: Optional[GetSwatchOptions] = None,
+    ) -> ByteStream:
+        """The ``get_swatch`` operation with its unread response body."""
+        ...
+
     async def get_swatch_groups(
         self,
         options: Optional[GetSwatchGroupsOptions] = None,
@@ -486,6 +820,20 @@ class StoreApiProtocol(Protocol):
         options: Optional[GetSwatchGroupsOptions] = None,
     ) -> "ApiResult[List[Dict[str, Swatch]]]":
         """The ``get_swatch_groups`` operation with its status code, headers and body."""
+        ...
+
+    async def get_swatch_groups_as_request(
+        self,
+        options: Optional[GetSwatchGroupsOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_swatch_groups`` operation, not sent."""
+        ...
+
+    async def get_swatch_groups_with_streaming_response(
+        self,
+        options: Optional[GetSwatchGroupsOptions] = None,
+    ) -> ByteStream:
+        """The ``get_swatch_groups`` operation with its unread response body."""
         ...
 
     async def get_timestamp_groups(
@@ -502,6 +850,20 @@ class StoreApiProtocol(Protocol):
         """The ``get_timestamp_groups`` operation with its status code, headers and body."""
         ...
 
+    async def get_timestamp_groups_as_request(
+        self,
+        options: Optional[GetTimestampGroupsOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_timestamp_groups`` operation, not sent."""
+        ...
+
+    async def get_timestamp_groups_with_streaming_response(
+        self,
+        options: Optional[GetTimestampGroupsOptions] = None,
+    ) -> ByteStream:
+        """The ``get_timestamp_groups`` operation with its unread response body."""
+        ...
+
     async def get_tree(
         self,
         options: Optional[GetTreeOptions] = None,
@@ -514,6 +876,20 @@ class StoreApiProtocol(Protocol):
         options: Optional[GetTreeOptions] = None,
     ) -> "ApiResult[TreeNode]":
         """The ``get_tree`` operation with its status code, headers and body."""
+        ...
+
+    async def get_tree_as_request(
+        self,
+        options: Optional[GetTreeOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_tree`` operation, not sent."""
+        ...
+
+    async def get_tree_with_streaming_response(
+        self,
+        options: Optional[GetTreeOptions] = None,
+    ) -> ByteStream:
+        """The ``get_tree`` operation with its unread response body."""
         ...
 
     async def get_workspace(
@@ -532,6 +908,22 @@ class StoreApiProtocol(Protocol):
         """The ``get_workspace`` operation with its status code, headers and body."""
         ...
 
+    async def get_workspace_as_request(
+        self,
+        quote: StrictStr,
+        options: GetWorkspaceOptions,
+    ) -> BuiltRequest:
+        """The finished request of the ``get_workspace`` operation, not sent."""
+        ...
+
+    async def get_workspace_with_streaming_response(
+        self,
+        quote: StrictStr,
+        options: GetWorkspaceOptions,
+    ) -> ByteStream:
+        """The ``get_workspace`` operation with its unread response body."""
+        ...
+
     async def head_memo(
         self,
         memo_id: StrictStr,
@@ -548,6 +940,14 @@ class StoreApiProtocol(Protocol):
         """The ``head_memo`` operation with its status code, headers and body."""
         ...
 
+    async def head_memo_as_request(
+        self,
+        memo_id: StrictStr,
+        options: Optional[HeadMemoOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``head_memo`` operation, not sent."""
+        ...
+
     async def list_native_amounts(
         self,
         options: Optional[ListNativeAmountsOptions] = None,
@@ -560,6 +960,20 @@ class StoreApiProtocol(Protocol):
         options: Optional[ListNativeAmountsOptions] = None,
     ) -> "ApiResult[List[JsonNumber]]":
         """The ``list_native_amounts`` operation with its status code, headers and body."""
+        ...
+
+    async def list_native_amounts_as_request(
+        self,
+        options: Optional[ListNativeAmountsOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``list_native_amounts`` operation, not sent."""
+        ...
+
+    async def list_native_amounts_with_streaming_response(
+        self,
+        options: Optional[ListNativeAmountsOptions] = None,
+    ) -> ByteStream:
+        """The ``list_native_amounts`` operation with its unread response body."""
         ...
 
     async def lookup_account(
@@ -576,6 +990,20 @@ class StoreApiProtocol(Protocol):
         """The ``lookup_account`` operation with its status code, headers and body."""
         ...
 
+    async def lookup_account_as_request(
+        self,
+        options: LookupAccountOptions,
+    ) -> BuiltRequest:
+        """The finished request of the ``lookup_account`` operation, not sent."""
+        ...
+
+    async def lookup_account_with_streaming_response(
+        self,
+        options: LookupAccountOptions,
+    ) -> ByteStream:
+        """The ``lookup_account`` operation with its unread response body."""
+        ...
+
     async def options_memo(
         self,
         memo_id: StrictStr,
@@ -590,6 +1018,14 @@ class StoreApiProtocol(Protocol):
         options: Optional[OptionsMemoOptions] = None,
     ) -> "ApiResult[None]":
         """The ``options_memo`` operation with its status code, headers and body."""
+        ...
+
+    async def options_memo_as_request(
+        self,
+        memo_id: StrictStr,
+        options: Optional[OptionsMemoOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``options_memo`` operation, not sent."""
         ...
 
     async def patch_memo(
@@ -610,6 +1046,24 @@ class StoreApiProtocol(Protocol):
         """The ``patch_memo`` operation with its status code, headers and body."""
         ...
 
+    async def patch_memo_as_request(
+        self,
+        memo_id: StrictStr,
+        memo: Memo,
+        options: Optional[PatchMemoOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``patch_memo`` operation, not sent."""
+        ...
+
+    async def patch_memo_with_streaming_response(
+        self,
+        memo_id: StrictStr,
+        memo: Memo,
+        options: Optional[PatchMemoOptions] = None,
+    ) -> ByteStream:
+        """The ``patch_memo`` operation with its unread response body."""
+        ...
+
     async def place_order(
         self,
         order: Optional[Order] = None,
@@ -626,6 +1080,22 @@ class StoreApiProtocol(Protocol):
         """The ``place_order`` operation with its status code, headers and body."""
         ...
 
+    async def place_order_as_request(
+        self,
+        order: Optional[Order] = None,
+        options: Optional[PlaceOrderOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``place_order`` operation, not sent."""
+        ...
+
+    async def place_order_with_streaming_response(
+        self,
+        order: Optional[Order] = None,
+        options: Optional[PlaceOrderOptions] = None,
+    ) -> ByteStream:
+        """The ``place_order`` operation with its unread response body."""
+        ...
+
     async def plan_shelves(
         self,
         options: PlanShelvesOptions,
@@ -638,6 +1108,20 @@ class StoreApiProtocol(Protocol):
         options: PlanShelvesOptions,
     ) -> "ApiResult[File2]":
         """The ``plan_shelves`` operation with its status code, headers and body."""
+        ...
+
+    async def plan_shelves_as_request(
+        self,
+        options: PlanShelvesOptions,
+    ) -> BuiltRequest:
+        """The finished request of the ``plan_shelves`` operation, not sent."""
+        ...
+
+    async def plan_shelves_with_streaming_response(
+        self,
+        options: PlanShelvesOptions,
+    ) -> ByteStream:
+        """The ``plan_shelves`` operation with its unread response body."""
         ...
 
     async def reserve_stock(
@@ -654,6 +1138,20 @@ class StoreApiProtocol(Protocol):
         """The ``reserve_stock`` operation with its status code, headers and body."""
         ...
 
+    async def reserve_stock_as_request(
+        self,
+        options: Optional[ReserveStockOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``reserve_stock`` operation, not sent."""
+        ...
+
+    async def reserve_stock_with_streaming_response(
+        self,
+        options: Optional[ReserveStockOptions] = None,
+    ) -> ByteStream:
+        """The ``reserve_stock`` operation with its unread response body."""
+        ...
+
     async def search_store(
         self,
         options: Optional[SearchStoreOptions] = None,
@@ -666,6 +1164,20 @@ class StoreApiProtocol(Protocol):
         options: Optional[SearchStoreOptions] = None,
     ) -> "ApiResult[List[Order]]":
         """The ``search_store`` operation with its status code, headers and body."""
+        ...
+
+    async def search_store_as_request(
+        self,
+        options: Optional[SearchStoreOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``search_store`` operation, not sent."""
+        ...
+
+    async def search_store_with_streaming_response(
+        self,
+        options: Optional[SearchStoreOptions] = None,
+    ) -> ByteStream:
+        """The ``search_store`` operation with its unread response body."""
         ...
 
     async def submit_allowance(
@@ -684,6 +1196,14 @@ class StoreApiProtocol(Protocol):
         """The ``submit_allowance`` operation with its status code, headers and body."""
         ...
 
+    async def submit_allowance_as_request(
+        self,
+        allowance: Allowance,
+        options: Optional[SubmitAllowanceOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``submit_allowance`` operation, not sent."""
+        ...
+
     async def submit_ticket(
         self,
         submit_ticket: SubmitTicket,
@@ -700,6 +1220,22 @@ class StoreApiProtocol(Protocol):
         """The ``submit_ticket`` operation with its status code, headers and body."""
         ...
 
+    async def submit_ticket_as_request(
+        self,
+        submit_ticket: SubmitTicket,
+        options: Optional[SubmitTicketOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``submit_ticket`` operation, not sent."""
+        ...
+
+    async def submit_ticket_with_streaming_response(
+        self,
+        submit_ticket: SubmitTicket,
+        options: Optional[SubmitTicketOptions] = None,
+    ) -> ByteStream:
+        """The ``submit_ticket`` operation with its unread response body."""
+        ...
+
     async def submit_ticket_0(
         self,
         options: Optional[SubmitTicket0Options] = None,
@@ -712,6 +1248,13 @@ class StoreApiProtocol(Protocol):
         options: Optional[SubmitTicket0Options] = None,
     ) -> "ApiResult[None]":
         """The ``submit_ticket_0`` operation with its status code, headers and body."""
+        ...
+
+    async def submit_ticket_0_as_request(
+        self,
+        options: Optional[SubmitTicket0Options] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``submit_ticket_0`` operation, not sent."""
         ...
 
     async def tickets_settings(
@@ -730,6 +1273,22 @@ class StoreApiProtocol(Protocol):
         """The ``tickets_settings`` operation with its status code, headers and body."""
         ...
 
+    async def tickets_settings_as_request(
+        self,
+        ticket_code: StrictStr,
+        options: Optional[TicketsSettingsOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``tickets_settings`` operation, not sent."""
+        ...
+
+    async def tickets_settings_with_streaming_response(
+        self,
+        ticket_code: StrictStr,
+        options: Optional[TicketsSettingsOptions] = None,
+    ) -> ByteStream:
+        """The ``tickets_settings`` operation with its unread response body."""
+        ...
+
     async def trace_memo(
         self,
         memo_id: StrictStr,
@@ -746,12 +1305,27 @@ class StoreApiProtocol(Protocol):
         """The ``trace_memo`` operation with its status code, headers and body."""
         ...
 
+    async def trace_memo_as_request(
+        self,
+        memo_id: StrictStr,
+        options: Optional[TraceMemoOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``trace_memo`` operation, not sent."""
+        ...
+
     async def watch_notices_stream(
         self,
         options: Optional[WatchNoticesOptions] = None,
         stream_options: Optional[StreamOptions] = None,
     ) -> SseStream[str]:
         """The ``watch_notices_stream`` operation: its server-sent events as a stream."""
+        ...
+
+    async def watch_notices_stream_as_request(
+        self,
+        options: Optional[WatchNoticesOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``watch_notices`` operation, not sent."""
         ...
 
     async def watch_order_envelopes_stream(
@@ -762,12 +1336,26 @@ class StoreApiProtocol(Protocol):
         """The ``watch_order_envelopes_stream`` operation: its server-sent events as a stream."""
         ...
 
+    async def watch_order_envelopes_stream_as_request(
+        self,
+        options: Optional[WatchOrderEnvelopesOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``watch_order_envelopes`` operation, not sent."""
+        ...
+
     async def watch_orders_stream(
         self,
         options: Optional[WatchOrdersOptions] = None,
         stream_options: Optional[StreamOptions] = None,
     ) -> SseStream[Order]:
         """The ``watch_orders_stream`` operation: its server-sent events as a stream."""
+        ...
+
+    async def watch_orders_stream_as_request(
+        self,
+        options: Optional[WatchOrdersOptions] = None,
+    ) -> BuiltRequest:
+        """The finished request of the ``watch_orders`` operation, not sent."""
         ...
 
 
@@ -820,6 +1408,16 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._audit_shelves_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _audit_shelves_call(
+        self,
+        options: Optional[AuditShelvesOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``audit_shelves`` and describe its call."""
         path = "/store/shelf-audit"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
@@ -837,7 +1435,7 @@ class StoreApi(BaseApi):
                 )
             return self._object_serializer.deserialize(body, "AuditShelvesResponse")
 
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -846,13 +1444,47 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "AuditShelvesResponse",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="audit_shelves",
             operation_id="auditShelves",
             url_template="/store/shelf-audit",
             request_options=options,
             decode_success=decode_success,
         )
+
+    async def audit_shelves_as_request(
+        self,
+        options: Optional[AuditShelvesOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``audit_shelves`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._audit_shelves_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def audit_shelves_with_streaming_response(
+        self,
+        options: Optional[AuditShelvesOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``audit_shelves`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._audit_shelves_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def auditr153(
         self,
@@ -877,11 +1509,21 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._auditr153_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _auditr153_call(
+        self,
+        options: Optional[Auditr153Options] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``auditr153`` and describe its call."""
         path = "/store/tickets/audits"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -890,12 +1532,29 @@ class StoreApi(BaseApi):
             [],
             "application/json",
             None,
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="auditr153",
             operation_id="AUDIT_r153",
             url_template="/store/tickets/audits",
             request_options=options,
         )
+
+    async def auditr153_as_request(
+        self,
+        options: Optional[Auditr153Options] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``auditr153`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._auditr153_call(
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def count_shelves(
         self,
@@ -932,6 +1591,16 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._count_shelves_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _count_shelves_call(
+        self,
+        options: Optional[CountShelvesOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``count_shelves`` and describe its call."""
         path = "/store/shelf-count"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
@@ -949,7 +1618,7 @@ class StoreApi(BaseApi):
                 )
             return self._object_serializer.deserialize(body, "CountShelvesResponse")
 
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -958,13 +1627,47 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "CountShelvesResponse",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="count_shelves",
             operation_id="countShelves",
             url_template="/store/shelf-count",
             request_options=options,
             decode_success=decode_success,
         )
+
+    async def count_shelves_as_request(
+        self,
+        options: Optional[CountShelvesOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``count_shelves`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._count_shelves_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def count_shelves_with_streaming_response(
+        self,
+        options: Optional[CountShelvesOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``count_shelves`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._count_shelves_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def create_account(
         self,
@@ -1006,6 +1709,18 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._create_account_call(
+            account=account,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _create_account_call(
+        self,
+        account: Account,
+        options: Optional[CreateAccountOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``create_account`` and describe its call."""
         if account is None:
             raise ValueError(
                 "Missing the required parameter 'account' when calling StoreApi.create_account"
@@ -1015,7 +1730,7 @@ class StoreApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = account
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -1024,12 +1739,50 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "Account",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="create_account",
             operation_id="createAccount",
             url_template="/store/account",
             request_options=options,
         )
+
+    async def create_account_as_request(
+        self,
+        account: Account,
+        options: Optional[CreateAccountOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``create_account`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._create_account_call(
+            account=account,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def create_account_with_streaming_response(
+        self,
+        account: Account,
+        options: Optional[CreateAccountOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``create_account`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._create_account_call(
+            account=account,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def delete_order(
         self,
@@ -1063,6 +1816,18 @@ class StoreApi(BaseApi):
         :raises BadRequestException: on HTTP 400
         :raises NotFoundException: on HTTP 404
         """
+        call = self._delete_order_call(
+            order_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _delete_order_call(
+        self,
+        order_id: Int64,
+        options: Optional[DeleteOrderOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``delete_order`` and describe its call."""
         if order_id is None:
             raise ValueError(
                 "Missing the required parameter 'orderId' when calling StoreApi.delete_order"
@@ -1080,7 +1845,7 @@ class StoreApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "DELETE",
             path,
             query_params,
@@ -1089,12 +1854,31 @@ class StoreApi(BaseApi):
             [],
             "application/json",
             None,
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="delete_order",
             operation_id="deleteOrder",
             url_template="/store/order/{orderId}",
             request_options=options,
         )
+
+    async def delete_order_as_request(
+        self,
+        order_id: Int64,
+        options: Optional[DeleteOrderOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``delete_order`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._delete_order_call(
+            order_id,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def export_order_lines_stream(
         self,
@@ -1107,11 +1891,25 @@ class StoreApi(BaseApi):
         :return: JsonLinesStream[Order]
         :raises ApiException: if the first request fails
         """
+        call = self._export_order_lines_call(
+            options=options,
+        )
+        return await self._invoke_api_for_json_lines(
+            call,
+            item_type="Order",
+            stream_options=stream_options,
+        )
+
+    def _export_order_lines_call(
+        self,
+        options: Optional[ExportOrderLinesOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``export_order_lines`` and describe its call."""
         path = "/store/orders/lines"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_json_lines(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -1119,14 +1917,30 @@ class StoreApi(BaseApi):
             body,
             ["application/x-ndjson"],
             "application/json",
-            NO_AUTH,
+            "JsonLinesStream[Order]",
+            auth=NO_AUTH,
             operation_name="export_order_lines",
             operation_id="exportOrderLines",
             url_template="/store/orders/lines",
             request_options=options,
-            item_type="Order",
-            stream_options=stream_options,
         )
+
+    async def export_order_lines_stream_as_request(
+        self,
+        options: Optional[ExportOrderLinesOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``export_order_lines`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._export_order_lines_call(
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def export_order_parts_stream(
         self,
@@ -1139,11 +1953,25 @@ class StoreApi(BaseApi):
         :return: JsonLinesStream[Order]
         :raises ApiException: if the first request fails
         """
+        call = self._export_order_parts_call(
+            options=options,
+        )
+        return await self._invoke_api_for_json_lines(
+            call,
+            item_type="Order",
+            stream_options=stream_options,
+        )
+
+    def _export_order_parts_call(
+        self,
+        options: Optional[ExportOrderPartsOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``export_order_parts`` and describe its call."""
         path = "/store/orders/parts"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_json_lines(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -1151,14 +1979,30 @@ class StoreApi(BaseApi):
             body,
             ["multipart/mixed"],
             "application/json",
-            NO_AUTH,
+            "JsonLinesStream[Order]",
+            auth=NO_AUTH,
             operation_name="export_order_parts",
             operation_id="exportOrderParts",
             url_template="/store/orders/parts",
             request_options=options,
-            item_type="Order",
-            stream_options=stream_options,
         )
+
+    async def export_order_parts_stream_as_request(
+        self,
+        options: Optional[ExportOrderPartsOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``export_order_parts`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._export_order_parts_call(
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def export_orders_stream(
         self,
@@ -1171,11 +2015,25 @@ class StoreApi(BaseApi):
         :return: JsonLinesStream[Order]
         :raises ApiException: if the first request fails
         """
+        call = self._export_orders_call(
+            options=options,
+        )
+        return await self._invoke_api_for_json_lines(
+            call,
+            item_type="Order",
+            stream_options=stream_options,
+        )
+
+    def _export_orders_call(
+        self,
+        options: Optional[ExportOrdersOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``export_orders`` and describe its call."""
         path = "/store/orders/export"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_json_lines(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -1183,14 +2041,30 @@ class StoreApi(BaseApi):
             body,
             ["application/x-ndjson"],
             "application/json",
-            NO_AUTH,
+            "JsonLinesStream[Order]",
+            auth=NO_AUTH,
             operation_name="export_orders",
             operation_id="exportOrders",
             url_template="/store/orders/export",
             request_options=options,
-            item_type="Order",
-            stream_options=stream_options,
         )
+
+    async def export_orders_stream_as_request(
+        self,
+        options: Optional[ExportOrdersOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``export_orders`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._export_orders_call(
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def export_orders_sequence_stream(
         self,
@@ -1203,11 +2077,26 @@ class StoreApi(BaseApi):
         :return: JsonLinesStream[Order]
         :raises ApiException: if the first request fails
         """
+        call = self._export_orders_sequence_call(
+            options=options,
+        )
+        return await self._invoke_api_for_json_lines(
+            call,
+            item_type="Order",
+            record_separated=True,
+            stream_options=stream_options,
+        )
+
+    def _export_orders_sequence_call(
+        self,
+        options: Optional[ExportOrdersSequenceOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``export_orders_sequence`` and describe its call."""
         path = "/store/orders/sequence"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_json_lines(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -1215,15 +2104,30 @@ class StoreApi(BaseApi):
             body,
             ["application/json-seq"],
             "application/json",
-            NO_AUTH,
+            "JsonLinesStream[Order]",
+            auth=NO_AUTH,
             operation_name="export_orders_sequence",
             operation_id="exportOrdersSequence",
             url_template="/store/orders/sequence",
             request_options=options,
-            item_type="Order",
-            record_separated=True,
-            stream_options=stream_options,
         )
+
+    async def export_orders_sequence_stream_as_request(
+        self,
+        options: Optional[ExportOrdersSequenceOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``export_orders_sequence`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._export_orders_sequence_call(
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def follow_orders(
         self,
@@ -1260,11 +2164,21 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._follow_orders_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _follow_orders_call(
+        self,
+        options: Optional[FollowOrdersOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``follow_orders`` and describe its call."""
         path = "/store/orders/feed"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -1273,12 +2187,46 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "Order",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="follow_orders",
             operation_id="followOrders",
             url_template="/store/orders/feed",
             request_options=options,
         )
+
+    async def follow_orders_as_request(
+        self,
+        options: Optional[FollowOrdersOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``follow_orders`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._follow_orders_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def follow_orders_with_streaming_response(
+        self,
+        options: Optional[FollowOrdersOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``follow_orders`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._follow_orders_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def follow_orders_stream(
         self,
@@ -1291,11 +2239,25 @@ class StoreApi(BaseApi):
         :return: SseStream[Order]
         :raises ApiException: if the first request fails
         """
+        call = self._follow_orders_stream_call(
+            options=options,
+        )
+        return await self._invoke_api_for_sse(
+            call,
+            item_type="Order",
+            stream_options=stream_options,
+        )
+
+    def _follow_orders_stream_call(
+        self,
+        options: Optional[FollowOrdersOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``follow_orders_stream`` and describe its call."""
         path = "/store/orders/feed"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_sse(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -1303,14 +2265,30 @@ class StoreApi(BaseApi):
             body,
             ["text/event-stream"],
             "application/json",
-            NO_AUTH,
+            "SseStream[Order]",
+            auth=NO_AUTH,
             operation_name="follow_orders",
             operation_id="followOrders",
             url_template="/store/orders/feed",
             request_options=options,
-            item_type="Order",
-            stream_options=stream_options,
         )
+
+    async def follow_orders_stream_as_request(
+        self,
+        options: Optional[FollowOrdersOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``follow_orders_stream`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._follow_orders_stream_call(
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def get_audit_trail(
         self,
@@ -1349,11 +2327,21 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_audit_trail_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_audit_trail_call(
+        self,
+        options: Optional[GetAuditTrailOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_audit_trail`` and describe its call."""
         path = "/store/audit"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -1362,7 +2350,7 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "ApiResponse",
-            self._requirement_authenticator(
+            auth=self._requirement_authenticator(
                 (
                     "petStoreBearer",
                     "apiKeyHeader",
@@ -1373,6 +2361,40 @@ class StoreApi(BaseApi):
             url_template="/store/audit",
             request_options=options,
         )
+
+    async def get_audit_trail_as_request(
+        self,
+        options: Optional[GetAuditTrailOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_audit_trail`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_audit_trail_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_audit_trail_with_streaming_response(
+        self,
+        options: Optional[GetAuditTrailOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_audit_trail`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_audit_trail_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_by_swatch(
         self,
@@ -1414,6 +2436,18 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_by_swatch_call(
+            path_swatch,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_by_swatch_call(
+        self,
+        path_swatch: Swatch,
+        options: Optional[GetBySwatchOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_by_swatch`` and describe its call."""
         if path_swatch is None:
             raise ValueError(
                 "Missing the required parameter 'pathSwatch' when calling StoreApi.get_by_swatch"
@@ -1461,7 +2495,7 @@ class StoreApi(BaseApi):
                 )
             )
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -1470,12 +2504,50 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "Category",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_by_swatch",
             operation_id="getBySwatch",
             url_template="/store/by-swatch/{pathSwatch}",
             request_options=options,
         )
+
+    async def get_by_swatch_as_request(
+        self,
+        path_swatch: Swatch,
+        options: Optional[GetBySwatchOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_by_swatch`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_by_swatch_call(
+            path_swatch,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_by_swatch_with_streaming_response(
+        self,
+        path_swatch: Swatch,
+        options: Optional[GetBySwatchOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_by_swatch`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_by_swatch_call(
+            path_swatch,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_defaults(
         self,
@@ -1512,11 +2584,21 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_defaults_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_defaults_call(
+        self,
+        options: Optional[GetDefaultsOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_defaults`` and describe its call."""
         path = "/store/defaults"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -1525,12 +2607,46 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "Defaults",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_defaults",
             operation_id="getDefaults",
             url_template="/store/defaults",
             request_options=options,
         )
+
+    async def get_defaults_as_request(
+        self,
+        options: Optional[GetDefaultsOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_defaults`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_defaults_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_defaults_with_streaming_response(
+        self,
+        options: Optional[GetDefaultsOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_defaults`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_defaults_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_department(
         self,
@@ -1567,11 +2683,21 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_department_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_department_call(
+        self,
+        options: Optional[GetDepartmentOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_department`` and describe its call."""
         path = "/store/department"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -1580,12 +2706,46 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "Department",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_department",
             operation_id="getDepartment",
             url_template="/store/department",
             request_options=options,
         )
+
+    async def get_department_as_request(
+        self,
+        options: Optional[GetDepartmentOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_department`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_department_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_department_with_streaming_response(
+        self,
+        options: Optional[GetDepartmentOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_department`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_department_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_grouped_categories(
         self,
@@ -1622,11 +2782,21 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_grouped_categories_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_grouped_categories_call(
+        self,
+        options: Optional[GetGroupedCategoriesOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_grouped_categories`` and describe its call."""
         path = "/store/grouped-categories"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -1635,12 +2805,46 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "List[Dict[str, Category]]",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_grouped_categories",
             operation_id="getGroupedCategories",
             url_template="/store/grouped-categories",
             request_options=options,
         )
+
+    async def get_grouped_categories_as_request(
+        self,
+        options: Optional[GetGroupedCategoriesOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_grouped_categories`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_grouped_categories_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_grouped_categories_with_streaming_response(
+        self,
+        options: Optional[GetGroupedCategoriesOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_grouped_categories`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_grouped_categories_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_inventory(
         self,
@@ -1677,11 +2881,21 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_inventory_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_inventory_call(
+        self,
+        options: Optional[GetInventoryOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_inventory`` and describe its call."""
         path = "/store/inventory"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -1690,12 +2904,46 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "Dict[str, Int32]",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_inventory",
             operation_id="getInventory",
             url_template="/store/inventory",
             request_options=options,
         )
+
+    async def get_inventory_as_request(
+        self,
+        options: Optional[GetInventoryOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_inventory`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_inventory_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_inventory_with_streaming_response(
+        self,
+        options: Optional[GetInventoryOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_inventory`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_inventory_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_ledger_entry(
         self,
@@ -1744,6 +2992,20 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_ledger_entry_call(
+            account_id,
+            path_param,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_ledger_entry_call(
+        self,
+        account_id: StrictStr,
+        path_param: StrictStr,
+        options: Optional[GetLedgerEntryOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_ledger_entry`` and describe its call."""
         if account_id is None or account_id == "":
             raise ValueError(
                 "Missing the required parameter 'accountId' when calling StoreApi.get_ledger_entry"
@@ -1792,7 +3054,7 @@ class StoreApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -1801,12 +3063,54 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "ApiResponse",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_ledger_entry",
             operation_id="getLedgerEntry",
             url_template="/store/ledgers/{accountId}/{path}",
             request_options=options,
         )
+
+    async def get_ledger_entry_as_request(
+        self,
+        account_id: StrictStr,
+        path_param: StrictStr,
+        options: Optional[GetLedgerEntryOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_ledger_entry`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_ledger_entry_call(
+            account_id,
+            path_param,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_ledger_entry_with_streaming_response(
+        self,
+        account_id: StrictStr,
+        path_param: StrictStr,
+        options: Optional[GetLedgerEntryOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_ledger_entry`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_ledger_entry_call(
+            account_id,
+            path_param,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_matrix(
         self,
@@ -1843,11 +3147,21 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_matrix_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_matrix_call(
+        self,
+        options: Optional[GetMatrixOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_matrix`` and describe its call."""
         path = "/store/matrix"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -1856,12 +3170,46 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "List[List[Int32]]",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_matrix",
             operation_id="getMatrix",
             url_template="/store/matrix",
             request_options=options,
         )
+
+    async def get_matrix_as_request(
+        self,
+        options: Optional[GetMatrixOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_matrix`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_matrix_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_matrix_with_streaming_response(
+        self,
+        options: Optional[GetMatrixOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_matrix`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_matrix_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_memo(
         self,
@@ -1918,6 +3266,20 @@ class StoreApi(BaseApi):
         :raises NotFoundException: on HTTP 404
         :raises ServerException: on HTTP 5XX
         """
+        call = self._get_memo_call(
+            memo_id,
+            options=options,
+            server=server,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_memo_call(
+        self,
+        memo_id: StrictStr,
+        server: Optional["GetMemoServer"] = None,
+        options: Optional[GetMemoOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_memo`` and describe its call."""
         if memo_id is None or memo_id == "":
             raise ValueError(
                 "Missing the required parameter 'memoId' when calling StoreApi.get_memo"
@@ -1939,7 +3301,7 @@ class StoreApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -1948,12 +3310,54 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "Memo",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_memo",
             operation_id="getMemo",
             url_template="/store/memos/{memoId}",
             request_options=options,
         )
+
+    async def get_memo_as_request(
+        self,
+        memo_id: StrictStr,
+        server: Optional["GetMemoServer"] = None,
+        options: Optional[GetMemoOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_memo`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_memo_call(
+            memo_id,
+            options=options,
+            server=server,
+        )
+        return await self._build_request(call)
+
+    async def get_memo_with_streaming_response(
+        self,
+        memo_id: StrictStr,
+        server: Optional["GetMemoServer"] = None,
+        options: Optional[GetMemoOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_memo`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_memo_call(
+            memo_id,
+            options=options,
+            server=server,
+        )
+        return await self._open_stream(call)
 
     async def get_native_amount(
         self,
@@ -1990,11 +3394,21 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_native_amount_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_native_amount_call(
+        self,
+        options: Optional[GetNativeAmountOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_native_amount`` and describe its call."""
         path = "/store/native-values/amount"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2003,12 +3417,46 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "JsonNumber",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_native_amount",
             operation_id="getNativeAmount",
             url_template="/store/native-values/amount",
             request_options=options,
         )
+
+    async def get_native_amount_as_request(
+        self,
+        options: Optional[GetNativeAmountOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_native_amount`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_native_amount_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_native_amount_with_streaming_response(
+        self,
+        options: Optional[GetNativeAmountOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_native_amount`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_native_amount_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_native_values(
         self,
@@ -2045,6 +3493,16 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_native_values_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_native_values_call(
+        self,
+        options: Optional[GetNativeValuesOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_native_values`` and describe its call."""
         path = "/store/native-values"
         query_params: Dict[str, Any] = {}
         if options is not None and options.address4 is not None:
@@ -2145,7 +3603,7 @@ class StoreApi(BaseApi):
                 )
             )
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2154,12 +3612,46 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "NativeValues",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_native_values",
             operation_id="getNativeValues",
             url_template="/store/native-values",
             request_options=options,
         )
+
+    async def get_native_values_as_request(
+        self,
+        options: Optional[GetNativeValuesOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_native_values`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_native_values_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_native_values_with_streaming_response(
+        self,
+        options: Optional[GetNativeValuesOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_native_values`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_native_values_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_order_by_id(
         self,
@@ -2205,6 +3697,18 @@ class StoreApi(BaseApi):
         :raises BadRequestException: on HTTP 400
         :raises NotFoundException: on HTTP 404
         """
+        call = self._get_order_by_id_call(
+            order_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_order_by_id_call(
+        self,
+        order_id: Int64,
+        options: Optional[GetOrderByIdOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_order_by_id`` and describe its call."""
         if order_id is None:
             raise ValueError(
                 "Missing the required parameter 'orderId' when calling StoreApi.get_order_by_id"
@@ -2222,7 +3726,7 @@ class StoreApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2231,12 +3735,50 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "Order",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_order_by_id",
             operation_id="getOrderById",
             url_template="/store/order/{orderId}",
             request_options=options,
         )
+
+    async def get_order_by_id_as_request(
+        self,
+        order_id: Int64,
+        options: Optional[GetOrderByIdOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_order_by_id`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_order_by_id_call(
+            order_id,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_order_by_id_with_streaming_response(
+        self,
+        order_id: Int64,
+        options: Optional[GetOrderByIdOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_order_by_id`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_order_by_id_call(
+            order_id,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_order_by_tracking_id(
         self,
@@ -2278,6 +3820,18 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_order_by_tracking_id_call(
+            tracking_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_order_by_tracking_id_call(
+        self,
+        tracking_id: uuid.UUID,
+        options: GetOrderByTrackingIdOptions,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_order_by_tracking_id`` and describe its call."""
         if tracking_id is None or tracking_id == "":
             raise ValueError(
                 "Missing the required parameter 'trackingId' when calling StoreApi.get_order_by_tracking_id"
@@ -2341,7 +3895,7 @@ class StoreApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2350,12 +3904,50 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "Order",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_order_by_tracking_id",
             operation_id="getOrderByTrackingId",
             url_template="/store/order/by-tracking/{trackingId}",
             request_options=options,
         )
+
+    async def get_order_by_tracking_id_as_request(
+        self,
+        tracking_id: uuid.UUID,
+        options: GetOrderByTrackingIdOptions,
+    ) -> BuiltRequest:
+        """Build the request of ``get_order_by_tracking_id`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_order_by_tracking_id_call(
+            tracking_id,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_order_by_tracking_id_with_streaming_response(
+        self,
+        tracking_id: uuid.UUID,
+        options: GetOrderByTrackingIdOptions,
+    ) -> ByteStream:
+        """Perform the ``get_order_by_tracking_id`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_order_by_tracking_id_call(
+            tracking_id,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_stock_item(
         self,
@@ -2392,6 +3984,16 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_stock_item_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_stock_item_call(
+        self,
+        options: Optional[GetStockItemOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_stock_item`` and describe its call."""
         path = "/store/stock-item"
         query_params: Dict[str, Any] = {}
         if options is not None and options.as_of is not None:
@@ -2408,7 +4010,7 @@ class StoreApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2417,12 +4019,46 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "StockItem",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_stock_item",
             operation_id="getStockItem",
             url_template="/store/stock-item",
             request_options=options,
         )
+
+    async def get_stock_item_as_request(
+        self,
+        options: Optional[GetStockItemOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_stock_item`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_stock_item_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_stock_item_with_streaming_response(
+        self,
+        options: Optional[GetStockItemOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_stock_item`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_stock_item_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_swatch(
         self,
@@ -2459,11 +4095,21 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_swatch_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_swatch_call(
+        self,
+        options: Optional[GetSwatchOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_swatch`` and describe its call."""
         path = "/store/swatch"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2472,12 +4118,46 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "Swatch",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_swatch",
             operation_id="getSwatch",
             url_template="/store/swatch",
             request_options=options,
         )
+
+    async def get_swatch_as_request(
+        self,
+        options: Optional[GetSwatchOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_swatch`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_swatch_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_swatch_with_streaming_response(
+        self,
+        options: Optional[GetSwatchOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_swatch`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_swatch_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_swatch_groups(
         self,
@@ -2514,11 +4194,21 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_swatch_groups_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_swatch_groups_call(
+        self,
+        options: Optional[GetSwatchGroupsOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_swatch_groups`` and describe its call."""
         path = "/store/swatch-groups"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2527,12 +4217,46 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "List[Dict[str, Swatch]]",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_swatch_groups",
             operation_id="getSwatchGroups",
             url_template="/store/swatch-groups",
             request_options=options,
         )
+
+    async def get_swatch_groups_as_request(
+        self,
+        options: Optional[GetSwatchGroupsOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_swatch_groups`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_swatch_groups_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_swatch_groups_with_streaming_response(
+        self,
+        options: Optional[GetSwatchGroupsOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_swatch_groups`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_swatch_groups_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_timestamp_groups(
         self,
@@ -2569,11 +4293,21 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_timestamp_groups_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_timestamp_groups_call(
+        self,
+        options: Optional[GetTimestampGroupsOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_timestamp_groups`` and describe its call."""
         path = "/store/timestamp-groups"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2582,12 +4316,46 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "List[Dict[str, AwareDatetime]]",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_timestamp_groups",
             operation_id="getTimestampGroups",
             url_template="/store/timestamp-groups",
             request_options=options,
         )
+
+    async def get_timestamp_groups_as_request(
+        self,
+        options: Optional[GetTimestampGroupsOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_timestamp_groups`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_timestamp_groups_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_timestamp_groups_with_streaming_response(
+        self,
+        options: Optional[GetTimestampGroupsOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_timestamp_groups`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_timestamp_groups_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_tree(
         self,
@@ -2624,11 +4392,21 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_tree_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_tree_call(
+        self,
+        options: Optional[GetTreeOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_tree`` and describe its call."""
         path = "/store/tree"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2637,12 +4415,46 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "TreeNode",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_tree",
             operation_id="getTree",
             url_template="/store/tree",
             request_options=options,
         )
+
+    async def get_tree_as_request(
+        self,
+        options: Optional[GetTreeOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``get_tree`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_tree_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_tree_with_streaming_response(
+        self,
+        options: Optional[GetTreeOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``get_tree`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_tree_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def get_workspace(
         self,
@@ -2687,6 +4499,18 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._get_workspace_call(
+            quote,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _get_workspace_call(
+        self,
+        quote: StrictStr,
+        options: GetWorkspaceOptions,
+    ) -> _ApiCall:
+        """Check the arguments of ``get_workspace`` and describe its call."""
         if quote is None or quote == "":
             raise ValueError(
                 "Missing the required parameter 'quote' when calling StoreApi.get_workspace"
@@ -2717,7 +4541,7 @@ class StoreApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2726,12 +4550,50 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "Workspace",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="get_workspace",
             operation_id="getWorkspace",
             url_template="/store/workspaces/{quote}",
             request_options=options,
         )
+
+    async def get_workspace_as_request(
+        self,
+        quote: StrictStr,
+        options: GetWorkspaceOptions,
+    ) -> BuiltRequest:
+        """Build the request of ``get_workspace`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._get_workspace_call(
+            quote,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def get_workspace_with_streaming_response(
+        self,
+        quote: StrictStr,
+        options: GetWorkspaceOptions,
+    ) -> ByteStream:
+        """Perform the ``get_workspace`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._get_workspace_call(
+            quote,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def head_memo(
         self,
@@ -2766,6 +4628,18 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._head_memo_call(
+            memo_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _head_memo_call(
+        self,
+        memo_id: StrictStr,
+        options: Optional[HeadMemoOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``head_memo`` and describe its call."""
         if memo_id is None or memo_id == "":
             raise ValueError(
                 "Missing the required parameter 'memoId' when calling StoreApi.head_memo"
@@ -2783,7 +4657,7 @@ class StoreApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "HEAD",
             path,
             query_params,
@@ -2792,12 +4666,31 @@ class StoreApi(BaseApi):
             [],
             "application/json",
             None,
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="head_memo",
             operation_id="headMemo",
             url_template="/store/memos/{memoId}/revisions",
             request_options=options,
         )
+
+    async def head_memo_as_request(
+        self,
+        memo_id: StrictStr,
+        options: Optional[HeadMemoOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``head_memo`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._head_memo_call(
+            memo_id,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def list_native_amounts(
         self,
@@ -2834,11 +4727,21 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._list_native_amounts_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _list_native_amounts_call(
+        self,
+        options: Optional[ListNativeAmountsOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``list_native_amounts`` and describe its call."""
         path = "/store/native-values/amounts"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2847,12 +4750,46 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "List[JsonNumber]",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="list_native_amounts",
             operation_id="listNativeAmounts",
             url_template="/store/native-values/amounts",
             request_options=options,
         )
+
+    async def list_native_amounts_as_request(
+        self,
+        options: Optional[ListNativeAmountsOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``list_native_amounts`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._list_native_amounts_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def list_native_amounts_with_streaming_response(
+        self,
+        options: Optional[ListNativeAmountsOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``list_native_amounts`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._list_native_amounts_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def lookup_account(
         self,
@@ -2889,6 +4826,16 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._lookup_account_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _lookup_account_call(
+        self,
+        options: LookupAccountOptions,
+    ) -> _ApiCall:
+        """Check the arguments of ``lookup_account`` and describe its call."""
         if options is None or options.passphrase is None or options.passphrase == "":
             raise ValueError(
                 "Missing the required parameter 'passphrase' when calling StoreApi.lookup_account"
@@ -2928,7 +4875,7 @@ class StoreApi(BaseApi):
                 )
             )
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -2937,12 +4884,46 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "Account",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="lookup_account",
             operation_id="lookupAccount",
             url_template="/store/account/lookup",
             request_options=options,
         )
+
+    async def lookup_account_as_request(
+        self,
+        options: LookupAccountOptions,
+    ) -> BuiltRequest:
+        """Build the request of ``lookup_account`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._lookup_account_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def lookup_account_with_streaming_response(
+        self,
+        options: LookupAccountOptions,
+    ) -> ByteStream:
+        """Perform the ``lookup_account`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._lookup_account_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def options_memo(
         self,
@@ -2977,6 +4958,18 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._options_memo_call(
+            memo_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _options_memo_call(
+        self,
+        memo_id: StrictStr,
+        options: Optional[OptionsMemoOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``options_memo`` and describe its call."""
         if memo_id is None or memo_id == "":
             raise ValueError(
                 "Missing the required parameter 'memoId' when calling StoreApi.options_memo"
@@ -2994,7 +4987,7 @@ class StoreApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "OPTIONS",
             path,
             query_params,
@@ -3003,12 +4996,31 @@ class StoreApi(BaseApi):
             [],
             "application/json",
             None,
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="options_memo",
             operation_id="optionsMemo",
             url_template="/store/memos/{memoId}/revisions",
             request_options=options,
         )
+
+    async def options_memo_as_request(
+        self,
+        memo_id: StrictStr,
+        options: Optional[OptionsMemoOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``options_memo`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._options_memo_call(
+            memo_id,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def patch_memo(
         self,
@@ -3069,6 +5081,20 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._patch_memo_call(
+            memo_id,
+            memo=memo,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _patch_memo_call(
+        self,
+        memo_id: StrictStr,
+        memo: Memo,
+        options: Optional[PatchMemoOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``patch_memo`` and describe its call."""
         if memo_id is None or memo_id == "":
             raise ValueError(
                 "Missing the required parameter 'memoId' when calling StoreApi.patch_memo"
@@ -3091,7 +5117,7 @@ class StoreApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = memo
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "PATCH",
             path,
             query_params,
@@ -3100,12 +5126,54 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "Memo",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="patch_memo",
             operation_id="patchMemo",
             url_template="/store/memos/{memoId}/revisions",
             request_options=options,
         )
+
+    async def patch_memo_as_request(
+        self,
+        memo_id: StrictStr,
+        memo: Memo,
+        options: Optional[PatchMemoOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``patch_memo`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._patch_memo_call(
+            memo_id,
+            memo=memo,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def patch_memo_with_streaming_response(
+        self,
+        memo_id: StrictStr,
+        memo: Memo,
+        options: Optional[PatchMemoOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``patch_memo`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._patch_memo_call(
+            memo_id,
+            memo=memo,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def place_order(
         self,
@@ -3149,11 +5217,23 @@ class StoreApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
         """
+        call = self._place_order_call(
+            order=order,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _place_order_call(
+        self,
+        order: Optional[Order] = None,
+        options: Optional[PlaceOrderOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``place_order`` and describe its call."""
         path = "/store/order"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = order
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -3162,12 +5242,50 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "Order",
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="place_order",
             operation_id="placeOrder",
             url_template="/store/order",
             request_options=options,
         )
+
+    async def place_order_as_request(
+        self,
+        order: Optional[Order] = None,
+        options: Optional[PlaceOrderOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``place_order`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._place_order_call(
+            order=order,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def place_order_with_streaming_response(
+        self,
+        order: Optional[Order] = None,
+        options: Optional[PlaceOrderOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``place_order`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._place_order_call(
+            order=order,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def plan_shelves(
         self,
@@ -3204,6 +5322,16 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._plan_shelves_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _plan_shelves_call(
+        self,
+        options: PlanShelvesOptions,
+    ) -> _ApiCall:
+        """Check the arguments of ``plan_shelves`` and describe its call."""
         if options is None or options.slots is None:
             raise ValueError(
                 "Missing the required parameter 'slots' when calling StoreApi.plan_shelves"
@@ -3219,7 +5347,7 @@ class StoreApi(BaseApi):
         body: Dict[str, Any] = {}
         if options is not None:
             body["slots"] = options.slots
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -3228,12 +5356,46 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/x-www-form-urlencoded",
             "File2",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="plan_shelves",
             operation_id="planShelves",
             url_template="/store/shelf-plan",
             request_options=options,
         )
+
+    async def plan_shelves_as_request(
+        self,
+        options: PlanShelvesOptions,
+    ) -> BuiltRequest:
+        """Build the request of ``plan_shelves`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._plan_shelves_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def plan_shelves_with_streaming_response(
+        self,
+        options: PlanShelvesOptions,
+    ) -> ByteStream:
+        """Perform the ``plan_shelves`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._plan_shelves_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def reserve_stock(
         self,
@@ -3274,6 +5436,16 @@ class StoreApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
         """
+        call = self._reserve_stock_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _reserve_stock_call(
+        self,
+        options: Optional[ReserveStockOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``reserve_stock`` and describe its call."""
         path = "/store/reservation"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
@@ -3291,7 +5463,7 @@ class StoreApi(BaseApi):
                 )
             return self._object_serializer.deserialize(body, "ReserveStockResponse")
 
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -3300,13 +5472,47 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "ReserveStockResponse",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="reserve_stock",
             operation_id="reserveStock",
             url_template="/store/reservation",
             request_options=options,
             decode_success=decode_success,
         )
+
+    async def reserve_stock_as_request(
+        self,
+        options: Optional[ReserveStockOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``reserve_stock`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._reserve_stock_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def reserve_stock_with_streaming_response(
+        self,
+        options: Optional[ReserveStockOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``reserve_stock`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._reserve_stock_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def search_store(
         self,
@@ -3343,6 +5549,16 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._search_store_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _search_store_call(
+        self,
+        options: Optional[SearchStoreOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``search_store`` and describe its call."""
         path = "/store/search"
         query_params: Dict[str, Any] = {}
         if options is not None and options.q is not None:
@@ -3387,7 +5603,7 @@ class StoreApi(BaseApi):
                 "header",
             )
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -3396,12 +5612,46 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "List[Order]",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="search_store",
             operation_id="searchStore",
             url_template="/store/search",
             request_options=options,
         )
+
+    async def search_store_as_request(
+        self,
+        options: Optional[SearchStoreOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``search_store`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._search_store_call(
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def search_store_with_streaming_response(
+        self,
+        options: Optional[SearchStoreOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``search_store`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._search_store_call(
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def submit_allowance(
         self,
@@ -3431,6 +5681,18 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._submit_allowance_call(
+            allowance=allowance,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _submit_allowance_call(
+        self,
+        allowance: Allowance,
+        options: Optional[SubmitAllowanceOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``submit_allowance`` and describe its call."""
         if allowance is None:
             raise ValueError(
                 "Missing the required parameter 'allowance' when calling StoreApi.submit_allowance"
@@ -3440,7 +5702,7 @@ class StoreApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = allowance
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -3449,12 +5711,31 @@ class StoreApi(BaseApi):
             [],
             "application/json",
             None,
-            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="submit_allowance",
             operation_id="submitAllowance",
             url_template="/store/allowance",
             request_options=options,
         )
+
+    async def submit_allowance_as_request(
+        self,
+        allowance: Allowance,
+        options: Optional[SubmitAllowanceOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``submit_allowance`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._submit_allowance_call(
+            allowance=allowance,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def submit_ticket(
         self,
@@ -3506,6 +5787,18 @@ class StoreApi(BaseApi):
         :raises NotImplementedModelException: on HTTP 501 with a ``NotImplemented`` body
         :raises ResponseTooLargeModelException: on HTTP 503 with a ``ResponseTooLarge`` body
         """
+        call = self._submit_ticket_call(
+            submit_ticket=submit_ticket,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _submit_ticket_call(
+        self,
+        submit_ticket: SubmitTicket,
+        options: Optional[SubmitTicketOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``submit_ticket`` and describe its call."""
         if submit_ticket is None:
             raise ValueError(
                 "Missing the required parameter 'submit_ticket' when calling StoreApi.submit_ticket"
@@ -3529,7 +5822,7 @@ class StoreApi(BaseApi):
         body = submit_ticket
         from .. import errors as _errors
 
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -3538,7 +5831,7 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "SubmitTicket",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="submit_ticket",
             operation_id="submitTicket",
             url_template="/store/tickets",
@@ -3549,6 +5842,44 @@ class StoreApi(BaseApi):
                 "503": _errors.ResponseTooLargeModelException.from_error_response,
             },
         )
+
+    async def submit_ticket_as_request(
+        self,
+        submit_ticket: SubmitTicket,
+        options: Optional[SubmitTicketOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``submit_ticket`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._submit_ticket_call(
+            submit_ticket=submit_ticket,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def submit_ticket_with_streaming_response(
+        self,
+        submit_ticket: SubmitTicket,
+        options: Optional[SubmitTicketOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``submit_ticket`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._submit_ticket_call(
+            submit_ticket=submit_ticket,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def submit_ticket_0(
         self,
@@ -3573,11 +5904,21 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._submit_ticket_0_call(
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _submit_ticket_0_call(
+        self,
+        options: Optional[SubmitTicket0Options] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``submit_ticket_0`` and describe its call."""
         path = "/store/tickets/resubmissions"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "POST",
             path,
             query_params,
@@ -3586,12 +5927,29 @@ class StoreApi(BaseApi):
             [],
             "application/json",
             None,
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="submit_ticket_0",
             operation_id="SubmitTicket",
             url_template="/store/tickets/resubmissions",
             request_options=options,
         )
+
+    async def submit_ticket_0_as_request(
+        self,
+        options: Optional[SubmitTicket0Options] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``submit_ticket_0`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._submit_ticket_0_call(
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def tickets_settings(
         self,
@@ -3633,6 +5991,18 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._tickets_settings_call(
+            ticket_code,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _tickets_settings_call(
+        self,
+        ticket_code: StrictStr,
+        options: Optional[TicketsSettingsOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``tickets_settings`` and describe its call."""
         if ticket_code is None or ticket_code == "":
             raise ValueError(
                 "Missing the required parameter 'ticketCode' when calling StoreApi.tickets_settings"
@@ -3650,7 +6020,7 @@ class StoreApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -3659,12 +6029,50 @@ class StoreApi(BaseApi):
             ["application/json"],
             "application/json",
             "TicketSettings",
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="tickets_settings",
             operation_id="tickets/settings",
             url_template="/store/tickets/settings/{ticketCode}",
             request_options=options,
         )
+
+    async def tickets_settings_as_request(
+        self,
+        ticket_code: StrictStr,
+        options: Optional[TicketsSettingsOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``tickets_settings`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._tickets_settings_call(
+            ticket_code,
+            options=options,
+        )
+        return await self._build_request(call)
+
+    async def tickets_settings_with_streaming_response(
+        self,
+        ticket_code: StrictStr,
+        options: Optional[TicketsSettingsOptions] = None,
+    ) -> ByteStream:
+        """Perform the ``tickets_settings`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Close the :class:`ByteStream` when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+        """
+        call = self._tickets_settings_call(
+            ticket_code,
+            options=options,
+        )
+        return await self._open_stream(call)
 
     async def trace_memo(
         self,
@@ -3699,6 +6107,18 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
+        call = self._trace_memo_call(
+            memo_id,
+            options=options,
+        )
+        return await self._invoke_api_for_result(call)
+
+    def _trace_memo_call(
+        self,
+        memo_id: StrictStr,
+        options: Optional[TraceMemoOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``trace_memo`` and describe its call."""
         if memo_id is None or memo_id == "":
             raise ValueError(
                 "Missing the required parameter 'memoId' when calling StoreApi.trace_memo"
@@ -3716,7 +6136,7 @@ class StoreApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_result(
+        return _ApiCall(
             "TRACE",
             path,
             query_params,
@@ -3725,12 +6145,31 @@ class StoreApi(BaseApi):
             [],
             "application/json",
             None,
-            NO_AUTH,
+            auth=NO_AUTH,
             operation_name="trace_memo",
             operation_id="traceMemo",
             url_template="/store/memos/{memoId}/revisions",
             request_options=options,
         )
+
+    async def trace_memo_as_request(
+        self,
+        memo_id: StrictStr,
+        options: Optional[TraceMemoOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``trace_memo`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._trace_memo_call(
+            memo_id,
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def watch_notices_stream(
         self,
@@ -3743,11 +6182,24 @@ class StoreApi(BaseApi):
         :return: SseStream[str]
         :raises ApiException: if the first request fails
         """
+        call = self._watch_notices_call(
+            options=options,
+        )
+        return await self._invoke_api_for_sse(
+            call,
+            stream_options=stream_options,
+        )
+
+    def _watch_notices_call(
+        self,
+        options: Optional[WatchNoticesOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``watch_notices`` and describe its call."""
         path = "/store/notices"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_sse(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -3755,13 +6207,30 @@ class StoreApi(BaseApi):
             body,
             ["text/event-stream"],
             "application/json",
-            NO_AUTH,
+            "SseStream[str]",
+            auth=NO_AUTH,
             operation_name="watch_notices",
             operation_id="watchNotices",
             url_template="/store/notices",
             request_options=options,
-            stream_options=stream_options,
         )
+
+    async def watch_notices_stream_as_request(
+        self,
+        options: Optional[WatchNoticesOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``watch_notices`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._watch_notices_call(
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def watch_order_envelopes_stream(
         self,
@@ -3774,11 +6243,25 @@ class StoreApi(BaseApi):
         :return: SseStream[Order]
         :raises ApiException: if the first request fails
         """
+        call = self._watch_order_envelopes_call(
+            options=options,
+        )
+        return await self._invoke_api_for_sse(
+            call,
+            item_type="Order",
+            stream_options=stream_options,
+        )
+
+    def _watch_order_envelopes_call(
+        self,
+        options: Optional[WatchOrderEnvelopesOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``watch_order_envelopes`` and describe its call."""
         path = "/store/orders/envelopes"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_sse(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -3786,14 +6269,30 @@ class StoreApi(BaseApi):
             body,
             ["text/event-stream"],
             "application/json",
-            NO_AUTH,
+            "SseStream[Order]",
+            auth=NO_AUTH,
             operation_name="watch_order_envelopes",
             operation_id="watchOrderEnvelopes",
             url_template="/store/orders/envelopes",
             request_options=options,
-            item_type="Order",
-            stream_options=stream_options,
         )
+
+    async def watch_order_envelopes_stream_as_request(
+        self,
+        options: Optional[WatchOrderEnvelopesOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``watch_order_envelopes`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._watch_order_envelopes_call(
+            options=options,
+        )
+        return await self._build_request(call)
 
     async def watch_orders_stream(
         self,
@@ -3806,6 +6305,20 @@ class StoreApi(BaseApi):
         :return: SseStream[Order]
         :raises ApiException: if the first request fails
         """
+        call = self._watch_orders_call(
+            options=options,
+        )
+        return await self._invoke_api_for_sse(
+            call,
+            item_type="Order",
+            stream_options=stream_options,
+        )
+
+    def _watch_orders_call(
+        self,
+        options: Optional[WatchOrdersOptions] = None,
+    ) -> _ApiCall:
+        """Check the arguments of ``watch_orders`` and describe its call."""
         path = "/store/orders/events"
         query_params: Dict[str, Any] = {}
         if options is not None and options.status is not None:
@@ -3828,7 +6341,7 @@ class StoreApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
-        return await self._invoke_api_for_sse(
+        return _ApiCall(
             "GET",
             path,
             query_params,
@@ -3836,11 +6349,27 @@ class StoreApi(BaseApi):
             body,
             ["text/event-stream"],
             "application/json",
-            NO_AUTH,
+            "SseStream[Order]",
+            auth=NO_AUTH,
             operation_name="watch_orders",
             operation_id="watchOrders",
             url_template="/store/orders/events",
             request_options=options,
-            item_type="Order",
-            stream_options=stream_options,
         )
+
+    async def watch_orders_stream_as_request(
+        self,
+        options: Optional[WatchOrdersOptions] = None,
+    ) -> BuiltRequest:
+        """Build the request of ``watch_orders`` and return it without sending it.
+
+        The result has the method, the URL, the headers with the credential, and the body.
+        The arguments are those of the operation, and the call hook is not called.
+
+        :return: the finished request
+        :raises ValueError: if an argument is refused
+        """
+        call = self._watch_orders_call(
+            options=options,
+        )
+        return await self._build_request(call)
