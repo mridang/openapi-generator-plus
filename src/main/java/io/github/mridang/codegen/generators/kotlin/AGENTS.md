@@ -503,7 +503,7 @@ Test: generated `BaseApiTest` (`bhvHooks001` to `bhvHooks019`, `bhvHooks021`), `
 
 ### Default query, retry decision, retry switch and match (D1100 to D1103)
 Rule (D1100): `BaseApi.withDefaultQuery` appends the defaults after the query of the call and before `appendRawQuery`; it runs before the Digest answer is computed, because that covers the whole request target. Rule (D1101): the `shouldRetry` of the options travels to `DefaultApiClient` in the internal `CallSettings` coroutine context element, like the retry listener, so `ApiClient` did not change; `sendWithRetries` asks it after the budget check and before the listener. Rule (D1102): `KotlinApiViews.maxRetriesValue` prints `0`. Rule (D1103): every union is a wrapper class, and `models/union_match.mustache` prints one handler per variant from `KotlinModelViews.matches`; `match` is `inline`, so a handler may suspend. A sealed interface is the base of an `allOf` family and has none.
-Test: `PetApiTest`, `ClientTest`, `ConfigurationTest` (`options1100` to `options1103`), `DefaultApiClientUnitTest`, `StoreApiTest` (`retries1101` to `retries1107`), `ComposedSchemaTest` (`unions1101`, `unions1102`).
+Test: `PetApiTest`, `ClientTest`, `ConfigurationTest` (`options970` to `options973`), `DefaultApiClientUnitTest`, `StoreApiTest` (`retries971` to `retries977`), `ComposedSchemaTest` (`unions971`, `unions972`).
 
 ## Compiled examples (#111)
 

@@ -145,7 +145,7 @@ void main() {
       expect(members.isDryFood, isTrue);
     });
 
-    test('match calls the function of the variant the union holds and returns its result', tags: ['unions1101'], () {
+    test('match calls the function of the variant the union holds and returns its result', tags: ['unions971'], () {
       final dry = PetFood.fromJson(<String, dynamic>{'foodType': 'dry', 'weightKg': 2.5});
       expect(
         dry.match<String>(
@@ -165,7 +165,7 @@ void main() {
       );
     });
 
-    test('match on a union that holds no declared variant fails and names the union', tags: ['unions1102'], () {
+    test('match on a union that holds no declared variant fails and names the union', tags: ['unions972'], () {
       const foreign = SlotChoice(Duration.zero);
 
       expect(

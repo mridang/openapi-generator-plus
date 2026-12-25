@@ -612,7 +612,7 @@ class TestPetApi:
 
         assert client.url.partition("?")[2] == "status=sold&a=1&a=2&b=%20x%2B&c=%7E"
 
-    @pytest.mark.bhv("options1100")
+    @pytest.mark.bhv("options970")
     async def test_the_default_query_parameters_are_added_to_every_request_after_the_parameters_of_the_call_and_before_its_raw_query(
         self,
     ) -> None:
@@ -648,7 +648,7 @@ class TestPetApi:
             == "tenant=a%20b&version=2&beta=true&tag=x&tag=y"
         )
 
-    @pytest.mark.bhv("options1101")
+    @pytest.mark.bhv("options971")
     async def test_a_default_query_parameter_is_left_out_when_the_call_sends_the_same_name_as_a_parameter_or_in_its_raw_query(
         self,
     ) -> None:

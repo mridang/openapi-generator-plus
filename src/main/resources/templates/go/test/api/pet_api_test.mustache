@@ -324,7 +324,7 @@ func TestPetApi_ARawQueryOnACallWithNoQueryParametersStartsTheQueryAndAnEmptyOne
 
 // The default query parameters of the client are added to every request after the parameters of the call and before its raw query, a list repeats the name and a nil is left out.
 // A Go map has no order, so the names are sent in sorted order.
-// bhv: options1100
+// bhv: options970
 func TestPetApi_TheDefaultQueryParametersAreAddedToEveryRequestAfterTheParametersOfTheCallAndBeforeItsRawQuery(t *testing.T) {
 	t.Parallel()
 	api, queries := newPetApiRecordingQueries(t, map[string]any{"tenant": "a b", "version": 2, "beta": true, "tag": []any{"x", nil, "y"}, "none": nil})
@@ -343,7 +343,7 @@ func TestPetApi_TheDefaultQueryParametersAreAddedToEveryRequestAfterTheParameter
 }
 
 // A default query parameter is left out when the call sends the same name as a documented parameter or in its raw query.
-// bhv: options1101
+// bhv: options971
 func TestPetApi_ADefaultQueryParameterIsLeftOutWhenTheCallSendsTheSameNameAsAParameterOrInItsRawQuery(t *testing.T) {
 	t.Parallel()
 	api, queries := newPetApiRecordingQueries(t, map[string]any{"status": "pending", "tenant": "one", "a b": 1})

@@ -1018,7 +1018,7 @@ defmodule {{moduleName}}.ClientTest do
     assert attempts() == []
   end
 
-  @tag bhv: "options1102"
+  @tag bhv: "options972"
   test "the request method sends the default query parameters and lets its own query win" do
     client = request_client([{200, [], ""}], [], nil, %{"tenant" => "one", "version" => 2})
     sent = fn -> Enum.map(attempts(), &URI.to_string(&1.url)) end

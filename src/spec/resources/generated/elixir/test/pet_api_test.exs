@@ -1143,7 +1143,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     {api, name}
   end
 
-  @tag bhv: "options1100"
+  @tag bhv: "options970"
   test "the default query parameters are added to every request after the parameters of the call and before its raw query" do
     defaults = [
       {"tenant", "a b"},
@@ -1173,7 +1173,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
   end
 
-  @tag bhv: "options1101"
+  @tag bhv: "options971"
   test "a default query parameter is left out when the call sends the same name as a parameter or in its raw query" do
     {api, name} = default_query_api(%{"status" => "pending", "tenant" => "one"})
 

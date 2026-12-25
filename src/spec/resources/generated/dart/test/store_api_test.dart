@@ -540,7 +540,7 @@ void main() {
 
     test(
       'an operation whose document turns retries off is sent once whatever max retries and shouldRetry say',
-      tags: ['retries1106'],
+      tags: ['retries976'],
       () async {
         var hits = 0;
         final server = await unavailable(() => hits++);
@@ -564,7 +564,7 @@ void main() {
 
     test(
       'the shouldRetry of the per call options decides for that call only',
-      tags: ['retries1107'],
+      tags: ['retries977'],
       () async {
         var hits = 0;
         final server = await unavailable(() => hits++);

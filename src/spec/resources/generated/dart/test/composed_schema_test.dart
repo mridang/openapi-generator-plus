@@ -200,7 +200,7 @@ void main() {
 
     test(
       'match calls the function of the variant the union holds and returns its result',
-      tags: ['unions1101'],
+      tags: ['unions971'],
       () {
         final dry = PetFood.fromJson(<String, dynamic>{
           'foodType': 'dry',
@@ -227,7 +227,7 @@ void main() {
 
     test(
       'match on a union that holds no declared variant fails and names the union',
-      tags: ['unions1102'],
+      tags: ['unions972'],
       () {
         const foreign = SlotChoice(Duration.zero);
 

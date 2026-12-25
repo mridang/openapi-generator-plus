@@ -357,7 +357,7 @@ class TestConfigurationRepr:
         assert "hunter2" not in str(config)
         assert f"{name!r}: '***'" in repr(config)
 
-    @pytest.mark.bhv("options1103")
+    @pytest.mark.bhv("options973")
     def test_the_text_form_masks_a_default_query_parameter_whose_name_is_sensitive(
         self,
     ) -> None:

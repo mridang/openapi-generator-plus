@@ -4938,7 +4938,7 @@ async fn the_request_method_refuses_an_unknown_http_method_and_a_path_that_neith
 }
 
 #[tokio::test]
-/* bhv: options1102 */
+/* bhv: options972 */
 async fn the_request_method_sends_the_default_query_parameters_and_lets_its_own_query_win() {
     let (server, _) = answering_server(200, "application/json", "{}");
     let client = client_of(&server).with_default_query_params(vec![

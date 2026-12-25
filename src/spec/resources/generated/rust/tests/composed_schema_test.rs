@@ -243,7 +243,7 @@ fn a_union_whose_discriminator_maps_no_value_matches_its_variants_by_shape() {
 }
 
 #[test]
-/* bhv: unions1101 */
+/* bhv: unions971 */
 fn match_with_calls_the_closure_of_the_variant_the_union_holds_and_returns_its_result() {
     let dry: PetFood = serde_json::from_str(r#"{"foodType":"dry","weightKg":2.5}"#)
         .expect("failed to deserialize the union");
@@ -272,7 +272,7 @@ fn match_with_calls_the_closure_of_the_variant_the_union_holds_and_returns_its_r
 
 /* An anyOf is a struct with one field per variant, so one can be built with none of them. */
 #[test]
-/* bhv: unions1102 */
+/* bhv: unions972 */
 fn match_with_on_an_any_of_built_with_no_variant_fails_and_names_the_union() {
     let empty = TreatmentRecord {
         surgery: None,

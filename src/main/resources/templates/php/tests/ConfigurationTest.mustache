@@ -312,7 +312,7 @@ test('the text form of a configuration masks a default query parameter whose nam
     expect($dump)->toContain('shown-value');
     expect($dump)->not->toContain('hidden-value');
     expect($config->defaultQueryParams)->toBe(['tenant' => 'shown-value', 'api_key' => 'hidden-value']);
-})->group('options1103');
+})->group('options973');
 
 test('every builder setter returns the same builder so calls chain', function (): void {
     $builder = Configuration::builder();

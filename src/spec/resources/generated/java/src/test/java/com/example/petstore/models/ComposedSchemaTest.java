@@ -506,7 +506,7 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @Tag("unions1101")
+    @Tag("unions971")
     @DisplayName("match calls the function of the variant the union holds and returns its result")
     void matchCallsTheFunctionOfTheVariantTheUnionHoldsAndReturnsItsResult() {
       PetFood dry =
@@ -522,7 +522,7 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @Tag("unions1102")
+    @Tag("unions972")
     @DisplayName("match on a union that holds no declared variant fails and names the union")
     void matchOnAUnionThatHoldsNoDeclaredVariantFailsAndNamesTheUnion() {
       SlotChoice foreign = new SlotChoice(java.time.Duration.ZERO);

@@ -1675,7 +1675,7 @@ test('the default query parameters are added to every request after the paramete
 
     findPetsByStatusIgnoringReply($api, new FindPetsByStatusOptions());
     expect(sentRawQuery($captured->url))->toBe('tenant=a%20b&version=2&beta=true&tag=x&tag=y');
-})->group('options1100');
+})->group('options970');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a default query parameter is left out when the call sends the same name as a parameter or in its raw query', function (): void {
@@ -1684,7 +1684,7 @@ test('a default query parameter is left out when the call sends the same name as
     findPetsByStatusIgnoringReply($api, new FindPetsByStatusOptions(status: 'sold', rawQuery: 'tenant=two&a%20b=2'));
 
     expect(sentRawQuery($captured->url))->toBe('status=sold&tenant=two&a%20b=2');
-})->group('options1101');
+})->group('options971');
 
 /**
  * Calls addPet and leaves the canned reply of the capturing transport undecoded: only the request

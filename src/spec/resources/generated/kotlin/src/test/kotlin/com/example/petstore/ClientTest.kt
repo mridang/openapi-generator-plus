@@ -1325,7 +1325,7 @@ class ClientTest {
     }
 
     @Test
-    @Tag("options1102")
+    @Tag("options972")
     @DisplayName("the request method sends the default query parameters and lets its own query win")
     fun theRequestMethodSendsTheDefaultQueryParametersAndLetsItsOwnQueryWin() {
         val sent = mutableListOf<Sent>()

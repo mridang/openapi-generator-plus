@@ -114,7 +114,7 @@ public class ComposedSchemaTest
     [Fact(
         DisplayName = "match calls the function of the variant the union holds and returns its result"
     )]
-    [Trait("bhv", "unions1101")]
+    [Trait("bhv", "unions971")]
     public void MatchCallsTheFunctionOfTheVariantTheUnionHoldsAndReturnsItsResult()
     {
         var dry = _serializer.Deserialize<PetFood>("{\"foodType\":\"dry\",\"weightKg\":2.5}")!;
@@ -133,7 +133,7 @@ public class ComposedSchemaTest
     [Fact(
         DisplayName = "match on a union that holds no declared variant fails and names the union"
     )]
-    [Trait("bhv", "unions1102")]
+    [Trait("bhv", "unions972")]
     public void MatchOnAUnionThatHoldsNoDeclaredVariantFailsAndNamesTheUnion()
     {
         var foreign = new SlotChoice(TimeSpan.Zero);

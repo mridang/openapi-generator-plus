@@ -839,7 +839,7 @@ public class StoreApiTest
     [Fact(
         DisplayName = "an operation whose document turns retries off is sent once whatever max retries and shouldRetry say"
     )]
-    [Trait("bhv", "retries1106")]
+    [Trait("bhv", "retries976")]
     public async global::System.Threading.Tasks.Task AnOperationWhoseDocumentTurnsRetriesOffIsSentOnce()
     {
         using RawServer server = UnavailableServer();
@@ -859,7 +859,7 @@ public class StoreApiTest
     }
 
     [Fact(DisplayName = "the shouldRetry of the per call options decides for that call only")]
-    [Trait("bhv", "retries1107")]
+    [Trait("bhv", "retries977")]
     public async global::System.Threading.Tasks.Task TheShouldRetryOfThePerCallOptionsDecidesForThatCallOnly()
     {
         using RawServer server = UnavailableServer();

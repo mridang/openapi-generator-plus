@@ -2406,7 +2406,7 @@ class PetApiTest {
   }
 
   @Test
-  @Tag("options1100")
+  @Tag("options970")
   @DisplayName(
       "the default query parameters are added to every request after the parameters of the call and"
           + " before its raw query")
@@ -2436,11 +2436,11 @@ class PetApiTest {
   }
 
   @Test
-  @Tag("options1101")
+  @Tag("options971")
   @DisplayName(
       "a default query parameter is left out when the call sends the same name as a parameter or in"
           + " its raw query")
-  void aDefaultQueryParameterIsLeftOutWhenTheCallSendsTheSameName() throws Exception {
+  void defaultQueryParameterIsLeftOutWhenTheCallSendsTheSameName() throws Exception {
     UrlRecording recording = new UrlRecording("[]");
     PetApi petApi =
         new PetApi(

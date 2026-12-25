@@ -6028,7 +6028,7 @@ void main() {
 
     test(
       'a shouldRetry that answers false stops a retry the SDK would make',
-      tags: ['retries1101'],
+      tags: ['retries971'],
       () async {
         expect(
           await sentWith('GET', 503, (retry, byDefault) => false),
@@ -6043,7 +6043,7 @@ void main() {
 
     test(
       'a shouldRetry that answers true retries a status the SDK would not up to max retries',
-      tags: ['retries1102'],
+      tags: ['retries972'],
       () async {
         expect(
           await sentWith('POST', 423, (retry, byDefault) => true),
@@ -6058,7 +6058,7 @@ void main() {
 
     test(
       'a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left',
-      tags: ['retries1103'],
+      tags: ['retries973'],
       () async {
         final asked = <String>[];
         bool record(RetryInfo retry, bool byDefault) {
@@ -6079,7 +6079,7 @@ void main() {
 
     test(
       'a shouldRetry can retry a dropped connection of a POST which the SDK does not retry',
-      tags: ['retries1104'],
+      tags: ['retries974'],
       () async {
         final dropping = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         dropping.listen((request) async {
@@ -6121,7 +6121,7 @@ void main() {
 
     test(
       'an error that shouldRetry throws ends the call and reaches the caller',
-      tags: ['retries1105'],
+      tags: ['retries975'],
       () async {
         final failure = StateError('no decision');
 

@@ -696,7 +696,7 @@ describe Petstore::Client::Api::StoreApi do
       [Petstore::Client::Api::StoreApi.new(Petstore::Client::DefaultApiClient.new, config), server, hits]
     end
 
-    # bhv: retries1106
+    # bhv: retries976
     it 'an operation whose document turns retries off is sent once whatever max retries and should_retry say' do
       store, server, hits = unavailable
       account = Petstore::Client::Models::Account.new(username: 'u', password: Petstore::Client::SecretString.new('p'))
@@ -708,7 +708,7 @@ describe Petstore::Client::Api::StoreApi do
       server&.close
     end
 
-    # bhv: retries1107
+    # bhv: retries977
     it 'the should_retry of the per call options decides for that call only' do
       store, server, hits = unavailable
       options = Petstore::Client::Api::Options::GetBySwatchOptions.new(should_retry: ->(_retry, _by_default) { false })

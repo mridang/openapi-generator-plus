@@ -4761,17 +4761,17 @@ void main() {
       return client.sentHeaders.length;
     }
 
-    test('a shouldRetry that answers false stops a retry the SDK would make', tags: ['retries1101'], () async {
+    test('a shouldRetry that answers false stops a retry the SDK would make', tags: ['retries971'], () async {
       expect(await sentWith('GET', 503, (retry, byDefault) => false), equals(1));
       expect(await sentWith('GET', 503, (retry, byDefault) => byDefault), equals(3));
     });
 
-    test('a shouldRetry that answers true retries a status the SDK would not up to max retries', tags: ['retries1102'], () async {
+    test('a shouldRetry that answers true retries a status the SDK would not up to max retries', tags: ['retries972'], () async {
       expect(await sentWith('POST', 423, (retry, byDefault) => true), equals(3));
       expect(await sentWith('POST', 423, (retry, byDefault) => byDefault), equals(1));
     });
 
-    test('a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left', tags: ['retries1103'], () async {
+    test('a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left', tags: ['retries973'], () async {
       final asked = <String>[];
       bool record(RetryInfo retry, bool byDefault) {
         asked.add('${retry.attempt} ${retry.statusCode} $byDefault');
@@ -4785,7 +4785,7 @@ void main() {
       expect(asked, equals(['1 503 true', '2 503 true', '1 404 false', '2 404 false']));
     });
 
-    test('a shouldRetry can retry a dropped connection of a POST which the SDK does not retry', tags: ['retries1104'], () async {
+    test('a shouldRetry can retry a dropped connection of a POST which the SDK does not retry', tags: ['retries974'], () async {
       final dropping = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       dropping.listen((request) async {
         final socket = await request.response.detachSocket(writeHeaders: false);
@@ -4817,7 +4817,7 @@ void main() {
       }
     });
 
-    test('an error that shouldRetry throws ends the call and reaches the caller', tags: ['retries1105'], () async {
+    test('an error that shouldRetry throws ends the call and reaches the caller', tags: ['retries975'], () async {
       final failure = StateError('no decision');
 
       await expectLater(

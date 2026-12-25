@@ -1737,7 +1737,7 @@ func TestClient_TheRequestMethodRefusesAnUnknownHTTPMethodAndAPathThatNeitherSta
 }
 
 // The request method sends the default query parameters, also to an absolute URL, and its own query wins over a default of the same name.
-// bhv: options1102
+// bhv: options972
 func TestClient_TheRequestMethodSendsTheDefaultQueryParametersAndLetsItsOwnQueryWin(t *testing.T) {
 	t.Parallel()
 	client, calls, address := newUndocumentedClient(t, nil, answerJSON(`{}`), petstore.WithDefaultQueryParams(map[string]any{"version": 2, "tenant": "one"}))

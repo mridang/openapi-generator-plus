@@ -2331,7 +2331,7 @@ public sealed class ClientTest : IDisposable
     [Fact(
         DisplayName = "the request method sends the default query parameters and lets its own query win"
     )]
-    [Trait("bhv", "options1102")]
+    [Trait("bhv", "options972")]
     public async global::System.Threading.Tasks.Task TheRequestMethodSendsTheDefaultQueryParametersAndLetsItsOwnQueryWin()
     {
         List<string> bodies = [];

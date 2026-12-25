@@ -2686,7 +2686,7 @@ fn new_pet_api_with_default_query(
 
 /* the default query parameters of the client are added to every request after the parameters of the call and before its raw query, a list repeats the name and a null is left out. */
 #[tokio::test]
-/* bhv: options1100 */
+/* bhv: options970 */
 async fn the_default_query_parameters_are_added_to_every_request_after_the_parameters_of_the_call_and_before_its_raw_query(
 ) {
     let (api, client) = new_pet_api_with_default_query(&[
@@ -2717,7 +2717,7 @@ async fn the_default_query_parameters_are_added_to_every_request_after_the_param
 
 /* a default query parameter is left out when the call sends the same name as a documented parameter or in its raw query. */
 #[tokio::test]
-/* bhv: options1101 */
+/* bhv: options971 */
 async fn a_default_query_parameter_is_left_out_when_the_call_sends_the_same_name_as_a_parameter_or_in_its_raw_query(
 ) {
     let (api, client) = new_pet_api_with_default_query(&[

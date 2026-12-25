@@ -279,7 +279,7 @@ class _Unavailable:
 
 
 class TestStoreApiRetries:
-    @pytest.mark.bhv("retries1106")
+    @pytest.mark.bhv("retries976")
     async def test_an_operation_whose_document_turns_retries_off_is_sent_once_whatever_max_retries_and_should_retry_say(
         self,
     ) -> None:
@@ -298,7 +298,7 @@ class TestStoreApiRetries:
 
         assert server.hits == 1
 
-    @pytest.mark.bhv("retries1107")
+    @pytest.mark.bhv("retries977")
     async def test_the_should_retry_of_the_per_call_options_decides_for_that_call_only(
         self,
     ) -> None:

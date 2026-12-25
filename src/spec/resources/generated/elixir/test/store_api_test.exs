@@ -926,7 +926,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     end
   end
 
-  @tag bhv: "retries1106"
+  @tag bhv: "retries976"
   test "an operation whose document turns retries off is sent once whatever max retries and should_retry say" do
     api = unavailable_api()
     account = %PetstoreClient.Models.Account{username: "u", password: "p"}
@@ -951,7 +951,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     assert sent() == 1
   end
 
-  @tag bhv: "retries1107"
+  @tag bhv: "retries977"
   test "the should_retry of the per call options decides for that call only" do
     api = unavailable_api()
     swatch = PetstoreClient.Models.Swatch.blue()

@@ -338,7 +338,7 @@ describe("Configuration", () => {
 });
 
 describe("Configuration debug text misc behaviours", () => {
-  // bhv: options1103
+  // bhv: options973
   test("the text form of a configuration masks a default query parameter whose name is sensitive", () => {
     const text = Configuration.builder()
       .defaultQueryParams({ tenant: "shown-value", api_key: "hidden-value" })

@@ -4970,7 +4970,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(calls).toHaveLength(1);
   });
 
-  // bhv: retries1101
+  // bhv: retries971
   it("a shouldRetry that answers false stops a retry the SDK would make", async () => {
     await send(clientPlaying([reply(503)]), { shouldRetry: () => false });
     expect(calls).toHaveLength(1);
@@ -4982,7 +4982,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(calls).toHaveLength(3);
   });
 
-  // bhv: retries1102
+  // bhv: retries972
   it("a shouldRetry that answers true retries a status the SDK would not up to max retries", async () => {
     await clientPlaying([reply(423)]).sendRequest(
       "POST",
@@ -5006,7 +5006,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(calls).toHaveLength(1);
   });
 
-  // bhv: retries1103
+  // bhv: retries973
   it("a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left", async () => {
     const asked: Array<[number, number, boolean]> = [];
     for (const status of [503, 404, 200]) {
@@ -5026,7 +5026,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     ]);
   });
 
-  // bhv: retries1104
+  // bhv: retries974
   it("a shouldRetry can retry a dropped connection of a POST which the SDK does not retry", async () => {
     const asked: Array<[number, boolean, boolean]> = [];
     const error = await clientPlaying([new TypeError("fetch failed")])
@@ -5044,7 +5044,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(calls).toHaveLength(2);
   });
 
-  // bhv: retries1105
+  // bhv: retries975
   it("an error that shouldRetry throws ends the call and reaches the caller", async () => {
     const failure = new RangeError("no decision");
 

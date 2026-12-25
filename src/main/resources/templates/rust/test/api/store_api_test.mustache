@@ -1269,7 +1269,7 @@ fn new_store_api_unavailable() -> (StoreApi, Arc<std::sync::atomic::AtomicUsize>
 }
 
 #[tokio::test]
-/* bhv: retries1106 */
+/* bhv: retries976 */
 async fn an_operation_whose_document_turns_retries_off_is_sent_once_whatever_max_retries_and_should_retry_say() {
     let (api, hits) = new_store_api_unavailable();
     let options = CreateAccountOptions::new().max_retries(3).should_retry(|_, _| true);
@@ -1281,7 +1281,7 @@ async fn an_operation_whose_document_turns_retries_off_is_sent_once_whatever_max
 }
 
 #[tokio::test]
-/* bhv: retries1107 */
+/* bhv: retries977 */
 async fn the_should_retry_of_the_per_call_options_decides_for_that_call_only() {
     let (api, hits) = new_store_api_unavailable();
     let options = GetBySwatchOptions::new().should_retry(|_, _| false);

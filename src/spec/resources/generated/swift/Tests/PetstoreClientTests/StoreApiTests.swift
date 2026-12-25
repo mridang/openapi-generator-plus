@@ -390,7 +390,7 @@ import Testing
     return StoreApi(apiClient: DefaultApiClient(), config: config)
   }
 
-  // bhv: retries1106
+  // bhv: retries976
   @Test(
     "an operation whose document turns retries off is sent once whatever max retries and shouldRetry say"
   )
@@ -410,7 +410,7 @@ import Testing
     #expect(server.requests.count == 1)
   }
 
-  // bhv: retries1107
+  // bhv: retries977
   @Test("the shouldRetry of the per call options decides for that call only")
   func testTheShouldRetryOfThePerCallOptionsDecidesForThatCallOnly() async throws {
     let server = try LoopbackServer { _, _ in

@@ -2289,7 +2289,7 @@ public class PetApiTest
     [Fact(
         DisplayName = "the default query parameters are added to every request after the parameters of the call and before its raw query"
     )]
-    [Trait("bhv", "options1100")]
+    [Trait("bhv", "options970")]
     public async global::System.Threading.Tasks.Task TheDefaultQueryParametersAreAddedToEveryRequest()
     {
         using RawServer server = EmptyListServer();
@@ -2321,7 +2321,7 @@ public class PetApiTest
     [Fact(
         DisplayName = "a default query parameter is left out when the call sends the same name as a parameter or in its raw query"
     )]
-    [Trait("bhv", "options1101")]
+    [Trait("bhv", "options971")]
     public async global::System.Threading.Tasks.Task ADefaultQueryParameterIsLeftOutWhenTheCallSendsTheSameName()
     {
         using RawServer server = EmptyListServer();

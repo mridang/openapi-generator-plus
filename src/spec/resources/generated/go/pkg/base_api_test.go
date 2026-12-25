@@ -1295,7 +1295,7 @@ func sendsWith(t *testing.T, method string, reply attemptReply, shouldRetry func
 	return sends[0]
 }
 
-// bhv: retries1101
+// bhv: retries971
 func TestBaseApiUnit_AShouldRetryThatAnswersFalseStopsARetryTheSDKWouldMake(t *testing.T) {
 	t.Parallel()
 	hook := &attemptHook{log: &attemptLog{}}
@@ -1312,7 +1312,7 @@ func TestBaseApiUnit_AShouldRetryThatAnswersFalseStopsARetryTheSDKWouldMake(t *t
 	}
 }
 
-// bhv: retries1102
+// bhv: retries972
 func TestBaseApiUnit_AShouldRetryThatAnswersTrueRetriesAStatusTheSDKWouldNotUpToMaxRetries(t *testing.T) {
 	t.Parallel()
 	if got := sendsWith(t, "POST", attemptReply{status: 423}, func(RetryInfo, bool) bool { return true }); got != 3 {
@@ -1323,7 +1323,7 @@ func TestBaseApiUnit_AShouldRetryThatAnswersTrueRetriesAStatusTheSDKWouldNotUpTo
 	}
 }
 
-// bhv: retries1103
+// bhv: retries973
 func TestBaseApiUnit_AShouldRetryIsGivenEachFailedAttemptAndTheDecisionOfTheSDKAndIsNotAskedForASuccessOrWithoutARetryLeft(t *testing.T) {
 	t.Parallel()
 	var asked []string
@@ -1340,7 +1340,7 @@ func TestBaseApiUnit_AShouldRetryIsGivenEachFailedAttemptAndTheDecisionOfTheSDKA
 	}
 }
 
-// bhv: retries1104
+// bhv: retries974
 func TestBaseApiUnit_AShouldRetryCanRetryADroppedConnectionOfAPOSTWhichTheSDKDoesNotRetry(t *testing.T) {
 	t.Parallel()
 	server := serveAttempts(t, attemptReply{drop: true})

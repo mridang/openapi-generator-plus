@@ -5050,7 +5050,7 @@ class TestAutomaticRetries:
 
         assert len(server.requests) == 1
 
-    @pytest.mark.bhv("retries1101")
+    @pytest.mark.bhv("retries971")
     async def test_a_should_retry_that_answers_false_stops_a_retry_the_sdk_would_make(
         self, scripted: Any
     ) -> None:
@@ -5064,7 +5064,7 @@ class TestAutomaticRetries:
 
         assert (len(refused.requests), len(kept.requests)) == (1, 3)
 
-    @pytest.mark.bhv("retries1102")
+    @pytest.mark.bhv("retries972")
     async def test_a_should_retry_that_answers_true_retries_a_status_the_sdk_would_not_up_to_max_retries(
         self, scripted: Any
     ) -> None:
@@ -5078,7 +5078,7 @@ class TestAutomaticRetries:
 
         assert (len(forced.requests), len(kept.requests)) == (3, 1)
 
-    @pytest.mark.bhv("retries1103")
+    @pytest.mark.bhv("retries973")
     async def test_a_should_retry_is_given_each_failed_attempt_and_the_decision_of_the_sdk_and_is_not_asked_for_a_success_or_without_a_retry_left(
         self, scripted: Any
     ) -> None:
@@ -5101,7 +5101,7 @@ class TestAutomaticRetries:
             (2, 404, False),
         ]
 
-    @pytest.mark.bhv("retries1104")
+    @pytest.mark.bhv("retries974")
     async def test_a_should_retry_can_retry_a_dropped_connection_of_a_post_which_the_sdk_does_not_retry(
         self, scripted: Any
     ) -> None:
@@ -5120,7 +5120,7 @@ class TestAutomaticRetries:
         assert asked == [(0, True, False)]
         assert len(server.requests) == 2
 
-    @pytest.mark.bhv("retries1105")
+    @pytest.mark.bhv("retries975")
     async def test_an_error_that_should_retry_raises_ends_the_call_and_reaches_the_caller(
         self, scripted: Any
     ) -> None:

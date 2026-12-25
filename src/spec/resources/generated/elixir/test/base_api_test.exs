@@ -6080,7 +6080,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     {result, length(attempts())}
   end
 
-  @tag bhv: "retries1101"
+  @tag bhv: "retries971"
   test "a should_retry that answers false stops a retry the SDK would make" do
     assert {{:error, %{status_code: 503}}, 1} =
              sent_with(:get, 503, fn _retry, _by_default -> false end)
@@ -6089,7 +6089,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
              sent_with(:get, 503, fn _retry, by_default -> by_default end)
   end
 
-  @tag bhv: "retries1102"
+  @tag bhv: "retries972"
   test "a should_retry that answers true retries a status the SDK would not up to max retries" do
     assert {{:error, %{status_code: 423}}, 3} =
              sent_with(:post, 423, fn _retry, _by_default -> true end)
@@ -6098,7 +6098,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
              sent_with(:post, 423, fn _retry, by_default -> by_default end)
   end
 
-  @tag bhv: "retries1103"
+  @tag bhv: "retries973"
   test "a should_retry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left" do
     test_pid = self()
 
@@ -6116,7 +6116,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     refute_received {:asked, _other}
   end
 
-  @tag bhv: "retries1104"
+  @tag bhv: "retries974"
   test "a should_retry can retry a dropped connection of a POST which the SDK does not retry" do
     test_pid = self()
 
@@ -6132,7 +6132,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     refute_received {:asked, _other}
   end
 
-  @tag bhv: "retries1105"
+  @tag bhv: "retries975"
   test "an error that should_retry raises ends the call and reaches the caller" do
     assert_raise RuntimeError, "no decision", fn ->
       sent_with(:get, 503, fn _retry, _by_default -> raise "no decision" end)

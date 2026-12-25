@@ -3810,7 +3810,7 @@ void main() {
   group('default query parameters', () {
     test(
       'the default query parameters are added to every request after the parameters of the call and before its raw query',
-      tags: ['options1100'],
+      tags: ['options970'],
       () async {
         final server = await _listServer();
         try {
@@ -3848,7 +3848,7 @@ void main() {
 
     test(
       'a default query parameter is left out when the call sends the same name as a parameter or in its raw query',
-      tags: ['options1101'],
+      tags: ['options971'],
       () async {
         final server = await _listServer();
         try {

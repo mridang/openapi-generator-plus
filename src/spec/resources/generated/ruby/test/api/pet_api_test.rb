@@ -207,7 +207,7 @@ describe Petstore::Client::Api::PetApi do
       _(client.url.partition('?').last).must_equal 'status=sold&a=1&a=2&b=%20x%2B&c=%7E'
     end
 
-    # bhv: options1100
+    # bhv: options970
     it 'the default query parameters are added to every request after the parameters of the call and before its raw query' do
       client = RecordingPetClient.new(body: '[]')
       defaults = { 'tenant' => 'a b', 'version' => 2, 'beta' => true, 'tag' => ['x', nil, 'y'], 'none' => nil }
@@ -221,7 +221,7 @@ describe Petstore::Client::Api::PetApi do
       _(client.url.partition('?').last).must_equal 'tenant=a%20b&version=2&beta=true&tag=x&tag=y'
     end
 
-    # bhv: options1101
+    # bhv: options971
     it 'a default query parameter is left out when the call sends the same name as a parameter or in its raw query' do
       client = RecordingPetClient.new(body: '[]')
       config = Petstore::Client::Configuration.builder.base_url('http://localhost')

@@ -2761,7 +2761,7 @@ final class PetApiTests {
     return (PetApi(apiClient: mockClient, config: config), mockClient)
   }
 
-  // bhv: options1100
+  // bhv: options970
   @Test(
     "the default query parameters are added after the parameters of the call and before its raw query"
   )
@@ -2780,7 +2780,7 @@ final class PetApiTests {
     #expect(querySent(mockClient) == "beta=true&tag=x&tag=y&tenant=a%20b&version=2")
   }
 
-  // bhv: options1101
+  // bhv: options971
   @Test(
     "a default query parameter is left out when the call sends the same name as a parameter or in its raw query"
   )

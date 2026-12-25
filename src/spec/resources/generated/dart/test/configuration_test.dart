@@ -413,7 +413,7 @@ void main() {
     );
     test(
       'the text form of a configuration masks a default query parameter whose name is sensitive',
-      tags: ['options1103'],
+      tags: ['options973'],
       () {
         final text = ConfigurationBuilder()
             .defaultQueryParams({

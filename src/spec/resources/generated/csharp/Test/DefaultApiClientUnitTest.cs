@@ -7094,7 +7094,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(DisplayName = "a shouldRetry that answers false stops a retry the SDK would make")]
-    [Trait("bhv", "retries1101")]
+    [Trait("bhv", "retries971")]
     public async global::System.Threading.Tasks.Task AShouldRetryThatAnswersFalseStopsARetryTheSDKWouldMake()
     {
         Assert.Equal(1, await SentWith("GET", _ => Respond(503), (_, _) => false));
@@ -7104,7 +7104,7 @@ public class DefaultApiClientUnitTest
     [Fact(
         DisplayName = "a shouldRetry that answers true retries a status the SDK would not up to max retries"
     )]
-    [Trait("bhv", "retries1102")]
+    [Trait("bhv", "retries972")]
     public async global::System.Threading.Tasks.Task AShouldRetryThatAnswersTrueRetriesAStatusTheSDKWouldNotUpToMaxRetries()
     {
         Assert.Equal(3, await SentWith("POST", _ => Respond(423), (_, _) => true));
@@ -7114,7 +7114,7 @@ public class DefaultApiClientUnitTest
     [Fact(
         DisplayName = "a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left"
     )]
-    [Trait("bhv", "retries1103")]
+    [Trait("bhv", "retries973")]
     public async global::System.Threading.Tasks.Task AShouldRetryIsGivenEachFailedAttemptAndTheDecisionOfTheSDK()
     {
         List<string> asked = [];
@@ -7137,7 +7137,7 @@ public class DefaultApiClientUnitTest
     [Fact(
         DisplayName = "a shouldRetry can retry a dropped connection of a POST which the SDK does not retry"
     )]
-    [Trait("bhv", "retries1104")]
+    [Trait("bhv", "retries974")]
     public async global::System.Threading.Tasks.Task AShouldRetryCanRetryADroppedConnectionOfAPOST()
     {
         List<string> asked = [];
@@ -7159,7 +7159,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(DisplayName = "an error that shouldRetry throws ends the call and reaches the caller")]
-    [Trait("bhv", "retries1105")]
+    [Trait("bhv", "retries975")]
     public async global::System.Threading.Tasks.Task AnErrorThatShouldRetryThrowsEndsTheCallAndReachesTheCaller()
     {
         var thrown = await Assert.ThrowsAsync<InvalidOperationException>(() =>

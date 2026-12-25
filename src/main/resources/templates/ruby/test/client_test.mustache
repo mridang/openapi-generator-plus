@@ -709,7 +709,7 @@ describe 'Client' do
     server&.close
   end
 
-  # bhv: options1102
+  # bhv: options972
   it 'the request method sends the default query parameters and lets its own query win' do
     server, seen = request_server(json_reply(200, '{}'))
     client = request_client(server, nil, default_query_params: { 'tenant' => 'one', 'version' => 2 })

@@ -1327,7 +1327,7 @@ test('the request method sends the default query parameters and lets its own que
 
     $client->request('GET', 'https://other.example.com/y');
     expect($transport->capturedUrl)->toBe('https://other.example.com/y?tenant=one&version=2');
-})->group('options1102');
+})->group('options972');
 
 test('every way to create a client takes the default query parameters', function (): void {
     $transport = new CapturingApiClient();

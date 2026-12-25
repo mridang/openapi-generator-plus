@@ -904,7 +904,7 @@ test('an operation whose document turns retries off is sent once whatever max re
         new \PetstoreClient\Api\Options\CreateAccountOptions(maxRetries: 3, shouldRetry: static fn (): bool => true)
     ))->toThrow(\PetstoreClient\Errors\ServiceUnavailableException::class);
     expect(count($log))->toBe(1);
-})->group('retries1106');
+})->group('retries976');
 
 test('the shouldRetry of the per call options decides for that call only', function (): void {
     [$api, $log] = newUnavailableStoreApi();
@@ -917,4 +917,4 @@ test('the shouldRetry of the per call options decides for that call only', funct
 
     expect(fn () => $api->getBySwatch($swatch))->toThrow(\PetstoreClient\Errors\ServiceUnavailableException::class);
     expect(count($log))->toBe(4);
-})->group('retries1107');
+})->group('retries977');

@@ -2873,13 +2873,13 @@ test('a shouldRetry that answers false stops a retry the SDK would make', functi
     expect(sendsWith('GET', 503, static fn (): bool => false))->toBe(1);
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(sendsWith('GET', 503, static fn (\PetstoreClient\RetryInfo $retry, bool $byDefault): bool => $byDefault))->toBe(3);
-})->group('retries1101');
+})->group('retries971');
 
 test('a shouldRetry that answers true retries a status the SDK would not up to max retries', function (): void {
     expect(sendsWith('POST', 423, static fn (): bool => true))->toBe(3);
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(sendsWith('POST', 423, static fn (\PetstoreClient\RetryInfo $retry, bool $byDefault): bool => $byDefault))->toBe(1);
-})->group('retries1102');
+})->group('retries972');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left', function (): void {
@@ -2902,7 +2902,7 @@ test('a shouldRetry is given each failed attempt and the decision of the SDK and
         /* Once for the buffered call and once for the streamed one. */
         expect($asked->getArrayCopy())->toBe([...$expected, ...$expected]);
     }
-})->group('retries1103');
+})->group('retries973');
 
 test('a shouldRetry can retry a dropped connection of a POST which the SDK does not retry', function (): void {
     $reset = new \Symfony\Component\HttpClient\Exception\TransportException('Connection reset by peer');
@@ -2923,7 +2923,7 @@ test('a shouldRetry can retry a dropped connection of a POST which the SDK does 
     expect($sends)->toBe(3);
     expect($asked->getArrayCopy())->toBe(array_fill(0, 4, [0, true, false]));
     expect(sendsWith('POST', $reset, null))->toBe(1);
-})->group('retries1104');
+})->group('retries974');
 
 test('an error that shouldRetry throws ends the call and reaches the caller', function (): void {
     $error = new \DomainException('no decision');
@@ -2947,7 +2947,7 @@ test('an error that shouldRetry throws ends the call and reaches the caller', fu
         expect(count($log))->toBe(1);
         expect($client->pauses)->toBe([]);
     }
-})->group('retries1105');
+})->group('retries975');
 
 test('the retries never extend the end to end timeout', function (): void {
     /** @var \ArrayObject<int, string> $log */

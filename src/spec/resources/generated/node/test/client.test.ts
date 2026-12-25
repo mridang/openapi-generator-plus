@@ -2428,7 +2428,7 @@ describe("Client request", () => {
     await client.close();
   });
 
-  // bhv: options1102
+  // bhv: options972
   test("the request method sends the default query parameters and lets its own query win", async () => {
     const client = clientWith(undefined, host, {
       defaultQueryParams: { tenant: "one", version: 2 },

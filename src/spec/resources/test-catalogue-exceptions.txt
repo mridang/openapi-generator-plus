@@ -347,19 +347,19 @@ swift | mocking010 | Swift types are part of the source, and the compiler is the
 elixir | mocking010 | Elixir typespecs are in the modules, and Dialyzer reads them there, so the package ships no type definitions in files of their own
 java | misc043 | The JDK HttpClient adds its own User-Agent (Java-http-client/<version>) to every request that carries none and has no switch to drop it, so an explicitly cleared user agent cannot be omitted from the wire; the SDK sends no header of its own (langjava085)
 kotlin | misc043 | Ktor adds its own User-Agent (Ktor client) to every request that carries none, in the engine, with no switch to drop it, so an explicitly cleared user agent cannot be omitted from the wire; the SDK sends no header of its own (langkotlin061)
-go | unions1101 | Go has no exhaustive switch and a method cannot take a type parameter, so a union has no match method there (D1103)
-go | unions1102 | Go has no exhaustive switch and a method cannot take a type parameter, so a union has no match method there (D1103)
-node | unions1101 | A TypeScript union is an erased type with no object to put a match method on, and a chain of tests that ends in never is checked by the compiler (D1103)
-node | unions1102 | A TypeScript union is an erased type with no object to put a match method on, and a chain of tests that ends in never is checked by the compiler (D1103)
-python | unions1101 | Python checks no call before it runs, so a union has no match method: a missing handler would fail only at run time (D1103)
-python | unions1102 | Python checks no call before it runs, so a union has no match method: a missing handler would fail only at run time (D1103)
-php | unions1101 | PHP checks no call before it runs, so a union has no match method: a missing handler would fail only at run time (D1103)
-php | unions1102 | PHP checks no call before it runs, so a union has no match method: a missing handler would fail only at run time (D1103)
-ruby | unions1101 | Ruby checks no call before it runs, so a union has no match method: a missing handler would fail only at run time (D1103)
-ruby | unions1102 | Ruby checks no call before it runs, so a union has no match method: a missing handler would fail only at run time (D1103)
-elixir | unions1101 | Elixir checks no call before it runs, so a union has no match function: a missing handler would fail only at run time (D1103)
-elixir | unions1102 | Elixir checks no call before it runs, so a union has no match function: a missing handler would fail only at run time (D1103)
-swift | unions1102 | A Swift union is built only from one of its declared variants, by its initialisers or by the decoder, so no value holds an undeclared one
-go | retries1105 | The shouldRetry function returns only a bool, so it has no error to report; a panic is never turned into a result by the SDK
-rust | retries1105 | The should_retry closure returns only a bool, so it has no error to report; a panic is never turned into a result by the SDK
-swift | retries1105 | The shouldRetry closure is not throwing, so the compiler refuses one that reports an error
+go | unions971 | Go has no exhaustive switch and a method cannot take a type parameter, so a union has no match method there (D1103)
+go | unions972 | Go has no exhaustive switch and a method cannot take a type parameter, so a union has no match method there (D1103)
+node | unions971 | A TypeScript union is an erased type with no object to put a match method on, and a chain of tests that ends in never is checked by the compiler (D1103)
+node | unions972 | A TypeScript union is an erased type with no object to put a match method on, and a chain of tests that ends in never is checked by the compiler (D1103)
+python | unions971 | Python checks no call before it runs, so a union has no match method: a missing handler would fail only at run time (D1103)
+python | unions972 | Python checks no call before it runs, so a union has no match method: a missing handler would fail only at run time (D1103)
+php | unions971 | PHP checks no call before it runs, so a union has no match method: a missing handler would fail only at run time (D1103)
+php | unions972 | PHP checks no call before it runs, so a union has no match method: a missing handler would fail only at run time (D1103)
+ruby | unions971 | Ruby checks no call before it runs, so a union has no match method: a missing handler would fail only at run time (D1103)
+ruby | unions972 | Ruby checks no call before it runs, so a union has no match method: a missing handler would fail only at run time (D1103)
+elixir | unions971 | Elixir checks no call before it runs, so a union has no match function: a missing handler would fail only at run time (D1103)
+elixir | unions972 | Elixir checks no call before it runs, so a union has no match function: a missing handler would fail only at run time (D1103)
+swift | unions972 | A Swift union is built only from one of its declared variants, by its initialisers or by the decoder, so no value holds an undeclared one
+go | retries975 | The shouldRetry function returns only a bool, so it has no error to report; a panic is never turned into a result by the SDK
+rust | retries975 | The should_retry closure returns only a bool, so it has no error to report; a panic is never turned into a result by the SDK
+swift | retries975 | The shouldRetry closure is not throwing, so the compiler refuses one that reports an error

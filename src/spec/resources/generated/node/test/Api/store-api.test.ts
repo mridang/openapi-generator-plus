@@ -1074,7 +1074,7 @@ describe("StoreApi retries of one call", () => {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   });
 
-  // bhv: retries1106
+  // bhv: retries976
   test("an operation whose document turns retries off is sent once whatever max retries and shouldRetry say", async () => {
     const account = new Account({
       username: "u",
@@ -1087,7 +1087,7 @@ describe("StoreApi retries of one call", () => {
     expect(hits).toBe(1);
   });
 
-  // bhv: retries1107
+  // bhv: retries977
   test("the shouldRetry of the per call options decides for that call only", async () => {
     await expect(
       store.getBySwatch(Swatch.Blue, undefined, { shouldRetry: () => false }),

@@ -1515,7 +1515,7 @@ class TestRequest:
         assert str(scheme.value) == "The path must start with '/' or be an absolute URL"
         assert server.requests == []
 
-    @pytest.mark.bhv("options1102")
+    @pytest.mark.bhv("options972")
     async def test_the_request_method_sends_the_default_query_parameters_and_lets_its_own_query_win(
         self,
     ) -> None:

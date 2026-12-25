@@ -46,7 +46,7 @@ import Testing
     #expect(members.actualInstance() is DryFood)
   }
 
-  // bhv: unions1101
+  // bhv: unions971
   @Test("match calls the function of the variant the union holds and returns its result")
   func testMatchCallsTheFunctionOfTheVariantTheUnionHoldsAndReturnsItsResult() throws {
     let dry = try JSONDecoder().decode(

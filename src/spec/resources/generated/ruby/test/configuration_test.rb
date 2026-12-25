@@ -369,7 +369,7 @@ describe Petstore::Client::Configuration do
     _(config.inspect).wont_include 'RecordingCallHook'
   end
 
-  # bhv: options1103
+  # bhv: options973
   it 'the text form of a configuration masks a default query parameter whose name is sensitive' do
     config = Petstore::Client::Configuration.builder
       .default_query_params({ 'tenant' => 'shown-value', 'api_key' => 'hidden-value' })

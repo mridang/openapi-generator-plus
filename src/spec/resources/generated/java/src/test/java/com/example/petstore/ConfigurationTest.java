@@ -411,7 +411,7 @@ class ConfigurationTest {
   }
 
   @Test
-  @Tag("options1103")
+  @Tag("options973")
   @DisplayName(
       "the text form of a configuration masks a default query parameter whose name is sensitive")
   void theTextFormOfAConfigurationMasksASensitiveDefaultQueryParameter() {

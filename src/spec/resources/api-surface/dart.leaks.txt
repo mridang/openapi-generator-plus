@@ -23,7 +23,7 @@ Defaults::final List<Decimal>? amounts [uses decimal:Decimal] | format: decimal 
 PriceBounds::PriceBounds copyWith({Decimal? amount}) [uses decimal:Decimal] | format: decimal maps to package:decimal's Decimal
 PriceBounds::PriceBounds({required Decimal amount}) [uses decimal:Decimal] | format: decimal maps to package:decimal's Decimal
 PriceBounds::final Decimal amount [uses decimal:Decimal] | format: decimal maps to package:decimal's Decimal
-GetNativeValuesOptions::GetNativeValuesOptions({String? address4, Duration? delay, Decimal? amount, bool? wait, bool? toString_, String? xAddress6, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken}) [uses decimal:Decimal] | format: decimal maps to package:decimal's Decimal
+GetNativeValuesOptions::GetNativeValuesOptions({String? address4, Duration? delay, Decimal? amount, bool? wait, bool? toString_, String? xAddress6, int? timeout, Map<String, String>? headers, int? maxRetries, bool Function(RetryInfo, bool)? shouldRetry, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken}) [uses decimal:Decimal] | format: decimal maps to package:decimal's Decimal
 DecimalContainers::DecimalContainers({List<Decimal>? amounts, Set<Decimal>? uniqueAmounts, Map<String, Decimal>? amountsByName}) [uses decimal:Decimal] | format: decimal maps to package:decimal's Decimal
 DecimalContainers::final List<Decimal>? amounts [uses decimal:Decimal] | format: decimal maps to package:decimal's Decimal
 DecimalContainers::final Map<String, Decimal>? amountsByName [uses decimal:Decimal] | format: decimal maps to package:decimal's Decimal

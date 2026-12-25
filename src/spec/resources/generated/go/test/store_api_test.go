@@ -1262,7 +1262,7 @@ func newUnavailableStoreApi(t *testing.T) (*petstore.StoreApi, *atomic.Int32) {
 }
 
 // An operation whose document turns retries off is sent once, whatever max retries and shouldRetry say.
-// bhv: retries1106
+// bhv: retries976
 func TestStoreApi_AnOperationWhoseDocumentTurnsRetriesOffIsSentOnceWhateverMaxRetriesAndShouldRetrySay(t *testing.T) {
 	t.Parallel()
 	api, hits := newUnavailableStoreApi(t)
@@ -1277,7 +1277,7 @@ func TestStoreApi_AnOperationWhoseDocumentTurnsRetriesOffIsSentOnceWhateverMaxRe
 }
 
 // The shouldRetry of the per-call options decides for that call only.
-// bhv: retries1107
+// bhv: retries977
 func TestStoreApi_TheShouldRetryOfThePerCallOptionsDecidesForThatCallOnly(t *testing.T) {
 	t.Parallel()
 	api, hits := newUnavailableStoreApi(t)

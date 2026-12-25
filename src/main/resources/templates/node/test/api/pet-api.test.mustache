@@ -2000,7 +2000,7 @@ describe('PetApi against a recording client', () => {
     expect(recorded[0]!.url.slice(recorded[0]!.url.indexOf('?') + 1)).toBe('status=sold&a=1&a=2&b=%20x%2B&c=%7E');
   });
 
-  // bhv: options1100
+  // bhv: options970
   test('the default query parameters are added to every request after the parameters of the call and before its raw query', async () => {
     const defaults = { tenant: 'a b', version: 2, beta: true, tag: ['x', null, 'y'], none: null };
     const defaultsApi = new PetApi(
@@ -2017,7 +2017,7 @@ describe('PetApi against a recording client', () => {
     ]);
   });
 
-  // bhv: options1101
+  // bhv: options971
   test('a default query parameter is left out when the call sends the same name as a parameter or in its raw query', async () => {
     const defaultsApi = new PetApi(
       recordingClient,

@@ -322,7 +322,7 @@ class StoreApiTest {
   }
 
   @Test
-  @Tag("retries1106")
+  @Tag("retries976")
   @DisplayName(
       "an operation whose document turns retries off is sent once whatever max retries and"
           + " shouldRetry say")
@@ -354,7 +354,7 @@ class StoreApiTest {
   }
 
   @Test
-  @Tag("retries1107")
+  @Tag("retries977")
   @DisplayName("the shouldRetry of the per call options decides for that call only")
   void theShouldRetryOfThePerCallOptionsDecidesForThatCallOnly() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();

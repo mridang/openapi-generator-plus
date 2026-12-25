@@ -572,7 +572,7 @@ import Testing
     return server.requests.count
   }
 
-  // bhv: retries1101
+  // bhv: retries971
   @Test(
     "a shouldRetry that answers false stops a retry the SDK would make", arguments: [false, true])
   func testAShouldRetryThatAnswersFalseStopsARetryTheSDKWouldMake(streamed: Bool) async throws {
@@ -580,7 +580,7 @@ import Testing
     #expect(try await sends("GET", 503, streamed: streamed) { _, byDefault in byDefault } == 3)
   }
 
-  // bhv: retries1102
+  // bhv: retries972
   @Test(
     "a shouldRetry that answers true retries a status the SDK would not up to max retries",
     arguments: [false, true])
@@ -591,7 +591,7 @@ import Testing
     #expect(try await sends("POST", 423, streamed: streamed) { _, byDefault in byDefault } == 1)
   }
 
-  // bhv: retries1103
+  // bhv: retries973
   @Test(
     "a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for a success or without a retry left"
   )
@@ -606,7 +606,7 @@ import Testing
     #expect(asked.get() == ["1 503 true", "2 503 true", "1 404 false", "2 404 false"])
   }
 
-  // bhv: retries1104
+  // bhv: retries974
   @Test("a shouldRetry can retry a dropped connection of a POST which the SDK does not retry")
   func testAShouldRetryCanRetryADroppedConnectionOfAPOSTWhichTheSDKDoesNotRetry() async throws {
     let server = try LoopbackServer { _, _ in .dropped }

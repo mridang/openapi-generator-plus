@@ -4398,7 +4398,7 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  @Tag("retries1101")
+  @Tag("retries971")
   @DisplayName("a shouldRetry that answers false stops a retry the SDK would make")
   void shouldRetryThatAnswersFalseStopsARetryTheSDKWouldMake() throws Exception {
     assertEquals(1, sentWith("GET", 503, (retry, byDefault) -> false));
@@ -4406,7 +4406,7 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  @Tag("retries1102")
+  @Tag("retries972")
   @DisplayName(
       "a shouldRetry that answers true retries a status the SDK would not up to max retries")
   void shouldRetryThatAnswersTrueRetriesAStatusTheSDKWouldNotUpToMaxRetries() throws Exception {
@@ -4415,7 +4415,7 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  @Tag("retries1103")
+  @Tag("retries973")
   @DisplayName(
       "a shouldRetry is given each failed attempt and the decision of the SDK and is not asked for"
           + " a success or without a retry left")
@@ -4433,7 +4433,7 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  @Tag("retries1104")
+  @Tag("retries974")
   @DisplayName(
       "a shouldRetry can retry a dropped connection of a POST which the SDK does not retry")
   void shouldRetryCanRetryADroppedConnectionOfAPOST() throws Exception {
@@ -4478,7 +4478,7 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  @Tag("retries1105")
+  @Tag("retries975")
   @DisplayName("an error that shouldRetry throws ends the call and reaches the caller")
   void anErrorThatShouldRetryThrowsEndsTheCallAndReachesTheCaller() {
     IllegalStateException thrown =

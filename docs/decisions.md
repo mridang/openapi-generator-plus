@@ -1901,7 +1901,7 @@ No language is left out. What differs is what each one already has to tell absen
 
 **Decision.** Option 1. The client and its `Configuration` take one map, `defaultQueryParams` in the casing of each language, next to the call hook. A value is a string, a number, a boolean or a list of them (the name repeats), and a null value or list item is left out, exactly as in the `query` of `request` (D405). The values are written after the parameters of the call and the query of its credential and before its `rawQuery`, in the order of the map (in name order where the map of the language has none). A default whose name the URL already carries, or that the `rawQuery` of the call names, is left out, so what a call sends wins. The defaults go wherever a default header goes: to an operation with its own server, to a page fetched by its URL and to an absolute URL given to `request`; the requests of the OAuth2 token endpoint and of OpenID Connect discovery do not carry them. The text form of the configuration masks a value whose name is sensitive, by the rule of the default headers.
 
-**Consequences.** The typed form is not built: no client-level parameter is generated from the document, and no vendor extension marks one. D226 stays as it is. Tests: `options1100` to `options1103`.
+**Consequences.** The typed form is not built: no client-level parameter is generated from the document, and no vendor extension marks one. D226 stays as it is. Tests: `options970` to `options973`.
 
 ## D1101: A callback decides a retry for one call
 
@@ -1911,7 +1911,7 @@ No language is left out. What differs is what each one already has to tell absen
 
 **Decision.** Option 2. The per-call options of every operation, and those of `request`, take `shouldRetry` in the casing of each language. It is given the `RetryInfo` the call hook also sees (D451: the attempt, the wait, the status or 0, the error) and a boolean that says whether the SDK would send the request again by its own rule, and it returns a boolean that decides. So `false` stops a retry, `true` forces one, and returning the second argument keeps the rule. It is asked for a status of 400 or more, and for a dropped connection, also one of a method that is not idempotent and that the SDK would not send again. It is asked only while a retry is still possible: not without a retry left, not for a body that can be sent once, not when the wait does not fit in the timeout, and not after a timeout, a cancellation, a TLS failure or a body over the size limit. It runs before the `retry` notification of the hook, so the hook is told only of a retry that happens. An error it throws ends the call and reaches the caller. The renewal after a `401` is not a retry and does not ask it.
 
-**Consequences.** The default list of statuses (F823) and the headers a server steers a retry with (D341) are unchanged, and the caller cannot replace the list; the callback sees their verdict as its second argument. A custom transport that runs its own retry loop has to ask the callback itself. Tests: `retries1101` to `retries1105` and `retries1107`.
+**Consequences.** The default list of statuses (F823) and the headers a server steers a retry with (D341) are unchanged, and the caller cannot replace the list; the callback sees their verdict as its second argument. A custom transport that runs its own retry loop has to ask the callback itself. Tests: `retries971` to `retries975` and `retries977`.
 
 ## D1102: The document can turn retries off for one operation
 
@@ -1919,7 +1919,7 @@ No language is left out. What differs is what each one already has to tell absen
 
 **Decision.** An operation that carries `x-fern-retries: {disabled: true}` is sent once in every SDK. Neither the `maxRetries` of the client or of the call nor `shouldRetry` changes that. Fern gave the extension its name and meaning, and it is read in Java as the pagination hints of Fern and Speakeasy are (D123), so a template never sees it. Any other content of the extension has no effect. The renewal after a `401`, which replaces a refused credential, still happens, and so does the reconnect of an event stream, which has its own setting. A document without the extension gets it through the normaliser, like any other change to a document.
 
-**Consequences.** No generator option is added (D226). Test: `retries1106`.
+**Consequences.** No generator option is added (D226). Test: `retries976`.
 
 ## D1103: A union has a match method where the compiler can check it
 
@@ -1937,7 +1937,7 @@ The other six are left as they are:
 - **Node** has no union object: a union is a TypeScript type that is erased, with its `isX` functions beside it, so there is no value to put a method on, and a chain of tests that ends in an assignment to `never` is already checked by the compiler.
 - **Python, PHP, Ruby and Elixir** check no call before it runs, so a missing handler would fail at run time, which is what `match` exists to prevent. The type checkers of Python and PHP are optional, and a caller without them would get no protection.
 
-**Consequences.** `isX()` and `asX()` stay in every SDK. Tests: `unions1101` and `unions1102`.
+**Consequences.** `isX()` and `asX()` stay in every SDK. Tests: `unions971` and `unions972`.
 
 ## Decision numbers in use
 
