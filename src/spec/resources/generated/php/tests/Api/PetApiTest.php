@@ -83,7 +83,7 @@ function newPetApiForMock(int $statusCode, string $requestContentType, string $b
 {
     $client = new PetMockApiClient($statusCode, $body, $requestContentType);
     $config = Configuration::builder()
-        ->baseUrl('http://localhost:9999')
+        ->baseUrl('http://api.invalid')
         ->build();
     return new PetApi(apiClient: $client, config: $config);
 }
@@ -390,7 +390,7 @@ test('a per call Accept header replaces the declared response media types on the
     $client = new \PetstoreClient\Test\ScriptedApiClient([
         new \PetstoreClient\ApiHttpResponse(200, 'png', new ResponseHeaders(['Content-Type' => 'image/png'])),
     ]);
-    $config = Configuration::builder()->baseUrl('http://localhost:9999')->build();
+    $config = Configuration::builder()->baseUrl('http://api.invalid')->build();
     $api = new PetApi(apiClient: $client, config: $config);
 
     $api->getPetPhoto(1, 1, new GetPetPhotoOptions(headers: ['Accept' => 'image/png']))->close();
@@ -407,7 +407,7 @@ test('a method named for a non primary media type sends only that type in Accept
     $client = new \PetstoreClient\Test\ScriptedApiClient([
         new \PetstoreClient\ApiHttpResponse(200, 'jpg', new ResponseHeaders(['Content-Type' => 'image/jpeg'])),
     ]);
-    $config = Configuration::builder()->baseUrl('http://localhost:9999')->build();
+    $config = Configuration::builder()->baseUrl('http://api.invalid')->build();
     $api = new PetApi(apiClient: $client, config: $config);
 
     $api->getPetPhotoJpeg(1, 1)->close();
@@ -424,7 +424,7 @@ test('a call without a per call Accept sends every declared media type in order'
     $client = new \PetstoreClient\Test\ScriptedApiClient([
         new \PetstoreClient\ApiHttpResponse(200, 'jpg', new ResponseHeaders(['Content-Type' => 'image/jpeg'])),
     ]);
-    $config = Configuration::builder()->baseUrl('http://localhost:9999')->build();
+    $config = Configuration::builder()->baseUrl('http://api.invalid')->build();
     $api = new PetApi(apiClient: $client, config: $config);
 
     $api->getPetPhoto(1, 1)->close();
@@ -584,7 +584,7 @@ test('get pet tag uses the matrix and label path styles', function (): void {
         // Only the captured URL matters here.
     }
 
-    expect($captured->url)->toBe('http://localhost:9999/pet/;petId=5/tag/.cute');
+    expect($captured->url)->toBe('http://api.invalid/pet/;petId=5/tag/.cute');
 })->group('operations060');
 
 test('get pet tag sends object valued query and header parameters in their styles', function (): void {
@@ -821,7 +821,7 @@ function newBodyCapturingPetApi(array $defaultQueryParams = []): array
     };
 
     $config = Configuration::builder()
-        ->baseUrl('http://localhost:9999')
+        ->baseUrl('http://api.invalid')
         ->defaultQueryParams($defaultQueryParams)
         ->build();
 
@@ -1050,7 +1050,7 @@ test('upload pet scan sends the chosen type inside the declared media range', fu
             );
         }
     };
-    $api = new PetApi(apiClient: $client, config: Configuration::builder()->baseUrl('http://localhost:9999')->build());
+    $api = new PetApi(apiClient: $client, config: Configuration::builder()->baseUrl('http://api.invalid')->build());
     $payload = 'RIFF';
 
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -1169,7 +1169,7 @@ function newRawBodyCapturingPetApi(): array
     };
 
     $config = Configuration::builder()
-        ->baseUrl('http://localhost:9999')
+        ->baseUrl('http://api.invalid')
         ->build();
 
     return [new PetApi(apiClient: $client, config: $config), $captured];
@@ -1214,7 +1214,7 @@ test('upload pet document sends primitive fields as plain text parts', function 
     $factory = new \Nyholm\Psr7\Factory\Psr17Factory();
     $api = new PetApi(
         apiClient: new \PetstoreClient\Psr18ApiClient($stub, $factory, $factory),
-        config: Configuration::builder()->baseUrl('http://localhost:9999')->build()
+        config: Configuration::builder()->baseUrl('http://api.invalid')->build()
     );
 
     $api->uploadPetDocument(1, new UploadPetDocumentOptions(
@@ -1247,7 +1247,7 @@ test('multipart parts are sent in declaration order', function (): void {
     $factory = new \Nyholm\Psr7\Factory\Psr17Factory();
     $api = new PetApi(
         apiClient: new \PetstoreClient\Psr18ApiClient($stub, $factory, $factory),
-        config: Configuration::builder()->baseUrl('http://localhost:9999')->build()
+        config: Configuration::builder()->baseUrl('http://api.invalid')->build()
     );
 
     $api->uploadPetDocument(1, new UploadPetDocumentOptions(
@@ -1535,7 +1535,7 @@ function newHeaderCapturingPetApi(): array
     };
 
     $config = Configuration::builder()
-        ->baseUrl('http://localhost:9999')
+        ->baseUrl('http://api.invalid')
         ->defaultHeader('Authorization', 'Bearer default-token')
         ->build();
 
@@ -1574,7 +1574,7 @@ function newSchemeCapturingPetApi(array $schemes): array
             );
         }
     };
-    $config = Configuration::builder()->baseUrl('http://localhost:9999')->build();
+    $config = Configuration::builder()->baseUrl('http://api.invalid')->build();
 
     return [new PetApi($client, $config, null, $schemes), $captured];
 }
@@ -1606,8 +1606,8 @@ test('add pet uses the credential of the scheme the spec requires', function ():
             );
         }
     };
-    $config = Configuration::builder()->baseUrl('http://localhost:9999')->build();
-    $bearer = new BearerAuthenticator('http://localhost:9999', 'scheme-token');
+    $config = Configuration::builder()->baseUrl('http://api.invalid')->build();
+    $bearer = new BearerAuthenticator('http://api.invalid', 'scheme-token');
     $api = new PetApi($client, $config, null, ['petStoreBearer' => $bearer]);
 
     $api->addPet(new Pet(name: 'SchemeDog', photoUrls: new \Ds\Set(['http://example.com/p.jpg'])));
@@ -1819,7 +1819,7 @@ test('adding a pet with a client level authenticator sends its credential', func
 
 test('a credential held for a scheme the operation does not name is never sent', function (): void {
     [$api, $captured] = newSchemeCapturingPetApi([
-        'adminBasic' => new AdminBasicAuthenticator('http://localhost:9999', 'admin', 'password'),
+        'adminBasic' => new AdminBasicAuthenticator('http://api.invalid', 'admin', 'password'),
     ]);
 
     $api->addPet(new Pet(name: 'AdminDog', photoUrls: new \Ds\Set(['http://example.com/p.jpg'])));
@@ -1829,8 +1829,8 @@ test('a credential held for a scheme the operation does not name is never sent',
 
 test('test add pet uses the first declared scheme the client holds a credential for', function (): void {
     [$api, $captured] = newSchemeCapturingPetApi([
-        'petStoreBearer' => new BearerAuthenticator('http://localhost:9999', 'scheme-token'),
-        'apiKeyHeader' => new ApiKeyHeaderAuthenticator('http://localhost:9999', 'key-1'),
+        'petStoreBearer' => new BearerAuthenticator('http://api.invalid', 'scheme-token'),
+        'apiKeyHeader' => new ApiKeyHeaderAuthenticator('http://api.invalid', 'key-1'),
     ]);
 
     $api->addPet(new Pet(name: 'FirstSchemeDog', photoUrls: new \Ds\Set(['http://example.com/p.jpg'])));
@@ -2219,7 +2219,7 @@ test('an operation with no chosen server is sent to the client base URL', functi
     } catch (\Throwable) {
         /* The URL is captured during sendRequest, before deserialization. */
     }
-    expect($captured->url)->toStartWith('http://localhost:9999/');
+    expect($captured->url)->toStartWith('http://api.invalid/');
 })->group('operations153');
 
 // -- fixture servers --
@@ -2262,7 +2262,7 @@ test('add pet treatment sends the chosen any Of variant as the body', function (
         // The canned reply is not a treatment, so decoding it may fail; only the request matters.
     }
 
-    expect($captured->url)->toBe('http://localhost:9999/pet/7/treatment');
+    expect($captured->url)->toBe('http://api.invalid/pet/7/treatment');
     expect($captured->headers['Content-Type'] ?? null)->toBe('application/json');
     expect($captured->body)->toContain('"drugName":"aspirin"');
     expect($captured->body)->toContain('"dosage":"5mg"');
@@ -2469,7 +2469,7 @@ test('a path parameter is written using the serialization style the operation de
         // Only the captured URL matters here.
     }
 
-    expect($captured->url)->toBe('http://localhost:9999/pet/;petId=5/tag/.cute');
+    expect($captured->url)->toBe('http://api.invalid/pet/;petId=5/tag/.cute');
 })->group('operations165');
 
 /** A raw server that keeps every request and answers with a pet, after the statuses it is given. */
