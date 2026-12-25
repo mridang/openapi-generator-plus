@@ -166,6 +166,7 @@ template csharp/errors/UnprocessableEntityException.mustache
 template csharp/errors/UnsupportedMediaTypeException.mustache
 template csharp/event_stream.mustache
 template csharp/examples/Quickstart.csproj.mustache
+template csharp/gitattributes.mustache
 template csharp/gitignore.mustache
 template csharp/header_selector.mustache
 template csharp/json_lines_stream.mustache

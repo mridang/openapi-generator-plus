@@ -166,6 +166,10 @@ Open work is a GitHub issue in the milestone "Rebuild: harmonised SDKs", and the
 
 Every generated SDK has the same parts in the same order. Names follow the language's own casing, and every error type ends in `Exception` in all twelve languages (#320), and the examples below use the shape of the Java SDK.
 
+### The files marked as generated
+
+Every SDK ships a `.gitattributes` that marks the API files, with their options, and the model files as `linguist-generated=true`. GitHub then folds them in the diff of a pull request and leaves them out of the language statistics. The generator works the paths out from the API and model folders of the SDK, so they follow a package or source folder you configure. In Go the API files share the `pkg` folder with the runtime files, so they are matched by name (`pkg/*_api.go`); in Ruby the matching folders under `sig` and `rbi` are marked too, and in Rust the model crates of a very large SDK. The README, the build files, the tests and the runtime files outside those folders are not marked. To write the file by hand, list it in `.openapi-generator-ignore`.
+
 ### The client
 
 The entry point is a class named `Client`; the `clientClassName` option renames it. It owns the connection, and each tag in the API is a typed field on it (`client.pet`). Operations are methods with required parameters first, then the server, then an options object for the optional parameters, then the per-call cancellation handle where the language has one. A client that is closed raises the language's built-in state error when used again. C# spells this `Dispose`, Java uses `AutoCloseable`, and Python uses a context manager.

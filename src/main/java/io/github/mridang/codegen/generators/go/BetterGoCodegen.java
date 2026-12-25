@@ -13,6 +13,7 @@ import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
+import io.github.mridang.codegen.generators.files.LinguistPatterns;
 
 import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
@@ -525,6 +526,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 filePlan.add("makefile.mustache", "", "Makefile");
                 filePlan.add("editorconfig.mustache", "", ".editorconfig");
                 filePlan.add("gitignore.mustache", "", ".gitignore");
+                filePlan.add("gitattributes.mustache", "", ".gitattributes");
                 filePlan.add(
                         "dev_dependencies.mustache",
                         ".openapi-generator",
@@ -718,6 +720,19 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             context.put("hasDecimalImport", true);
         }
         return true;
+    }
+
+    /**
+     * The API files share the {@code pkg} folder with the runtime files, so they are matched by the ending of
+     * their names; the options have a folder of their own.
+     */
+    @Override
+    protected List<String> generatedFilePatterns() {
+        final String anyApi = "*" + toApiFilename("x").substring(1) + ".go";
+        return List.of(
+                LinguistPatterns.filesIn(outputFolder, apiFileFolder(), anyApi),
+                LinguistPatterns.everythingIn(outputFolder, Path.of(apiFileFolder(), "options").toString()),
+                LinguistPatterns.everythingIn(outputFolder, modelFileFolder()));
     }
 
     @Override

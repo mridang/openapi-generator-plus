@@ -88,6 +88,7 @@ template rust/errors/unprocessable_entity_error.mustache
 template rust/errors/unsupported_media_type_error.mustache
 template rust/event_stream.mustache
 template rust/examples/quickstart.mustache
+template rust/gitattributes.mustache
 template rust/gitignore.mustache
 template rust/header_selector.mustache
 template rust/integer_enum.mustache

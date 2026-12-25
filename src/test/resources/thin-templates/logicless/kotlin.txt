@@ -83,6 +83,7 @@ template kotlin/errors/UnprocessableEntityException.mustache
 template kotlin/errors/UnsupportedMediaTypeException.mustache
 template kotlin/event_stream.mustache
 template kotlin/examples/Quickstart.mustache
+template kotlin/gitattributes.mustache
 template kotlin/gitignore.mustache
 template kotlin/gradle_properties.mustache
 template kotlin/header_selector.mustache

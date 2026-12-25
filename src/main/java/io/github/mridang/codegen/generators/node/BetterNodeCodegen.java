@@ -275,6 +275,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             filePlan.add("makefile.mustache", "", "Makefile");
             filePlan.add("editorconfig.mustache", "", ".editorconfig");
             filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add("gitattributes.mustache", "", ".gitattributes");
         
         filePlan.when(FileCondition.EXAMPLES, () -> {
             /* Outside src/: tsconfig.examples.json compiles it against the built package,

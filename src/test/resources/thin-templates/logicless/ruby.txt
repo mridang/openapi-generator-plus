@@ -102,6 +102,7 @@ template ruby/faraday_rbs.mustache
 template ruby/gem.mustache
 template ruby/gemfile.mustache
 template ruby/gemspec.mustache
+template ruby/gitattributes.mustache
 template ruby/gitignore.mustache
 template ruby/header_selector.mustache
 template ruby/infrastructure_rbs.mustache

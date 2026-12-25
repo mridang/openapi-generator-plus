@@ -68,6 +68,7 @@ template swift/errors/unprocessable_entity_error.mustache
 template swift/errors/unsupported_media_type_error.mustache
 template swift/event_stream.mustache
 template swift/exact_decimal.mustache
+template swift/gitattributes.mustache
 template swift/gitignore.mustache
 template swift/header_selector.mustache
 template swift/indirect.mustache
