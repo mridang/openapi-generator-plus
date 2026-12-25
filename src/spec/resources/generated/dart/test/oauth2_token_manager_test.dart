@@ -2022,7 +2022,11 @@ void main() {
               .getAccessToken(tokenUrl, grant),
           equals('tok1'),
         );
-        await later.revokeToken(revocationUrl);
+        // The scope set exists before the client is injected, and gets it all the same.
+        final last = OAuth2TokenManager()
+          ..restoreToken(saved.single)
+          ..setApiClient(api);
+        await last.revokeToken(revocationUrl);
         expect(api.lastBody, equals('token=tok1&token_type_hint=access_token'));
         expect(api.requestCount, equals(2));
       },

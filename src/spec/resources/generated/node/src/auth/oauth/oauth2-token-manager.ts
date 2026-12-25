@@ -123,6 +123,9 @@ export class OAuth2TokenManager {
   setApiClient(apiClient: ApiClient): void {
     this.apiClient = apiClient;
     this.clock = apiClient.clock ?? systemClock;
+    for (const manager of this.scoped.values()) {
+      manager.setApiClient(apiClient);
+    }
   }
 
   /**

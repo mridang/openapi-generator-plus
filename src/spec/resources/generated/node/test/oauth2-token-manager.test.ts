@@ -2059,7 +2059,11 @@ describe("OAuth2TokenManager saved tokens and revocation", () => {
       await later.forScopes(["read", "write"]).getAccessToken(tokenUrl, grant),
     ).toBe("tok1");
     client.responseBody = "";
-    await later.revokeToken(revocationUrl);
+    /* The scope set exists before the client is injected, and gets it all the same. */
+    const last = new OAuth2TokenManager();
+    last.restoreToken(saved[0]!);
+    last.setApiClient(client);
+    await last.revokeToken(revocationUrl);
     expect(client.lastBody).toBe("token=tok1&token_type_hint=access_token");
     expect(client.callCount).toBe(2);
   });
