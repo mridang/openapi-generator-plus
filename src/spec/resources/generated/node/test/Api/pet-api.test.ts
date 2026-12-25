@@ -1905,7 +1905,7 @@ describe("PetApi doc comments", () => {
   });
 
   // bhv: operations901
-  test("a deprecation marker carries the reason the replacement and the removal date", () => {
+  test("the deprecation marker carries the reason the replacement and the removal date", () => {
     const end = source.indexOf("  async findPetsByStatus(");
     expect(source.slice(source.lastIndexOf("/**", end), end)).toContain(
       "@deprecated This operation is deprecated. Listing by status moved to the paged catalog. " +
@@ -1914,7 +1914,7 @@ describe("PetApi doc comments", () => {
   });
 
   // bhv: operations902
-  test("a pre release operation says so in its documentation", () => {
+  test("the documentation of a pre release operation says so", () => {
     const end = source.indexOf("  async getPetPassport(");
     const doc = source.slice(source.lastIndexOf("/**", end), end);
     expect(doc).toContain(

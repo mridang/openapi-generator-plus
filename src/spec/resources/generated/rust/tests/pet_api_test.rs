@@ -2450,13 +2450,13 @@ fn deprecated_operations_parameters_and_models_carry_the_deprecation_marker() {
     let squash = |text: &str| text.split_whitespace().collect::<String>();
     let api = squash(include_str!("../src/api/pet_api.rs"));
     for operation in ["find_pets_by_status", "get_pet_by_id"] {
-        assert!(
-            api.contains(&format!(
-                "#[deprecated(note=\"Thisoperationisdeprecated.\")]pubasyncfn{}_with_http_info(",
-                operation
-            )),
-            "{operation} must carry #[deprecated(note = ...)]"
-        );
+        let marked = api
+            .split_once(&format!("\")]pubasyncfn{operation}_with_http_info("))
+            .and_then(|(before, _)| before.rsplit_once("#[deprecated(note=\""))
+            .is_some_and(|(_, note)| {
+                note.starts_with("Thisoperationisdeprecated.") && !note.contains('"')
+            });
+        assert!(marked, "{operation} must carry #[deprecated(note = ...)]");
     }
     let options = squash(include_str!(
         "../src/api/options/find_pets_by_status_options.rs"
@@ -2501,7 +2501,7 @@ fn is_marked_deprecated(source: &str, signature: &str) -> bool {
 
 #[test]
 /* bhv: operations901 */
-fn a_deprecation_marker_carries_the_reason_the_replacement_and_the_removal_date() {
+fn the_deprecation_marker_carries_the_reason_the_replacement_and_the_removal_date() {
     let source = include_str!("../src/api/pet_api.rs");
     assert!(source.contains(concat!(
         "This operation is deprecated. Listing by status moved to the paged catalog. ",
@@ -2512,7 +2512,7 @@ fn a_deprecation_marker_carries_the_reason_the_replacement_and_the_removal_date(
 
 #[test]
 /* bhv: operations902 */
-fn a_pre_release_operation_says_so_in_its_documentation() {
+fn the_documentation_of_a_pre_release_operation_says_so() {
     let source = include_str!("../src/api/pet_api.rs");
     assert!(source
         .contains("Pre-release (beta): this operation can change or be removed without notice."));

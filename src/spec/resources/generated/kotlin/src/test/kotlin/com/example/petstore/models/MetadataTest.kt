@@ -396,8 +396,8 @@ class MetadataTest {
 
     @Test
     @Tag("operations901")
-    @DisplayName("a deprecation marker carries the reason the replacement and the removal date")
-    fun aDeprecationMarkerCarriesTheReasonTheReplacementAndTheRemovalDate() {
+    @DisplayName("the deprecation marker carries the reason the replacement and the removal date")
+    fun theDeprecationMarkerCarriesTheReasonTheReplacementAndTheRemovalDate() {
         val api = Class.forName("com.example.petstore.api.PetApi")
         val markers =
             api.declaredMethods
@@ -413,8 +413,8 @@ class MetadataTest {
 
     @Test
     @Tag("operations902")
-    @DisplayName("a pre release operation says so in its documentation")
-    fun aPreReleaseOperationSaysSoInItsDocumentation() {
+    @DisplayName("the documentation of a pre release operation says so")
+    fun theDocumentationOfAPreReleaseOperationSaysSo() {
         val source =
             java.io
                 .File("src")

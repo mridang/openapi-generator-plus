@@ -22,7 +22,7 @@ import org.openapitools.codegen.CodegenProperty;
 class SchemaDefaultsTest {
 
     /** The names of a generator that changes none of them, with the Java spellings. */
-    private static final class PlainHost implements SchemaDefaults.Host {
+    private static class PlainHost implements SchemaDefaults.Host {
         private final ModelDescriptor descriptor;
         private final OpenAPI openAPI = new OpenAPI();
         private final String elementText;
@@ -249,14 +249,19 @@ class SchemaDefaultsTest {
 
     @Test
     void anExampleWritesTheTypedStringThatADefaultInsideAListLeavesOut() {
-        final PlainHost host = new PlainHost();
+        final PlainHost host = new PlainHost() {
+            @Override
+            public String typeText(Schema<?> schema) {
+                return "uuid".equals(schema.getFormat()) ? "java.util.UUID" : super.typeText(schema);
+            }
+        };
         final Schema<?> list = new ArraySchema().items(new StringSchema().format("uuid"));
         final List<Object> value = List.of("6f2c1a34-9b7d-4c55-8a10-2f6e8d3b7c01");
         assertEquals("java.util.List.of(java.util.UUID.fromString(\"6f2c1a34-9b7d-4c55-8a10-2f6e8d3b7c01\"))",
                 SchemaDefaults.ofExamples(host, java.util.Map.of(
                         "new java.util.ArrayList<>(java.util.List.of({0}))", "java.util.List.of({0})"))
                         .exampleLiteral(list, value));
-        assertNull(new SchemaDefaults(new PlainHost(JavaModelDescriptor.DESCRIPTOR, "java.util.UUID"))
-                .containerDefault(new ArraySchema().items(new StringSchema().format("uuid"))._default(value)));
+        assertNull(new SchemaDefaults(host).containerDefault(
+                new ArraySchema().items(new StringSchema().format("uuid"))._default(value)));
     }
 }

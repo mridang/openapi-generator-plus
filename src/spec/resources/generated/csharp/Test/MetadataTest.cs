@@ -899,9 +899,9 @@ public class MetadataTest
         Assert.Contains("\"k\":\"2\"", _serializer.Serialize(metadata), StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "a pre release operation says so in its documentation")]
+    [Fact(DisplayName = "the documentation of a pre release operation says so")]
     [Trait("bhv", "operations902")]
-    public void APreReleaseOperationSaysSoInItsDocumentation()
+    public void TheDocumentationOfAPreReleaseOperationSaysSo()
     {
         var path = Path.Combine(
             ProjectRoot().FullName,

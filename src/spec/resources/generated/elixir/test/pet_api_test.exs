@@ -258,7 +258,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   end
 
   @tag bhv: "operations901"
-  test "a deprecation marker carries the reason the replacement and the removal date" do
+  test "the deprecation marker carries the reason the replacement and the removal date" do
     messages =
       for {{:find_pets_by_status, _arity}, message} <-
             PetstoreClient.Api.PetApi.__info__(:deprecated),
@@ -272,7 +272,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   end
 
   @tag bhv: "operations902"
-  test "a pre release operation says so in its documentation" do
+  test "the documentation of a pre release operation says so" do
     assert Enum.any?(
              function_docs(:get_pet_passport),
              &String.contains?(

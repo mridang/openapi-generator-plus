@@ -2855,7 +2855,7 @@ func TestPetApi_NoOperationOptionsObjectOffersAPerCallAuthenticator(t *testing.T
 }
 
 // bhv: operations901
-func TestPetApi_ADeprecationMarkerCarriesTheReasonTheReplacementAndTheRemovalDate(t *testing.T) {
+func TestPetApi_TheDeprecationMarkerCarriesTheReasonTheReplacementAndTheRemovalDate(t *testing.T) {
 	t.Parallel()
 	doc := declDoc(t, "../pkg/pet_api.go", "FindPetsByStatus")
 	want := "Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. " +
@@ -2866,7 +2866,7 @@ func TestPetApi_ADeprecationMarkerCarriesTheReasonTheReplacementAndTheRemovalDat
 }
 
 // bhv: operations902
-func TestPetApi_APreReleaseOperationSaysSoInItsDocumentation(t *testing.T) {
+func TestPetApi_TheDocumentationOfAPreReleaseOperationSaysSo(t *testing.T) {
 	t.Parallel()
 	doc := declDoc(t, "../pkg/pet_api.go", "GetPetPassport")
 	if want := "Pre-release (beta): this operation can change or be removed without notice."; !strings.Contains(doc, want) {

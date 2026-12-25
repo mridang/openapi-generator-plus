@@ -2579,8 +2579,8 @@ class PetApiTest {
 
   @Test
   @Tag("operations901")
-  @DisplayName("a deprecation marker carries the reason the replacement and the removal date")
-  void aDeprecationMarkerCarriesTheReasonTheReplacementAndTheRemovalDate()
+  @DisplayName("the deprecation marker carries the reason the replacement and the removal date")
+  void theDeprecationMarkerCarriesTheReasonTheReplacementAndTheRemovalDate()
       throws java.io.IOException {
     assertThat(petApiProse())
         .contains(
@@ -2591,8 +2591,8 @@ class PetApiTest {
 
   @Test
   @Tag("operations902")
-  @DisplayName("a pre release operation says so in its documentation")
-  void aPreReleaseOperationSaysSoInItsDocumentation() throws java.io.IOException {
+  @DisplayName("the documentation of a pre release operation says so")
+  void theDocumentationOfAPreReleaseOperationSaysSo() throws java.io.IOException {
     assertThat(petApiProse())
         .contains("Pre-release (beta): this operation can change or be removed without notice.");
   }

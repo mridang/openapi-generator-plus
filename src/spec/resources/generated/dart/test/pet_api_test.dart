@@ -3337,7 +3337,7 @@ void main() {
         'Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.';
 
     test(
-      'a deprecation marker carries the reason the replacement and the removal date',
+      'the deprecation marker carries the reason the replacement and the removal date',
       tags: ['operations901'],
       () {
         expect(markers, contains("$message')\n"));
@@ -3345,7 +3345,7 @@ void main() {
     );
 
     test(
-      'a pre release operation says so in its documentation',
+      'the documentation of a pre release operation says so',
       tags: ['operations902'],
       () {
         expect(

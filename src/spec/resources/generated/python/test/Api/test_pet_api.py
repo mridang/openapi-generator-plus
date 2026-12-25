@@ -1381,7 +1381,7 @@ class TestPetApi:
         assert "deprecated" in inspect.getsource(FindPetsByStatusOptions)
 
     @pytest.mark.bhv("operations901")
-    def test_a_deprecation_marker_carries_the_reason_the_replacement_and_the_removal_date(
+    def test_the_deprecation_marker_carries_the_reason_the_replacement_and_the_removal_date(
         self,
     ) -> None:
         assert (
@@ -1391,7 +1391,7 @@ class TestPetApi:
         ) in str(PetApi.find_pets_by_status.__doc__)
 
     @pytest.mark.bhv("operations902")
-    def test_a_pre_release_operation_says_so_in_its_documentation(self) -> None:
+    def test_the_documentation_of_a_pre_release_operation_says_so(self) -> None:
         assert (
             "Pre-release (beta): this operation can change or be removed without notice."
             in str(PetApi.get_pet_passport.__doc__)

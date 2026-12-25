@@ -79,8 +79,8 @@ final class PetApiTests {
     }
 
     // bhv: operations901
-    @Test("a deprecation marker carries the reason the replacement and the removal date")
-    func testADeprecationMarkerCarriesTheReasonTheReplacementAndTheRemovalDate() throws {
+    @Test("the deprecation marker carries the reason the replacement and the removal date")
+    func testTheDeprecationMarkerCarriesTheReasonTheReplacementAndTheRemovalDate() throws {
         let source = try String(
             contentsOf: apiSourceDirectory().appendingPathComponent("PetApi.swift"), encoding: .utf8)
         let marker =
@@ -90,8 +90,8 @@ final class PetApiTests {
     }
 
     // bhv: operations902
-    @Test("a pre release operation says so in its documentation")
-    func testAPreReleaseOperationSaysSoInItsDocumentation() throws {
+    @Test("the documentation of a pre release operation says so")
+    func testTheDocumentationOfAPreReleaseOperationSaysSo() throws {
         let block = try leadingDocBlock(before: "public func getPetPassport(", in: "PetApi.swift")
         #expect(
             block.contains(where: {

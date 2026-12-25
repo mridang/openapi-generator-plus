@@ -3383,10 +3383,10 @@ public class PetApiTest
     }
 
     [Fact(
-        DisplayName = "a deprecation marker carries the reason the replacement and the removal date"
+        DisplayName = "the deprecation marker carries the reason the replacement and the removal date"
     )]
     [Trait("bhv", "operations901")]
-    public void ADeprecationMarkerCarriesTheReasonTheReplacementAndTheRemovalDate()
+    public void TheDeprecationMarkerCarriesTheReasonTheReplacementAndTheRemovalDate()
     {
         var method = typeof(PetApi).GetMethod("FindPetsByStatusAsync");
         var marker = (ObsoleteAttribute?)

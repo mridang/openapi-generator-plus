@@ -388,8 +388,8 @@ class MetadataTest {
 
     @Test
     @Tag("operations901")
-    @DisplayName("a deprecation marker carries the reason the replacement and the removal date")
-    fun aDeprecationMarkerCarriesTheReasonTheReplacementAndTheRemovalDate() {
+    @DisplayName("the deprecation marker carries the reason the replacement and the removal date")
+    fun theDeprecationMarkerCarriesTheReasonTheReplacementAndTheRemovalDate() {
         val api = Class.forName("{{apiPackage}}.PetApi")
         val markers = api.declaredMethods.filter { it.name == "findPetsByStatus" && !it.isSynthetic }
             .map { it.getAnnotation(Deprecated::class.java)?.message }
@@ -402,8 +402,8 @@ class MetadataTest {
 
     @Test
     @Tag("operations902")
-    @DisplayName("a pre release operation says so in its documentation")
-    fun aPreReleaseOperationSaysSoInItsDocumentation() {
+    @DisplayName("the documentation of a pre release operation says so")
+    fun theDocumentationOfAPreReleaseOperationSaysSo() {
         val source = java.io.File("src").walkTopDown().first { it.name == "PetApi.kt" }.readText()
         assertTrue(source.contains("Pre-release (beta): this operation can change or be removed without notice."))
     }
