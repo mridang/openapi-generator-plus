@@ -1558,8 +1558,8 @@ describe('PetApi doc comments', () => {
   // bhv: langnode013
   test('an operations options argument is documented', () => {
     for (const [operation, line] of [
-    ['deletePet', '* @param options options for query, header, form, and cookie parameters\n'],
-    ['getPetSummary', '* @param options options for query, header, form, and cookie parameters\n'],
+    ['deletePet', '* @param options The query, header, form and cookie parameters.\n'],
+    ['getPetSummary', '* @param options The query, header, form and cookie parameters.\n'],
   ] as const) {
       const start = source.lastIndexOf('/**', source.indexOf(`  async ${operation}(`));
       const doc = source.slice(start, source.indexOf(`  async ${operation}(`));

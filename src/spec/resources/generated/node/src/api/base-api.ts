@@ -255,7 +255,8 @@ export abstract class BaseApi {
    *   undefined to use the client-level authenticator
    * @param rawBody whether the body is `format: binary` bytes sent unchanged
    * @param returnKind how a non-JSON success body is read: `string` for a plain
-   *   string return, `binary` for a `format: binary` return, `union` for the success bodies
+   *   string return, `binary` for a `format: binary` return, `byte` for a
+   *   `format: byte` return, `union` for the success bodies
    *   of several statuses, `model` otherwise
    * @param operationName the operation name, used in error messages
    * @param requestOptions per-call options: its `signal` cancels this call and is
@@ -282,7 +283,7 @@ export abstract class BaseApi {
     returnType: ((json: unknown, statusCode: number) => T) | null,
     auth?: Authenticator | null,
     rawBody = false,
-    returnKind?: "model" | "string" | "binary" | "union",
+    returnKind?: "model" | "string" | "binary" | "byte" | "union",
     operationName = "",
     requestOptions?: RequestOptions,
     errorSchemas?: ErrorSchemas,
@@ -598,7 +599,7 @@ export abstract class BaseApi {
     returnType: ((json: unknown, statusCode: number) => T) | null,
     auth: Authenticator | null | undefined,
     rawBody: boolean,
-    returnKind: "model" | "string" | "binary" | "union" | undefined,
+    returnKind: "model" | "string" | "binary" | "byte" | "union" | undefined,
     operationName: string,
     requestOptions: RequestOptions | undefined,
     errorSchemas: ErrorSchemas | undefined,
@@ -1109,7 +1110,8 @@ export abstract class BaseApi {
    *   undefined to use the client-level authenticator
    * @param rawBody whether the body is `format: binary` bytes sent unchanged
    * @param returnKind how a non-JSON success body is read: `string` for a plain
-   *   string return, `binary` for a `format: binary` return, `union` for the success bodies
+   *   string return, `binary` for a `format: binary` return, `byte` for a
+   *   `format: byte` return, `union` for the success bodies
    *   of several statuses, `model` otherwise
    * @param operationName the operation name, used in error messages
    * @param requestOptions per-call options: its `signal` cancels this call and is
@@ -1136,7 +1138,7 @@ export abstract class BaseApi {
     returnType: ((json: unknown, statusCode: number) => T) | null,
     auth?: Authenticator | null,
     rawBody = false,
-    returnKind?: "model" | "string" | "binary" | "union",
+    returnKind?: "model" | "string" | "binary" | "byte" | "union",
     operationName = "",
     requestOptions?: RequestOptions,
     errorSchemas?: ErrorSchemas,
@@ -1468,7 +1470,7 @@ export abstract class BaseApi {
     headers: ResponseHeaders,
     body: string,
     returnType: (json: unknown, statusCode: number) => T,
-    returnKind: "model" | "string" | "binary" | "union" | undefined,
+    returnKind: "model" | "string" | "binary" | "byte" | "union" | undefined,
     operationName: string,
   ): T {
     const respContentType =
@@ -1489,10 +1491,15 @@ export abstract class BaseApi {
       return (carriesText
         ? body
         : utf8Text(base64Decode(body))) as unknown as T;
-    } else if (returnKind === "binary" && isJson) {
+    } else if (
+      isJson &&
+      (returnKind === "binary" ||
+        (returnKind === "byte" && !body.trimStart().startsWith('"')))
+    ) {
       /* A binary return takes the body bytes even when the server answered
        * with a JSON document (content negotiation): the transport keeps JSON
-       * text verbatim, so its UTF-8 bytes are the body, never a parsed value. */
+       * text verbatim, so its UTF-8 bytes are the body, never a parsed value.
+       * A byte return reads only a JSON string as base64. */
       return utf8Bytes(body) as unknown as T;
     } else if (!isJson) {
       /* The transport stores text bodies verbatim but base64-encodes
@@ -1516,7 +1523,11 @@ export abstract class BaseApi {
         /* The transport carries a binary body as base64 text: it is handed over
          * as a format: byte value, which decodes to the bytes. */
         return returnType(body, statusCode);
-      } else if (returnKind !== "model" && returnKind !== "union") {
+      } else if (
+        returnKind !== "model" &&
+        returnKind !== "byte" &&
+        returnKind !== "union"
+      ) {
         return base64Decode(body) as unknown as T;
       } else {
         throw new SerializationException(

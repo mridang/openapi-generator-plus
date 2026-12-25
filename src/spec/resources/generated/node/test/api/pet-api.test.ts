@@ -1898,11 +1898,11 @@ describe("PetApi doc comments", () => {
     for (const [operation, line] of [
       [
         "deletePet",
-        "* @param options options for query, header, form, and cookie parameters\n",
+        "* @param options The query, header, form and cookie parameters.\n",
       ],
       [
         "getPetSummary",
-        "* @param options options for query, header, form, and cookie parameters\n",
+        "* @param options The query, header, form and cookie parameters.\n",
       ],
     ] as const) {
       const start = source.lastIndexOf(

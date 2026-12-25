@@ -2536,7 +2536,7 @@ func TestBaseApi_QueryFormAndMultipartPartsAreSentInDeclarationOrder(t *testing.
 	}
 	defer func() { _ = file.Close() }()
 	_, _ = file.WriteString("data")
-	docType, notes := options.UploadPetDocumentDocumentType("passport"), "n"
+	docType, notes := "passport", "n"
 	_, _ = api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{
 		File: petstore.BodyFromReader(file), DocumentType: &docType, Notes: &notes,
 	})

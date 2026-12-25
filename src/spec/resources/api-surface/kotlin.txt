@@ -811,6 +811,8 @@ com/example/petstore/api/StoreApi: public fun exportOrderLinesStream (Lcom/examp
 com/example/petstore/api/StoreApi: public fun exportOrderPartsStream (Lcom/example/petstore/api/options/ExportOrderPartsOptions;Lcom/example/petstore/StreamOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun exportOrdersSequenceStream (Lcom/example/petstore/api/options/ExportOrdersSequenceOptions;Lcom/example/petstore/StreamOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun exportOrdersStream (Lcom/example/petstore/api/options/ExportOrdersOptions;Lcom/example/petstore/StreamOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApi: public fun exportShelves (Lcom/example/petstore/api/options/ExportShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApi: public fun exportShelvesWithHttpInfo (Lcom/example/petstore/api/options/ExportShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun followOrders (Lcom/example/petstore/api/options/FollowOrdersOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun followOrdersStream (Lcom/example/petstore/api/options/FollowOrdersOptions;Lcom/example/petstore/StreamOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun followOrdersWithHttpInfo (Lcom/example/petstore/api/options/FollowOrdersOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -901,6 +903,8 @@ com/example/petstore/api/StoreApiInterface: public abstract fun exportOrderLines
 com/example/petstore/api/StoreApiInterface: public abstract fun exportOrderPartsStream (Lcom/example/petstore/api/options/ExportOrderPartsOptions;Lcom/example/petstore/StreamOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun exportOrdersSequenceStream (Lcom/example/petstore/api/options/ExportOrdersSequenceOptions;Lcom/example/petstore/StreamOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun exportOrdersStream (Lcom/example/petstore/api/options/ExportOrdersOptions;Lcom/example/petstore/StreamOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApiInterface: public abstract fun exportShelves (Lcom/example/petstore/api/options/ExportShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApiInterface: public abstract fun exportShelvesWithHttpInfo (Lcom/example/petstore/api/options/ExportShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun followOrders (Lcom/example/petstore/api/options/FollowOrdersOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun followOrdersStream (Lcom/example/petstore/api/options/FollowOrdersOptions;Lcom/example/petstore/StreamOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun followOrdersWithHttpInfo (Lcom/example/petstore/api/options/FollowOrdersOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -1146,6 +1150,13 @@ com/example/petstore/api/options/ExportOrdersSequenceOptions: public final fun g
 com/example/petstore/api/options/ExportOrdersSequenceOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/ExportOrdersSequenceOptions: public fun <init> ()V
 com/example/petstore/api/options/ExportOrdersSequenceOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
+com/example/petstore/api/options/ExportShelvesOptions: public final fun getHeaders ()Ljava/util/Map;
+com/example/petstore/api/options/ExportShelvesOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/ExportShelvesOptions: public final fun getRawBody ()Ljava/util/Map;
+com/example/petstore/api/options/ExportShelvesOptions: public final fun getRawQuery ()Ljava/lang/String;
+com/example/petstore/api/options/ExportShelvesOptions: public final fun getTimeout ()Ljava/lang/Long;
+com/example/petstore/api/options/ExportShelvesOptions: public fun <init> ()V
+com/example/petstore/api/options/ExportShelvesOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
 com/example/petstore/api/options/FindPetsBornOnOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/FindPetsBornOnOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/FindPetsBornOnOptions: public final fun getRawBody ()Ljava/util/Map;
@@ -3510,6 +3521,20 @@ com/example/petstore/models/EpisodeEntry: public fun equals (Ljava/lang/Object;)
 com/example/petstore/models/EpisodeEntry: public fun hashCode ()I
 com/example/petstore/models/EpisodeEntry: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/EpisodeEntry: public static final field Companion Lcom/example/petstore/models/EpisodeEntry$Companion;
+com/example/petstore/models/ExportShelvesResponse$Companion: public final fun fromByteArray ([B)Lcom/example/petstore/models/ExportShelvesResponse;
+com/example/petstore/models/ExportShelvesResponse$Companion: public final fun fromReservationReceipt (Lcom/example/petstore/models/ReservationReceipt;)Lcom/example/petstore/models/ExportShelvesResponse;
+com/example/petstore/models/ExportShelvesResponse$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/ExportShelvesResponse: public final fun asByteArray ()[B
+com/example/petstore/models/ExportShelvesResponse: public final fun asReservationReceipt ()Lcom/example/petstore/models/ReservationReceipt;
+com/example/petstore/models/ExportShelvesResponse: public final fun getActualInstance ()Ljava/lang/Object;
+com/example/petstore/models/ExportShelvesResponse: public final fun isByteArray ()Z
+com/example/petstore/models/ExportShelvesResponse: public final fun isReservationReceipt ()Z
+com/example/petstore/models/ExportShelvesResponse: public fun <init> ()V
+com/example/petstore/models/ExportShelvesResponse: public fun <init> (Ljava/lang/Object;)V
+com/example/petstore/models/ExportShelvesResponse: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/ExportShelvesResponse: public fun hashCode ()I
+com/example/petstore/models/ExportShelvesResponse: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/ExportShelvesResponse: public static final field Companion Lcom/example/petstore/models/ExportShelvesResponse$Companion;
 com/example/petstore/models/FormatDefaults$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/FormatDefaults: public final fun component1 ()Lkotlin/uuid/Uuid;
 com/example/petstore/models/FormatDefaults: public final fun component10 ()Ljava/time/LocalDate;
@@ -6072,6 +6097,7 @@ public final class com/example/petstore/api/options/ExportOrderLinesOptions
 public final class com/example/petstore/api/options/ExportOrderPartsOptions
 public final class com/example/petstore/api/options/ExportOrdersOptions
 public final class com/example/petstore/api/options/ExportOrdersSequenceOptions
+public final class com/example/petstore/api/options/ExportShelvesOptions
 public final class com/example/petstore/api/options/FindPetsBornOnOptions
 public final class com/example/petstore/api/options/FindPetsByStatusOptions
 public final class com/example/petstore/api/options/FollowOrdersOptions
@@ -6418,6 +6444,8 @@ public final class com/example/petstore/models/EpisodeEntry
 public final class com/example/petstore/models/EpisodeEntry$Companion
 public final class com/example/petstore/models/EpisodeEntry$TypeEnum : java/lang/Enum
 public final class com/example/petstore/models/EpisodeEntry$TypeEnum$Companion
+public final class com/example/petstore/models/ExportShelvesResponse
+public final class com/example/petstore/models/ExportShelvesResponse$Companion
 public final class com/example/petstore/models/FormatDefaults
 public final class com/example/petstore/models/FormatDefaults$Companion
 public final class com/example/petstore/models/Freeform

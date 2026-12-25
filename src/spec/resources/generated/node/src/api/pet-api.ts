@@ -2713,7 +2713,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
       (json: unknown) => ObjectSerializer.decodeBase64(json as string),
       this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
       false,
-      "model",
+      "byte",
       "getPetAvatarThumbnail",
       requestOptions,
       undefined,

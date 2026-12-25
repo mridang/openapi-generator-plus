@@ -58,7 +58,7 @@ class SlotChoice {
         'Cannot serialize SlotChoice: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is TextChoice || v is NumberChoice || false)) {
       throw SerializationException(
         'Cannot serialize SlotChoice: ${v.runtimeType} is not a variant of SlotChoice',

@@ -1579,7 +1579,7 @@ test('a nested multipart part keeps the property order and ends with its delimit
         }
     );
     $part = new \PetstoreClient\EncodedPart(
-        ['zeta' => '1', 'alpha' => '2'],
+        new \PetstoreClient\Models\Medication('1', '2'),
         'multipart/mixed',
         [],
         ['named' => [], 'prefix' => [], 'item' => null]
@@ -1591,8 +1591,8 @@ test('a nested multipart part keeps the property order and ends with its delimit
     expect(preg_match('~multipart/mixed; boundary="?([0-9a-f-]{36})~', $sent, $found))->toBe(1);
     $inner = $found[1] ?? '';
     expect($sent)->toContain(
-        "\r\n\r\n--{$inner}\r\nContent-Disposition: form-data; name=\"zeta\"\r\n\r\n1\r\n"
-        . "--{$inner}\r\nContent-Disposition: form-data; name=\"alpha\"\r\n\r\n2\r\n--{$inner}--\r\n\r\n--"
+        "\r\n\r\n--{$inner}\r\nContent-Disposition: form-data; name=\"drugName\"\r\n\r\n1\r\n"
+        . "--{$inner}\r\nContent-Disposition: form-data; name=\"dosage\"\r\n\r\n2\r\n--{$inner}--\r\n\r\n--"
     );
 })->group('langphp862');
 

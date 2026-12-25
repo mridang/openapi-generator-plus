@@ -1456,9 +1456,7 @@ class PetApiTest {
     final byte[][] capturedBody = new byte[1][];
     HttpServer server = startWireCaptureServer(capturedBody);
     try {
-      Map<String, Object> fields = new java.util.LinkedHashMap<>();
-      fields.put("zeta", "1");
-      fields.put("alpha", "2");
+      var fields = new com.example.petstore.models.Medication("1").toBuilder().dosage("2").build();
       var nested = new ObjectSerializer.NestedEncoding(Map.of(), List.of(), null);
       new DefaultApiClient()
           .sendRequest(
@@ -1475,10 +1473,10 @@ class PetApiTest {
           .contains(
               "\r\n\r\n--"
                   + inner
-                  + "\r\nContent-Disposition: form-data; name=\"zeta\"\r\n\r\n1\r\n"
+                  + "\r\nContent-Disposition: form-data; name=\"drugName\"\r\n\r\n1\r\n"
                   + "--"
                   + inner
-                  + "\r\nContent-Disposition: form-data; name=\"alpha\"\r\n\r\n2\r\n"
+                  + "\r\nContent-Disposition: form-data; name=\"dosage\"\r\n\r\n2\r\n"
                   + "--"
                   + inner
                   + "--\r\n\r\n--");

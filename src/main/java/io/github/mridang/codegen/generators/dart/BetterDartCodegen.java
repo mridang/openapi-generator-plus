@@ -722,6 +722,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             return "deserializeMapFromJson(body, " + elementDecoder(mapOf.value(), generated)
                     + ") as " + type;
         }
+        if (node instanceof TypeNode.Scalar scalar && scalar.kind() == TypeNode.ScalarKind.BYTES) {
+            return "decodeBody(body, (e) => decodeBase64(e as String))";
+        }
         return "deserializeRaw(body) as " + type;
     }
 

@@ -10,6 +10,8 @@ com.example.petstore.ApiClient: public default com.example.petstore.ApiStreamRes
 com.example.petstore.ApiClient: public default com.example.petstore.ApiStreamResponse sendStreaming(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.util.function.Supplier<java.util.Map<java.lang.String, java.lang.String>>)
 com.example.petstore.ApiClient: public default com.example.petstore.ApiStreamResponse sendStreaming(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, java.lang.Integer, java.lang.Integer, java.lang.Integer, java.util.function.Supplier<java.util.Map<java.lang.String, java.lang.String>>, java.util.function.Consumer<com.example.petstore.RetryInfo>)
 com.example.petstore.ApiClient: public default com.example.petstore.Clock clock()
+com.example.petstore.ApiClient: public default java.lang.Integer maxRetries()
+com.example.petstore.ApiClient: public default java.lang.Integer timeoutMillis()
 com.example.petstore.ApiClient: public default java.lang.String idempotencyHeader()
 com.example.petstore.ApiClient: public default void close()
 com.example.petstore.ApiHttpResponse$ResponseHeaders: public boolean equals(java.lang.Object)
@@ -188,6 +190,8 @@ com.example.petstore.DefaultApiClient: public com.example.petstore.ApiStreamResp
 com.example.petstore.DefaultApiClient: public com.example.petstore.Clock clock()
 com.example.petstore.DefaultApiClient: public com.example.petstore.DefaultApiClient()
 com.example.petstore.DefaultApiClient: public com.example.petstore.DefaultApiClient(com.example.petstore.TransportOptions)
+com.example.petstore.DefaultApiClient: public java.lang.Integer maxRetries()
+com.example.petstore.DefaultApiClient: public java.lang.Integer timeoutMillis()
 com.example.petstore.DefaultApiClient: public java.lang.String idempotencyHeader()
 com.example.petstore.DefaultApiClient: public void close()
 com.example.petstore.JsonLinesStream: public T next()
@@ -1112,6 +1116,8 @@ com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.exa
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Defaults> getDefaultsWithHttpInfo(com.example.petstore.api.options.GetDefaultsOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Department> getDepartmentWithHttpInfo()
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Department> getDepartmentWithHttpInfo(com.example.petstore.api.options.GetDepartmentOptions)
+com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.ExportShelvesResponse> exportShelvesWithHttpInfo()
+com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.ExportShelvesResponse> exportShelvesWithHttpInfo(com.example.petstore.api.options.ExportShelvesOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.File2> planShelvesWithHttpInfo(com.example.petstore.api.options.PlanShelvesOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Memo> getMemoWithHttpInfo(java.lang.String)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Memo> getMemoWithHttpInfo(java.lang.String, com.example.petstore.api.StoreApi$GetMemoServer, com.example.petstore.api.options.GetMemoOptions)
@@ -1200,6 +1206,8 @@ com.example.petstore.api.StoreApi: public com.example.petstore.models.Defaults g
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Defaults getDefaults(com.example.petstore.api.options.GetDefaultsOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Department getDepartment()
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Department getDepartment(com.example.petstore.api.options.GetDepartmentOptions)
+com.example.petstore.api.StoreApi: public com.example.petstore.models.ExportShelvesResponse exportShelves()
+com.example.petstore.api.StoreApi: public com.example.petstore.models.ExportShelvesResponse exportShelves(com.example.petstore.api.options.ExportShelvesOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.File2 planShelves(com.example.petstore.api.options.PlanShelvesOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Memo getMemo(java.lang.String)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Memo getMemo(java.lang.String, com.example.petstore.api.StoreApi$GetMemoServer, com.example.petstore.api.options.GetMemoOptions)
@@ -1268,6 +1276,7 @@ com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.CountShelvesResponse> countShelvesWithHttpInfo(com.example.petstore.api.options.CountShelvesOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Defaults> getDefaultsWithHttpInfo(com.example.petstore.api.options.GetDefaultsOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Department> getDepartmentWithHttpInfo(com.example.petstore.api.options.GetDepartmentOptions)
+com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.ExportShelvesResponse> exportShelvesWithHttpInfo(com.example.petstore.api.options.ExportShelvesOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.File2> planShelvesWithHttpInfo(com.example.petstore.api.options.PlanShelvesOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Memo> getMemoWithHttpInfo(java.lang.String, com.example.petstore.api.StoreApi$GetMemoServer, com.example.petstore.api.options.GetMemoOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Memo> patchMemoWithHttpInfo(java.lang.String, com.example.petstore.models.Memo, com.example.petstore.api.options.PatchMemoOptions)
@@ -1315,6 +1324,7 @@ com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.CountShelvesResponse countShelves(com.example.petstore.api.options.CountShelvesOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.Defaults getDefaults(com.example.petstore.api.options.GetDefaultsOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.Department getDepartment(com.example.petstore.api.options.GetDepartmentOptions)
+com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.ExportShelvesResponse exportShelves(com.example.petstore.api.options.ExportShelvesOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.File2 planShelves(com.example.petstore.api.options.PlanShelvesOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.Memo getMemo(java.lang.String, com.example.petstore.api.StoreApi$GetMemoServer, com.example.petstore.api.options.GetMemoOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.Memo patchMemo(java.lang.String, com.example.petstore.models.Memo, com.example.petstore.api.options.PatchMemoOptions)
@@ -1353,6 +1363,7 @@ com.example.petstore.api.StoreApiInterface: public default com.example.petstore.
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.CountShelvesResponse> countShelvesWithHttpInfo()
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.Defaults> getDefaultsWithHttpInfo()
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.Department> getDepartmentWithHttpInfo()
+com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.ExportShelvesResponse> exportShelvesWithHttpInfo()
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.Memo> getMemoWithHttpInfo(java.lang.String)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.Memo> getMemoWithHttpInfo(java.lang.String, com.example.petstore.api.options.GetMemoOptions)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.Memo> patchMemoWithHttpInfo(java.lang.String, com.example.petstore.models.Memo)
@@ -1398,6 +1409,7 @@ com.example.petstore.api.StoreApiInterface: public default com.example.petstore.
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.models.CountShelvesResponse countShelves()
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.models.Defaults getDefaults()
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.models.Department getDepartment()
+com.example.petstore.api.StoreApiInterface: public default com.example.petstore.models.ExportShelvesResponse exportShelves()
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.models.Memo getMemo(java.lang.String)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.models.Memo getMemo(java.lang.String, com.example.petstore.api.options.GetMemoOptions)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.models.Memo patchMemo(java.lang.String, com.example.petstore.models.Memo)
@@ -1702,6 +1714,17 @@ com.example.petstore.api.options.ExportOrdersSequenceOptions: public java.lang.I
 com.example.petstore.api.options.ExportOrdersSequenceOptions: public java.lang.String rawQuery()
 com.example.petstore.api.options.ExportOrdersSequenceOptions: public java.util.Map<java.lang.String, java.lang.Object> rawBody()
 com.example.petstore.api.options.ExportOrdersSequenceOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
+com.example.petstore.api.options.ExportShelvesOptions: public com.example.petstore.api.options.ExportShelvesOptions headers(java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.api.options.ExportShelvesOptions: public com.example.petstore.api.options.ExportShelvesOptions maxRetries(java.lang.Integer)
+com.example.petstore.api.options.ExportShelvesOptions: public com.example.petstore.api.options.ExportShelvesOptions rawBody(java.util.Map<java.lang.String, java.lang.Object>)
+com.example.petstore.api.options.ExportShelvesOptions: public com.example.petstore.api.options.ExportShelvesOptions rawQuery(java.lang.String)
+com.example.petstore.api.options.ExportShelvesOptions: public com.example.petstore.api.options.ExportShelvesOptions timeout(java.lang.Integer)
+com.example.petstore.api.options.ExportShelvesOptions: public com.example.petstore.api.options.ExportShelvesOptions()
+com.example.petstore.api.options.ExportShelvesOptions: public java.lang.Integer maxRetries()
+com.example.petstore.api.options.ExportShelvesOptions: public java.lang.Integer timeout()
+com.example.petstore.api.options.ExportShelvesOptions: public java.lang.String rawQuery()
+com.example.petstore.api.options.ExportShelvesOptions: public java.util.Map<java.lang.String, java.lang.Object> rawBody()
+com.example.petstore.api.options.ExportShelvesOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.api.options.FindPetsBornOnOptions: public com.example.petstore.api.options.FindPetsBornOnOptions headers(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.options.FindPetsBornOnOptions: public com.example.petstore.api.options.FindPetsBornOnOptions maxRetries(java.lang.Integer)
 com.example.petstore.api.options.FindPetsBornOnOptions: public com.example.petstore.api.options.FindPetsBornOnOptions rawBody(java.util.Map<java.lang.String, java.lang.Object>)
@@ -4427,6 +4450,15 @@ com.example.petstore.models.EpisodeEntry: public final java.lang.String legacyCo
 com.example.petstore.models.EpisodeEntry: public int hashCode()
 com.example.petstore.models.EpisodeEntry: public java.lang.String toString()
 com.example.petstore.models.EpisodeEntry: public static com.example.petstore.models.EpisodeEntry$Builder builder()
+com.example.petstore.models.ExportShelvesResponse: public boolean equals(java.lang.Object)
+com.example.petstore.models.ExportShelvesResponse: public boolean isReservationReceipt()
+com.example.petstore.models.ExportShelvesResponse: public com.example.petstore.models.ExportShelvesResponse(java.lang.Object)
+com.example.petstore.models.ExportShelvesResponse: public int hashCode()
+com.example.petstore.models.ExportShelvesResponse: public java.lang.Object getActualInstance()
+com.example.petstore.models.ExportShelvesResponse: public java.lang.String toString()
+com.example.petstore.models.ExportShelvesResponse: public java.util.Optional<com.example.petstore.models.ReservationReceipt> asReservationReceipt()
+com.example.petstore.models.ExportShelvesResponse: public static com.example.petstore.models.ExportShelvesResponse ofByteArray(byte[])
+com.example.petstore.models.ExportShelvesResponse: public static com.example.petstore.models.ExportShelvesResponse ofReservationReceipt(com.example.petstore.models.ReservationReceipt)
 com.example.petstore.models.File$Builder: public com.example.petstore.models.File build()
 com.example.petstore.models.File$Builder: public com.example.petstore.models.File$Builder size(java.lang.Long)
 com.example.petstore.models.File2$Builder: public com.example.petstore.models.File2 build()
@@ -6683,6 +6715,7 @@ public class com.example.petstore.models.Employee
 public class com.example.petstore.models.EnumFlags
 public class com.example.petstore.models.Environment
 public class com.example.petstore.models.EpisodeEntry extends com.example.petstore.models.CatalogEntry
+public class com.example.petstore.models.ExportShelvesResponse
 public class com.example.petstore.models.File
 public class com.example.petstore.models.File2
 public class com.example.petstore.models.FormatDefaults
@@ -6912,6 +6945,7 @@ public final class com.example.petstore.api.options.ExportOrderLinesOptions
 public final class com.example.petstore.api.options.ExportOrderPartsOptions
 public final class com.example.petstore.api.options.ExportOrdersOptions
 public final class com.example.petstore.api.options.ExportOrdersSequenceOptions
+public final class com.example.petstore.api.options.ExportShelvesOptions
 public final class com.example.petstore.api.options.FindPetsBornOnOptions
 public final class com.example.petstore.api.options.FindPetsByStatusOptions
 public final class com.example.petstore.api.options.FollowOrdersOptions

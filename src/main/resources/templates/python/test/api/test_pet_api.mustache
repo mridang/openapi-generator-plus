@@ -1615,19 +1615,20 @@ class TestPetApiErrorHandling:
     def test_no_operation_options_object_offers_a_per_call_authenticator(self) -> None:
         import inspect
 
-        expected = (
-            'per-call options: the query, header, form and cookie parameters,'
-            ' and an optional timeout, extra headers and retry budget for this call'
+        settings = 'The per-call timeout, retry count, headers and raw query.'
+        parameters = (
+            'The query, header, form and cookie parameters,'
+            ' and the per-call timeout, retry count, headers and raw query.'
         )
         methods = [
-            PetApi.add_pet,
-            PetApi.add_pet_with_http_info,
-            PetApi.delete_pet,
-            PetApi.delete_pet_with_http_info,
-            PetApi.get_pet_by_name,
-            PetApi.get_pet_by_name_with_http_info,
+            (PetApi.add_pet, settings),
+            (PetApi.add_pet_with_http_info, settings),
+            (PetApi.delete_pet, parameters),
+            (PetApi.delete_pet_with_http_info, parameters),
+            (PetApi.get_pet_by_name, parameters),
+            (PetApi.get_pet_by_name_with_http_info, parameters),
         ]
-        for method in methods:
+        for method, expected in methods:
             doc = inspect.getdoc(method)
             assert doc is not None
             lines = [line.strip() for line in doc.splitlines() if line.strip().startswith(':param options:')]

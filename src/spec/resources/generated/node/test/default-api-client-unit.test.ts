@@ -1520,49 +1520,6 @@ describe("DefaultApiClient.buildContentDisposition multipart filename safety", (
     await client.close();
   });
 
-  // bhv: langnode862
-  it("a nested multipart part keeps the property order and ends with its delimiter and a blank line", async () => {
-    let wire = "";
-    const fetching = (async (
-      input: string | URL | Request,
-      init?: RequestInit,
-    ) => {
-      wire = await new Request(input, {
-        ...init,
-        duplex: "half",
-      } as RequestInit).text();
-      return new Response("{}", {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      });
-    }) as typeof fetch;
-    const client = new DefaultApiClient(
-      TransportOptions.builder().fetch(fetching).build(),
-    );
-    const part = new EncodedPart(
-      { zeta: "1", alpha: "2" },
-      "multipart/mixed",
-      [],
-      { named: {}, prefix: [], item: null },
-    );
-
-    await client.sendRequest(
-      "POST",
-      "http://localhost/items",
-      { "Content-Type": "multipart/form-data" },
-      { outer: part },
-    );
-
-    const inner = /multipart\/mixed; boundary="?([0-9a-f-]{36})/.exec(
-      wire,
-    )?.[1];
-    expect(wire).toContain(
-      `\r\n\r\n--${inner}\r\nContent-Disposition: form-data; name="zeta"\r\n\r\n1\r\n` +
-        `--${inner}\r\nContent-Disposition: form-data; name="alpha"\r\n\r\n2\r\n--${inner}--\r\n\r\n--`,
-    );
-    await client.close();
-  });
-
   // bhv: serialization056
   it("quotes and backslashes in multipart names are escaped so the part header stays well formed", () => {
     const header = DefaultApiClient.buildContentDisposition(

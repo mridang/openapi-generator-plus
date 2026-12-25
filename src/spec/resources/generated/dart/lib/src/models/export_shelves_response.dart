@@ -48,7 +48,7 @@ class ExportShelvesResponse {
         'Cannot serialize ExportShelvesResponse: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is Uint8List || v is ReservationReceipt || false)) {
       throw SerializationException(
         'Cannot serialize ExportShelvesResponse: ${v.runtimeType} is not a variant of ExportShelvesResponse',

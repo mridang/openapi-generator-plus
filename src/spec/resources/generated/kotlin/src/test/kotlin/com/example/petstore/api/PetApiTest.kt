@@ -2438,7 +2438,7 @@ class PetApiTest {
                     respond("{}", HttpStatusCode.OK, headersOf("Content-Type", "application/json"))
                 }
             val nested = ValueSerializer.NestedEncoding(emptyMap(), emptyList(), null)
-            val part = ValueSerializer.EncodedPart(linkedMapOf("zeta" to "1", "alpha" to "2"), "multipart/mixed", emptyMap(), nested)
+            val part = ValueSerializer.EncodedPart(Medication(drugName = "1", dosage = "2"), "multipart/mixed", emptyMap(), nested)
 
             runBlocking {
                 DefaultApiClient(HttpClient(engine))
@@ -2448,8 +2448,8 @@ class PetApiTest {
             val inner = Regex("multipart/mixed; boundary=\"?([0-9a-f-]{36})").find(body)!!.groupValues[1]
             assertTrue(
                 body.contains(
-                    "\r\n\r\n--$inner\r\nContent-Disposition: form-data; name=\"zeta\"\r\n\r\n1\r\n" +
-                        "--$inner\r\nContent-Disposition: form-data; name=\"alpha\"\r\n\r\n2\r\n--$inner--\r\n\r\n--",
+                    "\r\n\r\n--$inner\r\nContent-Disposition: form-data; name=\"drugName\"\r\n\r\n1\r\n" +
+                        "--$inner\r\nContent-Disposition: form-data; name=\"dosage\"\r\n\r\n2\r\n--$inner--\r\n\r\n--",
                 ),
                 body,
             )

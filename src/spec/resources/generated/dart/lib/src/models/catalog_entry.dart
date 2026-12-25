@@ -58,7 +58,7 @@ class CatalogEntry {
         'Cannot serialize CatalogEntry: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is TrackEntry || v is EpisodeEntry || false)) {
       throw SerializationException(
         'Cannot serialize CatalogEntry: ${v.runtimeType} is not a variant of CatalogEntry',

@@ -1026,7 +1026,7 @@ func TestPetApi_UploadingAPetDocumentSendsTheDocumentAndReturnsTheResult(t *test
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 	f := newTempFile(t, "document-content")
-	docType := options.UploadPetDocumentDocumentTypeVaccinationRecord
+	docType := "vaccination_record"
 	notes := "Annual checkup"
 
 	result, err := api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{

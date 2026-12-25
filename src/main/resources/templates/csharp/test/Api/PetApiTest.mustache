@@ -2345,7 +2345,7 @@ public class PetApiTest
         using var handler = new MultipartCapturingHandler();
         using var client = new DefaultApiClient(TransportOptions.Builder().HttpMessageHandler(handler).Build());
         var part = new ValueSerializer.EncodedPart(
-            new Dictionary<string, object> { { "zeta", "1" }, { "alpha", "2" } },
+            new Medication("1") { Dosage = "2" },
             "multipart/mixed",
             [],
             new ValueSerializer.NestedEncoding(new Dictionary<string, ValueSerializer.PartEncoding>(), [], null));
@@ -2359,8 +2359,8 @@ public class PetApiTest
         string inner = System.Text.RegularExpressions.Regex
             .Match(handler.Body, "multipart/mixed; boundary=\"?([0-9a-f-]{36})").Groups[1].Value;
         Assert.Contains(
-            $"\r\n\r\n--{inner}\r\nContent-Disposition: form-data; name=\"zeta\"\r\n\r\n1\r\n"
-                + $"--{inner}\r\nContent-Disposition: form-data; name=\"alpha\"\r\n\r\n2\r\n--{inner}--\r\n\r\n--",
+            $"\r\n\r\n--{inner}\r\nContent-Disposition: form-data; name=\"drugName\"\r\n\r\n1\r\n"
+                + $"--{inner}\r\nContent-Disposition: form-data; name=\"dosage\"\r\n\r\n2\r\n--{inner}--\r\n\r\n--",
             handler.Body,
             StringComparison.Ordinal);
     }

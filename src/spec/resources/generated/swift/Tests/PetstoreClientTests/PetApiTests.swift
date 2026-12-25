@@ -92,7 +92,8 @@ final class PetApiTests {
   func testDeprecationMarkersSitOnEveryVariantOfADeprecatedOperation() throws {
     let block = try leadingDocBlock(before: "public func getPetById(", in: "PetApi.swift")
     #expect(block.contains(where: { $0.hasPrefix("///   - petId: ID of pet to return") }))
-    #expect(block.contains("///   - server: Optional per-operation server override."))
+    #expect(
+      block.contains("///   - server: The server to send the request to, or nil for the default."))
     #expect(block.last == "@available(*, deprecated, message: \"This operation is deprecated.\")")
   }
 
@@ -117,7 +118,7 @@ final class PetApiTests {
     let block = try leadingDocBlock(before: "public func \(operation)(", in: "PetApi.swift")
     #expect(
       block.contains(
-        "///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters."
+        "///   - options: The per-call timeout, retry count, headers and raw query."
       ))
   }
 

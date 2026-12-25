@@ -7679,7 +7679,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body` and `:cancellation_token`, and the stream settings `:idle_timeout`, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`, `:max_event_bytes`.
 

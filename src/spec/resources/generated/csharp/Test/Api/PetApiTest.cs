@@ -2984,7 +2984,7 @@ public class PetApiTest
             TransportOptions.Builder().HttpMessageHandler(handler).Build()
         );
         var part = new ValueSerializer.EncodedPart(
-            new Dictionary<string, object> { { "zeta", "1" }, { "alpha", "2" } },
+            new Medication("1") { Dosage = "2" },
             "multipart/mixed",
             [],
             new ValueSerializer.NestedEncoding(
@@ -3009,8 +3009,8 @@ public class PetApiTest
             .Groups[1]
             .Value;
         Assert.Contains(
-            $"\r\n\r\n--{inner}\r\nContent-Disposition: form-data; name=\"zeta\"\r\n\r\n1\r\n"
-                + $"--{inner}\r\nContent-Disposition: form-data; name=\"alpha\"\r\n\r\n2\r\n--{inner}--\r\n\r\n--",
+            $"\r\n\r\n--{inner}\r\nContent-Disposition: form-data; name=\"drugName\"\r\n\r\n1\r\n"
+                + $"--{inner}\r\nContent-Disposition: form-data; name=\"dosage\"\r\n\r\n2\r\n--{inner}--\r\n\r\n--",
             handler.Body,
             StringComparison.Ordinal
         );

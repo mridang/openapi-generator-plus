@@ -1618,7 +1618,10 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (property.isBinary || property.isFile) {
             return "'binary'";
         }
-        if (property.isByteArray || !property.isString || property.isEnumRef) {
+        if (property.isByteArray) {
+            return "'byte'";
+        }
+        if (!property.isString || property.isEnumRef) {
             return "'model'";
         }
         return "'string'";

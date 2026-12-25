@@ -629,7 +629,7 @@ describe("StoreApi response shapes", () => {
     );
     try {
       const result = await fileApi.exportShelves();
-      expect(result.actualInstance).toEqual(new TextEncoder().encode("shelf"));
+      expect(result).toEqual(new TextEncoder().encode("shelf"));
     } finally {
       closeFile();
     }
@@ -640,7 +640,7 @@ describe("StoreApi response shapes", () => {
     );
     try {
       const result = await acceptedApi.exportShelves();
-      expect(result.asReservationReceipt()?.receiptCode).toBe("R-1");
+      expect(result).toMatchObject({ receiptCode: "R-1" });
     } finally {
       closeAccepted();
     }

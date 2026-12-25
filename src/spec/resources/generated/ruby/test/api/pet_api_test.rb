@@ -1392,7 +1392,7 @@ describe Petstore::Client::Api::PetApi do
           api, server, thread = new_pet_api_for_mock(200, 'application/json', body)
           begin
             result = api.public_send(operation, 1)
-            _(operation == :get_pet_avatar ? result.read_all : result.read).must_equal bytes
+            _(operation == :get_pet_avatar ? result.read_all : result).must_equal bytes
           ensure
             server.close
             thread.join(2)
@@ -2007,14 +2007,16 @@ describe Petstore::Client::Api::PetApi do
       _api, server, thread, captured = capture_request_body
       begin
         nested = Petstore::Client::ValueSerializer::NestedEncoding.new({}, [], nil)
-        part = Petstore::Client::ValueSerializer::EncodedPart.new({ 'zeta' => '1', 'alpha' => '2' }, 'multipart/mixed', {}, nested)
+        part = Petstore::Client::ValueSerializer::EncodedPart.new(
+          Petstore::Client::Models::Medication.new(drug_name: '1', dosage: '2'), 'multipart/mixed', {}, nested
+        )
         Petstore::Client::DefaultApiClient.new.send_request(
           'POST', "http://127.0.0.1:#{server.addr[1]}/items", { 'Content-Type' => 'multipart/form-data' }, { 'outer' => part }
         )
         sent = captured.pop
         inner = sent[%r{multipart/mixed; boundary="?([0-9a-f-]{36})}, 1]
-        _(sent).must_include "\r\n\r\n--#{inner}\r\nContent-Disposition: form-data; name=\"zeta\"\r\n\r\n1\r\n" \
-                             "--#{inner}\r\nContent-Disposition: form-data; name=\"alpha\"\r\n\r\n2\r\n" \
+        _(sent).must_include "\r\n\r\n--#{inner}\r\nContent-Disposition: form-data; name=\"drugName\"\r\n\r\n1\r\n" \
+                             "--#{inner}\r\nContent-Disposition: form-data; name=\"dosage\"\r\n\r\n2\r\n" \
                              "--#{inner}--\r\n\r\n--"
       ensure
         server.close
@@ -2236,8 +2238,8 @@ describe Petstore::Client::Api::PetApi do
       block = doc_block('find_pets_by_status')
       _(block.first).must_equal '# Finds Pets by status'
       _(block).must_include '# @param options [FindPetsByStatusOptions] ' \
-                            'per-call options: the optional timeout, headers and max_retries, ' \
-                            'plus the query, header, form and cookie parameters'
+                            'The query, header, form and cookie parameters, ' \
+                            'and the per-call timeout, retry count, headers and raw query.'
       _(block).must_include '# @raise [ApiException] if fails to make API call'
     end
 
@@ -2273,11 +2275,11 @@ describe Petstore::Client::Api::PetApi do
     # bhv: operations082
     it 'no operation options object offers a per call authenticator' do
       _(doc_block('add_pet')).must_include '# @param options [AddPetOptions] ' \
-                                           'per-call options: the optional timeout, headers and max_retries'
+                                           'The per-call timeout, retry count, headers and raw query.'
       _(doc_block('add_pet')).wont_include 'authenticator'
       _(doc_block('delete_pet')).must_include '# @param options [DeletePetOptions] ' \
-                                              'per-call options: the optional timeout, headers and max_retries, ' \
-                                              'plus the query, header, form and cookie parameters'
+                                              'The query, header, form and cookie parameters, ' \
+                                              'and the per-call timeout, retry count, headers and raw query.'
       _(doc_block('delete_pet')).wont_include 'authenticator'
     end
 

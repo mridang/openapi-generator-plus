@@ -293,13 +293,12 @@ defmodule PetstoreClient.Api.PetApiTest do
 
   @tag bhv: "operations082"
   test "no operation options object offers a per call authenticator" do
-    settings =
-      "Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`)"
-
     options_plain =
-      "* `options` - " <> settings <> ", the optional parameters (query, header, form, cookie)."
+      "* `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count," <>
+        " headers and raw query."
 
-    options_settings_only = "* `options` - " <> settings <> "."
+    options_settings_only =
+      "* `options` - The per-call timeout, retry count, headers and raw query."
 
     for name <- [:add_pet, :delete_pet, :get_pet_by_name, :get_pet_avatar] do
       [doc] = function_docs(name)

@@ -3549,6 +3549,7 @@ class TestDateOnlyParamsSerializeWithoutTime:
     async def test_a_nested_multipart_part_keeps_the_property_order_and_ends_with_its_delimiter_and_a_blank_line(
         self,
     ) -> None:
+        from petstore_client.models.medication import Medication
         from petstore_client.value_serializer import EncodedPart, NestedEncoding
 
         pool = _ScriptedPool(
@@ -3558,13 +3559,13 @@ class TestDateOnlyParamsSerializeWithoutTime:
             TransportOptions.builder().max_retries(0).build(), pool_manager=pool
         )
         part = EncodedPart(
-            {"zeta": "1", "alpha": "2"},
+            Medication(drugName="1", dosage="2"),
             "multipart/mixed",
             {},
             NestedEncoding({}, [], None),
         )
 
-        await client.send_request(
+        client.send_request(
             "POST",
             "https://example.test/items",
             {"Content-Type": "multipart/form-data"},
@@ -3576,8 +3577,8 @@ class TestDateOnlyParamsSerializeWithoutTime:
         assert found is not None, wire
         inner = found.group(1)
         assert (
-            f'\r\n\r\n--{inner}\r\nContent-Disposition: form-data; name="zeta"\r\n\r\n1\r\n'
-            f'--{inner}\r\nContent-Disposition: form-data; name="alpha"\r\n\r\n2\r\n--{inner}--\r\n\r\n--'
+            f'\r\n\r\n--{inner}\r\nContent-Disposition: form-data; name="drugName"\r\n\r\n1\r\n'
+            f'--{inner}\r\nContent-Disposition: form-data; name="dosage"\r\n\r\n2\r\n--{inner}--\r\n\r\n--'
         ) in wire
 
     @pytest.mark.bhv("serializationwire504")
