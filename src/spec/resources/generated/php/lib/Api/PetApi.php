@@ -170,6 +170,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'addPet',
             urlTemplate: '/pet',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -248,6 +249,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'addPetLabel',
             urlTemplate: '/pet/{petId}/label',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -331,6 +333,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'addPetLabel_form',
             urlTemplate: '/pet/{petId}/label',
             cancellationToken: $options->cancellationToken,
+            shouldRetry: $options->shouldRetry,
         );
         return $result;
     }
@@ -432,6 +435,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'addPetPhotos',
             urlTemplate: '/pet/{petId}/photos',
             cancellationToken: $options->cancellationToken,
+            shouldRetry: $options->shouldRetry,
         );
         return $result;
     }
@@ -523,6 +527,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'addPetTreatment',
             urlTemplate: '/pet/{petId}/treatment',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -602,6 +607,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'appendPetNote',
             urlTemplate: '/pet/{petId}/notes/append',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -701,6 +707,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'attachPetFiles',
             urlTemplate: '/pet/{petId}/attachments',
             cancellationToken: $options->cancellationToken,
+            shouldRetry: $options->shouldRetry,
         );
         return $result;
     }
@@ -806,6 +813,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'attachPetImage',
             urlTemplate: '/pet/{petId}/images',
             cancellationToken: $options->cancellationToken,
+            shouldRetry: $options->shouldRetry,
         );
         return $result;
     }
@@ -887,6 +895,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'createAdoption',
             urlTemplate: '/adoptions',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -984,6 +993,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'deletePet',
             urlTemplate: '/pet/{petId}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1089,6 +1099,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'downloadPetDocument',
             urlTemplate: '/pet/{petId}/documents/{documentId}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1181,6 +1192,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'findPetsBornOn',
             urlTemplate: '/pet/born-on/{bornOn}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1313,6 +1325,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'findPetsByStatus',
             urlTemplate: '/pet/findByStatus',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1410,6 +1423,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'getExternalPetInfo',
             urlTemplate: '/pet/{petId}/external',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1507,6 +1521,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'getMultiServerPetInfo',
             urlTemplate: '/pet/{petId}/multi',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1598,6 +1613,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'getPetAvatar',
             urlTemplate: '/pet/{petId}/avatar',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1692,6 +1708,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'getPetAvatarThumbnail',
             urlTemplate: '/pet/{petId}/avatar/thumbnail',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1803,6 +1820,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'getPetById',
             urlTemplate: '/pet/{petId}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -1923,6 +1941,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'getPetByName',
             urlTemplate: '/pet/byName/{name}',
             cancellationToken: $options->cancellationToken,
+            shouldRetry: $options->shouldRetry,
         );
         return $result;
     }
@@ -2023,6 +2042,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'getPetByNote',
             urlTemplate: '/pet/byNote',
             cancellationToken: $options->cancellationToken,
+            shouldRetry: $options->shouldRetry,
         );
         return $result;
     }
@@ -2117,6 +2137,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'getPetPassport',
             urlTemplate: '/pet/{petId}/passport',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -2219,6 +2240,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'getPetPhoto',
             urlTemplate: '/pet/{petId}/photos/{photoId}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -2322,6 +2344,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'getPetPhoto_jpeg',
             urlTemplate: '/pet/{petId}/photos/{photoId}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -2425,6 +2448,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'getPetPhoto_png',
             urlTemplate: '/pet/{petId}/photos/{photoId}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -2567,6 +2591,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'getPetSummary',
             urlTemplate: '/pet/{petId}/summary/{asOf}',
             cancellationToken: $options->cancellationToken,
+            shouldRetry: $options->shouldRetry,
         );
         return $result;
     }
@@ -2781,6 +2806,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'getPetTag',
             urlTemplate: '/pet/{petId}/tag/{tagName}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -2878,6 +2904,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'getStagingPetInfo',
             urlTemplate: '/pet/{petId}/staging',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -2967,6 +2994,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'listPetArchive',
             urlTemplate: '/pet/archive',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -3079,6 +3107,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'listPetCatalog',
             urlTemplate: '/pet/catalog',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -3202,6 +3231,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'listPetEvents',
             urlTemplate: '/pet/events',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -3340,6 +3370,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'listPetFeed',
             urlTemplate: '/pet/feed',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -3460,6 +3491,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'listPetMatches',
             urlTemplate: '/pet/matches',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -3563,6 +3595,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'listPetNextUrl',
             urlTemplate: '/pet/next',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -3684,6 +3717,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'listPetNotes',
             urlTemplate: '/pet/notes',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -3818,6 +3852,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'listPetOffsets',
             urlTemplate: '/pet/offsets',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -3953,6 +3988,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'listPetPageNumbers',
             urlTemplate: '/pet/pages',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -4088,6 +4124,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'listPetsAfter',
             urlTemplate: '/pet/after',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -4188,6 +4225,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'postNote',
             urlTemplate: '/notes',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -4253,6 +4291,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'postNote_xml',
             urlTemplate: '/notes',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -4346,6 +4385,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'readPetAsMachine',
             urlTemplate: '/pet/{petId}/machine-read',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -4423,6 +4463,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'recordPetCatalogEntry',
             urlTemplate: '/pet/{petId}/catalog-entries',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -4524,6 +4565,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'registerPetWebhook',
             urlTemplate: '/pet/{petId}/webhooks',
             cancellationToken: $options->cancellationToken,
+            shouldRetry: $options->shouldRetry,
         );
         return $result;
     }
@@ -4624,6 +4666,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'schedulePetReminder',
             urlTemplate: '/pet/{petId}/reminder',
             cancellationToken: $options->cancellationToken,
+            shouldRetry: $options->shouldRetry,
         );
         return $result;
     }
@@ -4757,6 +4800,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'searchPetsByOwner',
             urlTemplate: '/pet/search',
             cancellationToken: $options->cancellationToken,
+            shouldRetry: $options->shouldRetry,
         );
         return $result;
     }
@@ -4870,6 +4914,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'setPetAvatar',
             urlTemplate: '/pet/{petId}/avatar',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -4950,6 +4995,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'setPetAvatar_jpeg',
             urlTemplate: '/pet/{petId}/avatar',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -5030,6 +5076,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'setPetAvatar_png',
             urlTemplate: '/pet/{petId}/avatar',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -5109,6 +5156,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'setPetAvatarThumbnail',
             urlTemplate: '/pet/{petId}/avatar/thumbnail',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -5258,6 +5306,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'setPetPreferences',
             urlTemplate: '/pet/{petId}/preferences',
             cancellationToken: $options->cancellationToken,
+            shouldRetry: $options->shouldRetry,
         );
         return $result;
     }
@@ -5357,6 +5406,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'updatePet',
             urlTemplate: '/pet/{petId}',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -5435,6 +5485,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'updatePetProfile',
             urlTemplate: '/pet/{petId}/profile',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -5530,6 +5581,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'uploadPetCertificate',
             urlTemplate: '/pet/{petId}/certificate',
             cancellationToken: $options->cancellationToken,
+            shouldRetry: $options->shouldRetry,
         );
         return $result;
     }
@@ -5643,6 +5695,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'uploadPetDocument',
             urlTemplate: '/pet/{petId}/documents',
             cancellationToken: $options->cancellationToken,
+            shouldRetry: $options->shouldRetry,
         );
         return $result;
     }
@@ -5739,6 +5792,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'uploadPetDocument_octet',
             urlTemplate: '/pet/{petId}/documents',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }
@@ -5868,6 +5922,7 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'uploadPetScan',
             urlTemplate: '/pet/{petId}/scan',
             cancellationToken: $options?->cancellationToken,
+            shouldRetry: $options?->shouldRetry,
         );
         return $result;
     }

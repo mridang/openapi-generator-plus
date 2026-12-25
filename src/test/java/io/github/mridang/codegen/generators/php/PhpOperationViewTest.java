@@ -128,6 +128,13 @@ class PhpOperationViewTest {
     }
 
     @Test
+    void theDocumentCanFixTheRetriesOfACallAtNone() {
+        assertEquals("$options?->maxRetries", view().get("maxRetriesArgument"));
+        op.vendorExtensions.put("x-fern-retries", Map.of("disabled", true));
+        assertEquals("0", view().get("maxRetriesArgument"));
+    }
+
+    @Test
     void anAnonymousOperationIsNotAuthenticated() {
         assertEquals("null", view().get("authArgument"));
         assertEquals(List.of(true), view().get("authenticatedNotes"));

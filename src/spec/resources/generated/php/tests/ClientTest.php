@@ -1313,6 +1313,41 @@ test('the request method refuses an unknown HTTP method and a path that neither 
     expect($transport->capturedUrl)->toBe('');
 })->group('options810');
 
+test('the request method sends the default query parameters and lets its own query win', function (): void {
+    $transport = new CapturingApiClient();
+    $client = new Client(
+        new BearerAuthenticator('https://api.example.com', 'test-token'),
+        null,
+        $transport,
+        defaultQueryParams: ['tenant' => 'one', 'version' => 2]
+    );
+
+    $client->request('GET', '/x', ['version' => 3]);
+    expect($transport->capturedUrl)->toBe('https://api.example.com/x?version=3&tenant=one');
+
+    $client->request('GET', 'https://other.example.com/y');
+    expect($transport->capturedUrl)->toBe('https://other.example.com/y?tenant=one&version=2');
+})->group('options1102');
+
+test('every way to create a client takes the default query parameters', function (): void {
+    $transport = new CapturingApiClient();
+    $clients = [
+        Client::withToken('https://api.example.com', 'test-token', null, $transport, null, ['tenant' => 'one']),
+        Client::withAuthenticator(
+            new BearerAuthenticator('https://api.example.com', 'test-token'),
+            null,
+            $transport,
+            null,
+            ['tenant' => 'one']
+        ),
+    ];
+    foreach ($clients as $client) {
+        $transport->capturedUrl = '';
+        $client->request('GET', '/x');
+        expect($transport->capturedUrl)->toBe('https://api.example.com/x?tenant=one');
+    }
+});
+
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('the request method reports the call to the call hook with the operation id request and the path as the URL template', function (): void {
     $hook = new RecordingCallHook();

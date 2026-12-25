@@ -4,6 +4,7 @@ import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
+import io.github.mridang.codegen.generators.operation.RetrySwitch;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -228,6 +229,7 @@ public final class PhpOperationView {
         out.put("contentTypeForward", multipleConsumes ? ", $requestContentType" : "");
         out.put("contentTypeParameter", multipleConsumes ? ", ?string $requestContentType = null" : "");
         out.put("optionsArrow", flag("hasOptionsParam") && flag("optionsParamRequired") ? "->" : "?->");
+        out.put("maxRetriesArgument", RetrySwitch.isOff(op.vendorExtensions) ? "0" : "$options" + out.get("optionsArrow") + "maxRetries");
         final boolean anonymous = flag("securityNone");
         out.put("authArgument", anonymous ? "NoAuth::instance()" : "null");
         out.put("authenticatedNotes", OptionalBlock.when(!anonymous));

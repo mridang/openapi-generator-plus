@@ -34,6 +34,13 @@ class ListPetEventsOptions
      *                                           kind is refused.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param \PetstoreClient\CancellationToken|null $cancellationToken Cancels this call; the transport's token cancels it too
+     * @param (\Closure(\PetstoreClient\RetryInfo, bool): bool)|null $shouldRetry Decides for this call only whether a
+     *                                           failed attempt is sent again. It is asked before each retry that is
+     *                                           still possible, with the attempt that failed and whether the SDK would
+     *                                           retry it by its own rule, and its answer decides: false stops, true
+     *                                           retries. It is not asked when no retry is left, when the body can be
+     *                                           sent only once, when the timeout leaves no time for the wait, or after
+     *                                           a timeout. What it throws ends the call.
      */
     public function __construct(
         public readonly ?string $since = null,
@@ -43,6 +50,7 @@ class ListPetEventsOptions
         public readonly ?string $rawQuery = null,
         public readonly ?array $rawBody = null,
         public readonly ?\PetstoreClient\CancellationToken $cancellationToken = null,
+        public readonly ?\Closure $shouldRetry = null,
     ) {
         if ($timeout !== null && $timeout <= 0) {
             throw new \InvalidArgumentException(
@@ -65,7 +73,7 @@ class ListPetEventsOptions
     /**
      * Returns a copy of these options with another value for the cursor parameter: the same value for
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * every other parameter, the same timeout, retry count, headers, raw query, raw body and cancellation. A paged list uses it to
+     * every other parameter, the same timeout, retry count, headers, raw query, raw body, cancellation and retry decision. A paged list uses it to
      * send each page with its own cursor.
      *
      * @param string|null $cursor the cursor of the page to request, or null for the first
@@ -80,6 +88,7 @@ class ListPetEventsOptions
             rawQuery: $this->rawQuery,
             rawBody: $this->rawBody,
             cancellationToken: $this->cancellationToken,
+            shouldRetry: $this->shouldRetry,
         );
     }
 }

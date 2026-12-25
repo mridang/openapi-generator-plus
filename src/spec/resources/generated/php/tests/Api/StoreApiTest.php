@@ -868,3 +868,53 @@ test('a PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method
 
     expect($recorded->methods)->toBe(['PATCH', 'HEAD', 'OPTIONS', 'TRACE']);
 })->group('operations166');
+
+/**
+ * A store API with the default retries on a transport that answers every request with a 503 that
+ * asks for no wait, and the log of the requests it got.
+ *
+ * @return array{0: StoreApi, 1: \ArrayObject<int, string>}
+ */
+function newUnavailableStoreApi(): array
+{
+    /** @var \ArrayObject<int, string> $log */
+    $log = new \ArrayObject();
+    $http = new \Symfony\Component\HttpClient\MockHttpClient(
+        static function (string $method, string $url) use ($log): \Symfony\Component\HttpClient\Response\MockResponse {
+            $log[] = $url;
+
+            return new \Symfony\Component\HttpClient\Response\MockResponse('', [
+                'http_code' => 503,
+                'response_headers' => ['Retry-After' => '0'],
+            ]);
+        }
+    );
+    $config = Configuration::builder()->baseUrl('http://localhost:9999')->build();
+
+    return [new StoreApi(new \PetstoreClient\Test\StubbedDefaultApiClient($http), $config), $log];
+}
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('an operation whose document turns retries off is sent once whatever max retries and shouldRetry say', function (): void {
+    [$api, $log] = newUnavailableStoreApi();
+    $account = new \PetstoreClient\Models\Account('ada', null, new \PetstoreClient\SecretString('p'));
+
+    expect(fn () => $api->createAccount(
+        $account,
+        new \PetstoreClient\Api\Options\CreateAccountOptions(maxRetries: 3, shouldRetry: static fn (): bool => true)
+    ))->toThrow(\PetstoreClient\Errors\ServiceUnavailableException::class);
+    expect(count($log))->toBe(1);
+})->group('retries1106');
+
+test('the shouldRetry of the per call options decides for that call only', function (): void {
+    [$api, $log] = newUnavailableStoreApi();
+    $swatch = \PetstoreClient\Models\Swatch::BLUE;
+
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect(fn () => $api->getBySwatch($swatch, new \PetstoreClient\Api\Options\GetBySwatchOptions(shouldRetry: static fn (): bool => false)))
+        ->toThrow(\PetstoreClient\Errors\ServiceUnavailableException::class);
+    expect(count($log))->toBe(1);
+
+    expect(fn () => $api->getBySwatch($swatch))->toThrow(\PetstoreClient\Errors\ServiceUnavailableException::class);
+    expect(count($log))->toBe(4);
+})->group('retries1107');
