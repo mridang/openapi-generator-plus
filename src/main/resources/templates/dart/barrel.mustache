@@ -31,7 +31,7 @@ export 'src/auth/digest_authenticator.dart';
 {{/dartDigest}}
 export 'src/auth/http_aware_authenticator.dart';
 {{#dartClientAuthMethod}}
-export 'src/auth/oauth/client_auth_method.dart';
+export 'src/auth/oauth/client_auth_method.dart' show ClientAuthMethod;
 {{/dartClientAuthMethod}}
 {{#dartAuthorizationCode}}
 export 'src/auth/oauth/oauth2_authorization_code_authenticator.dart';
@@ -49,6 +49,7 @@ export 'src/auth/oauth/oauth2_implicit_authenticator.dart';
 export 'src/auth/oauth/oauth2_password_authenticator.dart';
 {{/dartPassword}}
 {{#dartTokenManager}}
+export 'src/auth/oauth/oauth2_token.dart';
 export 'src/auth/oauth/oauth2_token_manager.dart';
 {{/dartTokenManager}}
 {{#dartOpenId}}
@@ -61,7 +62,7 @@ export 'src/auth/{{module}}.dart';
 export 'src/auth/oauth/{{module}}.dart';
 {{/perSchemeOAuthModules}}
 export 'src/body_source.dart' hide multipartBody;
-export 'src/byte_stream.dart';
+export 'src/byte_stream.dart' hide isByteStreamClosed;
 export 'src/call_hook.dart';
 export 'src/call_info.dart';
 export 'src/call_outcome.dart';
@@ -111,7 +112,7 @@ export 'src/object_serializer.dart' show Decimal, UuidValue;
 export 'src/models/{{model.classFilename}}.dart';
 {{/models}}
 export 'src/page.dart';
-export 'src/paginator.dart';
+export 'src/paginator.dart' hide PaginatorFactory;
 export 'src/request_options.dart';
 export 'src/retry_info.dart';
 export 'src/server_configuration.dart';

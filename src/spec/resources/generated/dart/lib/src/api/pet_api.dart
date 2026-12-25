@@ -3992,7 +3992,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   @override
   Paginator<Pet, String> listPetCatalogPages(ListPetCatalogOptions? options) {
     final pageOptions = options ?? const ListPetCatalogOptions();
-    return Paginator.ofCursor<Pet, String, PetCatalogPage>(
+    return PaginatorFactory.ofCursor<Pet, String, PetCatalogPage>(
       start: pageOptions.cursor,
       fetch: (cursor) => listPetCatalogWithHttpInfo(
         cursor == pageOptions.cursor
@@ -4091,7 +4091,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   @override
   Paginator<String, String> listPetEventsPages(ListPetEventsOptions? options) {
     final pageOptions = options ?? const ListPetEventsOptions();
-    return Paginator.ofCursor<String, String, PetEventPage>(
+    return PaginatorFactory.ofCursor<String, String, PetEventPage>(
       start: pageOptions.since,
       fetch: (cursor) => listPetEventsWithHttpInfo(
         cursor == pageOptions.since
@@ -4202,7 +4202,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   @override
   Paginator<Pet, void> listPetFeedPages(ListPetFeedOptions? options) {
     final pageOptions = options ?? const ListPetFeedOptions();
-    return Paginator.ofLink<Pet, List<Pet>>(
+    return PaginatorFactory.ofLink<Pet, List<Pet>>(
       baseUrl: config.baseUrl,
       fetch: (pageUrl) => _listPetFeedPage(pageOptions, pageUrl),
       items: (page) => page,
@@ -4386,7 +4386,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   @override
   Paginator<Pet, void> listPetNextUrlPages(ListPetNextUrlOptions? options) {
     final pageOptions = options ?? const ListPetNextUrlOptions();
-    return Paginator.ofNextUrl<Pet, PetNextUrlPage>(
+    return PaginatorFactory.ofNextUrl<Pet, PetNextUrlPage>(
       baseUrl: config.baseUrl,
       fetch: (pageUrl) => _listPetNextUrlPage(pageOptions, pageUrl),
       items: (page) => page.items,
@@ -4481,7 +4481,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   @override
   Paginator<String, String> listPetNotesPages(ListPetNotesOptions? options) {
     final pageOptions = options ?? const ListPetNotesOptions();
-    return Paginator.ofCursor<String, String, PetNotePage>(
+    return PaginatorFactory.ofCursor<String, String, PetNotePage>(
       start: pageOptions.pos,
       fetch: (cursor) => listPetNotesWithHttpInfo(
         cursor == pageOptions.pos
@@ -4598,7 +4598,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   @override
   Paginator<Pet, int> listPetOffsetsPages(ListPetOffsetsOptions? options) {
     final pageOptions = options ?? const ListPetOffsetsOptions();
-    return Paginator.ofOffset<Pet, PetOffsetPage>(
+    return PaginatorFactory.ofOffset<Pet, PetOffsetPage>(
       start: pageOptions.offset,
       fetch: (cursor) => listPetOffsetsWithHttpInfo(
         cursor == pageOptions.offset
@@ -4719,7 +4719,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     ListPetPageNumbersOptions? options,
   ) {
     final pageOptions = options ?? const ListPetPageNumbersOptions();
-    return Paginator.ofPage<Pet, PetPageNumberPage>(
+    return PaginatorFactory.ofPage<Pet, PetPageNumberPage>(
       start: pageOptions.page,
       fetch: (cursor) => listPetPageNumbersWithHttpInfo(
         cursor == pageOptions.page
@@ -4835,7 +4835,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   @override
   Paginator<Pet, String> listPetsAfterPages(ListPetsAfterOptions? options) {
     final pageOptions = options ?? const ListPetsAfterOptions();
-    return Paginator.ofCursor<Pet, String, PetAfterPage>(
+    return PaginatorFactory.ofCursor<Pet, String, PetAfterPage>(
       start: pageOptions.startingAfter,
       fetch: (cursor) => listPetsAfterWithHttpInfo(
         cursor == pageOptions.startingAfter
@@ -5515,7 +5515,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     SearchPetsByOwnerOptions options,
   ) {
     final pageOptions = options;
-    return Paginator.ofCursor<String, String, PetNotePage>(
+    return PaginatorFactory.ofCursor<String, String, PetNotePage>(
       start: pageOptions.cursor,
       fetch: (cursor) => searchPetsByOwnerWithHttpInfo(
         cursor == pageOptions.cursor

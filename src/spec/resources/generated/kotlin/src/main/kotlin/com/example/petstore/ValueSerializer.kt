@@ -11,7 +11,6 @@ package com.example.petstore
 
 import com.example.petstore.errors.SerializationException
 import java.net.URLEncoder
-import java.nio.charset.StandardCharsets
 
 /**
  * Serializes parameter values for HTTP requests based on their location and format.
@@ -108,7 +107,7 @@ internal object ValueSerializer {
     fun encodePathSegment(value: String): String {
         if (value.isEmpty()) return value
         return URLEncoder
-            .encode(value, StandardCharsets.UTF_8)
+            .encode(value, "UTF-8")
             .replace("+", "%20")
             .replace("%3B", ";")
             .replace("%3D", "=")
@@ -329,7 +328,7 @@ internal object ValueSerializer {
     fun encodeQueryAllowingReserved(value: String): String {
         if (value.isEmpty()) return value
         return URLEncoder
-            .encode(value, StandardCharsets.UTF_8)
+            .encode(value, "UTF-8")
             .replace("+", "%20")
             .replace("%7E", "~")
             .replace("%3A", ":")
@@ -633,7 +632,7 @@ internal object ValueSerializer {
             }
             "cookie" ->
                 URLEncoder
-                    .encode(json, StandardCharsets.UTF_8)
+                    .encode(json, "UTF-8")
                     .replace("+", "%20")
                     .replace("*", "%2A")
                     .replace("%7E", "~")

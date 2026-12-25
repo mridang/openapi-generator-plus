@@ -10,11 +10,12 @@
 import base64
 import hashlib
 import secrets
-from typing import Callable, Dict, Optional, Sequence
+from typing import Callable, Dict, Mapping, Optional, Sequence
 from urllib.parse import quote, urlencode
 
 from ...api_client import ApiClient
 from ..http_aware_authenticator import HttpAwareAuthenticator
+from .oauth2_token import OAuth2Token
 from .oauth2_token_manager import OAuth2TokenManager
 
 
@@ -90,6 +91,59 @@ class OAuth2AuthorizationCodeAuthenticator(HttpAwareAuthenticator):
     def pkce_verifier(self) -> Optional[str]:
         """The PKCE code verifier of the last authorization URL built (internal)."""
         return self._pkce_verifier
+
+    def set_token_params(self, params: Mapping[str, str]) -> None:
+        """Set fields to add to every token request, refreshes included.
+
+        Some servers require one, such as ``audience``. A field the grant
+        itself sends keeps its value.
+
+        Args:
+            params: The names and values to add. The mapping is copied.
+        """
+        self._token_manager.set_token_params(params)
+
+    def set_token_listener(
+        self, listener: Optional[Callable[[OAuth2Token], None]]
+    ) -> None:
+        """Set the function told of every token this authenticator obtains.
+
+        It is called after a grant or a refresh, so that the token can be
+        saved for a later process. An error it raises fails the call that
+        obtained the token; the token itself is kept and the next call uses
+        it. It runs on the thread that asked for the token and must not call
+        the authenticator.
+
+        Args:
+            listener: The function, or ``None`` to remove it.
+        """
+        self._token_manager.set_token_listener(listener)
+
+    def restore_token(self, token: OAuth2Token) -> None:
+        """Use a token saved earlier, as if this authenticator had obtained it.
+
+        No code exchange is needed then.
+
+        Args:
+            token: The saved token.
+        """
+        self._token_manager.restore_token(token)
+
+    def revoke_token(self, revocation_url: str) -> None:
+        """Revoke the held tokens at ``revocation_url`` (RFC 7009) and forget them.
+
+        For a sign-out: a new code must be exchanged before the next request.
+        It sends the refresh token, which ends its access tokens too, or the
+        access token when there is no refresh token.
+
+        Args:
+            revocation_url: The revocation endpoint URL.
+
+        Raises:
+            OAuth2ServerException: If the server refuses; the token is then kept.
+        """
+        params = {"client_id": self._client_id, "client_secret": self._client_secret}
+        self._token_manager.revoke_token(revocation_url, params)
 
     def invalidate_access_token(self) -> None:
         """Drop the cached access token, keeping the refresh token.

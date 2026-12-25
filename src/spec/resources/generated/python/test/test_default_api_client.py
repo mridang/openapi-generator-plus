@@ -1099,7 +1099,7 @@ class TestConcurrentRedirects:
     other.
 
     The Python client drives the redirect loop in
-    ``DefaultApiClient._follow_redirects`` using only locals
+    ``DefaultApiClient._redirecting`` using only locals
     (``redirects_remaining``, ``current_url``, ...), so no redirect state
     lives on ``self``. These tests lock that in: many requests run
     concurrently through one shared client, some legitimately exhausting the
@@ -1129,7 +1129,7 @@ class TestConcurrentRedirects:
 
         A single ``request_count`` is shared across threads precisely to
         prove the client does NOT lean on any per-instance counter: the only
-        per-request bookkeeping lives in ``_follow_redirects``' locals.
+        per-request bookkeeping lives in ``_redirecting``' locals.
         """
 
         def __init__(self) -> None:

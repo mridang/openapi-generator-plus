@@ -430,7 +430,7 @@ module Petstore::Client
         @timeout = 60_000
         @follow_redirects = true
         @max_redirects = nil
-        @user_agent = 'petstore_client/2.4.1 (ruby)'
+        @user_agent = "petstore_client/#{VERSION} (ruby)"
         @default_headers = {} # : Hash[String, String]
         @inject_request_id = false
         @idempotency_header = nil

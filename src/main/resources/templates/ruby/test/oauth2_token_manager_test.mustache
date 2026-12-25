@@ -61,6 +61,22 @@ class HeldRefreshTokenClient
   end
 end
 
+# Token endpoint that holds every request until the test hands it an answer, so
+# that a test can act while one is in flight.
+class PausedTokenClient
+  attr_reader :entered, :answers
+
+  def initialize
+    @entered = Queue.new
+    @answers = Queue.new
+  end
+
+  def send_request(_method, _url, _headers, body, **_kwargs)
+    @entered << body
+    {{moduleName}}::ApiHttpResponse.new(status_code: 200, body: @answers.pop, headers: {})
+  end
+end
+
 # Client whose transport always fails, as when the token endpoint is
 # unreachable.
 class FailingTokenClient
@@ -1070,6 +1086,192 @@ describe {{moduleName}}::Auth::OAuth::OAuth2TokenManager do
     end
     _(non_string.code).must_be_nil
   end
+
+  # bhv: authoauthtwotokenmgr950
+  it 'the token parameters a caller sets are sent with every token request, refreshes included, after the fields of the grant, and never replace one of them' do
+    client = FakeTokenClient.new([
+      { status: 200, body: { 'access_token' => 'tok1', 'refresh_token' => 'ref1', 'expires_in' => 0 } },
+      { status: 200, body: { 'access_token' => 'tok2', 'expires_in' => 3600 } }
+    ])
+    manager = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new
+    manager.api_client = client
+    manager.token_params = { 'audience' => 'https://api.example.com', 'grant_type' => 'ignored' }
+
+    2.times { manager.get_access_token('https://auth.example.com/token', { 'grant_type' => 'client_credentials', 'client_id' => 'id' }) }
+
+    _(client.bodies).must_equal [
+      'grant_type=client_credentials&client_id=id&audience=https%3A%2F%2Fapi.example.com',
+      'grant_type=refresh_token&refresh_token=ref1&client_id=id&audience=https%3A%2F%2Fapi.example.com'
+    ]
+  end
+
+  # bhv: authoauthtwotokenmgr951
+  it 'the token listener is given every token that a grant or a refresh obtains, with its refresh token and expiry, and is not told of a cached token' do
+    clock = FakeClock.new(1_700_000_000)
+    client = FakeTokenClient.new([
+      { status: 200, body: { 'access_token' => 'tok1', 'refresh_token' => 'ref1', 'expires_in' => 3600 } },
+      { status: 200, body: { 'access_token' => 'tok2' } }
+    ], clock: clock)
+    manager = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new
+    manager.api_client = client
+    seen = []
+    manager.token_listener = ->(token) { seen << token }
+
+    [0, 60, 3600].each_case do |wait|
+      clock.advance(wait)
+      manager.get_access_token('https://auth.example.com/token', { 'grant_type' => 'client_credentials' })
+    end
+
+    _(seen.map { |token| [token.access_token.{{secretAccessor}}, token.refresh_token.{{secretAccessor}}, token.expires_at&.to_i] }).must_equal(
+      [['tok1', 'ref1', 1_700_003_540], ['tok2', 'ref1', nil]]
+    )
+    _("#{seen.first.inspect} #{seen.first}").wont_match(/tok1|ref1/)
+  end
+
+  # bhv: authoauthtwotokenmgr952
+  it 'a restored token is used without a token request until it expires, and its refresh token then obtains the next one' do
+    clock = FakeClock.new(1_700_000_000)
+    client = FakeTokenClient.new([{ status: 200, body: { 'access_token' => 'tok2', 'expires_in' => 3600 } }], clock: clock)
+    manager = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new
+    manager.api_client = client
+    manager.restore_token(
+      {{moduleName}}::Auth::OAuth::OAuth2Token.new(
+        access_token: {{moduleName}}::{{secretTypeName}}.new('saved'),
+        refresh_token: {{moduleName}}::{{secretTypeName}}.new('saved-refresh'),
+        expires_at: clock.now + 60
+      )
+    )
+    grant = { 'grant_type' => 'client_credentials' }
+
+    _(manager.get_access_token('https://auth.example.com/token', grant)).must_equal 'saved'
+    _(client.call_count).must_equal 0
+
+    clock.advance(60)
+    _(manager.get_access_token('https://auth.example.com/token', grant)).must_equal 'tok2'
+    _(client.bodies).must_equal ['grant_type=refresh_token&refresh_token=saved-refresh']
+  end
+
+  # bhv: authoauthtwotokenmgr953
+  it 'an error of the token listener fails the call and keeps the token, and the original grant is not run again' do
+    client = FakeTokenClient.new([{ status: 200, body: { 'access_token' => 'tok2', 'expires_in' => 3600 } }])
+    manager = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new
+    manager.api_client = client
+    manager.restore_token(
+      {{moduleName}}::Auth::OAuth::OAuth2Token.new(access_token: {{moduleName}}::{{secretTypeName}}.new(''), refresh_token: {{moduleName}}::{{secretTypeName}}.new('saved-refresh'))
+    )
+    failure = {{moduleName}}::Errors::OAuth2TokenException.new('the disk is full')
+    manager.token_listener = ->(_token) { raise failure }
+    grant = { 'grant_type' => 'client_credentials' }
+
+    err = assert_raises({{moduleName}}::Errors::OAuth2TokenException) { manager.get_access_token('https://auth.example.com/token', grant) }
+    _(err).must_be_same_as failure
+    _(manager.get_access_token('https://auth.example.com/token', grant)).must_equal 'tok2'
+    _(client.call_count).must_equal 1
+  end
+
+  # bhv: authoauthtwotokenmgr954
+  it 'revoking posts the refresh token, or the access token when no refresh token is held, with the client authentication and forgets the session, and a refused revocation keeps it' do
+    client = FakeTokenClient.new([
+      { status: 503, body: { 'error' => 'temporarily_unavailable' } },
+      { status: 200, body: '' }
+    ])
+    manager = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new
+    manager.api_client = client
+    manager.token_params = { 'audience' => 'a' }
+    manager.restore_token({{moduleName}}::Auth::OAuth::OAuth2Token.new(access_token: {{moduleName}}::{{secretTypeName}}.new('acc'), refresh_token: {{moduleName}}::{{secretTypeName}}.new('ref')))
+    revoke = -> { manager.revoke_token('https://auth.example.com/revoke', { 'client_id' => 'id' }) }
+
+    assert_raises({{moduleName}}::Errors::OAuth2ServerException, &revoke)
+    _(manager.refresh_token).must_equal 'ref'
+    revoke.call
+    _(manager.refresh_token).must_be_nil
+    revoke.call
+    _(client.call_count).must_equal 2
+    manager.restore_token({{moduleName}}::Auth::OAuth::OAuth2Token.new(access_token: {{moduleName}}::{{secretTypeName}}.new('acc')))
+    revoke.call
+
+    _(client.last_url).must_equal 'https://auth.example.com/revoke'
+    _(client.last_no_redirect).must_equal true
+    _(client.bodies.drop(1)).must_equal [
+      'client_id=id&token=ref&token_type_hint=refresh_token',
+      'client_id=id&token=acc&token_type_hint=access_token'
+    ]
+  end
+
+  # bhv: authoauthtwotokenmgr955
+  it 'a scope set shares the token parameters and the listener of its manager, and its token is saved, restored and revoked with its scopes' do
+    client = FakeTokenClient.new([{ status: 200, body: { 'access_token' => 'tok1' } }, { status: 200, body: '' }])
+    manager = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new
+    manager.api_client = client
+    manager.token_params = { 'audience' => 'a' }
+    scoped = manager.for_scopes(%w[write read])
+    saved = []
+    manager.token_listener = ->(token) { saved << token }
+    grant = { 'grant_type' => 'client_credentials' }
+
+    scoped.get_access_token('https://auth.example.com/token', grant)
+    _(saved.map(&:scopes)).must_equal [%w[read write]]
+    _(client.last_body).must_equal 'grant_type=client_credentials&audience=a'
+
+    later = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new
+    later.api_client = client
+    later.restore_token(saved.first)
+    _(later.for_scopes(%w[read write]).get_access_token('https://auth.example.com/token', grant)).must_equal 'tok1'
+    # The scope set exists before the client is injected, and gets it all the same.
+    later = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new
+    later.restore_token(saved.first)
+    later.api_client = client
+    later.revoke_token('https://auth.example.com/revoke', {})
+
+    _(client.bodies.drop(1)).must_equal ['token=tok1&token_type_hint=access_token']
+  end
+
+  # bhv: authoauthtwotokenmgr956
+  it 'a token restored while a token request is in flight is the session that is kept, and the answer of that request does not replace it' do
+    client = PausedTokenClient.new
+    manager = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new
+    manager.api_client = client
+    grant = { 'grant_type' => 'client_credentials' }
+    saved = {{moduleName}}::Auth::OAuth::OAuth2Token.new(access_token: {{moduleName}}::{{secretTypeName}}.new('restored'))
+
+    running = Thread.new { manager.get_access_token('https://auth.example.com/token', grant) }
+    client.entered.pop
+    restoring = Thread.new { manager.restore_token(saved) }
+    _(restoring.join(0.05)).must_be_nil
+    client.answers << '{"access_token":"late","refresh_token":"late-refresh"}'
+    _(running.value).must_equal 'late'
+    restoring.join
+
+    _(manager.get_access_token('https://auth.example.com/token', grant)).must_equal 'restored'
+    _(manager.refresh_token).must_be_nil
+  end
+
+  # bhv: authoauthtwotokenmgr957
+  it 'a call that waited for a revocation does not refresh with the revoked refresh token' do
+    client = PausedTokenClient.new
+    manager = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new
+    manager.api_client = client
+    manager.restore_token(
+      {{moduleName}}::Auth::OAuth::OAuth2Token.new(
+        access_token: {{moduleName}}::{{secretTypeName}}.new(''), refresh_token: {{moduleName}}::{{secretTypeName}}.new('revoked')
+      )
+    )
+    # The params hold the refresh token as it was before the revocation.
+    refresh = { 'grant_type' => 'refresh_token', 'refresh_token' => 'revoked' }
+
+    revoking = Thread.new { manager.revoke_token('https://auth.example.com/revoke', {}) }
+    client.entered.pop
+    waiting = Thread.new do
+      assert_raises({{moduleName}}::Errors::OAuth2TokenException) { manager.get_access_token('https://auth.example.com/token', refresh) }
+    end
+    _(waiting.join(0.05)).must_be_nil
+    client.answers << ''
+    client.answers << '{"access_token":"wrong"}'
+    revoking.join
+
+    _(waiting.value.message).must_equal 'The access token has expired and no refresh token is held'
+    _(client.entered).must_be_empty
+  end
 end
 {{#rubyDeviceBlocks}}
 
@@ -1271,6 +1473,20 @@ describe {{moduleName}}::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator do
     auth.poll_for_token(device_authorization)
     _(auth.auth_headers).must_equal({ 'Authorization' => 'Bearer device_tok' })
     _(auth.inspect).must_include 'client_id="device_client"'
+  end
+
+  # bhv: authoauthtwodevice950
+  it 'a restored token lets the device authorization authenticator authenticate without a poll, and a revoked one needs a new approval' do
+    client = FakeTokenClient.new([{ status: 200, body: '' }])
+    auth, = device_authenticator(client)
+    auth.restore_token({{moduleName}}::Auth::OAuth::OAuth2Token.new(access_token: {{moduleName}}::{{secretTypeName}}.new('saved')))
+
+    _(auth.auth_headers).must_equal({ 'Authorization' => 'Bearer saved' })
+    auth.revoke_token('https://auth.example.com/revoke')
+
+    _(client.bodies).must_equal ['client_id=device_client&token=saved&token_type_hint=access_token']
+    err = assert_raises(RuntimeError) { auth.auth_headers }
+    _(err.message).must_equal 'Must call poll_for_token() before making API requests'
   end
 {{#schemeEnvironmentEntries}}
 {{#deviceTests}}

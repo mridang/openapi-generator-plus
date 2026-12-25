@@ -766,4 +766,37 @@ class OAuth2PasswordAuthenticatorTest {
     assertTrue(calledBody.get().contains("grant_type=password"), calledBody.get());
     assertTrue(calledBody.get().contains("scope=read+write"), calledBody.get());
   }
+
+  @Test
+  @Tag("authoauthtwopassword950")
+  @DisplayName(
+      "the password authenticator sends its token parameters, hands its token to the listener and"
+          + " revokes it")
+  void sendsItsTokenParametersHandsItsTokenToTheListenerAndRevokesIt() {
+    List<String> sent = new java.util.ArrayList<>();
+    ApiClient client =
+        (method, url, headers, body) -> {
+          sent.add(url + " " + body + " " + headers.get("Authorization"));
+          return new ApiHttpResponse(
+              200,
+              sent.size() == 1 ? "{\"access_token\":\"tok1\",\"expires_in\":3600}" : "",
+              ApiHttpResponse.ResponseHeaders.empty());
+        };
+    OAuth2PasswordAuthenticator auth = createAuthenticator();
+    auth.setApiClient(client);
+    auth.setTokenParams(Map.of("audience", "a"));
+    List<String> saved = new java.util.ArrayList<>();
+    auth.setTokenListener(token -> saved.add(token.accessToken().expose()));
+
+    auth.getAuthHeaders();
+    auth.revokeToken("https://auth.example.com/revoke");
+
+    assertEquals(List.of("tok1"), saved);
+    assertTrue(sent.get(0).contains("&audience=a "), sent.get(0));
+    assertEquals(
+        "https://auth.example.com/revoke"
+            + " client_id=my-client-id&client_secret=my-client-secret&token=tok1&token_type_hint=access_token"
+            + " null",
+        sent.get(1));
+  }
 }

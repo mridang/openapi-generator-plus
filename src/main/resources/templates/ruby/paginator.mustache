@@ -34,6 +34,7 @@ module {{moduleName}}
     # @param request_path [String] the path of the operation, for errors
     # @param has_more [#call, nil] reads the has_more flag of a decoded page, or nil when the list does not declare one; false ends the list
     # @return [Paginator] the paginator
+    # @api private
     def self.of_cursor(start:, fetch:, items:, next_cursor:, request_path:, has_more: nil)
       following = lambda do |_sent, body, _list|
         next nil if has_more && has_more.call(body) == false
@@ -53,6 +54,7 @@ module {{moduleName}}
     # @param request_path [String] the path of the operation, for errors
     # @param has_more [#call, nil] reads the has_more flag of a decoded page, or nil when the list does not declare one
     # @return [Paginator] the paginator
+    # @api private
     def self.of_offset(start:, fetch:, items:, request_path:, has_more: nil)
       following = counted(has_more) { |sent, list| (sent || 0) + list.size }
       new(-> { CursorPages.new(start, fetch, items, following, request_path) })
@@ -70,6 +72,7 @@ module {{moduleName}}
     # @param request_path [String] the path of the operation, for errors
     # @param has_more [#call, nil] reads the has_more flag of a decoded page, or nil when the list does not declare one
     # @return [Paginator] the paginator
+    # @api private
     def self.of_page(start:, fetch:, items:, request_path:, has_more: nil)
       following = counted(has_more) { |sent, _list| (sent || 1) + 1 }
       new(-> { CursorPages.new(start, fetch, items, following, request_path) })
@@ -83,6 +86,7 @@ module {{moduleName}}
     # @param items [#call] reads the items of a decoded page
     # @param request_path [String] the path of the operation, for errors
     # @return [Paginator] the paginator
+    # @api private
     def self.of_link(base_url:, fetch:, items:, request_path:)
       following = ->(result) { LinkHeader.next_target(LinkPages.link_header_of(result.headers)) }
       new(-> { LinkPages.new(base_url, fetch, items, following, request_path) })
@@ -97,6 +101,7 @@ module {{moduleName}}
     # @param next_url [#call] reads the next URL from a decoded page; absent, nil or empty ends the list
     # @param request_path [String] the path of the operation, for errors
     # @return [Paginator] the paginator
+    # @api private
     def self.of_next_url(base_url:, fetch:, items:, next_url:, request_path:)
       following = lambda do |result|
         body = result.data

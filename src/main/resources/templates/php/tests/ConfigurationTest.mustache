@@ -274,6 +274,14 @@ test('the README carries an API information section with the spec metadata', fun
     expect($readme)->toContain('`offset`', '`page`', '`has_more`', '`next_url`');
 })->group('metadata001');
 
+test('the Makefile has the target names that every SDK shares', function (): void {
+    $makefile = (string) file_get_contents(dirname(__DIR__) . '/Makefile');
+
+    foreach (['install', 'build', 'test', 'lint', 'format', 'analyze', 'docs', 'clean'] as $target) {
+        expect($makefile)->toContain("\n" . $target . ':');
+    }
+})->group('metadata040');
+
 test('the README has a Testing your code section that names the interfaces and shows a fake', function (): void {
     $readme = (string) file_get_contents(dirname(__DIR__) . '/README.md');
     $section = strpos($readme, '### Testing your code');

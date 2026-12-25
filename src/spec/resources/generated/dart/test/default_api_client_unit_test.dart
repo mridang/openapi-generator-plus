@@ -8070,7 +8070,6 @@ void main() {
             stream.toString(),
             equals('ByteStream(statusCode: 200, bytesDelivered: 100000)'),
           );
-          expect(stream.isClosed, isTrue);
           expect(
             () => stream.listen(null),
             throwsStateError,

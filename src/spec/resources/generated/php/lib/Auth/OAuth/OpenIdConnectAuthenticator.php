@@ -26,6 +26,7 @@ use PetstoreClient\ResponseHeaders;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\Auth\BaseAuthenticator;
 use PetstoreClient\Auth\HttpAwareAuthenticator;
+use PetstoreClient\Errors\OAuth2ServerException;
 use PetstoreClient\Errors\OAuth2TokenException;
 use PetstoreClient\Errors\SerializationException;
 
@@ -71,6 +72,9 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
 
     /** @var ApiClient|null The shared API client for making discovery requests. */
     private ?ApiClient $apiClient = null;
+
+    /** @var OAuth2TokenManager The session of the user, which outlives every delegate. */
+    private readonly OAuth2TokenManager $tokenManager;
 
     /** @var OAuth2AuthorizationCodeAuthenticator|null The delegate authenticator. */
     private ?OAuth2AuthorizationCodeAuthenticator $delegate = null;
@@ -124,6 +128,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
         $this->redirectUri = $redirectUri;
         /* OpenID Connect Core 3.1.2.1: the scope parameter must contain "openid". */
         $this->scopes = array_values(array_unique(array_merge(['openid'], $scopes)));
+        $this->tokenManager = new OAuth2TokenManager();
     }
 
     /**
@@ -135,6 +140,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
     {
         $this->apiClient = $apiClient;
         $this->clock = SystemClock::of($apiClient);
+        $this->tokenManager->setApiClient($apiClient);
     }
 
     /**
@@ -243,23 +249,15 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
             }
         }
 
-        /* The session (tokens and the exchanged flag) lives in the token manager,
-         * which outlives discovery: a document that names the same endpoints keeps
-         * the delegate, and one that names new endpoints gets a delegate built
-         * around the previous token manager, so refreshing the discovery cache
-         * never discards the code exchange. */
+        /* The session (tokens and the exchanged flag) lives in the token manager of
+         * this authenticator, which outlives discovery: a document that names the
+         * same endpoints keeps the delegate, and one that names new endpoints gets
+         * a delegate built around the same token manager, so refreshing the
+         * discovery cache never discards the code exchange, and a token restored
+         * before the first discovery is used. */
         $endpoints = $authorizationEndpoint . "\n" . $tokenEndpoint;
-        if (!$this->delegate instanceof \PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator) {
-            $this->delegate = new OAuth2AuthorizationCodeAuthenticator(
-                $this->host,
-                $this->clientId,
-                $this->clientSecret,
-                $authorizationEndpoint,
-                $tokenEndpoint,
-                $this->redirectUri,
-                $this->scopes
-            );
-        } elseif ($endpoints !== $this->discoveredEndpoints) {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        if (!$this->delegate instanceof \PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator || $endpoints !== $this->discoveredEndpoints) {
             $previous = $this->delegate;
             $this->delegate = new OAuth2AuthorizationCodeAuthenticator(
                 $this->host,
@@ -270,13 +268,14 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
                 $this->redirectUri,
                 $this->scopes,
                 null,
-                $previous->getTokenManager()
+                $this->tokenManager
             );
-            $this->delegate->adoptPkceVerifier($previous);
+            if ($previous instanceof \PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator) {
+                $this->delegate->adoptPkceVerifier($previous);
+            }
         }
         $this->discoveredEndpoints = $endpoints;
         $this->discoveredIssuer = $issuer;
-        $this->delegate->setApiClient($apiClient);
         $this->discoveryExpiry = $this->clock()->now()->getTimestamp() + $this->parseMaxAge($response->headers);
 
         return $this->delegate;
@@ -419,13 +418,65 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
     }
 
     /**
+     * Sets fields to add to every token request, refreshes included, such as the
+     * audience some servers require. A field the grant itself sends keeps its value.
+     *
+     * @param array<string, string> $params the names and values of the fields
+     */
+    public function setTokenParams(array $params): void
+    {
+        $this->tokenManager->setTokenParams($params);
+    }
+
+    /**
+     * Sets the function told of every token this authenticator obtains, by a grant
+     * or a refresh, so that it can be saved for a later process. An exception it
+     * throws fails the call that obtained the token; the token is kept and the next
+     * call uses it. It must not call the authenticator.
+     *
+     * @param (\Closure(OAuth2Token): void)|null $listener the function, or null to remove it
+     */
+    public function setTokenListener(?\Closure $listener): void
+    {
+        $this->tokenManager->setTokenListener($listener);
+    }
+
+    /**
+     * Makes the authenticator use a token saved earlier, as if it had obtained it
+     * itself. No code exchange is needed then.
+     *
+     * @param OAuth2Token $token the saved token
+     */
+    public function restoreToken(OAuth2Token $token): void
+    {
+        $this->tokenManager->restoreToken($token);
+    }
+
+    /**
+     * Revokes the held tokens at the revocation URL (RFC 7009) and forgets them, for
+     * a sign-out: a new code must be exchanged before the next request. It sends
+     * the refresh token, which ends its access tokens too, or the access token when
+     * there is no refresh token. When the server refuses, the token is kept.
+     *
+     * @param string                 $revocationUrl     the revocation endpoint URL
+     * @param CancellationToken|null $cancellationToken stops the request when it is cancelled
+     *
+     * @throws OAuth2ServerException if the server refuses the revocation
+     */
+    public function revokeToken(string $revocationUrl, ?CancellationToken $cancellationToken = null): void
+    {
+        $params = ['client_id' => $this->clientId, 'client_secret' => $this->clientSecret];
+        $this->tokenManager->revokeToken($revocationUrl, $params, [], $cancellationToken);
+    }
+
+    /**
      * Drops the cached access token so that the next call fetches a fresh one
      * (a refresh grant first when a refresh token is held). The SDK calls this
      * itself when the API answers 401; callers may use it to force a refresh.
      */
     public function invalidateAccessToken(): void
     {
-        $this->delegate?->invalidateAccessToken();
+        $this->tokenManager->invalidateAccessToken();
     }
 
     /**
@@ -437,7 +488,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
      */
     public function invalidateRefusedToken(string $refusedToken): void
     {
-        $this->delegate?->invalidateRefusedToken($refusedToken);
+        $this->tokenManager->invalidateRefusedToken($refusedToken);
     }
 
     /**

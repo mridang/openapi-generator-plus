@@ -16,6 +16,13 @@ use PetstoreClient\Test\HookTelemetry;
 use OpenTelemetry\API\Instrumentation\Configurator;
 use OpenTelemetry\API\Trace\Propagation\TraceContextPropagator;
 use OpenTelemetry\API\Trace\SpanKind;
+use OpenTelemetry\API\Trace\Span;
+use OpenTelemetry\Context\Context;
+use OpenTelemetry\Context\ContextInterface;
+use OpenTelemetry\Context\Propagation\ArrayAccessGetterSetter;
+use OpenTelemetry\Context\Propagation\PropagationGetterInterface;
+use OpenTelemetry\Context\Propagation\PropagationSetterInterface;
+use OpenTelemetry\Context\Propagation\TextMapPropagatorInterface;
 use OpenTelemetry\SDK\Trace\SpanDataInterface;
 use OpenTelemetry\SDK\Trace\SpanExporter\InMemoryExporter as SpanMemoryExporter;
 
@@ -118,6 +125,7 @@ test('a 4xx or 5xx response sets the error type to the status code and marks the
     expect($attributes['error.type'])->toBe((string) $status);
     expect($attributes['http.response.status_code'])->toBe($status);
     expect($exported[0]->getStatus()->getCode())->toBe('Error');
+    expect($exported[0]->getStatus()->getDescription())->toBe('');
 })->group('telemetry003')->with([404, 500]);
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -207,6 +215,7 @@ test('the request count is incremented once per call with the same attributes as
     $count = HookTelemetry::metrics($reader, $metrics)['http.client.request.count'];
     $point = HookTelemetry::number($count);
     expect($count->unit)->toBe('{request}');
+    expect((string) $count->description)->toBe('');
     expect($point->value)->toEqual(1);
     expect($point->attributes->toArray())->toBe($exported[0]->getAttributes()->toArray());
 })->group('telemetry008');
@@ -225,6 +234,7 @@ test('the duration histogram records one value in seconds per call with the span
     $duration = HookTelemetry::metrics($reader, $metrics)['http.client.request.duration'];
     $point = HookTelemetry::histogram($duration);
     expect($duration->unit)->toBe('s');
+    expect((string) $duration->description)->toBe('');
     expect($point->count)->toBe(1);
     expect($point->sum)->toBe(3.0);
     expect($point->attributes->toArray())->toBe($exported[0]->getAttributes()->toArray());
@@ -274,6 +284,41 @@ test('a provider handed to the adapter is used instead of the global one', funct
     expect(HookTelemetry::metrics($ownReader, $ownMetrics))->toHaveKey('http.client.request.count');
     expect(HookTelemetry::metrics($globalReader, $globalMetrics))->toBe([]);
 })->group('telemetry011');
+
+test('a propagator handed to the adapter writes the trace headers instead of the global one', function (): void {
+    [$tracer, $spans, $meter] = HookTelemetry::providers();
+    $marker = new class () implements TextMapPropagatorInterface {
+        /** @return list<string> */
+        public function fields(): array
+        {
+            return ['x-marker'];
+        }
+
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        public function inject(mixed &$carrier, ?PropagationSetterInterface $setter = null, ?ContextInterface $context = null): void
+        {
+            $span = Span::fromContext($context ?? Context::getCurrent());
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            ($setter ?? ArrayAccessGetterSetter::getInstance())->set($carrier, 'x-marker', $span->getContext()->getSpanId());
+        }
+
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        public function extract(mixed $carrier, ?PropagationGetterInterface $getter = null, ?ContextInterface $context = null): ContextInterface
+        {
+            return $context ?? Context::getCurrent();
+        }
+    };
+    $headers = [];
+
+    $exported = hookTelemetryRun(
+        OpenTelemetryCallHook::create($tracer, $meter, $marker),
+        new CallOutcome(200, new ResponseHeaders([]), null, hookTelemetryDuration()),
+        $headers,
+        $spans
+    );
+
+    expect($headers)->toBe(['x-marker' => $exported[0]->getSpanId()]);
+})->group('telemetry040');
 
 test('with no provider configured the adapter does nothing and the call is unchanged', function (): void {
     $headers = ['X-Keep' => 'k'];

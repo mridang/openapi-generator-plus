@@ -665,9 +665,6 @@ module Petstore::Client
     sig { returns(ResponseHeaders) }
     attr_reader :headers
 
-    sig { returns(Integer) }
-    attr_reader :bytes_delivered
-
     sig do
       params(
         status_code: Integer,
@@ -696,9 +693,6 @@ module Petstore::Client
 
     sig { void }
     def close; end
-
-    sig { returns(T::Boolean) }
-    def closed?; end
 
     sig { returns(String) }
     def inspect; end
@@ -785,14 +779,18 @@ module Petstore::Client
     sig { returns(T.nilable(CancellationToken)) }
     attr_reader :cancellation_token
 
+    sig { returns(T.nilable(T::Array[String])) }
+    attr_reader :credential_origins
+
     sig do
       params(
         timeout: T.nilable(Numeric),
         max_retries: T.nilable(Integer),
-        cancellation_token: T.nilable(CancellationToken)
+        cancellation_token: T.nilable(CancellationToken),
+        credential_origins: T.nilable(T::Array[String])
       ).void
     end
-    def initialize(timeout: T.unsafe(nil), max_retries: T.unsafe(nil), cancellation_token: T.unsafe(nil)); end
+    def initialize(timeout: T.unsafe(nil), max_retries: T.unsafe(nil), cancellation_token: T.unsafe(nil), credential_origins: T.unsafe(nil)); end
   end
 
   module EventStream
@@ -1919,6 +1917,15 @@ module Petstore::Client
     sig { returns(String) }
     def self.supported_encodings; end
 
+    sig { params(arg0: String).returns(T.nilable(URI::Generic)) }
+    def self.safe_parse_uri(arg0); end
+
+    sig { params(arg0: String, arg1: String).returns(T::Boolean) }
+    def self.same_origin?(arg0, arg1); end
+
+    sig { params(arg0: URI::Generic).returns(Integer) }
+    def self.effective_port(arg0); end
+
     sig { params(arg0: T.nilable(String), arg1: Time).returns(T.nilable(Float)) }
     def self.retry_after_seconds(arg0, arg1); end
 
@@ -2444,6 +2451,15 @@ module Petstore::Client
       module ClientAuthMethod
         BODY = T.let(T.unsafe(nil), Symbol)
         BASIC = T.let(T.unsafe(nil), Symbol)
+
+        sig do
+          params(
+            arg0: String,
+            arg1: String,
+            arg2: Symbol
+          ).returns([T::Hash[String, String], T::Hash[String, String]])
+        end
+        def self.credentials(arg0, arg1, arg2); end
       end
 
       class OAuth2ClientCredentialsAuthenticator < BaseAuthenticator
@@ -2463,6 +2479,18 @@ module Petstore::Client
 
         sig { params(arg0: ApiClient).void }
         def api_client=(arg0); end
+
+        sig { params(arg0: T::Hash[String, String]).void }
+        def token_params=(arg0); end
+
+        sig { params(arg0: T.nilable(T.proc.params(arg0: OAuth2Token).returns(T.untyped))).void }
+        def token_listener=(arg0); end
+
+        sig { params(arg0: OAuth2Token).void }
+        def restore_token(arg0); end
+
+        sig { params(arg0: String).void }
+        def revoke_token(arg0); end
 
         sig { void }
         def invalidate_access_token; end
@@ -2494,6 +2522,18 @@ module Petstore::Client
 
         sig { params(arg0: ApiClient).void }
         def api_client=(arg0); end
+
+        sig { params(arg0: T::Hash[String, String]).void }
+        def token_params=(arg0); end
+
+        sig { params(arg0: T.nilable(T.proc.params(arg0: OAuth2Token).returns(T.untyped))).void }
+        def token_listener=(arg0); end
+
+        sig { params(arg0: OAuth2Token).void }
+        def restore_token(arg0); end
+
+        sig { params(arg0: String).void }
+        def revoke_token(arg0); end
 
         sig { void }
         def invalidate_access_token; end
@@ -2532,6 +2572,18 @@ module Petstore::Client
 
         sig { params(arg0: ApiClient).void }
         def api_client=(arg0); end
+
+        sig { params(arg0: T::Hash[String, String]).void }
+        def token_params=(arg0); end
+
+        sig { params(arg0: T.nilable(T.proc.params(arg0: OAuth2Token).returns(T.untyped))).void }
+        def token_listener=(arg0); end
+
+        sig { params(arg0: OAuth2Token).void }
+        def restore_token(arg0); end
+
+        sig { params(arg0: String).void }
+        def revoke_token(arg0); end
 
         sig { void }
         def invalidate_access_token; end
@@ -2618,6 +2670,18 @@ module Petstore::Client
         sig { params(arg0: ApiClient).void }
         def api_client=(arg0); end
 
+        sig { params(arg0: T::Hash[String, String]).void }
+        def token_params=(arg0); end
+
+        sig { params(arg0: T.nilable(T.proc.params(arg0: OAuth2Token).returns(T.untyped))).void }
+        def token_listener=(arg0); end
+
+        sig { params(arg0: OAuth2Token).void }
+        def restore_token(arg0); end
+
+        sig { params(arg0: String).void }
+        def revoke_token(arg0); end
+
         sig { void }
         def invalidate_access_token; end
 
@@ -2658,6 +2722,18 @@ module Petstore::Client
         sig { params(arg0: String).void }
         def exchange_code(arg0); end
 
+        sig { params(arg0: T::Hash[String, String]).void }
+        def token_params=(arg0); end
+
+        sig { params(arg0: T.nilable(T.proc.params(arg0: OAuth2Token).returns(T.untyped))).void }
+        def token_listener=(arg0); end
+
+        sig { params(arg0: OAuth2Token).void }
+        def restore_token(arg0); end
+
+        sig { params(arg0: String).void }
+        def revoke_token(arg0); end
+
         sig { void }
         def invalidate_access_token; end
 
@@ -2665,6 +2741,36 @@ module Petstore::Client
         def invalidate_refused_token(arg0); end
 
         LOOPBACK_HOST = T.let(T.unsafe(nil), Regexp)
+      end
+
+      class OAuth2Token
+        sig { returns(SecretString) }
+        attr_reader :access_token
+
+        sig { returns(T.nilable(SecretString)) }
+        attr_reader :refresh_token
+
+        sig { returns(T.nilable(Time)) }
+        attr_reader :expires_at
+
+        sig { returns(T::Array[String]) }
+        attr_reader :scopes
+
+        sig do
+          params(
+            access_token: SecretString,
+            refresh_token: T.nilable(SecretString),
+            expires_at: T.nilable(Time),
+            scopes: T::Array[String]
+          ).void
+        end
+        def initialize(access_token:, refresh_token: T.unsafe(nil), expires_at: T.unsafe(nil), scopes: T.unsafe(nil)); end
+
+        sig { returns(String) }
+        def inspect; end
+
+        sig { returns(String) }
+        def to_s; end
       end
 
       class OAuth2TokenManager
@@ -2710,6 +2816,18 @@ module Petstore::Client
         sig { params(arg0: String).void }
         def access_token=(arg0); end
 
+        sig { params(arg0: T::Hash[String, String]).void }
+        def token_params=(arg0); end
+
+        sig { params(arg0: T.nilable(T.proc.params(arg0: OAuth2Token).returns(T.untyped))).void }
+        def token_listener=(arg0); end
+
+        sig { params(arg0: OAuth2Token).void }
+        def restore_token(arg0); end
+
+        sig { params(arg0: String, arg1: T::Hash[String, String], arg2: T::Hash[String, String]).void }
+        def revoke_token(arg0, arg1, arg2 = T.unsafe(nil)); end
+
         sig { void }
         def invalidate_access_token; end
 
@@ -2727,6 +2845,12 @@ module Petstore::Client
 
         sig { void }
         def stop; end
+
+        sig { returns(String) }
+        def inspect; end
+
+        sig { returns(String) }
+        def to_s; end
       end
     end
   end

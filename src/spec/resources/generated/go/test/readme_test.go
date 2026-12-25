@@ -370,7 +370,7 @@ func TestReference_TheReferenceHasEveryOperationAndACallOfEachOneThatIsNotDeprec
 	}
 }
 
-// bhv: langgo154
+// bhv: metadata040
 func TestMakefile_TheMakefileHasTheTargetsEverySDKShares(t *testing.T) {
 	t.Parallel()
 	makefile := readSourceFile(t, "../Makefile")

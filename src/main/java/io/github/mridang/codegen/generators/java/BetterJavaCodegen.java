@@ -516,7 +516,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             filePlan.add("sse_stream.mustache", invokerFolder, "SseStream.java");
             filePlan.add("paginator.mustache", invokerFolder, "Paginator.java");
             filePlan.add("page.mustache", invokerFolder, "Page.java");
-            filePlan.add("link_header.mustache", invokerFolder, "LinkHeader.java");
+            filePlan.add("paginator_factory.mustache", apiFolder, "PaginatorFactory.java");
+            filePlan.add("link_header.mustache", apiFolder, "LinkHeader.java");
             filePlan.add("base_api.mustache", apiFolder, "BaseApi.java");
             filePlan.add("configuration.mustache", invokerFolder, "Configuration.java");
             filePlan.add("transport_options.mustache", invokerFolder, "TransportOptions.java");
@@ -864,6 +865,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                             "test/api/PetApiTest.mustache", testApiFolder, "PetApiTest.java");
             filePlan.add(
                             "test/api/StoreApiTest.mustache", testApiFolder, "StoreApiTest.java");
+            filePlan.add("test/PaginatorTest.mustache", testApiFolder, "PaginatorTest.java");
             filePlan.add(
                             "test/OpenTelemetryCallHookTest.mustache",
                             testFolder,

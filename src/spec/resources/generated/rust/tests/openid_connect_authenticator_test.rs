@@ -17,13 +17,13 @@ use std::sync::{Arc, Mutex};
 
 use petstore::api_client::{ApiClient, RequestBody, RequestOptions};
 use petstore::api_http_response::ApiHttpResponse;
-use petstore::auth::oauth::{OpenIdConnectAuthenticator, SsoAuthAuthenticator};
+use petstore::auth::oauth::{OAuth2Token, OpenIdConnectAuthenticator, SsoAuthAuthenticator};
 use petstore::auth::Authenticator;
 use petstore::auth::HttpAwareAuthenticator;
 use petstore::{
     ApiException, ConfigurationException, DefaultApiClient, InternalServerErrorException,
     NetworkException, NetworkTimeoutException, NotFoundException, OAuth2AuthorizationCodeException,
-    OAuth2TokenException, SerializationException, TransportOptionsBuilder,
+    OAuth2TokenException, SecretString, SerializationException, TransportOptionsBuilder,
 };
 use petstore::{Clock, SystemClock};
 
@@ -1917,5 +1917,48 @@ async fn a_rejected_id_token_leaves_no_session_behind() {
             .is_some(),
         "{}",
         error
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoidc950 */
+async fn a_token_restored_before_the_first_discovery_needs_no_code_exchange_and_a_revoked_one_needs_a_new_exchange(
+) {
+    let client = Arc::new(FakeApiClient::new());
+    client.enqueue(DISCOVERY, 200);
+    client.enqueue("", 200);
+    let mut auth = create_authenticator();
+    auth.set_api_client(client.clone());
+    auth.restore_token(OAuth2Token {
+        access_token: SecretString::new("saved"),
+        refresh_token: None,
+        expires_at: None,
+        scopes: vec![],
+    })
+    .await;
+
+    let headers = auth
+        .try_auth_headers()
+        .await
+        .expect("the restored token is used");
+    assert_eq!(
+        Some("Bearer saved"),
+        headers.get("Authorization").map(String::as_str)
+    );
+
+    auth.revoke_token("https://auth.example.com/revoke")
+        .await
+        .expect("the revocation succeeds");
+    assert_eq!(
+        Some("client_id=my-client-id&client_secret=my-client-secret&token=saved&token_type_hint=access_token"),
+        client.last_body().as_deref()
+    );
+    let error = auth
+        .try_auth_headers()
+        .await
+        .expect_err("the session is gone");
+    assert_eq!(
+        Some(&OAuth2AuthorizationCodeException::CodeNotExchanged),
+        error.downcast_ref::<OAuth2AuthorizationCodeException>()
     );
 }

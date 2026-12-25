@@ -304,6 +304,23 @@ public class MetadataTest
         );
     }
 
+    [Theory(DisplayName = "the Makefile has the target names that every SDK shares")]
+    [Trait("bhv", "metadata040")]
+    [InlineData("install")]
+    [InlineData("build")]
+    [InlineData("test")]
+    [InlineData("lint")]
+    [InlineData("format")]
+    [InlineData("analyze")]
+    [InlineData("docs")]
+    [InlineData("clean")]
+    public void TheMakefileHasTheTargetNamesThatEverySDKShares(string target)
+    {
+        var makefile = {{builtin.File}}.ReadAllText(Path.Combine(ProjectRoot().FullName, "Makefile"));
+
+        Assert.Contains($"\n{target}:", makefile, StringComparison.Ordinal);
+    }
+
     [Fact(DisplayName = "the README names the environment variable of every credential")]
     [Trait("bhv", "readme001")]
     public void TheREADMENamesTheEnvironmentVariableOfEveryCredential()

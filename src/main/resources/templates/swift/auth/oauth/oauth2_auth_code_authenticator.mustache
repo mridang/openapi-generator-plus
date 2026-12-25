@@ -83,6 +83,38 @@ public class OAuth2AuthorizationCodeAuthenticator: BaseAuthenticator, HttpAwareA
         super.init()
     }
 
+    /// Sets fields to add to every token request, refreshes included, such as the
+    /// `audience` some servers require. A field the grant itself sends keeps its
+    /// value.
+    public func setTokenParams(_ params: [String: String]) {
+        tokenManager.setTokenParams(params)
+    }
+
+    /// Sets the function told of every token this authenticator obtains, by a
+    /// grant or a refresh, so that it can be saved for a later process. Nil
+    /// removes it.
+    public func setTokenListener(_ listener: TokenListener?) {
+        tokenManager.setTokenListener(listener)
+    }
+
+    /// Makes the authenticator use a token saved earlier, as if it had obtained it
+    /// itself. No code exchange is needed then.
+    public func restoreToken(_ token: OAuth2Token) {
+        tokenManager.restoreToken(token)
+    }
+
+    /// Revokes the held tokens at `revocationURL` (RFC 7009) and forgets them, for
+    /// a sign-out: a new code must be exchanged before the next request. It sends the
+    /// refresh token, which ends its access tokens too, or the access token when
+    /// there is no refresh token.
+    ///
+    /// - Throws: ``OAuth2ServerException`` when the server refuses; the token is
+    ///   then kept.
+    public func revokeToken(revocationURL: String) async throws {
+        try await tokenManager.revokeToken(
+            revocationURL: revocationURL, params: ["client_id": clientID, "client_secret": clientSecret])
+    }
+
     /// Drops the cached access token so that the next call fetches a fresh one
     /// (a refresh grant first when a refresh token is held). The SDK calls this
     /// itself when the API answers 401.

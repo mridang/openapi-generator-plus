@@ -2513,4 +2513,85 @@ describe("Client request", () => {
     await client.close();
     await other.close();
   });
+
+  /* A second server, so that a request can leave the origin of the base URL. */
+  const withOtherOrigin = async (
+    run: (
+      origin: string,
+      received: http.IncomingHttpHeaders[],
+    ) => Promise<void>,
+  ): Promise<void> => {
+    const received: http.IncomingHttpHeaders[] = [];
+    const other = http.createServer((incoming, outgoing) => {
+      received.push(incoming.headers);
+      outgoing.writeHead(200, { "content-type": "application/json" });
+      outgoing.end("{}");
+    });
+    await new Promise<void>((resolve) => other.listen(0, "127.0.0.1", resolve));
+    try {
+      await run(
+        `http://127.0.0.1:${(other.address() as { port: number }).port}`,
+        received,
+      );
+    } finally {
+      other.closeAllConnections();
+      await new Promise<void>((resolve) => other.close(() => resolve()));
+    }
+  };
+
+  // bhv: options950
+  test("the request method sends an absolute URL on another origin than the base URL without the credential of the client and never treats a URL that hides its host behind user information as the base URL", async () => {
+    const client = clientWith();
+    await withOtherOrigin(async (origin, received) => {
+      await client.request("GET", `${origin}/elsewhere`, undefined, {
+        "X-Probe": "1",
+      });
+
+      expect(received).toHaveLength(1);
+      expect(received[0]!["x-probe"]).toBe("1");
+      expect(received[0]!.authorization).toBeUndefined();
+    });
+
+    /* fetch refuses a URL with user information, so only what arrived is checked. */
+    await client
+      .request("GET", `${host.replace("://", "://user@")}/hidden`)
+      .catch(() => undefined);
+    expect(
+      seen.filter((call) => call.headers.authorization === "Bearer test-token"),
+    ).toHaveLength(0);
+    await client.close();
+  });
+
+  // bhv: options951
+  test("the request method sends the credential of the client to an absolute URL on the origin of the base URL and to the origins the call allows and to no other", async () => {
+    const client = clientWith();
+    await client.request("GET", `${host}/v1/things`);
+    expect(seen.map((call) => call.headers.authorization)).toEqual([
+      "Bearer test-token",
+    ]);
+
+    await withOtherOrigin(async (origin, received) => {
+      for (const allowed of [
+        origin,
+        "https://files.example.com",
+        "not a URL",
+      ]) {
+        await client.request(
+          "GET",
+          `${origin}/elsewhere`,
+          undefined,
+          undefined,
+          undefined,
+          { credentialOrigins: [allowed] },
+        );
+      }
+
+      expect(received.map((headers) => headers.authorization)).toEqual([
+        "Bearer test-token",
+        undefined,
+        undefined,
+      ]);
+    });
+    await client.close();
+  });
 });

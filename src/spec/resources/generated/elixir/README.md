@@ -75,6 +75,10 @@ Name an idempotency header in the transport options and the SDK adds one generat
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
+### Saving and revoking a token
+
+An OAuth2 or OpenID Connect authenticator keeps its token in memory. To use it again in a later process, save the token that `set_token_listener` hands you after every grant and refresh, and give it to `restore_token` before the first call. `set_token_params` adds parameters such as `audience` to every token request. `revoke_token` ends the token at the revocation URL of the server (RFC 7009) and forgets it, for a sign-out.
+
 ### Request id
 
 The SDK sends no request id by default. `TransportOptions.new(inject_request_id: true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
@@ -221,7 +225,7 @@ end
 
 ### Undocumented fields and endpoints
 
-Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response. An absolute URL gets the credential of the client only when its scheme, host and port are those of the base URL; `credential_origins` allows other origins for one call.
 
 ```elixir file
 defmodule RawBody do
@@ -276,14 +280,14 @@ defmodule TelemetryCallHook do
   call. It needs `opentelemetry_api` and `opentelemetry_api_experimental` in
   your own `mix.exs`, and records nothing until an OpenTelemetry SDK runs.
 
-  Pass it as `{TelemetryCallHook, tracer: tracer, meter: meter}` to use a
-  tracer and a meter other than the global ones.
+  Pass it as `{TelemetryCallHook, tracer: tracer, meter: meter, propagator: propagator}`
+  to use a tracer, a meter and a propagator other than the global ones.
   """
 
   @behaviour PetstoreClient.CallHook
 
   @scope_name :petstore_client
-  @scope_version "2.4.1"
+  @scope_version PetstoreClient.version()
 
   @impl true
   def start(info, headers), do: start(info, headers, [])
@@ -314,11 +318,13 @@ defmodule TelemetryCallHook do
         attributes: attributes
       })
 
-    # The hook writes the traceparent itself, so the request names the client span.
+    propagator = Keyword.get_lazy(opts, :propagator, fn -> :opentelemetry.get_text_map_injector() end)
+
+    # The hook writes the trace headers itself, so the request names the client span.
     headers =
       :otel_propagator_text_map.inject_from(
         :otel_tracer.set_current_span(:otel_ctx.get_current(), span),
-        :opentelemetry.get_text_map_injector(),
+        propagator,
         headers,
         fn key, value, carrier -> Map.put(carrier, key, value) end
       )

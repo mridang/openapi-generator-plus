@@ -90,6 +90,10 @@ val transport = TransportOptions.builder().idempotencyHeader("Idempotency-Key").
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
+### Saving and revoking a token
+
+An OAuth2 or OpenID Connect authenticator keeps its token in memory. To use it again in a later process, save the token that `setTokenListener` hands you after every grant and refresh, and give it to `restoreToken` before the first call. `setTokenParams` adds parameters such as `audience` to every token request. `revokeToken` ends the token at the revocation URL of the server (RFC 7009) and forgets it, for a sign-out.
+
 ### Request id
 
 The SDK sends no request id by default. `TransportOptions.builder().injectRequestId(true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
@@ -277,7 +281,7 @@ suspend fun searchDocumentsWithOptions(client: Client) {
 
 ### Undocumented fields and endpoints
 
-Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response. An absolute URL gets the credential of the client only when its scheme, host and port are those of the base URL; `credentialOrigins` allows other origins for one call.
 
 ```kotlin file
 import com.example.petstore.Client
@@ -662,6 +666,13 @@ only source on the JVM: when no proxy is configured, the Ktor CIO engine asks th
 default `ProxySelector`, so `http.proxyHost` and the system proxy settings apply. The engine
 offers no way to ask for a direct connection, so the SDKs' rule that ambient proxy settings
 are ignored cannot hold here; set a `ProxySelector` of your own if you need to override it.
+
+**Android.**
+
+The SDK runs on Android 8.0 (API level 26) and newer; add the dependency as in any Gradle
+project, and the `INTERNET` permission to the manifest. Older versions lack `java.time`.
+The jar ships its own rules for R8 and ProGuard in `META-INF/proguard`, which the Android
+Gradle plugin applies to a minified build, so an app needs no keep rule for the SDK.
 
 ## Caveats
 

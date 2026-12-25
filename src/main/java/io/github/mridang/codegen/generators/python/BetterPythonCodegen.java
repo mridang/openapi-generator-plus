@@ -691,6 +691,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             filePlan.add("trace_context_util.mustache", packagePath, "trace_context_util.py");
             filePlan.add("call_hook.mustache", packagePath, "call_hook.py");
             filePlan.add("opentelemetry_call_hook.mustache", packagePath, "opentelemetry_call_hook.py");
+            filePlan.add("_httpx_api_client.mustache", packagePath, "_httpx_api_client.py");
             filePlan.add("transport_options.mustache", packagePath, "transport_options.py");
             filePlan.add("server_configuration.mustache", packagePath, "server_configuration.py");
             filePlan.add("servers.mustache", packagePath, "servers.py");
@@ -802,6 +803,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                             "test/test_opentelemetry_call_hook.mustache",
                             "test",
                             "test_opentelemetry_call_hook.py");
+            filePlan.add("test/test_httpx_api_client.mustache", "test", "test_httpx_api_client.py");
             filePlan.add(
                             "test/test_configuration.mustache",
                             "test",
@@ -861,6 +863,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                             "test/test_base_api.mustache",
                             "test",
                             "test_base_api.py");
+            filePlan.add("test/test_paginator.mustache", "test", "test_paginator.py");
             filePlan.add(
                             "test/test_metadata.mustache",
                             "test",

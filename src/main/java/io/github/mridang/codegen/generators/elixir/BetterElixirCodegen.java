@@ -915,9 +915,9 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             filePlan.add(
                             "test/page_test.mustache", "test", "page_test.exs");
             filePlan.add(
-                            "test/paginator_test.mustache",
+                            "test/paginator_unit_test.mustache",
                             "test",
-                            "paginator_test.exs");
+                            "paginator_unit_test.exs");
         });
 
         filePlan.when(FileCondition.TESTS, () -> {
@@ -941,6 +941,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                             "object_serializer_test.exs");
             filePlan.add(
                             "test/base_api_test.mustache", "test", "base_api_test.exs");
+            filePlan.add("test/paginator_test.mustache", "test", "paginator_test.exs");
             filePlan.add(
                             "test/client_test.mustache",
                             "test",

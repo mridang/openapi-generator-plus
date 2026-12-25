@@ -50,7 +50,11 @@ final class Paginator implements \IteratorAggregate
     }
 
     /**
-     * Creates a paginator that follows a token cursor. Used by the generated `...Pages` methods.
+     * Creates a paginator that follows a token cursor or an id cursor: the next cursor is read from the
+     * page, and the list also ends when the has_more flag of the page is false. Used by the generated
+     * `...Pages` methods.
+     *
+     * @internal
      *
      * @template TItem
      * @template TCursor
@@ -63,6 +67,8 @@ final class Paginator implements \IteratorAggregate
      * @param \Closure(TBody): iterable<TItem>         $items       reads the items of a decoded page
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param \Closure(TBody): (TCursor|null)          $next        reads the cursor of the next page from a decoded page; absent, null or empty ends the list
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param \Closure(TBody): (bool|null)|null        $hasMore     reads the has_more flag of a decoded page, or null when the list does not declare one
      * @param string                                   $requestPath the path of the operation, for errors
      *
      * @return Paginator<TItem, TCursor>
@@ -72,6 +78,7 @@ final class Paginator implements \IteratorAggregate
         \Closure $fetch,
         \Closure $items,
         \Closure $next,
+        ?\Closure $hasMore,
         string $requestPath,
     ): self {
         /** @var \Closure(): \Generator<int, Page<TItem, TCursor>> $source */
@@ -79,7 +86,8 @@ final class Paginator implements \IteratorAggregate
             $start,
             $fetch,
             $items,
-            static fn (mixed $sent, mixed $body): mixed => $next($body),
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            static fn (mixed $sent, mixed $body): mixed => $hasMore instanceof \Closure && $hasMore($body) === false ? null : $next($body),
             $requestPath
         );
 
@@ -89,6 +97,8 @@ final class Paginator implements \IteratorAggregate
     /**
      * Creates a paginator that follows the `rel="next"` link of the `Link` header. Used by the
      * generated `...Pages` methods.
+     *
+     * @internal
      *
      * @template TItem
      * @template TBody
@@ -138,6 +148,8 @@ final class Paginator implements \IteratorAggregate
      * number of items received, and the list ends on an empty page or when the has_more flag of the page
      * is false. Used by the generated `...Pages` methods.
      *
+     * @internal
+     *
      * @template TItem
      * @template TBody
      *
@@ -177,6 +189,8 @@ final class Paginator implements \IteratorAggregate
      * each next request sends the page after the one it asked for. The list ends on an empty page or when
      * the has_more flag of the page is false. Used by the generated `...Pages` methods.
      *
+     * @internal
+     *
      * @template TItem
      * @template TBody
      *
@@ -215,6 +229,8 @@ final class Paginator implements \IteratorAggregate
     /**
      * Creates a paginator that follows a next URL in the body of each page. Used by the generated
      * `...Pages` methods.
+     *
+     * @internal
      *
      * @template TItem
      * @template TBody

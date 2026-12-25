@@ -23,6 +23,7 @@ template elixir/auth/oauth/oauth2_client_credentials_authenticator.mustache
 template elixir/auth/oauth/oauth2_device_authorization_authenticator.mustache
 template elixir/auth/oauth/oauth2_implicit_authenticator.mustache
 template elixir/auth/oauth/oauth2_password_authenticator.mustache
+template elixir/auth/oauth/oauth2_token.mustache
 template elixir/auth/oauth/oauth2_token_manager.mustache
 template elixir/auth/oauth/openid_connect_authenticator.mustache
 template elixir/auth/scheme_authenticator.mustache
@@ -301,6 +302,7 @@ template elixir/test/body_source_test.mustache
 template elixir/test/main_module_test.mustache
 template elixir/test/page_test.mustache
 template elixir/test/paginator_test.mustache
+template elixir/test/paginator_unit_test.mustache
 template elixir/test/response_headers_test.mustache
 template elixir/api/api_server_url_template.mustache
 template elixir/models/model_open_properties.mustache

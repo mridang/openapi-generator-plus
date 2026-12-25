@@ -380,6 +380,25 @@ public class MetadataTest
         Assert.All(PagingNames, name => Assert.Contains(name, readme, StringComparison.Ordinal));
     }
 
+    [Theory(DisplayName = "the Makefile has the target names that every SDK shares")]
+    [Trait("bhv", "metadata040")]
+    [InlineData("install")]
+    [InlineData("build")]
+    [InlineData("test")]
+    [InlineData("lint")]
+    [InlineData("format")]
+    [InlineData("analyze")]
+    [InlineData("docs")]
+    [InlineData("clean")]
+    public void TheMakefileHasTheTargetNamesThatEverySDKShares(string target)
+    {
+        var makefile = global::System.IO.File.ReadAllText(
+            Path.Combine(ProjectRoot().FullName, "Makefile")
+        );
+
+        Assert.Contains($"\n{target}:", makefile, StringComparison.Ordinal);
+    }
+
     [Fact(DisplayName = "the README names the environment variable of every credential")]
     [Trait("bhv", "readme001")]
     public void TheREADMENamesTheEnvironmentVariableOfEveryCredential()

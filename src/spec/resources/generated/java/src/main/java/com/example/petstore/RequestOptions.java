@@ -10,6 +10,7 @@
 
 package com.example.petstore;
 
+import java.util.List;
 import javax.annotation.Nullable;
 
 /**
@@ -21,6 +22,7 @@ public final class RequestOptions {
 
   @Nullable private Integer timeout;
   @Nullable private Integer maxRetries;
+  private List<String> credentialOrigins = List.of();
 
   /** Creates options that keep the settings of the client. */
   public RequestOptions() {}
@@ -78,5 +80,27 @@ public final class RequestOptions {
   @Nullable
   public Integer maxRetries() {
     return maxRetries;
+  }
+
+  /**
+   * Names the origins, such as {@code https://files.example.com}, that a call with an absolute URL
+   * may send the credential of the client to, besides the origin of the base URL. An origin is the
+   * scheme, the host and the port. A call to any other origin is sent without it.
+   *
+   * @param credentialOrigins the allowed origins
+   * @return this options instance for chaining
+   */
+  public RequestOptions credentialOrigins(List<String> credentialOrigins) {
+    this.credentialOrigins = List.copyOf(credentialOrigins);
+    return this;
+  }
+
+  /**
+   * Returns the origins that may receive the credential besides that of the base URL.
+   *
+   * @return the allowed origins, empty for none
+   */
+  public List<String> credentialOrigins() {
+    return credentialOrigins;
   }
 }

@@ -1,8 +1,9 @@
 {{>api_info}}
 
+import asyncio
 import base64
 from dataclasses import dataclass, field
-from typing import List, Protocol
+from typing import List, Protocol, runtime_checkable
 
 from {{packageName}}.api_http_response import ApiHttpResponse, ResponseHeaders
 
@@ -19,6 +20,13 @@ class StreamBody(Protocol):
     def read(self, size: int = -1) -> bytes: ...
 
     def close(self) -> None: ...
+
+
+@runtime_checkable
+class _AsyncStreamBody(StreamBody, Protocol):
+    """A :class:`StreamBody` that is also read on the event loop, with no worker thread."""
+
+    async def _read_async(self, size: int = -1) -> bytes: ...
 
 
 @dataclass(frozen=True)
@@ -49,9 +57,6 @@ class ApiStreamResponse:
         Returns:
             The buffered response.
         """
-        # Imported here because the default client imports this module.
-        from {{packageName}}.default_api_client import _decode_with_charset, _is_text_content_type
-
         chunks: List[bytes] = []
         total = 0
         try:
@@ -66,7 +71,32 @@ class ApiStreamResponse:
             pass
         finally:
             self.body.close()
-        raw = b''.join(chunks)
+        return self._buffered(b''.join(chunks))
+
+    async def _read_bounded_async(self, max_bytes: int) -> ApiHttpResponse:
+        """:meth:`read_bounded` for the event loop: on a worker thread, unless the body reads natively."""
+        if not isinstance(self.body, _AsyncStreamBody):
+            return await asyncio.to_thread(self.read_bounded, max_bytes)
+        chunks: List[bytes] = []
+        total = 0
+        try:
+            while total < max_bytes:
+                chunk = await self.body._read_async(max_bytes - total)
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                total += len(chunk)
+        except Exception:
+            # What arrived before the failure is still worth showing.
+            pass
+        finally:
+            self.body.close()
+        return self._buffered(b''.join(chunks))
+
+    def _buffered(self, raw: bytes) -> ApiHttpResponse:
+        # Imported here because the default client imports this module.
+        from {{packageName}}.default_api_client import _decode_with_charset, _is_text_content_type
+
         content_type = self.headers.get('content-type') or ''
         text = (
             _decode_with_charset(raw, content_type)

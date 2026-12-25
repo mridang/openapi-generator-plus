@@ -21,6 +21,9 @@ use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\Auth\OAuth\ClientAuthMethod;
 use PetstoreClient\Auth\OAuth\MachineAuthClientCredentialsAuthenticator;
 use PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator;
+use PetstoreClient\Auth\OAuth\OAuth2Token;
+use PetstoreClient\Auth\OAuth\OAuth2TokenManager;
+use PetstoreClient\SecretString;
 
 test('sends client credentials grant type', function (): void {
     $client = new MockTokenApiClient();
@@ -268,6 +271,17 @@ test('the string form of a client credentials authenticator masks the client sec
 
     expect($printR)->not->toContain('my-client-secret');
     expect($printR)->toContain('***');
+
+    $manager = new OAuth2TokenManager();
+    $manager->setTokenParams(['assertion' => 'param-secret']);
+    $manager->restoreToken(new OAuth2Token(new SecretString('access-secret'), new SecretString('refresh-secret')));
+    ob_start();
+    var_dump($manager);
+    foreach ([(string) ob_get_clean(), print_r($manager, true)] as $shown) {
+        expect($shown)->toContain('OAuth2TokenManager');
+        expect($shown)->toContain('***');
+        expect($shown)->not->toContain('-secret');
+    }
 })->group('authbasic006');
 
 test('basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation', function (): void {
@@ -518,3 +532,56 @@ test('a new client credentials grant without expires in clears the expiry of the
     expect($authenticator->getAuthHeaders())->toBe(['Authorization' => 'Bearer open-cc-token']);
     expect($client->capturedRequests)->toHaveCount(2);
 })->group('misc198');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('the client credentials authenticator sends its token parameters hands its token to the listener and revokes it with its own client authentication', function (): void {
+    $client = new MockTokenApiClient();
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $client->enqueueResponse(new ApiHttpResponse(200, '{"access_token":"tok1","expires_in":3600}', new ResponseHeaders([])));
+    $client->enqueueResponse(new ApiHttpResponse(200, '', new ResponseHeaders([])));
+    $authenticator = new OAuth2ClientCredentialsAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/token',
+        ['read'],
+        ClientAuthMethod::Basic
+    );
+    $authenticator->setApiClient($client);
+    $authenticator->setTokenParams(['audience' => 'a']);
+    $saved = [];
+    $authenticator->setTokenListener(function (OAuth2Token $token) use (&$saved): void {
+        $saved[] = $token->accessToken->expose();
+    });
+
+    $authenticator->getAuthHeaders();
+    $authenticator->revokeToken('https://auth.example.com/revoke');
+
+    expect($saved)->toBe(['tok1']);
+    expect($client->capturedRequests[0]['body'])->toEndWith('&audience=a');
+    $revocation = $client->capturedRequests[1];
+    expect($revocation['url'])->toBe('https://auth.example.com/revoke');
+    expect($revocation['body'])->toBe('token=tok1&token_type_hint=access_token');
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect($revocation['headers']['Authorization'] ?? null)->toBe('Basic ' . base64_encode('my-client-id:my-client-secret'));
+})->group('authoauthtwoclientcred950');
+
+test('an error of the token listener on the renewal after a 401 reaches the caller', function (): void {
+    $server = RawServer::serve(<<<'PHP'
+        str_starts_with($head, 'POST /token')
+            ? replyJson($socket, 200, '{"access_token":"tok' . $hit . '"}')
+            : replyJson($socket, 401, '{}');
+        PHP);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $authenticator = new OAuth2ClientCredentialsAuthenticator($server->url(''), 'id', 'sec', $server->url('/token'), []);
+    $failure = new \RuntimeException('the disk is full');
+    $authenticator->setTokenListener(function (OAuth2Token $token) use ($failure): void {
+        if ($token->accessToken->expose() !== 'tok1') {
+            throw $failure;
+        }
+    });
+    $client = new \PetstoreClient\Client($authenticator);
+
+    expect(fn () => $client->request('GET', '/v1/things'))->toThrow($failure);
+    expect($server->hits())->toBe(3);
+})->group('authintegration950');

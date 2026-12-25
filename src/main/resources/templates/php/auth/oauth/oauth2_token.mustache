@@ -1,0 +1,31 @@
+{{>api_info}}
+namespace {{invokerPackage}}\Auth\OAuth;
+
+use {{invokerPackage}}\{{secretTypeName}};
+
+/**
+ * One token an OAuth2 or OpenID Connect authenticator holds, in a form that can be saved and handed to
+ * restoreToken() in a later process. Read the two secrets with {{secretAccessor}}(); every other form of
+ * them is redacted.
+ *
+ * @category Class
+ * @package  {{invokerPackage}}
+ */
+final readonly class OAuth2Token
+{
+    /**
+     * @param {{secretTypeName}}            $accessToken  the access token; an empty one makes the next call refresh
+     * @param {{secretTypeName}}|null       $refreshToken the refresh token, or null when the server sent none
+     * @param \DateTimeImmutable|null $expiresAt    when the SDK asks for a new token, a little before the server
+     *                                              ends this one; null when the server gave no lifetime
+     * @param array<array-key, string> $scopes      the scope set of an operation the token was requested for,
+     *                                              empty for the scopes the authenticator was configured with
+     */
+    public function __construct(
+        public {{secretTypeName}} $accessToken,
+        public ?{{secretTypeName}} $refreshToken = null,
+        public ?\DateTimeImmutable $expiresAt = null,
+        public array $scopes = [],
+    ) {
+    }
+}

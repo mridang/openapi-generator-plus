@@ -164,6 +164,14 @@ class TransportOptionsTest {
         }
 
         @Test
+        @Tag("options940")
+        @DisplayName("the version constant is the version the default user agent names")
+        fun theVersionConstantIsTheVersionTheDefaultUserAgentNames() {
+            assertEquals("2.4.1", Client.VERSION)
+            assertEquals("petstore-client/" + Client.VERSION + " (kotlin)", TransportOptions.builder().build().userAgent)
+        }
+
+        @Test
         @Tag("options019")
         @DisplayName("default Headers defaults to empty map")
         fun defaultHeadersDefaultsToEmpty() {

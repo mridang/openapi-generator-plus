@@ -96,6 +96,18 @@ public class TransportOptionsTest
         Assert.Equal("PetstoreClient/2.4.1 (csharp)", opts.UserAgent);
     }
 
+    [Fact(DisplayName = "the version constant is the version the default user agent names")]
+    [Trait("bhv", "options940")]
+    public void TheVersionConstantIsTheVersionTheDefaultUserAgentNames()
+    {
+        Assert.Equal("2.4.1", Client.SdkVersion);
+        Assert.Contains(
+            "/" + Client.SdkVersion + " ",
+            TransportOptions.Builder().Build().UserAgent,
+            StringComparison.Ordinal
+        );
+    }
+
     [Fact(
         DisplayName = "max retries is set by the builder and by the constructor 0 disabling retries"
     )]

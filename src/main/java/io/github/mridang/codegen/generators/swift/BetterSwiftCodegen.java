@@ -595,6 +595,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                             "ObjectSerializerTests.swift");
             filePlan.add(
                             "test/BaseApiTests.mustache", testDir, "BaseApiTests.swift");
+            filePlan.add("test/PaginatorTests.mustache", testDir, "PaginatorTests.swift");
             filePlan.add(
                             "test/ClientTests.mustache",
                             testDir,

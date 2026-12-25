@@ -363,12 +363,6 @@ class DefaultApiClient internal constructor(
         var attempt = 0
         var attemptHeaders = headers
         while (true) {
-            /* A retry is sent with the headers the call rebuilds now, so a credential refreshed
-             * since the first attempt is the one that goes out (the first attempt keeps the headers
-             * it was given). */
-            if (attempt > 0) {
-                callSettings?.retryHeaders?.let { attemptHeaders = it() }
-            }
             val response =
                 try {
                     sendOnce(method, url, attemptHeaders, body, noRedirect, noDefaultHeaders, budget, stream)
@@ -382,6 +376,7 @@ class DefaultApiClient internal constructor(
                     val pause = retryPause(attempt, maxRetries, null, budget) ?: throw e
                     callSettings?.retryListener?.invoke(retryInfo(attempt, pause, 0, e))
                     clock.sleep(pause.milliseconds)
+                    attemptHeaders = nextHeaders(callSettings, attemptHeaders) ?: throw e
                     attempt++
                     continue
                 }
@@ -394,10 +389,40 @@ class DefaultApiClient internal constructor(
             if (pause == null) {
                 return response
             }
-            response.discard()
-            callSettings?.retryListener?.invoke(retryInfo(attempt, pause, response.statusCode, null))
-            clock.sleep(pause.milliseconds)
+            var reported = false
+            try {
+                callSettings?.retryListener?.invoke(retryInfo(attempt, pause, response.statusCode, null))
+                clock.sleep(pause.milliseconds)
+                val next = nextHeaders(callSettings, attemptHeaders)
+                if (next == null) {
+                    reported = true
+                    return response
+                }
+                attemptHeaders = next
+            } finally {
+                if (!reported) {
+                    response.discard()
+                }
+            }
             attempt++
+        }
+    }
+
+    /**
+     * The headers of a retry: those the call rebuilds now, so a credential refreshed since the first
+     * attempt is the one that goes out, else [current]. Null when the SDK failed to obtain the
+     * credential, which leaves the failure that asked for the retry as the answer. Any other error is
+     * the caller's own, of a token listener or a token provider, and is thrown unchanged.
+     */
+    private suspend fun nextHeaders(
+        settings: CallSettings?,
+        current: Map<String, String>,
+    ): Map<String, String>? {
+        val rebuild = settings?.retryHeaders ?: return current
+        return try {
+            rebuild()
+        } catch (_: com.example.petstore.errors.OpenAPIException) {
+            null
         }
     }
 
@@ -1064,6 +1089,7 @@ class DefaultApiClient internal constructor(
         }
     }
 
+    @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
     private fun appendFormField(
         parts: MultipartWriter,
         fieldName: String,
@@ -1116,7 +1142,7 @@ class DefaultApiClient internal constructor(
             is java.time.Duration, is java.net.URI, is SecretString,
             -> parts.part(fieldName, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
             else ->
-                if (value::class.qualifiedName == "kotlin.uuid.Uuid") {
+                if (value is kotlin.uuid.Uuid) {
                     parts.part(fieldName, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
                 } else {
                     // Serialize the object part through the SDK's configured
@@ -2240,7 +2266,7 @@ internal fun buildProxyAuthHeader(proxyUrl: String?): String? {
     if (rawUserInfo.isEmpty()) return null
     // URLDecoder is form decoding and turns a literal '+' into a space; in a
     // URI userinfo '+' is a plain sub-delim (RFC 3986 section 3.2.1).
-    val decoded = java.net.URLDecoder.decode(rawUserInfo.replace("+", "%2B"), Charsets.UTF_8)
+    val decoded = java.net.URLDecoder.decode(rawUserInfo.replace("+", "%2B"), "UTF-8")
     val encoded =
         java.util.Base64
             .getEncoder()
