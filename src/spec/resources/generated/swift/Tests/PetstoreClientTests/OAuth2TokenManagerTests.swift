@@ -1994,7 +1994,11 @@ import Testing
     let restored = try await later.forScopes(["read", "write"]).getAccessToken(
       tokenURL: "https://auth.example.com/token", params: grant)
     #expect(restored == "tok1")
-    try await later.revokeToken(revocationURL: "https://auth.example.com/revoke")
+    /* The scope set exists before the client is injected, and gets it all the same. */
+    let last = OAuth2TokenManager()
+    last.restoreToken(token)
+    last.setApiClient(client)
+    try await last.revokeToken(revocationURL: "https://auth.example.com/revoke")
     #expect(client.requests[1].body == "token=tok1&token_type_hint=access_token")
   }
 
