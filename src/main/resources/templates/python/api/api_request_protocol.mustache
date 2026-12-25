@@ -1,7 +1,8 @@
 
     async def {{vendorExtensions.op.asRequestName}}(
         self,
-{{>api/operation_args}}    ) -> BuiltRequest:
+{{>api/operation_args}}{{#vendorExtensions.py.streamOptionsParameters}}        {{{.}}},
+{{/vendorExtensions.py.streamOptionsParameters}}    ) -> BuiltRequest:
         """The finished request of the ``{{vendorExtensions.op.helperName}}`` operation, not sent.{{{vendorExtensions.py.deprecatedSentence}}}"""
         ...
 {{#vendorExtensions.decided.when.opHasStreamingResponse}}

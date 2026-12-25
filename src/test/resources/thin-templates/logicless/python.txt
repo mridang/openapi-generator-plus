@@ -149,6 +149,7 @@ loop vendorExtensions.op.errorSchemaResponses
 loop vendorExtensions.py.bodies
 loop vendorExtensions.py.consumes
 loop vendorExtensions.py.examples
+loop vendorExtensions.py.streamOptionsParameters
 loop vendorExtensions.py.mediaRangePrefixes
 loop vendorExtensions.py.notes
 loop vendorExtensions.py.produces

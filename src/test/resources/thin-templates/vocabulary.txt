@@ -2637,6 +2637,7 @@ collection vendorExtensions.py.scopeNoteLines
 collection vendorExtensions.py.serverArgument
 collection vendorExtensions.py.sseTerminatorArgument
 collection vendorExtensions.py.streamItemArgument
+collection vendorExtensions.py.streamOptionsParameters
 collection vendorExtensions.py.typedErrorImport
 collection vendorExtensions.py.writesNullLines
 

@@ -51,7 +51,8 @@
 
     async def {{vendorExtensions.op.asRequestName}}(
         self,
-{{>api/operation_args}}    ) -> BuiltRequest:
+{{>api/operation_args}}{{#vendorExtensions.py.streamOptionsParameters}}        {{{.}}},
+{{/vendorExtensions.py.streamOptionsParameters}}    ) -> BuiltRequest:
         """Build the request of ``{{vendorExtensions.op.helperName}}`` and return it without sending it.
 
         The result has the method, the URL, the headers with the credential, and the body.
@@ -67,7 +68,7 @@
         """
         call = self._{{vendorExtensions.op.helperName}}_call(
 {{>api/operation_forward}}        )
-        return await self._build_request(call)
+        return await self._build_request({{{vendorExtensions.py.buildRequestArguments}}})
 {{#vendorExtensions.decided.when.opHasStreamingResponse}}
 {{>api/api_streaming_response}}
 {{/vendorExtensions.decided.when.opHasStreamingResponse}}

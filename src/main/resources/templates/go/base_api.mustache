@@ -394,6 +394,9 @@ func (b *baseApi) buildRequest(params *invokeApiParams) (*BuiltRequest, error) {
 	call.built = built
 	if slices.Contains(call.accepts, "text/event-stream") {
 		call.headerParams = b.eventStreamHeaders(&call)
+		if call.settings != nil && call.settings.lastEventID != nil && *call.settings.lastEventID != "" {
+			call.headerParams["Last-Event-ID"] = *call.settings.lastEventID
+		}
 	}
 	if _, _, err := b.invokeCall(call, false); err != nil {
 		return nil, err

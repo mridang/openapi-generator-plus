@@ -59,6 +59,8 @@ from petstore_client.body_source import BodySource
 from petstore_client.call_hook import CallInfo, CallObserver
 from petstore_client.configuration import Configuration
 from petstore_client.default_api_client import DefaultApiClient
+from petstore_client.api.store_api import StoreApi
+from petstore_client.stream_options import StreamOptions
 from petstore_client.transport_options import TransportOptions
 from petstore_client.errors import ApiException
 from petstore_client.errors.internal_server_error_exception import (
@@ -2823,6 +2825,15 @@ class TestPetApiRequestControls:
         assert boundary and upload.body.endswith(f"data\r\n--{boundary}--\r\n")
 
         assert (await api.get_pet_by_id_as_request(7)).body is None
+        # An event stream has the headers its first request goes out with.
+        events = await StoreApi().watch_notices_stream_as_request(
+            stream_options=StreamOptions(last_event_id="e7")
+        )
+        assert (events.headers["Accept"], events.headers["Last-Event-ID"]) == (
+            "text/event-stream",
+            "e7",
+        )
+        assert events.headers["Cache-Control"] == "no-cache"
         with pytest.raises(ValueError):
             await api.add_pet_as_request(cast(Pet, None))
 

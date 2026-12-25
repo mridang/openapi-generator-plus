@@ -976,10 +976,15 @@ class BaseApi:
         return serialized_body
 
     @_tracked
-    async def _build_request(self, call: _ApiCall) -> BuiltRequest:
+    async def _build_request(
+        self, call: _ApiCall, stream_options: Optional[StreamOptions] = None
+    ) -> BuiltRequest:
         """The request that ``call`` would send first, without sending it or calling the call hook (D964)."""
         if 'text/event-stream' in call.accepts:
-            call = replace(call, header_params=self._event_stream_headers(call))
+            headers = self._event_stream_headers(call)
+            if stream_options is not None and stream_options.last_event_id:
+                headers['Last-Event-ID'] = stream_options.last_event_id
+            call = replace(call, header_params=headers)
         prepared = self._prepare(call)
         headers = await prepared.build_headers()
         await self._fill_payload(prepared, headers)

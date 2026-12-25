@@ -268,6 +268,7 @@ class StoreApiProtocol(Protocol):
     async def export_order_lines_stream_as_request(
         self,
         options: Optional[ExportOrderLinesOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``export_order_lines`` operation, not sent."""
         ...
@@ -283,6 +284,7 @@ class StoreApiProtocol(Protocol):
     async def export_order_parts_stream_as_request(
         self,
         options: Optional[ExportOrderPartsOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``export_order_parts`` operation, not sent."""
         ...
@@ -298,6 +300,7 @@ class StoreApiProtocol(Protocol):
     async def export_orders_stream_as_request(
         self,
         options: Optional[ExportOrdersOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``export_orders`` operation, not sent."""
         ...
@@ -313,6 +316,7 @@ class StoreApiProtocol(Protocol):
     async def export_orders_sequence_stream_as_request(
         self,
         options: Optional[ExportOrdersSequenceOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``export_orders_sequence`` operation, not sent."""
         ...
@@ -356,6 +360,7 @@ class StoreApiProtocol(Protocol):
     async def follow_orders_stream_as_request(
         self,
         options: Optional[FollowOrdersOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``follow_orders_stream`` operation, not sent."""
         ...
@@ -1324,6 +1329,7 @@ class StoreApiProtocol(Protocol):
     async def watch_notices_stream_as_request(
         self,
         options: Optional[WatchNoticesOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``watch_notices`` operation, not sent."""
         ...
@@ -1339,6 +1345,7 @@ class StoreApiProtocol(Protocol):
     async def watch_order_envelopes_stream_as_request(
         self,
         options: Optional[WatchOrderEnvelopesOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``watch_order_envelopes`` operation, not sent."""
         ...
@@ -1354,6 +1361,7 @@ class StoreApiProtocol(Protocol):
     async def watch_orders_stream_as_request(
         self,
         options: Optional[WatchOrdersOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``watch_orders`` operation, not sent."""
         ...
@@ -1928,6 +1936,7 @@ class StoreApi(BaseApi):
     async def export_order_lines_stream_as_request(
         self,
         options: Optional[ExportOrderLinesOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``export_order_lines`` and return it without sending it.
 
@@ -1940,7 +1949,7 @@ class StoreApi(BaseApi):
         call = self._export_order_lines_call(
             options=options,
         )
-        return await self._build_request(call)
+        return await self._build_request(call, stream_options)
 
     async def export_order_parts_stream(
         self,
@@ -1990,6 +1999,7 @@ class StoreApi(BaseApi):
     async def export_order_parts_stream_as_request(
         self,
         options: Optional[ExportOrderPartsOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``export_order_parts`` and return it without sending it.
 
@@ -2002,7 +2012,7 @@ class StoreApi(BaseApi):
         call = self._export_order_parts_call(
             options=options,
         )
-        return await self._build_request(call)
+        return await self._build_request(call, stream_options)
 
     async def export_orders_stream(
         self,
@@ -2052,6 +2062,7 @@ class StoreApi(BaseApi):
     async def export_orders_stream_as_request(
         self,
         options: Optional[ExportOrdersOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``export_orders`` and return it without sending it.
 
@@ -2064,7 +2075,7 @@ class StoreApi(BaseApi):
         call = self._export_orders_call(
             options=options,
         )
-        return await self._build_request(call)
+        return await self._build_request(call, stream_options)
 
     async def export_orders_sequence_stream(
         self,
@@ -2115,6 +2126,7 @@ class StoreApi(BaseApi):
     async def export_orders_sequence_stream_as_request(
         self,
         options: Optional[ExportOrdersSequenceOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``export_orders_sequence`` and return it without sending it.
 
@@ -2127,7 +2139,7 @@ class StoreApi(BaseApi):
         call = self._export_orders_sequence_call(
             options=options,
         )
-        return await self._build_request(call)
+        return await self._build_request(call, stream_options)
 
     async def follow_orders(
         self,
@@ -2276,6 +2288,7 @@ class StoreApi(BaseApi):
     async def follow_orders_stream_as_request(
         self,
         options: Optional[FollowOrdersOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``follow_orders_stream`` and return it without sending it.
 
@@ -2288,7 +2301,7 @@ class StoreApi(BaseApi):
         call = self._follow_orders_stream_call(
             options=options,
         )
-        return await self._build_request(call)
+        return await self._build_request(call, stream_options)
 
     async def get_audit_trail(
         self,
@@ -6218,6 +6231,7 @@ class StoreApi(BaseApi):
     async def watch_notices_stream_as_request(
         self,
         options: Optional[WatchNoticesOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``watch_notices`` and return it without sending it.
 
@@ -6230,7 +6244,7 @@ class StoreApi(BaseApi):
         call = self._watch_notices_call(
             options=options,
         )
-        return await self._build_request(call)
+        return await self._build_request(call, stream_options)
 
     async def watch_order_envelopes_stream(
         self,
@@ -6280,6 +6294,7 @@ class StoreApi(BaseApi):
     async def watch_order_envelopes_stream_as_request(
         self,
         options: Optional[WatchOrderEnvelopesOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``watch_order_envelopes`` and return it without sending it.
 
@@ -6292,7 +6307,7 @@ class StoreApi(BaseApi):
         call = self._watch_order_envelopes_call(
             options=options,
         )
-        return await self._build_request(call)
+        return await self._build_request(call, stream_options)
 
     async def watch_orders_stream(
         self,
@@ -6360,6 +6375,7 @@ class StoreApi(BaseApi):
     async def watch_orders_stream_as_request(
         self,
         options: Optional[WatchOrdersOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``watch_orders`` and return it without sending it.
 
@@ -6372,4 +6388,4 @@ class StoreApi(BaseApi):
         call = self._watch_orders_call(
             options=options,
         )
-        return await self._build_request(call)
+        return await self._build_request(call, stream_options)
