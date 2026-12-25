@@ -4,14 +4,21 @@
 {{#vendorExtensions.decided.callSignatureNoServerNoOptions}}
                 {{{decidedSlot.slotText.forward}}},
 {{/vendorExtensions.decided.callSignatureNoServerNoOptions}}
-                options=_replace_options(page_options, {{vendorExtensions.op.pagination.requestParamName}}=cursor),
+                options=_replace_options(
+                    page_options,
+                    {{vendorExtensions.op.pagination.requestParamName}}=cursor,
+                    # A request URL names the first page only (D966).
+                    request_url=page_options.request_url
+                    if cursor is page_options.{{vendorExtensions.op.pagination.requestParamName}}
+                    else None,
+                ),
 {{#vendorExtensions.py.requestContentTypeArgument}}
                 request_content_type=request_content_type,
 {{/vendorExtensions.py.requestContentTypeArgument}}
             )
 {{#vendorExtensions.py.when.tokenPaged}}
 
-        return Paginator.of_cursor(
+        return Paginator._of_cursor(
             page_options.{{vendorExtensions.op.pagination.requestParamName}},
             fetch,
             lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},
@@ -21,7 +28,7 @@
 {{/vendorExtensions.py.when.tokenPaged}}
 {{#vendorExtensions.py.when.idPaged}}
 
-        return Paginator.of_cursor(
+        return Paginator._of_cursor(
             page_options.{{vendorExtensions.op.pagination.requestParamName}},
             fetch,
             lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},
@@ -32,7 +39,7 @@
 {{/vendorExtensions.py.when.idPaged}}
 {{#vendorExtensions.py.when.offsetPaged}}
 
-        return Paginator.of_offset(
+        return Paginator._of_offset(
             page_options.{{vendorExtensions.op.pagination.requestParamName}},
             fetch,
             lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},
@@ -47,7 +54,7 @@
 {{/vendorExtensions.py.when.offsetPaged}}
 {{#vendorExtensions.py.when.pagePaged}}
 
-        return Paginator.of_page(
+        return Paginator._of_page(
             page_options.{{vendorExtensions.op.pagination.requestParamName}},
             fetch,
             lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},

@@ -91,6 +91,17 @@ fn user_agent_defaults_to_the_published_artifact_name_version_and_language() {
 }
 
 #[test]
+/* bhv: options940 */
+fn the_version_constant_is_the_version_the_default_user_agent_names() {
+    let opts = TransportOptionsBuilder::new()
+        .build()
+        .expect("valid transport options");
+    assert_eq!("2.4.1", petstore::VERSION);
+    let expected = format!("petstore/{} (rust)", petstore::VERSION);
+    assert_eq!(opts.user_agent(), Some(expected.as_str()));
+}
+
+#[test]
 /* bhv: options041 */
 fn user_agent_defaults_to_non_empty_string() {
     let opts = TransportOptionsBuilder::new()
@@ -994,7 +1005,7 @@ fn supplying_both_a_caller_http_client_and_a_caller_transport_is_refused_at_cons
         .err()
         .expect("a caller client and a transport together must be refused");
     assert!(
-        err.to_string().contains("a proxy"),
+        err.to_string().contains("do not combine it with proxy"),
         "the refusal names the conflict, got: {}",
         err
     );
@@ -1231,4 +1242,40 @@ fn a_cancellation_handle_given_to_the_builder_is_stored_on_the_built_configurati
         .cancellation_token()
         .expect("the token is stored")
         .is_cancelled());
+}
+
+#[test]
+/* bhv: retries962 */
+fn an_attempt_header_is_off_by_default_and_a_name_that_is_not_a_valid_header_name_is_refused() {
+    let default = TransportOptions::builder().build().expect("valid options");
+    assert_eq!(
+        (None, false),
+        (default.attempt_header(), default.compress_requests())
+    );
+    let named = TransportOptions::builder()
+        .attempt_header("X-Attempt-Number")
+        .compress_requests(true)
+        .build()
+        .expect("valid options");
+    assert_eq!(
+        (Some("X-Attempt-Number"), true),
+        (named.attempt_header(), named.compress_requests())
+    );
+    assert!(format!("{named:?}")
+        .contains("attempt_header: Some(\"X-Attempt-Number\"), compress_requests: true"));
+
+    for name in ["", "Attempt Number", "Attempt:", "Attempt\r\nX-Evil"] {
+        let err = TransportOptions::builder()
+            .attempt_header(name)
+            .build()
+            .expect_err("the name must be refused");
+        assert_eq!(
+            ConfigurationException::InvalidAttemptHeader(name.to_string()),
+            err
+        );
+        assert_eq!(
+            format!("Invalid attemptHeader: must be a valid HTTP header name (got '{name}')"),
+            err.to_string()
+        );
+    }
 }

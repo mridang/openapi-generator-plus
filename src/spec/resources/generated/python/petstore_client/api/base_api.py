@@ -10,8 +10,10 @@
 import asyncio
 import base64
 import functools
+import gzip
 import json
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field, replace
 from datetime import timedelta
 from typing import (
     Any,
@@ -41,13 +43,13 @@ from ..api_http_response import ApiHttpResponse
 from ..api_result import ApiResult
 from ..api_stream_response import ApiStreamResponse
 from ..body_source import BodySource
+from ..built_request import BuiltRequest
 from ..byte_stream import ByteStream
 from ..json_lines_stream import JsonLinesStream
 from ..sse_stream import SseStream
 from ..stream_options import StreamOptions
 from ..default_api_client import (
     DefaultApiClient,
-    RequestHandle,
     _IDEMPOTENT_METHODS,
     _has_header,
     _is_tls_failure,
@@ -55,6 +57,7 @@ from ..default_api_client import (
     _remove_header,
     _retry_delay,
     _should_retry,
+    _without_headers,
 )
 from ..call_hook import CallInfo, CallObserver, CallOutcome, RetryInfo, RetryObserver
 from ..configuration import Configuration
@@ -62,7 +65,12 @@ from .._constraint_validator import validate_request_body
 from ..object_serializer import ObjectSerializer
 from ..request_options import RequestOptions
 from ..transport_options import _validated_call_headers
-from ..value_serializer import ValueSerializer, AllowReservedValue, EncodedPart
+from ..value_serializer import (
+    ValueSerializer,
+    AllowReservedValue,
+    EncodedPart,
+    OrderedParts,
+)
 from ..header_selector import HeaderSelector
 from ..trace_context_util import inject_trace_context
 from ..errors import (
@@ -85,6 +93,9 @@ _Resp = TypeVar("_Resp", ApiHttpResponse, ApiStreamResponse)
 _STREAM_ERROR_BODY_LIMIT = 64 * 1024
 """The most of an error body a stream call reads before it raises the error."""
 
+_PLAIN_BODY_STATUS = 415
+"""The status after which a compressed request body is sent once more as it is (D963)."""
+
 
 class CallOptions(Protocol):
     """The per-call settings every operation's Options object carries.
@@ -95,7 +106,10 @@ class CallOptions(Protocol):
     whether a failed attempt is sent again. ``raw_query`` is query text
     appended after the encoded query parameters exactly as written, and
     ``raw_body`` is a mapping of fields merged into the top level of a JSON
-    object body (or the whole body of a call that has none).
+    object body (or the whole body of a call that has none). ``omit_headers``
+    names the default headers the call leaves out, and ``request_url`` is an
+    absolute URL that takes the place of the base URL, the path and the
+    documented query.
     """
 
     @property
@@ -114,6 +128,12 @@ class CallOptions(Protocol):
     def raw_body(self) -> Optional[Mapping[str, Any]]: ...
 
     @property
+    def omit_headers(self) -> Optional[Sequence[str]]: ...
+
+    @property
+    def request_url(self) -> Optional[str]: ...
+
+    @property
     def should_retry(self) -> Optional[Callable[[RetryInfo, bool], bool]]: ...
 
 
@@ -126,6 +146,8 @@ class _RequestCall:
     max_retries: Optional[int] = None
     raw_query: Optional[str] = None
     raw_body: Optional[Mapping[str, Any]] = None
+    omit_headers: Optional[Sequence[str]] = None
+    request_url: Optional[str] = None
     should_retry: Optional[Callable[[RetryInfo, bool], bool]] = None
 
 
@@ -297,6 +319,36 @@ def _without_encoded_part(value: Any) -> Any:
     return value.value if isinstance(value, EncodedPart) else value
 
 
+def _authority_of(url: str) -> str:
+    """The text of a URL before its path, from the scheme on."""
+    scheme, _, rest = url.partition("://")
+    return scheme + "://" + re.split(r"[/?#]", rest, maxsplit=1)[0]
+
+
+def _credential_allowed(path: str, base_url: str, origins: Sequence[str] = ()) -> bool:
+    """Whether a request to ``path`` may carry the credential of the client (D950, D966).
+
+    Always for a path under the base URL, and for an absolute URL only when its
+    origin is that of the base URL or one of ``origins``. A URL that holds user
+    information or a backslash before its path is refused, because two URL
+    parsers can read a different host from it.
+    """
+    _, absolute, rest = path.partition("://")
+    if path.startswith("/") or not absolute:
+        return True
+    if re.search(r"[@\\]", re.split(r"[/?#]", rest, maxsplit=1)[0]):
+        return False
+    return any(_is_origin_of(origin, path) for origin in (base_url, *origins))
+
+
+def _is_origin_of(origin: str, url: str) -> bool:
+    """Whether two URLs share one origin; a text that is not a URL shares none."""
+    try:
+        return DefaultApiClient._same_origin(origin, url)
+    except ValueError:
+        return False
+
+
 class _Attempts:
     """The retries one call has used: the replay after a 401 goes on with the count of the first send."""
 
@@ -332,6 +384,127 @@ class _NoAuth:
 # Module-level singleton no-auth sentinel. Identity-compared in
 # _invoke_api_for_result; see _NoAuth for the three-state contract.
 NO_AUTH = _NoAuth()
+
+
+@dataclass
+class _ApiCall:
+    """One operation call as its generated method describes it.
+
+    The method, the page fetch, the ``_as_request`` and the ``_with_streaming_response``
+    variant of an operation share the description its private ``_call`` function builds.
+    """
+
+    method: str
+    """The HTTP method (GET, POST, PUT, DELETE, etc.)."""
+
+    path: str
+    """The URL path with the path parameters already substituted, or an absolute URL."""
+
+    query_params: Dict[str, Any]
+    header_params: Dict[str, str]
+    body: Any
+    """The request body (a model object, form parts, a body source or ``None``)."""
+
+    accepts: List[str]
+    """The acceptable response content types."""
+
+    content_type: Optional[str]
+    """The request content type."""
+
+    return_type: Optional[str] = None
+    """The type the body is decoded into, or ``None`` for void."""
+
+    auth: Union[Authenticator, _NoAuth, None] = None
+    """The auth resolution of the operation. Three states: ``NO_AUTH`` suppresses auth
+    (a ``security: []`` operation), ``None`` falls back to the client-level authenticator,
+    and a real :class:`Authenticator` is the credential of the security scheme the
+    operation names (:meth:`BaseApi._scheme_authenticator`)."""
+
+    raw_body: bool = False
+    """Send the body as raw bytes."""
+
+    operation_name: str = ""
+    """The operation id, named in the error text for an unexpected response Content-Type."""
+
+    request_options: Optional[CallOptions] = None
+    """The Options object of the operation, whose per-call settings apply to this call only."""
+
+    decode_success: Optional[Callable[[int, str], Any]] = None
+    """Decodes a 2xx body by the status code it came with, for an operation that answers
+    different schemas per status."""
+
+    error_schemas: Optional[Mapping[str, ErrorFactory]] = None
+    """The factories of the error schemas the operation declares, by declared status
+    (``'404'``, ``'4XX'``, ``'default'``), or ``None`` when it declares none."""
+
+    operation_id: str = ""
+    """The operation id exactly as written in the spec, handed to the call hook."""
+
+    url_template: str = ""
+    """The spec path template of the operation, handed to the call hook."""
+
+    max_retries: Optional[int] = None
+    """The retry count that wins over the one of ``request_options``: ``0`` for an operation
+    whose document turns its retries off (D1102)."""
+
+    @property
+    def request_path(self) -> str:
+        """The path the call is sent to, without its query."""
+        requested = (
+            self.request_options.request_url
+            if self.request_options is not None
+            else None
+        )
+        return urlsplit(requested or self.path).path
+
+
+@dataclass
+class _Payload:
+    """The body of one call, built once, as every attempt hands it to the transport."""
+
+    plain: Any = None
+    gzipped: Optional[bytes] = None
+    """The gzipped form, sent in place of ``plain`` until a server refuses it (D963)."""
+
+    @property
+    def wire(self) -> Any:
+        return self.plain if self.gzipped is None else self.gzipped
+
+
+@dataclass
+class _PreparedCall:
+    """One call whose arguments are checked and whose URL and credential are resolved."""
+
+    method: str
+    url: str
+    body: Any
+    content_type: Optional[str]
+    raw_body: bool
+    call_raw_body: Optional[Mapping[str, Any]]
+    is_multipart: bool
+    compress: bool
+    renewable_auth: Optional[Authenticator]
+    timeout: Optional[int]
+    max_retries: Optional[int]
+    should_retry: Optional[Callable[[RetryInfo, bool], bool]]
+    omitted: Sequence[str]
+    payload: _Payload
+    build_headers: Callable[..., Awaitable[Dict[str, str]]]
+    """Builds the headers of one attempt; takes ``replay`` and the number of the ``attempt``."""
+
+    hook_set: Dict[str, str] = field(default_factory=dict)
+    """What the call hook changed in the header set: the headers it set. Every send rebuilds
+    the headers, so the edits are applied again to each rebuilt set."""
+
+    hook_removed: List[str] = field(default_factory=list)
+    """The names of the headers the call hook removed."""
+
+    @property
+    def transport_options(self) -> Dict[str, Any]:
+        """The per-request options of the transport. Only the SDK's own client takes the names of
+        the omitted headers; a transport of the caller's own keeps its default headers."""
+        return {"omit_default_headers": self.omitted} if self.omitted else {}
+
 
 _COOKIE_NAME_CHARS = frozenset(
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$%&'*+-.^_`|~"
@@ -513,7 +686,7 @@ class BaseApi:
         # the parameters were declared (the dict keeps insertion order),
         # so a reserved-preserving parameter never moves after the rest.
         parts: list[str] = []
-        for k, v in query_params.items():
+        for k, v in ValueSerializer.wire_entries(query_params):
             if v is None:
                 continue
             allow_reserved = isinstance(v, AllowReservedValue)
@@ -563,87 +736,36 @@ class BaseApi:
         }
         return _append_query(url, self._encode_query(missing))
 
-    @_tracked
-    async def _invoke_api_for_result(
-        self,
-        method: str,
-        path: str,
-        query_params: Dict[str, Any],
-        header_params: Dict[str, str],
-        body: Any,
-        accepts: List[str],
-        content_type: Optional[str],
-        return_type: Optional[str],
-        auth: Union[Authenticator, "_NoAuth", None] = None,
-        raw_body: bool = False,
-        operation_name: str = "",
-        request_options: Optional[CallOptions] = None,
-        decode_success: Optional[Callable[[int, str], Any]] = None,
-        error_schemas: Optional[Mapping[str, ErrorFactory]] = None,
-        operation_id: str = "",
-        url_template: str = "",
-        stream: bool = False,
-        idle_timeout: Optional[int] = None,
-        max_retries: Optional[int] = None,
-    ) -> "ApiResult[Any]":
-        """Invoke an API operation and return the full result including status
-        code, headers, and raw body alongside the deserialized data.
+    def _prepare(self, call: _ApiCall) -> _PreparedCall:
+        """Check the arguments of a call and resolve its URL, its credential and its headers.
 
-        Args:
-            method: HTTP method (GET, POST, PUT, DELETE, etc.).
-            path: URL path (with path params already substituted).
-            query_params: Query parameters.
-            header_params: Custom header parameters.
-            body: Request body (model object or None).
-            accepts: Acceptable response content types.
-            content_type: Request content type.
-            return_type: Return type for deserialization (None for void).
-            auth: Operation-specific auth resolution. Three states:
-                ``NO_AUTH`` suppresses auth (``security: []`` operation),
-                ``None`` falls back to the client-level authenticator, and a
-                real :class:`Authenticator` is the credential of the security
-                scheme the operation names (:meth:`_scheme_authenticator`).
-            raw_body: Send the body as raw bytes.
-            operation_name: The operation id, named in the error text for an
-                unexpected response Content-Type.
-            request_options: The operation's Options object: its ``timeout``,
-                ``headers``, ``max_retries``, ``raw_query``, ``raw_body`` and ``should_retry``
-                apply to this call only.
-            decode_success: Decodes a 2xx body by the status code it came with,
-                for an operation that answers different schemas per status.
-            error_schemas: The factories of the error schemas this operation
-                declares, by declared status (``'404'``, ``'4XX'``,
-                ``'default'``), or ``None`` when it declares none.
-            operation_id: The operation id exactly as written in the spec,
-                handed to the call hook.
-            url_template: The spec path template of the operation, handed to
-                the call hook.
-            stream: Return the body as an open :class:`ByteStream` instead of
-                reading it (a binary operation, see :meth:`_invoke_api_for_stream`).
-            idle_timeout: For a stream, the longest silence in the body in milliseconds
-                (``0`` disables it); ``None`` keeps the transport's setting.
-            max_retries: The retry count that wins over the one of ``request_options``: ``0``
-                for an operation whose document turns its retries off (D1102).
-
-        Returns:
-            ApiResult containing deserialized data, status code, raw body,
-            and headers.
-
-        Raises:
-            ApiException: If the API call fails.
+        Nothing is sent and the call hook is not called, so the call itself and
+        :meth:`_build_request` share it.
         """
-        clock = clock_of(self._api_client)
-        if stream and not isinstance(self._api_client, StreamingApiClient):
-            transport = type(self._api_client)
-            raise NotImplementedError(
-                f"{transport.__module__}.{transport.__qualname__} cannot stream: it does not "
-                "implement send_streaming, so an operation that returns a stream cannot be "
-                "called through it"
-            )
+        options = call.request_options
+        path = call.path
+        query_params = dict(call.query_params)
+        auth = call.auth
+        body = call.body
+        content_type = call.content_type
+        raw_body = call.raw_body
+        omitted = (options.omit_headers if options is not None else None) or ()
+
         # The opt-in constraint check runs before anything is built or sent, so
         # a refused body never reaches the call hook or the transport.
         if self._config.validate_constraints and body is not None:
             validate_request_body(body)
+        # A URL the server returned takes the place of the base URL, the path and the documented
+        # query, and the credential stays at the origin of the base URL (D966).
+        request_url = options.request_url if options is not None else None
+        if request_url is not None:
+            path = request_url.partition("#")[0]
+            query_params = {}
+            # A base URL with user information gives it to the next links that a paginator
+            # resolves against it, and those stay at home.
+            home = _authority_of(path) == _authority_of(self._config.base_url)
+            if not home and not _credential_allowed(path, self._config.base_url):
+                auth = NO_AUTH
         if path.startswith("http://") or path.startswith("https://"):
             url = path
         else:
@@ -656,20 +778,6 @@ class BaseApi:
                 if path.startswith("/")
                 else self._config.base_url + path
             )
-
-        # The path of the request without its query, named on every error.
-        request_path = urlsplit(url).path
-        # The URL the call hook sees: no query string, fragment or credentials.
-        split_url = urlsplit(url)
-        hook_url = urlunsplit(
-            (
-                split_url.scheme,
-                split_url.netloc.rpartition("@")[2],
-                split_url.path,
-                "",
-                "",
-            )
-        )
 
         # Resolve auth into three states (see _NoAuth):
         #   - auth is NO_AUTH         -> suppress auth; do NOT fall back to the
@@ -699,21 +807,19 @@ class BaseApi:
         if effective_auth is not None:
             query_params.update(effective_auth.get_query_params())
 
-        # A paged list's next URL may carry a query of its own.
+        # A URL of the server may carry a query of its own.
         query_string = self._encode_query(query_params)
         if query_string:
             url += ("&" if "?" in url else "?") + query_string
 
-        raw_query = request_options.raw_query if request_options is not None else None
+        raw_query = options.raw_query if options is not None else None
         url = self._with_default_query(url, raw_query)
         # The per-call raw query rides after the encoded query exactly as written (D208).
         url = _append_query(url, raw_query)
 
         # The per-call raw body is merged into a JSON object body, or is the whole body of a call
         # that has none (D405). Any other body is refused before anything is sent.
-        call_raw_body = (
-            request_options.raw_body if request_options is not None else None
-        )
+        call_raw_body = options.raw_body if options is not None else None
         if call_raw_body:
             if body is None:
                 body = {}
@@ -725,24 +831,11 @@ class BaseApi:
             ):
                 raise ValueError("rawBody can only be added to a JSON object body")
 
-        call_headers = request_options.headers if request_options is not None else None
-        call_timeout = request_options.timeout if request_options is not None else None
-        call_max_retries = max_retries
-        if call_max_retries is None and request_options is not None:
-            call_max_retries = request_options.max_retries
-        should_retry = (
-            request_options.should_retry if request_options is not None else None
-        )
+        call_headers = options.headers if options is not None else None
 
         is_multipart = content_type is not None and content_type.lower().startswith(
             "multipart/"
         )
-
-        # What the call hook changed in the header set: the headers it set and
-        # the names it removed. Every send rebuilds the headers, so the edits
-        # are applied again to each rebuilt set.
-        hook_set: Dict[str, str] = {}
-        hook_removed: List[str] = []
 
         call_header_names = {name.lower() for name in call_headers or {}}
         # A 401 to the caller's own Authorization says nothing about the authenticator's
@@ -753,27 +846,38 @@ class BaseApi:
 
         # Made once for the call, so the call hook sees it and every attempt sends the same key (D450).
         idempotency_headers = (
-            self._api_client._idempotency_headers(method)
+            self._api_client._idempotency_headers(call.method, omitted)
             if isinstance(self._api_client, DefaultApiClient)
             else {}
         )
+        attempt_header: Optional[str] = None
+        compress = False
+        if isinstance(self._api_client, DefaultApiClient):
+            attempt_header = self._api_client._attempt_header(omitted)
+            compress = self._api_client._compresses_requests(omitted)
+        payload = _Payload()
 
-        async def build_headers(replay: bool = False) -> Dict[str, str]:
+        async def build_headers(
+            replay: bool = False, attempt: int = 1
+        ) -> Dict[str, str]:
             """Build the request headers from scratch, authentication included.
 
             Every send, a retry and the replay after a 401 alike, is a fresh
             request, so the headers (the token, the trace context) are built
             again rather than reused. The edits of the call hook are applied
             again, except that the fresh authentication headers of a replay
-            replace a hook header of the same name.
+            replace a hook header of the same name. ``attempt`` is the number the
+            attempt header carries (D962).
             """
             auth_names: set[str] = set()
             headers = self._header_selector.select_headers(
-                accepts, content_type or "", is_multipart
+                call.accepts, content_type or "", is_multipart
             )
-            _merge_headers(headers, self._config.default_headers)
-            if header_params:
-                _merge_headers(headers, header_params)
+            _merge_headers(
+                headers, _without_headers(self._config.default_headers, omitted)
+            )
+            if call.header_params:
+                _merge_headers(headers, call.header_params)
             if call_headers:
                 _merge_headers(headers, call_headers)
             if effective_auth is not None:
@@ -823,7 +927,7 @@ class BaseApi:
                 # A challenge authenticator answers the challenge it remembers (D192).
                 if isinstance(renewable_auth, ChallengeAuthenticator):
                     answer = renewable_auth.authorization(
-                        method.upper(), _request_target(url)
+                        call.method.upper(), _request_target(url)
                     )
                     if answer is not None:
                         auth_names.add("authorization")
@@ -831,15 +935,17 @@ class BaseApi:
             for name, value in idempotency_headers.items():
                 if not _has_header(headers, name):
                     headers[name] = value
+            if attempt_header is not None and not _has_header(headers, attempt_header):
+                headers[attempt_header] = str(attempt)
             inject_trace_context(headers)
-            if hook_set or hook_removed:
-                for name in hook_removed:
+            if prepared.hook_set or prepared.hook_removed:
+                for name in prepared.hook_removed:
                     _remove_header(headers, name)
                 _merge_headers(
                     headers,
                     {
                         name: value
-                        for name, value in hook_set.items()
+                        for name, value in prepared.hook_set.items()
                         if not (replay and name.lower() in auth_names)
                     },
                 )
@@ -847,9 +953,269 @@ class BaseApi:
             # Remove Content-Type when there is no body (semantically wrong to send it)
             if body is None:
                 _remove_header(headers, "Content-Type")
+            if payload.gzipped is not None:
+                headers["Content-Encoding"] = "gzip"
             return headers
 
-        headers = await build_headers()
+        max_retries = call.max_retries
+        if max_retries is None and options is not None:
+            max_retries = options.max_retries
+        prepared = _PreparedCall(
+            method=call.method,
+            url=url,
+            body=body,
+            content_type=content_type,
+            raw_body=raw_body,
+            call_raw_body=call_raw_body,
+            is_multipart=is_multipart,
+            compress=compress,
+            renewable_auth=renewable_auth,
+            timeout=options.timeout if options is not None else None,
+            max_retries=max_retries,
+            should_retry=options.should_retry if options is not None else None,
+            omitted=omitted if isinstance(self._api_client, DefaultApiClient) else (),
+            payload=payload,
+            build_headers=build_headers,
+        )
+        return prepared
+
+    async def _fill_payload(
+        self, prepared: _PreparedCall, headers: Dict[str, str]
+    ) -> None:
+        """Serialise the body of a call, once for all its attempts, and gzip it when the options ask for it.
+
+        ``headers`` are those of the first attempt, the edits of the call hook included. A
+        ``Content-Encoding`` in them says that the caller encodes the body already (D963).
+        """
+        serialized = self._serialize_body(prepared)
+        if isinstance(serialized, BodySource):
+            # An async stream is read from the worker thread that sends it, on this loop.
+            serialized._bind_loop(asyncio.get_running_loop())
+        prepared.payload.plain = serialized
+        # Only what the SDK serialised itself is text here; a body source and a multipart body are streamed.
+        if (
+            prepared.compress
+            and isinstance(serialized, str)
+            and serialized
+            and not _has_header(headers, "Content-Encoding")
+        ):
+            # The gzip header holds no time, so the same body always gives the same bytes.
+            prepared.payload.gzipped = await asyncio.to_thread(
+                gzip.compress, serialized.encode("utf-8"), 6, mtime=0
+            )
+            headers["Content-Encoding"] = "gzip"
+
+    def _serialize_body(self, prepared: _PreparedCall) -> Any:
+        """The body of a call as the transport takes it: text, bytes, form parts, a body source or ``None``."""
+        body = prepared.body
+        content_type = prepared.content_type
+        serialized_body: Any
+        if body is None:
+            return None
+        if prepared.is_multipart:
+            # allowReserved has no effect on a multipart body: a value
+            # wrapped for the form-urlencoded encoder is sent unchanged.
+            # A part with a declared Content-Type or part headers stays
+            # wrapped in EncodedPart for the multipart encoder.
+            # A body with no wrapped field is handed on as it is.
+            serialized_body = (
+                {
+                    part_name: _multipart_value(part_value)
+                    for part_name, part_value in body.items()
+                }
+                if isinstance(body, dict)
+                and any(
+                    isinstance(part_value, (AllowReservedValue, EncodedPart))
+                    for part_value in body.values()
+                )
+                else body
+            )
+        elif prepared.raw_body:
+            # The operation's body is format: binary. Whatever declared
+            # Content-Type the caller selected (application/json included),
+            # the caller's bytes / body source go out verbatim; the selector only
+            # changes the header, it never re-encodes the payload.
+            serialized_body = body
+        elif content_type is not None and (
+            content_type.startswith("image/")
+            or content_type == "application/octet-stream"
+        ):
+            # Raw-binary selection. When the operation also declares a
+            # multipart content type the body was assembled as a dict of
+            # form parts (file + optional metadata). A raw binary request
+            # has no envelope, so we must NOT hand that dict to the
+            # transport -- it would dispatch on `isinstance(body, dict)`
+            # and emit a multipart/form-data body, contradicting the
+            # caller's explicit octet-stream selection. Instead, send the
+            # single file part's raw bytes; the text metadata parts have
+            # no place on the wire for a raw stream and are dropped. A
+            # body that is already bytes / a file-like object is passed
+            # through unchanged.
+            if isinstance(body, dict):
+                binary_part = None
+                for _wrapped_part in body.values():
+                    _part_value = _without_encoded_part(_wrapped_part)
+                    if isinstance(_part_value, (bytes, bytearray, BodySource)):
+                        binary_part = _part_value
+                        break
+                serialized_body = binary_part if binary_part is not None else body
+            else:
+                serialized_body = body
+        elif content_type == "text/plain":
+            # The shared stringify writes a bool as `true` and a date and a number in their canonical form.
+            serialized_body = ObjectSerializer.stringify(body)
+        elif content_type == "application/x-www-form-urlencoded":
+            # Build a (key, value) pair list so array values become
+            # repeated keys (`tags=a&tags=b`) rather than a single
+            # `tags=['a', 'b']` Python-repr. Each scalar is stringified
+            # through ObjectSerializer so bools render as `true`/`false`
+            # and enums/dates use their wire form, matching the other
+            # SDKs. None-valued fields are omitted, and None elements
+            # inside an array are skipped. Each key and value is then
+            # percent-encoded with `quote_plus`, so a space becomes
+            # `+` (HTML form encoding), not `%20`.
+            # A model, map or nested list is written as compact JSON, the
+            # default contentType of the specification for such a value, and
+            # so is a whole field whose Encoding Object declares a JSON type.
+            # A field wrapped in AllowReservedValue (its Encoding Object
+            # sets allowReserved: true) keeps the RFC 3986 reserved
+            # characters literal, like an allowReserved query value; its
+            # key and every other field are encoded as above.
+            form_pairs: List[tuple[str, str, bool]] = []
+            for form_key, form_value in ValueSerializer.wire_entries(body):
+                form_json = (
+                    isinstance(form_value, EncodedPart)
+                    and "json" in (form_value.content_type or "").lower()
+                )
+                form_value = _without_encoded_part(form_value)
+                form_reserved = isinstance(form_value, AllowReservedValue)
+                if isinstance(form_value, AllowReservedValue):
+                    form_value = form_value.value
+                if form_value is None:
+                    continue
+                form_items = (
+                    form_value
+                    if isinstance(form_value, list) and not form_json
+                    else [form_value]
+                )
+                for form_item in form_items:
+                    if form_item is None:
+                        continue
+                    form_text = (
+                        self._object_serializer.serialize(form_item)
+                        if form_json or isinstance(form_item, (BaseModel, dict, list))
+                        else self._object_serializer.stringify(form_item)
+                    )
+                    form_pairs.append((form_key, form_text, form_reserved))
+            serialized_body = "&".join(
+                quote_plus(pair_key)
+                + "="
+                + (
+                    ValueSerializer.encode_query_allowing_reserved(pair_text)
+                    if pair_reserved
+                    else quote_plus(pair_text)
+                )
+                for pair_key, pair_text, pair_reserved in form_pairs
+            )
+        else:
+            serialized_body = self._object_serializer.serialize(body)
+            if prepared.call_raw_body:
+                serialized_body = _merge_raw_body(
+                    serialized_body, prepared.call_raw_body
+                )
+        return serialized_body
+
+    @_tracked
+    async def _build_request(
+        self, call: _ApiCall, stream_options: Optional[StreamOptions] = None
+    ) -> BuiltRequest:
+        """The request that ``call`` would send first, without sending it or calling the call hook (D964)."""
+        if "text/event-stream" in call.accepts:
+            headers = self._event_stream_headers(call)
+            if stream_options is not None and stream_options.last_event_id:
+                headers["Last-Event-ID"] = stream_options.last_event_id
+            call = replace(call, header_params=headers)
+        prepared = self._prepare(call)
+        headers = await prepared.build_headers()
+        await self._fill_payload(prepared, headers)
+        body = prepared.payload.wire
+        if isinstance(body, (dict, OrderedParts)):
+            encoded = DefaultApiClient._encode_multipart(headers, body)
+            body = (
+                encoded if isinstance(encoded, BodySource) else BodySource.of(encoded)
+            )
+        elif isinstance(body, str):
+            body = body.encode("utf-8")
+        elif isinstance(body, (bytearray, memoryview)):
+            body = bytes(body)
+        return BuiltRequest(
+            method=call.method, url=prepared.url, headers=headers, body=body
+        )
+
+    def _event_stream_headers(self, call: _ApiCall) -> Dict[str, str]:
+        """The header parameters of a call that opens an event stream: those of the operation, and
+        the ones every event stream sends unless the caller set them."""
+        options = call.request_options
+        omitted = (options.omit_headers if options is not None else None) or ()
+        call_headers = (options.headers if options is not None else None) or {}
+        headers = dict(call.header_params)
+        defaults = _without_headers(self._config.default_headers, omitted)
+        for name, value in (
+            ("Cache-Control", "no-cache"),
+            ("Accept-Encoding", "identity"),
+        ):
+            if not any(
+                _has_header(source, name)
+                for source in (headers, call_headers, defaults)
+            ):
+                headers[name] = value
+        return headers
+
+    @_tracked
+    async def _invoke_api_for_result(
+        self, call: _ApiCall, stream: bool = False, idle_timeout: Optional[int] = None
+    ) -> "ApiResult[Any]":
+        """Invoke an API operation and return the full result including status
+        code, headers, and raw body alongside the deserialized data.
+
+        Args:
+            call: The description of the call.
+            stream: Return the body as an open :class:`ByteStream` instead of
+                reading it (see :meth:`_invoke_api_for_stream`).
+            idle_timeout: For a stream, the longest silence in the body in milliseconds
+                (``0`` disables it); ``None`` keeps the transport's setting.
+
+        Returns:
+            ApiResult containing deserialized data, status code, raw body,
+            and headers.
+
+        Raises:
+            ApiException: If the API call fails.
+        """
+        clock = clock_of(self._api_client)
+        if stream and not isinstance(self._api_client, StreamingApiClient):
+            transport = type(self._api_client)
+            raise NotImplementedError(
+                f"{transport.__module__}.{transport.__qualname__} cannot stream: it does not "
+                "implement send_streaming, so an operation that returns a stream cannot be "
+                "called through it"
+            )
+        prepared = self._prepare(call)
+        # The path of the request without its query, named on every error.
+        split_url = urlsplit(prepared.url)
+        request_path = split_url.path
+        # The URL the call hook sees: no query string, fragment or credentials.
+        hook_url = urlunsplit(
+            (
+                split_url.scheme,
+                split_url.netloc.rpartition("@")[2],
+                split_url.path,
+                "",
+                "",
+            )
+        )
+
+        headers = await prepared.build_headers()
 
         observer: Optional[CallObserver] = None
         # The client clock reading that starts the duration. It is taken once the
@@ -860,9 +1226,9 @@ class BaseApi:
             before = dict(headers)
             observer = hook.start(
                 CallInfo(
-                    operation_id=operation_id or operation_name,
-                    method=method.upper(),
-                    url_template=url_template,
+                    operation_id=call.operation_id or call.operation_name,
+                    method=call.method.upper(),
+                    url_template=call.url_template,
                     url=hook_url,
                     server_address=(split_url.hostname or "").lower(),
                     clock=clock,
@@ -870,154 +1236,26 @@ class BaseApi:
                 headers,
             )
             started = clock.monotonic()
-            hook_set.update(
+            prepared.hook_set.update(
                 {
                     name: value
                     for name, value in headers.items()
                     if before.get(name) != value
                 }
             )
-            hook_removed.extend(name for name in before if name not in headers)
+            prepared.hook_removed.extend(name for name in before if name not in headers)
 
         response: Optional[ApiHttpResponse] = None
         try:
-            serialized_body = None
-            if body is not None:
-                if is_multipart:
-                    # allowReserved has no effect on a multipart body: a value
-                    # wrapped for the form-urlencoded encoder is sent unchanged.
-                    # A part with a declared Content-Type or part headers stays
-                    # wrapped in EncodedPart for the multipart encoder.
-                    # A body with no wrapped field is handed on as it is.
-                    serialized_body = (
-                        {
-                            part_name: _multipart_value(part_value)
-                            for part_name, part_value in body.items()
-                        }
-                        if isinstance(body, dict)
-                        and any(
-                            isinstance(part_value, (AllowReservedValue, EncodedPart))
-                            for part_value in body.values()
-                        )
-                        else body
-                    )
-                elif raw_body:
-                    # The operation's body is format: binary. Whatever declared
-                    # Content-Type the caller selected (application/json included),
-                    # the caller's bytes / body source go out verbatim; the selector only
-                    # changes the header, it never re-encodes the payload.
-                    serialized_body = body
-                elif content_type is not None and (
-                    content_type.startswith("image/")
-                    or content_type == "application/octet-stream"
-                ):
-                    # Raw-binary selection. When the operation also declares a
-                    # multipart content type the body was assembled as a dict of
-                    # form parts (file + optional metadata). A raw binary request
-                    # has no envelope, so we must NOT hand that dict to the
-                    # transport -- it would dispatch on `isinstance(body, dict)`
-                    # and emit a multipart/form-data body, contradicting the
-                    # caller's explicit octet-stream selection. Instead, send the
-                    # single file part's raw bytes; the text metadata parts have
-                    # no place on the wire for a raw stream and are dropped. A
-                    # body that is already bytes / a file-like object is passed
-                    # through unchanged.
-                    if isinstance(body, dict):
-                        binary_part = None
-                        for _wrapped_part in body.values():
-                            _part_value = _without_encoded_part(_wrapped_part)
-                            if isinstance(_part_value, (bytes, bytearray, BodySource)):
-                                binary_part = _part_value
-                                break
-                        serialized_body = (
-                            binary_part if binary_part is not None else body
-                        )
-                    else:
-                        serialized_body = body
-                elif content_type == "text/plain":
-                    # The shared stringify writes a bool as `true` and a date and a number in their canonical form.
-                    serialized_body = ObjectSerializer.stringify(body)
-                elif content_type == "application/x-www-form-urlencoded":
-                    # Build a (key, value) pair list so array values become
-                    # repeated keys (`tags=a&tags=b`) rather than a single
-                    # `tags=['a', 'b']` Python-repr. Each scalar is stringified
-                    # through ObjectSerializer so bools render as `true`/`false`
-                    # and enums/dates use their wire form, matching the other
-                    # SDKs. None-valued fields are omitted, and None elements
-                    # inside an array are skipped. Each key and value is then
-                    # percent-encoded with `quote_plus`, so a space becomes
-                    # `+` (HTML form encoding), not `%20`.
-                    # A model, map or nested list is written as compact JSON, the
-                    # default contentType of the specification for such a value, and
-                    # so is a whole field whose Encoding Object declares a JSON type.
-                    # A field wrapped in AllowReservedValue (its Encoding Object
-                    # sets allowReserved: true) keeps the RFC 3986 reserved
-                    # characters literal, like an allowReserved query value; its
-                    # key and every other field are encoded as above.
-                    form_pairs: List[tuple[str, str, bool]] = []
-                    for form_key, form_value in body.items():
-                        form_json = (
-                            isinstance(form_value, EncodedPart)
-                            and "json" in (form_value.content_type or "").lower()
-                        )
-                        form_value = _without_encoded_part(form_value)
-                        form_reserved = isinstance(form_value, AllowReservedValue)
-                        if isinstance(form_value, AllowReservedValue):
-                            form_value = form_value.value
-                        if form_value is None:
-                            continue
-                        form_items = (
-                            form_value
-                            if isinstance(form_value, list) and not form_json
-                            else [form_value]
-                        )
-                        for form_item in form_items:
-                            if form_item is None:
-                                continue
-                            form_text = (
-                                self._object_serializer.serialize(form_item)
-                                if form_json
-                                or isinstance(form_item, (BaseModel, dict, list))
-                                else self._object_serializer.stringify(form_item)
-                            )
-                            form_pairs.append((form_key, form_text, form_reserved))
-                    serialized_body = "&".join(
-                        quote_plus(pair_key)
-                        + "="
-                        + (
-                            ValueSerializer.encode_query_allowing_reserved(pair_text)
-                            if pair_reserved
-                            else quote_plus(pair_text)
-                        )
-                        for pair_key, pair_text, pair_reserved in form_pairs
-                    )
-                else:
-                    serialized_body = self._object_serializer.serialize(body)
-                    if call_raw_body:
-                        serialized_body = _merge_raw_body(
-                            serialized_body, call_raw_body
-                        )
-            if isinstance(serialized_body, BodySource):
-                # An async stream is read from the worker thread that sends it, on this loop.
-                serialized_body._bind_loop(asyncio.get_running_loop())
+            await self._fill_payload(prepared, headers)
 
             if stream:
                 try:
                     stream_response = await self._send_stream_with_policy(
-                        method,
-                        url,
-                        headers,
-                        serialized_body,
-                        build_headers,
-                        renewable_auth,
-                        call_timeout,
-                        call_max_retries,
-                        idle_timeout,
-                        observer,
-                        should_retry,
+                        prepared, headers, idle_timeout, observer
                     )
                 except NetworkException as error:
-                    error._with_request(method, request_path)
+                    error._with_request(call.method, request_path)
                     raise
                 response = ApiHttpResponse(
                     status_code=stream_response.status_code,
@@ -1032,7 +1270,7 @@ class BaseApi:
                         stream_response, _STREAM_ERROR_BODY_LIMIT
                     )
                     self._throw_api_exception(
-                        response, method, request_path, error_schemas
+                        response, call.method, request_path, call.error_schemas
                     )
                 stream_result = ApiResult(
                     status_code=stream_response.status_code,
@@ -1048,28 +1286,19 @@ class BaseApi:
                 return stream_result
 
             try:
-                response = await self._send_with_policy(
-                    method,
-                    url,
-                    headers,
-                    serialized_body,
-                    build_headers,
-                    renewable_auth,
-                    call_timeout,
-                    call_max_retries,
-                    observer,
-                    should_retry,
-                )
+                response = await self._send_with_policy(prepared, headers, observer)
             except NetworkException as error:
-                error._with_request(method, request_path)
+                error._with_request(call.method, request_path)
                 raise
 
             if response.status_code < 200 or response.status_code >= 300:
-                self._throw_api_exception(response, method, request_path, error_schemas)
+                self._throw_api_exception(
+                    response, call.method, request_path, call.error_schemas
+                )
 
             data: Any = None
             try:
-                if return_type is not None and response.body:
+                if call.return_type is not None and response.body:
                     resp_content_type = (
                         (response.headers.get("content-type") or "")
                         .split(";")[0]
@@ -1078,18 +1307,27 @@ class BaseApi:
                     if resp_content_type and not self._header_selector.is_json_mime(
                         resp_content_type
                     ):
-                        if return_type == "bytes":
+                        if (
+                            call.decode_success is not None
+                            and not self._is_text_media_type(resp_content_type)
+                        ):
+                            # The transport carries a binary body as base64 text: it is handed over as
+                            # the JSON string of a format: byte value, which decodes to the bytes.
+                            data = call.decode_success(
+                                response.status_code, f'"{response.body}"'
+                            )
+                        elif call.return_type == "bytes":
                             data = (
                                 base64.b64decode(response.body)
                                 if response.body
                                 else b""
                             )
-                        elif return_type in (
+                        elif call.return_type in (
                             "str",
                             "StrictStr",
                         ) and self._is_text_media_type(resp_content_type):
                             data = response.body
-                        elif return_type in ("str", "StrictStr"):
+                        elif call.return_type in ("str", "StrictStr"):
                             # A binary content type reaches the transport as base64 text; a
                             # string result is the decoded body, never that carrier text.
                             import binascii
@@ -1101,14 +1339,14 @@ class BaseApi:
                             except (binascii.Error, ValueError) as decode_error:
                                 raise SerializationException(
                                     f"Unexpected response Content-Type '{resp_content_type}' "
-                                    f"for {self._operation_label(operation_name)}: the body is not base64"
+                                    f"for {self._operation_label(call.operation_name)}: the body is not base64"
                                 ) from decode_error
                         else:
                             raise SerializationException(
                                 f"Unexpected response Content-Type '{resp_content_type}' "
-                                f"for {self._operation_label(operation_name)}: expected a JSON body"
+                                f"for {self._operation_label(call.operation_name)}: expected a JSON body"
                             )
-                    elif return_type == "bytes" and not isinstance(
+                    elif call.return_type == "bytes" and not isinstance(
                         ObjectSerializer.parse_json(response.body), str
                     ):
                         # A binary operation that may also answer application/json (content
@@ -1120,11 +1358,11 @@ class BaseApi:
                             if isinstance(response.body, str)
                             else response.body
                         )
-                    elif decode_success is not None:
-                        data = decode_success(response.status_code, response.body)
+                    elif call.decode_success is not None:
+                        data = call.decode_success(response.status_code, response.body)
                     else:
                         data = self._object_serializer.deserialize(
-                            response.body, return_type
+                            response.body, call.return_type
                         )
             except SerializationException as error:
                 # The response itself is what could not be decoded: keep what came
@@ -1133,7 +1371,7 @@ class BaseApi:
                     response.status_code,
                     response.headers,
                     response.body,
-                    method,
+                    call.method,
                     request_path,
                 )
                 raise
@@ -1169,12 +1407,15 @@ class BaseApi:
             method: One of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case.
             path: A path that starts with ``/`` (joined to the base URL) or an absolute
                 ``http://`` or ``https://`` URL (used as it is). It is sent as written.
+                An absolute URL gets the credential of the client only when its scheme,
+                host and port are those of the base URL or of one of ``credential_origins``.
             query: Query values, each a string, number, boolean or a list of those; a
                 ``None`` value is left out and a list repeats its key.
             headers: Headers that win over the default headers.
             body: Any JSON value, sent as JSON with ``Content-Type: application/json``
                 unless ``headers`` names its own content type; ``None`` sends no body.
-            options: The ``timeout``, ``max_retries`` and ``should_retry`` of this call.
+            options: The ``timeout``, ``max_retries``, ``credential_origins``, ``omit_headers`` and
+                ``should_retry`` of this call.
 
         Returns:
             The status code, the headers, the raw body and ``data``, the decoded JSON
@@ -1200,6 +1441,7 @@ class BaseApi:
                 settings.timeout, headers, settings.max_retries
             ),
             max_retries=settings.max_retries,
+            omit_headers=settings.omit_headers,
             should_retry=settings.should_retry,
         )
         query_params = _present_query(query or {})
@@ -1210,20 +1452,25 @@ class BaseApi:
                 if isinstance(body, BaseModel)
                 else _raw_json(body)
             )
+        allowed = _credential_allowed(
+            path, self._config.base_url, settings.credential_origins or ()
+        )
         result = await self._invoke_api_for_result(
-            verb,
-            path,
-            query_params,
-            {},
-            text,
-            ["application/json"],
-            "application/json" if text is not None else None,
-            None,
-            raw_body=True,
-            operation_name="request",
-            operation_id="request",
-            url_template=path,
-            request_options=call,
+            _ApiCall(
+                verb,
+                path,
+                query_params,
+                {},
+                text,
+                ["application/json"],
+                "application/json" if text is not None else None,
+                auth=None if allowed else NO_AUTH,
+                raw_body=True,
+                operation_name="request",
+                operation_id="request",
+                url_template=path,
+                request_options=call,
+            )
         )
         data: Any = None
         content_type = (result.headers.get("content-type") or "").split(";")[0].strip()
@@ -1277,16 +1524,9 @@ class BaseApi:
 
     async def _send_with_policy(
         self,
-        method: str,
-        url: str,
+        prepared: _PreparedCall,
         headers: Dict[str, str],
-        body: Any,
-        rebuild_headers: Callable[..., Awaitable[Dict[str, str]]],
-        auth: Optional[Authenticator],
-        call_timeout: Optional[int] = None,
-        call_max_retries: Optional[int] = None,
-        observer: Optional[CallObserver] = None,
-        should_retry: Optional[Callable[[RetryInfo, bool], bool]] = None,
+        observer: Optional[CallObserver],
     ) -> ApiHttpResponse:
         """Send the request, retrying and re-authenticating as the policy says.
 
@@ -1303,34 +1543,16 @@ class BaseApi:
         async def send(
             current: Dict[str, str], deadline: Optional[float]
         ) -> ApiHttpResponse:
-            return await self._send(method, url, current, body, deadline)
+            return await self._send(prepared, current, deadline)
 
-        return await self._send_under_policy(
-            method,
-            headers,
-            body,
-            rebuild_headers,
-            auth,
-            call_timeout,
-            call_max_retries,
-            send,
-            observer,
-            should_retry,
-        )
+        return await self._send_under_policy(prepared, headers, send, observer)
 
     async def _send_stream_with_policy(
         self,
-        method: str,
-        url: str,
+        prepared: _PreparedCall,
         headers: Dict[str, str],
-        body: Any,
-        rebuild_headers: Callable[..., Awaitable[Dict[str, str]]],
-        auth: Optional[Authenticator],
-        call_timeout: Optional[int] = None,
-        call_max_retries: Optional[int] = None,
-        idle_timeout: Optional[int] = None,
-        observer: Optional[CallObserver] = None,
-        should_retry: Optional[Callable[[RetryInfo, bool], bool]] = None,
+        idle_timeout: Optional[int],
+        observer: Optional[CallObserver],
     ) -> ApiStreamResponse:
         """:meth:`_send_with_policy` for a stream: everything up to the response headers.
 
@@ -1342,40 +1564,22 @@ class BaseApi:
         async def send(
             current: Dict[str, str], deadline: Optional[float]
         ) -> ApiStreamResponse:
-            return await self._send_stream(
-                method, url, current, body, deadline, idle_timeout
-            )
+            return await self._send_stream(prepared, current, deadline, idle_timeout)
 
-        return await self._send_under_policy(
-            method,
-            headers,
-            body,
-            rebuild_headers,
-            auth,
-            call_timeout,
-            call_max_retries,
-            send,
-            observer,
-            should_retry,
-        )
+        return await self._send_under_policy(prepared, headers, send, observer)
 
     async def _send_under_policy(
         self,
-        method: str,
+        prepared: _PreparedCall,
         headers: Dict[str, str],
-        body: Any,
-        rebuild_headers: Callable[..., Awaitable[Dict[str, str]]],
-        auth: Optional[Authenticator],
-        call_timeout: Optional[int],
-        call_max_retries: Optional[int],
         send: Callable[[Dict[str, str], Optional[float]], Awaitable[_Resp]],
         observer: Optional[CallObserver],
-        should_retry: Optional[Callable[[RetryInfo, bool], bool]],
     ) -> _Resp:
         client = self._api_client
-        replayable = _is_replayable(body)
+        auth = prepared.renewable_auth
+        replayable = _is_replayable(prepared.payload.plain)
         max_retries = 0
-        timeout = call_timeout
+        timeout = prepared.timeout
         deadline: Optional[float] = None
         if isinstance(client, DefaultApiClient):
             options = client.transport_options
@@ -1383,8 +1587,8 @@ class BaseApi:
                 max_retries = options.max_retries
             if timeout is None:
                 timeout = options.timeout
-        if replayable and call_max_retries is not None:
-            max_retries = call_max_retries
+        if replayable and prepared.max_retries is not None:
+            max_retries = prepared.max_retries
         clock = clock_of(client)
         if timeout is not None:
             deadline = clock.monotonic() + timeout / 1000.0
@@ -1399,16 +1603,7 @@ class BaseApi:
             return await send(current, left)
 
         response = await self._send_with_retries(
-            method,
-            headers,
-            body,
-            rebuild_headers,
-            max_retries,
-            attempts,
-            deadline,
-            send_recorded,
-            observer,
-            should_retry,
+            prepared, headers, max_retries, attempts, deadline, send_recorded, observer
         )
         invalidate = getattr(auth, "invalidate_access_token", None)
         if (
@@ -1424,21 +1619,15 @@ class BaseApi:
             # worker thread and never blocks the event loop.
             await asyncio.to_thread(_drop_refused_token, auth, sent)
             try:
-                fresh_headers = await rebuild_headers(True)
+                fresh_headers = await prepared.build_headers(True)
             except OpenAPIException:
                 return response
+            except BaseException:
+                self._discard(response)
+                raise
             self._discard(response)
             return await self._send_with_retries(
-                method,
-                fresh_headers,
-                body,
-                rebuild_headers,
-                max_retries,
-                attempts,
-                deadline,
-                send,
-                observer,
-                should_retry,
+                prepared, fresh_headers, max_retries, attempts, deadline, send, observer
             )
         if (
             response.status_code == 401
@@ -1451,19 +1640,16 @@ class BaseApi:
             # A server may send one line per scheme, so every line is read, joined as one value.
             challenge = ", ".join(response.headers.get_all("www-authenticate"))
             if auth.accept_challenge(challenge):
-                fresh_headers = await rebuild_headers(True)
+                fresh_headers = await prepared.build_headers(True)
                 self._discard(response)
                 return await self._send_with_retries(
-                    method,
+                    prepared,
                     fresh_headers,
-                    body,
-                    rebuild_headers,
                     max_retries,
                     attempts,
                     deadline,
                     send,
                     observer,
-                    should_retry,
                 )
         return response
 
@@ -1475,16 +1661,13 @@ class BaseApi:
 
     async def _send_with_retries(
         self,
-        method: str,
+        prepared: _PreparedCall,
         headers: Dict[str, str],
-        body: Any,
-        rebuild_headers: Callable[..., Awaitable[Dict[str, str]]],
         max_retries: int,
         attempts: _Attempts,
         deadline: Optional[float],
         send: Callable[[Dict[str, str], Optional[float]], Awaitable[_Resp]],
         observer: Optional[CallObserver],
-        should_retry: Optional[Callable[[RetryInfo, bool], bool]],
     ) -> _Resp:
         """Send the request, sending it again after a retryable failure.
 
@@ -1501,7 +1684,12 @@ class BaseApi:
         more and any method (D1101).
         An ``observer`` that takes retry notifications is told of each retry
         before its wait; the replay after a ``401`` numbers its attempts from 1.
+        A ``415`` on a compressed body is answered by sending the body once more as
+        it is, whatever the method: the server has not acted on the request, so
+        this is no retry (D963).
         """
+        payload = prepared.payload
+        should_retry = prepared.should_retry
         client = self._api_client
         clock = clock_of(client)
         jitter = (
@@ -1511,9 +1699,8 @@ class BaseApi:
             else None
         )
         current = headers
-        number = 0
+        number = 1
         while True:
-            number += 1
             attempt = attempts.used
             response: Optional[_Resp] = None
             failure: Optional[NetworkException] = None
@@ -1524,16 +1711,31 @@ class BaseApi:
                     isinstance(error, NetworkTimeoutException)
                     or _is_tls_failure(error)
                     or attempt >= max_retries
-                    or not _is_replayable(body)
+                    or not _is_replayable(payload.plain)
                     or (
                         should_retry is None
-                        and method.upper() not in _IDEMPOTENT_METHODS
+                        and prepared.method.upper() not in _IDEMPOTENT_METHODS
                     )
                 ):
                     raise
                 failure = error
-                by_default = method.upper() in _IDEMPOTENT_METHODS
+                by_default = prepared.method.upper() in _IDEMPOTENT_METHODS
                 asked = should_retry
+            if (
+                response is not None
+                and response.status_code == _PLAIN_BODY_STATUS
+                and payload.gzipped is not None
+            ):
+                payload.gzipped = None
+                try:
+                    current = await prepared.build_headers(attempt=number)
+                except OpenAPIException:
+                    return response
+                except BaseException:
+                    self._discard(response)
+                    raise
+                self._discard(response)
+                continue
             if response is not None:
                 by_default = _should_retry(
                     response.status_code, response.headers.get("x-should-retry")
@@ -1544,7 +1746,7 @@ class BaseApi:
                     attempt >= max_retries
                     or response.status_code < 400
                     or (asked is None and not by_default)
-                    or not _is_replayable(body)
+                    or not _is_replayable(payload.plain)
                 ):
                     return response
                 retry_after = response.headers.get("retry-after")
@@ -1582,56 +1784,59 @@ class BaseApi:
                         return response
                     assert failure is not None
                     raise failure
-            if response is not None:
-                self._discard(response)
             if isinstance(observer, RetryObserver):
                 try:
                     observer.retry(info)
                 except Exception:
                     pass
-            await clock.asleep(delay)
-            attempts.used += 1
-            current = await rebuild_headers()
+            # A failed re-authentication leaves the outcome that made the retry
+            # necessary as the answer. An error that is not one of the SDK, such as
+            # one of a token listener, reaches the caller unchanged.
+            try:
+                await clock.asleep(delay)
+                attempts.used += 1
+                number += 1
+                current = await prepared.build_headers(attempt=number)
+            except OpenAPIException:
+                if response is not None:
+                    return response
+                assert failure is not None
+                raise failure
+            except BaseException:
+                if response is not None:
+                    self._discard(response)
+                raise
+            if response is not None:
+                self._discard(response)
 
     async def _send(
         self,
-        method: str,
-        url: str,
+        prepared: _PreparedCall,
         headers: Dict[str, str],
-        body: Any,
         deadline: Optional[float] = None,
     ) -> ApiHttpResponse:
-        """Send the request on a worker thread without stranding it.
+        """Send the request without blocking the event loop.
 
-        Cancelling the awaiting task aborts the request itself: the socket the
-        worker thread is using is shut down, so the thread ends and its
-        connection is dropped instead of the call running on in the background.
+        Cancelling the awaiting task aborts the request itself.
         ``deadline`` is the ``time.monotonic()`` instant the call must end by.
         """
         client = self._api_client
+        method, url, body, extra = (
+            prepared.method,
+            prepared.url,
+            prepared.payload.wire,
+            prepared.transport_options,
+        )
         if not isinstance(client, DefaultApiClient):
             return await asyncio.to_thread(
-                client.send_request, method, url, headers, body
+                client.send_request, method, url, headers, body, **extra
             )
-        handle = RequestHandle()
-        handle._single_attempt = True
-        pending = asyncio.ensure_future(
-            asyncio.to_thread(
-                client.send_request, method, url, headers, body, False, handle, deadline
-            )
-        )
-        try:
-            return await pending
-        except asyncio.CancelledError:
-            handle.cancel()
-            raise
+        return await client._send_async(method, url, headers, body, deadline, **extra)
 
     async def _send_stream(
         self,
-        method: str,
-        url: str,
+        prepared: _PreparedCall,
         headers: Dict[str, str],
-        body: Any,
         deadline: Optional[float] = None,
         idle_timeout: Optional[int] = None,
     ) -> ApiStreamResponse:
@@ -1641,30 +1846,21 @@ class BaseApi:
         cancellation is never raised as a timeout.
         """
         client = self._api_client
+        method, url, body, extra = (
+            prepared.method,
+            prepared.url,
+            prepared.payload.wire,
+            prepared.transport_options,
+        )
         if not isinstance(client, StreamingApiClient):
             raise NotImplementedError(f"{type(client).__qualname__} cannot stream")
         if not isinstance(client, DefaultApiClient):
             return await asyncio.to_thread(
-                client.send_streaming, method, url, headers, body, idle_timeout
+                client.send_streaming, method, url, headers, body, idle_timeout, **extra
             )
-        handle = RequestHandle()
-        pending = asyncio.ensure_future(
-            asyncio.to_thread(
-                client.send_streaming,
-                method,
-                url,
-                headers,
-                body,
-                idle_timeout,
-                handle,
-                deadline,
-            )
+        return await client._send_streaming_async(
+            method, url, headers, body, idle_timeout, deadline, **extra
         )
-        try:
-            return await pending
-        except asyncio.CancelledError:
-            handle.cancel()
-            raise
 
     @staticmethod
     async def _read_bounded(response: ApiStreamResponse, limit: int) -> ApiHttpResponse:
@@ -1675,32 +1871,15 @@ class BaseApi:
         """
 
         try:
-            return await asyncio.to_thread(response.read_bounded, limit)
+            return await response._read_bounded_async(limit)
         except asyncio.CancelledError:
             response.body.close()
             raise
 
     async def _invoke_api_for_stream(
-        self,
-        method: str,
-        path: str,
-        query_params: Dict[str, Any],
-        header_params: Dict[str, str],
-        body: Any,
-        accepts: List[str],
-        content_type: Optional[str],
-        auth: Union[Authenticator, "_NoAuth", None] = None,
-        raw_body: bool = False,
-        operation_name: str = "",
-        request_options: Optional[CallOptions] = None,
-        error_schemas: Optional[Mapping[str, ErrorFactory]] = None,
-        operation_id: str = "",
-        url_template: str = "",
-        idle_timeout: Optional[int] = None,
-        max_retries: Optional[int] = None,
+        self, call: _ApiCall, idle_timeout: Optional[int] = None
     ) -> "ApiResult[ByteStream]":
-        """Invoke an operation whose success response is binary and return its body as a
-        stream, unread.
+        """Invoke an operation and return its body as a stream, unread.
 
         Everything up to the response headers is the buffered call: the same retries,
         redirects, authentication, ``401`` replay, headers and call hook. A non-2xx
@@ -1712,48 +1891,34 @@ class BaseApi:
             ApiException: If the API call fails.
             NotImplementedError: If the transport does not implement ``send_streaming``.
         """
-        result = await self._invoke_api_for_result(
-            method,
-            path,
-            query_params,
-            header_params,
-            body,
-            accepts,
-            content_type,
-            None,
-            auth,
-            raw_body=raw_body,
-            operation_name=operation_name,
-            request_options=request_options,
-            error_schemas=error_schemas,
-            operation_id=operation_id,
-            url_template=url_template,
-            stream=True,
-            idle_timeout=idle_timeout,
-            max_retries=max_retries,
+        return cast(
+            "ApiResult[ByteStream]",
+            await self._invoke_api_for_result(
+                call, stream=True, idle_timeout=idle_timeout
+            ),
         )
-        return cast("ApiResult[ByteStream]", result)
+
+    async def _open_stream(
+        self, call: _ApiCall, idle_timeout: Optional[int] = None
+    ) -> ByteStream:
+        """The open body of :meth:`_invoke_api_for_stream`, which carries its status code and headers.
+
+        Raises:
+            ApiException: If the API call fails.
+        """
+        result = await self._invoke_api_for_stream(call, idle_timeout)
+        if result.data is None:
+            raise ApiException(
+                status_code=result.status_code, message="The call returned no stream"
+            )
+        return result.data
 
     async def _invoke_api_for_json_lines(
         self,
-        method: str,
-        path: str,
-        query_params: Dict[str, Any],
-        header_params: Dict[str, str],
-        body: Any,
-        accepts: List[str],
-        content_type: Optional[str],
-        auth: Union[Authenticator, "_NoAuth", None] = None,
-        raw_body: bool = False,
-        operation_name: str = "",
-        request_options: Optional[CallOptions] = None,
-        error_schemas: Optional[Mapping[str, ErrorFactory]] = None,
-        operation_id: str = "",
-        url_template: str = "",
+        call: _ApiCall,
         item_type: Optional[str] = None,
         stream_options: Optional[StreamOptions] = None,
         record_separated: bool = False,
-        max_retries: Optional[int] = None,
     ) -> JsonLinesStream[Any]:
         """Invoke an operation whose success response is a JSON Lines body and return its items
         as a lazy stream.
@@ -1762,36 +1927,16 @@ class BaseApi:
         typed error and no stream is returned.
 
         Args:
+            call: The description of the call.
             item_type: The type of each line, or ``None`` to hand each line over as a string.
             stream_options: The stream settings, or ``None``.
+            record_separated: Whether a record separator starts each item.
 
         Raises:
             ApiException: If the API call fails.
         """
         options = stream_options if stream_options is not None else StreamOptions()
-        result = await self._invoke_api_for_stream(
-            method,
-            path,
-            query_params,
-            header_params,
-            body,
-            accepts,
-            content_type,
-            auth,
-            raw_body=raw_body,
-            operation_name=operation_name,
-            request_options=request_options,
-            error_schemas=error_schemas,
-            operation_id=operation_id,
-            url_template=url_template,
-            idle_timeout=options.idle_timeout,
-            max_retries=max_retries,
-        )
-        stream = result.data
-        if stream is None:
-            raise ApiException(
-                status_code=result.status_code, message="The call returned no stream"
-            )
+        stream = await self._open_stream(call, options.idle_timeout)
         decoder: Callable[[str], Any] = (
             (lambda line: line)
             if item_type is None
@@ -1803,29 +1948,15 @@ class BaseApi:
             else 1024 * 1024
         )
         return JsonLinesStream(
-            stream, decoder, limit, method, urlsplit(path).path, record_separated
+            stream, decoder, limit, call.method, call.request_path, record_separated
         )
 
     async def _invoke_api_for_sse(
         self,
-        method: str,
-        path: str,
-        query_params: Dict[str, Any],
-        header_params: Dict[str, str],
-        body: Any,
-        accepts: List[str],
-        content_type: Optional[str],
-        auth: Union[Authenticator, "_NoAuth", None] = None,
-        raw_body: bool = False,
-        operation_name: str = "",
-        request_options: Optional[CallOptions] = None,
-        error_schemas: Optional[Mapping[str, ErrorFactory]] = None,
-        operation_id: str = "",
-        url_template: str = "",
+        call: _ApiCall,
         item_type: Optional[str] = None,
         terminator: Optional[str] = None,
         stream_options: Optional[StreamOptions] = None,
-        max_retries: Optional[int] = None,
     ) -> SseStream[Any]:
         """Invoke an operation whose success response is a server-sent events body and return its
         events as a lazy stream that reconnects.
@@ -1836,6 +1967,7 @@ class BaseApi:
         set them, and ``Last-Event-ID`` once it has an id.
 
         Args:
+            call: The description of the call.
             item_type: The type of the ``data`` field, or ``None`` to hand it over as a string.
             terminator: A ``data`` value that ends the stream, or ``None``.
             stream_options: The stream settings, or ``None``.
@@ -1844,53 +1976,15 @@ class BaseApi:
             ApiException: If the first request fails.
         """
         options = stream_options if stream_options is not None else StreamOptions()
-        call_headers = request_options.headers if request_options is not None else None
-        sse_headers = dict(header_params)
-        for name, value in (
-            ("Cache-Control", "no-cache"),
-            ("Accept-Encoding", "identity"),
-        ):
-            wanted = name.lower()
-            already = any(
-                key.lower() == wanted
-                for source in (
-                    sse_headers,
-                    call_headers or {},
-                    self._config.default_headers,
-                )
-                for key in source
-            )
-            if not already:
-                sse_headers[name] = value
+        sse_headers = self._event_stream_headers(call)
 
         async def opener(last_event_id: str) -> ByteStream:
             headers = dict(sse_headers)
             if last_event_id:
                 headers["Last-Event-ID"] = last_event_id
-            result = await self._invoke_api_for_stream(
-                method,
-                path,
-                dict(query_params),
-                headers,
-                body,
-                accepts,
-                content_type,
-                auth,
-                raw_body=raw_body,
-                operation_name=operation_name,
-                request_options=request_options,
-                error_schemas=error_schemas,
-                operation_id=operation_id,
-                url_template=url_template,
-                idle_timeout=options.idle_timeout,
-                max_retries=max_retries,
+            return await self._open_stream(
+                replace(call, header_params=headers), options.idle_timeout
             )
-            if result.data is None:
-                raise ApiException(
-                    status_code=result.status_code,
-                    message="The call returned no stream",
-                )
-            return result.data
 
         decoder: Optional[Callable[[str], Any]] = (
             None
@@ -1902,65 +1996,24 @@ class BaseApi:
             decoder,
             terminator,
             options,
-            body is not None,
-            method,
-            urlsplit(path).path,
-            single_use_body=isinstance(body, BodySource) and not body.replayable,
+            call.body is not None,
+            call.method,
+            call.request_path,
+            single_use_body=isinstance(call.body, BodySource)
+            and not call.body.replayable,
             clock=clock_of(self._api_client),
             jitter=self._api_client.transport_options.jitter
             if isinstance(self._api_client, DefaultApiClient)
             else True,
         )
 
-    async def _invoke_api(
-        self,
-        method: str,
-        path: str,
-        query_params: Dict[str, Any],
-        header_params: Dict[str, str],
-        body: Any,
-        accepts: List[str],
-        content_type: Optional[str],
-        return_type: Optional[str],
-        auth: Union[Authenticator, "_NoAuth", None] = None,
-        operation_name: str = "",
-    ) -> Any:
-        """Invoke an API operation.
-
-        Args:
-            method: HTTP method (GET, POST, PUT, DELETE, etc.).
-            path: URL path (with path params already substituted).
-            query_params: Query parameters.
-            header_params: Custom header parameters.
-            body: Request body (model object or None).
-            accepts: Acceptable response content types.
-            content_type: Request content type.
-            return_type: Return type for deserialization (None for void).
-            auth: Operation-specific auth resolution. Three states:
-                ``NO_AUTH`` suppresses auth (``security: []`` operation),
-                ``None`` falls back to the client-level authenticator, and a
-                real :class:`Authenticator` is the credential of the security
-                scheme the operation names (:meth:`_scheme_authenticator`).
-
-        Returns:
-            Deserialized response or None.
+    async def _invoke_api(self, call: _ApiCall) -> Any:
+        """Invoke an API operation and return the deserialized response or ``None``.
 
         Raises:
             ApiException: If the API call fails.
         """
-        result = await self._invoke_api_for_result(
-            method,
-            path,
-            query_params,
-            header_params,
-            body,
-            accepts,
-            content_type,
-            return_type,
-            auth,
-            operation_name=operation_name,
-        )
-        return result.data
+        return (await self._invoke_api_for_result(call)).data
 
     def _operation_label(self, operation_name: str) -> str:
         """Names the operation as Class.operationId for error text."""

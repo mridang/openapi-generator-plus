@@ -10,6 +10,7 @@
 
 package com.example.petstore;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -299,5 +300,19 @@ class ReadmeTest {
     assertTrue(makefile.contains("\nexamples:\n"));
     assertTrue(makefile.contains("\nexamples-run: examples\n"));
     assertTrue(makefile.contains("src/examples/java"));
+  }
+
+  @Test
+  @Tag("examples007")
+  @DisplayName("the reference has every operation and a call of each one that is not deprecated")
+  void theReferenceHasEveryOperationAndACallOfEachOneThatIsNotDeprecated() throws IOException {
+    long operations =
+        readme().lines().filter(line -> line.matches("\\| `\\w+` \\| `[A-Z]+ .*")).count();
+    String[] sections = read("REFERENCE.md").split("\n### ", -1);
+    assertEquals(operations, sections.length - 1);
+    for (int index = 1; index < sections.length; index++) {
+      boolean deprecated = sections[index].contains("\nDeprecated: ");
+      assertEquals(!deprecated, sections[index].contains("\n```java file\n"), sections[index]);
+    }
   }
 }

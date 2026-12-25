@@ -40,15 +40,21 @@ func NewDocumentsApi(apiClient ApiClient, config *Configuration, authenticator A
 // DocumentsApiInterface is the set of operations DocumentsApi provides. Depend
 // on it instead of the struct to substitute a fake in your own tests.
 type DocumentsApiInterface interface {
+	// The SearchDocuments operation.
 	SearchDocuments(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*DocumentShapes, error)
+	// The SearchDocuments operation with its status code, headers and body.
 	SearchDocumentsWithHTTPInfo(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*ApiResult[DocumentShapes], error)
+	// The SearchDocuments operation as a finished request that is not sent.
+	SearchDocumentsAsRequest(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*BuiltRequest, error)
+	// The SearchDocuments operation with its response body as an unread stream.
+	SearchDocumentsWithStreamingResponse(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*ByteStream, error)
 }
 
 var _ DocumentsApiInterface = (*DocumentsApi)(nil)
 
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param options: Options for query, header, form, and cookie parameters.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithShouldRetry, WithRawQuery.
+// param options: The query, header, form and cookie parameters.
+// param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // GET /search/documents
 func (a *DocumentsApi) SearchDocuments(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*DocumentShapes, error) {
@@ -65,12 +71,90 @@ func (a *DocumentsApi) SearchDocuments(ctx context.Context, options *opts.Search
 	return result.Data, nil
 }
 
-// SearchDocumentsWithHTTPInfo performs the SearchDocuments operation and returns the full API result.
+// SearchDocumentsWithHTTPInfo The SearchDocuments operation, with its status code, headers and body.
 func (a *DocumentsApi) SearchDocumentsWithHTTPInfo(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (_ *ApiResult[DocumentShapes], callErr error) {
+	params, err := a.searchDocumentsParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
+	}
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
 	defer call.end(&callErr)
+	params.call = call
+	response, err := a.invokeApi(*params)
+	if err != nil {
+		return nil, err
+	}
+
+	var data DocumentShapes
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *DocumentShapes
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
+				return &ApiResult[DocumentShapes]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", params.path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", params.path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for DocumentsApi.SearchDocuments: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", params.path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[DocumentShapes]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+/* searchDocumentsParams checks the arguments of SearchDocuments and describes its call. */
+func (a *DocumentsApi) searchDocumentsParams(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions []RequestOption) (*invokeApiParams, error) {
 	settings, err := newCallSettings(callOptions)
 	if err != nil {
 		return nil, err
@@ -93,12 +177,11 @@ func (a *DocumentsApi) SearchDocumentsWithHTTPInfo(ctx context.Context, options 
 
 	var requestBody any
 
-	response, err := a.invokeApi(invokeApiParams{
+	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "searchDocuments",
 		urlTemplate:  "/search/documents",
-		call:         call,
 		order:        []string{"contentTypes"},
 		method:       "GET",
 		path:         path,
@@ -111,74 +194,34 @@ func (a *DocumentsApi) SearchDocumentsWithHTTPInfo(ctx context.Context, options 
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
-	})
+	}), nil
+}
+
+// SearchDocumentsAsRequest builds the request of SearchDocuments and returns it without
+// sending it: the method, the URL, the headers with the credential, and the body.
+// The arguments are those of the operation, and the call hook is not called.
+func (a *DocumentsApi) SearchDocumentsAsRequest(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
+	params, err := a.searchDocumentsParams(ctx, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
+	return a.buildRequest(params)
+}
 
-	var data DocumentShapes
-	/* dataPtr stays nil when the response carried no body, so the convenience
-	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *DocumentShapes
-	if response.Body != "" {
-		respContentType := response.Headers.Get("content-type")
-		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
-		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[DocumentShapes]{
-					StatusCode: response.StatusCode,
-					Data:       nil,
-					RawBody:    response.Body,
-					Headers:    response.Headers,
-				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
-			} else if err := deserialize([]byte(response.Body), &data); err != nil {
-				return nil, attachResponseContext(err, response, "GET", path)
-			}
-		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
-			/* Binary return type: the transport base64-encoded the body so it
-			 * could be carried in ApiHttpResponse.Body (a string); decode it back
-			 * to the original raw bytes for the caller. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*bytesPtr = decoded
-		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
-			/* A string return type with a text-class Content-Type (for example
-			 * text/plain): the transport kept the text as-is, so hand it back
-			 * verbatim. */
-			*strPtr = response.Body
-		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
-			/* A string return type under a binary Content-Type: the transport
-			 * carried the body as base64 text, which is an internal detail (D107);
-			 * the caller gets the decoded body. */
-			decoded, decErr := decodeBinaryResponse(response.Body)
-			if decErr != nil {
-				return nil, attachResponseContext(decErr, response, "GET", path)
-			}
-			*strPtr = string(decoded)
-		} else {
-			/* Any other non-JSON Content-Type on a non-binary return type is a
-			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for DocumentsApi.SearchDocuments: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
-		}
-		dataPtr = &data
+// SearchDocumentsWithStreamingResponse performs the SearchDocuments operation and returns
+// once the response headers arrive, with the body unread and undecoded, so a very
+// large response can be read as a stream. Read the *ByteStream and Close it.
+func (a *DocumentsApi) SearchDocumentsWithStreamingResponse(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
+	params, err := a.searchDocumentsParams(ctx, options, callOptions)
+	if err != nil {
+		return nil, err
 	}
-
-	return &ApiResult[DocumentShapes]{
-		StatusCode: response.StatusCode,
-		Data:       dataPtr,
-		RawBody:    response.Body,
-		Headers:    response.Headers,
-	}, nil
+	call := &callState{}
+	defer call.end(&callErr)
+	params.call = call
+	streamed, err := a.invokeApiForStream(*params)
+	if err != nil {
+		return nil, err
+	}
+	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }

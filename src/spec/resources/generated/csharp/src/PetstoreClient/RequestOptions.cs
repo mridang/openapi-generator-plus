@@ -32,6 +32,26 @@ public sealed class RequestOptions
     public int? MaxRetries { get; init; }
 
     /// <summary>
+    /// The origins, such as <c>https://files.example.com</c>, that a call with an absolute URL may
+    /// send the credential of the client to, besides the origin of the base URL. An origin is the
+    /// scheme, the host and the port. A call to any other origin goes out without the credential.
+    /// </summary>
+    public IReadOnlyList<string>? CredentialOrigins { get; init; }
+
+    /// <summary>
+    /// Default headers to leave out of this call: it is sent as if neither the configuration nor the
+    /// transport options held a header of these names, in any case. A header the call sets itself, and
+    /// the credential of the client, are still sent. A name that no default header has does nothing.
+    /// </summary>
+    public IReadOnlyList<string>? OmitHeaders
+    {
+        get => _omitHeaders;
+        init => _omitHeaders = value is null ? null : [.. value];
+    }
+
+    private readonly IReadOnlyList<string>? _omitHeaders;
+
+    /// <summary>
     /// Decides for this call only whether a failed attempt is sent again. It is asked before each
     /// retry that is still possible, with the attempt that failed and whether the SDK would retry it
     /// by its own rule, and its answer decides: false stops, true retries. It is not asked when no

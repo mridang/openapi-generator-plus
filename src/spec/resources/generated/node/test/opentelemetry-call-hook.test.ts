@@ -24,6 +24,7 @@ import {
   InMemorySpanExporter,
   SimpleSpanProcessor,
 } from "@opentelemetry/sdk-trace-base";
+import type { TextMapPropagator } from "@opentelemetry/api";
 import type { ReadableSpan } from "@opentelemetry/sdk-trace-base";
 import type { ApiClient } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
@@ -453,6 +454,30 @@ describe("OpenTelemetryCallHook", () => {
       trace.disable();
       metrics.disable();
     }
+  });
+
+  // bhv: telemetry040
+  test("a propagator handed to the adapter writes the trace headers instead of the global one", () => {
+    const exporter = new InMemorySpanExporter();
+    const marker: TextMapPropagator = {
+      inject: (from, carrier, setter) =>
+        setter.set(carrier, "x-marker", trace.getSpanContext(from)!.spanId),
+      extract: (from) => from,
+      fields: () => ["x-marker"],
+    };
+    const hook = createOpenTelemetryCallHook({
+      tracerProvider: new BasicTracerProvider({
+        spanProcessors: [new SimpleSpanProcessor(exporter)],
+      }),
+      propagator: marker,
+    });
+    const headers: Record<string, string> = {};
+
+    run(hook, ok, headers);
+
+    expect(headers).toEqual({
+      "x-marker": exporter.getFinishedSpans()[0]!.spanContext().spanId,
+    });
   });
 
   // bhv: telemetry012

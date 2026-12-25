@@ -56,7 +56,7 @@ impl<'de> serde::Deserialize<'de> for EdgeCasesPhaseEnum {
     }
 }
 
-/// EdgeCases Edge-case property shapes mirrored from real protobuf-derived specs.
+/// Edge-case property shapes mirrored from real protobuf-derived specs.
 #[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub struct EdgeCases {
     #[serde(rename = "freeFormAny", skip_serializing_if = "Option::is_none")]

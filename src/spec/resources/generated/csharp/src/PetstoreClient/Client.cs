@@ -40,6 +40,9 @@ namespace PetstoreClient;
 /// </summary>
 public sealed class Client : IClient
 {
+    /// <summary>The version of this SDK, which the default User-Agent and the telemetry scope carry.</summary>
+    public const string SdkVersion = "2.4.1";
+
     private readonly DefaultApiClient _apiClient;
     private readonly RequestApi _requestApi;
 
@@ -448,6 +451,8 @@ public sealed class Client : IClient
     /// <param name="path">
     /// A path that starts with <c>/</c>, joined to the base URL as it is written (a <c>?</c> in it
     /// starts the query), or an absolute <c>http://</c> or <c>https://</c> URL, which is used as it is.
+    /// An absolute URL gets the credential of the client only when its scheme, host and port are those
+    /// of the base URL or of an origin given with <see cref="RequestOptions.CredentialOrigins"/>.
     /// </param>
     /// <param name="query">
     /// Query parameters in the order of the map: a string, number or boolean value, or a list of
@@ -458,7 +463,7 @@ public sealed class Client : IClient
     /// Any JSON value, sent as JSON with <c>Content-Type: application/json</c> unless the headers
     /// name their own content type. A null body sends no body.
     /// </param>
-    /// <param name="options">The timeout and the retries of this call, or null for the transport's.</param>
+    /// <param name="options">The timeout, the retry count, the credential origins, the omitted default headers and the retry decision of this call, or null for the transport's.</param>
     /// <param name="cancellationToken">Token that cancels the request.</param>
     /// <returns>
     /// The status code, the headers, the raw body, and in <c>Data</c> the decoded JSON of the
@@ -553,22 +558,33 @@ public sealed class Client : IClient
                 query ?? new Dictionary<string, object?>()
             );
             Dictionary<string, string> headerParams = [];
-            ApiResult<object?> result = await InvokeApiForResultAsync<object?>(
-                    upper,
-                    path,
-                    queryParams,
-                    headerParams,
-                    body,
-                    JsonAccepts,
-                    "application/json",
+            ApiResult<object?> result = await InvokeForResultAsync<object?>(
+                    new ApiOperationCall
+                    {
+                        Method = upper,
+                        Path = path,
+                        QueryParams = queryParams,
+                        HeaderParams = headerParams,
+                        Body = body,
+                        Accepts = JsonAccepts,
+                        ContentType = "application/json",
+                        Auth = CredentialAllowed(
+                            path,
+                            Config.BaseUrl,
+                            options?.CredentialOrigins ?? []
+                        )
+                            ? null
+                            : NoAuth.Instance,
+                        OperationName = "Client.request",
+                        OperationId = "request",
+                        UrlTemplate = path,
+                        Timeout = options?.Timeout,
+                        ExtraHeaders = headers,
+                        OmitHeaders = options?.OmitHeaders ?? [],
+                        MaxRetries = options?.MaxRetries,
+                        ShouldRetry = options?.ShouldRetry,
+                    },
                     null,
-                    operationName: "Client.request",
-                    operationId: "request",
-                    urlTemplate: path,
-                    timeout: options?.Timeout,
-                    extraHeaders: headers,
-                    maxRetries: options?.MaxRetries,
-                    shouldRetry: options?.ShouldRetry,
                     cancellationToken: cancellationToken
                 )
                 .ConfigureAwait(false);

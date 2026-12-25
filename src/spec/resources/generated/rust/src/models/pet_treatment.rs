@@ -12,7 +12,7 @@
 use super::Medication;
 use super::Surgery;
 
-/// PetTreatment A treatment that can match a medication, a surgery, or both
+/// A treatment that can match a medication, a surgery, or both
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
 pub struct PetTreatment {
     /// The `Medication` view of this anyOf, present when the payload

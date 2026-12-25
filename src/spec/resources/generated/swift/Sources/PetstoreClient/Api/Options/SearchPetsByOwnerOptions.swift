@@ -3,10 +3,13 @@ import Foundation
 /// Options for the searchPetsByOwner operation.
 public struct SearchPetsByOwnerOptions: Sendable {
   /// The owner of the pets to search for; a manager is written `"the boss"` in the records.
+  /// Example — Example: Ada
   public let owner: String
   /// Tags the pets must carry.
+  /// Example — Example: ["red","blue"]
   public let tags: [String]?
   /// Pet ids to match.
+  /// Example — Example: [1,2,3]
   public let ids: [Int64]?
   /// Tag objects the pets must match.
   public let owners: [Tag]?
@@ -36,13 +39,26 @@ public struct SearchPetsByOwnerOptions: Sendable {
   /// added in key order. A key named like a documented property replaces its
   /// value. On an operation with no body the map is the whole JSON body.
   public let rawBody: [String: AnyCodable]?
+  /// The names, in any case, of default headers to leave out of this call: it
+  /// is sent as if neither the configuration nor the transport options held
+  /// them. A header the call sets itself, and the credential of the client,
+  /// are still sent. A name that no default header has does nothing.
+  public let omitHeaders: [String]?
+  /// An absolute http or https URL that the server returned, such as a saved
+  /// link or a delta link, to send this call to. It takes the place of the base
+  /// URL, the path and the documented query, so the path and query arguments of
+  /// the call are not sent. The credential of the client is sent only when the
+  /// URL has the origin (scheme, host and port) of the base URL. On a `Pages`
+  /// method it is the first page. Any other text is refused with
+  /// ``ConfigurationException/invalidRequest(_:)`` before anything is sent.
+  public let requestUrl: String?
 
   public init(
     owner: String, tags: [String]? = nil, ids: [Int64]? = nil, owners: [Tag]? = nil,
     cursor: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil,
-    maxRetries: Int? = nil,
-    shouldRetry: (@Sendable (_ retry: RetryInfo, _ byDefault: Bool) -> Bool)? = nil,
-    rawQuery: String? = nil, rawBody: [String: AnyCodable]? = nil
+    maxRetries: Int? = nil, rawQuery: String? = nil, rawBody: [String: AnyCodable]? = nil,
+    omitHeaders: [String]? = nil, requestUrl: String? = nil,
+    shouldRetry: (@Sendable (_ retry: RetryInfo, _ byDefault: Bool) -> Bool)? = nil
   ) {
     self.owner = owner
     self.tags = tags
@@ -55,15 +71,18 @@ public struct SearchPetsByOwnerOptions: Sendable {
     self.shouldRetry = shouldRetry
     self.rawQuery = rawQuery
     self.rawBody = rawBody
+    self.omitHeaders = omitHeaders
+    self.requestUrl = requestUrl
   }
 
   /// Returns a copy of these options that continues the list at `cursor`: the
   /// same value for every other parameter and the same timeout, headers,
-  /// retry count, retry decision, raw query and raw body. A paged list uses it to send each page with its own cursor.
+  /// retry count, raw query, raw body, omitted headers and retry decision. The copy has no `requestUrl`, because a
+  /// cursor is sent to the documented URL. A paged list uses it to send each page with its own cursor.
   public func withCursor(_ cursor: String) -> SearchPetsByOwnerOptions {
     return SearchPetsByOwnerOptions(
       owner: owner, tags: tags, ids: ids, owners: owners, cursor: cursor, timeout: timeout,
-      headers: headers, maxRetries: maxRetries, shouldRetry: shouldRetry, rawQuery: rawQuery,
-      rawBody: rawBody)
+      headers: headers, maxRetries: maxRetries, rawQuery: rawQuery, rawBody: rawBody,
+      omitHeaders: omitHeaders, shouldRetry: shouldRetry)
   }
 }

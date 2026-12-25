@@ -2968,6 +2968,36 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   end
 
   describe "multipart parts" do
+    # An unnamed part has no field name to fall back on, so it has a filename only when its source has one.
+    @tag bhv: "operations960"
+    test "an unnamed file part takes its filename and media type from its body source" do
+      alias {{moduleName}}.BodySource
+      source = BodySource.of("data")
+      named = BodySource.with_filename(source, "a.pdf")
+
+      for {part, head} <- [
+            {source, "Content-Disposition: form-data\r\nContent-Type: application/octet-stream\r\n"},
+            {named, ~s(Content-Disposition: form-data; filename="a.pdf"\r\nContent-Type: application/pdf\r\n)},
+            {BodySource.with_content_type(named, "image/x-scan"), ~s(Content-Disposition: form-data; filename="a.pdf"\r\nContent-Type: image/x-scan\r\n)},
+            {BodySource.with_content_type(source, "image/x-scan"), "Content-Disposition: form-data\r\nContent-Type: image/x-scan\r\n"}
+          ] do
+        positions = %{named: %{}, prefix: [], item: {nil, []} }
+        nested = {:encoded_part, [part], "multipart/mixed", [], positions}
+
+        for body <- [{:ordered_parts, [part]}, {:ordered_parts, [nested]}] do
+          sent = body |> {{moduleName}}.DefaultApiClient.build_multipart_source("b") |> BodySource.to_binary!()
+          assert sent =~ head
+        end
+      end
+
+      # The media type of the source also replaces the one the specification declares.
+      declared = {:encoded_part, BodySource.with_content_type(named, "image/x-scan"), "image/png", [], nil}
+      body = {{moduleName}}.DefaultApiClient.build_multipart_body([{"file", declared}], "b")
+      assert body =~ "Content-Type: image/x-scan\r\n"
+      refute body =~ "image/png"
+      assert {{moduleName}}.DefaultApiClient.build_multipart_body([{"file", {:encoded_part, named, "image/png", [], nil}}], "b") =~ "Content-Type: image/png\r\n"
+    end
+
     @tag bhv: "serializationwire510"
     test "a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part" do
       body =
@@ -3880,7 +3910,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert [<<_::binary-size(4096)>>] = Enum.take(stream, 1)
 
     assert {{moduleName}}.ByteStream.close(stream) == :ok
-    assert {{moduleName}}.ByteStream.closed?(stream)
+    assert_raise RuntimeError, "The byte stream is closed", fn -> Enum.to_list(stream) end
     assert {{moduleName}}.ByteStream.close(stream) == :ok
     assert response.close.() == :ok
     assert_receive :client_gone, 10_000, "the server saw the connection dropped and was not made to finish the body"

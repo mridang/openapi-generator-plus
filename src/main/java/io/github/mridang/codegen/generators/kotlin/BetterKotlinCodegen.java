@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
+import io.github.mridang.codegen.generators.files.PackageOptions;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.files.GenerationPool;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
@@ -82,45 +84,13 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 CodegenConstants.ARTIFACT_ID_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.ARTIFACT_VERSION,
                 CodegenConstants.ARTIFACT_VERSION_DESC));
-        cliOptions.add(CliOption.newString("repositoryUrl",
-                "Source repository URL, written to the POM (scm) and the README"));
-        cliOptions.add(CliOption.newString("homepageUrl",
-                "Project homepage URL; defaults to repositoryUrl"));
-        cliOptions.add(CliOption.newString("authors",
-                "Comma-separated author names, written to the POM developers"));
-        cliOptions.add(CliOption.newString("documentationUrl",
-                "Documentation URL, written to the README"));
-        cliOptions.add(CliOption.newString("issueTrackerUrl",
-                "Issue tracker URL, written to the POM (issueManagement) and the README"));
     }
 
-    /**
-     * Resolves the package link options (F894): {@code homepageUrl} falls back to
-     * {@code repositoryUrl}, and {@code authors} becomes the {@code authorList} the
-     * templates iterate. A blank value counts as not set.
-     */
-    void resolvePackageLinks() {
-        for (final String key :
-                List.of("repositoryUrl", "homepageUrl", "documentationUrl", "issueTrackerUrl")) {
-            final Object value = additionalProperties.get(key);
-            if (value == null || value.toString().isBlank()) {
-                additionalProperties.remove(key);
-            }
-        }
-        if (!additionalProperties.containsKey("homepageUrl")
-                && additionalProperties.containsKey("repositoryUrl")) {
-            additionalProperties.put("homepageUrl", additionalProperties.get("repositoryUrl"));
-        }
+    /** Makes the {@code authors} option the {@code authorList} the templates iterate (F894). */
+    void putAuthors() {
         final List<Map<String, String>> authorList = new ArrayList<>();
-        final Object authors = additionalProperties.get("authors");
-        if (authors != null) {
-            for (final String name :
-                    com.google.common.base.Splitter.on(',')
-                            .trimResults()
-                            .omitEmptyStrings()
-                            .split(authors.toString())) {
-                authorList.add(Map.of("name", name));
-            }
+        for (final String name : PackageOptions.authorNames(additionalProperties)) {
+            authorList.add(Map.of("name", name));
         }
         additionalProperties.put("authorList", authorList);
         additionalProperties.put("hasAuthors", !authorList.isEmpty());
@@ -532,6 +502,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         
             filePlan.add("readme.mustache", "", "README.md");
             filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("reference.mustache", "", "REFERENCE.md");
             filePlan.add("root_exception.mustache", errorsFolder, rootErrorName("Exception") + ".kt");
             filePlan.add("api_error.mustache", errorsFolder, "ApiException.kt");
             filePlan.add("errors/ErrorFactory.mustache", errorsFolder, "ErrorFactory.kt");
@@ -572,6 +543,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             filePlan.add("api_result.mustache", invokerFolder, "ApiResult.kt");
             filePlan.add("api_stream_response.mustache", invokerFolder, "ApiStreamResponse.kt");
             filePlan.add("body_source.mustache", invokerFolder, "BodySource.kt");
+            filePlan.add("built_request.mustache", invokerFolder, "BuiltRequest.kt");
             filePlan.add("byte_stream.mustache", invokerFolder, "ByteStream.kt");
             filePlan.add("secret_string.mustache", invokerFolder, "SecretString.kt");
             filePlan.add(FileCondition.THREE_STATE, "patch_value.mustache", invokerFolder, "PatchValue.kt");
@@ -601,6 +573,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             filePlan.add("build_gradle.mustache", "", "build.gradle.kts");
             filePlan.add("settings_gradle.mustache", "", "settings.gradle.kts");
             filePlan.add("gradle_properties.mustache", "", "gradle.properties");
+            // The jvmMain resources end up in the jar, where the Android build tools look for the rules.
+            filePlan.add("proguard_rules.mustache",
+                    Path.of("src", "jvmMain", "resources", "META-INF", "proguard").toString(), pkg + ".pro");
             filePlan.add("authenticator.mustache", Path.of(invokerFolder, "auth").toString(), "Authenticator.kt");
             filePlan.add("makefile.mustache", "", "Makefile");
             filePlan.add("editorconfig.mustache", "", ".editorconfig");
@@ -660,7 +635,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         additionalProperties.put("artifactVersion", artifactVersion);
         putUserAgentDefault(artifactId, artifactVersion);
 
-        resolvePackageLinks();
+        putAuthors();
         final String invokerFolder =
                 Path.of(sourceFolder, invokerPackage.replace(".", "/")).toString();
         final String clientClassName =
@@ -752,6 +727,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                             "ObjectSerializerTest.kt");
             filePlan.add(
                             "test/BaseApiTest.mustache", testFolder, "BaseApiTest.kt");
+            filePlan.add("test/PaginatorTest.mustache", testFolder, "PaginatorTest.kt");
             filePlan.add(
                             "test/ClientTest.mustache",
                             testFolder,
@@ -1017,6 +993,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         context.put("modelPackage", modelPackage());
         context.put("extraImports", new ArrayList<>(extraImports));
         context.put("usesUuid", usesUuid);
+        if (usesUuid) {
+            uuidOptions.add(options.className());
+        }
         KotlinOptionsViews.options(context, docText()::comment);
         return true;
     }
@@ -1240,10 +1219,16 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final Map<?, ?> view = decorators instanceof Map ? (Map<?, ?>) decorators : Map.of();
         op.vendorExtensions.put("kotlinBodyArgument", bodyArgument(op));
         op.vendorExtensions.put("kotlinOrdered", orderedTable(op));
-        op.vendorExtensions.put("kotlinStreamInvoker", call.callStreamsSse() ? "invokeApiForSse" : "invokeApiForJsonLines");
+        op.vendorExtensions.put("kotlinStreamInvoker", call.callStreamsSse() ? "invokeForSse" : "invokeForJsonLines");
         op.vendorExtensions.put("kotlinStreamItem", view.get("streamItem"));
         KotlinApiViews.share(op, apiViews().operation(op, classname, call,
                 String.valueOf(additionalProperties.getOrDefault("sseTerminator", ""))));
+    }
+
+    /** Whether the operation has a method that hands over its unread response (D965). */
+    private static boolean hasStreamingResponse(CodegenOperation op) {
+        return op.vendorExtensions.get("op") instanceof Map<?, ?> view
+                && OptionalBlock.isSet(view.get("hasStreamingResponse"));
     }
 
     private KotlinApiViews apiViews() {
@@ -1350,7 +1335,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final OperationsMap result = super.postProcessOperationsWithModels(objs, allModels);
         boolean anyBodySource = false;
         final List<Map<String, String>> imports = importsOf(result);
-        boolean anyBinaryStream = false;
+        boolean anyByteStream = false;
         boolean anySseStream = false;
         boolean anyJsonLinesStream = false;
         if (result.getOperations() != null) {
@@ -1362,7 +1347,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 addPagedItemImport(op, imports);
                 anyBodySource |= op.bodyParam != null && "BodySource".equals(op.bodyParam.dataType);
                 anyBodySource |= usesMultipartFile(op);
-                anyBinaryStream |= "ByteStream".equals(op.returnType);
+                anyByteStream |= "ByteStream".equals(op.returnType) || hasStreamingResponse(op);
                 anySseStream |= "SseStream".equals(op.returnBaseType);
                 anyJsonLinesStream |= "JsonLinesStream".equals(op.returnBaseType);
             }
@@ -1373,7 +1358,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     path -> !path.startsWith(invokerPackage + ".") && !path.startsWith("kotlin.collections."));
         }
         result.put("hasBodySource", anyBodySource);
-        result.put("hasBinaryStream", anyBinaryStream);
+        result.put("hasByteStream", anyByteStream);
         result.put("hasSseStream", anySseStream);
         result.put("hasJsonLinesStream", anyJsonLinesStream);
         result.put("hasEventStream", anySseStream || anyJsonLinesStream);
@@ -1501,5 +1486,81 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     @Override
     protected String serverEnumValueSuffix() {
         return ".value";
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        final Set<String> models = generatedModelNames();
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("options", "%{name} = %{value}")
+                .argument("*?", "")
+                .parameter("*", "%{name}: %{type}")
+                .options("%{type}(%{fields})", "%{name} = %{value}")
+                .literals(this::callerText)
+                .names((values, types) -> usesUuid(values, types) ? List.of("ExperimentalUuidApi") : List.of())
+                .imports((values, types) -> referenceImports(values, types, models));
+    }
+
+    /** The types of the class library an example imports instead of writing their package. */
+    private static final Pattern LIBRARY_TYPE = Pattern.compile("(?<![\\w.])((?:java|kotlin)\\.[a-z.]+\\.)([A-Z]\\w*)");
+
+    /** A literal with the library types it names written without their package. */
+    private String callerText(String text) {
+        return ReferenceSyntax.outsideStrings(text, plain -> LIBRARY_TYPE.matcher(plain).replaceAll(match -> {
+            final String name = match.group(2);
+            if (generatedModelNames().contains(name)) {
+                return java.util.regex.Matcher.quoteReplacement(match.group());
+            }
+            libraryTypes.put(name, match.group(1) + name);
+            return name;
+        }));
+    }
+
+    /** The library types the examples name so far, by their simple name. */
+    private final Map<String, String> libraryTypes = new HashMap<>();
+
+    /**
+     * Whether an example names the UUID of the Kotlin library, or calls the constructor of a class that has
+     * one, which a caller opts in to either way.
+     */
+    private boolean usesUuid(List<String> values, List<String> types) {
+        final List<String> code = new ArrayList<>(values);
+        code.addAll(types);
+        return !ReferenceSyntax.namesIn(code, name -> "Uuid".equals(name) || uuidOptions.contains(name) || holdsUuid(name))
+                .isEmpty();
+    }
+
+    /** Whether a model declares a property with a UUID in its type. */
+    private boolean holdsUuid(String name) {
+        final io.github.mridang.codegen.generators.model.SharedModelGenerator.Result generated = sharedModels();
+        final io.github.mridang.codegen.generators.model.DecidedModel model =
+                generated == null ? null : generated.modelsByTypeName().get(name);
+        return model != null && model.fields().stream().anyMatch(field -> field.propertyType().contains("Uuid"));
+    }
+
+    /** The Options classes with a UUID field, by name. */
+    private final Set<String> uuidOptions = new java.util.HashSet<>();
+
+    /** The import lines of an example: the models, the Options classes and the library types it names. */
+    private List<String> referenceImports(List<String> values, List<String> types, Set<String> models) {
+        final List<String> code = new ArrayList<>(values);
+        code.addAll(types);
+        final List<String> lines = new ArrayList<>();
+        ReferenceSyntax.namesIn(code, models::contains)
+                .forEach(name -> lines.add("import " + modelPackage() + "." + name));
+        ReferenceSyntax.namesIn(types, name -> !models.contains(name) && importMapping.containsKey(name)
+                        && !importMapping.get(name).contains("{"))
+                .forEach(name -> lines.add("import " + importMapping.get(name)));
+        ReferenceSyntax.namesIn(types, name -> !models.contains(name) && name.endsWith("Options"))
+                .forEach(name -> lines.add("import " + apiPackage() + ".options." + name));
+        ReferenceSyntax.namesIn(code, name -> !models.contains(name) && libraryTypes.containsKey(name))
+                .forEach(name -> lines.add("import " + libraryTypes.get(name) + ""));
+        if (usesUuid(values, types)) {
+            lines.add("import kotlin.uuid.ExperimentalUuidApi");
+        }
+        ReferenceSyntax.namesIn(types, List.of("BodySource", "SecretString")::contains)
+                .forEach(name -> lines.add("import " + invokerPackage + "." + name));
+        return lines;
     }
 }

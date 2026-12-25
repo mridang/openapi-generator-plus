@@ -36,6 +36,27 @@ def _from_environment(variable: str) -> Optional[str]:
     return os.environ.get(variable) or None
 
 
+def _new_api_client(
+    transport_options: TransportOptions,
+    pool_manager: Optional[Any],
+    clock: Optional[Clock],
+) -> DefaultApiClient:
+    """The transport the options ask for: urllib3, or httpx when ``async_transport`` is on."""
+    if not transport_options.async_transport:
+        return DefaultApiClient(transport_options, pool_manager, clock)
+    if pool_manager is not None or transport_options.pool_manager is not None:
+        raise ValueError(
+            "A caller-supplied pool_manager sends with urllib3; remove it or turn async_transport off"
+        )
+    try:
+        from petstore_client._httpx_api_client import HttpxApiClient
+    except ImportError as error:
+        raise ImportError(
+            'async_transport needs httpx: install it with pip install "petstore-client[httpx]"'
+        ) from error
+    return HttpxApiClient(transport_options, clock)
+
+
 class ClientProtocol(Protocol):
     """The contract of :class:`Client`: every API group typed as its group protocol,
     plus ``close`` and the context-manager methods. Depend on it instead of the class to
@@ -105,12 +126,15 @@ class ClientProtocol(Protocol):
         Args:
             method: One of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case.
             path: A path that starts with ``/`` (joined to the base URL) or an absolute
-                ``http://`` or ``https://`` URL (used as it is).
+                ``http://`` or ``https://`` URL (used as it is). An absolute URL gets the
+                credential of the client only when its scheme, host and port are those of
+                the base URL or of one of ``credential_origins``.
             query: Query values, each a string, number, boolean or a list of those (the
                 key repeats); a ``None`` value is left out.
             headers: Headers that win over the default headers.
             body: Any JSON value, sent as JSON; ``None`` sends no body.
-            options: The ``timeout``, ``max_retries`` and ``should_retry`` of this call.
+            options: The ``timeout``, ``max_retries``, ``credential_origins``,
+                ``omit_headers`` and ``should_retry`` of this call.
 
         Returns:
             The status code, the headers, the raw body and ``data``, the decoded JSON
@@ -212,7 +236,8 @@ class Client:
                 (timeout, redirects, user agent, default headers) are applied
                 on top of it and the SDK never closes it. It cannot be
                 combined with a proxy or TLS setting in ``transport_options``;
-                a conflict raises :class:`ValueError`.
+                a conflict raises :class:`ValueError`. So does combining it with
+                ``async_transport``, which does not send with urllib3.
             call_hook: A :class:`CallHook` that runs around every operation
                 call: it can edit the request headers and observe the outcome.
             clock: The source of time the client reads and waits on (token
@@ -245,6 +270,7 @@ class Client:
 
         Raises:
             ValueError: If no credential is given at all.
+            ImportError: If ``async_transport`` is on and httpx is not installed.
         """
         schemes: Dict[str, Authenticator] = {}
         if pet_store_basic is not None:
@@ -296,7 +322,7 @@ class Client:
         if transport_options is None:
             transport_options = TransportOptions.builder().build()
 
-        api_client = DefaultApiClient(transport_options, pool_manager, clock)
+        api_client = _new_api_client(transport_options, pool_manager, clock)
         self._api_client = api_client
 
         for credential in credentials:
@@ -355,12 +381,15 @@ class Client:
         Args:
             method: One of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case.
             path: A path that starts with ``/`` (joined to the base URL) or an absolute
-                ``http://`` or ``https://`` URL (used as it is).
+                ``http://`` or ``https://`` URL (used as it is). An absolute URL gets the
+                credential of the client only when its scheme, host and port are those of
+                the base URL or of one of ``credential_origins``.
             query: Query values, each a string, number, boolean or a list of those (the
                 key repeats); a ``None`` value is left out.
             headers: Headers that win over the default headers.
             body: Any JSON value, sent as JSON; ``None`` sends no body.
-            options: The ``timeout``, ``max_retries`` and ``should_retry`` of this call.
+            options: The ``timeout``, ``max_retries``, ``credential_origins``,
+                ``omit_headers`` and ``should_retry`` of this call.
 
         Returns:
             The status code, the headers, the raw body and ``data``, the decoded JSON

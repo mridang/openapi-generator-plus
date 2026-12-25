@@ -97,6 +97,10 @@ Name an idempotency header in the transport options and the SDK adds one generat
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
+### Saving and revoking a token
+
+An OAuth2 or OpenID Connect authenticator keeps its token in memory. To use it again in a later process, save the token that `set_token_listener` hands you after every grant and refresh, and give it to `restore_token` before the first call. `set_token_params` adds parameters such as `audience` to every token request. `revoke_token` ends the token at the revocation URL of the server (RFC 7009) and forgets it, for a sign-out.
+
 ### Request id
 
 The SDK sends no request id by default. `TransportOptions::builder().inject_request_id(true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
@@ -217,9 +221,10 @@ The generator finds a paged operation by its names and shape. The operation must
 
 ### Custom HTTP client
 
-The client's `with_http_client(authenticator, client, transport_options)` constructor sends
-every request through a `reqwest::Client` you built yourself (a custom
-connector, a shared pool, a test double). The SDK defaults (timeout,
+`TransportOptions::builder().http_client(client)` sends every request through a
+`reqwest::Client` you built yourself (a custom connector, a shared pool, a test
+double), and so does the client's
+`with_http_client(authenticator, client, transport_options)` constructor. The SDK defaults (timeout,
 `User-Agent`, request ids, default headers, redirect handling) still apply on
 top. Build the client with `reqwest::redirect::Policy::none()` so the SDK's own
 redirect handling stays in charge. You own the client's lifecycle: the SDK never
@@ -248,16 +253,16 @@ A new operation in the API adds a method to the trait, so a fake that implements
 
 Every operation takes an `options` argument (`Option<&...Options>`), including an
 operation with no parameters and no security. Besides the operation's own
-optional parameters it carries five settings for that one call: `timeout(Duration)` replaces the client's end-to-end timeout (zero is
+optional parameters it carries eight settings for that one call: `timeout(Duration)` replaces the client's end-to-end timeout (zero is
 refused with `ConfigurationException::InvalidTimeout`), `max_retries(u32)` replaces
 its retry budget (`0` turns retries off), `header(name, value)` adds a header
 that wins over the client's default headers and the operation's header
-parameters, `raw_query(&str)` sets query text for the call, and `raw_body(Vec<(String, JsonValue)>)` adds fields to the JSON body. Authentication headers are applied after the headers.
+parameters, `raw_query(&str)` sets query text for the call, `raw_body(Vec<(String, JsonValue)>)` adds fields to the JSON body, `omit_headers(&[&str])` and `request_url(&str)` are described under Request controls, and `should_retry` under Automatic retries. Authentication headers are applied after the headers.
 `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ### Undocumented fields and endpoints
 
-Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response. An absolute URL gets the credential of the client only when its scheme, host and port are those of the base URL; `credential_origins` allows other origins for one call.
 
 ```rust statements
 use petstore::api::options::*;
@@ -288,6 +293,16 @@ let result = client
 println!("{} {:?}", result.status_code(), result.data());
 client.close();
 ```
+
+### Request controls
+
+- **Leave out a default header.** `omit_headers(&["X-Team"])` on the options sends one call as if neither the configuration nor the transport options held a default header of that name, in any case. A header you set on the call itself, and the credential, are still sent.
+- **Call a URL the server returned.** `request_url(&url)` on the options runs an operation against an absolute `http` or `https` URL, such as a saved link or a delta link, and still returns its typed result. The URL takes the place of the base URL, the path and the documented query, so the path and query arguments of that call are not sent. The credential is sent only to the origin (scheme, host and port) of the base URL; your default headers are sent wherever the call goes. On a `..._pages` method the URL is the first page.
+- **Build a request without sending it.** Every operation has an `..._as_request` variant that returns a `BuiltRequest` with `method`, `url`, `headers` and `body`, for a batch or a sender of your own. It holds the credential, so do not log its headers. Nothing is sent, and the call hook is not called.
+- **Read any response as a stream.** Every operation that returns a decoded body has a `..._with_streaming_response` variant that returns a `ByteStream` as soon as the headers arrive, with the body unread and undecoded. Close it when you are done.
+- **Name an uploaded file.** `BodySource::from_path("scan.pdf").with_filename("invoice.pdf").with_content_type("application/pdf")` sets the filename and the media type of a multipart file part. Without them the part is sent under the name of its field.
+- **Number the attempts.** `TransportOptions::builder().attempt_header("X-Attempt-Number")` sends the number of the attempt on every send, `1` for the first, so a server can tell a retry from a first attempt. It is off by default.
+- **Compress request bodies.** `TransportOptions::builder().compress_requests(true)` sends JSON, form and text bodies gzipped. Streamed and multipart bodies are sent as they are, and a body that a server refuses with 415 is sent once more uncompressed. It is off by default.
 
 ### Hooks and telemetry
 
@@ -349,6 +364,8 @@ The observer a hook returns can also take a retry notification. It is called bef
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
+
+`REFERENCE.md` has an example of every operation.
 
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
@@ -431,6 +448,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `export_order_parts` | `GET /store/orders/parts` | none |
 | `export_orders` | `GET /store/orders/export` | none |
 | `export_orders_sequence` | `GET /store/orders/sequence` | none |
+| `export_shelves` | `GET /store/shelf-export` | none |
 | `follow_orders` | `GET /store/orders/feed` | none |
 | `follow_orders` | `GET /store/orders/feed` | none |
 | `get_audit_trail` | `GET /store/audit` | none |

@@ -45,7 +45,7 @@ class Tally {
         'Cannot serialize Tally: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is Map<String, int> || v is Medication || false)) {
       throw SerializationException(
         'Cannot serialize Tally: ${v.runtimeType} is not a variant of Tally',

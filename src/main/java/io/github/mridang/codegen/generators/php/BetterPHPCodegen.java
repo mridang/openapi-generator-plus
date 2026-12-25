@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.php;
 
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
+import io.github.mridang.codegen.generators.files.PackageOptions;
 import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
@@ -26,7 +28,6 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -72,9 +73,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
     /** The underscore at the start and at the end of a name. */
     private static final Pattern OUTER_UNDERSCORE = Pattern.compile("^_|_$");
-
-    /** What separates the authors in the option. */
-    private static final Pattern AUTHOR_SEPARATOR = Pattern.compile("[,;]");
 
     /** What separates the parts of a package name. */
     private static final Pattern PATH_SEPARATOR = Pattern.compile("[\\\\/.]");
@@ -400,6 +398,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         
             filePlan.add("readme.mustache", "", "README.md");
             filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("reference.mustache", "", "REFERENCE.md");
             filePlan.add("configuration.mustache", invokerFolder, "Configuration.php");
             filePlan.add("configuration_builder.mustache", invokerFolder, "ConfigurationBuilder.php");
             filePlan.add("object_serializer.mustache", invokerFolder, "ObjectSerializer.php");
@@ -460,6 +459,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 "open_telemetry_call_hook.mustache", invokerFolder, "OpenTelemetryCallHook.php");
             filePlan.add("api_response.mustache", invokerFolder, "ApiHttpResponse.php");
             filePlan.add("api_result.mustache", invokerFolder, "ApiResult.php");
+            filePlan.add("built_request.mustache", invokerFolder, "BuiltRequest.php");
             filePlan.add("response_headers.mustache", invokerFolder, "ResponseHeaders.php");
             filePlan.add("api_client.mustache", invokerFolder, "ApiClient.php");
             filePlan.add("client_lifecycle.mustache", invokerFolder, "ClientLifecycle.php");
@@ -470,6 +470,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             filePlan.add("raw_stream_response.mustache", invokerFolder, "RawStreamResponse.php");
             filePlan.add("body_source.mustache", invokerFolder, "BodySource.php");
             filePlan.add("encoded_part.mustache", invokerFolder, "EncodedPart.php");
+            filePlan.add("exploded_fields.mustache", invokerFolder, "ExplodedFields.php");
             filePlan.add("ordered_parts.mustache", invokerFolder, "OrderedParts.php");
             filePlan.add("paginator.mustache", invokerFolder, "Paginator.php");
             filePlan.add("page.mustache", invokerFolder, "Page.php");
@@ -701,7 +702,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
      * The package metadata lines of {@code composer.json} that the generator options produce
      * ({@code authors}, {@code homepageUrl}, {@code repositoryUrl}, {@code documentationUrl},
      * {@code issueTrackerUrl}), each one a complete JSON member; empty when
-     * none is set. {@code authors} is a comma or semicolon separated list of {@code Name} or
+     * none is set. {@code authors} is a comma separated list of {@code Name} or
      * {@code Name <email>}; without the option, the contact of the document is the author.
      */
     static List<String> composerExtras(Map<String, Object> options) {
@@ -711,7 +712,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             extras.add("\"homepage\": " + toDoubleQuotedLiteral(homepage));
         }
         final List<String> authorLines = new ArrayList<>();
-        for (final String trimmed : authorList(options.get("authors"))) {
+        for (final String trimmed : PackageOptions.authorNames(options)) {
             final int open = trimmed.indexOf('<');
             final int close = trimmed.indexOf('>', open + 1);
             if (open > 0 && close > open) {
@@ -744,28 +745,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return extras;
     }
 
-    /**
-     * The authors option as a list: a comma or semicolon separated string, or an iterable of
-     * strings, each trimmed and none blank.
-     */
-    static List<String> authorList(@Nullable Object option) {
-        final List<String> raw = new ArrayList<>();
-        if (option instanceof Iterable<?>) {
-            for (final Object author : (Iterable<?>) option) {
-                raw.add(String.valueOf(author));
-            }
-        } else if (option != null) {
-            raw.addAll(Arrays.asList(AUTHOR_SEPARATOR.split(option.toString())));
-        }
-        final List<String> authors = new ArrayList<>();
-        for (final String author : raw) {
-            if (!author.trim().isEmpty()) {
-                authors.add(author.trim());
-            }
-        }
-        return authors;
-    }
-
     private static void addMember(List<String> members, String key, @Nullable String value) {
         if (value != null) {
             members.add("\"" + key + "\": " + toDoubleQuotedLiteral(value));
@@ -796,7 +775,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                         : defaultComposerName(invokerPackage);
         final String composerPackage = composerName.substring(composerName.indexOf('/') + 1);
         putUserAgentDefault(composerPackage, packageVersion);
-        additionalProperties.put("userAgentProduct", composerPackage);
         additionalProperties.put("composerPackageName", composerName);
 
         additionalProperties.put("credentialSchemeEnvVars", new ArrayList<Map<String, Object>>());
@@ -804,7 +782,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         additionalProperties.remove("basicScheme");
         additionalProperties.remove("apiKeyScheme");
         additionalProperties.put(
-                "authorsText", String.join(", ", authorList(additionalProperties.get("authors"))));
+                "authorsText", Objects.toString(additionalProperties.get(PackageOptions.AUTHORS), ""));
 
         apiPackage = invokerPackage + "\\" + API_DIR_NAME;
         modelPackage = invokerPackage + "\\" + MODEL_DIR_NAME;
@@ -1486,8 +1464,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             if (example instanceof Map) {
                 final Map<?, ?> entry = (Map<?, ?>) example;
                 final Object value = entry.get("value");
-                final Object summary = entry.get("summary");
-                lines.add((value + " " + summary).replace("*/", "*_/"));
+                lines.add((value + " " + io.github.mridang.codegen.generators.model.DocExamples.label(entry)).replace("*/", "*_/"));
             }
         }
         return lines;
@@ -1739,6 +1716,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             final List<CodegenOperation> orderedOps =
                     (List<CodegenOperation>) processedOps.get("operation");
             boolean hasBinaryStream = false;
+            boolean hasStreamingResponse = false;
             boolean hasSseMethod = false;
             boolean hasStreamMethod = false;
             boolean hasPagedOperation = false;
@@ -1750,6 +1728,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                         final Map<String, Object> sd = (Map<String, Object>) streamDecorators;
                         final boolean sse = Boolean.TRUE.equals(sd.get("streamsSse"));
                         hasSseMethod |= sse;
+                        hasStreamingResponse |= Boolean.TRUE.equals(sd.get("hasStreamingResponse"));
                         hasStreamMethod |= sse || Boolean.TRUE.equals(sd.get("streamsJsonLines"));
                     }
                     printParameterText(op, invokerPackage);
@@ -1771,8 +1750,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 PhpOperationView.attach(viewed.get(i), docText(),
                         terminator == null ? null : terminator.toString(), i == viewed.size() - 1);
             }
-            PhpApiFileView.attach(processed, processedOps, docText(), hasBinaryStream, hasPagedOperation,
-                    hasSseMethod, hasStreamMethod);
+            PhpApiFileView.attach(processed, processedOps, docText(),
+                    hasBinaryStream || hasStreamingResponse, hasPagedOperation, hasSseMethod, hasStreamMethod);
             processed.put("hasPagedOperation", hasPagedOperation);
             processed.put("hasBinaryStream", hasBinaryStream);
             processed.put("hasSseStream", hasSseMethod);
@@ -2287,5 +2266,48 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 Path.of(outputFolder, SRC_BASE_PATH, "Api", "Options", headers.className() + ".php").toString();
         registerExtraManifestFile(path);
         return Map.of("api/response_headers.mustache", path);
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        final Set<String> models = generatedModelNames();
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("options", "%{name}: %{value}")
+                .argument("*?", "")
+                .parameter("*", "%{type} $%{name}")
+                .variable("$%{name}")
+                .fieldType(parameter -> holdsFiles(parameter)
+                        ? "BodySource" : parameter.dataType.replace("\\SplFileObject", "BodySource"))
+                .fieldValue((parameter, value) -> DS_CONTAINER.matcher(value).replaceFirst("$1"))
+                .fieldArgument((parameter, name) -> holdsFiles(parameter) ? "[" + name + "]" : name)
+                .literals(text -> text.replace("\\" + modelPackage() + "\\", ""))
+                .types(text -> text.replace("\\" + modelPackage() + "\\", "")
+                        .replace("\\" + invokerPackage + "\\", ""))
+                .options("new %{type}(%{fields})", "%{name}: %{value}")
+                .imports((values, types) -> referenceImports(values, types, models));
+    }
+
+    /** A container of a model, whose elements an Options object takes as a plain array. */
+    private static final Pattern DS_CONTAINER =
+            Pattern.compile("^new \\\\Ds\\\\(?:Map|Set|Vector)\\((\\[.*\\])\\)$", Pattern.DOTALL);
+
+    /** Whether a parameter is a list of files, which an Options object takes as an array. */
+    private static boolean holdsFiles(CodegenParameter parameter) {
+        return parameter.items != null && (parameter.items.isBinary || parameter.items.isFile);
+    }
+
+    /** The use lines of an example: the models and the Options classes it names. */
+    private List<String> referenceImports(List<String> values, List<String> types, Set<String> models) {
+        final List<String> code = new ArrayList<>(values);
+        code.addAll(types);
+        final List<String> lines = new ArrayList<>();
+        ReferenceSyntax.namesIn(code, this::isModelOrItsEnum)
+                .forEach(name -> lines.add("use " + modelPackage() + "\\" + name + ";"));
+        ReferenceSyntax.namesIn(types, name -> !models.contains(name) && name.endsWith("Options"))
+                .forEach(name -> lines.add("use " + apiPackage() + "\\Options\\" + name + ";"));
+        ReferenceSyntax.namesIn(types, List.of("BodySource", "SecretString")::contains)
+                .forEach(name -> lines.add("use " + invokerPackage + "\\" + name + ";"));
+        return lines;
     }
 }

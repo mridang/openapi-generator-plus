@@ -79,7 +79,7 @@ class AdoptionResult {
         'Cannot serialize AdoptionResult: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is ApprovedAdoption || v is RejectedAdoption || false)) {
       throw SerializationException(
         'Cannot serialize AdoptionResult: ${v.runtimeType} is not a variant of AdoptionResult',

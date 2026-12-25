@@ -1,11 +1,13 @@
 package io.github.mridang.codegen.generators.python;
 
+import io.github.mridang.codegen.generators.model.ModelProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.StringJoiner;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import org.openapitools.codegen.CodegenProperty;
@@ -84,8 +86,17 @@ public final class PythonPropertyView {
     }
 
     public List<String> descriptions() {
-        final String description = property.description;
-        return OptionalBlock.of(description == null || description.isEmpty() ? null : description);
+        final StringJoiner text = new StringJoiner(" ");
+        if (property.description != null && !property.description.isEmpty()) {
+            text.add(property.description);
+        }
+        if (when(DecidedModel.Field::notedReadOnly)) {
+            text.add(ModelProse.READ_ONLY);
+        }
+        if (when(DecidedModel.Field::notedWriteOnly)) {
+            text.add(ModelProse.WRITE_ONLY);
+        }
+        return OptionalBlock.of(text.length() == 0 ? null : text.toString());
     }
 
     /** The further arguments of the field declaration. */

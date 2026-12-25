@@ -36,41 +36,11 @@
 {{/vendorExtensions.dartOp.deprecationLines}}
   @override
   Future<{{{returnType}}}> {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.dartOp.parameters}}}, [{{{vendorExtensions.dartOp.streamParameters}}}]) async {
-{{>api/operation_prelude}}
     return {{vendorExtensions.dartOp.streamInvoker}}<{{{vendorExtensions.op.streamItem}}}>(
-      method: '{{httpMethod}}',
-      operation: '{{vendorExtensions.op.callName}}',
-      operationId: '{{{vendorExtensions.decided.opIdLiteral}}}',
-      urlTemplate: '{{{vendorExtensions.decided.opUrlTemplate}}}',
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: [{{#vendorExtensions.dartOp.acceptedTypes}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.dartOp.acceptedTypes}}],
-      contentType: {{{vendorExtensions.dartOp.contentTypeExpression}}},
-{{#vendorExtensions.dartOp.rawBodyLines}}
-      {{{.}}}
-{{/vendorExtensions.dartOp.rawBodyLines}}
+      {{vendorExtensions.dartOp.callName}}({{#vendorExtensions.dartOp.leadingArgumentNames}}{{{.}}}, {{/vendorExtensions.dartOp.leadingArgumentNames}}),
 {{#vendorExtensions.dartOp.recordSeparatedLines}}
       {{{.}}}
 {{/vendorExtensions.dartOp.recordSeparatedLines}}
-      auth: {{vendorExtensions.dartOp.authArgument}},
-{{#vendorExtensions.dartOp.when.optionsArgument}}
-      timeout: options{{{vendorExtensions.op.optionsSafeAccess}}}.timeout,
-      callHeaders: options{{{vendorExtensions.op.optionsSafeAccess}}}.headers,
-      maxRetries: {{{vendorExtensions.dartOp.maxRetriesArgument}}},
-      shouldRetry: options{{{vendorExtensions.op.optionsSafeAccess}}}.shouldRetry,
-      rawQuery: options{{{vendorExtensions.op.optionsSafeAccess}}}.rawQuery,
-      extraBody: options{{{vendorExtensions.op.optionsSafeAccess}}}.rawBody,
-      cancellationToken: options{{{vendorExtensions.op.optionsSafeAccess}}}.cancellationToken,
-{{/vendorExtensions.dartOp.when.optionsArgument}}
-{{#vendorExtensions.dartOp.when.opHasErrorSchemaResponses}}
-      errorSchemas: const {
-{{#vendorExtensions.decided.opErrorSchemaResponses}}
-        '{{{status}}}': {{{schemaClassName}}}.fromErrorResponse,
-{{/vendorExtensions.decided.opErrorSchemaResponses}}
-      },
-{{/vendorExtensions.dartOp.when.opHasErrorSchemaResponses}}
 {{#vendorExtensions.dartOp.ownItemDecoders}}
       decoder: (data) => {{{.}}},
 {{/vendorExtensions.dartOp.ownItemDecoders}}
@@ -83,6 +53,5 @@
 {{#vendorExtensions.dartOp.terminators}}
       terminator: '{{{.}}}',
 {{/vendorExtensions.dartOp.terminators}}
-      streamOptions: streamOptions,
     );
   }

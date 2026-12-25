@@ -289,6 +289,14 @@ class TransportOptionsTest {
     }
 
     @Test
+    @Tag("options940")
+    @DisplayName("the version constant is the version the default user agent names")
+    void theVersionConstantIsTheVersionTheDefaultUserAgentNames() {
+        assertEquals("{{artifactVersion}}", {{clientClassName}}.VERSION);
+        assertEquals("{{artifactId}}/" + {{clientClassName}}.VERSION + " (java)", TransportOptions.builder().build().getUserAgent());
+    }
+
+    @Test
     @Tag("options019")
     @DisplayName("default Headers defaults to empty map")
     void defaultHeadersDefaultsToEmptyMap() {
@@ -699,25 +707,25 @@ class TransportOptionsTest {
 
     @Test
     @Tag("lifecycle041")
-    @DisplayName("supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict")
-    void supplyingYourOwnHTTPClientWithSDKProxyTLSOrRedirectSettingsIsAConflict() {
-        {
-            java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
-            try {
-                org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () ->
-                    TransportOptions.builder().httpClient(supplied).proxy("http://proxy:3128").build());
-            } finally {
-                supplied.close();
+    @DisplayName("supplying your own HTTP client with SDK proxy or TLS settings is a conflict")
+    void supplyingYourOwnHTTPClientWithSDKProxyOrTLSSettingsIsAConflict() {
+        java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
+        try {
+            for (TransportOptions.Builder builder : java.util.List.of(
+                    TransportOptions.builder().proxy("http://proxy:3128"),
+                    TransportOptions.builder().caCertPath("/tmp/ca.pem"),
+                    TransportOptions.builder().verifySsl(false))) {
+                IllegalArgumentException ex = org.junit.jupiter.api.Assertions.assertThrows(
+                        IllegalArgumentException.class, () -> builder.httpClient(supplied).build());
+                org.junit.jupiter.api.Assertions.assertEquals(
+                        "A supplied HttpClient owns its proxy and TLS settings; "
+                                + "do not combine it with proxy, caCertPath or verifySsl(false)",
+                        ex.getMessage());
             }
-        }
-        {
-            java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
-            try {
-                org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () ->
-                    TransportOptions.builder().httpClient(supplied).verifySsl(false).build());
-            } finally {
-                supplied.close();
-            }
+            assertSame(supplied, TransportOptions.builder()
+                    .httpClient(supplied).followRedirects(false).maxRedirects(3).build().getHttpClient());
+        } finally {
+            supplied.close();
         }
     }
 
@@ -808,6 +816,31 @@ class TransportOptionsTest {
                     () -> TransportOptions.builder().idempotencyHeader(invalid));
             assertEquals(
                     "Invalid idempotencyHeader: must be a valid HTTP header name (got '" + invalid + "')",
+                    refused.getMessage());
+        }
+    }
+
+    @Test
+    @Tag("retries962")
+    @DisplayName("An attemptHeader that is not a valid header name is refused when the transport options are built")
+    void anAttemptHeaderNameThatIsNotAValidHeaderNameIsRefused() {
+        TransportOptions off = TransportOptions.builder().build();
+        assertNull(off.getAttemptHeader());
+        assertFalse(off.isCompressRequests());
+        assertNull(TransportOptions.builder().attemptHeader(null).build().getAttemptHeader());
+        TransportOptions on = TransportOptions.builder()
+                .attemptHeader("{{{requestControls.exampleAttemptHeader}}}").compressRequests(true).build();
+        assertEquals("{{{requestControls.exampleAttemptHeader}}}", on.getAttemptHeader());
+        assertTrue(on.isCompressRequests());
+        assertTrue(
+                on.toString().contains("attemptHeader={{{requestControls.exampleAttemptHeader}}}, compressRequests=true"),
+                on.toString());
+        for (String invalid : java.util.List.of("", "Attempt Number", "Attempt:", "Attempt\r\nX-Other")) {
+            IllegalArgumentException refused = assertThrowsExactly(
+                    IllegalArgumentException.class,
+                    () -> TransportOptions.builder().attemptHeader(invalid));
+            assertEquals(
+                    "Invalid attemptHeader: must be a valid HTTP header name (got '" + invalid + "')",
                     refused.getMessage());
         }
     }

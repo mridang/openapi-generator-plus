@@ -60,14 +60,14 @@ export class Account {
    */
   static readonly __requiredNullableFields: ReadonlySet<string> = new Set([]);
 
-  /** @readonly */
+  /** @remarks Read-only: set by the server, and still sent and received like any other property. */
   @Expose({ name: "id" })
   /* An int64 is a bigint: decode reads its exact digits from the JSON source text, never a rounded double. */
   @Transform(({ obj }) => decodeInt64Field(obj, "id"), { toClassOnly: true })
   readonly id?: bigint;
   @Expose({ name: "username" })
   readonly username!: string;
-  /** @writeOnly */
+  /** @remarks Write-only: never returned by the server, and still sent and received like any other property. */
   @Expose({ name: "password" })
   /** D288 — `format: password` round-trips SecretString <-> string at the serde boundary. */
   @Transform(

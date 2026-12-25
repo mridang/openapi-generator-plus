@@ -348,6 +348,7 @@ final class FileRoleNormaliser {
     shared.put("Makefile", "the one entry point for build, lint and test commands");
     shared.put("README.md", "usage documentation of the SDK");
     shared.put("SKILLS.md", "agent skill file shipped with every SDK");
+    shared.put("REFERENCE.md", "a call of every operation, shipped with every SDK (D970)");
     for (String language : SOURCE_ROOTS.keySet()) {
       MANIFESTS.put(language, new LinkedHashMap<>(shared));
     }
@@ -378,6 +379,10 @@ final class FileRoleNormaliser {
     manifest("kotlin", "settings.gradle.kts", "gradle settings");
     manifest("kotlin", "gradle.properties", "gradle properties");
     manifest("kotlin", "detekt.yml", "detekt lint configuration");
+    manifest(
+        "kotlin",
+        "src/jvmMain/resources/META-INF/proguard/com.example.petstore.pro",
+        "rules R8 and ProGuard read from the jar");
     manifest("node", ".prettierignore", "prettier ignore rules");
     manifest("node", ".prettierrc.json", "prettier configuration");
     manifest("node", "eslint.config.js", "eslint configuration");

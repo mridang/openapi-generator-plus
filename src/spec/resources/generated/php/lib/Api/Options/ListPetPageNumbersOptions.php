@@ -34,13 +34,24 @@ class ListPetPageNumbersOptions
      *                                           kind is refused.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param \PetstoreClient\CancellationToken|null $cancellationToken Cancels this call; the transport's token cancels it too
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param list<string>|null $omitHeaders Names of default headers left out of this call: it is sent as if neither the
+     *                                       configuration nor the transport options held a header of these names, in
+     *                                       any case. A header the call sets itself, and the credential of the client,
+     *                                       are still sent.
+     * @param string|null $requestUrl An absolute http or https URL that the server returned, such as a saved link or a
+     *                                delta link. It takes the place of the base URL, the path and the documented query,
+     *                                so the path and query arguments of the call are not sent. The credential of the
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     *                                client is sent only when the URL has the origin (scheme, host and port) of the base
+     *                                URL. On a Pages method the URL is the first page.
      * @param (\Closure(\PetstoreClient\RetryInfo, bool): bool)|null $shouldRetry Decides for this call only whether a
      *                                           failed attempt is sent again. It is asked before each retry that is
      *                                           still possible, with the attempt that failed and whether the SDK would
      *                                           retry it by its own rule, and its answer decides: false stops, true
      *                                           retries. It is not asked when no retry is left, when the body can be
      *                                           sent only once, when the timeout leaves no time for the wait, or after
-     *                                           a timeout. What it throws ends the call.
+     *                                           a timeout or a 401. What it throws ends the call.
      */
     public function __construct(
         public readonly ?int $page = null,
@@ -51,6 +62,8 @@ class ListPetPageNumbersOptions
         public readonly ?string $rawQuery = null,
         public readonly ?array $rawBody = null,
         public readonly ?\PetstoreClient\CancellationToken $cancellationToken = null,
+        public readonly ?array $omitHeaders = null,
+        public readonly ?string $requestUrl = null,
         public readonly ?\Closure $shouldRetry = null,
     ) {
         if ($timeout !== null && $timeout <= 0) {
@@ -69,13 +82,18 @@ class ListPetPageNumbersOptions
                 'Invalid raw query: must hold only URL query characters and complete percent-encodings'
             );
         }
+        if ($requestUrl !== null && !\PetstoreClient\AbstractApiClient::isRequestUrl($requestUrl)) {
+            throw new \InvalidArgumentException('requestUrl must be an absolute http or https URL');
+        }
     }
 
     /**
      * Returns a copy of these options with another value for the cursor parameter: the same value for
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * every other parameter, the same timeout, retry count, headers, raw query, raw body, cancellation and retry decision. A paged list uses it to
-     * send each page with its own cursor.
+     * every other parameter, the same timeout, retry count, headers, raw query, raw body, cancellation, omitted headers and
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * retry decision. A paged list uses it to send each page after the first with its own cursor, so the request URL, which
+     * names the first page only, is not copied.
      *
      * @param int|null $cursor the cursor of the page to request, or null for the first
      */
@@ -90,6 +108,7 @@ class ListPetPageNumbersOptions
             rawQuery: $this->rawQuery,
             rawBody: $this->rawBody,
             cancellationToken: $this->cancellationToken,
+            omitHeaders: $this->omitHeaders,
             shouldRetry: $this->shouldRetry,
         );
     }

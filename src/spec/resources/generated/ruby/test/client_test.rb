@@ -852,6 +852,10 @@ describe 'Client' do
     _(group).must_respond_to :export_orders_stream
     _(listed).must_include 'export_orders_sequence_stream'
     _(group).must_respond_to :export_orders_sequence_stream
+    _(listed).must_include 'export_shelves'
+    _(listed).must_include 'export_shelves_with_http_info'
+    _(group).must_respond_to :export_shelves
+    _(group).must_respond_to :export_shelves_with_http_info
     _(listed).must_include 'follow_orders'
     _(listed).must_include 'follow_orders_with_http_info'
     _(group).must_respond_to :follow_orders
@@ -1299,6 +1303,43 @@ describe 'Client' do
     _(other_seen.fetch(0).first).must_match(%r{\AGET /abs/path\?x=1&y=2 HTTP/1\.1\r\n})
     _(seen.fetch(0).first).must_match(%r{\AGET /p\?a=1&b=2 HTTP/1\.1\r\n})
     _(seen.length).must_equal 1
+  ensure
+    server&.close
+    other&.close
+  end
+
+  # bhv: options950
+  it 'the request method sends an absolute URL on another origin than the base URL without the credential of the client, and never treats a URL that hides its host behind user information as the base URL' do
+    server, seen = request_server(json_reply(200, '{}'))
+    other, other_seen = request_server(json_reply(200, '{}'))
+    client = request_client(server)
+
+    client.request('GET', other.url('/elsewhere'), nil, { 'X-Probe' => '1' })
+    client.request('GET', server.url('/hidden').sub('://', '://user@'))
+
+    _(other_seen.length).must_equal 1
+    _(other_seen.fetch(0).first).must_match(/^x-probe: 1\r$/i)
+    (seen + other_seen).map(&:first).each { |head| _(head).wont_match(/^authorization: bearer/i) }
+  ensure
+    server&.close
+    other&.close
+  end
+
+  # bhv: options951
+  it 'the request method sends the credential of the client to an absolute URL on the origin of the base URL and to the origins the call allows, and to no other' do
+    server, seen = request_server(json_reply(200, '{}'))
+    other, other_seen = request_server(json_reply(200, '{}'))
+    client = request_client(server)
+
+    client.request('GET', server.url('/v1/things'))
+    [other.url(''), 'https://files.example.com', 'not a url'].each_case do |origin|
+      options = Petstore::Client::RequestOptions.new(credential_origins: [origin])
+      client.request('GET', other.url('/elsewhere'), nil, nil, nil, options)
+    end
+
+    credential = /^authorization: bearer test-token\r$/i
+    _(seen.map { |head, _body| head.match?(credential) }).must_equal [true]
+    _(other_seen.map { |head, _body| head.match?(credential) }).must_equal [true, false, false]
   ensure
     server&.close
     other&.close

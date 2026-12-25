@@ -13,8 +13,10 @@ module Petstore::Client
         attr_reader max_retries: Integer?
         attr_reader raw_query: String?
         attr_reader raw_body: Hash[String, untyped]?
+        attr_reader omit_headers: Array[String]?
+        attr_reader request_url: String?
         attr_reader should_retry: (^(::Petstore::Client::RetryInfo, bool) -> bool)?
-        def initialize: (window: Models::GetWorkspaceWindowParameter, ?expand: Array[Array[String]]?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?, ?raw_body: Hash[String, untyped]?, ?should_retry: (^(::Petstore::Client::RetryInfo, bool) -> bool)?) -> void
+        def initialize: (window: Models::GetWorkspaceWindowParameter, ?expand: Array[Array[String]]?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?, ?raw_body: Hash[String, untyped]?, ?omit_headers: Array[String]?, ?request_url: String?, ?should_retry: (^(::Petstore::Client::RetryInfo, bool) -> bool)?) -> void
       end
     end
   end

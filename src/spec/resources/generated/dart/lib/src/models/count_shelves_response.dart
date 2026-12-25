@@ -46,7 +46,7 @@ class CountShelvesResponse {
         'Cannot serialize CountShelvesResponse: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is ShelfCounts || v is Map<String, ShelfSlot> || false)) {
       throw SerializationException(
         'Cannot serialize CountShelvesResponse: ${v.runtimeType} is not a variant of CountShelvesResponse',

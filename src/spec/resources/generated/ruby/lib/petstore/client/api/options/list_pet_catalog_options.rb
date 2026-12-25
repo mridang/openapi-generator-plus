@@ -17,7 +17,7 @@ module Petstore::Client
       # Options for the list_pet_catalog operation.
       #
       # The optional +timeout+ (milliseconds), +headers+, +max_retries+,
-      # +raw_query+, +raw_body+ and +should_retry+ members apply to this call alone: a
+      # +raw_query+, +raw_body+, +omit_headers+, +request_url+ and +should_retry+ members apply to this call alone: a
       # +timeout+ replaces the client's end-to-end timeout, +headers+ are sent
       # in addition to (and win over) the client's default headers, and
       # +max_retries+ replaces the client's retry count. When nil, the client's
@@ -32,6 +32,16 @@ module Petstore::Client
       # field the specification does not declare. A key named like a documented
       # property replaces its value.
       #
+      # +omit_headers+: The names of default headers to leave out of this call, in
+      # any case: it is sent as if neither the configuration nor the transport
+      # options held them. A header the call sets itself, and the credential of the
+      # client, are still sent.
+      #
+      # +request_url+: An absolute http or https URL that the server returned, sent
+      # to in place of the base URL, the path and the documented query. The
+      # credential of the client is sent only when the URL has the origin (scheme,
+      # host and port) of the base URL. On a +_pages+ method it is the first page.
+      #
       # +should_retry+: Decides whether a failed attempt is sent again. It is
       # called with the {RetryInfo} of the attempt that failed and whether the
       # SDK would retry it by its own rule, before each retry that is still
@@ -43,9 +53,9 @@ module Petstore::Client
       # @param limit [Integer] The number of pets on a page
       # @param cursor [String] Where to continue, as returned in next_cursor of the previous page
       class ListPetCatalogOptions
-        attr_reader :bucket, :limit, :cursor, :timeout, :headers, :max_retries, :raw_query, :raw_body, :should_retry
+        attr_reader :bucket, :limit, :cursor, :timeout, :headers, :max_retries, :raw_query, :raw_body, :omit_headers, :request_url, :should_retry
 
-        def initialize(bucket: nil, limit: nil, cursor: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil, raw_body: nil, should_retry: nil)
+        def initialize(bucket: nil, limit: nil, cursor: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil, raw_body: nil, omit_headers: nil, request_url: nil, should_retry: nil)
           @bucket = bucket
           @limit = limit
           @cursor = cursor
@@ -54,14 +64,15 @@ module Petstore::Client
           @max_retries = max_retries
           @raw_query = raw_query
           @raw_body = raw_body
+          @omit_headers = omit_headers&.dup&.freeze
+          @request_url = request_url
           @should_retry = should_retry
           freeze
         end
 
         # Returns a copy of these options with the given members replaced: the
-        # same value for every other parameter, the same timeout, retry count,
-        # retry decision, headers, raw query and raw body. A paged list uses it to
-        # send each page with its own cursor.
+        # same value for every other parameter and every other per-call member. A paged list uses it to send each page
+        # with its own cursor.
         #
         # @param changes [Hash{Symbol => Object}] the members to replace
         # @return [ListPetCatalogOptions] the copy
@@ -71,7 +82,8 @@ module Petstore::Client
             limit: @limit,
             cursor: @cursor,
             timeout: @timeout, headers: @headers, max_retries: @max_retries, raw_query: @raw_query,
-            raw_body: @raw_body, should_retry: @should_retry,
+            raw_body: @raw_body, omit_headers: @omit_headers, request_url: @request_url,
+            should_retry: @should_retry,
             **changes
           )
         end

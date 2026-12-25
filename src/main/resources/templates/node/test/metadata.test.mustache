@@ -28,7 +28,7 @@ describe('Metadata', () => {
       expect(pkg.author).toBe('Petstore API support <support@example.com> (https://example.com/support)');
     });
 
-    // bhv: langnode201
+    // bhv: options940
     test('one exported version constant is the version of the manifest and of the default user agent', () => {
       const pkgPath = path.resolve(__dirname, '..', 'package.json');
       const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8')) as { name: string; version: string };
@@ -36,8 +36,8 @@ describe('Metadata', () => {
       expect(TransportOptions.builder().build().userAgent).toBe(`${pkg.name}/${VERSION} (node)`);
     });
 
-    // bhv: langnode202
-    test('the Makefile has the shared targets', () => {
+    // bhv: metadata040
+    test('the Makefile has the target names that every SDK shares', () => {
       const makefile = fs.readFileSync(path.resolve(__dirname, '..', 'Makefile'), 'utf-8');
       const targets = [...makefile.matchAll(/^([a-z-]+):/gm)].map((match) => match[1]);
       expect(targets).toEqual(

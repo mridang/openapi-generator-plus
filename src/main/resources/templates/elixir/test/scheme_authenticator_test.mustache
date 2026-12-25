@@ -255,6 +255,60 @@ defmodule {{moduleName}}.SchemeAuthenticatorTest do
     assert_empty_variables_are_named({{moduleName}}.Auth.OAuth.SsoAuthAuthenticator)
   end
 
+  @tag bhv: "authscheme013"
+  test "an empty client credentials environment variable counts as unset and fails naming it" do
+    assert_empty_variables_are_named({{moduleName}}.Auth.OAuth.MachineAuthClientCredentialsAuthenticator)
+  end
+
+  @tag bhv: "authscheme014"
+  test "an empty password scheme environment variable counts as unset and fails naming it" do
+    assert_empty_variables_are_named({{moduleName}}.Auth.OAuth.LegacyAuthPasswordAuthenticator)
+  end
+
+  @tag bhv: "authscheme015"
+  test "an empty authorization code environment variable counts as unset and fails naming it" do
+    assert_empty_variables_are_named({{moduleName}}.Auth.OAuth.UserAuthAuthorizationCodeAuthenticator)
+  end
+
+  @tag bhv: "authscheme016"
+  test "an empty implicit scheme environment variable counts as unset and fails naming it" do
+    assert_empty_variables_are_named({{moduleName}}.Auth.OAuth.BrowserAuthImplicitAuthenticator)
+  end
+
+  # The variables a generic authenticator once fell back to are set, and are not read.
+  @tag bhv: "langelixir130"
+  test "a generic OAuth 2 authenticator requires its credentials and reads no environment variable" do
+    names = ["{{envClientIdVariable}}", "{{envClientSecretVariable}}", "{{envUsernameVariable}}", "{{envPasswordVariable}}"]
+    saved = Map.new(names, fn name -> {name, System.get_env(name)} end)
+
+    on_exit(fn ->
+      Enum.each(saved, fn
+        {name, nil} -> System.delete_env(name)
+        {name, value} -> System.put_env(name, value)
+      end)
+    end)
+
+    Enum.each(names, &System.put_env(&1, "from-env"))
+    url = "https://auth.example.com"
+
+    calls = [
+      {"client_id", {{moduleName}}.Auth.OAuth.OAuth2ClientCredentialsAuthenticator, [@host, nil, "secret", url, []]},
+      {"client_secret", {{moduleName}}.Auth.OAuth.OAuth2ClientCredentialsAuthenticator, [@host, "id", nil, url, []]},
+      {"username", {{moduleName}}.Auth.OAuth.OAuth2PasswordAuthenticator, [@host, "id", "secret", url, nil, "pass", []]},
+      {"password", {{moduleName}}.Auth.OAuth.OAuth2PasswordAuthenticator, [@host, "id", "secret", url, "user", nil, []]},
+      {"client_id", {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator, [@host, nil, "secret", url, url, url, []]},
+      {"client_id", {{moduleName}}.Auth.OAuth.OAuth2ImplicitAuthenticator, [@host, nil, url, []]},
+      {"client_id", {{moduleName}}.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator, [@host, nil, url, url, []]},
+      {"client_id", {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator, [@host, url, nil, "secret", url, []]}
+    ]
+
+    for {field, module, args} <- calls do
+      assert_raise ArgumentError, "Missing the credential '#{field}': pass it as an argument", fn ->
+        build(module, args)
+      end
+    end
+  end
+
 {{#ex.schemeEntries}}
 {{#exMetadataUrlTests}}
   @tag bhv: "authscheme700"

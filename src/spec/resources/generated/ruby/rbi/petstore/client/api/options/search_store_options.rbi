@@ -35,6 +35,12 @@ module Petstore::Client
         sig { returns(T.nilable(T::Hash[String, T.untyped])) }
         attr_reader :raw_body
 
+        sig { returns(T.nilable(T::Array[String])) }
+        attr_reader :omit_headers
+
+        sig { returns(T.nilable(String)) }
+        attr_reader :request_url
+
         sig { returns(T.nilable(T.proc.params(arg0: ::Petstore::Client::RetryInfo, arg1: T::Boolean).returns(T::Boolean))) }
         attr_reader :should_retry
 
@@ -49,10 +55,12 @@ module Petstore::Client
             max_retries: T.nilable(Integer),
             raw_query: T.nilable(String),
             raw_body: T.nilable(T::Hash[String, T.untyped]),
+            omit_headers: T.nilable(T::Array[String]),
+            request_url: T.nilable(String),
             should_retry: T.nilable(T.proc.params(arg0: ::Petstore::Client::RetryInfo, arg1: T::Boolean).returns(T::Boolean))
           ).void
         end
-        def initialize(q: T.unsafe(nil), labels: T.unsafe(nil), at: T.unsafe(nil), x_filter: T.unsafe(nil), timeout: T.unsafe(nil), headers: T.unsafe(nil), max_retries: T.unsafe(nil), raw_query: T.unsafe(nil), raw_body: T.unsafe(nil), should_retry: T.unsafe(nil)); end
+        def initialize(q: T.unsafe(nil), labels: T.unsafe(nil), at: T.unsafe(nil), x_filter: T.unsafe(nil), timeout: T.unsafe(nil), headers: T.unsafe(nil), max_retries: T.unsafe(nil), raw_query: T.unsafe(nil), raw_body: T.unsafe(nil), omit_headers: T.unsafe(nil), request_url: T.unsafe(nil), should_retry: T.unsafe(nil)); end
       end
     end
   end

@@ -4,7 +4,8 @@
 
   Returns the items as a lazy `{{moduleName}}.Paginator`: no request is sent until you first read an
   item or a page, and each next page is requested only when you ask for more. Every page is an
-  ordinary call of `{{vendorExtensions.op.httpInfoName}}`, with the same options on each page.
+  ordinary call of `{{vendorExtensions.op.httpInfoName}}`, with the same options on each page, except that a
+  `request_url` is the first page only.
 {{#vendorExtensions.ex.when.pagingToken}}
   The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is where the list starts, and the page after
   each one is requested with the `{{vendorExtensions.op.pagination.responsePropertyName}}` it returned.
@@ -51,18 +52,21 @@
     {{moduleName}}.Paginator.of_cursor(
       page_options.{{vendorExtensions.op.pagination.requestParamName}},
       fn cursor ->
-        {{vendorExtensions.op.httpInfoName}}(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
+        page_opts = {{moduleName}}.Api.BaseApi.page_settings(opts, cursor == page_options.{{vendorExtensions.op.pagination.requestParamName}})
+        {{vendorExtensions.op.httpInfoName}}(api{{{vendorExtensions.elixirText.argCursor}}}, page_opts)
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       fn page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} end,
+      nil,
       "{{{vendorExtensions.decided.opUrlTemplate}}}"
     )
 {{/vendorExtensions.ex.when.pagingToken}}
 {{#vendorExtensions.ex.when.pagingId}}
-    {{moduleName}}.Paginator.of_id(
+    {{moduleName}}.Paginator.of_cursor(
       page_options.{{vendorExtensions.op.pagination.requestParamName}},
       fn cursor ->
-        {{vendorExtensions.op.httpInfoName}}(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
+        page_opts = {{moduleName}}.Api.BaseApi.page_settings(opts, cursor == page_options.{{vendorExtensions.op.pagination.requestParamName}})
+        {{vendorExtensions.op.httpInfoName}}(api{{{vendorExtensions.elixirText.argCursor}}}, page_opts)
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       fn page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} end,
@@ -74,7 +78,8 @@
     {{moduleName}}.Paginator.of_offset(
       page_options.{{vendorExtensions.op.pagination.requestParamName}},
       fn cursor ->
-        {{vendorExtensions.op.httpInfoName}}(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
+        page_opts = {{moduleName}}.Api.BaseApi.page_settings(opts, cursor == page_options.{{vendorExtensions.op.pagination.requestParamName}})
+        {{vendorExtensions.op.httpInfoName}}(api{{{vendorExtensions.elixirText.argCursor}}}, page_opts)
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       {{{vendorExtensions.ex.hasMoreFunction}}},
@@ -85,7 +90,8 @@
     {{moduleName}}.Paginator.of_page(
       page_options.{{vendorExtensions.op.pagination.requestParamName}},
       fn cursor ->
-        {{vendorExtensions.op.httpInfoName}}(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
+        page_opts = {{moduleName}}.Api.BaseApi.page_settings(opts, cursor == page_options.{{vendorExtensions.op.pagination.requestParamName}})
+        {{vendorExtensions.op.httpInfoName}}(api{{{vendorExtensions.elixirText.argCursor}}}, page_opts)
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       {{{vendorExtensions.ex.hasMoreFunction}}},
@@ -95,7 +101,7 @@
 {{#vendorExtensions.ex.when.pagingLink}}
     {{moduleName}}.Paginator.of_link(
       api.config.base_url,
-      fn page_url -> {{vendorExtensions.op.pageFetchName}}(api{{{vendorExtensions.elixirText.argPage}}}, opts, page_url) end,
+      fn page_url -> {{vendorExtensions.op.httpInfoName}}(api{{{vendorExtensions.elixirText.argPage}}}, {{moduleName}}.Api.BaseApi.follow_page(opts, page_url)) end,
       {{{vendorExtensions.ex.pagingItemsFunction}}},
       "{{{vendorExtensions.decided.opUrlTemplate}}}"
     )
@@ -103,7 +109,7 @@
 {{#vendorExtensions.ex.when.pagingBody}}
     {{moduleName}}.Paginator.of_next_url(
       api.config.base_url,
-      fn page_url -> {{vendorExtensions.op.pageFetchName}}(api{{{vendorExtensions.elixirText.argPage}}}, opts, page_url) end,
+      fn page_url -> {{vendorExtensions.op.httpInfoName}}(api{{{vendorExtensions.elixirText.argPage}}}, {{moduleName}}.Api.BaseApi.follow_page(opts, page_url)) end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       fn page -> page.{{vendorExtensions.op.pagination.nextUrlPropertyName}} end,
       "{{{vendorExtensions.decided.opUrlTemplate}}}"

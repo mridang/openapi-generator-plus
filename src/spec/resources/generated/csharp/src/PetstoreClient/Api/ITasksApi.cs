@@ -15,7 +15,7 @@ namespace PetstoreClient.Api;
 
 /// <summary>
 /// Contract of <see cref="TasksApi"/>: every operation of the Tasks API group and its
-/// <c>WithHttpInfo</c> variant. Depend on it instead of the class to substitute a hand-written
+/// <c>WithHttpInfo</c>, <c>AsRequest</c> and <c>WithStreamingResponse</c> variants. Depend on it instead of the class to substitute a hand-written
 /// fake in your own tests.
 /// </summary>
 public interface ITasksApi
@@ -30,6 +30,18 @@ public interface ITasksApi
     global::System.Threading.Tasks.Task<
         ApiResult<global::PetstoreClient.Models.Task>
     > GetCurrentTaskWithHttpInfoAsync(
+        GetCurrentTaskOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The request of the <c>GetCurrentTask</c> operation, built and not sent.</summary>
+    global::System.Threading.Tasks.Task<BuiltRequest> GetCurrentTaskAsRequestAsync(
+        GetCurrentTaskOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>GetCurrentTask</c> operation with its response body unread and undecoded.</summary>
+    global::System.Threading.Tasks.Task<ByteStream> GetCurrentTaskWithStreamingResponseAsync(
         GetCurrentTaskOptions? options = null,
         CancellationToken cancellationToken = default
     );

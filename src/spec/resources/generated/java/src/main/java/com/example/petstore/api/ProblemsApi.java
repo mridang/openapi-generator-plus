@@ -12,6 +12,8 @@ package com.example.petstore.api;
 
 import com.example.petstore.ApiClient;
 import com.example.petstore.ApiResult;
+import com.example.petstore.BuiltRequest;
+import com.example.petstore.ByteStream;
 import com.example.petstore.Configuration;
 import com.example.petstore.api.options.GetFallbackOptions;
 import com.example.petstore.api.options.GetMemberOptions;
@@ -25,6 +27,7 @@ import com.example.petstore.models.Result;
 import com.fasterxml.jackson.core.type.TypeReference;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 
@@ -101,8 +104,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Read a fallback, declaring a default response
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param fallbackId (required)
    * @return {@code Result}
@@ -119,8 +121,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Read a fallback, declaring a default response
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param fallbackId (required)
    * @return the API result wrapping {@code Result}
@@ -137,7 +138,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Read a fallback, declaring a default response
    *
    * @param fallbackId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.UnexpectedFailureException on HTTP default with a {@code
@@ -149,10 +151,11 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /**
-   * Read a fallback, declaring a default response
+   * Read a fallback, declaring a default response, with its status code, headers and body.
    *
    * @param fallbackId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.UnexpectedFailureException on HTTP default with a {@code
@@ -160,6 +163,19 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    */
   @Override
   public ApiResult<Result> getFallbackWithHttpInfo(
+      String fallbackId, @Nullable GetFallbackOptions options) {
+    DescribedCall call = getFallbackDescribed(fallbackId, options);
+    return invokeForResult(call, getFallbackTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getFallbackAsRequest(
+      String fallbackId, @Nullable GetFallbackOptions options) {
+    return buildRequest(getFallbackDescribed(fallbackId, options), null);
+  }
+
+  /* Checks the arguments of getFallback and describes its call, for every method that sends or builds it. */
+  private DescribedCall getFallbackDescribed(
       String fallbackId, @Nullable GetFallbackOptions options) {
     if (fallbackId == null || fallbackId.isEmpty()) {
       throw new IllegalArgumentException(
@@ -181,24 +197,23 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getFallback",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getFallbackTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "default",
@@ -207,15 +222,24 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         "getFallback",
         "/fallbacks/{fallbackId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getFallbackWithStreamingResponse(
+      String fallbackId, @Nullable GetFallbackOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getFallbackDescribed(fallbackId, options)).data());
   }
 
   /**
    * Read a member, declaring a 404 with a different schema
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memberId (required)
    * @return {@code Result}
@@ -232,8 +256,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Read a member, declaring a 404 with a different schema
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memberId (required)
    * @return the API result wrapping {@code Result}
@@ -250,7 +273,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Read a member, declaring a 404 with a different schema
    *
    * @param memberId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.MemberNotFoundException on HTTP 404 with a {@code
@@ -262,10 +286,11 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /**
-   * Read a member, declaring a 404 with a different schema
+   * Read a member, declaring a 404 with a different schema, with its status code, headers and body.
    *
    * @param memberId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.MemberNotFoundException on HTTP 404 with a {@code
@@ -274,6 +299,17 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   @Override
   public ApiResult<Result> getMemberWithHttpInfo(
       String memberId, @Nullable GetMemberOptions options) {
+    DescribedCall call = getMemberDescribed(memberId, options);
+    return invokeForResult(call, getMemberTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getMemberAsRequest(String memberId, @Nullable GetMemberOptions options) {
+    return buildRequest(getMemberDescribed(memberId, options), null);
+  }
+
+  /* Checks the arguments of getMember and describes its call, for every method that sends or builds it. */
+  private DescribedCall getMemberDescribed(String memberId, @Nullable GetMemberOptions options) {
     if (memberId == null || memberId.isEmpty()) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'memberId' when calling ProblemsApi.getMember");
@@ -294,24 +330,23 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getMember",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getMemberTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404",
@@ -320,15 +355,24 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         "getMember",
         "/members/{memberId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getMemberWithStreamingResponse(
+      String memberId, @Nullable GetMemberOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getMemberDescribed(memberId, options)).data());
   }
 
   /**
    * Read a project, declaring a 404 with its own schema
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param projectId (required)
    * @return {@code Result}
@@ -345,8 +389,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Read a project, declaring a 404 with its own schema
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param projectId (required)
    * @return the API result wrapping {@code Result}
@@ -363,7 +406,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Read a project, declaring a 404 with its own schema
    *
    * @param projectId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.ProjectNotFoundException on HTTP 404 with a {@code
@@ -375,10 +419,11 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /**
-   * Read a project, declaring a 404 with its own schema
+   * Read a project, declaring a 404 with its own schema, with its status code, headers and body.
    *
    * @param projectId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.ProjectNotFoundException on HTTP 404 with a {@code
@@ -387,6 +432,17 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   @Override
   public ApiResult<Result> getProjectWithHttpInfo(
       String projectId, @Nullable GetProjectOptions options) {
+    DescribedCall call = getProjectDescribed(projectId, options);
+    return invokeForResult(call, getProjectTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getProjectAsRequest(String projectId, @Nullable GetProjectOptions options) {
+    return buildRequest(getProjectDescribed(projectId, options), null);
+  }
+
+  /* Checks the arguments of getProject and describes its call, for every method that sends or builds it. */
+  private DescribedCall getProjectDescribed(String projectId, @Nullable GetProjectOptions options) {
     if (projectId == null || projectId.isEmpty()) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'projectId' when calling ProblemsApi.getProject");
@@ -407,24 +463,23 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getProject",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getProjectTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404",
@@ -433,15 +488,24 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         "getProject",
         "/projects/{projectId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getProjectWithStreamingResponse(
+      String projectId, @Nullable GetProjectOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getProjectDescribed(projectId, options)).data());
   }
 
   /**
    * Read a range, declaring one schema for every 4XX status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param rangeId (required)
    * @return {@code Result}
@@ -458,8 +522,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Read a range, declaring one schema for every 4XX status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param rangeId (required)
    * @return the API result wrapping {@code Result}
@@ -476,7 +539,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Read a range, declaring one schema for every 4XX status
    *
    * @param rangeId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.RejectedRequestException on HTTP 4XX with a {@code
@@ -488,10 +552,12 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /**
-   * Read a range, declaring one schema for every 4XX status
+   * Read a range, declaring one schema for every 4XX status, with its status code, headers and
+   * body.
    *
    * @param rangeId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.RejectedRequestException on HTTP 4XX with a {@code
@@ -499,6 +565,17 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    */
   @Override
   public ApiResult<Result> getRangeWithHttpInfo(String rangeId, @Nullable GetRangeOptions options) {
+    DescribedCall call = getRangeDescribed(rangeId, options);
+    return invokeForResult(call, getRangeTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getRangeAsRequest(String rangeId, @Nullable GetRangeOptions options) {
+    return buildRequest(getRangeDescribed(rangeId, options), null);
+  }
+
+  /* Checks the arguments of getRange and describes its call, for every method that sends or builds it. */
+  private DescribedCall getRangeDescribed(String rangeId, @Nullable GetRangeOptions options) {
     if (rangeId == null || rangeId.isEmpty()) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'rangeId' when calling ProblemsApi.getRange");
@@ -519,24 +596,23 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getRange",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getRangeTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "4XX",
@@ -545,15 +621,24 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         "getRange",
         "/ranges/{rangeId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getRangeWithStreamingResponse(
+      String rangeId, @Nullable GetRangeOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getRangeDescribed(rangeId, options)).data());
   }
 
   /**
    * Read an upstream, declaring one schema for every 5XX status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param upstreamId (required)
    * @return {@code Result}
@@ -570,8 +655,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Read an upstream, declaring one schema for every 5XX status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param upstreamId (required)
    * @return the API result wrapping {@code Result}
@@ -588,7 +672,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Read an upstream, declaring one schema for every 5XX status
    *
    * @param upstreamId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.UpstreamFailureException on HTTP 5XX with a {@code
@@ -600,10 +685,12 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /**
-   * Read an upstream, declaring one schema for every 5XX status
+   * Read an upstream, declaring one schema for every 5XX status, with its status code, headers and
+   * body.
    *
    * @param upstreamId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.UpstreamFailureException on HTTP 5XX with a {@code
@@ -611,6 +698,19 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    */
   @Override
   public ApiResult<Result> getUpstreamWithHttpInfo(
+      String upstreamId, @Nullable GetUpstreamOptions options) {
+    DescribedCall call = getUpstreamDescribed(upstreamId, options);
+    return invokeForResult(call, getUpstreamTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getUpstreamAsRequest(
+      String upstreamId, @Nullable GetUpstreamOptions options) {
+    return buildRequest(getUpstreamDescribed(upstreamId, options), null);
+  }
+
+  /* Checks the arguments of getUpstream and describes its call, for every method that sends or builds it. */
+  private DescribedCall getUpstreamDescribed(
       String upstreamId, @Nullable GetUpstreamOptions options) {
     if (upstreamId == null || upstreamId.isEmpty()) {
       throw new IllegalArgumentException(
@@ -632,24 +732,23 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getUpstream",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getUpstreamTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "5XX",
@@ -658,15 +757,24 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         "getUpstream",
         "/upstreams/{upstreamId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getUpstreamWithStreamingResponse(
+      String upstreamId, @Nullable GetUpstreamOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getUpstreamDescribed(upstreamId, options)).data());
   }
 
   /**
    * Take a lock, declaring one schema under two statuses
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param lockId (required)
    * @return {@code Result}
@@ -685,8 +793,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Take a lock, declaring one schema under two statuses
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param lockId (required)
    * @return the API result wrapping {@code Result}
@@ -705,7 +812,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Take a lock, declaring one schema under two statuses
    *
    * @param lockId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.StateConflictException on HTTP 409 with a {@code
@@ -719,10 +827,11 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /**
-   * Take a lock, declaring one schema under two statuses
+   * Take a lock, declaring one schema under two statuses, with its status code, headers and body.
    *
    * @param lockId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.StateConflictException on HTTP 409 with a {@code
@@ -732,6 +841,17 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    */
   @Override
   public ApiResult<Result> takeLockWithHttpInfo(String lockId, @Nullable TakeLockOptions options) {
+    DescribedCall call = takeLockDescribed(lockId, options);
+    return invokeForResult(call, takeLockTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest takeLockAsRequest(String lockId, @Nullable TakeLockOptions options) {
+    return buildRequest(takeLockDescribed(lockId, options), null);
+  }
+
+  /* Checks the arguments of takeLock and describes its call, for every method that sends or builds it. */
+  private DescribedCall takeLockDescribed(String lockId, @Nullable TakeLockOptions options) {
     if (lockId == null || lockId.isEmpty()) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'lockId' when calling ProblemsApi.takeLock");
@@ -752,24 +872,23 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "takeLock",
         "PUT",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        takeLockTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "409",
@@ -782,7 +901,17 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         "takeLock",
         "/locks/{lockId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream takeLockWithStreamingResponse(
+      String lockId, @Nullable TakeLockOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(takeLockDescribed(lockId, options)).data());
   }
 
   /**

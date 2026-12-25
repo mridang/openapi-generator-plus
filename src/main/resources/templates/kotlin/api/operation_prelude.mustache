@@ -1,9 +1,3 @@
-        val callTimeout: Long? = options{{{vendorExtensions.kotlinOptionsAccess}}}timeout
-        val callHeaders: Map<String, String>? = options{{{vendorExtensions.kotlinOptionsAccess}}}headers
-        val callMaxRetries: Int? = {{{vendorExtensions.kt.maxRetriesValue}}}
-        val callRawQuery: String? = options{{{vendorExtensions.kotlinOptionsAccess}}}rawQuery
-        val callRawBody: Map<String, Any?>? = options{{{vendorExtensions.kotlinOptionsAccess}}}rawBody
-        val callShouldRetry: (({{invokerPackage}}.RetryInfo, Boolean) -> Boolean)? = options{{{vendorExtensions.kotlinOptionsAccess}}}shouldRetry
 {{! Query, header, form and cookie params live in options. A required one fails loud when
     absent rather than being silently dropped by the null guards below. }}
 {{#vendorExtensions.ktRequest.checks}}

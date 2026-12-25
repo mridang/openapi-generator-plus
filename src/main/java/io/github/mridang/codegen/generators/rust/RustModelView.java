@@ -105,10 +105,10 @@ public final class RustModelView {
         return !decided.positional() && decided.inclusiveUnion();
     }
 
-    /** What the comment of the model says: its description after its name, or the sentence of its kind. */
+    /** What the comment of the model says: its description, or the sentence of its kind. */
     public String docLine() {
         if (OptionalBlock.isSet(model.description)) {
-            return model.classname + " " + docText.comment(RustTexts.text(model.description));
+            return docText.comment(RustTexts.text(model.description));
         }
         return (baseUnion() ? ModelSentence.ONE_OF : ModelSentence.of(model())).about(model.classname);
     }

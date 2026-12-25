@@ -43,6 +43,7 @@ import com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator;
 import com.example.petstore.auth.oauth.SsoAuthAuthenticator;
 import com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuthenticator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import javax.annotation.Nullable;
@@ -111,6 +112,9 @@ import javax.annotation.Nullable;
  * spelling here, because the accessor is public API and every other SDK
  * spells it the same way. */
 public final class Client implements ClientInterface {
+
+  /** The version of this SDK, which the default User-Agent and the telemetry scope carry. */
+  public static final String VERSION = "2.4.1";
 
   private final ApiClient apiClient;
 
@@ -588,7 +592,9 @@ public final class Client implements ClientInterface {
    *
    * @param method one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case
    * @param path a path that starts with {@code /}, which is joined to the base URL, or an absolute
-   *     {@code http} or {@code https} URL, which is used as it is
+   *     {@code http} or {@code https} URL, which is used as it is and gets the credential of the
+   *     client only when its scheme, host and port are those of the base URL or of one of the
+   *     {@code credentialOrigins} of the options
    * @param query query values by name: a string, number or boolean, or a list of them (the key
    *     repeats); a {@code null} value is left out; {@code null} for none
    * @param headers request headers, which win over the default headers, or {@code null}
@@ -615,6 +621,8 @@ public final class Client implements ClientInterface {
         body,
         options == null ? null : options.timeout(),
         options == null ? null : options.maxRetries(),
+        options == null ? List.of() : options.credentialOrigins(),
+        options == null ? null : options.omitHeaders(),
         options == null ? null : options.shouldRetry());
   }
 
@@ -637,9 +645,20 @@ public final class Client implements ClientInterface {
         @Nullable Object body,
         @Nullable Integer timeoutMillis,
         @Nullable Integer maxRetries,
+        List<String> credentialOrigins,
+        @Nullable List<String> omitHeaders,
         @Nullable java.util.function.BiPredicate<RetryInfo, Boolean> shouldRetry) {
       return invokeRequest(
-          method, path, query, headers, body, timeoutMillis, maxRetries, shouldRetry);
+          method,
+          path,
+          query,
+          headers,
+          body,
+          timeoutMillis,
+          maxRetries,
+          credentialOrigins,
+          omitHeaders,
+          shouldRetry);
     }
   }
 

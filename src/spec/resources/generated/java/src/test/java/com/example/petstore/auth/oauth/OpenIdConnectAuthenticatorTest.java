@@ -216,6 +216,52 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
+  @Tag("authoidc055")
+  @DisplayName(
+      "a discovery request answered with 503 is sent again under the retry settings of the"
+          + " transport")
+  void discoveryRequestAnsweredWith503IsSentAgainUnderTheRetrySettingsOfTheTransport()
+      throws Exception {
+    java.util.concurrent.atomic.AtomicInteger sent =
+        new java.util.concurrent.atomic.AtomicInteger();
+    com.sun.net.httpserver.HttpServer server =
+        com.sun.net.httpserver.HttpServer.create(
+            new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+    String base = "http://127.0.0.1:" + server.getAddress().getPort();
+    server.createContext(
+        "/.well-known/openid-configuration",
+        exchange -> {
+          boolean busy = sent.incrementAndGet() == 1;
+          byte[] body =
+              (busy
+                      ? "busy"
+                      : "{\"issuer\":\""
+                          + base
+                          + "\",\"authorization_endpoint\":\""
+                          + base
+                          + "/authorize\",\"token_endpoint\":\""
+                          + base
+                          + "/token\"}")
+                  .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+          exchange.getResponseHeaders().set("Retry-After", "0");
+          exchange.sendResponseHeaders(busy ? 503 : 200, body.length);
+          exchange.getResponseBody().write(body);
+          exchange.close();
+        });
+    server.start();
+    try {
+      OpenIdConnectAuthenticator auth =
+          createAuthenticator(base + "/.well-known/openid-configuration");
+      auth.setApiClient(new DefaultApiClient(TransportOptions.builder().maxRetries(1).build()));
+
+      assertTrue(auth.buildAuthorizationUrl(null).startsWith(base + "/authorize?"));
+      assertEquals(2, sent.get());
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  @Test
   @Tag("authoidc033")
   @DisplayName("a failed discovery request reports its method and path in the error")
   void failedDiscoveryRequestReportsItsMethodAndPathInTheError() {
@@ -1557,5 +1603,37 @@ class OpenIdConnectAuthenticatorTest {
     }
     firstCaller.join();
     waiter.join();
+  }
+
+  @Test
+  @Tag("authoidc950")
+  @DisplayName(
+      "a token restored before the first discovery needs no code exchange and a revoked one needs a"
+          + " new one")
+  void tokenRestoredBeforeTheFirstDiscoveryNeedsNoCodeExchangeAndARevokedOneNeedsANewOne() {
+    List<String> bodies = new java.util.ArrayList<>();
+    ApiClient client =
+        (method, url, headers, body) -> {
+          bodies.add(String.valueOf(body));
+          return new ApiHttpResponse(
+              200,
+              bodies.size() == 1 ? DISCOVERY_RESPONSE : "",
+              ApiHttpResponse.ResponseHeaders.empty());
+        };
+    OpenIdConnectAuthenticator auth = createAuthenticator();
+    auth.setApiClient(client);
+    auth.restoreToken(
+        new OAuth2Token(new com.example.petstore.SecretString("saved"), null, null, List.of()));
+
+    assertEquals(Map.of("Authorization", "Bearer saved"), auth.getAuthHeaders());
+    auth.revokeToken("https://auth.example.com/revoke");
+
+    assertEquals(
+        "client_id=my-client-id&client_secret=my-client-secret"
+            + "&token=saved&token_type_hint=access_token",
+        bodies.get(1));
+    IllegalStateException after =
+        assertThrowsExactly(IllegalStateException.class, auth::getAuthHeaders);
+    assertEquals("Must call exchangeCode() before making API requests", after.getMessage());
   }
 }

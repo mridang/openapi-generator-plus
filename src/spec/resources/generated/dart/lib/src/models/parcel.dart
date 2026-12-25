@@ -77,7 +77,7 @@ class Parcel {
         'Cannot serialize Parcel: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is Letter || v is Packet || false)) {
       throw SerializationException(
         'Cannot serialize Parcel: ${v.runtimeType} is not a variant of Parcel',

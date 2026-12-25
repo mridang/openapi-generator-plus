@@ -84,7 +84,7 @@ class ProbeHealthProbeParameter {
         'Cannot serialize ProbeHealthProbeParameter: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is String || v is int || false)) {
       throw SerializationException(
         'Cannot serialize ProbeHealthProbeParameter: ${v.runtimeType} is not a variant of ProbeHealthProbeParameter',

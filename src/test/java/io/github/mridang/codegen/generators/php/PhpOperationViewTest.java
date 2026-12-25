@@ -156,8 +156,10 @@ class PhpOperationViewTest {
     void aBinaryBodyIsSentRaw() {
         op.bodyParam = parameter("file", true);
         assertEquals(List.of(), view().get("rawBodies"));
+        assertEquals("false", view().get("rawBodyLiteral"));
         op.bodyParam.isBinary = true;
         assertEquals(List.of(true), view().get("rawBodies"));
+        assertEquals("true", view().get("rawBodyLiteral"));
     }
 
     @Test
@@ -346,7 +348,7 @@ class PhpOperationViewTest {
         assertEquals(YES, view.get("pagedLink"));
         assertEquals(NO, view.get("pagedToken"));
         assertEquals(YES, view.get("urlPaged"));
-        assertEquals("$pageUrl !== null ? null : ", view.get("rawQueryPrefix"));
+        assertEquals("$call", view.get("sentCall"));
         assertEquals(YES, view.get("itemsFromBody"));
         assertEquals(NO, view.get("itemsFromProperty"));
         assertEquals("null,", view.get("pagerHasMoreArgument"));
@@ -363,10 +365,32 @@ class PhpOperationViewTest {
     }
 
     @Test
-    void anOperationThatIsNotPagedByUrlHasNoRawQueryPrefix() {
-        assertEquals("", view().get("rawQueryPrefix"));
+    void anOperationThatIsNotPagedByUrlSendsItsCallAsItDescribesIt() {
+        decorators.put("helperName", "getPet");
+        decorators.put("signatureArgs", List.of(Map.of("paramName", "id"), Map.of("paramName", "options")));
+        assertEquals("callOfGetPet", view().get("callName"));
+        assertEquals("$this->callOfGetPet($id, $options)", view().get("sentCall"));
         decorators.put("pagination", Map.of("isToken", true));
-        assertEquals("", view().get("rawQueryPrefix"));
+        assertEquals("$this->callOfGetPet($id, $options)", view().get("sentCall"));
+        decorators.put("hasMultipleConsumes", true);
+        assertEquals("$this->callOfGetPet($id, $options, $requestContentType)", view().get("callExpression"));
+    }
+
+    @Test
+    void theBuiltRequestOfAStreamTakesTheStreamOptionsAndOnlyAnEventStreamHasHeadersOfItsOwn() {
+        assertEquals("", view().get("requestStreamArguments"));
+        decorators.put("streamOnly", true);
+        assertEquals(", false, $streamOptions", view().get("requestStreamArguments"));
+        decorators.put("streamsSse", true);
+        assertEquals(", true, $streamOptions", view().get("requestStreamArguments"));
+    }
+
+    @Test
+    void theFirstPageTakesTheOptionsAsGivenAndALaterOneACopyWithItsCursor() {
+        decorators.put("pagination", Map.of("isToken", true, "requestParamName", "after"));
+        decorators.put("signatureArgs", List.of(Map.of(
+                "paramName", "options", "isOptions", true, "phpForwardCursor", "$copy")));
+        assertEquals("$pageCursor === $pageOptions->after ? $pageOptions : $copy", view().get("forwardCursor"));
     }
 
     @Test
@@ -413,14 +437,14 @@ class PhpOperationViewTest {
     }
 
     @Test
-    void theMethodDocumentsDeprecationAndExamplesAndTheHttpInfoVariantDoesNot() {
+    void onlyTheMethodDocumentsExamplesAndBothVariantsNoteTheDeprecation() {
         op.pathParams.add(describedId());
         Map<?, ?> view = view();
         assertEquals(YES, row(view, "methodTags", 0).get("tags"));
         assertEquals(List.of("The id"), row(view, "methodTags", 0).get("descriptions"));
-        assertEquals(" (deprecated)", row(view, "methodTags", 0).get("deprecatedNote"));
+        assertEquals(" (required) (deprecated)", row(view, "methodTags", 0).get("deprecatedNote"));
         assertEquals(List.of("7 seven"), row(view, "methodTags", 0).get("examples"));
-        assertEquals("", row(view, "infoTags", 0).get("deprecatedNote"));
+        assertEquals(" (required) (deprecated)", row(view, "infoTags", 0).get("deprecatedNote"));
         assertEquals(List.of(), row(view, "infoTags", 0).get("examples"));
     }
 

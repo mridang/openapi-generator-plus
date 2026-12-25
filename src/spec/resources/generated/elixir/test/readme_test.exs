@@ -64,6 +64,15 @@ defmodule PetstoreClient.ReadmeTest do
     end
   end
 
+  @tag bhv: "metadata040"
+  test "the Makefile has the target names that every SDK shares" do
+    makefile = File.read!("Makefile")
+
+    for target <- ~w(install build test lint format analyze docs clean) do
+      assert makefile =~ "\n#{target}:"
+    end
+  end
+
   @tag bhv: "options044"
   test "the README names the builder setter that rejects a SOCKS proxy" do
     readme = File.read!("README.md")
@@ -160,5 +169,18 @@ defmodule PetstoreClient.ReadmeTest do
     assert makefile =~ "\nexamples: install\n"
     assert makefile =~ "\nexamples-run: examples\n"
     assert makefile =~ "elixirc --warnings-as-errors"
+  end
+
+  @tag bhv: "examples007"
+  test "the reference has every operation and a call of each one that is not deprecated" do
+    operations = Regex.scan(~r/^\| `\w+` \| `[A-Z]+ /m, File.read!("README.md"))
+    [_ | sections] = String.split(File.read!("REFERENCE.md"), "\n### ")
+
+    assert length(sections) == length(operations)
+
+    for section <- sections do
+      assert String.contains?(section, "\n```elixir file\n") !=
+               String.contains?(section, "\nDeprecated: ")
+    end
   end
 end

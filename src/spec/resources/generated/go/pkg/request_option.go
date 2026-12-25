@@ -16,6 +16,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -35,6 +37,10 @@ var ErrInvalidRawQuery = errors.New("invalid raw query")
 // request body is not a JSON object (a form, multipart, binary, array or
 // scalar body). Match it with errors.Is.
 var ErrInvalidRawBody = errors.New("rawBody can only be added to a JSON object body")
+
+// ErrInvalidRequestURL is returned by an operation called with a WithRequestURL
+// value that is not an absolute http or https URL. Match it with errors.Is.
+var ErrInvalidRequestURL = errors.New("requestUrl must be an absolute http or https URL")
 
 // ErrUnsupportedMethod is returned by Request for a method that is not one of
 // GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE. Match it with errors.Is.
@@ -69,7 +75,12 @@ type callSettings struct {
 	contentType *string
 	rawQuery    string
 	rawBody     map[string]any
+	omitHeaders []string
+	requestURL  string
 	err         error
+
+	/* The origins Request may send the credential to besides that of the base URL. */
+	credentialOrigins []string
 
 	/* The stream settings: they apply to an operation that returns a stream and
 	 * are ignored by any other. */
@@ -107,6 +118,58 @@ func WithHeaders(headers map[string]string) RequestOption {
 		}
 		mergeHeaders(s.headers, copied)
 	}
+}
+
+// WithOmitHeaders leaves default headers out of this call: it is sent as if
+// neither the configuration nor the transport options held a header of these
+// names, in any case. A header the call sets itself, and the credential of the
+// client, are still sent. A name that no default header has does nothing. The
+// names of several WithOmitHeaders options add up.
+func WithOmitHeaders(names ...string) RequestOption {
+	copied := append([]string(nil), names...)
+	return func(s *callSettings) {
+		s.omitHeaders = append(s.omitHeaders, copied...)
+	}
+}
+
+// WithRequestURL sends this call to an absolute http or https URL that the server
+// returned, such as a saved link or a delta link, and still returns the typed
+// result of the operation. The URL takes the place of the base URL, the path and
+// the documented query, so the path and query arguments of the call are not sent.
+// The credential of the client is sent only when the URL has the origin (scheme,
+// host and port) of the base URL. On a Pages method the URL is the first page.
+// Any other text makes the call return ErrInvalidRequestURL before anything is
+// sent.
+func WithRequestURL(requestURL string) RequestOption {
+	return func(s *callSettings) {
+		if !isAbsoluteHTTPURL(requestURL) {
+			s.fail(ErrInvalidRequestURL)
+			return
+		}
+		s.requestURL = requestURL
+	}
+}
+
+/* pageOptions are the options of one page of a Pages method: WithRequestURL
+ * names the first page only. */
+func pageOptions(options []RequestOption, first bool) []RequestOption {
+	if first {
+		return options
+	}
+	return append(slices.Clone(options), func(s *callSettings) { s.requestURL = "" })
+}
+
+/* followPage makes a call fetch the page that a next link named; a nil pageURL is
+ * the first page. The link holds the whole query, and the paginator has checked
+ * its origin. */
+func followPage(options []RequestOption, pageURL *string) []RequestOption {
+	if pageURL == nil {
+		return options
+	}
+	return append(slices.Clone(options), func(s *callSettings) {
+		s.requestURL = *pageURL
+		s.rawQuery = ""
+	})
 }
 
 // WithMaxRetries sets how many times this call is retried after a failure,
@@ -177,6 +240,18 @@ func WithRawBody(rawBody map[string]any) RequestOption {
 	}
 	return func(s *callSettings) {
 		s.rawBody = copied
+	}
+}
+
+// WithCredentialOrigins names the origins, such as "https://files.example.com",
+// that a Request with an absolute URL may send the credential of the client to,
+// besides the origin of the base URL. An origin is the scheme, the host and the
+// port. A request to any other origin goes out without the credential. An
+// operation of the specification ignores it.
+func WithCredentialOrigins(origins ...string) RequestOption {
+	copied := append([]string(nil), origins...)
+	return func(s *callSettings) {
+		s.credentialOrigins = copied
 	}
 }
 
@@ -287,6 +362,15 @@ func isRawQuery(text string) bool {
 		}
 	}
 	return true
+}
+
+/* isAbsoluteHTTPURL reports whether text is an http or https URL with a host. */
+func isAbsoluteHTTPURL(text string) bool {
+	if !strings.HasPrefix(text, "http://") && !strings.HasPrefix(text, "https://") {
+		return false
+	}
+	parsed, err := url.Parse(text)
+	return err == nil && parsed.Hostname() != ""
 }
 
 func isHexDigit(c byte) bool {

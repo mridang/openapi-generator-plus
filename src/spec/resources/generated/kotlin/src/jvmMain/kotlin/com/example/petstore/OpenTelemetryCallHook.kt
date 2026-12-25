@@ -49,7 +49,7 @@ class OpenTelemetryCallHook private constructor(
     private val tracer: Tracer =
         openTelemetry.tracerProvider
             .tracerBuilder(SCOPE_NAME)
-            .setInstrumentationVersion(SCOPE_VERSION)
+            .setInstrumentationVersion(Client.VERSION)
             .build()
     private val propagator: TextMapPropagator = openTelemetry.propagators.textMapPropagator
     private val requestCount: LongCounter
@@ -59,7 +59,7 @@ class OpenTelemetryCallHook private constructor(
         val meter =
             openTelemetry.meterProvider
                 .meterBuilder(SCOPE_NAME)
-                .setInstrumentationVersion(SCOPE_VERSION)
+                .setInstrumentationVersion(Client.VERSION)
                 .build()
         requestCount =
             meter
@@ -136,7 +136,6 @@ class OpenTelemetryCallHook private constructor(
 
     companion object {
         private const val SCOPE_NAME = "petstore-client"
-        private const val SCOPE_VERSION = "2.4.1"
         private const val HTTP_ERROR_FLOOR = 400
         private const val NANOS_PER_SECOND = 1_000_000_000.0
         private val METHOD = AttributeKey.stringKey("http.request.method")

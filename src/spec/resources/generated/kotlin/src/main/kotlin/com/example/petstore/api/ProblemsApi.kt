@@ -13,6 +13,8 @@ package com.example.petstore.api
 
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiResult
+import com.example.petstore.BuiltRequest
+import com.example.petstore.ByteStream
 import com.example.petstore.Configuration
 import com.example.petstore.ValueSerializer
 import com.example.petstore.api.options.GetFallbackOptions
@@ -49,7 +51,6 @@ class ProblemsApi :
     /**
      * Read a fallback, declaring a default response
      * @param fallbackId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.UnexpectedFailureException on HTTP default with a `UnexpectedFailure` body
@@ -70,17 +71,28 @@ class ProblemsApi :
             )
         }
 
-    /** Same as [getFallback] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Read a fallback, declaring a default response, with its status code, headers and body.
+     */
     override suspend fun getFallbackWithHttpInfo(
         fallbackId: String,
         options: GetFallbackOptions?,
-    ): ApiResult<ModelResult> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
-        val callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = options?.shouldRetry
+    ): ApiResult<ModelResult> =
+        invokeForResult<ModelResult>(
+            getFallbackDescribed(fallbackId, options),
+        )
+
+    /** Builds the request of [getFallback] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getFallbackAsRequest(
+        fallbackId: String,
+        options: GetFallbackOptions?,
+    ): BuiltRequest = buildRequest(getFallbackDescribed(fallbackId, options))
+
+    // Checks the arguments of getFallback and describes its call, for every method that sends or builds it.
+    private fun getFallbackDescribed(
+        fallbackId: String,
+        options: GetFallbackOptions?,
+    ): DescribedCall {
         requireNotNull(fallbackId) {
             "Missing the required parameter 'fallbackId' when calling ProblemsApi.getFallback"
         }
@@ -95,26 +107,23 @@ class ProblemsApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            ModelResult,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "ProblemsApi.getFallback",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
-            callShouldRetry = callShouldRetry,
-            operationId = "getFallback",
-            urlTemplate = "/fallbacks/{fallbackId}",
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             errorSchemas =
                 mapOf(
                     "default" to
@@ -123,13 +132,21 @@ class ProblemsApi :
                                 .fromErrorResponse(method, requestPath, status, headers, body)
                         },
                 ),
+            operation = "ProblemsApi.getFallback",
+            operationId = "getFallback",
+            urlTemplate = "/fallbacks/{fallbackId}",
         )
     }
+
+    /** Same as [getFallback] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getFallbackWithStreamingResponse(
+        fallbackId: String,
+        options: GetFallbackOptions?,
+    ): ByteStream = openStream(getFallbackDescribed(fallbackId, options))
 
     /**
      * Read a member, declaring a 404 with a different schema
      * @param memberId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.MemberNotFoundException on HTTP 404 with a `MemberNotFound` body
@@ -150,17 +167,28 @@ class ProblemsApi :
             )
         }
 
-    /** Same as [getMember] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Read a member, declaring a 404 with a different schema, with its status code, headers and body.
+     */
     override suspend fun getMemberWithHttpInfo(
         memberId: String,
         options: GetMemberOptions?,
-    ): ApiResult<ModelResult> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
-        val callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = options?.shouldRetry
+    ): ApiResult<ModelResult> =
+        invokeForResult<ModelResult>(
+            getMemberDescribed(memberId, options),
+        )
+
+    /** Builds the request of [getMember] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getMemberAsRequest(
+        memberId: String,
+        options: GetMemberOptions?,
+    ): BuiltRequest = buildRequest(getMemberDescribed(memberId, options))
+
+    // Checks the arguments of getMember and describes its call, for every method that sends or builds it.
+    private fun getMemberDescribed(
+        memberId: String,
+        options: GetMemberOptions?,
+    ): DescribedCall {
         requireNotNull(memberId) {
             "Missing the required parameter 'memberId' when calling ProblemsApi.getMember"
         }
@@ -175,26 +203,23 @@ class ProblemsApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            ModelResult,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "ProblemsApi.getMember",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
-            callShouldRetry = callShouldRetry,
-            operationId = "getMember",
-            urlTemplate = "/members/{memberId}",
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             errorSchemas =
                 mapOf(
                     "404" to
@@ -203,13 +228,21 @@ class ProblemsApi :
                                 .fromErrorResponse(method, requestPath, status, headers, body)
                         },
                 ),
+            operation = "ProblemsApi.getMember",
+            operationId = "getMember",
+            urlTemplate = "/members/{memberId}",
         )
     }
+
+    /** Same as [getMember] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getMemberWithStreamingResponse(
+        memberId: String,
+        options: GetMemberOptions?,
+    ): ByteStream = openStream(getMemberDescribed(memberId, options))
 
     /**
      * Read a project, declaring a 404 with its own schema
      * @param projectId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.ProjectNotFoundException on HTTP 404 with a `ProjectNotFound` body
@@ -230,17 +263,28 @@ class ProblemsApi :
             )
         }
 
-    /** Same as [getProject] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Read a project, declaring a 404 with its own schema, with its status code, headers and body.
+     */
     override suspend fun getProjectWithHttpInfo(
         projectId: String,
         options: GetProjectOptions?,
-    ): ApiResult<ModelResult> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
-        val callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = options?.shouldRetry
+    ): ApiResult<ModelResult> =
+        invokeForResult<ModelResult>(
+            getProjectDescribed(projectId, options),
+        )
+
+    /** Builds the request of [getProject] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getProjectAsRequest(
+        projectId: String,
+        options: GetProjectOptions?,
+    ): BuiltRequest = buildRequest(getProjectDescribed(projectId, options))
+
+    // Checks the arguments of getProject and describes its call, for every method that sends or builds it.
+    private fun getProjectDescribed(
+        projectId: String,
+        options: GetProjectOptions?,
+    ): DescribedCall {
         requireNotNull(projectId) {
             "Missing the required parameter 'projectId' when calling ProblemsApi.getProject"
         }
@@ -255,26 +299,23 @@ class ProblemsApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            ModelResult,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "ProblemsApi.getProject",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
-            callShouldRetry = callShouldRetry,
-            operationId = "getProject",
-            urlTemplate = "/projects/{projectId}",
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             errorSchemas =
                 mapOf(
                     "404" to
@@ -283,13 +324,21 @@ class ProblemsApi :
                                 .fromErrorResponse(method, requestPath, status, headers, body)
                         },
                 ),
+            operation = "ProblemsApi.getProject",
+            operationId = "getProject",
+            urlTemplate = "/projects/{projectId}",
         )
     }
+
+    /** Same as [getProject] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getProjectWithStreamingResponse(
+        projectId: String,
+        options: GetProjectOptions?,
+    ): ByteStream = openStream(getProjectDescribed(projectId, options))
 
     /**
      * Read a range, declaring one schema for every 4XX status
      * @param rangeId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.RejectedRequestException on HTTP 4XX with a `RejectedRequest` body
@@ -310,17 +359,28 @@ class ProblemsApi :
             )
         }
 
-    /** Same as [getRange] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
+     */
     override suspend fun getRangeWithHttpInfo(
         rangeId: String,
         options: GetRangeOptions?,
-    ): ApiResult<ModelResult> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
-        val callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = options?.shouldRetry
+    ): ApiResult<ModelResult> =
+        invokeForResult<ModelResult>(
+            getRangeDescribed(rangeId, options),
+        )
+
+    /** Builds the request of [getRange] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getRangeAsRequest(
+        rangeId: String,
+        options: GetRangeOptions?,
+    ): BuiltRequest = buildRequest(getRangeDescribed(rangeId, options))
+
+    // Checks the arguments of getRange and describes its call, for every method that sends or builds it.
+    private fun getRangeDescribed(
+        rangeId: String,
+        options: GetRangeOptions?,
+    ): DescribedCall {
         requireNotNull(rangeId) {
             "Missing the required parameter 'rangeId' when calling ProblemsApi.getRange"
         }
@@ -335,26 +395,23 @@ class ProblemsApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            ModelResult,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "ProblemsApi.getRange",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
-            callShouldRetry = callShouldRetry,
-            operationId = "getRange",
-            urlTemplate = "/ranges/{rangeId}",
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             errorSchemas =
                 mapOf(
                     "4XX" to
@@ -363,13 +420,21 @@ class ProblemsApi :
                                 .fromErrorResponse(method, requestPath, status, headers, body)
                         },
                 ),
+            operation = "ProblemsApi.getRange",
+            operationId = "getRange",
+            urlTemplate = "/ranges/{rangeId}",
         )
     }
+
+    /** Same as [getRange] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getRangeWithStreamingResponse(
+        rangeId: String,
+        options: GetRangeOptions?,
+    ): ByteStream = openStream(getRangeDescribed(rangeId, options))
 
     /**
      * Read an upstream, declaring one schema for every 5XX status
      * @param upstreamId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.UpstreamFailureException on HTTP 5XX with a `UpstreamFailure` body
@@ -390,17 +455,28 @@ class ProblemsApi :
             )
         }
 
-    /** Same as [getUpstream] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
+     */
     override suspend fun getUpstreamWithHttpInfo(
         upstreamId: String,
         options: GetUpstreamOptions?,
-    ): ApiResult<ModelResult> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
-        val callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = options?.shouldRetry
+    ): ApiResult<ModelResult> =
+        invokeForResult<ModelResult>(
+            getUpstreamDescribed(upstreamId, options),
+        )
+
+    /** Builds the request of [getUpstream] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun getUpstreamAsRequest(
+        upstreamId: String,
+        options: GetUpstreamOptions?,
+    ): BuiltRequest = buildRequest(getUpstreamDescribed(upstreamId, options))
+
+    // Checks the arguments of getUpstream and describes its call, for every method that sends or builds it.
+    private fun getUpstreamDescribed(
+        upstreamId: String,
+        options: GetUpstreamOptions?,
+    ): DescribedCall {
         requireNotNull(upstreamId) {
             "Missing the required parameter 'upstreamId' when calling ProblemsApi.getUpstream"
         }
@@ -415,26 +491,23 @@ class ProblemsApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            ModelResult,
-        >(
+        return DescribedCall(
             "GET",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "ProblemsApi.getUpstream",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
-            callShouldRetry = callShouldRetry,
-            operationId = "getUpstream",
-            urlTemplate = "/upstreams/{upstreamId}",
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             errorSchemas =
                 mapOf(
                     "5XX" to
@@ -443,13 +516,21 @@ class ProblemsApi :
                                 .fromErrorResponse(method, requestPath, status, headers, body)
                         },
                 ),
+            operation = "ProblemsApi.getUpstream",
+            operationId = "getUpstream",
+            urlTemplate = "/upstreams/{upstreamId}",
         )
     }
+
+    /** Same as [getUpstream] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun getUpstreamWithStreamingResponse(
+        upstreamId: String,
+        options: GetUpstreamOptions?,
+    ): ByteStream = openStream(getUpstreamDescribed(upstreamId, options))
 
     /**
      * Take a lock, declaring one schema under two statuses
      * @param lockId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery, rawBody and shouldRetry
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.StateConflictException on HTTP 409 with a `StateConflict` body
@@ -471,17 +552,28 @@ class ProblemsApi :
             )
         }
 
-    /** Same as [takeLock] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Take a lock, declaring one schema under two statuses, with its status code, headers and body.
+     */
     override suspend fun takeLockWithHttpInfo(
         lockId: String,
         options: TakeLockOptions?,
-    ): ApiResult<ModelResult> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
-        val callRawBody: Map<String, Any?>? = options?.rawBody
-        val callShouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = options?.shouldRetry
+    ): ApiResult<ModelResult> =
+        invokeForResult<ModelResult>(
+            takeLockDescribed(lockId, options),
+        )
+
+    /** Builds the request of [takeLock] without sending it: the method, the URL, the headers with the credential and the body. */
+    override suspend fun takeLockAsRequest(
+        lockId: String,
+        options: TakeLockOptions?,
+    ): BuiltRequest = buildRequest(takeLockDescribed(lockId, options))
+
+    // Checks the arguments of takeLock and describes its call, for every method that sends or builds it.
+    private fun takeLockDescribed(
+        lockId: String,
+        options: TakeLockOptions?,
+    ): DescribedCall {
         requireNotNull(lockId) {
             "Missing the required parameter 'lockId' when calling ProblemsApi.takeLock"
         }
@@ -496,26 +588,23 @@ class ProblemsApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<
-            ModelResult,
-        >(
+        return DescribedCall(
             "PUT",
             path,
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            listOf("application/json"),
             "application/json",
             NoAuth,
-            "ProblemsApi.takeLock",
-            callTimeout = callTimeout,
-            callHeaders = callHeaders,
-            callMaxRetries = callMaxRetries,
-            callRawQuery = callRawQuery,
-            callRawBody = callRawBody,
-            callShouldRetry = callShouldRetry,
-            operationId = "takeLock",
-            urlTemplate = "/locks/{lockId}",
+            timeout = options?.timeout,
+            maxRetries = options?.maxRetries,
+            headers = options?.headers,
+            rawQuery = options?.rawQuery,
+            rawBody = options?.rawBody,
+            omitHeaders = options?.omitHeaders,
+            requestUrl = options?.requestUrl,
+            shouldRetry = options?.shouldRetry,
             errorSchemas =
                 mapOf(
                     "409" to
@@ -529,6 +618,15 @@ class ProblemsApi :
                                 .fromErrorResponse(method, requestPath, status, headers, body)
                         },
                 ),
+            operation = "ProblemsApi.takeLock",
+            operationId = "takeLock",
+            urlTemplate = "/locks/{lockId}",
         )
     }
+
+    /** Same as [takeLock] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    override suspend fun takeLockWithStreamingResponse(
+        lockId: String,
+        options: TakeLockOptions?,
+    ): ByteStream = openStream(takeLockDescribed(lockId, options))
 }

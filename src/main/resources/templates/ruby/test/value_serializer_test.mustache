@@ -896,7 +896,7 @@ describe {{moduleName}}::ValueSerializer do
     # bhv: serializationparam036
     it 'expands an exploded form query value to one entry per property' do
       result = {{moduleName}}::ValueSerializer.query_entries('criteria', object_model, 'Criteria', nil, 'form', true, false)
-      _(result).must_equal({ 'breed' => 'lab', 'min_age' => '3' })
+      _({{moduleName}}::ValueSerializer.wire_entries(result)).must_equal([%w[breed lab], %w[min_age 3]])
     end
 
     # bhv: serializationparam039
@@ -914,8 +914,9 @@ describe {{moduleName}}::ValueSerializer do
     # bhv: serializationparam003
     it 'an allowReserved value still percent-encodes non-ASCII characters' do
       result = {{moduleName}}::ValueSerializer.query_entries('criteria', { 'breed' => 'a/b' }, 'Criteria', nil, 'form', true, true)
-      _(result['breed']).must_be_kind_of({{moduleName}}::ValueSerializer::AllowReservedValue)
-      _(result['breed'].value).must_equal('a/b')
+      breed = {{moduleName}}::ValueSerializer.wire_entries(result).to_h.fetch('breed')
+      _(breed).must_be_kind_of({{moduleName}}::ValueSerializer::AllowReservedValue)
+      _(breed.value).must_equal('a/b')
     end
 
     # bhv: serialization015

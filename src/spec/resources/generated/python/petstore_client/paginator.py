@@ -51,7 +51,7 @@ class Paginator(Generic[T, C]):
         self._source = source
 
     @staticmethod
-    def of_cursor(
+    def _of_cursor(
         start: Optional[C],
         fetch: Callable[[Optional[C]], Awaitable["ApiResult[B]"]],
         items: Callable[[B], Optional[List[T]]],
@@ -79,7 +79,7 @@ class Paginator(Generic[T, C]):
         )
 
     @staticmethod
-    def of_offset(
+    def _of_offset(
         start: Optional[int],
         fetch: Callable[[Optional[int]], Awaitable["ApiResult[B]"]],
         items: Callable[[B], Optional[List[T]]],
@@ -103,7 +103,7 @@ class Paginator(Generic[T, C]):
         )
 
     @staticmethod
-    def of_page(
+    def _of_page(
         start: Optional[int],
         fetch: Callable[[Optional[int]], Awaitable["ApiResult[B]"]],
         items: Callable[[B], Optional[List[T]]],
@@ -127,7 +127,7 @@ class Paginator(Generic[T, C]):
         )
 
     @staticmethod
-    def of_link(
+    def _of_link(
         base_url: str,
         fetch: Callable[[Optional[str]], Awaitable["ApiResult[B]"]],
         items: Callable[[B], Optional[List[T]]],
@@ -148,7 +148,7 @@ class Paginator(Generic[T, C]):
         )
 
     @staticmethod
-    def of_next_url(
+    def _of_next_url(
         base_url: str,
         fetch: Callable[[Optional[str]], Awaitable["ApiResult[B]"]],
         items: Callable[[B], Optional[List[T]]],

@@ -17,6 +17,13 @@ package com.example.petstore
  *   [TransportOptions.timeout]
  * @property maxRetries how many times this call is sent again after a retryable failure, in place
  *   of [TransportOptions.maxRetries]; `0` disables retries
+ * @property credentialOrigins the origins, such as `https://files.example.com`, that a call with an
+ *   absolute URL may send the credential of the client to, besides the origin of the base URL. An
+ *   origin is the scheme, the host and the port. A call to any other origin goes out without the
+ *   credential.
+ * @property omitHeaders the names of default headers to leave out of this call: it is sent as if
+ *   neither the configuration nor the transport options held a header of these names, in any case. A
+ *   header the call sets itself, and the credential of the client, are still sent
  * @property shouldRetry decides for this call only whether a failed attempt is sent again. It is asked
  *   before each retry that is still possible, with the attempt that failed and whether the SDK would
  *   retry it by its own rule, and its answer decides: `false` stops, `true` retries. It is not asked
@@ -26,7 +33,9 @@ package com.example.petstore
 class RequestOptions(
     val timeout: Long? = null,
     val maxRetries: Int? = null,
+    val credentialOrigins: List<String>? = null,
+    val omitHeaders: List<String>? = null,
     val shouldRetry: ((RetryInfo, Boolean) -> Boolean)? = null,
 ) {
-    override fun toString(): String = "RequestOptions(timeout=$timeout, maxRetries=$maxRetries)"
+    override fun toString(): String = "RequestOptions(timeout=$timeout, maxRetries=$maxRetries, credentialOrigins=$credentialOrigins, omitHeaders=$omitHeaders)"
 }

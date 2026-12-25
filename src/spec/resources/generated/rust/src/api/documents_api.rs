@@ -14,7 +14,8 @@ use std::future::Future;
 use std::sync::Arc;
 
 use crate::api::base_api::BaseApi;
-use crate::api::base_api::InvokeApiParams;
+use crate::api::base_api::CallAuth;
+use crate::api::base_api::OperationCall;
 use crate::api::options::*;
 use crate::api_client::ApiClient;
 use crate::api_client::MultipartValue;
@@ -81,8 +82,8 @@ impl DocumentsApi {
         self
     }
 
-    /// * `content_types`: The content types to match.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `content_types`: The content types to match. (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     pub async fn search_documents(
         &self,
         options: Option<&SearchDocumentsOptions>,
@@ -105,7 +106,7 @@ impl DocumentsApi {
         }
     }
 
-    /// Performs the search_documents operation and returns the full API result.
+    /// The search_documents operation, with its status code, headers and body.
     pub async fn search_documents_with_http_info(
         &self,
         options: Option<&SearchDocumentsOptions>,
@@ -114,21 +115,45 @@ impl DocumentsApi {
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.search_documents_invoke(options, None)
-            .await
-            .map_err(crate::Error::from)
+        let call = self.search_documents_prepared_call(options, None)?;
+        Ok(self.search_documents_invoke(call).await?)
     }
 
-    /// Shared implementation for the search_documents operation. The request
-    /// Content-Type the caller chose, if any, is checked here; without one the
-    /// first declared content-type (or `application/octet-stream` for a
-    /// media range) is sent.
-    async fn search_documents_invoke(
+    /// Builds the request of search_documents and returns it without sending it: the
+    /// method, the URL, the headers with the credential, and the body. The arguments
+    /// are those of the operation, and the call hook is not called.
+    pub async fn search_documents_as_request(
+        &self,
+        options: Option<&SearchDocumentsOptions>,
+    ) -> Result<crate::built_request::BuiltRequest, crate::Error> {
+        let call = self.search_documents_prepared_call(options, None)?;
+        Ok(self.base.build_request(call, None).await?)
+    }
+
+    /// Performs the search_documents operation and returns once the response headers
+    /// arrive, with the body unread and undecoded, so a very large response can be read
+    /// as a stream.
+    pub async fn search_documents_with_streaming_response(
+        &self,
+        options: Option<&SearchDocumentsOptions>,
+    ) -> Result<crate::byte_stream::ByteStream, crate::Error> {
+        let mut call = self.search_documents_prepared_call(options, None)?;
+        Ok(self
+            .base
+            .invoke_api_for_unread_response(call.params())
+            .await?)
+    }
+
+    /// Checks the arguments of the search_documents operation and describes its call,
+    /// for every method that sends or builds it. The request Content-Type the caller
+    /// chose, if any, is checked here; without one the first declared content-type (or
+    /// `application/octet-stream` for a media range) is sent.
+    fn search_documents_prepared_call(
         &self,
         options: Option<&SearchDocumentsOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<DocumentShapes>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<OperationCall, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/search/documents".to_string();
@@ -156,10 +181,10 @@ impl DocumentsApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let ordered_multipart = None;
-        let params = InvokeApiParams {
+        self.base.at_request_url(OperationCall {
             operation: "DocumentsApi.search_documents",
             method: "GET",
-            path: &path,
+            path,
             operation_id: "searchDocuments",
             url_template: "/search/documents",
             query_params,
@@ -169,37 +194,55 @@ impl DocumentsApi {
             multipart,
             ordered_multipart,
             accepts: vec!["application/json"],
-            content_type: request_content_type,
+            content_type: request_content_type.to_string(),
             return_type: "DocumentShapes",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
-             * `security: []` (explicitly unauthenticated). Pass the no-auth
-             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
-             * than falling back to the client-level authenticator, which would
-             * leak the client credential on reflect-style endpoints. */
-            auth: Some(crate::api::base_api::no_auth_sentinel()),
-        };
+             * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
+             * suppress auth entirely rather than fall back to the client-level
+             * authenticator, which would leak the client credential on
+             * reflect-style endpoints. */
+            auth: CallAuth::NoAuth,
+        })
+    }
 
+    /// Sends a prepared call of the search_documents operation and reads its response.
+    async fn search_documents_invoke(
+        &self,
+        mut call: OperationCall,
+    ) -> Result<ApiResult<DocumentShapes>, Box<dyn std::error::Error + Send + Sync>> {
         self.base
-            .invoke_api_for_result::<DocumentShapes>(params)
+            .invoke_api_for_result::<DocumentShapes>(call.params())
             .await
     }
 }
 
 /// The contract of [`DocumentsApi`]: every operation of the Documents API group and its
-/// `_with_http_info` variant. Depend on it (`fn f<A: DocumentsApiTrait>(api: &A)`) to substitute a
+/// variants. Depend on it (`fn f<A: DocumentsApiTrait>(api: &A)`) to substitute a
 /// hand-written fake in your own tests. The futures are not required to be `Send`, because the
 /// per-operation server traits are not.
 pub trait DocumentsApiTrait {
+    /// The `search_documents` operation.
     fn search_documents(
         &self,
         options: Option<&SearchDocumentsOptions>,
     ) -> impl Future<Output = Result<DocumentShapes, crate::Error>>;
+    /// The `search_documents` operation with its status code, headers and body.
     fn search_documents_with_http_info(
         &self,
         options: Option<&SearchDocumentsOptions>,
     ) -> impl Future<Output = Result<ApiResult<DocumentShapes>, crate::Error>>;
+    /// The request of the `search_documents` operation, built and not sent.
+    fn search_documents_as_request(
+        &self,
+        options: Option<&SearchDocumentsOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
+    /// The `search_documents` operation with its body unread and undecoded.
+    fn search_documents_with_streaming_response(
+        &self,
+        options: Option<&SearchDocumentsOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
 }
 
 impl DocumentsApiTrait for DocumentsApi {
@@ -215,5 +258,19 @@ impl DocumentsApiTrait for DocumentsApi {
         options: Option<&SearchDocumentsOptions>,
     ) -> impl Future<Output = Result<ApiResult<DocumentShapes>, crate::Error>> {
         DocumentsApi::search_documents_with_http_info(self, options)
+    }
+
+    fn search_documents_as_request(
+        &self,
+        options: Option<&SearchDocumentsOptions>,
+    ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>> {
+        DocumentsApi::search_documents_as_request(self, options)
+    }
+
+    fn search_documents_with_streaming_response(
+        &self,
+        options: Option<&SearchDocumentsOptions>,
+    ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>> {
+        DocumentsApi::search_documents_with_streaming_response(self, options)
     }
 }

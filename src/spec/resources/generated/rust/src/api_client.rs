@@ -40,6 +40,19 @@ pub enum RequestBody {
     OrderedMultipart(Vec<MultipartValue>),
 }
 
+impl RequestBody {
+    /// Whether the whole body can be sent again, which a retry needs: a single-use
+    /// source, on its own or as a file part, is sent once.
+    pub(crate) fn is_replayable(&self) -> bool {
+        match self {
+            RequestBody::Bytes(_) => true,
+            RequestBody::Source(source) => source.is_replayable(),
+            RequestBody::Multipart(fields) => fields.iter().all(|(_, value)| value.is_replayable()),
+            RequestBody::OrderedMultipart(parts) => parts.iter().all(MultipartValue::is_replayable),
+        }
+    }
+}
+
 /// A single value in a multipart form data body.
 #[derive(Debug, Clone)]
 pub enum MultipartValue {
@@ -212,12 +225,21 @@ pub struct RequestOptions {
     /// request only: `Some(Duration::ZERO)` disables the idle timeout and `None`
     /// keeps the transport's. Only a streaming call reads it.
     pub idle_timeout: Option<std::time::Duration>,
+    /// How many times the transport sends this request again after a retryable
+    /// failure, for an idempotent method: `None` (the default) is
+    /// `TransportOptions::max_retries` and `Some(0)` is never. `BaseApi`, which
+    /// retries an operation call itself, sets `Some(0)`.
+    pub max_retries: Option<u32>,
     /// A cancellation for this request only. It is merged with the client-level
     /// token of `TransportOptions::cancellation_token`: cancelling either one
     /// drops the request in flight, which closes its connection, and the call
     /// fails with [`CancelledException`](crate::errors::CancelledException), never a
     /// timeout. A token already cancelled sends nothing.
     pub cancellation_token: Option<tokio_util::sync::CancellationToken>,
+    /// The names, in any case, of the transport's default headers to leave out of
+    /// this one request. It comes from the `omit_headers` of the call; the headers
+    /// passed with the request are sent whatever their name.
+    pub omit_default_headers: Vec<String>,
 }
 
 impl RequestOptions {
@@ -229,6 +251,12 @@ impl RequestOptions {
     /// Sets the end-to-end deadline shared by the requests of one call.
     pub fn deadline(mut self, value: Option<std::time::Instant>) -> Self {
         self.deadline = value;
+        self
+    }
+
+    /// Sets how many times the transport sends this request again.
+    pub fn max_retries(mut self, value: Option<u32>) -> Self {
+        self.max_retries = value;
         self
     }
 
@@ -256,6 +284,14 @@ impl RequestOptions {
     /// Sets the `no_default_headers` flag.
     pub fn no_default_headers(mut self, value: bool) -> Self {
         self.no_default_headers = value;
+        self
+    }
+
+    /// Leaves the transport's default headers of these names, in any case, out of this
+    /// request. The names of several calls add up.
+    pub fn omit_default_headers(mut self, names: &[&str]) -> Self {
+        self.omit_default_headers
+            .extend(names.iter().map(|name| name.to_string()));
         self
     }
 }
@@ -390,6 +426,29 @@ pub trait ApiClient: Send + Sync {
         None
     }
 
+    /// [`idempotency_header`](Self::idempotency_header) for a call that leaves out the
+    /// default headers named in `omitted`: a default header the call does not send
+    /// holds no key back. The default ignores the names.
+    fn idempotency_header_omitting(&self, _omitted: &[String]) -> Option<String> {
+        self.idempotency_header()
+    }
+
+    /// The name of the header that carries the number of the attempt, for a call that
+    /// leaves out the default headers named in `omitted`. The default is `None`, no
+    /// number; `DefaultApiClient` returns `TransportOptions::attempt_header`, or `None`
+    /// when its own default headers already carry a header of that name.
+    fn attempt_header(&self, _omitted: &[String]) -> Option<String> {
+        None
+    }
+
+    /// Whether the serialized body of a call that leaves out the default headers named
+    /// in `omitted` is sent gzipped. The default is `false`; `DefaultApiClient` returns
+    /// `TransportOptions::compress_requests`, or `false` when its own default headers
+    /// carry a `Content-Encoding`, which says that the caller encodes the bodies.
+    fn compresses_requests(&self, _omitted: &[String]) -> bool {
+        false
+    }
+
     /// The end-to-end timeout of one call, which the retries of that call
     /// share. The default is `None` (no limit known to the caller);
     /// `DefaultApiClient` returns `TransportOptions::timeout`.
@@ -424,6 +483,17 @@ pub(crate) fn insert_header(headers: &mut HashMap<String, String>, name: String,
 /// case-folding.
 pub(crate) fn remove_header(headers: &mut HashMap<String, String>, name: &str) {
     headers.retain(|k, _| !k.eq_ignore_ascii_case(name));
+}
+
+/// `headers` without those that `names` lists, in any case.
+pub(crate) fn without_headers(
+    mut headers: HashMap<String, String>,
+    names: &[String],
+) -> HashMap<String, String> {
+    for name in names {
+        remove_header(&mut headers, name);
+    }
+    headers
 }
 
 #[cfg(test)]
@@ -506,5 +576,8 @@ mod tests {
         assert_eq!(0, client.max_retries());
         assert_eq!(None, client.request_timeout());
         assert_eq!(None, client.idempotency_header());
+        assert_eq!(None, client.idempotency_header_omitting(&[]));
+        assert_eq!(None, client.attempt_header(&[]));
+        assert!(!client.compresses_requests(&[]));
     }
 }

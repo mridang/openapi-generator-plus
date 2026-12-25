@@ -274,6 +274,14 @@ test('the README carries an API information section with the spec metadata', fun
     expect($readme)->toContain('`offset`', '`page`', '`has_more`', '`next_url`');
 })->group('metadata001');
 
+test('the Makefile has the target names that every SDK shares', function (): void {
+    $makefile = (string) file_get_contents(dirname(__DIR__) . '/Makefile');
+
+    foreach (['install', 'build', 'test', 'lint', 'format', 'analyze', 'docs', 'clean'] as $target) {
+        expect($makefile)->toContain("\n" . $target . ':');
+    }
+})->group('metadata040');
+
 test('the README has a Testing your code section that names the interfaces and shows a fake', function (): void {
     $readme = (string) file_get_contents(dirname(__DIR__) . '/README.md');
     $section = strpos($readme, '### Testing your code');
@@ -621,4 +629,14 @@ test('the SDK makefile has an examples target that builds every file under examp
     expect($makefile)->toContain("find examples -name '*.php'");
     expect($makefile)->toContain('vendor/bin/phpstan analyse --no-progress --memory-limit=-1 examples');
 })->group('examples006');
+
+test('the reference has every operation and a call of each one that is not deprecated', function (): void {
+    $operations = preg_match_all('/^\| `\w+` \| `[A-Z]+ /m', (string) file_get_contents(dirname(__DIR__) . '/README.md'));
+    $sections = array_slice(explode("\n### ", (string) file_get_contents(dirname(__DIR__) . '/REFERENCE.md')), 1);
+
+    expect(count($sections))->toBe($operations);
+    foreach ($sections as $section) {
+        expect(str_contains($section, "\n```php file\n"))->toBe(!str_contains($section, "\nDeprecated: "));
+    }
+})->group('examples007');
 {{/phpSupport.examples}}

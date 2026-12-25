@@ -1,0 +1,12 @@
+
+  @impl true
+  def {{vendorExtensions.op.asRequestName}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{vendorExtensions.op.asRequestName}}, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
+    {:error, failure()}
+  end
+
+  @impl true
+  def {{vendorExtensions.ex.asRequestBangName}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{vendorExtensions.ex.asRequestBangName}}, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
+    raise failure()
+  end

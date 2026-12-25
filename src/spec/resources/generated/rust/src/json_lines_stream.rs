@@ -153,11 +153,6 @@ impl<T> JsonLinesStream<T> {
         self.source.headers()
     }
 
-    /// The number of lines read so far, blank ones included.
-    pub fn lines_read(&self) -> u64 {
-        self.line_number
-    }
-
     /// Folds one line into the open record. Returns the number and text of the record
     /// that the line closed, if any; `Err` when content comes before the first RS.
     fn take_record(&mut self, line: String) -> Result<Option<(u64, String)>, ()> {

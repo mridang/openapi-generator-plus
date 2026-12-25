@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.dart;
 
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
 import java.util.StringJoiner;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.PresenceSyntax;
@@ -116,16 +117,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 CodegenConstants.PACKAGE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
                 "Version of the generated Dart package (default: 1.0.0).").defaultValue("1.0.0"));
-        cliOptions.add(CliOption.newString("repositoryUrl",
-                "Source repository URL, written to the pubspec repository field and the README."));
-        cliOptions.add(CliOption.newString("homepageUrl",
-                "Project homepage URL, written to the pubspec homepage field and the README."));
-        cliOptions.add(CliOption.newString("documentationUrl",
-                "Documentation URL, written to the pubspec documentation field and the README."));
-        cliOptions.add(CliOption.newString("issueTrackerUrl",
-                "Issue tracker URL, written to the pubspec issue_tracker field and the README."));
-        cliOptions.add(CliOption.newString("authors",
-                "Authors, written to the README (a pubspec has no authors field)."));
     }
 
     @Override
@@ -247,6 +238,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         
             filePlan.add("readme.mustache", "", "README.md");
             filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("reference.mustache", "", "REFERENCE.md");
             filePlan.add("configuration.mustache", srcDir, "configuration.dart");
             filePlan.add("transport_options.mustache", srcDir, "transport_options.dart");
             filePlan.add("server_configuration.mustache", srcDir, "server_configuration.dart");
@@ -293,6 +285,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             filePlan.add("retry_info.mustache", srcDir, "retry_info.dart");
             filePlan.add("api_response.mustache", srcDir, "api_http_response.dart");
             filePlan.add("api_result.mustache", srcDir, "api_result.dart");
+            filePlan.add("built_request.mustache", srcDir, "built_request.dart");
             filePlan.add("api_stream_response.mustache", srcDir, "api_stream_response.dart");
             filePlan.add("body_source.mustache", srcDir, "body_source.dart");
             filePlan.add("body_source_files_io.mustache", srcDir, "body_source_files_io.dart");
@@ -731,6 +724,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         if (node instanceof TypeNode.MapOf mapOf && generated != null) {
             return "deserializeMapFromJson(body, " + elementDecoder(mapOf.value(), generated)
                     + ") as " + type;
+        }
+        if (node instanceof TypeNode.Scalar scalar && scalar.kind() == TypeNode.ScalarKind.BYTES) {
+            return "decodeBody(body, (e) => decodeBase64(e as String))";
         }
         return "deserializeRaw(body) as " + type;
     }
@@ -1512,7 +1508,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
         final List<String> imports = DartSchemeArguments.IMPORTS.of(spec);
         final String constructorSig = DartSchemeArguments.SIGNATURE.joined(spec);
-        final String superCall = DartSchemeArguments.SUPER.joined(spec);
         /* D191: authoauthtwodevice706 builds the first device authorization wrapper. */
         if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION && claimFirstScheme("device", spec)) {
             final Map<String, Object> entry = new HashMap<>();
@@ -1536,6 +1531,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 metadataUrlSchemes.add(entry);
             }
         }
+        final String superCall = DartSchemeArguments.SUPER.joined(spec, environmentNames(ctx.get("envVars")));
         ctx.put("envVars", environmentArguments(spec.baseClass(), ctx.get("envVars")));
         ctx.put("imports", imports);
         ctx.put("constructorSignature", constructorSig);
@@ -1547,8 +1543,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     /**
      * Names, for each environment variable a scheme's credential field reads (F862), the
      * constructor argument of the base authenticator that takes the variable name, so the
-     * per-scheme template can pass {@code usernameVariable: 'NAME'}. The basic, bearer and API
-     * key authenticators and the OAuth2 and OpenID Connect ones (#119) read the environment.
+     * per-scheme template can pass {@code usernameVariable: 'NAME'}. Only the basic, digest,
+     * bearer and API key authenticators read the environment; the wrapper of an OAuth 2 or OpenID
+     * Connect scheme reads it itself, in {@link DartSchemeArguments#SUPER} (D422).
      *
      * @param baseClass the base authenticator class of the scheme
      * @param shared the scheme's entries from the shared generator ({@code field}, {@code envName})
@@ -1574,8 +1571,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             } else if (("BearerAuthenticator".equals(baseClass) && "token".equals(field))
                     || ("ApiKeyAuthenticator".equals(baseClass) && "apiKey".equals(field))) {
                 arg = "environmentVariable";
-            } else if (isOAuthBase(baseClass) && oauthVariableArgument(field) != null) {
-                arg = oauthVariableArgument(field);
             } else {
                 continue;
             }
@@ -1586,22 +1581,22 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return out;
     }
 
-    /** Reports whether {@code baseClass} is an OAuth2 or OpenID Connect authenticator. */
-    private static boolean isOAuthBase(final String baseClass) {
-        return baseClass.startsWith("OAuth2") || "OpenIdConnectAuthenticator".equals(baseClass);
-    }
-
-    /** The base authenticator argument that names the variable of an OAuth credential field. */
-    @Nullable
-    private static String oauthVariableArgument(final String field) {
-        return switch (field) {
-            case "clientId" -> "clientIdVariable";
-            case "clientSecret" -> "clientSecretVariable";
-            case "username" -> "usernameVariable";
-            case "password" -> "passwordVariable";
-            case "redirectUri" -> "redirectUriVariable";
-            default -> null;
-        };
+    /**
+     * The environment variable of each credential field of a scheme.
+     *
+     * @param shared the scheme's entries from the shared generator ({@code field}, {@code envName})
+     * @return the variable by field name; empty for a scheme that reads none
+     */
+    static Map<String, String> environmentNames(@Nullable final Object shared) {
+        final Map<String, String> names = new HashMap<>();
+        if (shared instanceof final List<?> entries) {
+            for (final Object item : entries) {
+                if (item instanceof final Map<?, ?> entry) {
+                    names.put(String.valueOf(entry.get("field")), String.valueOf(entry.get("envName")));
+                }
+            }
+        }
+        return names;
     }
 
     static String formatDartScopes(@Nullable Map<String, String> scopes) {
@@ -1901,5 +1896,24 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 .form("parameter", "*?", "%{type}? %{name}")
                 .form("pageArgument", "*", "%{name}")
                 .form("pageArgument", "options", "pageOptions");
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("*?", "null")
+                .everyArgument()
+                .parameter("*", "%{type} %{name}")
+                .options("%{type}(%{fields})", "%{name}: %{value}")
+                .imports(BetterDartCodegen::referenceImports);
+    }
+
+    /** The library import of an example that names a byte list. */
+    private static List<String> referenceImports(List<String> values, List<String> types) {
+        final List<String> code = new ArrayList<>(values);
+        code.addAll(types);
+        return ReferenceSyntax.namesIn(code, "Uint8List"::equals).isEmpty()
+                ? List.of() : List.of("import 'dart:typed_data';");
     }
 }

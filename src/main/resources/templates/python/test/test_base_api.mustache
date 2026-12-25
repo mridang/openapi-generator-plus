@@ -1,5 +1,6 @@
 {{>api_info}}
 import asyncio
+import gzip
 import inspect
 import io
 import pytest
@@ -13,20 +14,17 @@ from decimal import Decimal
 from email.utils import formatdate
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, Iterator, Optional, Union, cast
-from urllib.parse import parse_qsl, urlsplit
 
 from urllib3._collections import HTTPHeaderDict
 from urllib3.exceptions import ProtocolError
 
-from {{packageName}}.api.base_api import BaseApi, NO_AUTH, _NoAuth, _RequestCall
+from {{packageName}}.api.base_api import BaseApi, NO_AUTH, _ApiCall, _NoAuth, _RequestCall
 from {{packageName}}.api.pet_api import PetApi
 from {{packageName}}.api.store_api import StoreApi
 from {{packageName}}.api.options.find_pets_by_status_options import FindPetsByStatusOptions
 from {{packageName}}.api.options.attach_pet_files_options import AttachPetFilesOptions
 from {{packageName}}.api.options.attach_pet_image_options import AttachPetImageOptions
 from {{packageName}}.api.options.set_pet_preferences_options import SetPetPreferencesOptions
-from {{packageName}}.api.options.list_pet_catalog_options import ListPetCatalogOptions
-from {{packageName}}.api.options.list_pet_feed_options import ListPetFeedOptions
 from {{packageName}}.api.options.reserve_stock_options import ReserveStockOptions
 from {{modelPackage}}.reservation import Reservation
 from {{modelPackage}}.reservation_receipt import ReservationReceipt
@@ -34,12 +32,11 @@ from {{modelPackage}}.allowance import Allowance
 from {{modelPackage}}.allowance_badge import AllowanceBadge
 from {{modelPackage}}.allowance_tier import AllowanceTier
 from {{modelPackage}}.pet import Pet
-from {{modelPackage}}.pet_catalog_page import PetCatalogPage
-from {{packageName}}.page import Page
 from {{packageName}}.call_hook import CallInfo, CallObserver, CallOutcome, RetryInfo, chain
 from {{packageName}}.configuration import Configuration
 from {{packageName}}.default_api_client import DefaultApiClient
 from {{packageName}}.transport_options import TransportOptions
+from {{packageName}}.value_serializer import ValueSerializer
 from {{packageName}}.api_client import ApiClient
 from {{packageName}}.auth.authenticator import Authenticator
 from {{packageName}}.auth.oauth.oauth2_client_credentials_authenticator import OAuth2ClientCredentialsAuthenticator
@@ -53,13 +50,11 @@ from {{packageName}}.errors import ApiException, NetworkException, {{rootErrorCl
 from {{packageName}}.errors.network_timeout_exception import NetworkTimeoutException
 from {{packageName}}.errors.service_unavailable_exception import ServiceUnavailableException
 from {{packageName}}.errors.stream_exception import StreamException
-from {{packageName}}.errors.pagination_exception import PaginationException
-from {{packageName}}.link_header import next_link
-from {{packageName}}.paginator import Paginator
 from {{packageName}}.errors.bad_gateway_exception import BadGatewayException
 from {{packageName}}.errors.client_exception import ClientException
 from {{packageName}}.errors.server_exception import ServerException
 from {{packageName}}.errors.bad_request_exception import BadRequestException
+from {{packageName}}.errors.unsupported_media_type_exception import UnsupportedMediaTypeException
 from {{packageName}}.errors.unauthorized_exception import UnauthorizedException
 from {{packageName}}.errors.forbidden_exception import ForbiddenException
 from {{packageName}}.errors.not_found_exception import NotFoundException
@@ -87,7 +82,7 @@ class CapturingApiClient:
         self.captured_headers: dict[str, str] = {}
         self.captured_body: Any = None
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         self.captured_url = url
         self.captured_headers = headers
         self.captured_body = body
@@ -102,18 +97,18 @@ class StubApi(BaseApi):
                    accepts: list[str], content_type: str,
                    return_type: Optional[str], auth: Union[Authenticator, _NoAuth, None] = None,
                    operation_name: str = '') -> Any:
-        return await self._invoke_api(
+        return await self._invoke_api(_ApiCall(
             method, path, query_params, header_params, body,
-            accepts, content_type, return_type, auth, operation_name=operation_name)
+            accepts, content_type, return_type, auth, operation_name=operation_name))
 
     async def call_result(self, method: str, path: str, query_params: dict[str, Any],
                           header_params: dict[str, str], body: Any,
                           accepts: list[str], content_type: str,
                           return_type: Optional[str], auth: Union[Authenticator, _NoAuth, None] = None,
                           request_options: Any = None, **extra: Any) -> Any:
-        return await self._invoke_api_for_result(
+        return await self._invoke_api_for_result(_ApiCall(
             method, path, query_params, header_params, body,
-            accepts, content_type, return_type, auth, request_options=request_options, **extra)
+            accepts, content_type, return_type, auth, request_options=request_options, **extra))
 
 
 class StubAuthenticator(Authenticator):
@@ -333,7 +328,7 @@ class _FailingApiClient(ApiClient):
         self._status = status
         self._error = error
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         if self._error is not None:
             raise self._error
         return ApiHttpResponse(status_code=self._status, body='{}', headers=ResponseHeaders({}))
@@ -402,7 +397,7 @@ class _BlockingApiClient(ApiClient):
     def __init__(self) -> None:
         self.release = threading.Event()
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         self.release.wait(5)
         return ApiHttpResponse(status_code=200, body='{}', headers=ResponseHeaders({}))
 
@@ -461,7 +456,7 @@ class _ScriptedApiClient(ApiClient):
         self._responses = list(responses)
         self.sent: list[dict[str, str]] = []
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         self.sent.append(dict(headers))
         return self._responses.pop(0) if len(self._responses) > 1 else self._responses[0]
 
@@ -476,7 +471,7 @@ class _DeadlineCapturingClient(DefaultApiClient):
         super().__init__(TransportOptions.builder().timeout(10000).max_retries(0).build())
         self.deadline: Optional[float] = None
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, handle: Any = None, deadline: Optional[float] = None, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, handle: Any = None, deadline: Optional[float] = None, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         self.deadline = deadline
         return ApiHttpResponse(status_code=200, body='{}', headers=ResponseHeaders({'content-type': 'application/json'}))
 
@@ -604,7 +599,7 @@ class TestPerCallOptions:
             def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None,
                              no_redirect: bool = False, handle: Any = None, deadline: Any = None,
                              *,
-                             no_default_headers: bool = False,
+                             no_default_headers: bool = False, omit_default_headers: Any = (),
             ) -> ApiHttpResponse:
                 seen['handle'] = handle
                 seen['headers'] = dict(headers)
@@ -867,6 +862,15 @@ class TestQuerySerialization:
         assert 'limit=10' in client.captured_url
         assert 'limit=10.0' not in client.captured_url
 
+    @pytest.mark.bhv("serializationwire514")
+    async def test_an_exploded_object_field_named_like_another_query_parameter_leaves_both_pairs(self) -> None:
+        client = CapturingApiClient()
+        stub = StubApi(api_client=client, config=Configuration(base_url='http://localhost'))
+        styled = ValueSerializer.serialize_styled('criteria', {'breed': 'pug', 'limit': 1}, 'query', 'object', None, 'form', True)
+        query = {**ValueSerializer.query_entries('criteria', styled), **ValueSerializer.query_entries('limit', '2')}
+        await stub.call('GET', '/test/echo', query, {}, None, ['application/json'], 'application/json', None)
+        assert client.captured_url == 'http://localhost/test/echo?breed=pug&limit=1&limit=2'
+
     @pytest.mark.bhv("serializationwire015")
     async def test_a_call_with_no_query_parameters_sends_no_query_string(self) -> None:
         client = CapturingApiClient()
@@ -1056,7 +1060,7 @@ class TestAuthInjection:
         release = threading.Event()
 
         class _BlockingTokenClient(ApiClient):
-            def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+            def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
                 started.set()
                 release.wait(5)
                 return _json(200, '{"access_token":"tok","expires_in":3600}')
@@ -1352,6 +1356,21 @@ class TestSchemeCredentials:
 
         assert client.captured_headers['X-Bearer'] == 'bearer-cred'
         assert client.captured_headers['X-Key'] == 'api-key-cred'
+
+    @pytest.mark.bhv("langpython861")
+    async def test_credential_cookies_keep_the_order_of_the_requirement_and_an_empty_cookie_header_counts_as_absent(
+        self,
+    ) -> None:
+        schemes = {
+            'petStoreBearer': StubAuthenticator(cookies={'zCookie': '1'}),
+            'apiKeyHeader': StubAuthenticator(cookies={'aCookie': '2'}),
+        }
+        client = JsonReplyApiClient('{}')
+        config = Configuration(base_url='http://localhost', default_headers={'Cookie': ''})
+
+        await StoreApi(api_client=client, config=config, scheme_authenticators=schemes).get_audit_trail()
+
+        assert client.captured_headers['Cookie'] == 'zCookie=1; aCookie=2'
 
     @pytest.mark.bhv("misc197")
     async def test_an_operation_whose_schemes_the_client_does_not_hold_is_served_by_the_default_authenticator(self) -> None:
@@ -1796,7 +1815,7 @@ class TestBodySerialization:
 class PlainTextApiClient(CapturingApiClient):
     """API client that returns a plain-text response instead of JSON."""
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(status_code=200, body='hello', headers=ResponseHeaders({'Content-Type': 'text/plain'}))
 
@@ -1804,7 +1823,7 @@ class PlainTextApiClient(CapturingApiClient):
 class MalformedJsonApiClient(CapturingApiClient):
     """API client that returns a 2xx with a malformed JSON body."""
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(status_code=200, body='{"id": 1, ', headers=ResponseHeaders({'Content-Type': 'application/json'}))
 
@@ -1812,7 +1831,7 @@ class MalformedJsonApiClient(CapturingApiClient):
 class BlankBodyApiClient(CapturingApiClient):
     """API client that returns a 2xx whose JSON body is only white space."""
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(status_code=200, body=' \n', headers=ResponseHeaders({'Content-Type': 'application/json'}))
 
@@ -1820,7 +1839,7 @@ class BlankBodyApiClient(CapturingApiClient):
 class VendorJsonApiClient(CapturingApiClient):
     """API client that returns a vendor JSON response (application/problem+json)."""
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(status_code=200, body='{"title":"Not Found"}', headers=ResponseHeaders({'Content-Type': 'application/problem+json'}))
 
@@ -1830,7 +1849,7 @@ class TestContentTypeDeserialization:
     @pytest.mark.bhv("operations161")
     async def test_a_text_plain_response_is_returned_as_raw_text_and_never_decoded_even_if_it_looks_like_base64(self) -> None:
         class _Base64LookingText(CapturingApiClient):
-            def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+            def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
                 super().send_request(method, url, headers, body)
                 return ApiHttpResponse(status_code=200, body='aGVsbG8=', headers=ResponseHeaders({'Content-Type': 'text/plain'}))
 
@@ -1883,7 +1902,7 @@ class TestContentTypeDeserialization:
         assert excinfo.value.request_method == 'GET'
         assert excinfo.value.request_path == '/test/echo'
 
-    @pytest.mark.bhv("langpython240")
+    @pytest.mark.bhv("serializationwire515")
     async def test_a_success_body_of_only_white_space_goes_to_the_decoder_and_fails(self) -> None:
         stub = StubApi(api_client=BlankBodyApiClient(), config=Configuration(base_url='http://localhost'))
         with pytest.raises(SerializationException) as excinfo:
@@ -1917,7 +1936,7 @@ class TestContentTypeDeserialization:
 class ByteJsonApiClient(CapturingApiClient):
     """API client returning a top-level `format: byte` value as application/json."""
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(status_code=200, body='"dGVzdC1pbWFnZQ=="', headers=ResponseHeaders({'Content-Type': 'application/json'}))
 
@@ -2032,6 +2051,30 @@ class TestDateOnlyParamsSerializeWithoutTime:
         assert (
             b'Content-Disposition: form-data; name="file"; filename="file"\r\n'
             b'Content-Type: application/octet-stream\r\n\r\n\x89PNG\r\n'
+        ) in wire
+
+    @pytest.mark.bhv("langpython862")
+    async def test_a_nested_multipart_part_keeps_the_property_order_and_ends_with_its_delimiter_and_a_blank_line(
+        self,
+    ) -> None:
+        from {{modelPackage}}.medication import Medication
+        from {{packageName}}.value_serializer import EncodedPart, NestedEncoding
+
+        pool = _ScriptedPool(_FakeResponse(200, {'content-type': 'application/json'}, b'{}'))
+        client = DefaultApiClient(TransportOptions.builder().max_retries(0).build(), pool_manager=pool)
+        part = EncodedPart(Medication(drugName='1', dosage='2'), 'multipart/mixed', {}, NestedEncoding({}, [], None))
+
+        client.send_request(
+            'POST', 'https://example.test/items', {'Content-Type': 'multipart/form-data'}, {'outer': part}
+        )
+
+        wire = pool.seen_bodies[0].decode()
+        found = re.search(r'multipart/mixed; boundary="?([0-9a-f-]{36})', wire)
+        assert found is not None, wire
+        inner = found.group(1)
+        assert (
+            f'\r\n\r\n--{inner}\r\nContent-Disposition: form-data; name="drugName"\r\n\r\n1\r\n'
+            f'--{inner}\r\nContent-Disposition: form-data; name="dosage"\r\n\r\n2\r\n--{inner}--\r\n\r\n--'
         ) in wire
 
     @pytest.mark.bhv("serializationwire504")
@@ -2241,7 +2284,7 @@ class BinaryOctetStreamApiClient(CapturingApiClient):
         super().__init__()
         self._encoded_body = encoded_body
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(status_code=200, body=self._encoded_body, headers=ResponseHeaders({'Content-Type': 'application/octet-stream'}))
 
@@ -2253,7 +2296,7 @@ class ImagePngApiClient(CapturingApiClient):
         super().__init__()
         self._encoded_body = encoded_body
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(status_code=200, body=self._encoded_body, headers=ResponseHeaders({'Content-Type': 'image/png'}))
 
@@ -2265,7 +2308,7 @@ class _ScriptedJsonClient(CapturingApiClient):
         super().__init__()
         self._answer = body
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(status_code=200, body=self._answer, headers=ResponseHeaders({'Content-Type': 'application/json'}))
 
@@ -2273,7 +2316,7 @@ class _ScriptedJsonClient(CapturingApiClient):
 class EmptyBinaryApiClient(CapturingApiClient):
     """API client that returns an empty application/octet-stream response."""
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(status_code=200, body='', headers=ResponseHeaders({'Content-Type': 'application/octet-stream'}))
 
@@ -2451,7 +2494,7 @@ class JsonReplyApiClient(CapturingApiClient):
         body: Any = None,
         no_redirect: bool = False,
         *,
-        no_default_headers: bool = False,
+        no_default_headers: bool = False, omit_default_headers: Any = (),
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -2746,6 +2789,8 @@ class ScriptedServer:
         self.script = script
         self.requests: list[dict[str, str]] = []
         self.bodies: list[str] = []
+        self.raw_bodies: list[bytes] = []
+        self.lines: list[str] = []
         self.paths: list[str] = []
         self._lock = threading.Lock()
         owner = self
@@ -2753,10 +2798,12 @@ class ScriptedServer:
         class Handler(BaseHTTPRequestHandler):
             def handle_any(self) -> None:
                 length = int(self.headers.get('Content-Length') or 0)
-                received = self.rfile.read(length).decode('utf-8') if length else ''
+                raw = self.rfile.read(length) if length else b''
                 with owner._lock:
                     owner.requests.append({k.lower(): v for k, v in self.headers.items()})
-                    owner.bodies.append(received)
+                    owner.bodies.append(raw.decode('utf-8', errors='replace'))
+                    owner.raw_bodies.append(raw)
+                    owner.lines.append(f'{self.command} {self.path}')
                     owner.paths.append(self.path)
                     reply = owner.script[min(len(owner.requests), len(owner.script)) - 1]
                 if reply is None:
@@ -3522,6 +3569,11 @@ class TestUnauthorizedReplay:
 
         assert len(server.requests) == 1
 
+        busy = scripted((503, _SOON, '{}'), _OK)
+        with pytest.raises(ServiceUnavailableException):
+            await self._call(_retry_api(busy), OAuthStubAuthenticator(fail_second_fetch=True))
+        assert len(busy.requests) == 1
+
     @pytest.mark.bhv("langpython241")
     async def test_the_replay_after_a_401_goes_on_with_the_retry_count_of_the_call(self, scripted: Any) -> None:
         busy: Reply = (503, _SOON, '{}')
@@ -4275,6 +4327,190 @@ class TestIdempotencyKey:
             assert len(set(keys)) == 2, method
 
 
+class _TokenAuthenticator(StubAuthenticator):
+    """A credential whose token can be dropped, for the replay after a 401."""
+
+    def invalidate_access_token(self) -> None:
+        return None
+
+
+@dataclass
+class _ControlledCall:
+    """One call through a real server, with the options that the request controls read."""
+
+    method: str = 'GET'
+    body: Any = None
+    content_type: str = 'application/json'
+    attempts: bool = False
+    compress: bool = False
+    transport_headers: dict[str, str] = field(default_factory=dict)
+    config_headers: dict[str, str] = field(default_factory=dict)
+    call_headers: Optional[dict[str, str]] = None
+    max_retries: Optional[int] = None
+    authenticator: Optional[Authenticator] = None
+    hook: Any = None
+    stream: bool = False
+
+    async def send(self, server: ScriptedServer) -> Any:
+        builder = TransportOptions.builder().default_headers(self.transport_headers).compress_requests(self.compress)
+        if self.attempts:
+            builder.attempt_header('{{{requestControls.exampleAttemptHeader}}}')
+        config = Configuration(base_url=server.url, default_headers=self.config_headers, call_hook=self.hook)
+        options = FindPetsByStatusOptions(headers=self.call_headers, max_retries=self.max_retries)
+        with DefaultApiClient(builder.build()) as client:
+            if not self.stream:
+                return await StubApi(api_client=client, config=config).call_result(
+                    self.method, '/things', {}, {}, self.body, ['application/json'], self.content_type, None,
+                    self.authenticator, request_options=options,
+                )
+            opened = await _StreamApi(api_client=client, config=config).stream(
+                self.method, '/things', self.authenticator, body=self.body, content_type=self.content_type,
+                request_options=options,
+            )
+            assert opened.data is not None
+            opened.data.close()
+            return opened
+
+
+def _values(server: ScriptedServer, name: str) -> list[str]:
+    """The value of one header in every request that carried it."""
+    return [headers[name.lower()] for headers in server.requests if name.lower() in headers]
+
+
+class TestAttemptHeader:
+    NAME = '{{{requestControls.exampleAttemptHeader}}}'
+
+    @pytest.mark.parametrize('stream', [False, True])
+    @pytest.mark.bhv("retries960")
+    async def test_with_the_attempt_header_set_every_send_carries_the_number_of_its_attempt_which_the_retry_notification_reports(
+        self, scripted: Any, stream: bool
+    ) -> None:
+        busy = (503, _SOON, '{}')
+        server = scripted(busy, busy, _OK)
+        hook = _RecordingHook()
+        await _ControlledCall(attempts=True, hook=hook, stream=stream).send(server)
+        assert _values(server, self.NAME) == ['1', '2', '3']
+        assert [info.attempt for info in hook.retries] == [1, 2]
+        assert hook.seen[0][self.NAME] == '1'
+
+        # The replay after a 401 starts at 1 again, and a redirect hop carries the number of its attempt.
+        server = scripted(busy, (401, {}, '{}'), (307, {'Location': '/moved'}, ''), _OK)
+        await _ControlledCall(attempts=True, authenticator=_TokenAuthenticator(), stream=stream).send(server)
+        assert _values(server, self.NAME) == ['1', '2', '1', '1']
+
+    @pytest.mark.bhv("retries961")
+    async def test_without_the_attempt_header_no_number_is_sent_and_a_header_of_the_caller_is_kept_on_every_attempt(
+        self, scripted: Any
+    ) -> None:
+        busy = (503, _SOON, '{}')
+        server = scripted(busy, _OK)
+        await _ControlledCall().send(server)
+        assert len(server.requests) == 2
+        assert _values(server, self.NAME) == []
+
+        mine = {self.NAME.upper(): 'mine'}
+        sources = {
+            'transport default': _ControlledCall(attempts=True, transport_headers=mine),
+            'configuration default': _ControlledCall(attempts=True, config_headers=mine),
+            'per call': _ControlledCall(attempts=True, call_headers=mine),
+        }
+        for source, call in sources.items():
+            server = scripted(busy, _OK)
+            await call.send(server)
+            assert _values(server, self.NAME) == ['mine', 'mine'], source
+
+
+class TestCompressedRequests:
+    @pytest.mark.parametrize('stream', [False, True])
+    @pytest.mark.bhv("transport960")
+    async def test_a_serialised_body_is_sent_gzipped_only_with_the_option_and_only_when_there_is_one(
+        self, scripted: Any, stream: bool
+    ) -> None:
+        body = {'note': 'gzip ' * 200}
+        plain = '{"note":"' + body['note'] + '"}'
+        server = scripted((503, _SOON, '{}'), _OK)
+        await _ControlledCall('PUT', body, compress=True, stream=stream).send(server)
+        assert _values(server, 'Content-Encoding') == ['gzip', 'gzip']
+        assert gzip.decompress(server.raw_bodies[0]).decode('utf-8') == plain
+        assert server.raw_bodies[0] == server.raw_bodies[1]
+        assert len(server.raw_bodies[0]) < len(plain)
+        assert server.requests[0]['content-length'] == str(len(server.raw_bodies[0]))
+
+        for content_type, value, text in (
+            ('text/plain', 'some text', 'some text'),
+            ('application/x-www-form-urlencoded', {'a': 'b c'}, 'a=b+c'),
+        ):
+            server = scripted(_OK)
+            await _ControlledCall('POST', value, content_type, compress=True, stream=stream).send(server)
+            assert gzip.decompress(server.raw_bodies[0]).decode('utf-8') == text, content_type
+
+        for name, call in {
+            'without the option': _ControlledCall('PUT', body, stream=stream),
+            'without a body': _ControlledCall(compress=True, stream=stream),
+        }.items():
+            server = scripted(_OK)
+            await call.send(server)
+            assert _values(server, 'Content-Encoding') == [], name
+
+        # The body does not cross a 303, so its encoding does not either.
+        server = scripted((303, {'Location': '/other'}, ''), _OK)
+        await _ControlledCall('POST', body, compress=True, stream=stream).send(server)
+        assert server.lines == ['POST /things', 'GET /other']
+        assert _values(server, 'Content-Encoding') == ['gzip']
+
+    @pytest.mark.parametrize('stream', [False, True])
+    @pytest.mark.bhv("transport961")
+    async def test_a_415_on_a_compressed_body_is_answered_by_one_send_of_the_plain_body_and_a_415_on_that_is_the_error(
+        self, scripted: Any, stream: bool
+    ) -> None:
+        refused: Reply = (415, {}, '{}')
+        hook = _RecordingHook()
+        call = _ControlledCall(
+            'POST', {'name': 'rex'}, attempts=True, compress=True, max_retries=0, hook=hook, stream=stream
+        )
+        server = scripted(refused, _OK)
+        await call.send(server)
+        assert _values(server, 'Content-Encoding') == ['gzip']
+        assert len(server.bodies) == 2
+        assert server.bodies[1] == '{"name":"rex"}'
+        assert _values(server, '{{{requestControls.exampleAttemptHeader}}}') == ['1', '1']
+        assert hook.retries == []
+
+        server = scripted(refused)
+        with pytest.raises(UnsupportedMediaTypeException):
+            await call.send(server)
+        assert len(server.requests) == 2
+
+    @pytest.mark.bhv("transport962")
+    async def test_a_body_source_a_multipart_body_and_a_call_with_its_own_content_encoding_are_not_compressed(
+        self, scripted: Any
+    ) -> None:
+        text = 'plain ' * 200
+        server = scripted(_OK)
+        source = BodySource.of(text.encode('utf-8'))
+        await _ControlledCall('PUT', source, 'application/octet-stream', compress=True).send(server)
+        assert _values(server, 'Content-Encoding') == []
+        assert server.bodies == [text]
+
+        for parts in ({'note': text}, {'note': text, 'file': source}):
+            server = scripted(_OK)
+            await _ControlledCall('POST', parts, 'multipart/form-data', compress=True).send(server)
+            assert _values(server, 'Content-Encoding') == []
+            assert text in server.bodies[0]
+
+        mine = {'content-encoding': 'x-mine'}
+        sources = {
+            'transport default': _ControlledCall('PUT', {'name': 'rex'}, compress=True, transport_headers=mine),
+            'configuration default': _ControlledCall('PUT', {'name': 'rex'}, compress=True, config_headers=mine),
+            'per call': _ControlledCall('PUT', {'name': 'rex'}, compress=True, call_headers=mine),
+        }
+        for name, call in sources.items():
+            server = scripted(_OK)
+            await call.send(server)
+            assert _values(server, 'Content-Encoding') == ['x-mine'], name
+            assert server.bodies == ['{"name":"rex"}'], name
+
+
 class _FakeResponse:
     def __init__(self, status: int, headers: dict[str, str], data: bytes = b'') -> None:
         self.status = status
@@ -4607,10 +4843,20 @@ class _StreamApi(BaseApi):
     """Concrete subclass exposing the stream invocation for direct testing."""
 
     async def stream(
-        self, method: str, path: str, auth: Union[Authenticator, _NoAuth, None] = None, **extra: Any
+        self,
+        method: str,
+        path: str,
+        auth: Union[Authenticator, _NoAuth, None] = None,
+        idle_timeout: Optional[int] = None,
+        body: Any = None,
+        content_type: str = 'application/json',
+        **extra: Any,
     ) -> 'ApiResult[ByteStream]':
         return await self._invoke_api_for_stream(
-            method, path, {}, {}, None, ['application/octet-stream'], 'application/json', auth, **extra
+            _ApiCall(
+                method, path, {}, {}, body, ['application/octet-stream'], content_type, auth=auth, **extra
+            ),
+            idle_timeout,
         )
 
     async def events(
@@ -4620,7 +4866,9 @@ class _StreamApi(BaseApi):
         auth: Union[Authenticator, _NoAuth, None] = None,
     ) -> SseStream[Any]:
         return await self._invoke_api_for_sse(
-            'GET', '/items/events', {}, header_params, None, ['text/event-stream'], 'application/json', auth,
+            _ApiCall(
+                'GET', '/items/events', {}, header_params, None, ['text/event-stream'], 'application/json', auth=auth
+            ),
             stream_options=stream_options,
         )
 
@@ -4628,7 +4876,7 @@ class _StreamApi(BaseApi):
         self, method: str, path: str, auth: Union[Authenticator, _NoAuth, None] = None
     ) -> Any:
         return await self._invoke_api(
-            method, path, {}, {}, None, ['application/octet-stream'], 'application/json', 'str', auth
+            _ApiCall(method, path, {}, {}, None, ['application/octet-stream'], 'application/json', 'str', auth)
         )
 
 
@@ -4659,12 +4907,12 @@ class _ScriptedStreamingClient:
         self.opened: list[_CloseTrackingBody] = []
 
     def send_request(
-        self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False
+        self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()
     ) -> ApiHttpResponse:
         return ApiHttpResponse(status_code=200, body='{}', headers=ResponseHeaders({'content-type': 'application/json'}))
 
     def send_streaming(
-        self, method: str, url: str, headers: dict[str, str], body: Any = None, idle_timeout: Optional[int] = None
+        self, method: str, url: str, headers: dict[str, str], body: Any = None, idle_timeout: Optional[int] = None, *, omit_default_headers: Any = ()
     ) -> ApiStreamResponse:
         status = self._statuses[min(len(self.stream_headers), len(self._statuses) - 1)]
         self.stream_headers.append(dict(headers))
@@ -4683,7 +4931,7 @@ class _BufferedOnlyClient:
         self.sent_url = ''
 
     def send_request(
-        self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False
+        self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()
     ) -> ApiHttpResponse:
         self.sent_url = url
         return ApiHttpResponse(status_code=200, body='ok', headers=ResponseHeaders({'content-type': 'text/plain'}))
@@ -4903,12 +5151,12 @@ class _EventStreamClient:
         self._bodies = bodies
 
     def send_request(
-        self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False
+        self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()
     ) -> ApiHttpResponse:
         raise NotImplementedError
 
     def send_streaming(
-        self, method: str, url: str, headers: dict[str, str], body: Any = None, idle_timeout: Optional[int] = None
+        self, method: str, url: str, headers: dict[str, str], body: Any = None, idle_timeout: Optional[int] = None, *, omit_default_headers: Any = ()
     ) -> ApiStreamResponse:
         text = self._bodies[min(len(self.sent_headers), len(self._bodies) - 1)]
         self.sent_headers.append(dict(headers))
@@ -4993,700 +5241,6 @@ class TestEventStreams:
         assert _header_of(client.sent_headers[2], 'Last-Event-ID') == '5'
 
 
-class _SeenRequest:
-    """One request a paged-list server saw: the path, the decoded query and the headers (lower-cased names)."""
-
-    def __init__(self, head: str) -> None:
-        request_line, _, rest = head.partition('\r\n')
-        target = urlsplit(request_line.split(' ')[1])
-        self.path = target.path
-        self.query = dict(parse_qsl(target.query, keep_blank_values=True))
-        self.headers = _request_headers(head)
-
-    def param(self, name: str) -> Optional[str]:
-        return self.query.get(name)
-
-
-@dataclass
-class _PagedReply:
-    """What a paged-list server answers: a status, a JSON body, extra headers and a delay before it answers."""
-
-    body: str = '{}'
-    status: int = 200
-    headers: dict[str, str] = field(default_factory=dict)
-    delay: float = 0.0
-
-
-class _PagedServer:
-    """An in-process server whose answer depends on the request it gets and on how many it has had, which
-    the shared mock cannot do. It records every request in arrival order."""
-
-    def __init__(self, raw_server: Any, handler: Callable[[_SeenRequest, int], _PagedReply]) -> None:
-        def script(connection: Any) -> None:
-            reply = handler(_SeenRequest(connection.request_head), connection.hit)
-            if reply.delay:
-                time.sleep(reply.delay)
-            payload = reply.body.encode('utf-8')
-            extra = [f'{name}: {value}' for name, value in reply.headers.items()]
-            connection.head(reply.status, 'Content-Type: application/json', f'Content-Length: {len(payload)}', *extra)
-            connection.send(payload)
-
-        self._server = raw_server(script)
-
-    @property
-    def url(self) -> str:
-        return str(self._server.base_url)
-
-    @property
-    def seen(self) -> list[_SeenRequest]:
-        return [_SeenRequest(head) for head in list(self._server.heads)]
-
-
-def _pet_json(name: str) -> str:
-    return '{"id":1,"name":"' + name + '","photoUrls":[]}'
-
-
-def _catalog_body(page: int, size: int, pages: int) -> str:
-    items = ','.join(_pet_json(f'p{page}-{index}') for index in range(size))
-    following = f',"next_cursor":"c{page + 1}"' if page + 1 < pages else ''
-    return '{"items":[' + items + ']' + following + '}'
-
-
-def _catalog_server(raw_server: Any, pages: int, size: int) -> _PagedServer:
-    """A catalog of ``pages`` pages of ``size`` pets; the cursor of page n is ``c`` followed by n."""
-
-    def handler(request: _SeenRequest, number: int) -> _PagedReply:
-        cursor = request.param('cursor')
-        page = 0 if cursor is None else int(cursor[1:])
-        return _PagedReply(_catalog_body(page, size, pages))
-
-    return _PagedServer(raw_server, handler)
-
-
-def _pet_api(
-    server: _PagedServer,
-    max_retries: int = 0,
-    default_headers: Optional[dict[str, str]] = None,
-    authenticator: Optional[Authenticator] = None,
-    timeout: Optional[int] = None,
-) -> PetApi:
-    builder = TransportOptions.builder().max_retries(max_retries)
-    if timeout is not None:
-        builder.timeout(timeout)
-    return PetApi(
-        api_client=DefaultApiClient(builder.build()),
-        config=Configuration(base_url=server.url, default_headers=default_headers or {}),
-        authenticator=authenticator,
-    )
-
-
-async def _names(paginator: Any) -> list[str]:
-    return [pet.name async for pet in paginator]
-
-
-def _feed_server(raw_server: Any, pages: int, link: Callable[[int], str]) -> _PagedServer:
-    """A feed page: one pet and a Link header that names the next page, or none on the last."""
-
-    def handler(request: _SeenRequest, number: int) -> _PagedReply:
-        page = request.param('page')
-        index = 0 if page is None else int(page)
-        headers = {'Link': link(index + 1)} if index + 1 < pages else {}
-        return _PagedReply('[' + _pet_json(f'f{index}') + ']', headers=headers)
-
-    return _PagedServer(raw_server, handler)
-
-
-def _same_origin_feed(raw_server: Any, pages: int) -> _PagedServer:
-    holder: list[_PagedServer] = []
-    server = _feed_server(
-        raw_server, pages, lambda following: f'<{holder[0].url}/pet/feed?page={following}&secret=s3>; rel="next"'
-    )
-    holder.append(server)
-    return server
-
-
-def _params_seen(server: _PagedServer, name: str) -> list[Optional[str]]:
-    return [request.param(name) for request in server.seen]
-
-
-def _pets_json(start: int, stop: int) -> str:
-    return ','.join(_pet_json(f'p{index}') for index in range(start, stop))
-
-
-def _offset_server(raw_server: Any) -> _PagedServer:
-    """Five pets in total, served two at a time from the offset the request names."""
-
-    def handler(request: _SeenRequest, number: int) -> _PagedReply:
-        offset = request.param('offset')
-        start = 0 if offset is None else int(offset)
-        return _PagedReply('{"items":[' + _pets_json(min(start, 5), min(start + 2, 5)) + ']}')
-
-    return _PagedServer(raw_server, handler)
-
-
-def _page_number_server(raw_server: Any) -> _PagedServer:
-    """Five pets in total, two to a numbered page from page 1, every page with has_more true."""
-
-    def handler(request: _SeenRequest, number: int) -> _PagedReply:
-        page = request.param('page')
-        index = 1 if page is None else int(page)
-        start = (index - 1) * 2
-        return _PagedReply('{"items":[' + _pets_json(min(start, 5), min(start + 2, 5)) + '],"has_more":true}')
-
-    return _PagedServer(raw_server, handler)
-
-
-def _after_server(raw_server: Any) -> _PagedServer:
-    """Five pets in total, two to a page, each page with the id of its last pet and a has_more flag."""
-
-    def handler(request: _SeenRequest, number: int) -> _PagedReply:
-        after = request.param('starting_after')
-        start = 0 if after is None else int(after[1:]) + 1
-        stop = min(start + 2, 5)
-        more = 'true' if stop < 5 else 'false'
-        return _PagedReply(
-            '{"data":[' + _pets_json(start, stop) + '],"has_more":' + more + ',"last_id":"p' + str(stop - 1) + '"}'
-        )
-
-    return _PagedServer(raw_server, handler)
-
-
-def _next_url_server(raw_server: Any, pages: int) -> _PagedServer:
-    """Three pets, one to a page, each page with the URL of the next one in the body."""
-    holder: list[_PagedServer] = []
-
-    def handler(request: _SeenRequest, number: int) -> _PagedReply:
-        p = request.param('p')
-        index = 0 if p is None else int(p)
-        following = ''
-        if index + 1 < pages:
-            following = ',"next_url":"' + holder[0].url + '/pet/next?p=' + str(index + 1) + '"'
-        return _PagedReply('{"items":[' + _pet_json(f'f{index}') + ']' + following + '}')
-
-    server = _PagedServer(raw_server, handler)
-    holder.append(server)
-    return server
-
-
-class TestPagedLists:
-    @pytest.mark.bhv("pagination001")
-    async def test_a_paged_operation_reads_no_page_until_the_first_item_or_page_is_requested(
-        self, raw_server: Any
-    ) -> None:
-        server = _catalog_server(raw_server, 2, 2)
-        paginator = _pet_api(server).list_pet_catalog_pages()
-        assert len(server.seen) == 0, 'the method sends nothing'
-        assert paginator.items() is not None
-        assert paginator.pages() is not None
-        assert aiter(paginator) is not None
-        assert len(server.seen) == 0, 'getting a view sends nothing'
-        await paginator.items().__anext__()
-        assert len(server.seen) == 1, 'the first read sends the first request'
-
-    @pytest.mark.bhv("pagination002")
-    async def test_a_token_cursor_operation_yields_every_item_of_every_page_in_order_sending_each_next_cursor(
-        self, raw_server: Any
-    ) -> None:
-        server = _catalog_server(raw_server, 3, 2)
-        assert await _names(_pet_api(server).list_pet_catalog_pages()) == [
-            'p0-0', 'p0-1', 'p1-0', 'p1-1', 'p2-0', 'p2-1'
-        ]
-        assert _params_seen(server, 'cursor') == [None, 'c1', 'c2']
-
-    @pytest.mark.bhv("pagination003")
-    async def test_the_next_request_is_sent_only_when_the_consumer_asks_for_more_items(
-        self, raw_server: Any
-    ) -> None:
-        server = _catalog_server(raw_server, 3, 2)
-        items = _pet_api(server).list_pet_catalog_pages().items()
-        await items.__anext__()
-        await items.__anext__()
-        assert len(server.seen) == 1, 'both items of the first page came from one request'
-        await items.__anext__()
-        assert len(server.seen) == 2, 'the third item needed the second page'
-
-    @pytest.mark.bhv("pagination004")
-    async def test_an_offset_and_limit_operation_advances_the_offset_by_the_items_received_and_ends_on_an_empty_page(
-        self, raw_server: Any
-    ) -> None:
-        server = _offset_server(raw_server)
-        assert await _names(_pet_api(server).list_pet_offsets_pages()) == ['p0', 'p1', 'p2', 'p3', 'p4']
-        assert _params_seen(server, 'offset') == [None, '2', '4', '5']
-
-    @pytest.mark.bhv("pagination005")
-    async def test_a_page_number_operation_starts_at_the_supplied_page_and_increments_it(
-        self, raw_server: Any
-    ) -> None:
-        server = _page_number_server(raw_server)
-        assert await _names(_pet_api(server).list_pet_page_numbers_pages()) == ['p0', 'p1', 'p2', 'p3', 'p4']
-        assert _params_seen(server, 'page') == [None, '2', '3', '4']
-
-    @pytest.mark.bhv("pagination006")
-    async def test_an_id_cursor_operation_ends_when_has_more_is_false(self, raw_server: Any) -> None:
-        server = _after_server(raw_server)
-        assert await _names(_pet_api(server).list_pets_after_pages()) == ['p0', 'p1', 'p2', 'p3', 'p4']
-        assert _params_seen(server, 'starting_after') == [None, 'p1', 'p3']
-        assert len(server.seen) == 3, 'the page with has_more false was the last request'
-
-    @pytest.mark.bhv("pagination007")
-    async def test_a_link_header_operation_follows_rel_next_and_ends_when_it_is_absent(
-        self, raw_server: Any
-    ) -> None:
-        server = _same_origin_feed(raw_server, 3)
-        assert await _names(_pet_api(server).list_pet_feed_pages()) == ['f0', 'f1', 'f2']
-        assert _params_seen(server, 'page') == [None, '1', '2']
-        assert server.seen[2].path == '/pet/feed'
-
-    @pytest.mark.bhv("pagination008")
-    async def test_a_link_next_url_on_another_origin_is_refused_and_no_credentials_are_sent_to_it(
-        self, raw_server: Any
-    ) -> None:
-        elsewhere = _PagedServer(raw_server, lambda request, number: _PagedReply('[' + _pet_json('stolen') + ']'))
-        origin = _PagedServer(
-            raw_server,
-            lambda request, number: _PagedReply(
-                '[' + _pet_json('f0') + ']', headers={'Link': f'<{elsewhere.url}/pet/feed?page=1>; rel="next"'}
-            ),
-        )
-        api = _pet_api(origin, default_headers={'Authorization': 'Bearer secret'})
-        items = api.list_pet_feed_pages().items()
-        assert (await items.__anext__()).name == 'f0', 'the page before the foreign link is delivered'
-        assert origin.seen[0].headers['authorization'] == 'Bearer secret'
-        with pytest.raises(PaginationException) as refused:
-            await items.__anext__()
-        assert 'page=1' not in str(refused.value), 'the message holds no query'
-        assert len(elsewhere.seen) == 0, 'nothing was sent to the other origin'
-        assert len(origin.seen) == 1
-
-    @pytest.mark.bhv("pagination009")
-    async def test_an_empty_page_with_a_next_cursor_continues_and_an_absent_null_or_empty_cursor_ends_iteration(
-        self, raw_server: Any
-    ) -> None:
-        for end in ('', ',"next_cursor":null', ',"next_cursor":""'):
-
-            def handler(request: _SeenRequest, number: int, end: str = end) -> _PagedReply:
-                if request.param('cursor') is None:
-                    return _PagedReply('{"items":[],"next_cursor":"c1"}')
-                return _PagedReply('{"items":[' + _pet_json('only') + ']' + end + '}')
-
-            server = _PagedServer(raw_server, handler)
-            assert await _names(_pet_api(server).list_pet_catalog_pages()) == ['only'], end
-            assert len(server.seen) == 2, f'the empty page continued and the end ended: {end}'
-
-    @pytest.mark.bhv("pagination010")
-    async def test_pages_yield_one_page_per_response_with_its_items_status_headers_body_and_next_cursor(
-        self, raw_server: Any
-    ) -> None:
-        def handler(request: _SeenRequest, number: int) -> _PagedReply:
-            cursor = request.param('cursor')
-            page = 0 if cursor is None else int(cursor[1:])
-            return _PagedReply(_catalog_body(page, 2, 2), headers={'X-Page': str(page)})
-
-        server = _PagedServer(raw_server, handler)
-        pages: list[Page[Pet, str]] = [page async for page in _pet_api(server).list_pet_catalog_pages().pages()]
-        assert len(pages) == 2
-        assert [pet.name for pet in pages[0].items] == ['p0-0', 'p0-1']
-        assert pages[0].result.status_code == 200
-        assert pages[0].result.headers.get('x-page') == '0'
-        assert pages[1].result.headers.get('x-page') == '1'
-        assert isinstance(pages[0].result.data, PetCatalogPage)
-        assert pages[0].next_cursor == 'c1'
-        assert pages[1].next_cursor is None
-
-    @pytest.mark.bhv("pagination011")
-    async def test_the_cursor_passed_to_the_paged_method_is_the_starting_position_and_the_first_request_sends_it(
-        self, raw_server: Any
-    ) -> None:
-        server = _catalog_server(raw_server, 3, 1)
-        api = _pet_api(server)
-        assert await _names(api.list_pet_catalog_pages(ListPetCatalogOptions(cursor='c1'))) == ['p1-0', 'p2-0']
-        assert server.seen[0].param('cursor') == 'c1'
-
-    @pytest.mark.bhv("pagination012")
-    async def test_resuming_with_the_next_cursor_of_a_page_continues_with_the_following_page(
-        self, raw_server: Any
-    ) -> None:
-        server = _catalog_server(raw_server, 3, 1)
-        api = _pet_api(server)
-        resume: Optional[str] = None
-        async for page in api.list_pet_catalog_pages().pages():
-            resume = page.next_cursor
-            break
-        assert resume == 'c1'
-        assert await _names(api.list_pet_catalog_pages(ListPetCatalogOptions(cursor=resume))) == ['p1-0', 'p2-0']
-
-    @pytest.mark.bhv("pagination013")
-    async def test_every_other_parameter_including_the_page_size_is_repeated_unchanged_on_each_page_request(
-        self, raw_server: Any
-    ) -> None:
-        server = _catalog_server(raw_server, 3, 1)
-        await _names(
-            _pet_api(server).list_pet_catalog_pages(ListPetCatalogOptions(limit=1, headers={'X-Keep': 'yes'}))
-        )
-        assert len(server.seen) == 3
-        for request in server.seen:
-            assert request.param('limit') == '1'
-            assert request.headers['x-keep'] == 'yes'
-        assert _params_seen(server, 'cursor') == [None, 'c1', 'c2']
-
-    @pytest.mark.bhv("pagination014")
-    async def test_a_repeated_cursor_or_an_offset_that_does_not_advance_raises_a_pagination_error_not_a_loop(
-        self, raw_server: Any
-    ) -> None:
-        server = _PagedServer(
-            raw_server,
-            lambda request, number: _PagedReply('{"items":[' + _pet_json(f'p{number}') + '],"next_cursor":"c1"}'),
-        )
-        items = _pet_api(server).list_pet_catalog_pages().items()
-        assert (await items.__anext__()).name == 'p1'
-        assert (await items.__anext__()).name == 'p2', 'the page that repeated the cursor is still delivered'
-        with pytest.raises(PaginationException) as failure:
-            await items.__anext__()
-        assert failure.value.request_path == '/pet/catalog'
-        assert len(server.seen) == 2, 'nothing was asked for after the repeat'
-        with pytest.raises(StopAsyncIteration):
-            await items.__anext__()
-
-    @pytest.mark.bhv("pagination015")
-    async def test_an_error_on_a_later_page_is_raised_after_the_earlier_items_are_delivered_and_ends_iteration(
-        self, raw_server: Any
-    ) -> None:
-        server = _PagedServer(
-            raw_server,
-            lambda request, number: _PagedReply(_catalog_body(0, 2, 3))
-            if request.param('cursor') is None
-            else _PagedReply(status=404),
-        )
-        items = _pet_api(server).list_pet_catalog_pages().items()
-        assert (await items.__anext__()).name == 'p0-0'
-        assert (await items.__anext__()).name == 'p0-1'
-        with pytest.raises(NotFoundException) as failure:
-            await items.__anext__()
-        assert failure.value.status_code == 404
-        with pytest.raises(StopAsyncIteration):
-            await items.__anext__()
-        assert len(server.seen) == 2
-
-    @pytest.mark.bhv("pagination016")
-    async def test_a_503_on_the_second_page_is_retried_under_the_retry_rules_and_iteration_continues(
-        self, raw_server: Any
-    ) -> None:
-        server = _PagedServer(
-            raw_server,
-            lambda request, number: _PagedReply(status=503, headers={'Retry-After': '0'})
-            if number == 2
-            else _PagedReply(_catalog_body(0 if number == 1 else 1, 1, 2)),
-        )
-        assert await _names(_pet_api(server, max_retries=2).list_pet_catalog_pages()) == ['p0-0', 'p1-0']
-        assert _params_seen(server, 'cursor') == [None, 'c1', 'c1']
-
-    @pytest.mark.bhv("pagination017")
-    async def test_the_per_call_timeout_headers_and_retry_count_apply_to_each_page_request(
-        self, raw_server: Any
-    ) -> None:
-        server = _PagedServer(
-            raw_server,
-            lambda request, number: _PagedReply(status=503, headers={'Retry-After': '0'})
-            if number % 2 == 1
-            else _PagedReply(_catalog_body(0 if number == 2 else 1, 1, 2)),
-        )
-        await _names(
-            _pet_api(server).list_pet_catalog_pages(ListPetCatalogOptions(max_retries=1, headers={'X-Trace': 't1'}))
-        )
-        assert len(server.seen) == 4, 'each page was tried twice: one try and one retry'
-        for request in server.seen:
-            assert request.headers['x-trace'] == 't1'
-
-        slow = _PagedServer(
-            raw_server,
-            lambda request, number: _PagedReply(_catalog_body(0, 1, 2))
-            if request.param('cursor') is None
-            else _PagedReply(_catalog_body(1, 1, 2), delay=1.5),
-        )
-        items = _pet_api(slow).list_pet_catalog_pages(ListPetCatalogOptions(timeout=300)).items()
-        assert (await items.__anext__()).name == 'p0-0', 'the first page answers within its own budget'
-        with pytest.raises(NetworkTimeoutException):
-            await items.__anext__()
-
-    @pytest.mark.bhv("pagination018")
-    async def test_stopping_early_sends_no_further_request_and_leaves_nothing_to_close(
-        self, raw_server: Any
-    ) -> None:
-        server = _catalog_server(raw_server, 3, 2)
-        assert (await _pet_api(server).list_pet_catalog_pages().items().__anext__()).name == 'p0-0'
-        assert len(server.seen) == 1
-        taken: list[str] = []
-        async for pet in _pet_api(server).list_pet_catalog_pages():
-            taken.append(pet.name)
-            if len(taken) == 2:
-                break
-        assert taken == ['p0-0', 'p0-1']
-        assert len(server.seen) == 2, 'stopping after two items read exactly one more page'
-        paginator = _pet_api(server).list_pet_catalog_pages()
-        assert not hasattr(paginator, 'close') and not hasattr(paginator, 'aclose')
-        assert not hasattr(paginator, '__aexit__')
-
-    @pytest.mark.bhv("pagination019")
-    async def test_cancelling_mid_iteration_aborts_the_in_flight_page_request_and_is_not_a_timeout(
-        self, raw_server: Any
-    ) -> None:
-        server = _PagedServer(
-            raw_server,
-            lambda request, number: _PagedReply(_catalog_body(0, 1, 2))
-            if request.param('cursor') is None
-            else _PagedReply(_catalog_body(1, 1, 2), delay=8.0),
-        )
-        api = _pet_api(server, timeout=20000)
-        task = asyncio.ensure_future(_names(api.list_pet_catalog_pages()))
-        deadline = time.monotonic() + 5
-        while len(server.seen) < 2 and time.monotonic() < deadline:
-            await asyncio.sleep(0.02)
-        assert len(server.seen) == 2, 'the second page is in flight'
-        started = time.monotonic()
-        task.cancel()
-        with pytest.raises(asyncio.CancelledError):
-            await task
-        assert time.monotonic() - started < 5, 'the cancelled iteration stops promptly'
-
-    @pytest.mark.bhv("pagination020")
-    async def test_iterating_a_second_time_starts_again_from_the_starting_position(
-        self, raw_server: Any
-    ) -> None:
-        server = _catalog_server(raw_server, 2, 2)
-        paginator = _pet_api(server).list_pet_catalog_pages()
-        first = await _names(paginator)
-        second = await _names(paginator)
-        assert first == second
-        assert len(server.seen) == 4, 'the second loop read both pages again'
-        assert _params_seen(server, 'cursor') == [None, 'c1', None, 'c1']
-
-    @pytest.mark.bhv("pagination021")
-    async def test_a_page_that_does_not_decode_fails_with_a_serialization_error_after_the_earlier_items(
-        self, raw_server: Any
-    ) -> None:
-        server = _PagedServer(
-            raw_server,
-            lambda request, number: _PagedReply(_catalog_body(0, 1, 2))
-            if number == 1
-            else _PagedReply('{"items":[{"id":"not a number","name":"x","photoUrls":[]}]}'),
-        )
-        items = _pet_api(server).list_pet_catalog_pages().items()
-        assert (await items.__anext__()).name == 'p0-0'
-        with pytest.raises(SerializationException):
-            await items.__anext__()
-        with pytest.raises(StopAsyncIteration):
-            await items.__anext__()
-
-    @pytest.mark.bhv("pagination022")
-    async def test_a_refreshed_credential_is_used_for_the_next_page(self, raw_server: Any) -> None:
-        class Rotating(StubAuthenticator):
-            def __init__(self) -> None:
-                super().__init__()
-                self.issued = 0
-
-            def get_auth_headers(self) -> dict[str, str]:
-                self.issued += 1
-                return {'Authorization': f'Bearer token-{self.issued}'}
-
-        server = _catalog_server(raw_server, 3, 1)
-        await _names(_pet_api(server, authenticator=Rotating()).list_pet_catalog_pages())
-        assert [request.headers['authorization'] for request in server.seen] == [
-            'Bearer token-1', 'Bearer token-2', 'Bearer token-3'
-        ]
-
-    @pytest.mark.bhv("pagination023")
-    async def test_an_error_from_a_link_driven_page_request_carries_the_path_without_the_query(
-        self, raw_server: Any
-    ) -> None:
-        def handler(request: _SeenRequest, number: int) -> _PagedReply:
-            if request.param('page') is not None:
-                return _PagedReply(status=500)
-            return _PagedReply(
-                '[' + _pet_json('f0') + ']', headers={'Link': '</pet/feed?page=1&secret=s3>; rel="next"'}
-            )
-
-        server = _PagedServer(raw_server, handler)
-        items = _pet_api(server).list_pet_feed_pages().items()
-        assert (await items.__anext__()).name == 'f0'
-        with pytest.raises(ApiException) as failure:
-            await items.__anext__()
-        assert failure.value.status_code == 500
-        assert failure.value.request_path == '/pet/feed'
-        assert 's3' not in str(failure.value)
-
-    @pytest.mark.bhv("pagination024")
-    async def test_an_operation_with_two_candidate_cursors_two_array_properties_a_non_get_method_or_several_2xx_bodies_gets_no_paged_method(
-        self,
-    ) -> None:
-        paged = sorted(name for name in dir(PetApi) if name.endswith('_pages'))
-        assert paged == [
-            'list_pet_catalog_pages', 'list_pet_events_pages', 'list_pet_feed_pages', 'list_pet_next_url_pages',
-            'list_pet_notes_pages', 'list_pet_offsets_pages', 'list_pet_page_numbers_pages', 'list_pets_after_pages',
-            'search_pets_by_owner_pages'
-        ]
-        assert hasattr(PetApi, 'list_pet_matches'), 'the ambiguous operation keeps its base method'
-
-    @pytest.mark.bhv("pagination025")
-    async def test_a_paged_method_has_the_same_parameters_in_the_same_order_as_the_base_method(
-        self,
-    ) -> None:
-        pages_methods = [name for name in dir(PetApi) if name.endswith('_pages')]
-        assert pages_methods
-        for name in pages_methods:
-            base = getattr(PetApi, name[: -len('_pages')])
-            paged = getattr(PetApi, name)
-            assert list(inspect.signature(paged).parameters.values()) == list(
-                inspect.signature(base).parameters.values()
-            ), name
-            assert inspect.iscoroutinefunction(base), 'the base method is still the buffered call'
-            assert not inspect.iscoroutinefunction(paged), 'the paged method sends nothing'
-            assert 'Paginator' not in str(inspect.signature(base).return_annotation)
-
-    @pytest.mark.bhv("pagination026")
-    async def test_the_generator_option_overrides_inference_and_can_switch_an_operation_or_the_feature_off(
-        self,
-    ) -> None:
-        names = set(dir(PetApi))
-        assert 'list_pet_events_pages' in names, 'an operation the option names is paged'
-        assert 'list_pet_archive_pages' not in names, 'an operation the option sets to none is not'
-        assert 'list_pet_archive' in names, 'its base method remains'
-
-    @pytest.mark.bhv("pagination027")
-    async def test_headers_and_options_given_to_the_paged_method_are_sent_on_every_page_request(
-        self, raw_server: Any
-    ) -> None:
-        server = _same_origin_feed(raw_server, 3)
-        await _names(_pet_api(server).list_pet_feed_pages(ListPetFeedOptions(limit=1, headers={'X-Keep': 'yes'})))
-        assert len(server.seen) == 3
-        for request in server.seen:
-            assert request.headers['x-keep'] == 'yes'
-        assert server.seen[0].param('limit') == '1', 'the first page carries the page size'
-
-    @pytest.mark.bhv("pagination028")
-    async def test_the_next_pages_cursor_comes_from_the_accepted_response_never_from_a_retried_attempt(
-        self, raw_server: Any
-    ) -> None:
-        def handler(request: _SeenRequest, number: int) -> _PagedReply:
-            if number == 1:
-                return _PagedReply('{"items":[],"next_cursor":"WRONG"}', status=503, headers={'Retry-After': '0'})
-            cursor = request.param('cursor')
-            return _PagedReply(_catalog_body(0 if cursor is None else 1, 1, 2))
-
-        server = _PagedServer(raw_server, handler)
-        assert await _names(_pet_api(server, max_retries=2).list_pet_catalog_pages()) == ['p0-0', 'p1-0']
-        assert _params_seen(server, 'cursor') == [None, None, 'c1']
-
-    @pytest.mark.bhv("pagination033")
-    async def test_a_link_header_on_several_lines_is_read_whole_and_a_rel_next_on_the_second_line_is_followed(self) -> None:
-        asked: list[Optional[str]] = []
-
-        async def fetch(url: Optional[str]) -> ApiResult[list[str]]:
-            asked.append(url)
-            links = [('Link', '</items?page=0>; rel="prev"'), ('Link', '</items?page=2>; rel="next"')]
-            return ApiResult(200, [f'i{len(asked)}'], '', ResponseHeaders(links if url is None else []))
-
-        pages = Paginator.of_link('http://localhost/items', fetch, lambda body: body, '/items')
-        assert [item async for item in pages] == ['i1', 'i2']
-        assert asked == [None, 'http://localhost/items?page=2']
-
-    @pytest.mark.bhv("langpython226")
-    async def test_the_first_rel_of_a_link_counts_even_when_it_is_empty_and_a_later_one_is_ignored(self) -> None:
-        for header, target in (
-            ('</items?page=2>; rel=""; rel="next"', None),
-            ('</items?page=2>; rel; rel="next"', None),
-            ('</items?page=2>; rel="prev"; rel="next"', None),
-            ('</items?page=2>; rel="prev\tnext"; rel="last"', '/items?page=2'),
-        ):
-            assert next_link(header) == target, header
-
-    @pytest.mark.bhv("langpython227")
-    async def test_a_page_prints_its_item_count_and_status_and_never_the_items_or_the_body(self) -> None:
-        result = ApiResult(200, ['kept private'], '["kept private"]', ResponseHeaders({'x-secret': 'header'}))
-        page = Page(['kept private'], 'cursor-1', result)
-
-        assert repr(page) == 'Page(items=1, status_code=200)'
-        assert str(page) == repr(page)
-
-    @pytest.mark.bhv("pagination034")
-    @pytest.mark.parametrize('next_url', ['', '  '])
-    async def test_an_empty_or_blank_next_url_in_the_body_ends_the_list_after_one_request(self, next_url: str) -> None:
-        asked: list[Optional[str]] = []
-
-        async def fetch(url: Optional[str]) -> ApiResult[list[str]]:
-            asked.append(url)
-            return ApiResult(200, ['i0'], '', ResponseHeaders())
-
-        pages = Paginator.of_next_url(
-            'http://localhost/items', fetch, lambda body: body, lambda _body: next_url, '/items'
-        )
-        assert [item async for item in pages] == ['i0']
-        assert asked == [None]
-
-    @pytest.mark.bhv("pagination035")
-    async def test_white_space_around_a_next_link_is_trimmed_line_breaks_included(self) -> None:
-        asked: list[Optional[str]] = []
-
-        async def fetch(url: Optional[str]) -> ApiResult[list[str]]:
-            asked.append(url)
-            if url is None:
-                return ApiResult(200, ['i0'], '', ResponseHeaders())
-            return ApiResult(200, ['i1'], '', ResponseHeaders())
-
-        pages = Paginator.of_next_url(
-            'http://localhost/items',
-            fetch,
-            lambda body: body,
-            lambda body: None if body == ['i1'] else ' \r\n/items?page=2\n ',
-            '/items',
-        )
-        assert [item async for item in pages] == ['i0', 'i1']
-        assert asked == [None, 'http://localhost/items?page=2']
-
-    @pytest.mark.bhv("pagination029")
-    async def test_a_next_url_in_the_body_is_followed_and_a_next_url_on_another_origin_is_refused(
-        self, raw_server: Any
-    ) -> None:
-        server = _next_url_server(raw_server, 3)
-        assert await _names(_pet_api(server).list_pet_next_url_pages()) == ['f0', 'f1', 'f2']
-        assert _params_seen(server, 'p') == [None, '1', '2']
-        elsewhere = _PagedServer(raw_server, lambda request, number: _PagedReply('{"items":[' + _pet_json('stolen') + ']}'))
-        origin = _PagedServer(
-            raw_server,
-            lambda request, number: _PagedReply(
-                '{"items":[' + _pet_json('f0') + '],"next_url":"' + elsewhere.url + '/pet/next?p=1"}'
-            ),
-        )
-        items = _pet_api(origin, default_headers={'Authorization': 'Bearer secret'}).list_pet_next_url_pages().items()
-        assert (await items.__anext__()).name == 'f0', 'the page before the foreign URL is delivered'
-        assert origin.seen[0].headers['authorization'] == 'Bearer secret'
-        with pytest.raises(PaginationException) as refused:
-            await items.__anext__()
-        assert 'p=1' not in str(refused.value), 'the message holds no query'
-        assert len(elsewhere.seen) == 0, 'nothing was sent to the other origin'
-
-    @pytest.mark.bhv("pagination030")
-    async def test_a_vendor_extension_on_an_operation_is_read_as_a_hint_and_the_override_option_wins_over_it(
-        self,
-    ) -> None:
-        assert hasattr(PetApi, 'list_pet_notes_pages'), 'the operation whose names are no known cursor is paged by its hint'
-
-    @pytest.mark.bhv("pagination031")
-    async def test_a_repeated_cursor_failure_is_a_pagination_error_and_is_not_a_network_error_or_an_api_error(
-        self, raw_server: Any
-    ) -> None:
-        assert PaginationException.__bases__ == ({{rootErrorClassName}},)
-        server = _PagedServer(raw_server, lambda request, number: _PagedReply('{"items":[],"next_cursor":"c1"}'))
-        with pytest.raises({{rootErrorClassName}}) as failure:
-            await _names(_pet_api(server).list_pet_catalog_pages(ListPetCatalogOptions(cursor='c1')))
-        assert isinstance(failure.value, PaginationException)
-        assert not isinstance(failure.value, (ApiException, NetworkException))
-
-    @pytest.mark.bhv("pagination032")
-    async def test_an_operation_that_is_streamed_is_never_also_given_a_paged_method(self) -> None:
-        assert not [name for name in dir(StoreApi) if name.endswith('_pages')]
-        assert hasattr(StoreApi, 'export_orders_stream')
-
-
 class _CountingApiClient:
     """Transport that counts the requests and keeps the last body; it answers 204."""
 
@@ -5694,7 +5248,7 @@ class _CountingApiClient:
         self.sends = 0
         self.body: Any = None
 
-    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False, omit_default_headers: Any = ()) -> ApiHttpResponse:
         self.sends += 1
         self.body = body
         return ApiHttpResponse(status_code=204, body='', headers=ResponseHeaders({}))

@@ -23,8 +23,8 @@ class FindPetsByStatusOptions
 {
     /**
      * @param string|null $status Status values that need to be considered for filter
-     * @example available Available only
-     * @example sold Sold pets
+     * @example available Available only (Show only pets currently in stock)
+     * @example sold Sold pets (Show pets that have been sold)
      * @param array<string, string>|null $filter Filter criteria as key-value pairs
      * @param int|null $timeout Request timeout in milliseconds for this call; replaces the transport timeout
      * @param array<string, string>|null $headers Request headers for this call; they win over a header of the same name
@@ -38,13 +38,24 @@ class FindPetsByStatusOptions
      *                                           kind is refused.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param \PetstoreClient\CancellationToken|null $cancellationToken Cancels this call; the transport's token cancels it too
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param list<string>|null $omitHeaders Names of default headers left out of this call: it is sent as if neither the
+     *                                       configuration nor the transport options held a header of these names, in
+     *                                       any case. A header the call sets itself, and the credential of the client,
+     *                                       are still sent.
+     * @param string|null $requestUrl An absolute http or https URL that the server returned, such as a saved link or a
+     *                                delta link. It takes the place of the base URL, the path and the documented query,
+     *                                so the path and query arguments of the call are not sent. The credential of the
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     *                                client is sent only when the URL has the origin (scheme, host and port) of the base
+     *                                URL. On a Pages method the URL is the first page.
      * @param (\Closure(\PetstoreClient\RetryInfo, bool): bool)|null $shouldRetry Decides for this call only whether a
      *                                           failed attempt is sent again. It is asked before each retry that is
      *                                           still possible, with the attempt that failed and whether the SDK would
      *                                           retry it by its own rule, and its answer decides: false stops, true
      *                                           retries. It is not asked when no retry is left, when the body can be
      *                                           sent only once, when the timeout leaves no time for the wait, or after
-     *                                           a timeout. What it throws ends the call.
+     *                                           a timeout or a 401. What it throws ends the call.
      */
     public function __construct(
         /** @deprecated This parameter is deprecated. */
@@ -59,6 +70,8 @@ class FindPetsByStatusOptions
         public readonly ?string $rawQuery = null,
         public readonly ?array $rawBody = null,
         public readonly ?\PetstoreClient\CancellationToken $cancellationToken = null,
+        public readonly ?array $omitHeaders = null,
+        public readonly ?string $requestUrl = null,
         public readonly ?\Closure $shouldRetry = null,
     ) {
         if ($timeout !== null && $timeout <= 0) {
@@ -76,6 +89,9 @@ class FindPetsByStatusOptions
             throw new \InvalidArgumentException(
                 'Invalid raw query: must hold only URL query characters and complete percent-encodings'
             );
+        }
+        if ($requestUrl !== null && !\PetstoreClient\AbstractApiClient::isRequestUrl($requestUrl)) {
+            throw new \InvalidArgumentException('requestUrl must be an absolute http or https URL');
         }
     }
 }

@@ -43,7 +43,7 @@ class SwiftModelViewTest {
         model.classname = "Pet";
         assertEquals("Pet is a model class generated from the OpenAPI schema.", view.docLine());
         model.description = "a pet";
-        assertEquals("Pet <a pet>", view.docLine());
+        assertEquals("<a pet>", view.docLine());
     }
 
     @Test

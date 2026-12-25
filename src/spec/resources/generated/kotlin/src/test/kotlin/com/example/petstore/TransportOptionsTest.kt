@@ -164,6 +164,14 @@ class TransportOptionsTest {
         }
 
         @Test
+        @Tag("options940")
+        @DisplayName("the version constant is the version the default user agent names")
+        fun theVersionConstantIsTheVersionTheDefaultUserAgentNames() {
+            assertEquals("2.4.1", Client.VERSION)
+            assertEquals("petstore-client/" + Client.VERSION + " (kotlin)", TransportOptions.builder().build().userAgent)
+        }
+
+        @Test
         @Tag("options019")
         @DisplayName("default Headers defaults to empty map")
         fun defaultHeadersDefaultsToEmpty() {
@@ -664,8 +672,34 @@ class TransportOptionsTest {
 
         @Test
         @Tag("lifecycle041")
-        @DisplayName("supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict")
-        fun supplyingYourOwnHTTPClientWithSDKProxyTLSOrRedirectSettingsIsAConflict() = httpClientConflictsWithSdkTransportSettings()
+        @DisplayName("supplying your own HTTP client with SDK proxy or TLS settings is a conflict")
+        fun supplyingYourOwnHTTPClientWithSDKProxyOrTLSSettingsIsAConflict() {
+            val custom = HttpClient(FakeEngine { respondOk() }) { followRedirects = false }
+            try {
+                listOf(
+                    TransportOptions.builder().proxy("http://proxy.example.com:8080"),
+                    TransportOptions.builder().caCertPath("/tmp/ca.pem"),
+                    TransportOptions.builder().verifySsl(false),
+                ).forEach { builder ->
+                    val ex = assertThrows(IllegalArgumentException::class.java) { builder.httpClient(custom).build() }
+                    assertEquals(
+                        "A supplied HttpClient owns its proxy and TLS settings; " +
+                            "do not combine it with proxy, caCertPath or verifySsl(false)",
+                        ex.message,
+                    )
+                }
+                val options =
+                    TransportOptions
+                        .builder()
+                        .httpClient(custom)
+                        .followRedirects(false)
+                        .maxRedirects(3)
+                        .build()
+                assertEquals(3, options.maxRedirects)
+            } finally {
+                custom.close()
+            }
+        }
 
         @Test
         @Tag("misc034")
@@ -699,7 +733,7 @@ class TransportOptionsTest {
                             .verifySsl(false)
                             .build()
                     }
-                assertTrue(ex.message!!.contains("verifySsl=false"), ex.message)
+                assertTrue(ex.message!!.contains("verifySsl(false)"), ex.message)
             } finally {
                 custom.close()
             }
@@ -719,7 +753,7 @@ class TransportOptionsTest {
                             .proxy("http://proxy.example.com:8080")
                             .build()
                     }
-                assertTrue(proxy.message!!.contains("custom httpClient"))
+                assertTrue(proxy.message!!.contains("supplied HttpClient"))
                 assertThrows(IllegalArgumentException::class.java) {
                     TransportOptions
                         .builder()
@@ -963,6 +997,39 @@ class TransportOptionsTest {
                     TransportOptions.builder().idempotencyHeader(name)
                 }
             assertEquals("Invalid idempotencyHeader: must be a valid HTTP header name (got '$name')", ex.message)
+        }
+    }
+
+    @Test
+    @Tag("retries962")
+    @DisplayName("An attemptHeader that is not a valid header name is refused when the transport options are built")
+    fun anAttemptHeaderThatIsNotAValidHeaderNameIsRefused() {
+        val off = TransportOptions.builder().build()
+        assertNull(off.attemptHeader)
+        assertFalse(off.compressRequests)
+        assertNull(
+            TransportOptions
+                .builder()
+                .attemptHeader("X-Number")
+                .attemptHeader(null)
+                .build()
+                .attemptHeader,
+        )
+        val on =
+            TransportOptions
+                .builder()
+                .attemptHeader("X-Attempt-Number")
+                .compressRequests(true)
+                .build()
+        assertEquals("X-Attempt-Number", on.attemptHeader)
+        assertTrue(on.compressRequests)
+        assertTrue(on.toString().contains("attemptHeader=X-Attempt-Number, compressRequests=true"), on.toString())
+        for (name in listOf("", " ", "Attempt Number", "Attempt:", "Attempt\r\nX-Other")) {
+            val ex =
+                assertThrowsExactly(IllegalArgumentException::class.java) {
+                    TransportOptions.builder().attemptHeader(name)
+                }
+            assertEquals("Invalid attemptHeader: must be a valid HTTP header name (got '$name')", ex.message)
         }
     }
 

@@ -196,8 +196,47 @@ module {{moduleName}}
       @length = length
       @parts = parts
       @replayable = replayable
-      @taken = false
+      @filename = nil
+      @content_type = nil
+      # Shared by every copy, so a single use stream is sent once whichever copy sends it.
+      @taken = [] # : Array[bool]
       @lock = Mutex.new
+    end
+
+    # The name set with {#with_filename}, or nil when there is none. A source made
+    # from a path does not take the name of its file.
+    #
+    # @return [String, nil] the name of the file part
+    attr_reader :filename
+
+    # The media type set with {#with_content_type}, or nil when there is none.
+    #
+    # @return [String, nil] the media type of the file part
+    attr_reader :content_type
+
+    # A copy of the body that is sent under +filename+ when it is a file part of a
+    # multipart body, instead of under the name of the field. The extension also
+    # picks the media type of the part, unless the specification declares one or
+    # {#with_content_type} sets it. An empty name is no name. A raw binary body
+    # ignores it. A name with a CR, LF or NUL makes the call fail before anything
+    # is sent.
+    #
+    # @param filename [String, nil] the name, or nil for none
+    # @return [BodySource] the copy
+    def with_filename(filename)
+      copy_with(:@filename, filename)
+    end
+
+    # A copy of the body that is sent with this media type when it is a file part
+    # of a multipart body. It replaces the type that the specification declares
+    # and the type of the filename. An empty type is no type. A raw binary body
+    # ignores it. A type with a CR, LF or NUL makes the call fail before anything
+    # is sent.
+    #
+    # @param content_type [String, nil] the media type, or nil for none
+    # @return [BodySource] the copy
+    def with_content_type(content_type)
+      copy_with(:@content_type, content_type)
     end
 
     # Whether the body can be sent again, which is what a retry or a redirect needs.
@@ -283,6 +322,11 @@ module {{moduleName}}
 
     private
 
+    def copy_with(name, value)
+      text = value.to_s
+      dup.tap { |copy| copy.instance_variable_set(name, text.empty? ? nil : text.dup.freeze) }
+    end
+
     def open_file
       File.open(@path, 'rb')
     rescue SystemCallError
@@ -303,9 +347,9 @@ module {{moduleName}}
 
     def take_stream
       @lock.synchronize do
-        raise ArgumentError, 'A single use request body can be sent only once' if @taken
+        raise ArgumentError, 'A single use request body can be sent only once' if @taken.any?
 
-        @taken = true
+        @taken << true
       end
       @stream
     end

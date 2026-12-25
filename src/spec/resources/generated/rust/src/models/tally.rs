@@ -11,7 +11,7 @@
 
 use super::Medication;
 
-/// Tally A count per label, or a medication
+/// A count per label, or a medication
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 #[serde(untagged)]
 pub enum Tally {

@@ -94,8 +94,9 @@ public struct Paginator<T: Sendable, C: Sendable>: AsyncSequence, Sendable {
 }
 
 extension Paginator where C: Equatable {
-    /// Creates a paginator that follows a token cursor. Used by the generated
-    /// `...Pages` methods.
+    /// Creates a paginator that follows a token cursor or an id cursor: the next
+    /// cursor is read from the page, and the list also ends when `hasMore` reads
+    /// false. Used by the generated `...Pages` methods.
     ///
     /// - Parameters:
     ///   - start: The cursor of the first request, or nil to start at the beginning.
@@ -103,39 +104,19 @@ extension Paginator where C: Equatable {
     ///   - fetch: Sends the request for a cursor (nil for none) and returns its result.
     ///   - items: Reads the items of a decoded page.
     ///   - next: Reads the cursor of the next page from a decoded page; absent, nil or empty ends the list.
-    static func ofCursor<B: Sendable>(
-        start: C?, requestPath: String,
-        fetch: @escaping @Sendable (C?) async throws -> ApiResult<B>,
-        items: @escaping @Sendable (B) -> [T]?,
-        next: @escaping @Sendable (B) -> C?
-    ) -> Paginator<T, C> {
-        return Paginator<T, C> {
-            CursorWalker<T, C, B>(
-                start: start, requestPath: requestPath, fetch: fetch, items: items, next: next)
-        }
-    }
-
-    /// Creates a paginator that follows an id cursor: the cursor of each page is
-    /// the id of its last item, and the list ends when `hasMore` reads false.
-    /// Used by the generated `...Pages` methods.
-    ///
-    /// - Parameters:
-    ///   - start: The cursor of the first request, or nil to start at the beginning.
-    ///   - requestPath: The path of the operation, for errors.
-    ///   - fetch: Sends the request for a cursor (nil for none) and returns its result.
-    ///   - items: Reads the items of a decoded page.
-    ///   - next: Reads the cursor of the next page from a decoded page.
-    ///   - hasMore: Reads the `has_more` flag of a decoded page; false ends the list.
+    ///   - hasMore: Reads the `has_more` flag of a decoded page, or nil when the list declares none.
     static func ofCursor<B: Sendable>(
         start: C?, requestPath: String,
         fetch: @escaping @Sendable (C?) async throws -> ApiResult<B>,
         items: @escaping @Sendable (B) -> [T]?,
         next: @escaping @Sendable (B) -> C?,
-        hasMore: @escaping @Sendable (B) -> Bool?
+        hasMore: (@Sendable (B) -> Bool?)? = nil
     ) -> Paginator<T, C> {
-        return ofCursor(
-            start: start, requestPath: requestPath, fetch: fetch, items: items,
-            next: { (body: B) -> C? in hasMore(body) == false ? nil : next(body) })
+        return Paginator<T, C> {
+            CursorWalker<T, C, B>(
+                start: start, requestPath: requestPath, fetch: fetch, items: items,
+                next: { (body: B) -> C? in hasMore?(body) == false ? nil : next(body) })
+        }
     }
 }
 

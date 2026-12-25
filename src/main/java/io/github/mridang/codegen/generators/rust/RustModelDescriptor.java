@@ -88,7 +88,7 @@ public final class RustModelDescriptor {
                         "max_retries", "should_retry", "header", "raw_query", "call_options", "path", "query_params",
                         "header_params", "cookie_parts", "form_pairs", "headers", "auth", "params", "result",
                         "status_code", "raw_body", "server_url", "opts", "items", "multipart",
-                        "request_body", "object_pairs")
+                        "request_body", "object_pairs", "omit_headers", "request_url")
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FIELD, NamingConvention.SNAKE_CASE)
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.PASCAL_CASE)
@@ -230,6 +230,7 @@ public final class RustModelDescriptor {
                 // A model takes its required properties in new() and each optional one by its copy method.
                 .defaultForm(DefaultForm.MODEL, "{0}::new({1})")
                 .defaultForm(DefaultForm.MODEL_FIELD, "{1}")
+                .modelFieldSeparator(", ")
                 .defaultForm(DefaultForm.MODEL_CHAINED_FIELD, ".with_{0}({1})")
                 // A oneOf is an enum, so its default is the variant; an anyOf is a struct of options.
                 .defaultForm(DefaultForm.UNION, "{0}::{4}({1})")

@@ -48,7 +48,7 @@ public class DocumentsApi : BaseApi, IDocumentsApi
     /// <summary>
     ///
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[DocumentShapes]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -85,9 +85,9 @@ public class DocumentsApi : BaseApi, IDocumentsApi
     }
 
     /// <summary>
-    ///  (with HTTP info)
+    /// The SearchDocuments operation, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -97,6 +97,17 @@ public class DocumentsApi : BaseApi, IDocumentsApi
         SearchDocumentsOptions? options = null,
         CancellationToken cancellationToken = default
     )
+    {
+        return await InvokeForResultAsync<DocumentShapes>(
+                SearchDocumentsCall(options),
+                typeof(DocumentShapes),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of SearchDocuments and describes its call. */
+    private ApiOperationCall SearchDocumentsCall(SearchDocumentsOptions? options)
     {
         string path = "/search/documents";
 
@@ -117,27 +128,63 @@ public class DocumentsApi : BaseApi, IDocumentsApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<DocumentShapes>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                SearchDocumentsAccepts,
-                "application/json",
-                typeof(DocumentShapes),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "DocumentsApi.SearchDocuments",
-                operationId: "searchDocuments",
-                urlTemplate: "/search/documents",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                shouldRetry: options?.ShouldRetry,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = SearchDocumentsAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "DocumentsApi.SearchDocuments",
+                OperationId = "searchDocuments",
+                UrlTemplate = "/search/documents",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>SearchDocuments</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> SearchDocumentsAsRequestAsync(
+        SearchDocumentsOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(SearchDocumentsCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>SearchDocuments</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> SearchDocumentsWithStreamingResponseAsync(
+        SearchDocumentsOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                SearchDocumentsCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 }

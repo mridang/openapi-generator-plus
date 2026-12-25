@@ -1,0 +1,21 @@
+use {{invokerPackage}}\{{clientClassName}};
+{{#imports}}
+{{{.}}}
+{{/imports}}
+
+function call({{clientClassName}} $client{{{parameters}}}): void
+{
+{{#plainCalls}}
+    $client->{{property}}->{{method}}({{{arguments}}});
+{{/plainCalls}}
+{{#feedCalls}}
+    foreach ($client->{{property}}->{{method}}({{{arguments}}}) as $item) {
+        print_r($item);
+    }
+{{/feedCalls}}
+{{#downloadCalls}}
+    $stream = $client->{{property}}->{{method}}({{{arguments}}});
+    echo $stream->statusCode . "\n";
+    $stream->close();
+{{/downloadCalls}}
+}

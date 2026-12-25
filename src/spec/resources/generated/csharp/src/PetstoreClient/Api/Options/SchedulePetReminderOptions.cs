@@ -32,6 +32,19 @@ public sealed class SchedulePetReminderOptions
     private readonly IReadOnlyDictionary<string, string>? _headers;
 
     /// <summary>
+    /// Default headers to leave out of this call: it is sent as if neither the configuration nor the
+    /// transport options held a header of these names, in any case. A header the call sets itself, and
+    /// the credential of the client, are still sent. A name that no default header has does nothing.
+    /// </summary>
+    public IReadOnlyList<string>? OmitHeaders
+    {
+        get => _omitHeaders;
+        init => _omitHeaders = value is null ? null : [.. value];
+    }
+
+    private readonly IReadOnlyList<string>? _omitHeaders;
+
+    /// <summary>
     /// Maximum number of retries for this call only: it replaces
     /// <see cref="TransportOptions.MaxRetries"/>, and 0 turns retries off.
     /// When null the transport's setting applies.
@@ -68,4 +81,14 @@ public sealed class SchedulePetReminderOptions
     }
 
     private readonly IReadOnlyDictionary<string, object?>? _rawBody;
+
+    /// <summary>
+    /// An absolute http or https URL that the server returned, such as a saved link or a delta link,
+    /// to send this call to; the result is still the typed one of the operation. It takes the place of
+    /// the base URL, the path and the documented query, so the path and query arguments of the call are
+    /// not sent. The credential of the client is sent only when the URL has the origin (scheme, host and
+    /// port) of the base URL. On a <c>...PagesAsync</c> method the URL is the first page. Any other text
+    /// is refused with an <see cref="ArgumentException"/> before anything is sent.
+    /// </summary>
+    public string? RequestUrl { get; init; }
 }

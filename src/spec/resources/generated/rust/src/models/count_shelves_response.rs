@@ -12,7 +12,7 @@
 use super::ShelfCounts;
 use super::ShelfSlot;
 
-/// CountShelvesResponse One of the success responses of countShelves.
+/// One of the success responses of countShelves.
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 #[serde(untagged)]
 pub enum CountShelvesResponse {

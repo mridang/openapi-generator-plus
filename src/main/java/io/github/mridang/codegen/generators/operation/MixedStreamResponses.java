@@ -8,6 +8,8 @@ import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.utils.ModelUtils;
@@ -138,6 +140,25 @@ public final class MixedStreamResponses {
         String bare = DecidedStream.baseMediaType(mediaType);
         return bare.equals("text/event-stream") || StreamedMediaTypeRule.isJsonLines(bare)
                 || StreamedMediaTypeRule.isJsonSeq(bare);
+    }
+
+    /**
+     * Whether every media type an operation succeeds with is a stream, so that it has a stream method only.
+     *
+     * @param openAPI the document
+     * @param operation the operation
+     * @return true when nothing but a stream is declared
+     */
+    public static boolean streamsOnly(OpenAPI openAPI, Operation operation) {
+        List<String> types = new ArrayList<>();
+        ApiResponses responses = operation.getResponses() == null ? new ApiResponses() : operation.getResponses();
+        responses.forEach((code, declared) -> {
+            ApiResponse response = isSuccess(code) ? resolve(openAPI, declared) : null;
+            if (response != null && response.getContent() != null) {
+                types.addAll(response.getContent().keySet());
+            }
+        });
+        return !types.isEmpty() && types.stream().allMatch(MixedStreamResponses::isStreaming);
     }
 
     private static boolean isJsonOrBinary(OpenAPI openAPI, String mediaType, @Nullable MediaType media) {

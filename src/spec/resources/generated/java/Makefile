@@ -1,4 +1,7 @@
-.PHONY: build test lint format analyze docs examples examples-run clean upgrade checkstyle
+.PHONY: install build test lint format analyze docs examples examples-run clean upgrade checkstyle
+
+install:
+	mvn dependency:go-offline -q -B
 
 build:
 	mvn compile -q -B

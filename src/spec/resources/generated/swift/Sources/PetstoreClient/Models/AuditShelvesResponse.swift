@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// AuditShelvesResponse One of the success responses of auditShelves.
+/// One of the success responses of auditShelves.
 public struct AuditShelvesResponse: Codable, @unchecked Sendable {
   private let _value: Any
 

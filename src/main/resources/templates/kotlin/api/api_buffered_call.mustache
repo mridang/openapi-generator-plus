@@ -72,7 +72,12 @@
 {{/vendorExtensions.kt.returns}}
     }
 
-    /** Same as [{{operationId}}] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * {{{vendorExtensions.decided.opHttpInfoSummaryDoc}}}
+{{#vendorExtensions.kt.externalDocs}}
+     * @see <a href="{{{url}}}">{{{line}}}</a>
+{{/vendorExtensions.kt.externalDocs}}
+     */
 {{#vendorExtensions.kt.deprecatedAnnotations}}
     {{{.}}}
 {{/vendorExtensions.kt.deprecatedAnnotations}}
@@ -86,35 +91,8 @@
 {{#vendorExtensions.kt.cursorPaged}}
 {{>api/api_cursor_paged_head}}
 {{/vendorExtensions.kt.cursorPaged}}
-{{>api/operation_prelude}}
-{{#vendorExtensions.kt.urlPaged}}
-        if (pageUrl != null) {
-            path = pageUrl
-            queryParams.clear()
-        }
-{{/vendorExtensions.kt.urlPaged}}
-        return {{{vendorExtensions.kt.invoker}}}{{#vendorExtensions.kt.typeArguments}}<
-            {{{.}}},
-        >{{/vendorExtensions.kt.typeArguments}}(
-                "{{httpMethod}}",
-                path,
-                queryParams,
-                headerParams,
-                {{{vendorExtensions.kotlinBodyArgument}}},
-                arrayOf({{#vendorExtensions.kt.produces}}{{separator}}"{{{mediaType}}}"{{/vendorExtensions.kt.produces}}),
-                {{{vendorExtensions.kt.contentTypeArgument}}},
-                {{{vendorExtensions.kt.authArgument}}},
-{{#vendorExtensions.kt.nameArguments}}
-                {{{.}}}
-{{/vendorExtensions.kt.nameArguments}}
-                callTimeout = callTimeout,
-                callHeaders = callHeaders,
-                callMaxRetries = callMaxRetries,
-                callRawQuery = {{{vendorExtensions.kt.rawQueryArgument}}},
-                callRawBody = callRawBody,
-                callShouldRetry = callShouldRetry,
-                operationId = "{{{vendorExtensions.decided.opIdLiteral}}}",
-                urlTemplate = "{{{vendorExtensions.decided.opUrlTemplate}}}"{{#vendorExtensions.kt.multipleSuccesses}},
+        return {{{vendorExtensions.kt.invoker}}}{{#vendorExtensions.kt.typeArguments}}<{{{.}}}>{{/vendorExtensions.kt.typeArguments}}(
+                {{{vendorExtensions.kt.describedCall}}}{{{vendorExtensions.kt.pageCall}}},{{#vendorExtensions.kt.multipleSuccesses}}
                 decodeSuccess = { status, text ->
                     when {
 {{#vendorExtensions.kt.successes}}
@@ -123,12 +101,10 @@
 {{/vendorExtensions.kt.successes}}
                         else -> objectSerializer.deserialize<{{{vendorExtensions.op.successUnionType}}}>(text)
                     }
-                }{{/vendorExtensions.kt.multipleSuccesses}}{{#vendorExtensions.kt.typedErrors}},
-                errorSchemas = mapOf(
-{{#vendorExtensions.kt.errorSchemas}}
-                    "{{{status}}}" to {{{invokerPackage}}}.errors.ErrorFactory { method, requestPath, status, headers, body ->
-                        {{{invokerPackage}}}.errors.{{{schemaClassName}}}.fromErrorResponse(method, requestPath, status, headers, body)
-                    }{{separator}}
-{{/vendorExtensions.kt.errorSchemas}}
-                ){{/vendorExtensions.kt.typedErrors}})
+                },{{/vendorExtensions.kt.multipleSuccesses}}
+        )
     }
+{{>api/api_request}}
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/api_streaming_response}}
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}

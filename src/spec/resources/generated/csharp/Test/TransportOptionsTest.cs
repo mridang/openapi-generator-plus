@@ -96,6 +96,18 @@ public class TransportOptionsTest
         Assert.Equal("PetstoreClient/2.4.1 (csharp)", opts.UserAgent);
     }
 
+    [Fact(DisplayName = "the version constant is the version the default user agent names")]
+    [Trait("bhv", "options940")]
+    public void TheVersionConstantIsTheVersionTheDefaultUserAgentNames()
+    {
+        Assert.Equal("2.4.1", Client.SdkVersion);
+        Assert.Contains(
+            "/" + Client.SdkVersion + " ",
+            TransportOptions.Builder().Build().UserAgent,
+            StringComparison.Ordinal
+        );
+    }
+
     [Fact(
         DisplayName = "max retries is set by the builder and by the constructor 0 disabling retries"
     )]
@@ -114,6 +126,8 @@ public class TransportOptionsTest
             new Dictionary<string, string>(),
             false,
             null,
+            null,
+            false,
             null,
             null,
             3,
@@ -155,6 +169,38 @@ public class TransportOptionsTest
                 .IdempotencyHeader("Idempotency-Key")
                 .Build()
                 .IdempotencyHeader
+        );
+    }
+
+    [Theory(DisplayName = "an attempt header name that is not a valid header name is refused")]
+    [Trait("bhv", "retries962")]
+    [InlineData("")]
+    [InlineData("Attempt Number")]
+    [InlineData("Attempt:")]
+    [InlineData("Attempt\r\nX-Evil")]
+    public void AnAttemptHeaderNameThatIsNotAValidHeaderNameIsRefused(string name)
+    {
+        var refused = Assert.Throws<ArgumentException>(() =>
+            TransportOptions.Builder().AttemptHeader(name).Build()
+        );
+
+        Assert.StartsWith(
+            $"Invalid attemptHeader: must be a valid HTTP header name (got '{name}')",
+            refused.Message,
+            StringComparison.Ordinal
+        );
+        var off = TransportOptions.Builder().Build();
+        Assert.Null(off.AttemptHeader);
+        Assert.False(off.CompressRequests);
+        var on = TransportOptions
+            .Builder()
+            .AttemptHeader("X-Attempt-Number")
+            .CompressRequests(true)
+            .Build();
+        Assert.Contains(
+            "AttemptHeader=X-Attempt-Number, CompressRequests=True",
+            on.ToString(),
+            StringComparison.Ordinal
         );
     }
 
@@ -702,19 +748,43 @@ public class TransportOptionsTest
     }
 
     [Fact(
-        DisplayName = "supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict"
+        DisplayName = "supplying your own HTTP client with SDK proxy or TLS settings is a conflict"
     )]
     [Trait("bhv", "lifecycle041")]
-    public void SupplyingYourOwnHTTPClientWithSDKProxyTLSOrRedirectSettingsIsAConflict()
+    public void SupplyingYourOwnHTTPClientWithSDKProxyOrTLSSettingsIsAConflict()
     {
+        using var client = new HttpClient();
         using var handler = new HttpClientHandler { AllowAutoRedirect = false };
-        Assert.Throws<ArgumentException>(() =>
-            TransportOptions
-                .Builder()
-                .HttpMessageHandler(handler)
-                .Proxy("http://proxy.example.com:8080")
-                .Build()
-        );
+        TransportOptionsBuilder[] conflicts =
+        [
+            TransportOptions.Builder().Proxy("http://proxy.example.com:8080"),
+            TransportOptions.Builder().CaCertPath("/tmp/ca.pem"),
+            TransportOptions.Builder().VerifySsl(false),
+        ];
+        foreach (var builder in conflicts)
+        {
+            var clientError = Assert.Throws<ArgumentException>(() =>
+                builder.HttpClient(client).Build()
+            );
+            Assert.Equal(
+                "A supplied HttpClient owns its proxy and TLS settings; do not combine it with Proxy, CaCertPath or VerifySsl(false)",
+                clientError.Message
+            );
+            var handlerError = Assert.Throws<ArgumentException>(() =>
+                builder.HttpClient(null).HttpMessageHandler(handler).Build()
+            );
+            Assert.Equal(
+                "A supplied HttpMessageHandler owns its proxy and TLS settings; do not combine it with Proxy, CaCertPath or VerifySsl(false)",
+                handlerError.Message
+            );
+        }
+        var options = TransportOptions
+            .Builder()
+            .HttpMessageHandler(handler)
+            .FollowRedirects(false)
+            .MaxRedirects(3)
+            .Build();
+        Assert.Equal(3, options.MaxRedirects);
     }
 
     [Fact(

@@ -11,8 +11,8 @@
 defmodule PetstoreClient.Api.NoticesApiBehaviour do
   @moduledoc """
   The contract of `PetstoreClient.Api.NoticesApi`: every operation of the Notices API group
-  with its bang and `_with_http_info` forms, at the full arity (the lower arities come from the
-  default arguments of the real module). Depend on it instead of the module to substitute a
+  with its bang, `_with_http_info`, `_as_request` and `_with_streaming_response` forms, at the full
+  arity (the lower arities come from the default arguments of the real module). Depend on it instead of the module to substitute a
   hand-written fake module in your own tests.
   """
 
@@ -37,6 +37,34 @@ defmodule PetstoreClient.Api.NoticesApiBehaviour do
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 
+  @callback acknowledge_notice_as_request(
+              PetstoreClient.Api.NoticesApi.t(),
+              PetstoreClient.Api.Options.AcknowledgeNoticeOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
+
+  @callback acknowledge_notice_as_request!(
+              PetstoreClient.Api.NoticesApi.t(),
+              PetstoreClient.Api.Options.AcknowledgeNoticeOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.BuiltRequest.t()
+
+  @callback acknowledge_notice_with_streaming_response(
+              PetstoreClient.Api.NoticesApi.t(),
+              PetstoreClient.Api.Options.AcknowledgeNoticeOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+
+  @callback acknowledge_notice_with_streaming_response!(
+              PetstoreClient.Api.NoticesApi.t(),
+              PetstoreClient.Api.Options.AcknowledgeNoticeOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.ByteStream.t()
+
   @callback attach_notice_image(
               PetstoreClient.Api.NoticesApi.t(),
               PetstoreClient.BodySource.t(),
@@ -60,6 +88,22 @@ defmodule PetstoreClient.Api.NoticesApiBehaviour do
               keyword()
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
+  @callback attach_notice_image_as_request(
+              PetstoreClient.Api.NoticesApi.t(),
+              PetstoreClient.BodySource.t(),
+              PetstoreClient.Api.Options.AttachNoticeImageOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
+
+  @callback attach_notice_image_as_request!(
+              PetstoreClient.Api.NoticesApi.t(),
+              PetstoreClient.BodySource.t(),
+              PetstoreClient.Api.Options.AttachNoticeImageOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.BuiltRequest.t()
 end
 
 defmodule PetstoreClient.Api.NoticesApi do
@@ -115,11 +159,11 @@ defmodule PetstoreClient.Api.NoticesApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `should_retry`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries`, `:should_retry` (a function of the failed attempt, a `PetstoreClient.RetryInfo`, and of whether the SDK would send it again, whose answer decides), `:raw_query` (query text appended after the encoded query parameters exactly as written) and `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:omit_headers` (names of default headers this call leaves out), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written), `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none), `:request_url` (an absolute http or https URL that the server returned, called in place of the documented one) and `:should_retry` (a function of the failed attempt, a `PetstoreClient.RetryInfo`, and of whether the SDK would send it again, whose answer decides). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   Response 200 example: Example
 
@@ -179,7 +223,7 @@ defmodule PetstoreClient.Api.NoticesApi do
   end
 
   @doc """
-  Same as `acknowledge_notice` but returns the full `ApiResult`.
+  Acknowledge a notice, with its status code, headers and body.
   """
   @spec acknowledge_notice_with_http_info(
           t(),
@@ -189,9 +233,14 @@ defmodule PetstoreClient.Api.NoticesApi do
           {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
   @impl true
   def acknowledge_notice_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    PetstoreClient.Api.BaseApi.invoke(api, acknowledge_notice_call_params(api, options, opts))
+  end
+
+  # Checks the arguments of `acknowledge_notice` and describes its call.
+  defp acknowledge_notice_call_params(%__MODULE__{} = api, options, opts) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
-    # `:timeout`, `:headers`, `:max_retries`, `:should_retry`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
+    # `:timeout`, `:headers`, `:omit_headers`, `:max_retries`, `:raw_query`, `:raw_body`,
+    # `:request_url`, `:cancellation_token`, `:should_retry`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
@@ -199,15 +248,18 @@ defmodule PetstoreClient.Api.NoticesApi do
       Keyword.validate!(opts, [
         :timeout,
         :headers,
+        :omit_headers,
         :max_retries,
-        :should_retry,
         :raw_query,
         :raw_body,
-        :cancellation_token
+        :request_url,
+        :cancellation_token,
+        :should_retry
       ])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
-    # `max_retries`, `should_retry`, `raw_query` and `raw_body`, overridden by the same keys of `opts`.
+    # `omit_headers`, `max_retries`, `raw_query`, `raw_body`, `request_url` and `should_retry`,
+    # overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # Operation declared `security: []` — no auth applied even if the client
@@ -227,20 +279,84 @@ defmodule PetstoreClient.Api.NoticesApi do
         do: request_body ++ [{"reference", options.reference}],
         else: request_body
 
-    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+    PetstoreClient.Api.BaseApi.at_request_url(api, %{
+      method: :POST,
+      path: path,
+      query_params: query_params,
+      header_params: header_params,
+      body: request_body,
+      accepts: ["application/json"],
+      content_type: "application/x-www-form-urlencoded",
+      return_type: "NoticeAcknowledgement",
+      auth: auth,
+      call: Keyword.put(call, :operation, {"acknowledgeNotice", "/notices/acknowledgement"}),
+      errors: %{}
+    })
+  end
+
+  @doc """
+  Builds the request of `acknowledge_notice` and returns it without sending it: the method, the URL,
+  the headers with the credential, and the body.
+
+  The arguments are those of the operation, and the call hook is not called.
+  """
+  @spec acknowledge_notice_as_request(
+          t(),
+          PetstoreClient.Api.Options.AcknowledgeNoticeOptions.t() | nil,
+          keyword()
+        ) :: {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
+  @impl true
+  def acknowledge_notice_as_request(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    PetstoreClient.Api.BaseApi.as_request(api, acknowledge_notice_call_params(api, options, opts))
+  end
+
+  @doc """
+  Bang version of `acknowledge_notice_as_request`. Raises on error.
+  """
+  @spec acknowledge_notice_as_request!(
+          t(),
+          PetstoreClient.Api.Options.AcknowledgeNoticeOptions.t() | nil,
+          keyword()
+        ) :: PetstoreClient.BuiltRequest.t()
+  @impl true
+  def acknowledge_notice_as_request!(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    case acknowledge_notice_as_request(api, options, opts) do
+      {:ok, request} -> request
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Performs `acknowledge_notice` and returns once the response headers arrive, with the body unread and
+  undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+  """
+  @spec acknowledge_notice_with_streaming_response(
+          t(),
+          PetstoreClient.Api.Options.AcknowledgeNoticeOptions.t() | nil,
+          keyword()
+        ) :: {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+  @impl true
+  def acknowledge_notice_with_streaming_response(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    PetstoreClient.Api.BaseApi.invoke_streaming(
       api,
-      :POST,
-      path,
-      query_params,
-      header_params,
-      request_body,
-      ["application/json"],
-      "application/x-www-form-urlencoded",
-      "NoticeAcknowledgement",
-      auth,
-      Keyword.put(call, :operation, {"acknowledgeNotice", "/notices/acknowledgement"}),
-      %{}
+      acknowledge_notice_call_params(api, options, opts)
     )
+  end
+
+  @doc """
+  Bang version of `acknowledge_notice_with_streaming_response`. Raises on error.
+  """
+  @spec acknowledge_notice_with_streaming_response!(
+          t(),
+          PetstoreClient.Api.Options.AcknowledgeNoticeOptions.t() | nil,
+          keyword()
+        ) :: PetstoreClient.ByteStream.t()
+  @impl true
+  def acknowledge_notice_with_streaming_response!(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    case acknowledge_notice_with_streaming_response(api, options, opts) do
+      {:ok, stream} -> stream
+      {:error, error} -> raise error
+    end
   end
 
   @doc """
@@ -249,11 +365,11 @@ defmodule PetstoreClient.Api.NoticesApi do
   ## Parameters
     * `body` - PetstoreClient.BodySource.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `should_retry`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
 
     * `opts` - Keyword list. Supports `:content_type` (select the request content-type among the declared types `image/*`; defaults to `application/octet-stream`).
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries`, `:should_retry` (a function of the failed attempt, a `PetstoreClient.RetryInfo`, and of whether the SDK would send it again, whose answer decides), `:raw_query` (query text appended after the encoded query parameters exactly as written) and `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:omit_headers` (names of default headers this call leaves out), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written), `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none), `:request_url` (an absolute http or https URL that the server returned, called in place of the documented one) and `:should_retry` (a function of the failed attempt, a `PetstoreClient.RetryInfo`, and of whether the SDK would send it again, whose answer decides). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -295,7 +411,7 @@ defmodule PetstoreClient.Api.NoticesApi do
   end
 
   @doc """
-  Same as `attach_notice_image` but returns the full `ApiResult`.
+  Attach an image to the notice board, with its status code, headers and body.
   """
   @spec attach_notice_image_with_http_info(
           t(),
@@ -306,9 +422,17 @@ defmodule PetstoreClient.Api.NoticesApi do
           {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
   @impl true
   def attach_notice_image_with_http_info(%__MODULE__{} = api, body, options \\ nil, opts \\ []) do
+    PetstoreClient.Api.BaseApi.invoke(
+      api,
+      attach_notice_image_call_params(api, body, options, opts)
+    )
+  end
+
+  # Checks the arguments of `attach_notice_image` and describes its call.
+  defp attach_notice_image_call_params(%__MODULE__{} = api, body, options, opts) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
-    # `:timeout`, `:headers`, `:max_retries`, `:should_retry`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
+    # `:timeout`, `:headers`, `:omit_headers`, `:max_retries`, `:raw_query`, `:raw_body`,
+    # `:request_url`, `:cancellation_token`, `:should_retry`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
@@ -316,16 +440,19 @@ defmodule PetstoreClient.Api.NoticesApi do
       Keyword.validate!(opts, [
         :timeout,
         :headers,
+        :omit_headers,
         :max_retries,
-        :should_retry,
         :raw_query,
         :raw_body,
+        :request_url,
         :cancellation_token,
+        :should_retry,
         :content_type
       ])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
-    # `max_retries`, `should_retry`, `raw_query` and `raw_body`, overridden by the same keys of `opts`.
+    # `omit_headers`, `max_retries`, `raw_query`, `raw_body`, `request_url` and `should_retry`,
+    # overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # Operation declared `security: []` — no auth applied even if the client
@@ -383,19 +510,55 @@ defmodule PetstoreClient.Api.NoticesApi do
           end
       end
 
-    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+    PetstoreClient.Api.BaseApi.at_request_url(api, %{
+      method: :PUT,
+      path: path,
+      query_params: query_params,
+      header_params: header_params,
+      body: request_body,
+      accepts: [],
+      content_type: content_type,
+      return_type: nil,
+      auth: auth,
+      call: Keyword.put(call, :operation, {"attachNoticeImage", "/notices/attachment"}),
+      errors: %{}
+    })
+  end
+
+  @doc """
+  Builds the request of `attach_notice_image` and returns it without sending it: the method, the URL,
+  the headers with the credential, and the body.
+
+  The arguments are those of the operation, and the call hook is not called.
+  """
+  @spec attach_notice_image_as_request(
+          t(),
+          PetstoreClient.BodySource.t(),
+          PetstoreClient.Api.Options.AttachNoticeImageOptions.t() | nil,
+          keyword()
+        ) :: {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
+  @impl true
+  def attach_notice_image_as_request(%__MODULE__{} = api, body, options \\ nil, opts \\ []) do
+    PetstoreClient.Api.BaseApi.as_request(
       api,
-      :PUT,
-      path,
-      query_params,
-      header_params,
-      request_body,
-      [],
-      content_type,
-      nil,
-      auth,
-      Keyword.put(call, :operation, {"attachNoticeImage", "/notices/attachment"}),
-      %{}
+      attach_notice_image_call_params(api, body, options, opts)
     )
+  end
+
+  @doc """
+  Bang version of `attach_notice_image_as_request`. Raises on error.
+  """
+  @spec attach_notice_image_as_request!(
+          t(),
+          PetstoreClient.BodySource.t(),
+          PetstoreClient.Api.Options.AttachNoticeImageOptions.t() | nil,
+          keyword()
+        ) :: PetstoreClient.BuiltRequest.t()
+  @impl true
+  def attach_notice_image_as_request!(%__MODULE__{} = api, body, options \\ nil, opts \\ []) do
+    case attach_notice_image_as_request(api, body, options, opts) do
+      {:ok, request} -> request
+      {:error, error} -> raise error
+    end
   end
 end

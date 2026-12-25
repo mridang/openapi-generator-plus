@@ -36,6 +36,15 @@ class BodySource private constructor(
     private val bytes: ByteArray?,
     private val path: Path?,
     private val knownLength: Long?,
+    /**
+     * The name set with [withFilename], or `null` when none is set. A body made from a path does not
+     * take the name of its file.
+     */
+    val filename: String? = null,
+    /** The media type set with [withContentType], or `null` when none is set. */
+    val contentType: String? = null,
+    /** Whether a single-use body was read; shared by the copies, which hold the same source. */
+    private val taken: AtomicBoolean = AtomicBoolean(),
     private val producer: () -> Flow<ByteArray>,
 ) {
     private enum class Kind(
@@ -46,8 +55,6 @@ class BodySource private constructor(
         FACTORY("factory"),
         ONCE("single use"),
     }
-
-    private val taken = AtomicBoolean()
 
     /** Whether the body can be sent again, which is what a retry or a redirect needs. */
     val isReplayable: Boolean
@@ -69,6 +76,29 @@ class BodySource private constructor(
         }
         return knownLength
     }
+
+    /**
+     * A copy of this body that is sent under [filename] when it is a file part of a multipart body,
+     * instead of under the name of the field. The extension also picks the media type of the part,
+     * unless the specification declares one or [withContentType] sets it. A raw binary body ignores
+     * it. A name with a CR, LF or NUL makes the call fail before anything is sent.
+     *
+     * @param filename the name of the file; `null` or an empty text is no name
+     * @return the copy; this body is unchanged
+     */
+    fun withFilename(filename: String?): BodySource =
+        BodySource(kind, bytes, path, knownLength, filename?.ifEmpty { null }, contentType, taken, producer)
+
+    /**
+     * A copy of this body that is sent with this media type when it is a file part of a multipart
+     * body. It replaces the type that the specification declares and the type of the filename. A raw
+     * binary body ignores it. A type with a CR, LF or NUL makes the call fail before anything is sent.
+     *
+     * @param contentType the media type; `null` or an empty text is no type
+     * @return the copy; this body is unchanged
+     */
+    fun withContentType(contentType: String?): BodySource =
+        BodySource(kind, bytes, path, knownLength, filename, contentType?.ifEmpty { null }, taken, producer)
 
     /** The bytes of an in-memory body, or `null`; shared with the transport, not copied. */
     internal fun bytesOrNull(): ByteArray? = bytes
@@ -156,7 +186,7 @@ class BodySource private constructor(
         fun fromFlow(
             length: Long? = null,
             factory: () -> Flow<ByteArray>,
-        ): BodySource = BodySource(Kind.FACTORY, null, null, checkedLength(length), factory)
+        ): BodySource = BodySource(Kind.FACTORY, null, null, checkedLength(length), producer = factory)
 
         /**
          * A single-use body read from a stream. It is read once, never buffered and never closed
@@ -201,6 +231,13 @@ class BodySource private constructor(
             chunks: Flow<ByteArray>,
             length: Long? = null,
         ): BodySource = BodySource(Kind.ONCE, null, null, checkedLength(length)) { chunks }
+
+        /** A finished multipart body; it is single use when one of its file parts is. */
+        internal fun ofParts(
+            length: Long?,
+            replayable: Boolean,
+            producer: () -> Flow<ByteArray>,
+        ): BodySource = BodySource(if (replayable) Kind.FACTORY else Kind.ONCE, null, null, length, producer = producer)
 
         private fun checkedLength(length: Long?): Long? {
             require(length == null || length >= 0) { "The length of a body cannot be negative" }

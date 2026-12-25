@@ -104,6 +104,10 @@ Name an idempotency header in the transport options and the SDK adds one generat
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
+### Saving and revoking a token
+
+An OAuth2 or OpenID Connect authenticator keeps its token in memory. To use it again in a later process, save the token that `setTokenListener` hands you after every grant and refresh, and give it to `restoreToken` before the first call. `setTokenParams` adds parameters such as `audience` to every token request. `revokeToken` ends the token at the revocation URL of the server (RFC 7009) and forgets it, for a sign-out.
+
 ### Request id
 
 The SDK sends no request id by default. `TransportOptionsBuilder().injectRequestID(true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
@@ -218,9 +222,9 @@ The generator finds a paged operation by its names and shape. The operation must
 `TransportOptionsBuilder.session(_:)` sends every request through your own `URLSession`
 you supply. The timeout, `User-Agent`, default headers and request id still
 apply on top. You own the session: `close()` never invalidates it. A session
-cannot be combined with the SDK's own `proxy`, `caCertPath`, `verifySsl(false)`,
-`followRedirects(false)` or `maxRedirects`, because those are properties of the
-session itself; `build()` throws a `ConfigurationException` naming the conflict.
+cannot be combined with the SDK's own `proxy`, `caCertPath` or `verifySsl(false)`,
+because those are properties of the session itself; `build()` throws a
+`ConfigurationException`. The SDK's redirect settings apply to a session you supply.
 
 ### Testing your code
 
@@ -242,18 +246,18 @@ A new operation in the API adds a requirement to the interface, so a fake that c
 
 Every operation takes an options struct (`<Operation>Options`) as its last
 argument, and the argument can be left out. Next to the operation's own query,
-header, form and cookie parameters it carries six per-call settings: `timeout`
+header, form and cookie parameters it carries eight per-call settings: `timeout`
 (milliseconds, greater than zero) replaces the transport timeout for that call,
 `maxRetries` replaces the retry limit (`0` turns retries off), `shouldRetry` decides about each retry
 (see Automatic retries) and `headers` adds
 request headers, sent after the default and authentication headers and replacing
-a header of the same name. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `rawBody` adds fields to a JSON body, as described in the next section. Anything left `nil` keeps the transport's setting. An
+a header of the same name. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `rawBody` adds fields to a JSON body, as described in the next section. `omitHeaders` and `requestUrl` are described under Request controls. Anything left `nil` keeps the transport's setting. An
 operation with no parameters and no security requirement still has the struct,
-with only these six settings: `try await api.operation(options: OperationOptions(timeout: 2000))`.
+with only these eight settings: `try await api.operation(options: OperationOptions(timeout: 2000))`.
 
 ### Undocumented fields and endpoints
 
-Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+Send a field the document does not declare with `rawBody` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response. An absolute URL gets the credential of the client only when its scheme, host and port are those of the base URL; `credentialOrigins` allows other origins for one call.
 
 ```swift file
 import PetstoreClient
@@ -273,6 +277,16 @@ func undocumentedCall(client: Client) async throws {
     print(result.statusCode, result.data?.description ?? "no JSON body")
 }
 ```
+
+### Request controls
+
+- **Leave out a default header.** `omitHeaders: ["X-Team"]` in the per-call options sends one call as if neither the configuration nor the transport options held a default header of that name, in any case. A header you set on the call itself, and the credential, are still sent.
+- **Call a URL the server returned.** `requestUrl: url` in the per-call options runs an operation against an absolute `http` or `https` URL, such as a saved link or a delta link, and still returns its typed result. The URL takes the place of the base URL, the path and the documented query, so the path and query arguments of that call are not sent. The credential is sent only to the origin (scheme, host and port) of the base URL; your default headers are sent wherever the call goes. On a `...Pages` method the URL is the first page.
+- **Build a request without sending it.** Every operation has an `...AsRequest` variant that returns a `BuiltRequest` with `method`, `url`, `headers` and `body`, for a batch or a sender of your own. It holds the credential, so do not log its headers. Nothing is sent, and the call hook is not called.
+- **Read any response as a stream.** Every operation that returns a decoded body has a `...WithStreamingResponse` variant that returns a `ByteStream` as soon as the headers arrive, with the body unread and undecoded. Close it when you are done.
+- **Name an uploaded file.** `BodySource.ofFile(URL(fileURLWithPath: "scan.pdf")).withFilename("invoice.pdf").withContentType("application/pdf")` sets the filename and the media type of a multipart file part. Without them the part is sent under the name of its field.
+- **Number the attempts.** `TransportOptionsBuilder().attemptHeader("X-Attempt-Number")` sends the number of the attempt on every send, `1` for the first, so a server can tell a retry from a first attempt. It is off by default.
+- **Compress request bodies.** `TransportOptionsBuilder().compressRequests(true)` sends JSON, form and text bodies gzipped. Streamed and multipart bodies are sent as they are, and a body that a server refuses with 415 is sent once more uncompressed. It is off by default.
 
 ### Hooks and telemetry
 
@@ -343,7 +357,7 @@ public final class OpenTelemetryCallHook: CallHook, @unchecked Sendable {
             return nil
         }
         let tracer = provider.get(
-            instrumentationName: "PetstoreClient", instrumentationVersion: "2.4.1")
+            instrumentationName: "PetstoreClient", instrumentationVersion: Client.version)
         let attributes: [String: AttributeValue] = [
             "http.request.method": .string(info.method),
             "url.template": .string(info.urlTemplate),
@@ -447,6 +461,8 @@ The observer a hook returns can also take a retry notification. It is called bef
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
 
+`REFERENCE.md` has an example of every operation.
+
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
@@ -528,6 +544,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `exportOrderParts` | `GET /store/orders/parts` | none |
 | `exportOrders` | `GET /store/orders/export` | none |
 | `exportOrdersSequence` | `GET /store/orders/sequence` | none |
+| `exportShelves` | `GET /store/shelf-export` | none |
 | `followOrders` | `GET /store/orders/feed` | none |
 | `followOrders` | `GET /store/orders/feed` | none |
 | `getAuditTrail` | `GET /store/audit` | none |
@@ -767,7 +784,7 @@ make format
 make lint
 
 # Static-analyse with strict concurrency and warnings-as-errors
-make analyse
+make analyze
 ```
 
 `swift-format` is configured via `.swift-format` and `swiftlint` via

@@ -1,5 +1,9 @@
 package io.github.mridang.codegen.generators.csharp;
 
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
+import io.github.mridang.codegen.generators.model.DocExamples;
+import io.github.mridang.codegen.generators.model.ModelProse;
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -103,16 +107,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 "Version of the generated NuGet package (default: 1.0.0).").defaultValue("1.0.0"));
         cliOptions.add(CliOption.newString(CodegenConstants.SOURCE_FOLDER,
                 CodegenConstants.SOURCE_FOLDER_DESC));
-        cliOptions.add(CliOption.newString("repositoryUrl",
-                "Source repository URL, written to the package manifest (RepositoryUrl)."));
-        cliOptions.add(CliOption.newString("homepageUrl",
-                "Project home page, written to the package manifest (PackageProjectUrl)."));
-        cliOptions.add(CliOption.newString("authors",
-                "Package authors, written to the package manifest (Authors)."));
-        cliOptions.add(CliOption.newString("documentationUrl",
-                "Documentation URL, linked from the README."));
-        cliOptions.add(CliOption.newString("issueTrackerUrl",
-                "Issue tracker URL, linked from the README."));
         cliOptions.add(CliOption.newString("targetFramework",
                 "Target framework moniker of the library project (default: net10.0).")
                 .defaultValue(DEFAULT_TARGET_FRAMEWORK));
@@ -271,6 +265,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         
             filePlan.add("readme.mustache", "", "README.md");
             filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("reference.mustache", "", "REFERENCE.md");
             filePlan.add("api_client.mustache", invokerFolder, "ApiClient.cs");
             filePlan.add("default_api_client.mustache", invokerFolder, "DefaultApiClient.cs");
             filePlan.add("root_exception.mustache", errorsFolder, rootErrorName("Exception") + ".cs");
@@ -321,6 +316,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add("page.mustache", invokerFolder, "Page.cs");
             filePlan.add("link_header.mustache", invokerFolder, "LinkHeader.cs");
             filePlan.add("api_result.mustache", invokerFolder, "ApiResult.cs");
+            filePlan.add("built_request.mustache", invokerFolder, "BuiltRequest.cs");
             filePlan.add("base_api.mustache", Path.of(invokerFolder, "Api").toString(), "BaseApi.cs");
             filePlan.add("configuration.mustache", invokerFolder, "Configuration.cs");
             filePlan.add("transport_options.mustache", invokerFolder, "TransportOptions.cs");
@@ -497,6 +493,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                             "test/BaseApiTest.mustache",
                             "Test",
                             "BaseApiTest.cs");
+            filePlan.add("test/PaginatorTest.mustache", "Test", "PaginatorTest.cs");
             filePlan.add(
                             "test/MetadataTest.mustache",
                             "Test",
@@ -816,7 +813,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (declared instanceof List) {
             for (final Object example : (List<?>) declared) {
                 final Map<?, ?> row = (Map<?, ?>) example;
-                examples.add(CSharpXmlText.of(row.get("summary"), row.get("value")));
+                examples.add(CSharpXmlText.of(DocExamples.label(row), row.get("value")));
             }
         }
         param.put("csExamples", examples);
@@ -1488,12 +1485,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The remark of a read-only property, as one line, or none. */
         public List<String> readOnlyLines() {
-            return OptionalBlock.of(decided().readOnly() ? "/// <remarks>This property is read-only.</remarks>" : null);
+            return OptionalBlock.of(decided().notedReadOnly() ? "/// <remarks>" + ModelProse.READ_ONLY + "</remarks>" : null);
         }
 
         /** The remark of a write-only property, as one line, or none. */
         public List<String> writeOnlyLines() {
-            return OptionalBlock.of(decided().writeOnly() ? "/// <remarks>This property is write-only.</remarks>" : null);
+            return OptionalBlock.of(decided().notedWriteOnly() ? "/// <remarks>" + ModelProse.WRITE_ONLY + "</remarks>" : null);
         }
 
         /** The attribute of an obsolete property, as one line, or none. */
@@ -1693,6 +1690,16 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return out;
         }
 
+        /** The parameters of the method that describes the call, none of them with a default. */
+        public String callParameters() {
+            final List<String> out = new ArrayList<>();
+            for (final DecidedOperationView.Argument arg : call().callSignature()) {
+                final Map<String, Object> row = declared(arg, false, "");
+                out.add(String.valueOf(row.get("type")) + row.get("nullMark") + " " + row.get("name"));
+            }
+            return String.join(", ", out);
+        }
+
         /** The parameters of the private page method, none of them with a default. */
         public List<Map<String, Object>> pageArguments() {
             final List<Map<String, Object>> out = new ArrayList<>();
@@ -1726,7 +1733,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             for (final DecidedOperationView.Argument arg : call().callSignature()) {
                 final String name = String.valueOf(arg.get("paramName"));
                 out.add(Map.of("separator", separator(out), "name", name,
-                        "text", arg.argOptions() ? "pageOptions.WithCursor(pageCursor)" : name));
+                        "text", arg.argOptions() ? "pageOptions.WithCursor(pageCursor, firstPage)" : name));
             }
             return out;
         }
@@ -1764,7 +1771,18 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     + (view.callStreamsJsonLines() ? "JSON Lines items" : "");
         }
 
-        /** The suffix of the summary of a method that returns the HTTP result, not a stream. */
+        /** The summary of the method that returns the HTTP result, or the summary of the operation for a stream. */
+        public List<CSharpXmlText> plainSummaryTexts() {
+            return List.of(CSharpXmlText.of(call().callStreamOnly() ? op.summary
+                    : OperationProse.withHttpInfo(op.summary, op.operationId)));
+        }
+
+        /**
+         * The suffix of the summary of a method that returns the HTTP result, not a stream.
+         *
+         * @deprecated The summary is worded by {@code OperationProse} (D1065).
+         */
+        @Deprecated
         public String httpInfoSummarySuffix() {
             return call().callStreamOnly() ? "" : " (with HTTP info)";
         }
@@ -1835,17 +1853,17 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         public String invokeHead() {
             final DecidedOperationView view = call();
             if (view.callStreamsBinary()) {
-                return "InvokeApiForStreamAsync(";
+                return "InvokeForStreamAsync(";
             }
             if (view.callStreamsSse()) {
-                return "InvokeApiForSseAsync<" + streamItem() + ">(";
+                return "InvokeForSseAsync<" + streamItem() + ">(";
             }
             if (view.callStreamsJsonLines()) {
-                return "InvokeApiForJsonLinesAsync<" + streamItem() + ">(";
+                return "InvokeForJsonLinesAsync<" + streamItem() + ">(";
             }
             return view.callStreamsAny()
                     ? ""
-                    : "InvokeApiForResultAsync<" + view.callReturnOrObject() + ">(";
+                    : "InvokeForResultAsync<" + view.callReturnOrObject() + ">(";
         }
 
         /** The named arguments that follow the decoder of a stream, one per item, in call order. */
@@ -1866,7 +1884,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return out;
         }
 
-        /** The value of the rawQuery argument: the query of the page when it follows a URL, the query of the options otherwise. */
+        /**
+         * The value of the rawQuery argument: the query of the page when it follows a URL, the query of the options otherwise.
+         *
+         * @deprecated no template reads it: the raw query is part of the call that {@link #callMethodName()} describes
+         */
+        @Deprecated
+        @SuppressWarnings("InlineMeSuggester")
         public String rawQueryValue() {
             return (urlPagedMethods() ? "pageUrl == null ? options?.RawQuery : null" : "")
                     + (plainMethods() ? "options?.RawQuery" : "");
@@ -1875,6 +1899,28 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The value of the maxRetries argument: the count of the options, or 0 when the document turns retries off (D1102). */
         public String maxRetriesValue() {
             return call().callNeverRetries() ? "0" : "options?.MaxRetries";
+        }
+
+        /** The name of the private method that checks the arguments of the operation and describes its call. */
+        public String callMethodName() {
+            return Objects.toString(decorators().get("helperName"), "") + "Call";
+        }
+
+        /** The call of {@link #callMethodName()} with the arguments of the method around it. */
+        public String describedCall() {
+            final List<String> names = new ArrayList<>();
+            call().callSignature().forEach(arg -> names.add(String.valueOf(arg.get("paramName"))));
+            return callMethodName() + "(" + String.join(", ", names) + contentTypeArg() + ")";
+        }
+
+        /** The description a method sends: for a page of a list that follows URLs, the one at the URL of the page. */
+        public String sentCall() {
+            return urlPagedMethods() ? "FollowPage(" + describedCall() + ", pageUrl)" : describedCall();
+        }
+
+        /** The stream settings passed on when a request is built, which only an event stream reads. */
+        public String builtStreamOptions() {
+            return call().callStreamOnly() ? "streamOptions" : "null";
         }
 
         /** The body argument of the transport call: the form body, the body as it is, its ordered parts, or null. */
@@ -1923,9 +1969,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return out.toString();
         }
 
-        /** The argument that follows the credentials when the body is binary, one item, or none. */
+        /** The member that marks a binary body, as one line, or none. */
         public List<String> rawBodyArguments() {
-            return OptionalBlock.of(rawBodies() ? "rawBody: true" : null);
+            return OptionalBlock.of(rawBodies() ? "RawBody = true," : null);
         }
 
         /** The scopes each scheme of the operation requests a token for, as the dictionaries of its calls. */
@@ -1969,13 +2015,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The parameter line of an Options parameter that carries the parameters, as one line, or none. */
         public List<String> fieldOptionsDocLines() {
             return OptionalBlock.of(hasOptions() && hasFields()
-                    ? "/// <param name=\"options\">Options for query, header, form, and cookie parameters.</param>" : null);
+                    ? "/// <param name=\"options\">" + OperationProse.options(true) + "</param>" : null);
         }
 
         /** The parameter line of an Options parameter that carries only per-call settings, or none. */
         public List<String> settingsOptionsDocLines() {
             return OptionalBlock.of(hasOptions() && !hasFields()
-                    ? "/// <param name=\"options\">Options carrying the per-call timeout, headers and retry budget.</param>"
+                    ? "/// <param name=\"options\">" + OperationProse.options(false) + "</param>"
                     : null);
         }
 
@@ -2266,7 +2312,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The parameter line of the server override, as one line, when the operation has servers of its own. */
         public List<String> serverSelectorDocLines() {
             return OptionalBlock.of(serverSelectors()
-                    ? "/// <param name=\"server\">Optional per-operation server override.</param>" : null);
+                    ? "/// <param name=\"server\">" + OperationProse.server("<c>null</c>") + "</param>" : null);
         }
 
         /** The empty comment line before the examples, as one line, when there is any. */
@@ -2357,12 +2403,18 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The attribute of a deprecated operation, as one line, or none. */
         public List<String> deprecationLines() {
-            return OptionalBlock.of(deprecations() ? "[Obsolete(\"This operation is deprecated.\")]" : null);
+            return OptionalBlock.of(deprecations() ? "[Obsolete(\"" + call().opDeprecationLiteral() + "\")]" : null);
         }
 
         /** The names of the methods an operation adds to its API interface, one for each line the test lists. */
         public List<String> listedMethodNames() {
-            return call().callStreamOnly() ? List.of(streamAsyncName()) : List.of(asyncName(), httpInfoName());
+            final List<String> names = new ArrayList<>(
+                    call().callStreamOnly() ? List.of(streamAsyncName()) : List.of(asyncName(), httpInfoName()));
+            names.add(Objects.toString(decorators().get("asRequestName"), ""));
+            if (OptionalBlock.isSet(decorators().get("hasStreamingResponse"))) {
+                names.add(Objects.toString(decorators().get("streamingResponseName"), ""));
+            }
+            return names;
         }
 
         /** Whether the operation is a call that is not a stream only, which the method names keep apart. */
@@ -2416,8 +2468,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The parameter line of the Options object of a list, as one line, when the method takes one. */
         public List<String> optionsArgumentLines() {
             return OptionalBlock.of(call().callSignature().stream().anyMatch(DecidedOperationView.Argument::argOptions)
-                    ? "/// <param name=\"options\">Options for query, header, form, and cookie parameters; they are"
-                            + " sent on every page.</param>"
+                    ? "/// <param name=\"options\">" + call().opPageOptionsDoc() + "</param>"
                     : null);
         }
 
@@ -2500,7 +2551,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The text a deprecated parameter adds to its documentation, or none. */
         public String deprecatedSuffix() {
-            return p.isDeprecated ? " (deprecated)" : "";
+            return OperationProse.parameterNote(p);
         }
 
         /** The check that reports a null Options object through this field, as one line, or none. */
@@ -2570,7 +2621,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             if (declared instanceof List) {
                 for (final Object entry : (List<?>) declared) {
                     final Map<?, ?> row = (Map<?, ?>) entry;
-                    out.add(CSharpXmlText.of(row.get("summary"), row.get("value")));
+                    out.add(CSharpXmlText.of(DocExamples.label(row), row.get("value")));
                 }
             }
             return out;
@@ -2955,5 +3006,32 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     @Override
     protected String interfaceName(String className) {
         return "I" + className;
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("options", "%{name}: %{value}")
+                .argument("*?", "")
+                .argument("options?", "")
+                .argument("body?", "%{name}: null")
+                .bodyAfterRequiredOptions()
+                .parameter("*", "%{type} %{name}")
+                .options("new %{type} { %{fields} }", "%{name} = %{value}")
+                .fieldName(parameter -> String.valueOf(parameter.vendorExtensions.get("pascalName")))
+                .literals(this::callerText)
+                .types(this::callerText);
+    }
+
+    /** A name of the SDK or of a namespace every program uses, without the prefix generated code needs. */
+    private String callerText(String text) {
+        return ReferenceSyntax.outsideStrings(text, plain -> plain.replace("global::" + packageName + ".Models.", "").replace(" {  }", "()").replace("global::System.Net.", "System.Net.")
+                .replace("global::System.Globalization.", "System.Globalization.").replace("global::System.", ""));
+    }
+
+    @Override
+    protected String callerMethodName(String methodName) {
+        return methodName + "Async";
     }
 }

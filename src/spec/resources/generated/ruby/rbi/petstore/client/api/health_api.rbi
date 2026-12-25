@@ -19,6 +19,12 @@ module Petstore::Client
       sig { params(options: T.nilable(Options::PingHealthOptions)).returns(::Petstore::Client::ApiResult[String]) }
       def ping_health_with_http_info(options = T.unsafe(nil)); end
 
+      sig { params(options: T.nilable(Options::PingHealthOptions)).returns(::Petstore::Client::ByteStream) }
+      def ping_health_with_streaming_response(options = T.unsafe(nil)); end
+
+      sig { params(options: T.nilable(Options::PingHealthOptions)).returns(::Petstore::Client::BuiltRequest) }
+      def ping_health_as_request(options = T.unsafe(nil)); end
+
       sig do
         params(
           probe: Models::ProbeHealthProbeParameter,
@@ -34,6 +40,22 @@ module Petstore::Client
         ).returns(::Petstore::Client::ApiResult[String])
       end
       def probe_health_with_http_info(probe, options = T.unsafe(nil)); end
+
+      sig do
+        params(
+          probe: Models::ProbeHealthProbeParameter,
+          options: T.nilable(Options::ProbeHealthOptions)
+        ).returns(::Petstore::Client::ByteStream)
+      end
+      def probe_health_with_streaming_response(probe, options = T.unsafe(nil)); end
+
+      sig do
+        params(
+          probe: Models::ProbeHealthProbeParameter,
+          options: T.nilable(Options::ProbeHealthOptions)
+        ).returns(::Petstore::Client::BuiltRequest)
+      end
+      def probe_health_as_request(probe, options = T.unsafe(nil)); end
     end
   end
 end

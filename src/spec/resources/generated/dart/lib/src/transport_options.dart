@@ -187,6 +187,24 @@ class TransportOptions {
   /// the default or the per-call headers, is kept.
   final String? idempotencyHeader;
 
+  /// The name of the header that carries the number of the attempt, or null for
+  /// none (the default).
+  ///
+  /// When set, such as to `X-Attempt-Number`, every send carries the number, `1` for
+  /// the first and one more for each retry. It is the `attempt` of the
+  /// `RetryInfo` a call hook is told of. A header of that name you send
+  /// yourself, in the default or the per-call headers, is kept.
+  final String? attemptHeader;
+
+  /// Whether the bodies the SDK serializes (JSON, forms and text) are sent
+  /// gzipped with `Content-Encoding: gzip`; false by default.
+  ///
+  /// A `BodySource`, a multipart body and a call that carries its own
+  /// `Content-Encoding` header are never compressed. When the server answers
+  /// 415, the body is sent once more as it is, whatever the method; that is
+  /// not a retry.
+  final bool compressRequests;
+
   TransportOptions._({
     required this.verifySsl,
     required this.caCertPath,
@@ -205,6 +223,8 @@ class TransportOptions {
     required Map<String, ContentDecoder> contentDecoders,
     required this.cancellationToken,
     required this.idempotencyHeader,
+    required this.attemptHeader,
+    required this.compressRequests,
   }) : _defaultHeaders = Map.unmodifiable(defaultHeaders),
        contentDecoders = Map.unmodifiable(contentDecoders);
 
@@ -228,7 +248,8 @@ class TransportOptions {
         'injectRequestId: $injectRequestId, maxRetries: $maxRetries, '
         'idleTimeout: $idleTimeout, maxResponseBytes: $maxResponseBytes, '
         'contentDecoders: ${contentDecoders.keys.toList()}, '
-        'idempotencyHeader: $idempotencyHeader)';
+        'idempotencyHeader: $idempotencyHeader, '
+        'attemptHeader: $attemptHeader, compressRequests: $compressRequests)';
   }
 
   String? _redactedProxy() {
@@ -270,6 +291,8 @@ class TransportOptions {
 /// - `maxResponseBytes` -- null (no limit)
 /// - `contentDecoders` -- none
 /// - `idempotencyHeader` -- null (no key is added)
+/// - `attemptHeader` -- null (no attempt number is sent)
+/// - `compressRequests` -- false
 /// - `userAgent` -- a package-specific default string
 /// - All other fields -- null or empty
 ///
@@ -300,6 +323,8 @@ class TransportOptionsBuilder {
   final Map<String, ContentDecoder> _contentDecoders = {};
   CancellationToken? _cancellationToken;
   String? _idempotencyHeader;
+  String? _attemptHeader;
+  bool _compressRequests = false;
 
   /// Enable or disable TLS certificate verification.
   ///
@@ -496,12 +521,39 @@ class TransportOptionsBuilder {
   /// default). Throws [ArgumentError] if the name is not a valid header name.
   /// See [TransportOptions.idempotencyHeader] for the calls that get a key.
   TransportOptionsBuilder idempotencyHeader(String? val) {
-    if (val != null && !_headerName.hasMatch(val)) {
+    _checkHeaderName('idempotencyHeader', val);
+    _idempotencyHeader = val;
+    return this;
+  }
+
+  /// Name the header that carries the number of the attempt on every send, `1`
+  /// for the first and one more for each retry, so a server can tell a retry
+  /// from a first attempt.
+  ///
+  /// Pass a header name such as `X-Attempt-Number`, or null to send no number (the
+  /// default). Throws [ArgumentError] if the name is not a valid header name.
+  /// A header of that name you send yourself is kept.
+  TransportOptionsBuilder attemptHeader(String? val) {
+    _checkHeaderName('attemptHeader', val);
+    _attemptHeader = val;
+    return this;
+  }
+
+  static void _checkHeaderName(String option, String? name) {
+    if (name != null && !_headerName.hasMatch(name)) {
       throw ArgumentError(
-        "Invalid idempotencyHeader: must be a valid HTTP header name (got '$val')",
+        "Invalid $option: must be a valid HTTP header name (got '$name')",
       );
     }
-    _idempotencyHeader = val;
+  }
+
+  /// Send the bodies the SDK serializes (JSON, forms and text) gzipped.
+  ///
+  /// Pass true to compress, false to send bodies as they are (default). See
+  /// [TransportOptions.compressRequests] for the bodies that are compressed and
+  /// for a server that refuses one.
+  TransportOptionsBuilder compressRequests(bool val) {
+    _compressRequests = val;
     return this;
   }
 
@@ -514,8 +566,8 @@ class TransportOptionsBuilder {
     if (_httpClient != null &&
         ((_proxy != null) || _caCertPath != null || !_verifySsl)) {
       throw ArgumentError(
-        'A custom httpClient cannot be combined with proxy, caCertPath or '
-        'verifySsl(false): configure those on the supplied client instead.',
+        'A supplied http.Client owns its proxy and TLS settings; '
+        'do not combine it with proxy, caCertPath or verifySsl(false)',
       );
     }
     Uri? proxy;
@@ -554,6 +606,8 @@ class TransportOptionsBuilder {
       contentDecoders: Map<String, ContentDecoder>.of(_contentDecoders),
       cancellationToken: _cancellationToken,
       idempotencyHeader: _idempotencyHeader,
+      attemptHeader: _attemptHeader,
+      compressRequests: _compressRequests,
     );
   }
 }

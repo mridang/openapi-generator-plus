@@ -12,7 +12,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crate::api::base_api::{query_pairs, BaseApi, CallOptions, InvokeApiParams};
+use crate::api::base_api::{no_auth_sentinel, query_pairs, BaseApi, CallOptions, InvokeApiParams};
 use crate::api::AdoptionsApi;
 use crate::api::DocumentsApi;
 use crate::api::HealthApi;
@@ -132,6 +132,9 @@ impl Client {
         let api_client: Arc<dyn ApiClient> = Arc::new(DefaultApiClient::new(Some(transport)));
         let config = ConfigurationBuilder::new().base_url(host).build();
         let by_scheme = credentials.by_scheme();
+        for authenticator in by_scheme.values() {
+            authenticator.inject_api_client(api_client.clone());
+        }
         Self {
             base: BaseApi::new(api_client.clone(), config.clone(), None),
             api_client: api_client.clone(),
@@ -162,6 +165,9 @@ impl Client {
         if let Some(http_aware) = authenticator.as_http_aware_mut() {
             http_aware.set_api_client(api_client.clone());
         }
+        /* A shared authenticator cannot be borrowed mutably; it takes the
+         * transport here, so its own calls work before the first API call. */
+        authenticator.inject_api_client(api_client.clone());
 
         let config = ConfigurationBuilder::new()
             .base_url(authenticator.host())
@@ -290,6 +296,9 @@ impl Client {
     /// `method` is one of GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE, in any case. `path` starts with `/`
     /// (it is joined to the base URL) or is an absolute http or https URL (it is
     /// used as it is); it is sent as written, and a `?` in it starts the query.
+    /// An absolute URL gets the credential of the client only when its scheme,
+    /// host and port are those of the base URL or of an origin given with
+    /// [`RequestOptions::credential_origins`].
     /// `query` is appended with `&`: a value is a string, number or boolean, or a
     /// list of those that repeats the key, and `null` is left out. `headers` win
     /// over the default headers. `body` is sent as JSON with
@@ -328,6 +337,15 @@ impl Client {
             ),
         };
         let options = options.unwrap_or_default();
+        /* `None` is the credential of the client, the sentinel is none. */
+        let credential = if self
+            .base
+            .credential_allowed(path, &options.credential_origins)
+        {
+            None
+        } else {
+            Some(no_auth_sentinel())
+        };
         let params = InvokeApiParams {
             operation: "Client.request",
             method: &upper,
@@ -343,13 +361,14 @@ impl Client {
             accepts: vec!["application/json"],
             content_type: "application/json",
             return_type: "JsonValue",
-            auth: None,
+            auth: credential,
             call: CallOptions {
                 timeout: options.timeout,
                 max_retries: options.max_retries,
                 should_retry: options.should_retry,
                 headers: headers.cloned().unwrap_or_default(),
                 cancellation_token: options.cancellation_token,
+                omit_headers: options.omit_headers,
                 ..CallOptions::default()
             },
             error_schemas: &[],

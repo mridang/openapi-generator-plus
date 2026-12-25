@@ -98,7 +98,7 @@ class DossierSeconds {
         'Cannot serialize DossierSeconds: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is double || false)) {
       throw SerializationException(
         'Cannot serialize DossierSeconds: ${v.runtimeType} is not a variant of DossierSeconds',

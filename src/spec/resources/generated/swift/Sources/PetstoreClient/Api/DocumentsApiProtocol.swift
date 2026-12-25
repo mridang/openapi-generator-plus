@@ -9,15 +9,23 @@
 
 import Foundation
 
-/// The contract of ``DocumentsApi``: every operation of the Documents API group and its
-/// `WithHTTPInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
-/// your own tests. A fake implements the full form of each operation; the forms that leave out
-/// the optional parameters are provided by the extension below.
+/// The contract of ``DocumentsApi``: every operation of the Documents API group with its
+/// `WithHTTPInfo` variant, the `AsRequest` method that builds its request and the
+/// `WithStreamingResponse` method that hands over its unread response. Depend on it instead of the class
+/// to substitute a hand-written fake in your own tests. A fake implements the full form of each
+/// operation; the forms that leave out the optional parameters are provided by the extension below.
 public protocol DocumentsApiProtocol: Sendable {
+  /// The `searchDocuments` operation.
   func searchDocuments(options: SearchDocumentsOptions?) async throws -> DocumentShapes
+  /// The `searchDocuments` operation with its status code, headers and body.
   func searchDocumentsWithHTTPInfo(options: SearchDocumentsOptions?) async throws -> ApiResult<
     DocumentShapes
   >
+  /// The request of the `searchDocuments` operation, built and not sent.
+  func searchDocumentsAsRequest(options: SearchDocumentsOptions?) async throws -> BuiltRequest
+  /// The `searchDocuments` operation with its body unread and undecoded.
+  func searchDocumentsWithStreamingResponse(options: SearchDocumentsOptions?) async throws
+    -> ByteStream
 }
 
 extension DocumentsApiProtocol {
@@ -30,5 +38,15 @@ extension DocumentsApiProtocol {
   /// The `searchDocumentsWithHTTPInfo` operation with every optional parameter left out.
   public func searchDocumentsWithHTTPInfo() async throws -> ApiResult<DocumentShapes> {
     try await self.searchDocumentsWithHTTPInfo(options: nil)
+  }
+
+  /// The `searchDocumentsAsRequest` operation with every optional parameter left out.
+  public func searchDocumentsAsRequest() async throws -> BuiltRequest {
+    try await self.searchDocumentsAsRequest(options: nil)
+  }
+
+  /// The `searchDocumentsWithStreamingResponse` operation with every optional parameter left out.
+  public func searchDocumentsWithStreamingResponse() async throws -> ByteStream {
+    try await self.searchDocumentsWithStreamingResponse(options: nil)
   }
 }

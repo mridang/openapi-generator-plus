@@ -23,7 +23,7 @@ public final class DocumentsApi: BaseApi, DocumentsApiProtocol, @unchecked Senda
 
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   public func searchDocuments(options: SearchDocumentsOptions? = nil) async throws -> DocumentShapes
   {
     let result = try await searchDocumentsWithHTTPInfo(options: options)
@@ -38,10 +38,17 @@ public final class DocumentsApi: BaseApi, DocumentsApiProtocol, @unchecked Senda
     return data
   }
 
-  /// Performs the searchDocuments operation and returns the full API result.
+  /// The searchDocuments operation, with its status code, headers and body.
   public func searchDocumentsWithHTTPInfo(options: SearchDocumentsOptions? = nil) async throws
     -> ApiResult<DocumentShapes>
   {
+    let params = try searchDocumentsParams(options: options)
+
+    return try await invokeAPIForResult(params, as: DocumentShapes.self)
+  }
+
+  /* Checks the arguments of searchDocuments and describes its call. */
+  private func searchDocumentsParams(options: SearchDocumentsOptions?) throws -> InvokeAPIParams {
 
     let path = "/search/documents"
 
@@ -56,27 +63,46 @@ public final class DocumentsApi: BaseApi, DocumentsApiProtocol, @unchecked Senda
     let headerParams: [String: String] = [:]
 
     let requestBody: Any? = nil
-    let params = InvokeAPIParams(
-      method: "GET",
-      path: path,
-      queryParams: queryParams,
-      headerParams: headerParams,
-      body: requestBody,
-      accepts: ["application/json"],
-      contentType: "application/json",
-      returnType: "DocumentShapes",
-      auth: BaseApi.noAuthSentinel,
-      operation: "DocumentsApi.searchDocuments",
-      operationId: "searchDocuments",
-      urlTemplate: "/search/documents",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      shouldRetry: options?.shouldRetry,
-      rawQuery: options?.rawQuery,
-      rawBodyFields: options?.rawBody
-    )
+    return try atRequestUrl(
+      InvokeAPIParams(
+        method: "GET",
+        path: path,
+        queryParams: queryParams,
+        headerParams: headerParams,
+        body: requestBody,
+        accepts: ["application/json"],
+        contentType: "application/json",
+        returnType: "DocumentShapes",
+        auth: BaseApi.noAuthSentinel,
+        operation: "DocumentsApi.searchDocuments",
+        operationId: "searchDocuments",
+        urlTemplate: "/search/documents",
+        timeout: options?.timeout,
+        requestHeaders: options?.headers,
+        omitHeaders: options?.omitHeaders,
+        maxRetries: options?.maxRetries,
+        shouldRetry: options?.shouldRetry,
+        rawQuery: options?.rawQuery,
+        rawBodyFields: options?.rawBody,
+        requestUrl: options?.requestUrl
+      ))
+  }
 
-    return try await invokeAPIForResult(params, as: DocumentShapes.self)
+  /// Builds the request of searchDocuments and returns it without sending it: the method, the URL,
+  /// the headers with the credential, and the body. The arguments are those of the operation, and the
+  /// call hook is not called.
+  public func searchDocumentsAsRequest(options: SearchDocumentsOptions? = nil) async throws
+    -> BuiltRequest
+  {
+    return try await buildRequest(searchDocumentsParams(options: options))
+  }
+
+  /// Performs the searchDocuments operation and returns once the response headers arrive, with the body
+  /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
+  /// close it.
+  public func searchDocumentsWithStreamingResponse(options: SearchDocumentsOptions? = nil)
+    async throws -> ByteStream
+  {
+    return try await openedStream(searchDocumentsParams(options: options))
   }
 }

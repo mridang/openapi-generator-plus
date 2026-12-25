@@ -4716,7 +4716,7 @@ class DefaultApiClientUnitTest {
                         .proxy("http://proxy.example.com:3128")
                         .build()
                 }
-            assertTrue(ex.message!!.startsWith("A custom httpClient cannot be combined"), ex.message)
+            assertTrue(ex.message!!.startsWith("A supplied HttpClient owns its proxy"), ex.message)
         }
 
         @Test

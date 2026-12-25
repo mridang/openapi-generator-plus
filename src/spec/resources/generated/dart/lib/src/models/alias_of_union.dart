@@ -76,7 +76,7 @@ class AliasOfUnion {
         'Cannot serialize AliasOfUnion: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is String || v is Note || false)) {
       throw SerializationException(
         'Cannot serialize AliasOfUnion: ${v.runtimeType} is not a variant of AliasOfUnion',

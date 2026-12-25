@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.go;
 
+import io.github.mridang.codegen.generators.model.DocExamples;
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
@@ -167,9 +169,24 @@ public final class GoOperationView {
         return unflaggedPages() ? "nil" : "";
     }
 
-    /** The two method names of a plain operation in the list the client test checks, or nothing when it only streams. */
+    /** The methods that hand over the request and the unread response, for the list the client test checks. */
+    private String companionMethodNames() {
+        return "\"" + decisions().get("asRequestName") + "\", "
+                + (OptionalBlock.isSet(decisions().get("hasStreamingResponse"))
+                        ? "\"" + decisions().get("streamingResponseName") + "\", " : "");
+    }
+
+    /** The method names of an operation in the list the client test checks, beside the name of its stream method. */
     public String plainMethodNames() {
-        return plainMethodsFlag() ? "\"" + op.operationId + "\", \"" + decisions().get("httpInfoName") + "\", " : "";
+        return plainMethodsFlag() ? "\"" + op.operationId + "\", \"" + decisions().get("httpInfoName") + "\", "
+                + companionMethodNames() : "\"" + decisions().get("asRequestName") + "\", ";
+    }
+
+    /** The name of the private method that checks the arguments of the operation and describes its call. */
+    public String paramsName() {
+        final String method = Objects.toString(decisions().get("helperName"), "");
+        return method.isEmpty() ? "" : method.substring(0, 1).toLowerCase(java.util.Locale.ROOT)
+                + method.substring(1) + "Params";
     }
 
     /** The blank the skills print for a discarded value: the value's place, or nothing when there is none. */
@@ -471,7 +488,7 @@ public final class GoOperationView {
         for (final CodegenParameter p : parameters) {
             final String description = text(p.description);
             if (description != null) {
-                rows.add(Map.of("paramName", p.paramName, "line", doc.line(description)));
+                rows.add(Map.of("paramName", p.paramName, "line", doc.line(description) + OperationProse.parameterNote(p)));
             }
         }
         return rows;
@@ -479,12 +496,40 @@ public final class GoOperationView {
 
     /** The described path parameters, then the described body, each with its one-line description. */
     public List<Map<String, Object>> argumentDocs() {
+        return parameterDocs(arguments());
+    }
+
+    /** The named examples of the path parameters and of the body, each on one line. */
+    public List<Map<String, Object>> argumentExamples() {
+        final List<Map<String, Object>> examples = new ArrayList<>();
+        for (final CodegenParameter p : arguments()) {
+            for (final Map<String, Object> example : exampleRows(p.vendorExtensions.get("pluralExamples"), doc)) {
+                example.put("paramName", p.paramName);
+                examples.add(example);
+            }
+        }
+        return examples;
+    }
+
+    /** The named examples of one parameter: the label and the value of each. */
+    static List<Map<String, Object>> exampleRows(@Nullable Object declared, DocText doc) {
+        final List<Map<String, Object>> examples = new ArrayList<>();
+        for (final Map<String, Object> example : rows(declared)) {
+            final Map<String, Object> row = new HashMap<>();
+            row.put("label", doc.line(DocExamples.label(example)));
+            row.put("value", doc.line(Objects.toString(example.get("value"), "")));
+            examples.add(row);
+        }
+        return examples;
+    }
+
+    private List<CodegenParameter> arguments() {
         final List<CodegenParameter> parameters = new ArrayList<>(op.pathParams);
         final Object body = decided().opBodyParameter();
         if (body instanceof CodegenParameter codegenParameter) {
             parameters.add(codegenParameter);
         }
-        return parameterDocs(parameters);
+        return parameters;
     }
 
     private boolean takes(final Predicate<DecidedArgumentSlot> kind) {
@@ -496,15 +541,20 @@ public final class GoOperationView {
         return false;
     }
 
+    /** The description of the per-call settings, which Go passes apart from the parameters. */
+    public String callOptionsDoc() {
+        return OperationProse.options(false);
+    }
+
     /** The comment that describes the server argument, when the signature takes one. */
     public List<String> serverDocLines() {
         return OptionalBlock.of(takes(DecidedArgumentSlot::slotServer)
-                ? "param server: The server to send the request to, or nil for the default." : null);
+                ? "param server: " + OperationProse.server("nil") : null);
     }
 
     /** The comment that marks a deprecated operation on the interface of its group. */
     public List<String> interfaceDeprecations() {
-        return OptionalBlock.of(deprecations() ? "Deprecated: This operation is deprecated." : null);
+        return OptionalBlock.of(deprecations() ? "Deprecated: " + decided().opDeprecationDoc() : null);
     }
 
     /**
@@ -515,9 +565,8 @@ public final class GoOperationView {
         if (!takes(DecidedArgumentSlot::slotOptions)) {
             return List.of();
         }
-        return OptionalBlock.of(OptionalBlock.isSet(decided().opHasOptionsParam())
-                ? "param options: Options for query, header, form, and cookie parameters."
-                : "param options: Options for this operation; it has no parameters of its own, so pass nil.");
+        return OptionalBlock.of("param options: " + (OptionalBlock.isSet(decided().opHasOptionsParam())
+                ? OperationProse.PARAMETERS : OperationProse.NO_PARAMETERS));
     }
 
 

@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// CountShelvesResponse One of the success responses of countShelves.
+/// One of the success responses of countShelves.
 public struct CountShelvesResponse: Codable, @unchecked Sendable {
   private let _value: Any
 

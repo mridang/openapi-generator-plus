@@ -12,6 +12,8 @@ package com.example.petstore.api;
 
 import com.example.petstore.ApiClient;
 import com.example.petstore.ApiResult;
+import com.example.petstore.BuiltRequest;
+import com.example.petstore.ByteStream;
 import com.example.petstore.Configuration;
 import com.example.petstore.JsonLinesStream;
 import com.example.petstore.SseStream;
@@ -25,6 +27,7 @@ import com.example.petstore.api.options.ExportOrderLinesOptions;
 import com.example.petstore.api.options.ExportOrderPartsOptions;
 import com.example.petstore.api.options.ExportOrdersOptions;
 import com.example.petstore.api.options.ExportOrdersSequenceOptions;
+import com.example.petstore.api.options.ExportShelvesOptions;
 import com.example.petstore.api.options.FollowOrdersOptions;
 import com.example.petstore.api.options.GetAuditTrailOptions;
 import com.example.petstore.api.options.GetBySwatchOptions;
@@ -72,6 +75,7 @@ import com.example.petstore.models.Category;
 import com.example.petstore.models.CountShelvesResponse;
 import com.example.petstore.models.Defaults;
 import com.example.petstore.models.Department;
+import com.example.petstore.models.ExportShelvesResponse;
 import com.example.petstore.models.File2;
 import com.example.petstore.models.Memo;
 import com.example.petstore.models.NativeValues;
@@ -117,6 +121,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   private static final java.lang.reflect.Type exportOrdersSequenceItemType =
       new TypeReference<Order>() {}.getType();
+
+  private static final java.lang.reflect.Type exportShelvesTypeRef =
+      new TypeReference<ExportShelvesResponse>() {}.getType();
 
   private static final java.lang.reflect.Type followOrdersTypeRef =
       new TypeReference<Order>() {}.getType();
@@ -283,8 +290,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Audit the shelves, answering with the slots or with a task that was accepted
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code AuditShelvesResponse}
    * @throws ApiException if fails to make API call
@@ -298,8 +304,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Audit the shelves, answering with the slots or with a task that was accepted
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code AuditShelvesResponse}
    * @throws ApiException if fails to make API call
@@ -312,7 +317,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Audit the shelves, answering with the slots or with a task that was accepted
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code AuditShelvesResponse}
    * @throws ApiException if fails to make API call
    */
@@ -322,28 +328,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Audit the shelves, answering with the slots or with a task that was accepted
+   * Audit the shelves, answering with the slots or with a task that was accepted, with its status
+   * code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code AuditShelvesResponse}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<AuditShelvesResponse> auditShelvesWithHttpInfo(
       @Nullable AuditShelvesOptions options) {
-    String path = "/store/shelf-audit";
-    Map<String, Object> queryParams = new LinkedHashMap<>();
-    Map<String, String> headerParams = new HashMap<>();
-    Integer callTimeout = options != null ? options.timeout() : null;
-    Integer callMaxRetries = options != null ? options.maxRetries() : null;
-    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
-        options != null ? options.shouldRetry() : null;
-    Map<String, String> callHeaders = options != null ? options.headers() : null;
-    String callRawQuery = options != null ? options.rawQuery() : null;
-    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
-    if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
-    }
     /* More than one 2xx response is declared with its own schema, so the body is
      * decoded as the schema of the status that arrived and wrapped in the union. */
     java.util.function.BiFunction<Integer, String, AuditShelvesResponse> successDecoder =
@@ -354,39 +349,74 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                 new TypeReference<List<ShelfSlot>>() {}.getType(),
                 AuditShelvesResponse::new);
           }
-          return decodeVariant(
-              successBody,
-              new TypeReference<Map<String, Object>>() {}.getType(),
-              AuditShelvesResponse::new);
+          if (successStatus == 202) {
+            return decodeVariant(
+                successBody,
+                new TypeReference<Map<String, Object>>() {}.getType(),
+                AuditShelvesResponse::new);
+          }
+          /* A success status the document does not name decodes as the union itself. */
+          return objectSerializer.deserialize(
+              successBody, new TypeReference<AuditShelvesResponse>() {}.getType());
         };
-    return invokeApiForResult(
+    DescribedCall call = auditShelvesDescribed(options);
+    return invokeForResult(call, auditShelvesTypeRef, successDecoder);
+  }
+
+  @Override
+  public BuiltRequest auditShelvesAsRequest(@Nullable AuditShelvesOptions options) {
+    return buildRequest(auditShelvesDescribed(options), null);
+  }
+
+  /* Checks the arguments of auditShelves and describes its call, for every method that sends or builds it. */
+  private DescribedCall auditShelvesDescribed(@Nullable AuditShelvesOptions options) {
+    String path = "/store/shelf-audit";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return new DescribedCall(
         "auditShelves",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        auditShelvesTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        successDecoder,
         null,
         "auditShelves",
         "/store/shelf-audit",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream auditShelvesWithStreamingResponse(@Nullable AuditShelvesOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(auditShelvesDescribed(options)).data());
   }
 
   /**
    * Checks the ticket audit log
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @throws ApiException if fails to make API call
    */
@@ -399,8 +429,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Checks the ticket audit log
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
@@ -413,7 +442,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Checks the ticket audit log
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -422,14 +452,26 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Checks the ticket audit log
+   * Checks the ticket audit log, with its status code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<Void> auditr153WithHttpInfo(@Nullable AUDITR153Options options) {
+    DescribedCall call = auditr153Described(options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest auditr153AsRequest(@Nullable AUDITR153Options options) {
+    return buildRequest(auditr153Described(options), null);
+  }
+
+  /* Checks the arguments of auditr153 and describes its call, for every method that sends or builds it. */
+  private DescribedCall auditr153Described(@Nullable AUDITR153Options options) {
     String path = "/store/tickets/audits";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -440,37 +482,38 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "auditr153",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "AUDIT_r153",
         "/store/tickets/audits",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Count the shelves, answering with the counts or with a task that was accepted
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code CountShelvesResponse}
    * @throws ApiException if fails to make API call
@@ -484,8 +527,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Count the shelves, answering with the counts or with a task that was accepted
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code CountShelvesResponse}
    * @throws ApiException if fails to make API call
@@ -498,7 +540,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Count the shelves, answering with the counts or with a task that was accepted
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code CountShelvesResponse}
    * @throws ApiException if fails to make API call
    */
@@ -508,28 +551,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Count the shelves, answering with the counts or with a task that was accepted
+   * Count the shelves, answering with the counts or with a task that was accepted, with its status
+   * code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code CountShelvesResponse}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<CountShelvesResponse> countShelvesWithHttpInfo(
       @Nullable CountShelvesOptions options) {
-    String path = "/store/shelf-count";
-    Map<String, Object> queryParams = new LinkedHashMap<>();
-    Map<String, String> headerParams = new HashMap<>();
-    Integer callTimeout = options != null ? options.timeout() : null;
-    Integer callMaxRetries = options != null ? options.maxRetries() : null;
-    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
-        options != null ? options.shouldRetry() : null;
-    Map<String, String> callHeaders = options != null ? options.headers() : null;
-    String callRawQuery = options != null ? options.rawQuery() : null;
-    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
-    if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
-    }
     /* More than one 2xx response is declared with its own schema, so the body is
      * decoded as the schema of the status that arrived and wrapped in the union. */
     java.util.function.BiFunction<Integer, String, CountShelvesResponse> successDecoder =
@@ -540,39 +572,74 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                 new TypeReference<com.example.petstore.models.ShelfCounts>() {}.getType(),
                 CountShelvesResponse::new);
           }
-          return decodeVariant(
-              successBody,
-              new TypeReference<Map<String, ShelfSlot>>() {}.getType(),
-              CountShelvesResponse::new);
+          if (successStatus == 203) {
+            return decodeVariant(
+                successBody,
+                new TypeReference<Map<String, ShelfSlot>>() {}.getType(),
+                CountShelvesResponse::new);
+          }
+          /* A success status the document does not name decodes as the union itself. */
+          return objectSerializer.deserialize(
+              successBody, new TypeReference<CountShelvesResponse>() {}.getType());
         };
-    return invokeApiForResult(
+    DescribedCall call = countShelvesDescribed(options);
+    return invokeForResult(call, countShelvesTypeRef, successDecoder);
+  }
+
+  @Override
+  public BuiltRequest countShelvesAsRequest(@Nullable CountShelvesOptions options) {
+    return buildRequest(countShelvesDescribed(options), null);
+  }
+
+  /* Checks the arguments of countShelves and describes its call, for every method that sends or builds it. */
+  private DescribedCall countShelvesDescribed(@Nullable CountShelvesOptions options) {
+    String path = "/store/shelf-count";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return new DescribedCall(
         "countShelves",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        countShelvesTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        successDecoder,
         null,
         "countShelves",
         "/store/shelf-count",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream countShelvesWithStreamingResponse(@Nullable CountShelvesOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(countShelvesDescribed(options)).data());
   }
 
   /**
    * Create an account
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param account (required)
    * @return {@code Account}
@@ -587,8 +654,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Create an account
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param account (required)
    * @return the API result wrapping {@code Account}
@@ -603,7 +669,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Create an account
    *
    * @param account (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Account}
    * @throws ApiException if fails to make API call
    */
@@ -613,15 +680,29 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Create an account
+   * Create an account, with its status code, headers and body.
    *
    * @param account (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Account}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<Account> createAccountWithHttpInfo(
+      Account account, @Nullable CreateAccountOptions options) {
+    DescribedCall call = createAccountDescribed(account, options);
+    return invokeForResult(call, createAccountTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest createAccountAsRequest(
+      Account account, @Nullable CreateAccountOptions options) {
+    return buildRequest(createAccountDescribed(account, options), null);
+  }
+
+  /* Checks the arguments of createAccount and describes its call, for every method that sends or builds it. */
+  private DescribedCall createAccountDescribed(
       Account account, @Nullable CreateAccountOptions options) {
     if (account == null) {
       throw new IllegalArgumentException(
@@ -637,37 +718,45 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "createAccount",
         "POST",
         path,
         queryParams,
         headerParams,
         account,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        createAccountTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "createAccount",
         "/store/account",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream createAccountWithStreamingResponse(
+      Account account, @Nullable CreateAccountOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(createAccountDescribed(account, options)).data());
   }
 
   /**
    * Delete purchase order by ID
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param orderId ID of the order to delete (required)
    * @throws ApiException if fails to make API call
@@ -683,8 +772,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Delete purchase order by ID
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param orderId ID of the order to delete (required)
    * @return the API result wrapping no body
@@ -701,7 +789,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Delete purchase order by ID
    *
    * @param orderId ID of the order to delete (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -712,10 +801,11 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Delete purchase order by ID
+   * Delete purchase order by ID, with its status code, headers and body.
    *
    * @param orderId ID of the order to delete (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -724,6 +814,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<Void> deleteOrderWithHttpInfo(
       Long orderId, @Nullable DeleteOrderOptions options) {
+    DescribedCall call = deleteOrderDescribed(orderId, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest deleteOrderAsRequest(Long orderId, @Nullable DeleteOrderOptions options) {
+    return buildRequest(deleteOrderDescribed(orderId, options), null);
+  }
+
+  /* Checks the arguments of deleteOrder and describes its call, for every method that sends or builds it. */
+  private DescribedCall deleteOrderDescribed(Long orderId, @Nullable DeleteOrderOptions options) {
     if (orderId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'orderId' when calling StoreApi.deleteOrder");
@@ -744,35 +845,38 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "deleteOrder",
         "DELETE",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "deleteOrder",
         "/store/order/{orderId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Exports every order as JSON Lines, with an item schema beside the array schema
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -780,6 +884,18 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public JsonLinesStream<Order> exportOrderLinesStream(
       @Nullable ExportOrderLinesOptions options, @Nullable StreamOptions streamOptions) {
+    return invokeForJsonLines(
+        exportOrderLinesDescribed(options), exportOrderLinesItemType, streamOptions, false);
+  }
+
+  @Override
+  public BuiltRequest exportOrderLinesStreamAsRequest(
+      @Nullable ExportOrderLinesOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(exportOrderLinesDescribed(options), streamOptions);
+  }
+
+  /* Checks the arguments of exportOrderLines and describes its call, for every method that sends or builds it. */
+  private DescribedCall exportOrderLinesDescribed(@Nullable ExportOrderLinesOptions options) {
     String path = "/store/orders/lines";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -790,36 +906,38 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForJsonLines(
+    return new DescribedCall(
         "exportOrderLines",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/x-ndjson"},
+        List.of("application/x-ndjson"),
         "application/json",
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
         null,
         "exportOrderLines",
         "/store/orders/lines",
         callRawQuery,
         callRawBody,
-        exportOrderLinesItemType,
-        streamOptions,
-        false);
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Exports every order as a multipart/mixed body, one order per part
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -827,6 +945,18 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public JsonLinesStream<Order> exportOrderPartsStream(
       @Nullable ExportOrderPartsOptions options, @Nullable StreamOptions streamOptions) {
+    return invokeForJsonLines(
+        exportOrderPartsDescribed(options), exportOrderPartsItemType, streamOptions, false);
+  }
+
+  @Override
+  public BuiltRequest exportOrderPartsStreamAsRequest(
+      @Nullable ExportOrderPartsOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(exportOrderPartsDescribed(options), streamOptions);
+  }
+
+  /* Checks the arguments of exportOrderParts and describes its call, for every method that sends or builds it. */
+  private DescribedCall exportOrderPartsDescribed(@Nullable ExportOrderPartsOptions options) {
     String path = "/store/orders/parts";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -837,36 +967,38 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForJsonLines(
+    return new DescribedCall(
         "exportOrderParts",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"multipart/mixed"},
+        List.of("multipart/mixed"),
         "application/json",
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
         null,
         "exportOrderParts",
         "/store/orders/parts",
         callRawQuery,
         callRawBody,
-        exportOrderPartsItemType,
-        streamOptions,
-        false);
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Exports every order as JSON Lines
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -874,6 +1006,18 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public JsonLinesStream<Order> exportOrdersStream(
       @Nullable ExportOrdersOptions options, @Nullable StreamOptions streamOptions) {
+    return invokeForJsonLines(
+        exportOrdersDescribed(options), exportOrdersItemType, streamOptions, false);
+  }
+
+  @Override
+  public BuiltRequest exportOrdersStreamAsRequest(
+      @Nullable ExportOrdersOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(exportOrdersDescribed(options), streamOptions);
+  }
+
+  /* Checks the arguments of exportOrders and describes its call, for every method that sends or builds it. */
+  private DescribedCall exportOrdersDescribed(@Nullable ExportOrdersOptions options) {
     String path = "/store/orders/export";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -884,36 +1028,38 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForJsonLines(
+    return new DescribedCall(
         "exportOrders",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/x-ndjson"},
+        List.of("application/x-ndjson"),
         "application/json",
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
         null,
         "exportOrders",
         "/store/orders/export",
         callRawQuery,
         callRawBody,
-        exportOrdersItemType,
-        streamOptions,
-        false);
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Exports every order as a JSON text sequence
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -921,6 +1067,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public JsonLinesStream<Order> exportOrdersSequenceStream(
       @Nullable ExportOrdersSequenceOptions options, @Nullable StreamOptions streamOptions) {
+    return invokeForJsonLines(
+        exportOrdersSequenceDescribed(options), exportOrdersSequenceItemType, streamOptions, true);
+  }
+
+  @Override
+  public BuiltRequest exportOrdersSequenceStreamAsRequest(
+      @Nullable ExportOrdersSequenceOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(exportOrdersSequenceDescribed(options), streamOptions);
+  }
+
+  /* Checks the arguments of exportOrdersSequence and describes its call, for every method that sends or builds it. */
+  private DescribedCall exportOrdersSequenceDescribed(
+      @Nullable ExportOrdersSequenceOptions options) {
     String path = "/store/orders/sequence";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -931,38 +1090,163 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForJsonLines(
+    return new DescribedCall(
         "exportOrdersSequence",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json-seq"},
+        List.of("application/json-seq"),
         "application/json",
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
         null,
         "exportOrdersSequence",
         "/store/orders/sequence",
         callRawQuery,
         callRawBody,
-        exportOrdersSequenceItemType,
-        streamOptions,
-        true);
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  /**
+   * Export the shelves, answering with the file or with the receipt of an export that was accepted
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
+   *
+   * @return {@code ExportShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ExportShelvesResponse exportShelves() {
+    return exportShelves(null);
+  }
+
+  /**
+   * Export the shelves, answering with the file or with the receipt of an export that was accepted
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
+   *
+   * @return the API result wrapping {@code ExportShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<ExportShelvesResponse> exportShelvesWithHttpInfo() {
+    return exportShelvesWithHttpInfo(null);
+  }
+
+  /**
+   * Export the shelves, answering with the file or with the receipt of an export that was accepted
+   *
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
+   * @return {@code ExportShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ExportShelvesResponse exportShelves(@Nullable ExportShelvesOptions options) {
+    return requireBody(exportShelvesWithHttpInfo(options), "exportShelves");
+  }
+
+  /**
+   * Export the shelves, answering with the file or with the receipt of an export that was accepted,
+   * with its status code, headers and body.
+   *
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
+   * @return the API result wrapping {@code ExportShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<ExportShelvesResponse> exportShelvesWithHttpInfo(
+      @Nullable ExportShelvesOptions options) {
+    /* More than one 2xx response is declared with its own schema, so the body is
+     * decoded as the schema of the status that arrived and wrapped in the union. */
+    java.util.function.BiFunction<Integer, String, ExportShelvesResponse> successDecoder =
+        (successStatus, successBody) -> {
+          if (successStatus == 200) {
+            return decodeVariant(
+                successBody, new TypeReference<byte[]>() {}.getType(), ExportShelvesResponse::new);
+          }
+          if (successStatus == 202) {
+            return decodeVariant(
+                successBody,
+                new TypeReference<com.example.petstore.models.ReservationReceipt>() {}.getType(),
+                ExportShelvesResponse::new);
+          }
+          /* A success status the document does not name decodes as the union itself. */
+          return objectSerializer.deserialize(
+              successBody, new TypeReference<ExportShelvesResponse>() {}.getType());
+        };
+    DescribedCall call = exportShelvesDescribed(options);
+    return invokeForResult(call, exportShelvesTypeRef, successDecoder);
+  }
+
+  @Override
+  public BuiltRequest exportShelvesAsRequest(@Nullable ExportShelvesOptions options) {
+    return buildRequest(exportShelvesDescribed(options), null);
+  }
+
+  /* Checks the arguments of exportShelves and describes its call, for every method that sends or builds it. */
+  private DescribedCall exportShelvesDescribed(@Nullable ExportShelvesOptions options) {
+    String path = "/store/shelf-export";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return new DescribedCall(
+        "exportShelves",
+        "GET",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        List.of("application/octet-stream", "application/json"),
+        "application/json",
+        NO_AUTH,
+        callTimeout,
+        callMaxRetries,
+        null,
+        "exportShelves",
+        "/store/shelf-export",
+        callRawQuery,
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream exportShelvesWithStreamingResponse(@Nullable ExportShelvesOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(exportShelvesDescribed(options)).data());
   }
 
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code Order}
    * @throws ApiException if fails to make API call
@@ -976,8 +1260,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns the latest order change, or streams the changes as server-sent events
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
@@ -990,7 +1273,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    */
@@ -1000,14 +1284,27 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns the latest order change, or streams the changes as server-sent events
+   * Returns the latest order change, or streams the changes as server-sent events, with its status
+   * code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<Order> followOrdersWithHttpInfo(@Nullable FollowOrdersOptions options) {
+    DescribedCall call = followOrdersDescribed(options);
+    return invokeForResult(call, followOrdersTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest followOrdersAsRequest(@Nullable FollowOrdersOptions options) {
+    return buildRequest(followOrdersDescribed(options), null);
+  }
+
+  /* Checks the arguments of followOrders and describes its call, for every method that sends or builds it. */
+  private DescribedCall followOrdersDescribed(@Nullable FollowOrdersOptions options) {
     String path = "/store/orders/feed";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -1018,35 +1315,43 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "followOrders",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        followOrdersTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "followOrders",
         "/store/orders/feed",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream followOrdersWithStreamingResponse(@Nullable FollowOrdersOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(followOrdersDescribed(options)).data());
   }
 
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -1054,6 +1359,18 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public SseStream<Order> followOrdersStream(
       @Nullable FollowOrdersOptions options, @Nullable StreamOptions streamOptions) {
+    return invokeForSse(
+        followOrdersStreamDescribed(options), followOrdersItemType, null, streamOptions);
+  }
+
+  @Override
+  public BuiltRequest followOrdersStreamAsRequest(
+      @Nullable FollowOrdersOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(followOrdersStreamDescribed(options), streamOptions);
+  }
+
+  /* Checks the arguments of followOrders and describes its call, for every method that sends or builds it. */
+  private DescribedCall followOrdersStreamDescribed(@Nullable FollowOrdersOptions options) {
     String path = "/store/orders/feed";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -1064,38 +1381,38 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForSse(
+    return new DescribedCall(
         "followOrders",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"text/event-stream"},
+        List.of("text/event-stream"),
         "application/json",
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
         null,
         "followOrders",
         "/store/orders/feed",
         callRawQuery,
         callRawBody,
-        followOrdersItemType,
-        null,
-        streamOptions);
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Read the audit trail, which needs a bearer token and an API key together
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
@@ -1109,8 +1426,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Read the audit trail, which needs a bearer token and an API key together
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
@@ -1124,7 +1440,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Read the audit trail, which needs a bearer token and an API key together One security
    * requirement that names two schemes, so a request carries both credentials.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
@@ -1134,15 +1451,28 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Read the audit trail, which needs a bearer token and an API key together One security
-   * requirement that names two schemes, so a request carries both credentials.
+   * Read the audit trail, which needs a bearer token and an API key together, with its status code,
+   * headers and body. One security requirement that names two schemes, so a request carries both
+   * credentials.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<ApiResponse> getAuditTrailWithHttpInfo(@Nullable GetAuditTrailOptions options) {
+    DescribedCall call = getAuditTrailDescribed(options);
+    return invokeForResult(call, getAuditTrailTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getAuditTrailAsRequest(@Nullable GetAuditTrailOptions options) {
+    return buildRequest(getAuditTrailDescribed(options), null);
+  }
+
+  /* Checks the arguments of getAuditTrail and describes its call, for every method that sends or builds it. */
+  private DescribedCall getAuditTrailDescribed(@Nullable GetAuditTrailOptions options) {
     String path = "/store/audit";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -1153,37 +1483,44 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getAuditTrail",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getAuditTrailTypeRef,
         resolveRequirementAuth(new String[] {"petStoreBearer", "apiKeyHeader"}),
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getAuditTrail",
         "/store/audit",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getAuditTrailWithStreamingResponse(@Nullable GetAuditTrailOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getAuditTrailDescribed(options)).data());
   }
 
   /**
    * Echoes a swatch supplied via path, query and header parameters.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param pathSwatch (required)
    * @return {@code Category}
@@ -1198,8 +1535,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Echoes a swatch supplied via path, query and header parameters.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param pathSwatch (required)
    * @return the API result wrapping {@code Category}
@@ -1214,7 +1550,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Echoes a swatch supplied via path, query and header parameters.
    *
    * @param pathSwatch (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code Category}
    * @throws ApiException if fails to make API call
    */
@@ -1224,15 +1561,30 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Echoes a swatch supplied via path, query and header parameters.
+   * Echoes a swatch supplied via path, query and header parameters, with its status code, headers
+   * and body.
    *
    * @param pathSwatch (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code Category}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<Category> getBySwatchWithHttpInfo(
+      Swatch pathSwatch, @Nullable GetBySwatchOptions options) {
+    DescribedCall call = getBySwatchDescribed(pathSwatch, options);
+    return invokeForResult(call, getBySwatchTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getBySwatchAsRequest(
+      Swatch pathSwatch, @Nullable GetBySwatchOptions options) {
+    return buildRequest(getBySwatchDescribed(pathSwatch, options), null);
+  }
+
+  /* Checks the arguments of getBySwatch and describes its call, for every method that sends or builds it. */
+  private DescribedCall getBySwatchDescribed(
       Swatch pathSwatch, @Nullable GetBySwatchOptions options) {
     if (pathSwatch == null) {
       throw new IllegalArgumentException(
@@ -1275,37 +1627,45 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getBySwatch",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getBySwatchTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getBySwatch",
         "/store/by-swatch/{pathSwatch}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getBySwatchWithStreamingResponse(
+      Swatch pathSwatch, @Nullable GetBySwatchOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getBySwatchDescribed(pathSwatch, options)).data());
   }
 
   /**
    * Returns a model exercising schema defaults on deserialize.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code Defaults}
    * @throws ApiException if fails to make API call
@@ -1319,8 +1679,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a model exercising schema defaults on deserialize.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code Defaults}
    * @throws ApiException if fails to make API call
@@ -1333,7 +1692,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns a model exercising schema defaults on deserialize.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Defaults}
    * @throws ApiException if fails to make API call
    */
@@ -1343,14 +1703,27 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns a model exercising schema defaults on deserialize.
+   * Returns a model exercising schema defaults on deserialize, with its status code, headers and
+   * body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Defaults}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<Defaults> getDefaultsWithHttpInfo(@Nullable GetDefaultsOptions options) {
+    DescribedCall call = getDefaultsDescribed(options);
+    return invokeForResult(call, getDefaultsTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getDefaultsAsRequest(@Nullable GetDefaultsOptions options) {
+    return buildRequest(getDefaultsDescribed(options), null);
+  }
+
+  /* Checks the arguments of getDefaults and describes its call, for every method that sends or builds it. */
+  private DescribedCall getDefaultsDescribed(@Nullable GetDefaultsOptions options) {
     String path = "/store/defaults";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -1361,37 +1734,43 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getDefaults",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getDefaultsTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getDefaults",
         "/store/defaults",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getDefaultsWithStreamingResponse(@Nullable GetDefaultsOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(getDefaultsDescribed(options)).data());
   }
 
   /**
    * Returns a department (mutual-recursion codegen fixture).
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code Department}
    * @throws ApiException if fails to make API call
@@ -1405,8 +1784,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a department (mutual-recursion codegen fixture).
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code Department}
    * @throws ApiException if fails to make API call
@@ -1419,7 +1797,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns a department (mutual-recursion codegen fixture).
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Department}
    * @throws ApiException if fails to make API call
    */
@@ -1429,14 +1808,27 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns a department (mutual-recursion codegen fixture).
+   * Returns a department (mutual-recursion codegen fixture), with its status code, headers and
+   * body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Department}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<Department> getDepartmentWithHttpInfo(@Nullable GetDepartmentOptions options) {
+    DescribedCall call = getDepartmentDescribed(options);
+    return invokeForResult(call, getDepartmentTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getDepartmentAsRequest(@Nullable GetDepartmentOptions options) {
+    return buildRequest(getDepartmentDescribed(options), null);
+  }
+
+  /* Checks the arguments of getDepartment and describes its call, for every method that sends or builds it. */
+  private DescribedCall getDepartmentDescribed(@Nullable GetDepartmentOptions options) {
     String path = "/store/department";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -1447,37 +1839,44 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getDepartment",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getDepartmentTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getDepartment",
         "/store/department",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getDepartmentWithStreamingResponse(@Nullable GetDepartmentOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getDepartmentDescribed(options)).data());
   }
 
   /**
    * Returns categories grouped into an array of string-keyed maps.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code List<Map<String, Category>>}
    * @throws ApiException if fails to make API call
@@ -1491,8 +1890,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns categories grouped into an array of string-keyed maps.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code List<Map<String, Category>>}
    * @throws ApiException if fails to make API call
@@ -1505,7 +1903,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns categories grouped into an array of string-keyed maps.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code List<Map<String, Category>>}
    * @throws ApiException if fails to make API call
    */
@@ -1516,14 +1915,28 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns categories grouped into an array of string-keyed maps.
+   * Returns categories grouped into an array of string-keyed maps, with its status code, headers
+   * and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code List<Map<String, Category>>}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<List<Map<String, Category>>> getGroupedCategoriesWithHttpInfo(
+      @Nullable GetGroupedCategoriesOptions options) {
+    DescribedCall call = getGroupedCategoriesDescribed(options);
+    return invokeForResult(call, getGroupedCategoriesTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getGroupedCategoriesAsRequest(@Nullable GetGroupedCategoriesOptions options) {
+    return buildRequest(getGroupedCategoriesDescribed(options), null);
+  }
+
+  /* Checks the arguments of getGroupedCategories and describes its call, for every method that sends or builds it. */
+  private DescribedCall getGroupedCategoriesDescribed(
       @Nullable GetGroupedCategoriesOptions options) {
     String path = "/store/grouped-categories";
     Map<String, Object> queryParams = new LinkedHashMap<>();
@@ -1535,37 +1948,45 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getGroupedCategories",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getGroupedCategoriesTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getGroupedCategories",
         "/store/grouped-categories",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getGroupedCategoriesWithStreamingResponse(
+      @Nullable GetGroupedCategoriesOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getGroupedCategoriesDescribed(options)).data());
   }
 
   /**
    * Returns pet inventories by status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code Map<String, Integer>}
    * @throws ApiException if fails to make API call
@@ -1579,8 +2000,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns pet inventories by status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code Map<String, Integer>}
    * @throws ApiException if fails to make API call
@@ -1593,7 +2013,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns pet inventories by status
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Map<String, Integer>}
    * @throws ApiException if fails to make API call
    */
@@ -1603,15 +2024,27 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns pet inventories by status
+   * Returns pet inventories by status, with its status code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Map<String, Integer>}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<Map<String, Integer>> getInventoryWithHttpInfo(
       @Nullable GetInventoryOptions options) {
+    DescribedCall call = getInventoryDescribed(options);
+    return invokeForResult(call, getInventoryTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getInventoryAsRequest(@Nullable GetInventoryOptions options) {
+    return buildRequest(getInventoryDescribed(options), null);
+  }
+
+  /* Checks the arguments of getInventory and describes its call, for every method that sends or builds it. */
+  private DescribedCall getInventoryDescribed(@Nullable GetInventoryOptions options) {
     String path = "/store/inventory";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -1622,37 +2055,43 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getInventory",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getInventoryTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getInventory",
         "/store/inventory",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getInventoryWithStreamingResponse(@Nullable GetInventoryOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(getInventoryDescribed(options)).data());
   }
 
   /**
    * Read a ledger entry, whose path parameter is named like a local of the generated method
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param accountId (required)
    * @param pathParam (required)
@@ -1668,8 +2107,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Read a ledger entry, whose path parameter is named like a local of the generated method
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param accountId (required)
    * @param pathParam (required)
@@ -1687,7 +2125,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param accountId (required)
    * @param pathParam (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
@@ -1698,17 +2137,32 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Read a ledger entry, whose path parameter is named like a local of the generated method The
-   * query parameter has the wire name of a path parameter, and the path parameter is named path.
+   * Read a ledger entry, whose path parameter is named like a local of the generated method, with
+   * its status code, headers and body. The query parameter has the wire name of a path parameter,
+   * and the path parameter is named path.
    *
    * @param accountId (required)
    * @param pathParam (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<ApiResponse> getLedgerEntryWithHttpInfo(
+      String accountId, String pathParam, @Nullable GetLedgerEntryOptions options) {
+    DescribedCall call = getLedgerEntryDescribed(accountId, pathParam, options);
+    return invokeForResult(call, getLedgerEntryTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getLedgerEntryAsRequest(
+      String accountId, String pathParam, @Nullable GetLedgerEntryOptions options) {
+    return buildRequest(getLedgerEntryDescribed(accountId, pathParam, options), null);
+  }
+
+  /* Checks the arguments of getLedgerEntry and describes its call, for every method that sends or builds it. */
+  private DescribedCall getLedgerEntryDescribed(
       String accountId, String pathParam, @Nullable GetLedgerEntryOptions options) {
     if (accountId == null || accountId.isEmpty()) {
       throw new IllegalArgumentException(
@@ -1747,37 +2201,45 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getLedgerEntry",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getLedgerEntryTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getLedgerEntry",
         "/store/ledgers/{accountId}/{path}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getLedgerEntryWithStreamingResponse(
+      String accountId, String pathParam, @Nullable GetLedgerEntryOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getLedgerEntryDescribed(accountId, pathParam, options)).data());
   }
 
   /**
    * Returns a matrix as an array of integer arrays.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code List<List<Integer>>}
    * @throws ApiException if fails to make API call
@@ -1791,8 +2253,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a matrix as an array of integer arrays.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code List<List<Integer>>}
    * @throws ApiException if fails to make API call
@@ -1805,7 +2266,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns a matrix as an array of integer arrays.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code List<List<Integer>>}
    * @throws ApiException if fails to make API call
    */
@@ -1815,14 +2277,26 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns a matrix as an array of integer arrays.
+   * Returns a matrix as an array of integer arrays, with its status code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code List<List<Integer>>}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<List<List<Integer>>> getMatrixWithHttpInfo(@Nullable GetMatrixOptions options) {
+    DescribedCall call = getMatrixDescribed(options);
+    return invokeForResult(call, getMatrixTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getMatrixAsRequest(@Nullable GetMatrixOptions options) {
+    return buildRequest(getMatrixDescribed(options), null);
+  }
+
+  /* Checks the arguments of getMatrix and describes its call, for every method that sends or builds it. */
+  private DescribedCall getMatrixDescribed(@Nullable GetMatrixOptions options) {
     String path = "/store/matrix";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -1833,29 +2307,36 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getMatrix",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getMatrixTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getMatrix",
         "/store/matrix",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getMatrixWithStreamingResponse(@Nullable GetMatrixOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(getMatrixDescribed(options)).data());
   }
 
   /**
@@ -1866,7 +2347,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1878,14 +2360,15 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Reads a memo from the server its path declares
+   * Reads a memo from the server its path declares, with its status code, headers and body.
    *
    * <p>Response 200 example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
    *
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1900,8 +2383,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads a memo from the server its path declares
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
    * @return {@code Memo}
@@ -1918,8 +2400,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads a memo from the server its path declares
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
    * @return the API result wrapping {@code Memo}
@@ -1940,8 +2421,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param server the server to send the request to, or {@code null} for the default
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
+   * @param server The server to send the request to, or {@code null} for the default.
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1954,15 +2436,16 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Reads a memo from the server its path declares
+   * Reads a memo from the server its path declares, with its status code, headers and body.
    *
    * <p>Response 200 example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
    *
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param server the server to send the request to, or {@code null} for the default
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
+   * @param server The server to send the request to, or {@code null} for the default.
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1970,6 +2453,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<Memo> getMemoWithHttpInfo(
+      String memoId, @Nullable GetMemoServer server, @Nullable GetMemoOptions options) {
+    DescribedCall call = getMemoDescribed(memoId, server, options);
+    return invokeForResult(call, getMemoTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getMemoAsRequest(
+      String memoId, @Nullable GetMemoServer server, @Nullable GetMemoOptions options) {
+    return buildRequest(getMemoDescribed(memoId, server, options), null);
+  }
+
+  /* Checks the arguments of getMemo and describes its call, for every method that sends or builds it. */
+  private DescribedCall getMemoDescribed(
       String memoId, @Nullable GetMemoServer server, @Nullable GetMemoOptions options) {
     if (memoId == null || memoId.isEmpty()) {
       throw new IllegalArgumentException(
@@ -1997,37 +2493,45 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getMemo",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getMemoTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getMemo",
         "/store/memos/{memoId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getMemoWithStreamingResponse(
+      String memoId, @Nullable GetMemoServer server, @Nullable GetMemoOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getMemoDescribed(memoId, server, options)).data());
   }
 
   /**
    * Reads one exact decimal as the whole response body.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code BigDecimal}
    * @throws ApiException if fails to make API call
@@ -2041,8 +2545,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads one exact decimal as the whole response body.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code BigDecimal}
    * @throws ApiException if fails to make API call
@@ -2055,7 +2558,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Reads one exact decimal as the whole response body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code BigDecimal}
    * @throws ApiException if fails to make API call
    */
@@ -2065,15 +2569,27 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Reads one exact decimal as the whole response body.
+   * Reads one exact decimal as the whole response body, with its status code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code BigDecimal}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<BigDecimal> getNativeAmountWithHttpInfo(
       @Nullable GetNativeAmountOptions options) {
+    DescribedCall call = getNativeAmountDescribed(options);
+    return invokeForResult(call, getNativeAmountTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getNativeAmountAsRequest(@Nullable GetNativeAmountOptions options) {
+    return buildRequest(getNativeAmountDescribed(options), null);
+  }
+
+  /* Checks the arguments of getNativeAmount and describes its call, for every method that sends or builds it. */
+  private DescribedCall getNativeAmountDescribed(@Nullable GetNativeAmountOptions options) {
     String path = "/store/native-values/amount";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -2084,37 +2600,44 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getNativeAmount",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getNativeAmountTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getNativeAmount",
         "/store/native-values/amount",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getNativeAmountWithStreamingResponse(@Nullable GetNativeAmountOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getNativeAmountDescribed(options)).data());
   }
 
   /**
    * Reads values of the formats the SDKs type natively.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code NativeValues}
    * @throws ApiException if fails to make API call
@@ -2128,8 +2651,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads values of the formats the SDKs type natively.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code NativeValues}
    * @throws ApiException if fails to make API call
@@ -2142,7 +2664,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Reads values of the formats the SDKs type natively.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code NativeValues}
    * @throws ApiException if fails to make API call
    */
@@ -2152,15 +2675,27 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Reads values of the formats the SDKs type natively.
+   * Reads values of the formats the SDKs type natively, with its status code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code NativeValues}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<NativeValues> getNativeValuesWithHttpInfo(
       @Nullable GetNativeValuesOptions options) {
+    DescribedCall call = getNativeValuesDescribed(options);
+    return invokeForResult(call, getNativeValuesTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getNativeValuesAsRequest(@Nullable GetNativeValuesOptions options) {
+    return buildRequest(getNativeValuesDescribed(options), null);
+  }
+
+  /* Checks the arguments of getNativeValues and describes its call, for every method that sends or builds it. */
+  private DescribedCall getNativeValuesDescribed(@Nullable GetNativeValuesOptions options) {
     String path = "/store/native-values";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.address4() != null) {
@@ -2218,37 +2753,44 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getNativeValues",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getNativeValuesTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getNativeValues",
         "/store/native-values",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getNativeValuesWithStreamingResponse(@Nullable GetNativeValuesOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getNativeValuesDescribed(options)).data());
   }
 
   /**
    * Find purchase order by ID
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param orderId ID of order to return (required)
    * @return {@code Order}
@@ -2265,8 +2807,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Find purchase order by ID
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param orderId ID of order to return (required)
    * @return the API result wrapping {@code Order}
@@ -2283,7 +2824,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Find purchase order by ID
    *
    * @param orderId ID of order to return (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2295,10 +2837,11 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Find purchase order by ID
+   * Find purchase order by ID, with its status code, headers and body.
    *
    * @param orderId ID of order to return (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2307,6 +2850,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<Order> getOrderByIdWithHttpInfo(
       Long orderId, @Nullable GetOrderByIdOptions options) {
+    DescribedCall call = getOrderByIdDescribed(orderId, options);
+    return invokeForResult(call, getOrderByIdTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getOrderByIdAsRequest(Long orderId, @Nullable GetOrderByIdOptions options) {
+    return buildRequest(getOrderByIdDescribed(orderId, options), null);
+  }
+
+  /* Checks the arguments of getOrderById and describes its call, for every method that sends or builds it. */
+  private DescribedCall getOrderByIdDescribed(Long orderId, @Nullable GetOrderByIdOptions options) {
     if (orderId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'orderId' when calling StoreApi.getOrderById");
@@ -2327,36 +2881,46 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getOrderById",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getOrderByIdTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getOrderById",
         "/store/order/{orderId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getOrderByIdWithStreamingResponse(
+      Long orderId, @Nullable GetOrderByIdOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getOrderByIdDescribed(orderId, options)).data());
   }
 
   /**
    * Find purchase order by tracking id
    *
    * @param trackingId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    */
@@ -2367,15 +2931,29 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Find purchase order by tracking id
+   * Find purchase order by tracking id, with its status code, headers and body.
    *
    * @param trackingId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<Order> getOrderByTrackingIdWithHttpInfo(
+      UUID trackingId, GetOrderByTrackingIdOptions options) {
+    DescribedCall call = getOrderByTrackingIdDescribed(trackingId, options);
+    return invokeForResult(call, getOrderByTrackingIdTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getOrderByTrackingIdAsRequest(
+      UUID trackingId, GetOrderByTrackingIdOptions options) {
+    return buildRequest(getOrderByTrackingIdDescribed(trackingId, options), null);
+  }
+
+  /* Checks the arguments of getOrderByTrackingId and describes its call, for every method that sends or builds it. */
+  private DescribedCall getOrderByTrackingIdDescribed(
       UUID trackingId, GetOrderByTrackingIdOptions options) {
     if (trackingId == null) {
       throw new IllegalArgumentException(
@@ -2421,37 +2999,45 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getOrderByTrackingId",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getOrderByTrackingIdTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getOrderByTrackingId",
         "/store/order/by-tracking/{trackingId}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getOrderByTrackingIdWithStreamingResponse(
+      UUID trackingId, GetOrderByTrackingIdOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getOrderByTrackingIdDescribed(trackingId, options)).data());
   }
 
   /**
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code StockItem}
    * @throws ApiException if fails to make API call
@@ -2465,8 +3051,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code StockItem}
    * @throws ApiException if fails to make API call
@@ -2479,7 +3064,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code StockItem}
    * @throws ApiException if fails to make API call
    */
@@ -2489,14 +3075,27 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
+   * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with
+   * its status code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code StockItem}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<StockItem> getStockItemWithHttpInfo(@Nullable GetStockItemOptions options) {
+    DescribedCall call = getStockItemDescribed(options);
+    return invokeForResult(call, getStockItemTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getStockItemAsRequest(@Nullable GetStockItemOptions options) {
+    return buildRequest(getStockItemDescribed(options), null);
+  }
+
+  /* Checks the arguments of getStockItem and describes its call, for every method that sends or builds it. */
+  private DescribedCall getStockItemDescribed(@Nullable GetStockItemOptions options) {
     String path = "/store/stock-item";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.asOf() != null) {
@@ -2515,37 +3114,43 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getStockItem",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getStockItemTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getStockItem",
         "/store/stock-item",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getStockItemWithStreamingResponse(@Nullable GetStockItemOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(getStockItemDescribed(options)).data());
   }
 
   /**
    * Returns a bare enum (value-type response codegen fixture).
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code Swatch}
    * @throws ApiException if fails to make API call
@@ -2559,8 +3164,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a bare enum (value-type response codegen fixture).
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code Swatch}
    * @throws ApiException if fails to make API call
@@ -2573,7 +3177,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns a bare enum (value-type response codegen fixture).
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Swatch}
    * @throws ApiException if fails to make API call
    */
@@ -2583,14 +3188,27 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns a bare enum (value-type response codegen fixture).
+   * Returns a bare enum (value-type response codegen fixture), with its status code, headers and
+   * body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Swatch}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<Swatch> getSwatchWithHttpInfo(@Nullable GetSwatchOptions options) {
+    DescribedCall call = getSwatchDescribed(options);
+    return invokeForResult(call, getSwatchTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getSwatchAsRequest(@Nullable GetSwatchOptions options) {
+    return buildRequest(getSwatchDescribed(options), null);
+  }
+
+  /* Checks the arguments of getSwatch and describes its call, for every method that sends or builds it. */
+  private DescribedCall getSwatchDescribed(@Nullable GetSwatchOptions options) {
     String path = "/store/swatch";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -2601,37 +3219,43 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getSwatch",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getSwatchTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getSwatch",
         "/store/swatch",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getSwatchWithStreamingResponse(@Nullable GetSwatchOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(getSwatchDescribed(options)).data());
   }
 
   /**
    * Returns swatches grouped as an array of string-keyed enum maps.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code List<Map<String, Swatch>>}
    * @throws ApiException if fails to make API call
@@ -2645,8 +3269,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns swatches grouped as an array of string-keyed enum maps.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code List<Map<String, Swatch>>}
    * @throws ApiException if fails to make API call
@@ -2659,7 +3282,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns swatches grouped as an array of string-keyed enum maps.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code List<Map<String, Swatch>>}
    * @throws ApiException if fails to make API call
    */
@@ -2669,15 +3293,28 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns swatches grouped as an array of string-keyed enum maps.
+   * Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers
+   * and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code List<Map<String, Swatch>>}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<List<Map<String, Swatch>>> getSwatchGroupsWithHttpInfo(
       @Nullable GetSwatchGroupsOptions options) {
+    DescribedCall call = getSwatchGroupsDescribed(options);
+    return invokeForResult(call, getSwatchGroupsTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getSwatchGroupsAsRequest(@Nullable GetSwatchGroupsOptions options) {
+    return buildRequest(getSwatchGroupsDescribed(options), null);
+  }
+
+  /* Checks the arguments of getSwatchGroups and describes its call, for every method that sends or builds it. */
+  private DescribedCall getSwatchGroupsDescribed(@Nullable GetSwatchGroupsOptions options) {
     String path = "/store/swatch-groups";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -2688,37 +3325,44 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getSwatchGroups",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getSwatchGroupsTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getSwatchGroups",
         "/store/swatch-groups",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getSwatchGroupsWithStreamingResponse(@Nullable GetSwatchGroupsOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getSwatchGroupsDescribed(options)).data());
   }
 
   /**
    * Returns timestamps grouped as an array of string-keyed maps.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code List<Map<String, OffsetDateTime>>}
    * @throws ApiException if fails to make API call
@@ -2732,8 +3376,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns timestamps grouped as an array of string-keyed maps.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code List<Map<String, OffsetDateTime>>}
    * @throws ApiException if fails to make API call
@@ -2746,7 +3389,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns timestamps grouped as an array of string-keyed maps.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code List<Map<String, OffsetDateTime>>}
    * @throws ApiException if fails to make API call
    */
@@ -2757,15 +3401,28 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns timestamps grouped as an array of string-keyed maps.
+   * Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and
+   * body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code List<Map<String, OffsetDateTime>>}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<List<Map<String, OffsetDateTime>>> getTimestampGroupsWithHttpInfo(
       @Nullable GetTimestampGroupsOptions options) {
+    DescribedCall call = getTimestampGroupsDescribed(options);
+    return invokeForResult(call, getTimestampGroupsTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getTimestampGroupsAsRequest(@Nullable GetTimestampGroupsOptions options) {
+    return buildRequest(getTimestampGroupsDescribed(options), null);
+  }
+
+  /* Checks the arguments of getTimestampGroups and describes its call, for every method that sends or builds it. */
+  private DescribedCall getTimestampGroupsDescribed(@Nullable GetTimestampGroupsOptions options) {
     String path = "/store/timestamp-groups";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -2776,37 +3433,45 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getTimestampGroups",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getTimestampGroupsTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getTimestampGroups",
         "/store/timestamp-groups",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getTimestampGroupsWithStreamingResponse(
+      @Nullable GetTimestampGroupsOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getTimestampGroupsDescribed(options)).data());
   }
 
   /**
    * Returns a self-referential tree (recursive-type codegen fixture)
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code TreeNode}
    * @throws ApiException if fails to make API call
@@ -2820,8 +3485,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Returns a self-referential tree (recursive-type codegen fixture)
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code TreeNode}
    * @throws ApiException if fails to make API call
@@ -2834,7 +3498,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Returns a self-referential tree (recursive-type codegen fixture)
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code TreeNode}
    * @throws ApiException if fails to make API call
    */
@@ -2844,14 +3509,27 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns a self-referential tree (recursive-type codegen fixture)
+   * Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers
+   * and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code TreeNode}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<TreeNode> getTreeWithHttpInfo(@Nullable GetTreeOptions options) {
+    DescribedCall call = getTreeDescribed(options);
+    return invokeForResult(call, getTreeTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getTreeAsRequest(@Nullable GetTreeOptions options) {
+    return buildRequest(getTreeDescribed(options), null);
+  }
+
+  /* Checks the arguments of getTree and describes its call, for every method that sends or builds it. */
+  private DescribedCall getTreeDescribed(@Nullable GetTreeOptions options) {
     String path = "/store/tree";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -2862,29 +3540,36 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getTree",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getTreeTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getTree",
         "/store/tree",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getTreeWithStreamingResponse(@Nullable GetTreeOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(getTreeDescribed(options)).data());
   }
 
   /**
@@ -2893,7 +3578,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * <p>Response 200 example: Example {"accept":"*{@literal /}*"}
    *
    * @param quote (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code Workspace}
    * @throws ApiException if fails to make API call
    */
@@ -2903,17 +3589,29 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Reads a workspace
+   * Reads a workspace, with its status code, headers and body.
    *
    * <p>Response 200 example: Example {"accept":"*{@literal /}*"}
    *
    * @param quote (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code Workspace}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<Workspace> getWorkspaceWithHttpInfo(String quote, GetWorkspaceOptions options) {
+    DescribedCall call = getWorkspaceDescribed(quote, options);
+    return invokeForResult(call, getWorkspaceTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest getWorkspaceAsRequest(String quote, GetWorkspaceOptions options) {
+    return buildRequest(getWorkspaceDescribed(quote, options), null);
+  }
+
+  /* Checks the arguments of getWorkspace and describes its call, for every method that sends or builds it. */
+  private DescribedCall getWorkspaceDescribed(String quote, GetWorkspaceOptions options) {
     if (quote == null || quote.isEmpty()) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'quote' when calling StoreApi.getWorkspace");
@@ -2944,37 +3642,44 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "getWorkspace",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        getWorkspaceTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "getWorkspace",
         "/store/workspaces/{quote}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream getWorkspaceWithStreamingResponse(String quote, GetWorkspaceOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(getWorkspaceDescribed(quote, options)).data());
   }
 
   /**
    * Checks that a memo exists with a HEAD request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -2989,8 +3694,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Checks that a memo exists with a HEAD request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -3008,7 +3712,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -3017,17 +3722,29 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Checks that a memo exists with a HEAD request Revisions of one memo, read and changed with the
-   * less common HTTP methods.
+   * Checks that a memo exists with a HEAD request, with its status code, headers and body.
+   * Revisions of one memo, read and changed with the less common HTTP methods.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<Void> headMemoWithHttpInfo(String memoId, @Nullable HeadMemoOptions options) {
+    DescribedCall call = headMemoDescribed(memoId, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest headMemoAsRequest(String memoId, @Nullable HeadMemoOptions options) {
+    return buildRequest(headMemoDescribed(memoId, options), null);
+  }
+
+  /* Checks the arguments of headMemo and describes its call, for every method that sends or builds it. */
+  private DescribedCall headMemoDescribed(String memoId, @Nullable HeadMemoOptions options) {
     if (memoId == null || memoId.isEmpty()) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'memoId' when calling StoreApi.headMemo");
@@ -3048,37 +3765,38 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "headMemo",
         "HEAD",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "headMemo",
         "/store/memos/{memoId}/revisions",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Reads a list of exact decimals as the whole response body.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code List<BigDecimal>}
    * @throws ApiException if fails to make API call
@@ -3092,8 +3810,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads a list of exact decimals as the whole response body.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code List<BigDecimal>}
    * @throws ApiException if fails to make API call
@@ -3106,7 +3823,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Reads a list of exact decimals as the whole response body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code List<BigDecimal>}
    * @throws ApiException if fails to make API call
    */
@@ -3116,15 +3834,28 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Reads a list of exact decimals as the whole response body.
+   * Reads a list of exact decimals as the whole response body, with its status code, headers and
+   * body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code List<BigDecimal>}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<List<BigDecimal>> listNativeAmountsWithHttpInfo(
       @Nullable ListNativeAmountsOptions options) {
+    DescribedCall call = listNativeAmountsDescribed(options);
+    return invokeForResult(call, listNativeAmountsTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest listNativeAmountsAsRequest(@Nullable ListNativeAmountsOptions options) {
+    return buildRequest(listNativeAmountsDescribed(options), null);
+  }
+
+  /* Checks the arguments of listNativeAmounts and describes its call, for every method that sends or builds it. */
+  private DescribedCall listNativeAmountsDescribed(@Nullable ListNativeAmountsOptions options) {
     String path = "/store/native-values/amounts";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -3135,35 +3866,45 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "listNativeAmounts",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        listNativeAmountsTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "listNativeAmounts",
         "/store/native-values/amounts",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream listNativeAmountsWithStreamingResponse(
+      @Nullable ListNativeAmountsOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(listNativeAmountsDescribed(options)).data());
   }
 
   /**
    * Looks an account up by a password-formatted query and header value
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code Account}
    * @throws ApiException if fails to make API call
    */
@@ -3173,14 +3914,27 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Looks an account up by a password-formatted query and header value
+   * Looks an account up by a password-formatted query and header value, with its status code,
+   * headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code Account}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<Account> lookupAccountWithHttpInfo(LookupAccountOptions options) {
+    DescribedCall call = lookupAccountDescribed(options);
+    return invokeForResult(call, lookupAccountTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest lookupAccountAsRequest(LookupAccountOptions options) {
+    return buildRequest(lookupAccountDescribed(options), null);
+  }
+
+  /* Checks the arguments of lookupAccount and describes its call, for every method that sends or builds it. */
+  private DescribedCall lookupAccountDescribed(LookupAccountOptions options) {
     if (java.util.Objects.isNull(options) || options.passphrase() == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'passphrase' when calling StoreApi.lookupAccount");
@@ -3216,37 +3970,44 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "lookupAccount",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        lookupAccountTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "lookupAccount",
         "/store/account/lookup",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream lookupAccountWithStreamingResponse(LookupAccountOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(lookupAccountDescribed(options)).data());
   }
 
   /**
    * Lists the methods a memo accepts with an OPTIONS request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -3261,8 +4022,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Lists the methods a memo accepts with an OPTIONS request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -3280,7 +4040,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -3289,18 +4050,30 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Lists the methods a memo accepts with an OPTIONS request Revisions of one memo, read and
-   * changed with the less common HTTP methods.
+   * Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and
+   * body. Revisions of one memo, read and changed with the less common HTTP methods.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<Void> optionsMemoWithHttpInfo(
       String memoId, @Nullable OptionsMemoOptions options) {
+    DescribedCall call = optionsMemoDescribed(memoId, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest optionsMemoAsRequest(String memoId, @Nullable OptionsMemoOptions options) {
+    return buildRequest(optionsMemoDescribed(memoId, options), null);
+  }
+
+  /* Checks the arguments of optionsMemo and describes its call, for every method that sends or builds it. */
+  private DescribedCall optionsMemoDescribed(String memoId, @Nullable OptionsMemoOptions options) {
     if (memoId == null || memoId.isEmpty()) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'memoId' when calling StoreApi.optionsMemo");
@@ -3321,37 +4094,38 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "optionsMemo",
         "OPTIONS",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "optionsMemo",
         "/store/memos/{memoId}/revisions",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Changes a memo with a PATCH request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -3368,8 +4142,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Changes a memo with a PATCH request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -3395,7 +4168,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
    * @param memo The fields of the memo to change (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
    */
@@ -3405,8 +4179,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Changes a memo with a PATCH request Revisions of one memo, read and changed with the less
-   * common HTTP methods.
+   * Changes a memo with a PATCH request, with its status code, headers and body. Revisions of one
+   * memo, read and changed with the less common HTTP methods.
    *
    * <p>Request body example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
    * Request body example: A memo kept as a file {@code https://example.com/memos/m1.json} Request
@@ -3417,12 +4191,26 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
    * @param memo The fields of the memo to change (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<Memo> patchMemoWithHttpInfo(
+      String memoId, Memo memo, @Nullable PatchMemoOptions options) {
+    DescribedCall call = patchMemoDescribed(memoId, memo, options);
+    return invokeForResult(call, patchMemoTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest patchMemoAsRequest(
+      String memoId, Memo memo, @Nullable PatchMemoOptions options) {
+    return buildRequest(patchMemoDescribed(memoId, memo, options), null);
+  }
+
+  /* Checks the arguments of patchMemo and describes its call, for every method that sends or builds it. */
+  private DescribedCall patchMemoDescribed(
       String memoId, Memo memo, @Nullable PatchMemoOptions options) {
     if (memoId == null || memoId.isEmpty()) {
       throw new IllegalArgumentException(
@@ -3448,37 +4236,45 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "patchMemo",
         "PATCH",
         path,
         queryParams,
         headerParams,
         memo,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        patchMemoTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "patchMemo",
         "/store/memos/{memoId}/revisions",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream patchMemoWithStreamingResponse(
+      String memoId, Memo memo, @Nullable PatchMemoOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(patchMemoDescribed(memoId, memo, options)).data());
   }
 
   /**
    * Place an order for a pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param order (optional)
    * @return {@code Order}
@@ -3494,8 +4290,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Place an order for a pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param order (optional)
    * @return the API result wrapping {@code Order}
@@ -3539,7 +4334,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Place an order for a pet
    *
    * @param order (optional)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -3550,16 +4346,30 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Place an order for a pet
+   * Place an order for a pet, with its status code, headers and body.
    *
    * @param order (optional)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    */
   @Override
   public ApiResult<Order> placeOrderWithHttpInfo(
+      @Nullable Order order, @Nullable PlaceOrderOptions options) {
+    DescribedCall call = placeOrderDescribed(order, options);
+    return invokeForResult(call, placeOrderTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest placeOrderAsRequest(
+      @Nullable Order order, @Nullable PlaceOrderOptions options) {
+    return buildRequest(placeOrderDescribed(order, options), null);
+  }
+
+  /* Checks the arguments of placeOrder and describes its call, for every method that sends or builds it. */
+  private DescribedCall placeOrderDescribed(
       @Nullable Order order, @Nullable PlaceOrderOptions options) {
     String path = "/store/order";
     Map<String, Object> queryParams = new LinkedHashMap<>();
@@ -3571,35 +4381,45 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "placeOrder",
         "POST",
         path,
         queryParams,
         headerParams,
         order,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        placeOrderTypeRef,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "placeOrder",
         "/store/order",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream placeOrderWithStreamingResponse(
+      @Nullable Order order, @Nullable PlaceOrderOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(placeOrderDescribed(order, options)).data());
   }
 
   /**
    * Plan the shelves
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code File2}
    * @throws ApiException if fails to make API call
    */
@@ -3609,14 +4429,26 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Plan the shelves
+   * Plan the shelves, with its status code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code File2}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<File2> planShelvesWithHttpInfo(PlanShelvesOptions options) {
+    DescribedCall call = planShelvesDescribed(options);
+    return invokeForResult(call, planShelvesTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest planShelvesAsRequest(PlanShelvesOptions options) {
+    return buildRequest(planShelvesDescribed(options), null);
+  }
+
+  /* Checks the arguments of planShelves and describes its call, for every method that sends or builds it. */
+  private DescribedCall planShelvesDescribed(PlanShelvesOptions options) {
     if (java.util.Objects.isNull(options) || options.slots() == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'slots' when calling StoreApi.planShelves");
@@ -3637,37 +4469,43 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     Map<String, Object> callRawBody = options.rawBody();
+    List<String> callOmitHeaders = options.omitHeaders();
+    String callRequestUrl = options.requestUrl();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "planShelves",
         "POST",
         path,
         queryParams,
         headerParams,
         formBody,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/x-www-form-urlencoded",
-        planShelvesTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "planShelves",
         "/store/shelf-plan",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream planShelvesWithStreamingResponse(PlanShelvesOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(planShelvesDescribed(options)).data());
   }
 
   /**
    * Reserve stock, answering with the existing or a new reservation
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code ReserveStockResponse}
    * @throws ApiException if fails to make API call
@@ -3682,8 +4520,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reserve stock, answering with the existing or a new reservation
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code ReserveStockResponse}
    * @throws ApiException if fails to make API call
@@ -3699,7 +4536,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies
    * have different schemas.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code ReserveStockResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -3710,11 +4548,12 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Reserve stock, answering with the existing or a new reservation Answers 200 with the existing
-   * Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies
-   * have different schemas.
+   * Reserve stock, answering with the existing or a new reservation, with its status code, headers
+   * and body. Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a
+   * newly created one; the two success bodies have different schemas.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code ReserveStockResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -3722,19 +4561,6 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public ApiResult<ReserveStockResponse> reserveStockWithHttpInfo(
       @Nullable ReserveStockOptions options) {
-    String path = "/store/reservation";
-    Map<String, Object> queryParams = new LinkedHashMap<>();
-    Map<String, String> headerParams = new HashMap<>();
-    Integer callTimeout = options != null ? options.timeout() : null;
-    Integer callMaxRetries = options != null ? options.maxRetries() : null;
-    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
-        options != null ? options.shouldRetry() : null;
-    Map<String, String> callHeaders = options != null ? options.headers() : null;
-    String callRawQuery = options != null ? options.rawQuery() : null;
-    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
-    if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
-    }
     /* More than one 2xx response is declared with its own schema, so the body is
      * decoded as the schema of the status that arrived and wrapped in the union. */
     java.util.function.BiFunction<Integer, String, ReserveStockResponse> successDecoder =
@@ -3745,39 +4571,74 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                 new TypeReference<com.example.petstore.models.Reservation>() {}.getType(),
                 ReserveStockResponse::new);
           }
-          return decodeVariant(
-              successBody,
-              new TypeReference<com.example.petstore.models.ReservationReceipt>() {}.getType(),
-              ReserveStockResponse::new);
+          if (successStatus == 201) {
+            return decodeVariant(
+                successBody,
+                new TypeReference<com.example.petstore.models.ReservationReceipt>() {}.getType(),
+                ReserveStockResponse::new);
+          }
+          /* A success status the document does not name decodes as the union itself. */
+          return objectSerializer.deserialize(
+              successBody, new TypeReference<ReserveStockResponse>() {}.getType());
         };
-    return invokeApiForResult(
+    DescribedCall call = reserveStockDescribed(options);
+    return invokeForResult(call, reserveStockTypeRef, successDecoder);
+  }
+
+  @Override
+  public BuiltRequest reserveStockAsRequest(@Nullable ReserveStockOptions options) {
+    return buildRequest(reserveStockDescribed(options), null);
+  }
+
+  /* Checks the arguments of reserveStock and describes its call, for every method that sends or builds it. */
+  private DescribedCall reserveStockDescribed(@Nullable ReserveStockOptions options) {
+    String path = "/store/reservation";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    java.util.function.BiPredicate<com.example.petstore.RetryInfo, Boolean> callShouldRetry =
+        options != null ? options.shouldRetry() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return new DescribedCall(
         "reserveStock",
         "POST",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        reserveStockTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        successDecoder,
         null,
         "reserveStock",
         "/store/reservation",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream reserveStockWithStreamingResponse(@Nullable ReserveStockOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(reserveStockDescribed(options)).data());
   }
 
   /**
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code List<Order>}
    * @throws ApiException if fails to make API call
@@ -3791,8 +4652,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code List<Order>}
    * @throws ApiException if fails to make API call
@@ -3805,7 +4665,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code List<Order>}
    * @throws ApiException if fails to make API call
    */
@@ -3815,14 +4676,27 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Searches the store; exercises content-encoded, Set and time-of-day parameters.
+   * Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status
+   * code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code List<Order>}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<List<Order>> searchStoreWithHttpInfo(@Nullable SearchStoreOptions options) {
+    DescribedCall call = searchStoreDescribed(options);
+    return invokeForResult(call, searchStoreTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest searchStoreAsRequest(@Nullable SearchStoreOptions options) {
+    return buildRequest(searchStoreDescribed(options), null);
+  }
+
+  /* Checks the arguments of searchStore and describes its call, for every method that sends or builds it. */
+  private DescribedCall searchStoreDescribed(@Nullable SearchStoreOptions options) {
     String path = "/store/search";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.q() != null) {
@@ -3854,37 +4728,43 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "searchStore",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        searchStoreTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "searchStore",
         "/store/search",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream searchStoreWithStreamingResponse(@Nullable SearchStoreOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(searchStoreDescribed(options)).data());
   }
 
   /**
    * Submit an allowance whose schema uses every validation keyword
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param allowance (required)
    * @throws ApiException if fails to make API call
@@ -3898,8 +4778,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Submit an allowance whose schema uses every validation keyword
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param allowance (required)
    * @return the API result wrapping no body
@@ -3914,7 +4793,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Submit an allowance whose schema uses every validation keyword
    *
    * @param allowance (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -3923,15 +4803,30 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Submit an allowance whose schema uses every validation keyword
+   * Submit an allowance whose schema uses every validation keyword, with its status code, headers
+   * and body.
    *
    * @param allowance (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<Void> submitAllowanceWithHttpInfo(
+      Allowance allowance, @Nullable SubmitAllowanceOptions options) {
+    DescribedCall call = submitAllowanceDescribed(allowance, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest submitAllowanceAsRequest(
+      Allowance allowance, @Nullable SubmitAllowanceOptions options) {
+    return buildRequest(submitAllowanceDescribed(allowance, options), null);
+  }
+
+  /* Checks the arguments of submitAllowance and describes its call, for every method that sends or builds it. */
+  private DescribedCall submitAllowanceDescribed(
       Allowance allowance, @Nullable SubmitAllowanceOptions options) {
     if (allowance == null) {
       throw new IllegalArgumentException(
@@ -3947,37 +4842,38 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "submitAllowance",
         "POST",
         path,
         queryParams,
         headerParams,
         allowance,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "submitAllowance",
         "/store/allowance",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Submits a support ticket
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param submitTicket (required)
    * @return {@code SubmitTicket}
@@ -3998,8 +4894,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Submits a support ticket
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param submitTicket (required)
    * @return the API result wrapping {@code SubmitTicket}
@@ -4023,7 +4918,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * description and its second line. {@code {}}
    *
    * @param submitTicket (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code SubmitTicket}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
@@ -4040,13 +4936,14 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Submits a support ticket
+   * Submits a support ticket, with its status code, headers and body.
    *
    * <p>Request body example: A ticket that refers to an external schema URL. The first line of the
    * description and its second line. {@code {}}
    *
    * @param submitTicket (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code SubmitTicket}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
@@ -4058,6 +4955,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    */
   @Override
   public ApiResult<SubmitTicket> submitTicketWithHttpInfo(
+      SubmitTicket submitTicket, @Nullable SubmitTicketOptions options) {
+    DescribedCall call = submitTicketDescribed(submitTicket, options);
+    return invokeForResult(call, submitTicketTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest submitTicketAsRequest(
+      SubmitTicket submitTicket, @Nullable SubmitTicketOptions options) {
+    return buildRequest(submitTicketDescribed(submitTicket, options), null);
+  }
+
+  /* Checks the arguments of submitTicket and describes its call, for every method that sends or builds it. */
+  private DescribedCall submitTicketDescribed(
       SubmitTicket submitTicket, @Nullable SubmitTicketOptions options) {
     if (submitTicket == null) {
       throw new IllegalArgumentException(
@@ -4086,24 +4996,23 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "submitTicket",
         "POST",
         path,
         queryParams,
         headerParams,
         submitTicket,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        submitTicketTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "403",
@@ -4120,15 +5029,24 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "submitTicket",
         "/store/tickets",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream submitTicketWithStreamingResponse(
+      SubmitTicket submitTicket, @Nullable SubmitTicketOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(submitTicketDescribed(submitTicket, options)).data());
   }
 
   /**
    * Submits the last ticket again
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @throws ApiException if fails to make API call
    */
@@ -4141,8 +5059,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Submits the last ticket again
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
@@ -4155,7 +5072,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Submits the last ticket again
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -4164,14 +5082,26 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Submits the last ticket again
+   * Submits the last ticket again, with its status code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<Void> submitTicket_0WithHttpInfo(@Nullable SubmitTicket0Options options) {
+    DescribedCall call = submitTicket_0Described(options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest submitTicket_0AsRequest(@Nullable SubmitTicket0Options options) {
+    return buildRequest(submitTicket_0Described(options), null);
+  }
+
+  /* Checks the arguments of submitTicket_0 and describes its call, for every method that sends or builds it. */
+  private DescribedCall submitTicket_0Described(@Nullable SubmitTicket0Options options) {
     String path = "/store/tickets/resubmissions";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -4182,37 +5112,38 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "submitTicket_0",
         "POST",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "SubmitTicket",
         "/store/tickets/resubmissions",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Reads the settings of a ticket
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param ticketCode (required)
    * @return {@code TicketSettings}
@@ -4227,8 +5158,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads the settings of a ticket
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param ticketCode (required)
    * @return the API result wrapping {@code TicketSettings}
@@ -4243,7 +5173,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Reads the settings of a ticket
    *
    * @param ticketCode (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code TicketSettings}
    * @throws ApiException if fails to make API call
    */
@@ -4254,15 +5185,29 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Reads the settings of a ticket
+   * Reads the settings of a ticket, with its status code, headers and body.
    *
    * @param ticketCode (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code TicketSettings}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<TicketSettings> ticketsSettingsWithHttpInfo(
+      String ticketCode, @Nullable TicketsSettingsOptions options) {
+    DescribedCall call = ticketsSettingsDescribed(ticketCode, options);
+    return invokeForResult(call, ticketsSettingsTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest ticketsSettingsAsRequest(
+      String ticketCode, @Nullable TicketsSettingsOptions options) {
+    return buildRequest(ticketsSettingsDescribed(ticketCode, options), null);
+  }
+
+  /* Checks the arguments of ticketsSettings and describes its call, for every method that sends or builds it. */
+  private DescribedCall ticketsSettingsDescribed(
       String ticketCode, @Nullable TicketsSettingsOptions options) {
     if (ticketCode == null || ticketCode.isEmpty()) {
       throw new IllegalArgumentException(
@@ -4284,37 +5229,45 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "ticketsSettings",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"application/json"},
+        List.of("application/json"),
         "application/json",
-        ticketsSettingsTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "tickets/settings",
         "/store/tickets/settings/{ticketCode}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream ticketsSettingsWithStreamingResponse(
+      String ticketCode, @Nullable TicketsSettingsOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(ticketsSettingsDescribed(ticketCode, options)).data());
   }
 
   /**
    * Echoes a memo request with a TRACE request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -4329,8 +5282,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Echoes a memo request with a TRACE request
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -4348,7 +5300,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
   @Override
@@ -4357,17 +5310,29 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Echoes a memo request with a TRACE request Revisions of one memo, read and changed with the
-   * less common HTTP methods.
+   * Echoes a memo request with a TRACE request, with its status code, headers and body. Revisions
+   * of one memo, read and changed with the less common HTTP methods.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<Void> traceMemoWithHttpInfo(String memoId, @Nullable TraceMemoOptions options) {
+    DescribedCall call = traceMemoDescribed(memoId, options);
+    return invokeForResult(call, null, null);
+  }
+
+  @Override
+  public BuiltRequest traceMemoAsRequest(String memoId, @Nullable TraceMemoOptions options) {
+    return buildRequest(traceMemoDescribed(memoId, options), null);
+  }
+
+  /* Checks the arguments of traceMemo and describes its call, for every method that sends or builds it. */
+  private DescribedCall traceMemoDescribed(String memoId, @Nullable TraceMemoOptions options) {
     if (memoId == null || memoId.isEmpty()) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'memoId' when calling StoreApi.traceMemo");
@@ -4388,35 +5353,38 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "traceMemo",
         "TRACE",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {},
+        List.of(),
         "application/json",
-        null,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "traceMemo",
         "/store/memos/{memoId}/revisions",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Streams plain text notices as server-sent events
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -4424,6 +5392,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public SseStream<String> watchNoticesStream(
       @Nullable WatchNoticesOptions options, @Nullable StreamOptions streamOptions) {
+    return invokeForSse(watchNoticesDescribed(options), null, null, streamOptions);
+  }
+
+  @Override
+  public BuiltRequest watchNoticesStreamAsRequest(
+      @Nullable WatchNoticesOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(watchNoticesDescribed(options), streamOptions);
+  }
+
+  /* Checks the arguments of watchNotices and describes its call, for every method that sends or builds it. */
+  private DescribedCall watchNoticesDescribed(@Nullable WatchNoticesOptions options) {
     String path = "/store/notices";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -4434,36 +5413,38 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForSse(
+    return new DescribedCall(
         "watchNotices",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"text/event-stream"},
+        List.of("text/event-stream"),
         "application/json",
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
         null,
         "watchNotices",
         "/store/notices",
         callRawQuery,
         callRawBody,
-        null,
-        null,
-        streamOptions);
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Streams order changes as server-sent events whose data is JSON
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -4471,6 +5452,18 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public SseStream<Order> watchOrderEnvelopesStream(
       @Nullable WatchOrderEnvelopesOptions options, @Nullable StreamOptions streamOptions) {
+    return invokeForSse(
+        watchOrderEnvelopesDescribed(options), watchOrderEnvelopesItemType, null, streamOptions);
+  }
+
+  @Override
+  public BuiltRequest watchOrderEnvelopesStreamAsRequest(
+      @Nullable WatchOrderEnvelopesOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(watchOrderEnvelopesDescribed(options), streamOptions);
+  }
+
+  /* Checks the arguments of watchOrderEnvelopes and describes its call, for every method that sends or builds it. */
+  private DescribedCall watchOrderEnvelopesDescribed(@Nullable WatchOrderEnvelopesOptions options) {
     String path = "/store/orders/envelopes";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -4481,36 +5474,38 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForSse(
+    return new DescribedCall(
         "watchOrderEnvelopes",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"text/event-stream"},
+        List.of("text/event-stream"),
         "application/json",
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
         null,
         "watchOrderEnvelopes",
         "/store/orders/envelopes",
         callRawQuery,
         callRawBody,
-        watchOrderEnvelopesItemType,
-        null,
-        streamOptions);
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**
    * Streams order changes as server-sent events
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -4518,6 +5513,17 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   @Override
   public SseStream<Order> watchOrdersStream(
       @Nullable WatchOrdersOptions options, @Nullable StreamOptions streamOptions) {
+    return invokeForSse(watchOrdersDescribed(options), watchOrdersItemType, null, streamOptions);
+  }
+
+  @Override
+  public BuiltRequest watchOrdersStreamAsRequest(
+      @Nullable WatchOrdersOptions options, @Nullable StreamOptions streamOptions) {
+    return buildRequest(watchOrdersDescribed(options), streamOptions);
+  }
+
+  /* Checks the arguments of watchOrders and describes its call, for every method that sends or builds it. */
+  private DescribedCall watchOrdersDescribed(@Nullable WatchOrdersOptions options) {
     String path = "/store/orders/events";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.status() != null) {
@@ -4536,30 +5542,31 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForSse(
+    return new DescribedCall(
         "watchOrders",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"text/event-stream"},
+        List.of("text/event-stream"),
         "application/json",
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
         null,
         "watchOrders",
         "/store/orders/events",
         callRawQuery,
         callRawBody,
-        watchOrdersItemType,
-        null,
-        streamOptions);
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
   }
 
   /**

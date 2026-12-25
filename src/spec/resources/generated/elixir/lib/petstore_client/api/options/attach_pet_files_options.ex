@@ -18,10 +18,12 @@ defmodule PetstoreClient.Api.Options.AttachPetFilesOptions do
           caption: String.t() | nil,
           timeout: pos_integer() | nil,
           headers: %{optional(String.t()) => String.t()} | nil,
+          omit_headers: [String.t()] | nil,
           max_retries: non_neg_integer() | nil,
           should_retry: (PetstoreClient.RetryInfo.t(), boolean() -> boolean()) | nil,
           raw_query: String.t() | nil,
-          raw_body: %{optional(String.t()) => term()} | nil
+          raw_body: %{optional(String.t()) => term()} | nil,
+          request_url: String.t() | nil
         }
 
   defstruct file: nil,
@@ -33,6 +35,10 @@ defmodule PetstoreClient.Api.Options.AttachPetFilesOptions do
             # same keys and wins over these.
             timeout: nil,
             headers: nil,
+            # Names of default headers, in any case, that this call leaves out: it is sent
+            # as if neither the configuration nor the transport options held them. A header
+            # the call sets itself, and the credential, are still sent.
+            omit_headers: nil,
             max_retries: nil,
             # Decides for this call whether a failed attempt is sent again. It is asked before
             # each retry that is still possible, with the attempt that failed and whether the SDK
@@ -48,5 +54,10 @@ defmodule PetstoreClient.Api.Options.AttachPetFilesOptions do
             # JSON value: merged into the top level of a JSON object body after the
             # documented properties (a key named like one of them replaces its value), or
             # sent as the whole JSON body of an operation that has none.
-            raw_body: nil
+            raw_body: nil,
+            # An absolute http or https URL that the server returned, such as a saved link or
+            # a delta link. It takes the place of the base URL, the path and the documented
+            # query. The credential is sent only when the URL has the origin (scheme, host and
+            # port) of the base URL. On a `_pages` function it is the first page.
+            request_url: nil
 end

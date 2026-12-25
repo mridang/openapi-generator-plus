@@ -1,0 +1,20 @@
+
+    async def {{vendorExtensions.op.streamingResponseName}}(
+        self,
+{{>api/operation_args}}    ) -> ByteStream:
+        """Perform the ``{{vendorExtensions.op.helperName}}`` operation and return once the response headers arrive.
+
+        The body is unread and undecoded, so a very large response can be read as a stream.
+        Use the :class:`ByteStream` with ``async with``, or close it when you are done.
+
+        :return: the open response body with its status code and headers
+        :raises ApiException: if fails to make API call
+{{#vendorExtensions.py.when.deprecations}}
+
+        .. deprecated::
+            {{{vendorExtensions.decided.opDeprecationDoc}}}
+{{/vendorExtensions.py.when.deprecations}}
+        """
+        call = self._{{vendorExtensions.op.helperName}}_call(
+{{>api/operation_forward}}        )
+        return await self._open_stream(call)

@@ -15,7 +15,7 @@ namespace PetstoreClient.Api;
 
 /// <summary>
 /// Contract of <see cref="ProblemsApi"/>: every operation of the Problems API group and its
-/// <c>WithHttpInfo</c> variant. Depend on it instead of the class to substitute a hand-written
+/// <c>WithHttpInfo</c>, <c>AsRequest</c> and <c>WithStreamingResponse</c> variants. Depend on it instead of the class to substitute a hand-written
 /// fake in your own tests.
 /// </summary>
 public interface IProblemsApi
@@ -29,6 +29,20 @@ public interface IProblemsApi
 
     /// <summary>The <c>GetFallback</c> operation with its status code, headers and body.</summary>
     global::System.Threading.Tasks.Task<ApiResult<Result>> GetFallbackWithHttpInfoAsync(
+        string fallbackId,
+        GetFallbackOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The request of the <c>GetFallback</c> operation, built and not sent.</summary>
+    global::System.Threading.Tasks.Task<BuiltRequest> GetFallbackAsRequestAsync(
+        string fallbackId,
+        GetFallbackOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>GetFallback</c> operation with its response body unread and undecoded.</summary>
+    global::System.Threading.Tasks.Task<ByteStream> GetFallbackWithStreamingResponseAsync(
         string fallbackId,
         GetFallbackOptions? options = null,
         CancellationToken cancellationToken = default
@@ -48,6 +62,20 @@ public interface IProblemsApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The request of the <c>GetMember</c> operation, built and not sent.</summary>
+    global::System.Threading.Tasks.Task<BuiltRequest> GetMemberAsRequestAsync(
+        string memberId,
+        GetMemberOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>GetMember</c> operation with its response body unread and undecoded.</summary>
+    global::System.Threading.Tasks.Task<ByteStream> GetMemberWithStreamingResponseAsync(
+        string memberId,
+        GetMemberOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>GetProject</c> operation.</summary>
     global::System.Threading.Tasks.Task<Result> GetProjectAsync(
         string projectId,
@@ -57,6 +85,20 @@ public interface IProblemsApi
 
     /// <summary>The <c>GetProject</c> operation with its status code, headers and body.</summary>
     global::System.Threading.Tasks.Task<ApiResult<Result>> GetProjectWithHttpInfoAsync(
+        string projectId,
+        GetProjectOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The request of the <c>GetProject</c> operation, built and not sent.</summary>
+    global::System.Threading.Tasks.Task<BuiltRequest> GetProjectAsRequestAsync(
+        string projectId,
+        GetProjectOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>GetProject</c> operation with its response body unread and undecoded.</summary>
+    global::System.Threading.Tasks.Task<ByteStream> GetProjectWithStreamingResponseAsync(
         string projectId,
         GetProjectOptions? options = null,
         CancellationToken cancellationToken = default
@@ -76,6 +118,20 @@ public interface IProblemsApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The request of the <c>GetRange</c> operation, built and not sent.</summary>
+    global::System.Threading.Tasks.Task<BuiltRequest> GetRangeAsRequestAsync(
+        string rangeId,
+        GetRangeOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>GetRange</c> operation with its response body unread and undecoded.</summary>
+    global::System.Threading.Tasks.Task<ByteStream> GetRangeWithStreamingResponseAsync(
+        string rangeId,
+        GetRangeOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>GetUpstream</c> operation.</summary>
     global::System.Threading.Tasks.Task<Result> GetUpstreamAsync(
         string upstreamId,
@@ -90,6 +146,20 @@ public interface IProblemsApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The request of the <c>GetUpstream</c> operation, built and not sent.</summary>
+    global::System.Threading.Tasks.Task<BuiltRequest> GetUpstreamAsRequestAsync(
+        string upstreamId,
+        GetUpstreamOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>GetUpstream</c> operation with its response body unread and undecoded.</summary>
+    global::System.Threading.Tasks.Task<ByteStream> GetUpstreamWithStreamingResponseAsync(
+        string upstreamId,
+        GetUpstreamOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>TakeLock</c> operation.</summary>
     global::System.Threading.Tasks.Task<Result> TakeLockAsync(
         string lockId,
@@ -99,6 +169,20 @@ public interface IProblemsApi
 
     /// <summary>The <c>TakeLock</c> operation with its status code, headers and body.</summary>
     global::System.Threading.Tasks.Task<ApiResult<Result>> TakeLockWithHttpInfoAsync(
+        string lockId,
+        TakeLockOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The request of the <c>TakeLock</c> operation, built and not sent.</summary>
+    global::System.Threading.Tasks.Task<BuiltRequest> TakeLockAsRequestAsync(
+        string lockId,
+        TakeLockOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>TakeLock</c> operation with its response body unread and undecoded.</summary>
+    global::System.Threading.Tasks.Task<ByteStream> TakeLockWithStreamingResponseAsync(
         string lockId,
         TakeLockOptions? options = null,
         CancellationToken cancellationToken = default

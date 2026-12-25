@@ -30,7 +30,6 @@ collection model
 collection unknownKeyLines
 collection vars
 collection schemaBodies
-collection allParams
 collection params
 collection pathParams
 collection queryParams
@@ -599,7 +598,6 @@ collection operations.decided.clientOwnImports
 collection operations.decided.clientStandardImports
 collection operations.operation
 collection operations.serverTypeDefs
-collection vendorExtensions.decided.namedExamples
 collection vendorExtensions.decided.opErrorSchemaResponses
 collection vendorExtensions.decided.opExposedExtensions
 collection vendorExtensions.decided.opSignatureArgs
@@ -627,17 +625,14 @@ collection dateTimeParsers
 collection decided.clientExternalImports
 collection decided.clientOwnImports
 collection decided.clientStandardImports
-collection goComments
 collection goDeprecationSeparators
 collection goDeprecations
 collection goDescriptions
 collection goHeaders.all
 collection goHeaders.parsed
-collection goIntegerEnums
 collection goPointerFields
 collection goReaderFields
 collection goRequiredFields
-collection goStringEnums
 collection integerParsers
 collection lists
 collection longParsers
@@ -803,7 +798,6 @@ collection serverQualifiers
 collection optionsArguments
 collection rangeBranch
 collection statusBranch
-collection lastBranch
 collection javaApiClasses
 collection javaBodyReturns
 collection javaTagSummaries
@@ -1772,6 +1766,7 @@ collection barrelOAuth2ImplicitBlocks
 collection barrelOAuth2DeviceAuthorizationBlocks
 collection barrelOpenIdConnectBlocks
 collection barrelClientAuthMethodBlocks
+collection barrelOAuth2TokenBlocks
 collection perSchemeAuthExports
 collection serverNames
 collection serverRows
@@ -2468,7 +2463,6 @@ collection vendorExtensions.ex.plainContentTypeChecks
 collection vendorExtensions.ex.plainResultClauses
 collection vendorExtensions.ex.requiredFormFieldLines
 collection vendorExtensions.ex.scopeSummaryLines
-collection vendorExtensions.ex.streamOpenHeads
 
 # Texts, values and blocks the go views decide.
 collection arrayBody
@@ -2643,8 +2637,10 @@ collection vendorExtensions.py.requestContentTypeArgument
 collection vendorExtensions.py.returnDocTypes
 collection vendorExtensions.py.scopeNoteLines
 collection vendorExtensions.py.serverArgument
+collection vendorExtensions.py.serverDocLines
 collection vendorExtensions.py.sseTerminatorArgument
 collection vendorExtensions.py.streamItemArgument
+collection vendorExtensions.py.streamOptionsParameters
 collection vendorExtensions.py.typedErrorImport
 collection vendorExtensions.py.writesNullLines
 
@@ -2689,7 +2685,6 @@ collection rustClient.rustlsDevDependencyLines
 collection rustOptions.bodySourceImportLines
 collection rustOptions.modelImportLines
 collection rustVersionValues
-collection vendorExtensions.rust.absentCredentialLines
 collection vendorExtensions.rust.absentObjectPairsLines
 collection vendorExtensions.rust.additionalPropertiesDebugLines
 collection vendorExtensions.rust.additionalPropertiesInitLines
@@ -2701,7 +2696,6 @@ collection vendorExtensions.rust.contentTypeCloneLines
 collection vendorExtensions.rust.contentTypeDerefArgumentLines
 collection vendorExtensions.rust.contentTypeOwnedLines
 collection vendorExtensions.rust.contentTypeParameterLines
-collection vendorExtensions.rust.credentialLines
 collection vendorExtensions.rust.declaredBodyTypes
 collection vendorExtensions.rust.deprecationLines
 collection vendorExtensions.rust.discriminatorErrorBlock
@@ -2723,7 +2717,6 @@ collection vendorExtensions.rust.operationExamplesSeparatorLines
 collection vendorExtensions.rust.optionItemsLines
 collection vendorExtensions.rust.optionalCloseLines
 collection vendorExtensions.rust.optionalOpenLines
-collection vendorExtensions.rust.pageUrlParameterLines
 collection vendorExtensions.rust.pagingBodyDocLines
 collection vendorExtensions.rust.pagingIdClosureLines
 collection vendorExtensions.rust.pagingOffsetClosureLines
@@ -2739,8 +2732,9 @@ collection vendorExtensions.rust.schemaDeprecationLines
 collection vendorExtensions.rust.scopeNoteLines
 collection vendorExtensions.rust.singleContentTypeNoneLines
 collection vendorExtensions.rust.streamOnlyMethodName
+collection vendorExtensions.rust.streamOptionsForwardLines
+collection vendorExtensions.rust.streamOptionsParameterLines
 collection vendorExtensions.rust.summaryLines
-collection vendorExtensions.rust.urlPagedNoneLines
 collection vendorExtensions.rust.valueItemsLines
 
 # Texts, values and blocks the shared views decide.
@@ -2848,3 +2842,21 @@ collection vendorExtensions.kt.selectsArguments
 collection vendorExtensions.kt.selectsDocs
 collection vendorExtensions.kt.serverDocs
 collection vendorExtensions.kt.serverOverrides
+collection referenceGroups
+collection codeSamples
+collection vendorExtensions.nodeView.stageTags
+collection plainCalls
+collection feedCalls
+collection downloadCalls
+collection printImports
+collection vendorExtensions.cs.plainSummaryTexts
+collection vendorExtensions.dartOp.httpInfoSummaryDocs
+collection vendorExtensions.rubyOp.serverDocs
+collection vendorExtensions.rust.serverDocs
+collection vendorExtensions.go.readOnlyNotes
+collection vendorExtensions.go.writeOnlyNotes
+collection vendorExtensions.rust.readOnlyNotes
+collection vendorExtensions.rust.writeOnlyNotes
+collection vendorExtensions.go.argumentExamples
+collection goExamples
+collection swiftExamples

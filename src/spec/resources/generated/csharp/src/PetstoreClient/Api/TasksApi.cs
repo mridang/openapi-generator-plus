@@ -48,7 +48,7 @@ public class TasksApi : BaseApi, ITasksApi
     /// <summary>
     ///
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[global::PetstoreClient.Models.Task]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -85,9 +85,9 @@ public class TasksApi : BaseApi, ITasksApi
     }
 
     /// <summary>
-    ///  (with HTTP info)
+    /// The GetCurrentTask operation, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -98,31 +98,78 @@ public class TasksApi : BaseApi, ITasksApi
         CancellationToken cancellationToken = default
     )
     {
+        return await InvokeForResultAsync<global::PetstoreClient.Models.Task>(
+                GetCurrentTaskCall(options),
+                typeof(global::PetstoreClient.Models.Task),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+    }
+
+    /* Checks the arguments of GetCurrentTask and describes its call. */
+    private ApiOperationCall GetCurrentTaskCall(GetCurrentTaskOptions? options)
+    {
         string path = "/tasks/current";
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        return await InvokeApiForResultAsync<global::PetstoreClient.Models.Task>(
-                "GET",
-                path,
-                queryParams,
-                headerParams,
-                null,
-                GetCurrentTaskAccepts,
-                "application/json",
-                typeof(global::PetstoreClient.Models.Task),
-                NoAuth.Instance,
-                cancellationToken: cancellationToken,
-                operationName: "TasksApi.GetCurrentTask",
-                operationId: "getCurrentTask",
-                urlTemplate: "/tasks/current",
-                timeout: options?.Timeout,
-                extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries,
-                shouldRetry: options?.ShouldRetry,
-                extraBody: options?.RawBody,
-                rawQuery: options?.RawQuery
+        return AtRequestUrl(
+            new ApiOperationCall
+            {
+                Method = "GET",
+                Path = path,
+                QueryParams = queryParams,
+                HeaderParams = headerParams,
+                Body = null,
+                Accepts = GetCurrentTaskAccepts,
+                ContentType = "application/json",
+                Auth = NoAuth.Instance,
+                OperationName = "TasksApi.GetCurrentTask",
+                OperationId = "getCurrentTask",
+                UrlTemplate = "/tasks/current",
+                Timeout = options?.Timeout,
+                ExtraHeaders = options?.Headers,
+                OmitHeaders = options?.OmitHeaders ?? [],
+                MaxRetries = options?.MaxRetries,
+                ShouldRetry = options?.ShouldRetry,
+                ExtraBody = options?.RawBody,
+                RawQuery = options?.RawQuery,
+                RequestUrl = options?.RequestUrl,
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds the request of <c>GetCurrentTask</c> and returns it without sending it: the method, the
+    /// URL, the headers with the credential, and the body. The arguments are those of the operation,
+    /// and the call hook is not called.
+    /// </summary>
+    /// <returns>The finished request.</returns>
+    public async global::System.Threading.Tasks.Task<BuiltRequest> GetCurrentTaskAsRequestAsync(
+        GetCurrentTaskOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await BuildRequestAsync(GetCurrentTaskCall(options), null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Performs the <c>GetCurrentTask</c> operation and returns once the response headers arrive, with
+    /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// </summary>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ByteStream> GetCurrentTaskWithStreamingResponseAsync(
+        GetCurrentTaskOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ApiResult<ByteStream> opened = await InvokeForStreamAsync(
+                GetCurrentTaskCall(options),
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return opened.Data!;
     }
 }

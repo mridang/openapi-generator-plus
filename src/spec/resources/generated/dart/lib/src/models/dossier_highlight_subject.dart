@@ -82,7 +82,7 @@ class DossierHighlightSubject {
         'Cannot serialize DossierHighlightSubject: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is DossierLetter || v is DossierParcel || false)) {
       throw SerializationException(
         'Cannot serialize DossierHighlightSubject: ${v.runtimeType} is not a variant of DossierHighlightSubject',

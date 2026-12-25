@@ -114,6 +114,8 @@ class BetterRustCodegenTest {
     assertThat(codegen.toParamName("timeout")).isEqualTo("timeout_param");
     assertThat(codegen.toParamName("max_retries")).isEqualTo("max_retries_param");
     assertThat(codegen.toParamName("header")).isEqualTo("header_param");
+    assertThat(codegen.toParamName("omit_headers")).isEqualTo("omit_headers_param");
+    assertThat(codegen.toParamName("request_url")).isEqualTo("request_url_param");
   }
 
   /* F308: an integer enum member takes the casing of every other Rust variant. */
@@ -181,7 +183,7 @@ class BetterRustCodegenTest {
         .isEqualTo(List.of(Map.of("name", "Ada Lovelace"), Map.of("name", "\\\"Q\\\" Smith")));
     assertThat(configured.additionalProperties().get("repositoryUrl"))
         .isEqualTo("https://example.com/repo");
-    assertThat(configured.additionalProperties()).doesNotContainKey("homepageUrl");
+    assertThat(configured.additionalProperties().get("homepageUrl")).isEqualTo("https://example.com/repo");
     assertThat(configured.additionalProperties().get("envPrefix")).isEqualTo("ITEM_CLIENT");
   }
 
@@ -696,7 +698,7 @@ class BetterRustCodegenTest {
         assertEquals("", argumentForm("cloneLine", "options", true));
         assertEquals("let base_options: Option<Pet> = options.cloned();",
                 argumentForm("baseOptionsLine", "options", true));
-        assertEquals("let page_options = base_options.clone();",
+        assertEquals("let mut page_options = base_options.clone();",
                 argumentForm("pageOptionsLine", "options", true));
         assertEquals("", argumentForm("pageOptionsLine", "body", false));
         assertEquals("/// * `options`: Options for query, header, form, and cookie parameters.",

@@ -40,14 +40,28 @@ public struct GetPetTagOptions: Sendable {
   /// added in key order. A key named like a documented property replaces its
   /// value. On an operation with no body the map is the whole JSON body.
   public let rawBody: [String: AnyCodable]?
+  /// The names, in any case, of default headers to leave out of this call: it
+  /// is sent as if neither the configuration nor the transport options held
+  /// them. A header the call sets itself, and the credential of the client,
+  /// are still sent. A name that no default header has does nothing.
+  public let omitHeaders: [String]?
+  /// An absolute http or https URL that the server returned, such as a saved
+  /// link or a delta link, to send this call to. It takes the place of the base
+  /// URL, the path and the documented query, so the path and query arguments of
+  /// the call are not sent. The credential of the client is sent only when the
+  /// URL has the origin (scheme, host and port) of the base URL. On a `Pages`
+  /// method it is the first page. Any other text is refused with
+  /// ``ConfigurationException/invalidRequest(_:)`` before anything is sent.
+  public let requestUrl: String?
 
   public init(
     colors: [String]? = nil, sizes: [String]? = nil, filter: String? = nil, revision: String? = nil,
     criteria: PetCriteria? = nil, criteriaCsv: PetCriteria? = nil, criteriaDeep: PetCriteria? = nil,
     fingerprint: Data? = nil, xCriteria: PetCriteria? = nil, xFingerprint: Data? = nil,
     timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil,
-    shouldRetry: (@Sendable (_ retry: RetryInfo, _ byDefault: Bool) -> Bool)? = nil,
-    rawQuery: String? = nil, rawBody: [String: AnyCodable]? = nil
+    rawQuery: String? = nil, rawBody: [String: AnyCodable]? = nil, omitHeaders: [String]? = nil,
+    requestUrl: String? = nil,
+    shouldRetry: (@Sendable (_ retry: RetryInfo, _ byDefault: Bool) -> Bool)? = nil
   ) {
     self.colors = colors
     self.sizes = sizes
@@ -65,5 +79,7 @@ public struct GetPetTagOptions: Sendable {
     self.shouldRetry = shouldRetry
     self.rawQuery = rawQuery
     self.rawBody = rawBody
+    self.omitHeaders = omitHeaders
+    self.requestUrl = requestUrl
   }
 }

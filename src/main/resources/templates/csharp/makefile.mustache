@@ -1,4 +1,7 @@
-.PHONY: build test lint format format-dotnet analyze audit docs clean examples examples-run
+.PHONY: install build test lint format format-dotnet analyze audit docs clean examples examples-run
+
+install:
+	dotnet restore
 
 build:
 	dotnet build

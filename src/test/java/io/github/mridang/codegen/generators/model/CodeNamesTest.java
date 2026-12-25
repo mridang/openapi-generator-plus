@@ -288,6 +288,18 @@ class CodeNamesTest {
     }
 
     @Test
+    void aCompanionMethodIsWrittenLikeTheHttpInfoSuffixOfItsLanguage() {
+        assertAll(
+                () -> assertEquals("getPetAsRequest", CodeNames.companionName("getPet", "WithHttpInfo", "AsRequest")),
+                () -> assertEquals("get_pet_with_streaming_response",
+                        CodeNames.companionName("get_pet", "_with_http_info", "WithStreamingResponse")),
+                () -> assertEquals("GetPetAsRequestAsync",
+                        CodeNames.companionName("GetPet", "WithHttpInfoAsync", "AsRequest")),
+                () -> assertEquals("", CodeNames.companionName(null, "WithHttpInfo", "AsRequest")),
+                () -> assertEquals("", CodeNames.companionName("", "WithHttpInfo", "AsRequest")));
+    }
+
+    @Test
     void aStreamMethodDropsTheEscapeOfAReservedWord() {
         assertAll(
                 () -> assertEquals("replaceBlobStream", CodeNames.streamMethodName("replaceBlob")),

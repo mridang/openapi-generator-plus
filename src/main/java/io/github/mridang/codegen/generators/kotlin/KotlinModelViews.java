@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.model.ModelProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -265,8 +266,8 @@ final class KotlinModelViews {
                 : "The `" + property.name + "` property.");
         row.put("ktPropertyExamples", OptionalBlock.of(
                 OptionalBlock.isSet(property.example) ? comment.apply(String.valueOf(property.example)) : null));
-        row.put("ktReadOnly", OptionalBlock.when(field.notedReadOnly()));
-        row.put("ktWriteOnly", OptionalBlock.when(field.notedWriteOnly()));
+        row.put("ktReadOnly", ModelProse.readOnly(field.notedReadOnly()));
+        row.put("ktWriteOnly", ModelProse.writeOnly(field.notedWriteOnly()));
         row.put("ktDeprecatedProperty", OptionalBlock.when(field.notedDeprecated()));
         row.put("ktPropertyDeprecations", OptionalBlock.of(
                 field.notedDeprecated() ? "@Deprecated(\"This property is deprecated.\")" : null));

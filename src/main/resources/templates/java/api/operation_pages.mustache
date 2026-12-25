@@ -61,70 +61,71 @@
 {{/decidedSlot.slotLines.pageOptionsDeclaration}}
 {{/vendorExtensions.javaOp.signature}}
 {{#vendorExtensions.javaOp.when.tokenPagingFlag}}
-        return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>ofCursor(
+        return PaginatorFactory.<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>ofCursor(
                 pageOptions.{{vendorExtensions.op.pagination.requestParamName}}(),
-                pageCursor -> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{#optionsArguments}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageCursor){{/optionsArguments}}{{{decidedSlot.slotText.unlessOptions}}}{{/vendorExtensions.javaOp.signature}}),
+                pageCursor -> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{#optionsArguments}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageCursor).requestUrl(java.util.Objects.equals(pageCursor, pageOptions.{{vendorExtensions.op.pagination.requestParamName}}()) ? pageOptions.requestUrl() : null){{/optionsArguments}}{{{decidedSlot.slotText.unlessOptions}}}{{/vendorExtensions.javaOp.signature}}),
                 page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}},
                 page -> page.{{vendorExtensions.op.pagination.responsePropertyName}},
+                null,
                 "{{{vendorExtensions.decided.opUrlTemplate}}}");
 {{/vendorExtensions.javaOp.when.tokenPagingFlag}}
 {{#vendorExtensions.javaOp.when.idPagingFlag}}
-        return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>ofCursor(
+        return PaginatorFactory.<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>ofCursor(
                 pageOptions.{{vendorExtensions.op.pagination.requestParamName}}(),
-                pageCursor -> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{#optionsArguments}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageCursor){{/optionsArguments}}{{{decidedSlot.slotText.unlessOptions}}}{{/vendorExtensions.javaOp.signature}}),
+                pageCursor -> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{#optionsArguments}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageCursor).requestUrl(java.util.Objects.equals(pageCursor, pageOptions.{{vendorExtensions.op.pagination.requestParamName}}()) ? pageOptions.requestUrl() : null){{/optionsArguments}}{{{decidedSlot.slotText.unlessOptions}}}{{/vendorExtensions.javaOp.signature}}),
                 page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}},
                 page -> page.{{vendorExtensions.op.pagination.responsePropertyName}},
                 page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
                 "{{{vendorExtensions.decided.opUrlTemplate}}}");
 {{/vendorExtensions.javaOp.when.idPagingFlag}}
 {{#vendorExtensions.javaOp.when.offsetPagingWithMore}}
-        return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofOffset(
+        return PaginatorFactory.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofOffset(
                 pageOptions.{{vendorExtensions.op.pagination.requestParamName}}(),
-                pageOffset -> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{#optionsArguments}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageOffset){{/optionsArguments}}{{{decidedSlot.slotText.unlessOptions}}}{{/vendorExtensions.javaOp.signature}}),
+                pageOffset -> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{#optionsArguments}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageOffset).requestUrl(java.util.Objects.equals(pageOffset, pageOptions.{{vendorExtensions.op.pagination.requestParamName}}()) ? pageOptions.requestUrl() : null){{/optionsArguments}}{{{decidedSlot.slotText.unlessOptions}}}{{/vendorExtensions.javaOp.signature}}),
                 page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}},
                 page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
                 "{{{vendorExtensions.decided.opUrlTemplate}}}");
 {{/vendorExtensions.javaOp.when.offsetPagingWithMore}}
 {{#vendorExtensions.javaOp.when.offsetPagingWithoutMore}}
-        return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofOffset(
+        return PaginatorFactory.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofOffset(
                 pageOptions.{{vendorExtensions.op.pagination.requestParamName}}(),
-                pageOffset -> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{#optionsArguments}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageOffset){{/optionsArguments}}{{{decidedSlot.slotText.unlessOptions}}}{{/vendorExtensions.javaOp.signature}}),
+                pageOffset -> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{#optionsArguments}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageOffset).requestUrl(java.util.Objects.equals(pageOffset, pageOptions.{{vendorExtensions.op.pagination.requestParamName}}()) ? pageOptions.requestUrl() : null){{/optionsArguments}}{{{decidedSlot.slotText.unlessOptions}}}{{/vendorExtensions.javaOp.signature}}),
                 page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}},
                 null,
                 "{{{vendorExtensions.decided.opUrlTemplate}}}");
 {{/vendorExtensions.javaOp.when.offsetPagingWithoutMore}}
 {{#vendorExtensions.javaOp.when.numberPagingWithMore}}
-        return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofPage(
+        return PaginatorFactory.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofPage(
                 pageOptions.{{vendorExtensions.op.pagination.requestParamName}}(),
-                pageNumber -> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{#optionsArguments}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageNumber){{/optionsArguments}}{{{decidedSlot.slotText.unlessOptions}}}{{/vendorExtensions.javaOp.signature}}),
+                pageNumber -> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{#optionsArguments}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageNumber).requestUrl(java.util.Objects.equals(pageNumber, pageOptions.{{vendorExtensions.op.pagination.requestParamName}}()) ? pageOptions.requestUrl() : null){{/optionsArguments}}{{{decidedSlot.slotText.unlessOptions}}}{{/vendorExtensions.javaOp.signature}}),
                 page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}},
                 page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
                 "{{{vendorExtensions.decided.opUrlTemplate}}}");
 {{/vendorExtensions.javaOp.when.numberPagingWithMore}}
 {{#vendorExtensions.javaOp.when.numberPagingWithoutMore}}
-        return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofPage(
+        return PaginatorFactory.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofPage(
                 pageOptions.{{vendorExtensions.op.pagination.requestParamName}}(),
-                pageNumber -> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{#optionsArguments}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageNumber){{/optionsArguments}}{{{decidedSlot.slotText.unlessOptions}}}{{/vendorExtensions.javaOp.signature}}),
+                pageNumber -> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{#optionsArguments}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageNumber).requestUrl(java.util.Objects.equals(pageNumber, pageOptions.{{vendorExtensions.op.pagination.requestParamName}}()) ? pageOptions.requestUrl() : null){{/optionsArguments}}{{{decidedSlot.slotText.unlessOptions}}}{{/vendorExtensions.javaOp.signature}}),
                 page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}},
                 null,
                 "{{{vendorExtensions.decided.opUrlTemplate}}}");
 {{/vendorExtensions.javaOp.when.numberPagingWithoutMore}}
 {{#vendorExtensions.javaOp.when.linkPagingOfBody}}
-        return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofLink(
+        return PaginatorFactory.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofLink(
                 config.getBaseUrl(),
                 pageUrl -> {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.javaOp.signature}}{{{decidedSlot.slotText.pageOptions}}}, {{/vendorExtensions.javaOp.signature}}pageUrl),
                 page -> page,
                 "{{{vendorExtensions.decided.opUrlTemplate}}}");
 {{/vendorExtensions.javaOp.when.linkPagingOfBody}}
 {{#vendorExtensions.javaOp.when.linkPagingOfProperty}}
-        return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofLink(
+        return PaginatorFactory.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofLink(
                 config.getBaseUrl(),
                 pageUrl -> {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.javaOp.signature}}{{{decidedSlot.slotText.pageOptions}}}, {{/vendorExtensions.javaOp.signature}}pageUrl),
                 page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}},
                 "{{{vendorExtensions.decided.opUrlTemplate}}}");
 {{/vendorExtensions.javaOp.when.linkPagingOfProperty}}
 {{#vendorExtensions.javaOp.when.bodyPagingByUri}}
-        return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofNextUrl(
+        return PaginatorFactory.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofNextUrl(
                 config.getBaseUrl(),
                 pageUrl -> {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.javaOp.signature}}{{{decidedSlot.slotText.pageOptions}}}, {{/vendorExtensions.javaOp.signature}}pageUrl),
                 page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}},
@@ -132,7 +133,7 @@
                 "{{{vendorExtensions.decided.opUrlTemplate}}}");
 {{/vendorExtensions.javaOp.when.bodyPagingByUri}}
 {{#vendorExtensions.javaOp.when.bodyPagingByText}}
-        return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofNextUrl(
+        return PaginatorFactory.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofNextUrl(
                 config.getBaseUrl(),
                 pageUrl -> {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.javaOp.signature}}{{{decidedSlot.slotText.pageOptions}}}, {{/vendorExtensions.javaOp.signature}}pageUrl),
                 page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}},

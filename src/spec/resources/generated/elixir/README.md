@@ -77,6 +77,10 @@ Name an idempotency header in the transport options and the SDK adds one generat
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
+### Saving and revoking a token
+
+An OAuth2 or OpenID Connect authenticator keeps its token in memory. To use it again in a later process, save the token that `set_token_listener` hands you after every grant and refresh, and give it to `restore_token` before the first call. `set_token_params` adds parameters such as `audience` to every token request. `revoke_token` ends the token at the revocation URL of the server (RFC 7009) and forgets it, for a sign-out.
+
 ### Request id
 
 The SDK sends no request id by default. `TransportOptions.new(inject_request_id: true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
@@ -209,7 +213,7 @@ A new operation in the API adds a callback to the behaviour, and the loop above 
 
 ### Per-call options
 
-Every operation takes an optional options struct, even one with no query, header, form or cookie parameter. It carries the per-call settings `timeout` (milliseconds), `headers` (a map), `max_retries`, `should_retry` (see Automatic retries), `raw_query` and `raw_body`; there is no per-call credential (see Credentials). The same settings can also be passed as `:timeout`, `:headers`, `:max_retries`, `:should_retry`, `:raw_query` and `:raw_body` in the trailing `opts` keyword list. A setting replaces the client's own for that call only; the `opts` key wins over the options struct. `headers` are merged after the default headers and before the authentication headers, and replace a header of the same name in any casing. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `raw_body` is a map from a field name to any JSON value; see Undocumented fields and endpoints.
+Every operation takes an optional options struct, even one with no query, header, form or cookie parameter. It carries the per-call settings `timeout` (milliseconds), `headers` (a map), `omit_headers` (a list of names), `max_retries`, `raw_query`, `raw_body`, `request_url` and `should_retry` (see Automatic retries); there is no per-call credential (see Credentials). The same settings can also be passed as `:timeout`, `:headers`, `:omit_headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:request_url` and `:should_retry` in the trailing `opts` keyword list. A setting replaces the client's own for that call only; the `opts` key wins over the options struct. `headers` are merged after the default headers and before the authentication headers, and replace a header of the same name in any casing. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `raw_body` is a map from a field name to any JSON value; see Undocumented fields and endpoints. `omit_headers` and `request_url` are described in Request controls.
 
 ```elixir file
 defmodule PerCall do
@@ -223,7 +227,7 @@ end
 
 ### Undocumented fields and endpoints
 
-Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response.
+Send a field the document does not declare with `raw_body` in the per-call options: it is merged into the top level of a JSON object body after the documented properties, and a key with the name of a documented property replaces its value. Send a request to an endpoint the document does not describe with `request` on the client: it goes through the same authentication, retries, hooks, timeout and errors as a documented call and returns the status, headers, raw body and decoded JSON of the response. An absolute URL gets the credential of the client only when its scheme, host and port are those of the base URL; `credential_origins` allows other origins for one call.
 
 ```elixir file
 defmodule RawBody do
@@ -242,6 +246,16 @@ defmodule Undocumented do
   end
 end
 ```
+
+### Request controls
+
+- **Leave out a default header.** The per-call option `omit_headers: ["X-Team"]` sends one call as if neither the configuration nor the transport options held a default header of that name, in any case. A header you set on the call itself, and the credential, are still sent.
+- **Call a URL the server returned.** The per-call option `request_url: url` runs an operation against an absolute `http` or `https` URL, such as a saved link or a delta link, and still returns its typed result. The URL takes the place of the base URL, the path and the documented query, so the path and query arguments of that call are not sent. The credential is sent only to the origin (scheme, host and port) of the base URL; your default headers are sent wherever the call goes. On a `..._pages` function the URL is the first page.
+- **Build a request without sending it.** Every operation has an `..._as_request` variant that returns a `BuiltRequest` with `method`, `url`, `headers` and `body`, for a batch or a sender of your own. It holds the credential, so do not log its headers. Nothing is sent, and the call hook is not called.
+- **Read any response as a stream.** Every operation that returns a decoded body has a `..._with_streaming_response` variant that returns a `ByteStream` as soon as the headers arrive, with the body unread and undecoded. Close it when you are done.
+- **Name an uploaded file.** `BodySource.of_file("scan.pdf") |> BodySource.with_filename("invoice.pdf") |> BodySource.with_content_type("application/pdf")` sets the filename and the media type of a multipart file part. Without them the part is sent under the name of its field.
+- **Number the attempts.** `TransportOptions.new(attempt_header: "X-Attempt-Number")` sends the number of the attempt on every send, `1` for the first, so a server can tell a retry from a first attempt. It is off by default.
+- **Compress request bodies.** `TransportOptions.new(compress_requests: true)` sends JSON, form and text bodies gzipped. Streamed and multipart bodies are sent as they are, and a body that a server refuses with 415 is sent once more uncompressed. It is off by default.
 
 ### Hooks and telemetry
 
@@ -278,14 +292,14 @@ defmodule TelemetryCallHook do
   call. It needs `opentelemetry_api` and `opentelemetry_api_experimental` in
   your own `mix.exs`, and records nothing until an OpenTelemetry SDK runs.
 
-  Pass it as `{TelemetryCallHook, tracer: tracer, meter: meter}` to use a
-  tracer and a meter other than the global ones.
+  Pass it as `{TelemetryCallHook, tracer: tracer, meter: meter, propagator: propagator}`
+  to use a tracer, a meter and a propagator other than the global ones.
   """
 
   @behaviour PetstoreClient.CallHook
 
   @scope_name :petstore_client
-  @scope_version "2.4.1"
+  @scope_version PetstoreClient.version()
 
   @impl true
   def start(info, headers), do: start(info, headers, [])
@@ -316,11 +330,13 @@ defmodule TelemetryCallHook do
         attributes: attributes
       })
 
-    # The hook writes the traceparent itself, so the request names the client span.
+    propagator = Keyword.get_lazy(opts, :propagator, fn -> :opentelemetry.get_text_map_injector() end)
+
+    # The hook writes the trace headers itself, so the request names the client span.
     headers =
       :otel_propagator_text_map.inject_from(
         :otel_tracer.set_current_span(:otel_ctx.get_current(), span),
-        :opentelemetry.get_text_map_injector(),
+        propagator,
         headers,
         fn key, value, carrier -> Map.put(carrier, key, value) end
       )
@@ -397,6 +413,8 @@ The observer a hook returns can also take a retry notification. It is called bef
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
+
+`REFERENCE.md` has an example of every operation.
 
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
@@ -479,6 +497,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `export_order_parts` | `GET /store/orders/parts` | none |
 | `export_orders` | `GET /store/orders/export` | none |
 | `export_orders_sequence` | `GET /store/orders/sequence` | none |
+| `export_shelves` | `GET /store/shelf-export` | none |
 | `follow_orders` | `GET /store/orders/feed` | none |
 | `follow_orders` | `GET /store/orders/feed` | none |
 | `get_audit_trail` | `GET /store/audit` | none |
@@ -525,7 +544,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 
 ### Credentials
 
-An authenticator takes its credentials as arguments. A credential you do not pass (a `nil`) is read, once, when the authenticator is built, from an environment variable; an argument you pass always wins, and an empty variable counts as unset. A required credential found in neither place raises `ArgumentError` when the authenticator, and so the client, is built. A bearer token or an API key may also be a zero-argument function, called for every request, so a token that rotates is read fresh each time.
+The authenticator of a security scheme takes its credentials as arguments. A credential you do not pass (a `nil`) is read, once, when the authenticator is built, from an environment variable; an argument you pass always wins, and an empty variable counts as unset. A required credential found in neither place raises `ArgumentError` when the authenticator, and so the client, is built. A bearer token or an API key may also be a zero-argument function, called for every request, so a token that rotates is read fresh each time.
 
 Each security scheme reads its own variables, named `SWAGGER_PETSTORE_OPEN_API_3_0_<FIELD>`, or `SWAGGER_PETSTORE_OPEN_API_3_0_<SCHEME>_<FIELD>` for every scheme that shares a field name with another:
 

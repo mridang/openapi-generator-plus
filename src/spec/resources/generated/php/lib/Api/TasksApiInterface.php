@@ -17,28 +17,55 @@ declare(strict_types=1);
 namespace PetstoreClient\Api;
 
 use PetstoreClient\ApiResult;
+use PetstoreClient\BuiltRequest;
+use PetstoreClient\ByteStream;
 use PetstoreClient\Api\Options\GetCurrentTaskOptions;
 
 /**
  * Contract of {@see TasksApi}: every operation of the Tasks API group and its
- * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
- * your own tests.
+ * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to
+ * substitute a hand-written fake in your own tests.
  */
 interface TasksApiInterface
 {
     /**
      *
-     * @param GetCurrentTaskOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     public function getCurrentTask(?GetCurrentTaskOptions $options = null): \PetstoreClient\Models\Task;
 
     /**
-     * @param GetCurrentTaskOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * The getCurrentTask operation, with its status code, headers and body.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return ApiResult<\PetstoreClient\Models\Task>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     public function getCurrentTaskWithHttpInfo(?GetCurrentTaskOptions $options = null): ApiResult;
+
+    /**
+     * Builds the request of getCurrentTask and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+     * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
+     */
+    public function getCurrentTaskAsRequest(?GetCurrentTaskOptions $options = null): BuiltRequest;
+
+    /**
+     * Performs getCurrentTask and returns once the response headers arrive, with the body unread and
+     * undecoded. Read the {@see ByteStream} and close it.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function getCurrentTaskWithStreamingResponse(?GetCurrentTaskOptions $options = null): ByteStream;
 }

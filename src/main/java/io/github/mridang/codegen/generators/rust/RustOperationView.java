@@ -1,10 +1,12 @@
 package io.github.mridang.codegen.generators.rust;
 
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
+import io.github.mridang.codegen.generators.operation.SuccessResponses;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -136,16 +138,19 @@ public final class RustOperationView {
             if (is(parameter.description)) {
                 docs.add(Map.of(
                         "paramName", parameter.paramName,
-                        "descriptionDoc", docText.comment(parameter.description)));
+                        "descriptionDoc", docText.comment(parameter.description) + OperationProse.parameterNote(parameter)));
             }
         }
         return docs;
     }
 
-    /** The named examples of all parameters, in parameter order. */
+    /** The named examples of the path parameters and of the body, in parameter order. */
     public List<Map<String, Object>> parameterExamples() {
         final List<Map<String, Object>> examples = new ArrayList<>();
         for (final CodegenParameter parameter : op.allParams) {
+            if (!parameter.isPathParam && !parameter.isBodyParam) {
+                continue;
+            }
             final Object decidedParameter = parameter.vendorExtensions.get("decided");
             final Object named = ((io.github.mridang.codegen.generators.operation.DecidedParameter)
                             Objects.requireNonNull(decidedParameter))
@@ -283,7 +288,13 @@ public final class RustOperationView {
         return urlPagedValue();
     }
 
-    /** The binding of the request parameters: mutable when a URL-paged cursor rewrites them. */
+    /**
+     * The binding of the request parameters: mutable when a URL-paged cursor rewrites them.
+     *
+     * @deprecated no template reads it: the private {@code prepared_call} function of an operation builds an
+     *     {@code OperationCall}, and {@code BaseApi::send_to} points it at the URL of a page
+     */
+    @Deprecated
     public String paramsBinding() {
         return urlPagedValue() ? "mut params" : "params";
     }
@@ -310,6 +321,11 @@ public final class RustOperationView {
 
     public boolean serverOverride() {
         return is(op.servers);
+    }
+
+    /** The description of the server argument, when the operation has servers of its own. */
+    public List<String> serverDocs() {
+        return OptionalBlock.of(serverOverride() ? OperationProse.server("`None`") : null);
     }
 
 
@@ -547,6 +563,9 @@ public final class RustOperationView {
         final List<Map<String, Object>> arms = new ArrayList<>();
         for (final Object response : RustTexts.items(decorators().get("successResponses"))) {
             final Map<String, Object> row = RustTexts.copy(response);
+            final boolean bytes = row.get("member") instanceof SuccessResponses.Member member && member.isBytes();
+            row.put("deserializer",
+                    bytes ? "deserialize_bytes" : "deserialize::<" + RustTexts.text(row.get("returnType")) + ">");
             row.put("pattern", is(row.get("isRange")) ? "200..=299" : RustTexts.text(row.get("statusCode")));
             arms.add(row);
         }
@@ -678,7 +697,7 @@ public final class RustOperationView {
 
     /** The attribute of a deprecated operation. */
     public List<String> deprecationLines() {
-        return OptionalBlock.of(deprecations() ? "#[deprecated(note = \"This operation is deprecated.\")]" : null);
+        return OptionalBlock.of(deprecations() ? "#[deprecated(note = \"" + decided().opDeprecationLiteral() + "\")]" : null);
     }
 
     /** The attribute that silences the deprecation warning inside a deprecated operation. */
@@ -717,19 +736,48 @@ public final class RustOperationView {
         return OptionalBlock.of(singleConsumes() ? "None," : null);
     }
 
-    /** The absent page URL argument, printed when the operation pages by URL. */
+    /**
+     * The absent page URL argument, printed when the operation pages by URL.
+     *
+     * @deprecated no template reads it: a page fetch passes its URL to {@code BaseApi::send_to}
+     */
+    @Deprecated
     public List<String> urlPagedNoneLines() {
         return OptionalBlock.of(urlPagedValue() ? "None," : null);
     }
 
-    /** The page URL parameter, printed when the operation pages by URL. */
+    /**
+     * The page URL parameter, printed when the operation pages by URL.
+     *
+     * @deprecated no template reads it: a page fetch passes its URL to {@code BaseApi::send_to}
+     */
+    @Deprecated
     public List<String> pageUrlParameterLines() {
         return OptionalBlock.of(urlPagedValue() ? "page_url: Option<&str>," : null);
     }
 
+    private boolean streamOnly() {
+        return is(decided().opStreamOnly());
+    }
+
+    /** The stream settings parameter, printed when the operation returns a stream of items. */
+    public List<String> streamOptionsParameterLines() {
+        return OptionalBlock.of(streamOnly() ? "stream_options: Option<&StreamOptions>," : null);
+    }
+
+    /** The stream settings argument, printed when the operation returns a stream of items. */
+    public List<String> streamOptionsForwardLines() {
+        return OptionalBlock.of(streamOnly() ? "stream_options," : null);
+    }
+
+    /** The stream settings a request is built with: none for an operation that takes none. */
+    public String streamOptionsArgument() {
+        return streamOnly() ? "stream_options" : "None";
+    }
+
     /** The call of an operation that returns nothing, printed for that operation. */
     public List<String> emptyResultCallLines() {
-        return OptionalBlock.of(emptyResult() ? "self.base.invoke_api_for_empty_result(params).await" : null);
+        return OptionalBlock.of(emptyResult() ? "self.base.invoke_api_for_empty_result(call.params()).await" : null);
     }
 
     /** The doc line about the next page of a body-paged operation, printed for that operation. */
@@ -811,7 +859,7 @@ public final class RustOperationView {
     /** The result call of an operation that returns one value, printed for that operation. */
     public List<String> plainResultCallLines() {
         return OptionalBlock.of(plainResult()
-                ? "self.base.invoke_api_for_result::<" + pageType() + ">(params).await" : null);
+                ? "self.base.invoke_api_for_result::<" + pageType() + ">(call.params()).await" : null);
     }
 
     /** Whether the buffered form of the operation is written: a stream-only operation has none. */
@@ -835,12 +883,22 @@ public final class RustOperationView {
         return OptionalBlock.of(!is(decided().opHasErrorSchemaResponses()) ? "error_schemas: &[]," : null);
     }
 
-    /** The credential argument of a call, printed when the operation names its security schemes. */
+    /**
+     * The credential argument of a call, printed when the operation names its security schemes.
+     *
+     * @deprecated no template reads it: the credential is in the {@code auth} field of the {@code OperationCall}
+     */
+    @Deprecated
     public List<String> credentialLines() {
         return OptionalBlock.of(decided().callNamesSchemes() ? "credential.clone()," : null);
     }
 
-    /** The absent credential argument, printed when the operation does not name its security schemes. */
+    /**
+     * The absent credential argument, printed when the operation does not name its security schemes.
+     *
+     * @deprecated no template reads it: the credential is in the {@code auth} field of the {@code OperationCall}
+     */
+    @Deprecated
     public List<String> absentCredentialLines() {
         return OptionalBlock.of(!decided().callNamesSchemes() ? "None," : null);
     }

@@ -758,8 +758,9 @@ fn operations_without_a_body_do_not_mention_a_content_type_selector() {
 /* bhv: langrust051 */
 fn parameter_description_text_keeps_its_backtick_markup() {
     let source = include_str!("../src/api/store_api.rs");
-    assert!(source
-        .contains("    /// * `q`: JSON-encoded query parameter (OAS `content`, not `schema`)\n"));
+    assert!(source.contains(
+        "    /// * `q`: JSON-encoded query parameter (OAS `content`, not `schema`) (optional)\n"
+    ));
 }
 
 /* F1062: an operation with several 2xx schemas decodes the body as the variant
@@ -1452,6 +1453,32 @@ async fn operations_declaring_different_body_types_per_success_status_decode_eac
         matches!(existing, ReserveStockResponse::Reservation(_)),
         "{existing:?}"
     );
+}
+
+#[tokio::test]
+/* bhv: serialization861 */
+async fn a_binary_success_body_beside_a_json_one_is_the_bytes_member_of_the_union() {
+    for status in [200, 203] {
+        let file = new_store_api_for_mock(status, "application/octet-stream", "shelf")
+            .export_shelves(None)
+            .await
+            .expect("a file must decode");
+        assert!(
+            matches!(&file, ExportShelvesResponse::VecU8(bytes) if bytes.as_slice() == b"shelf"),
+            "{file:?}"
+        );
+    }
+    for status in [202, 203] {
+        let receipt = r#"{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}"#;
+        let accepted = new_store_api_for_mock(status, "application/json", receipt)
+            .export_shelves(None)
+            .await
+            .expect("a receipt must decode");
+        assert!(
+            matches!(accepted, ExportShelvesResponse::ReservationReceipt(_)),
+            "{accepted:?}"
+        );
+    }
 }
 
 #[tokio::test]

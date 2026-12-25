@@ -1,4 +1,8 @@
-.PHONY: build test clean format lint docs examples examples-run
+.PHONY: install build test clean format lint analyze docs examples examples-run
+
+# Gradle fetches the dependencies when it resolves them, so this only resolves them.
+install:
+	gradle dependencies --console=plain -q
 
 build:
 	gradle build
@@ -14,6 +18,9 @@ format:
 
 lint:
 	gradle ktlintCheck detekt
+
+analyze:
+	gradle detekt
 
 docs:
 	gradle dokkaGenerate

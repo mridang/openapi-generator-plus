@@ -73,16 +73,6 @@ impl ByteStream {
         &self.headers
     }
 
-    /// The number of body bytes handed out so far.
-    pub fn bytes_delivered(&self) -> u64 {
-        self.delivered
-    }
-
-    /// Whether the stream has ended, failed or been closed.
-    pub fn is_closed(&self) -> bool {
-        self.body.is_none()
-    }
-
     /// Aborts the connection. The next read fails, because the rest of the body
     /// was never read. Closing again does nothing.
     pub fn close(&mut self) {

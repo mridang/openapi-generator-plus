@@ -159,6 +159,21 @@ func TestTransportOptions_UserAgentDefaultsToThePublishedArtifactNameVersionAndL
 	}
 }
 
+// bhv: options940
+func TestTransportOptions_TheVersionConstantIsTheVersionTheDefaultUserAgentNames(t *testing.T) {
+	t.Parallel()
+	opts, err := {{packageName}}.NewTransportOptionsBuilder().Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if {{packageName}}.Version != "{{packageVersion}}" {
+		t.Errorf("expected Version %q, got %q", "{{packageVersion}}", {{packageName}}.Version)
+	}
+	if want := "{{userAgentProduct}}/" + {{packageName}}.Version + " (go)"; opts.UserAgent() == nil || *opts.UserAgent() != want {
+		t.Errorf("expected the default UserAgent to be %q", want)
+	}
+}
+
 // bhv: options041
 func TestTransportOptions_UserAgentDefaultsToNonEmptyString(t *testing.T) {
 	t.Parallel()
@@ -1043,28 +1058,38 @@ func TestTransportOptions_AProxySettingTheClientCannotApplyFailsConstructionRath
 	}
 }
 
-// A caller-supplied transport refuses every SDK proxy and TLS setting, and a second transport, at construction.
+// A caller-supplied transport refuses every SDK proxy and TLS setting with one text, and a second transport, at construction.
 // bhv: lifecycle041
-func TestTransportOptions_SupplyingYourOwnHTTPClientWithSDKProxyTLSOrRedirectSettingsIsAConflict(t *testing.T) {
+func TestTransportOptions_SupplyingYourOwnHTTPClientWithSDKProxyOrTLSSettingsIsAConflict(t *testing.T) {
 	t.Parallel()
-	builds := map[string]func() error{
-		"proxy": func() error {
-			_, err := {{packageName}}.NewTransportOptionsBuilder().RoundTripper(http.DefaultTransport).Proxy("http://proxy.example.com:8080").Build()
-			return err
+	settings := map[string]func() *{{packageName}}.TransportOptionsBuilder{
+		"proxy": func() *{{packageName}}.TransportOptionsBuilder {
+			return {{packageName}}.NewTransportOptionsBuilder().Proxy("http://proxy.example.com:8080")
 		},
-		"verify off": func() error {
-			_, err := {{packageName}}.NewTransportOptionsBuilder().RoundTripper(http.DefaultTransport).VerifySsl(false).Build()
-			return err
+		"ca bundle": func() *{{packageName}}.TransportOptionsBuilder {
+			return {{packageName}}.NewTransportOptionsBuilder().CACertPath("/tmp/ca.pem")
 		},
-		"client and transport": func() error {
-			_, err := {{packageName}}.NewTransportOptionsBuilder().HttpClient(&http.Client{}).RoundTripper(http.DefaultTransport).Build()
-			return err
+		"verify off": func() *{{packageName}}.TransportOptionsBuilder {
+			return {{packageName}}.NewTransportOptionsBuilder().VerifySsl(false)
 		},
 	}
-	for name, build := range builds {
-		if err := build(); !errors.Is(err, {{packageName}}.ErrTransportConflict) {
-			t.Errorf("%s: expected ErrTransportConflict, got %v", name, err)
+	for name, setting := range settings {
+		_, clientErr := setting().HttpClient(&http.Client{}).Build()
+		_, tripperErr := setting().RoundTripper(http.DefaultTransport).Build()
+		for supplied, err := range map[string]error{"HttpClient": clientErr, "RoundTripper": tripperErr} {
+			want := "conflicting transport options: A supplied " + supplied +
+				" owns its proxy and TLS settings; do not combine it with Proxy, CACertPath or VerifySsl(false)"
+			if !errors.Is(err, {{packageName}}.ErrTransportConflict) || err.Error() != want {
+				t.Errorf("%s: expected %q, got %v", name, want, err)
+			}
 		}
+	}
+	_, err := {{packageName}}.NewTransportOptionsBuilder().HttpClient(&http.Client{}).RoundTripper(http.DefaultTransport).Build()
+	if !errors.Is(err, {{packageName}}.ErrTransportConflict) {
+		t.Errorf("client and transport: expected ErrTransportConflict, got %v", err)
+	}
+	if _, err := {{packageName}}.NewTransportOptionsBuilder().HttpClient(&http.Client{}).FollowRedirects(false).MaxRedirects(3).Build(); err != nil {
+		t.Errorf("redirect settings: expected no conflict, got %v", err)
 	}
 }
 
@@ -1235,6 +1260,31 @@ func TestTransportOptions_AnIdempotencyHeaderIsOffByDefaultAndANameThatIsNotAVal
 		}
 		if want := "invalid idempotencyHeader: must be a valid HTTP header name (got '" + name + "')"; err.Error() != want {
 			t.Errorf("expected %q, got %q", want, err.Error())
+		}
+	}
+}
+
+// bhv: retries962
+func TestTransportOptions_AnAttemptHeaderIsOffByDefaultAndANameThatIsNotAValidHeaderNameIsRefused(t *testing.T) {
+	t.Parallel()
+	off, err := {{packageName}}.NewTransportOptionsBuilder().Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if off.AttemptHeader() != "" || off.CompressRequests() {
+		t.Errorf("expected both options off by default, got %q and %t", off.AttemptHeader(), off.CompressRequests())
+	}
+	on, err := {{packageName}}.NewTransportOptionsBuilder().AttemptHeader("{{{requestControls.exampleAttemptHeader}}}").CompressRequests(true).Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if text := on.String(); !strings.Contains(text, `attemptHeader: "{{{requestControls.exampleAttemptHeader}}}", compressRequests: true`) {
+		t.Errorf("expected the printed options to show both, got %s", text)
+	}
+	for _, name := range []string{"", "Attempt Number", "Attempt:", "Attempt\r\nX-Evil"} {
+		_, err := {{packageName}}.NewTransportOptionsBuilder().AttemptHeader(name).Build()
+		if want := "invalid attemptHeader: must be a valid HTTP header name (got '" + name + "')"; !errors.Is(err, {{packageName}}.ErrInvalidAttemptHeader) || err.Error() != want {
+			t.Errorf("%q: expected %q, got %v", name, want, err)
 		}
 	}
 }

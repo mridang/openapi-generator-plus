@@ -13,6 +13,8 @@ template ruby/api/operation_header_value.mustache
 template ruby/api/operation_pages.mustache
 template ruby/api/operation_path_value.mustache
 template ruby/api/operation_prelude.mustache
+template ruby/api/operation_request.mustache
+template ruby/api/operation_streaming_response_rbs.mustache
 template ruby/api/operation_value.mustache
 template ruby/api/options.mustache
 template ruby/api/options_rbs.mustache
@@ -39,6 +41,7 @@ template ruby/auth/oauth/oauth2_client_credentials_authenticator.mustache
 template ruby/auth/oauth/oauth2_device_authorization_authenticator.mustache
 template ruby/auth/oauth/oauth2_implicit_authenticator.mustache
 template ruby/auth/oauth/oauth2_password_authenticator.mustache
+template ruby/auth/oauth/oauth2_token.mustache
 template ruby/auth/oauth/oauth2_token_manager.mustache
 template ruby/auth/oauth/openid_connect_authenticator.mustache
 template ruby/auth/scheme_authenticator.mustache
@@ -47,6 +50,7 @@ template ruby/authenticator.mustache
 template ruby/base_api.mustache
 template ruby/base_object.mustache
 template ruby/body_source.mustache
+template ruby/built_request.mustache
 template ruby/byte_stream.mustache
 template ruby/call_hook.mustache
 template ruby/call_hook_recipe.mustache
@@ -459,8 +463,19 @@ loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template ruby/secret_string.mustache
 template ruby/test/secret_string_test.mustache
+template ruby/code_samples.mustache
+template ruby/reference.mustache
+template ruby/reference_call.mustache
 loop vendorExtensions.rubyOp.orderedTable
 loop vendorExtensions.decided.queryStrings
 loop forms
 loop reserved
 loop httpInfoCalls
+loop codeSamples
+loop entries
+loop referenceGroups
+loop summaries
+loop plainCalls
+loop feedCalls
+loop downloadCalls
+loop vendorExtensions.rubyOp.serverDocs

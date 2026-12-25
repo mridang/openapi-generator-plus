@@ -728,6 +728,18 @@ test('operations declaring different body types per success status decode each b
     expect($union->asReservationReceipt()?->receiptCode)->toBe('C1');
 })->group('misc079');
 
+test('a binary success body beside a JSON one is the bytes member of the union', function (): void {
+    foreach ([200, 203] as $status) {
+        $file = newStoreApiForMock($status, 'application/octet-stream', base64_encode('shelf'))->exportShelves();
+        expect($file->getActualInstance())->toBe('shelf');
+    }
+    foreach ([202, 203] as $status) {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $accepted = newStoreApiForMock($status, 'application/json', '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}')->exportShelves();
+        expect($accepted->isReservationReceipt())->toBeTrue();
+    }
+})->group('serialization861');
+
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a response body is decoded with the schema of its own status code so other bodies are refused', function (): void {
     /* phpcs:ignore Generic.Files.LineLength.TooLong */

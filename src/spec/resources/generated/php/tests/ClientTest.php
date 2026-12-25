@@ -410,7 +410,7 @@ test('a supplied HTTP client conflicts with sdk proxy and tls settings', functio
     $stub = new StubPsr18Client();
 
     expect(fn () => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options))
-        ->toThrow(\InvalidArgumentException::class, 'conflict');
+        ->toThrow(\InvalidArgumentException::class, 'do not combine it with');
 })->group('lifecycle024')->with([
     'proxy' => [fn () => TransportOptions::builder()->proxy('http://proxy:3128')->build()],
     'ca bundle' => [fn () => TransportOptions::builder()->caCertPath('/tmp/ca.pem')->build()],
@@ -424,7 +424,7 @@ test('a caller HTTP client or connection is refused at construction when a proxy
     $options = TransportOptions::builder()->proxy('http://proxy:3128')->build();
 
     expect(fn () => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options))
-        ->toThrow(\InvalidArgumentException::class, 'conflict');
+        ->toThrow(\InvalidArgumentException::class, 'do not combine it with');
 })->group('transport078');
 
 test('turning off certificate verification fails at construction on a client that cannot honour it', function (): void {
@@ -433,7 +433,7 @@ test('turning off certificate verification fails at construction on a client tha
     $options = TransportOptions::builder()->verifySsl(false)->build();
 
     expect(fn () => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options))
-        ->toThrow(\InvalidArgumentException::class, 'conflict');
+        ->toThrow(\InvalidArgumentException::class, 'do not combine it with');
 })->group('transport079');
 
 test('a proxy setting the client cannot apply fails construction rather than being dropped', function (): void {
@@ -719,6 +719,7 @@ test('every API group has an interface listing its operations and the with http 
     expect($storeListed)->toContain('exportOrderPartsStream');
     expect($storeListed)->toContain('exportOrdersStream');
     expect($storeListed)->toContain('exportOrdersSequenceStream');
+    expect($storeListed)->toContain('exportShelves')->toContain('exportShelvesWithHttpInfo');
     expect($storeListed)->toContain('followOrders')->toContain('followOrdersWithHttpInfo');
     expect($storeListed)->toContain('followOrdersStream');
     expect($storeListed)->toContain('getAuditTrail')->toContain('getAuditTrailWithHttpInfo');
@@ -955,12 +956,19 @@ test('closing the SDK client does not close an HTTP client or session the caller
 })->group('lifecycle045');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-test('supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict', function (TransportOptions $options): void {
+test('supplying your own HTTP client with SDK proxy or TLS settings is a conflict', function (TransportOptions $options): void {
     $factory = new Psr17Factory();
     $stub = new StubPsr18Client();
 
     expect(fn () => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options))
-        ->toThrow(\InvalidArgumentException::class, 'conflict');
+        ->toThrow(
+            \InvalidArgumentException::class,
+            'A supplied ClientInterface owns its proxy and TLS settings; '
+            . 'do not combine it with proxy, caCertPath or verifySsl(false)'
+        );
+    $redirects = TransportOptions::builder()->followRedirects(false)->maxRedirects(3)->build();
+    expect(Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $redirects))
+        ->toBeInstanceOf(Client::class);
 })->group('lifecycle041')->with([
     'proxy' => [TransportOptions::builder()->proxy('http://proxy:3128')->build()],
     'ca bundle' => [TransportOptions::builder()->caCertPath('/tmp/ca.pem')->build()],
@@ -986,7 +994,7 @@ test('a value that is not an HTTP connection, or a ready-made connection combine
     $options = TransportOptions::builder()->caCertPath('/tmp/ca.pem')->build();
 
     expect(fn () => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options))
-        ->toThrow(\InvalidArgumentException::class, 'conflict');
+        ->toThrow(\InvalidArgumentException::class, 'do not combine it with');
 })->group('misc186');
 
 test('a client reports itself as closed only after close has been called on it', function (): void {
@@ -1198,7 +1206,7 @@ test('the SDK version is one public constant that the default user agent carries
     expect(Client::VERSION)->toMatch('/^\d+\.\d+/');
     expect((string) TransportOptions::builder()->build()->userAgent)->toContain('/' . Client::VERSION . ' ');
     expect((string) (new TransportOptions())->userAgent)->toContain('/' . Client::VERSION . ' ');
-})->group('langphp093');
+})->group('options940');
 
 /** A raw server that reads the body of every request and answers it with a JSON object. */
 function requestEchoServer(): RawServer
@@ -1401,3 +1409,43 @@ test('the request method sends an absolute URL as it is and a path with a query 
     expect(explode(' ', $server->heads()[0])[1])->toBe('/other?a=1&b=2');
     expect(explode(' ', $server->heads()[1])[1])->toBe('/p?a=1&b=2');
 })->group('options813');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('the request method sends an absolute URL on another origin without the credential of the client and never trusts a URL that hides its host behind user information', function (): void {
+    $server = requestEchoServer();
+    $other = requestEchoServer();
+    $client = new Client(new BearerAuthenticator($server->url(''), 'test-token'));
+
+    $client->request('GET', $other->url('/elsewhere'), null, ['X-Probe' => '1']);
+    try {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $client->request('GET', str_replace('://', '://user@', $server->url('/hidden')), null, null, null, new RequestOptions(maxRetries: 0));
+    } catch (\Exception) {
+        /* A transport may refuse such a URL, so only what arrived is checked. */
+    }
+
+    expect($other->hits())->toBe(1);
+    expect($other->header('X-Probe'))->toBe('1');
+    expect($other->header('Authorization'))->toBeNull();
+    foreach ($server->heads() as $head) {
+        expect($head)->not->toContain('Bearer test-token');
+    }
+})->group('options950');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('the request method sends the credential of the client to an absolute URL on the origin of the base URL and to the origins the call allows and to no other', function (): void {
+    $server = requestEchoServer();
+    $other = requestEchoServer();
+    $client = new Client(new BearerAuthenticator($server->url(''), 'test-token'));
+
+    $client->request('GET', $server->url('/v1/things'));
+    foreach ([$other->url(''), 'https://files.example.com'] as $origin) {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $client->request('GET', $other->url('/elsewhere'), null, null, null, new RequestOptions(credentialOrigins: [$origin]));
+    }
+
+    expect($server->header('Authorization'))->toBe('Bearer test-token');
+    expect($other->hits())->toBe(2);
+    expect($other->header('Authorization', 0))->toBe('Bearer test-token');
+    expect($other->header('Authorization', 1))->toBeNull();
+})->group('options951');

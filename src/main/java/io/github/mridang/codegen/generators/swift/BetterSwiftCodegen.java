@@ -1,5 +1,8 @@
 package io.github.mridang.codegen.generators.swift;
 
+import java.util.regex.Pattern;
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
+import io.github.mridang.codegen.generators.model.DocExamples;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -80,16 +83,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 CodegenConstants.PACKAGE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
                 "Version of the generated Swift package (default: 1.0.0).").defaultValue("1.0.0"));
-        cliOptions.add(CliOption.newString("repositoryUrl",
-                "Source repository URL, listed in the README Package section."));
-        cliOptions.add(CliOption.newString("homepageUrl",
-                "Project home page, listed in the README Package section."));
-        cliOptions.add(CliOption.newString("authors",
-                "Package authors, listed in the README Package section."));
-        cliOptions.add(CliOption.newString("documentationUrl",
-                "Documentation URL, listed in the README Package section."));
-        cliOptions.add(CliOption.newString("issueTrackerUrl",
-                "Issue tracker URL, listed in the README Package section."));
     }
 
     /**
@@ -420,6 +413,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         
             filePlan.add("readme.mustache", "", "README.md");
             filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("reference.mustache", "", "REFERENCE.md");
             filePlan.add("configuration.mustache", srcDir, "Configuration.swift");
             filePlan.add("transport_options.mustache", srcDir, "TransportOptions.swift");
             filePlan.add("server_configuration.mustache", srcDir, "ServerConfiguration.swift");
@@ -469,6 +463,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             filePlan.add("retry_info.mustache", srcDir, "RetryInfo.swift");
             filePlan.add("api_response.mustache", srcDir, "ApiHttpResponse.swift");
             filePlan.add("api_result.mustache", srcDir, "ApiResult.swift");
+            filePlan.add("built_request.mustache", srcDir, "BuiltRequest.swift");
             filePlan.add("api_stream_response.mustache", srcDir, "ApiStreamResponse.swift");
             filePlan.add("body_source.mustache", srcDir, "BodySource.swift");
             filePlan.add("cancellation_token.mustache", srcDir, "CancellationToken.swift");
@@ -592,6 +587,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                             "ObjectSerializerTests.swift");
             filePlan.add(
                             "test/BaseApiTests.mustache", testDir, "BaseApiTests.swift");
+            filePlan.add("test/PaginatorTests.mustache", testDir, "PaginatorTests.swift");
             filePlan.add(
                             "test/ClientTests.mustache",
                             testDir,
@@ -825,6 +821,14 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             final Object description = row.get("description");
             final boolean required = OptionalBlock.isSet(row.get("required"));
             row.put("swiftDocs", OptionalBlock.of(description == null ? null : comment.apply(description.toString())));
+            final List<String> examples = new ArrayList<>();
+            if (row.get("pluralExamples") instanceof List<?> declared) {
+                for (final Object example : declared) {
+                    final Map<?, ?> entry = (Map<?, ?>) example;
+                    examples.add(comment.apply(DocExamples.label(entry) + ": " + entry.get("value")));
+                }
+            }
+            row.put("swiftExamples", examples);
             row.put("swiftDeprecations", OptionalBlock.of(OptionalBlock.isSet(row.get("deprecated"))
                     ? "@available(*, deprecated, message: \"This parameter is deprecated.\")" : null));
             row.put("swiftOptionalMark", !required || OptionalBlock.isSet(row.get("requiredNullable")) ? "?" : "");
@@ -958,5 +962,44 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @Override
     protected String interfaceName(String className) {
         return className + "Protocol";
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        return new ReferenceSyntax()
+                .argument("*", "%{name}: %{value}")
+                .argument("*?", "")
+                .parameter("*", "%{name}: %{type}")
+                .options("%{type}(%{fields})", "%{name}: %{value}")
+                .literals(BetterSwiftCodegen::referenceLiteral)
+                .imports(BetterSwiftCodegen::referenceImports);
+    }
+
+    private static final Pattern COMMA = Pattern.compile(", ");
+    private static final Pattern UUID_BYTES = Pattern.compile("UUID\\(uuid: \\(([0-9, ]+)\\)\\)");
+
+    /** A literal with a UUID written as its text, which reads better than its sixteen bytes. */
+    private static String referenceLiteral(String text) {
+        return UUID_BYTES.matcher(text).replaceAll(match -> {
+            long high = 0;
+            long low = 0;
+            int index = 0;
+            for (final String each : COMMA.split(match.group(1), -1)) {
+                if (index++ < 8) {
+                    high = high << 8 | Long.parseLong(each);
+                } else {
+                    low = low << 8 | Long.parseLong(each);
+                }
+            }
+            return "UUID(uuidString: \"" + new java.util.UUID(high, low) + "\")!";
+        });
+    }
+
+    /** The import of Foundation, for an example that names one of its types. */
+    private static List<String> referenceImports(List<String> values, List<String> types) {
+        final List<String> code = new ArrayList<>(values);
+        code.addAll(types);
+        return ReferenceSyntax.namesIn(code, List.of("Data", "Date", "DateComponents", "Decimal", "UUID", "URL")::contains)
+                .isEmpty() ? List.of() : List.of("import Foundation");
     }
 }

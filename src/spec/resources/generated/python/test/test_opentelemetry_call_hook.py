@@ -13,7 +13,7 @@ from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from opentelemetry.trace import SpanKind, StatusCode
 
-from petstore_client.api.base_api import BaseApi
+from petstore_client.api.base_api import BaseApi, _ApiCall
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.call_hook import CallHook, CallInfo
 from petstore_client.clock import SystemClock
@@ -55,6 +55,7 @@ class _Transport(DefaultApiClient):
         deadline: Optional[float] = None,
         *,
         no_default_headers: bool = False,
+        omit_default_headers: Any = (),
     ) -> ApiHttpResponse:
         self.sent.append(dict(headers))
         if self.blocking:
@@ -86,6 +87,7 @@ class _Ticking(_Transport):
         deadline: Optional[float] = None,
         *,
         no_default_headers: bool = False,
+        omit_default_headers: Any = (),
     ) -> ApiHttpResponse:
         self._fake_clock.advance(self._seconds)
         return super().send_request(
@@ -97,22 +99,25 @@ class _Ticking(_Transport):
             handle,
             deadline,
             no_default_headers=no_default_headers,
+            omit_default_headers=omit_default_headers,
         )
 
 
 class _Api(BaseApi):
     async def get(self, **extra: Any) -> Any:
         return await self._invoke_api_for_result(
-            "GET",
-            "/items/7",
-            extra.pop("query_params", {}),
-            {},
-            None,
-            ["application/json"],
-            "application/json",
-            extra.pop("return_type", None),
-            operation_id="getItem",
-            url_template="/items/{id}",
+            _ApiCall(
+                "GET",
+                "/items/7",
+                extra.pop("query_params", {}),
+                {},
+                None,
+                ["application/json"],
+                "application/json",
+                extra.pop("return_type", None),
+                operation_id="getItem",
+                url_template="/items/{id}",
+            )
         )
 
 
@@ -161,6 +166,18 @@ class _Recorded:
         ]
         assert len(found) == 1
         return found[0]
+
+
+class _Marker(TextMapPropagator):
+    def inject(self, carrier: Any, context: Any = None, setter: Any = None) -> None:
+        carrier["x-marker"] = "client-span"
+
+    def extract(self, carrier: Any, context: Any = None, getter: Any = None) -> Any:
+        return context
+
+    @property
+    def fields(self) -> Any:
+        return {"x-marker"}
 
 
 _GLOBAL_PROVIDERS_SCRIPT = """
@@ -249,6 +266,7 @@ class TestSpan:
         assert (span.attributes or {})["error.type"] == str(status)
         assert (span.attributes or {})["http.response.status_code"] == status
         assert span.status.status_code == StatusCode.ERROR
+        assert not span.status.description
 
     @pytest.mark.parametrize(
         "reply,expected",
@@ -331,21 +349,23 @@ class TestSpan:
     async def test_the_trace_headers_are_written_by_the_propagator_the_application_configured(
         self, recorded: _Recorded
     ) -> None:
-        class _Marker(TextMapPropagator):
-            def inject(
-                self, carrier: Any, context: Any = None, setter: Any = None
-            ) -> None:
-                carrier["x-marker"] = "client-span"
+        previous = propagate.get_global_textmap()
+        propagate.set_global_textmap(_Marker())
+        try:
+            transport = _Transport(_OK)
+            await recorded.api(transport).get()
+        finally:
+            propagate.set_global_textmap(previous)
 
-            def extract(
-                self, carrier: Any, context: Any = None, getter: Any = None
-            ) -> Any:
-                return context
+        assert transport.sent[0]["x-marker"] == "client-span"
+        assert [
+            name for name in transport.sent[0] if name.lower() == "traceparent"
+        ] == []
 
-            @property
-            def fields(self) -> Any:
-                return {"x-marker"}
-
+    @pytest.mark.bhv("telemetry040")
+    async def test_a_propagator_handed_to_the_adapter_writes_the_trace_headers_instead_of_the_global_one(
+        self, recorded: _Recorded
+    ) -> None:
         given = OpenTelemetryCallHook(
             recorded.tracer_provider, recorded.meter_provider, propagator=_Marker()
         )
@@ -361,22 +381,7 @@ class TestSpan:
             ),
             headers,
         )
-        assert headers == {"x-marker": "client-span"}, (
-            "a propagator given to the hook is used in place of the global one"
-        )
-
-        previous = propagate.get_global_textmap()
-        propagate.set_global_textmap(_Marker())
-        try:
-            transport = _Transport(_OK)
-            await recorded.api(transport).get()
-        finally:
-            propagate.set_global_textmap(previous)
-
-        assert transport.sent[0]["x-marker"] == "client-span"
-        assert [
-            name for name in transport.sent[0] if name.lower() == "traceparent"
-        ] == []
+        assert headers == {"x-marker": "client-span"}
 
     @pytest.mark.bhv("telemetry007")
     async def test_a_call_retried_by_the_transport_records_one_span_and_one_count(
@@ -448,6 +453,7 @@ class TestMetrics:
         (span,) = recorded.finished()
         _, count = recorded.metric("http.client.request.count")
         assert count.unit == "{request}"
+        assert not count.description
         (point,) = count.data.data_points
         assert point.value == 1
         assert dict(point.attributes or {}) == dict(span.attributes or {})
@@ -461,6 +467,7 @@ class TestMetrics:
         (span,) = recorded.finished()
         _, duration = recorded.metric("http.client.request.duration")
         assert duration.unit == "s"
+        assert not duration.description
         (point,) = duration.data.data_points
         assert point.count == 1
         assert 0 <= point.sum < 5

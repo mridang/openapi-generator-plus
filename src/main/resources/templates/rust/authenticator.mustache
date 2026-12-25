@@ -130,3 +130,72 @@ pub trait Authenticator: Send + Sync {
         None
     }
 }
+
+/// A shared authenticator is an authenticator, so a caller can give the client
+/// one handle and keep another, for a sign-out with `revoke_token` for example.
+impl<T: Authenticator + ?Sized> Authenticator for Arc<T> {
+    fn host(&self) -> &str {
+        (**self).host()
+    }
+
+    fn auth_headers<'a>(
+        &'a self,
+    ) -> Pin<Box<dyn Future<Output = HashMap<String, String>> + Send + 'a>> {
+        (**self).auth_headers()
+    }
+
+    fn try_auth_headers<'a>(
+        &'a self,
+    ) -> Pin<
+        Box<
+            dyn Future<Output = Result<HashMap<String, String>, Box<dyn std::error::Error + Send + Sync>>>
+                + Send
+                + 'a,
+        >,
+    > {
+        (**self).try_auth_headers()
+    }
+
+    fn query_params(&self) -> HashMap<String, String> {
+        (**self).query_params()
+    }
+
+    fn cookie_params(&self) -> HashMap<String, String> {
+        (**self).cookie_params()
+    }
+
+    fn cookie_order(&self) -> Vec<String> {
+        (**self).cookie_order()
+    }
+
+    fn inject_api_client(&self, client: Arc<dyn ApiClient>) {
+        (**self).inject_api_client(client)
+    }
+
+    fn invalidate_access_token<'a>(&'a self) -> Pin<Box<dyn Future<Output = bool> + Send + 'a>> {
+        (**self).invalidate_access_token()
+    }
+
+    fn invalidate_refused_token<'a>(
+        &'a self,
+        refused_token: &'a str,
+    ) -> Pin<Box<dyn Future<Output = bool> + Send + 'a>> {
+        (**self).invalidate_refused_token(refused_token)
+    }
+
+    fn with_scopes(&self, scopes: &[&str]) -> Option<Arc<dyn Authenticator>> {
+        (**self).with_scopes(scopes)
+    }
+
+    fn challenge_authorization(&self, method: &str, request_target: &str) -> Option<String> {
+        (**self).challenge_authorization(method, request_target)
+    }
+
+    fn accept_challenge(&self, www_authenticate: &str) -> bool {
+        (**self).accept_challenge(www_authenticate)
+    }
+
+    fn as_http_aware_mut(&mut self) -> Option<&mut dyn HttpAwareAuthenticator> {
+        Arc::get_mut(self).and_then(|authenticator| authenticator.as_http_aware_mut())
+    }
+}

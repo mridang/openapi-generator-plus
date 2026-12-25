@@ -1,13 +1,14 @@
 {{>api_info}}
 
 from dataclasses import dataclass
-from typing import Callable, Optional
+from typing import Callable, Optional, Sequence
 
 from {{packageName}}.call_hook import RetryInfo
 from {{packageName}}.transport_options import (
     _assert_valid_max_retries,
     _assert_valid_should_retry,
     _assert_valid_timeout,
+    _validated_omit_headers,
 )
 
 
@@ -25,6 +26,17 @@ class RequestOptions:
     max_retries: Optional[int] = None
     """How many times the call is retried, at least 0; ``0`` turns retrying off."""
 
+    credential_origins: Optional[Sequence[str]] = None
+    """The origins an absolute URL may send the credential of the client to.
+
+    They come besides the origin of the base URL. An origin is the scheme, the host and
+    the port, such as ``https://files.example.com``. A request to any other origin goes
+    out without the credential.
+    """
+
+    omit_headers: Optional[Sequence[str]] = None
+    """The names, in any case, of the default headers that are left out of the call."""
+
     should_retry: Optional[Callable[[RetryInfo, bool], bool]] = None
     """Decides for this call only whether a failed attempt is sent again.
 
@@ -39,10 +51,13 @@ class RequestOptions:
         """Reject a setting that is out of range, before any request is built.
 
         Raises:
-            ValueError: If ``timeout`` or ``max_retries`` is out of range, or
-                ``should_retry`` is not callable.
+            ValueError: If ``timeout`` or ``max_retries`` is out of range, ``omit_headers``
+                is not a list of names, or ``should_retry`` is not callable.
         """
         _assert_valid_timeout(self.timeout)
         if self.max_retries is not None:
             _assert_valid_max_retries(self.max_retries)
+        if self.credential_origins is not None:
+            object.__setattr__(self, 'credential_origins', tuple(self.credential_origins))
+        object.__setattr__(self, 'omit_headers', _validated_omit_headers(self.omit_headers))
         _assert_valid_should_retry(self.should_retry)

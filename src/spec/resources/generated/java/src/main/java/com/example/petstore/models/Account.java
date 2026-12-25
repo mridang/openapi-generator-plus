@@ -26,8 +26,7 @@ public class Account {
   /**
    * The {@code id} property.
    *
-   * <p>Read-only: the server sets this value. It is still sent and received like any other
-   * property.
+   * <p>Read-only: set by the server, and still sent and received like any other property.
    */
   @JsonProperty("id")
   @Nullable
@@ -40,8 +39,8 @@ public class Account {
   /**
    * The {@code password} property.
    *
-   * <p>Write-only: the server accepts this value but does not return it. It is still sent and
-   * received like any other property.
+   * <p>Write-only: never returned by the server, and still sent and received like any other
+   * property.
    */
   @JsonProperty("password")
   @Nullable

@@ -1,0 +1,44 @@
+
+    /** Builds the request of [{{vendorExtensions.kt.sentName}}] without sending it: the method, the URL, the headers with the credential and the body. */
+{{#vendorExtensions.kt.deprecatedAnnotations}}
+    {{{.}}}
+{{/vendorExtensions.kt.deprecatedAnnotations}}
+    override suspend fun {{vendorExtensions.op.asRequestName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}{{{vendorExtensions.kt.streamOptionsParameter}}}): BuiltRequest =
+        buildRequest({{{vendorExtensions.kt.buildArguments}}})
+
+    /* Checks the arguments of {{operationId}} and describes its call, for every method that sends or builds it. */
+    private fun {{vendorExtensions.kt.describedName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}): DescribedCall {
+{{>api/operation_prelude}}
+        return DescribedCall(
+                "{{httpMethod}}",
+                path,
+                queryParams,
+                headerParams,
+                {{{vendorExtensions.kotlinBodyArgument}}},
+                listOf({{#vendorExtensions.kt.produces}}{{separator}}"{{{mediaType}}}"{{/vendorExtensions.kt.produces}}),
+                {{{vendorExtensions.kt.contentTypeArgument}}},
+                {{{vendorExtensions.kt.authArgument}}},
+                timeout = options{{{vendorExtensions.kotlinOptionsAccess}}}timeout,
+                maxRetries = {{{vendorExtensions.kt.maxRetriesValue}}},
+                headers = options{{{vendorExtensions.kotlinOptionsAccess}}}headers,
+                rawQuery = options{{{vendorExtensions.kotlinOptionsAccess}}}rawQuery,
+                rawBody = options{{{vendorExtensions.kotlinOptionsAccess}}}rawBody,
+                omitHeaders = options{{{vendorExtensions.kotlinOptionsAccess}}}omitHeaders,
+                requestUrl = options{{{vendorExtensions.kotlinOptionsAccess}}}requestUrl,
+                shouldRetry = options{{{vendorExtensions.kotlinOptionsAccess}}}shouldRetry,
+{{#vendorExtensions.kt.typedErrors}}
+                errorSchemas = mapOf(
+{{#vendorExtensions.kt.errorSchemas}}
+                    "{{{status}}}" to {{{invokerPackage}}}.errors.ErrorFactory { method, requestPath, status, headers, body ->
+                        {{{invokerPackage}}}.errors.{{{schemaClassName}}}.fromErrorResponse(method, requestPath, status, headers, body)
+                    }{{separator}}
+{{/vendorExtensions.kt.errorSchemas}}
+                ),
+{{/vendorExtensions.kt.typedErrors}}
+{{#vendorExtensions.kt.nameArguments}}
+                {{{.}}}
+{{/vendorExtensions.kt.nameArguments}}
+                operationId = "{{{vendorExtensions.decided.opIdLiteral}}}",
+                urlTemplate = "{{{vendorExtensions.decided.opUrlTemplate}}}",
+        )
+    }

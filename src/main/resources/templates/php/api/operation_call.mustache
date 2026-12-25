@@ -1,0 +1,45 @@
+
+    /**
+     * Checks the arguments of {{operationId}} and describes its call.
+     *
+{{>api/operation_info_doc}}
+     * @return array<string, mixed>
+     */
+    private function {{vendorExtensions.phpView.callName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): array
+    {
+{{>api/operation_prelude}}        return [
+            'method' => '{{httpMethod}}',
+            'path' => $path,
+            'queryParams' => $queryParams,
+            'headerParams' => $headerParams,
+            'body' => $requestBody,
+            'accepts' => [{{#vendorExtensions.phpView.produces}}{{{separator}}}'{{{mediaType}}}'{{/vendorExtensions.phpView.produces}}],
+            'contentType' => {{>api/content_type_fallback}}'{{{vendorExtensions.op.effectiveConsumes}}}',
+{{>api/operation_auth_argument}}
+            'allowReservedKeys' => $allowReservedKeys,
+{{#vendorExtensions.phpView.rawBodies}}
+            /* The body is `format: binary`: the bytes of the caller go on the wire as they are. */
+{{/vendorExtensions.phpView.rawBodies}}
+            'rawBody' => {{{vendorExtensions.phpView.rawBodyLiteral}}},
+{{>per_call_arguments}}
+        ];
+    }
+
+    /**
+     * Builds the request of {{operationId}} and returns it without sending it: the method, the URL, the
+     * headers with the credential, and the body. The arguments are those of the operation, and the
+     * call hook is not called.
+     *
+{{>api/operation_info_doc}}
+{{#vendorExtensions.phpView.streamOptionsTags}}
+     * @param StreamOptions|null $streamOptions The stream settings, or null for the defaults; the request carries the last event id
+{{/vendorExtensions.phpView.streamOptionsTags}}
+     * @return BuiltRequest
+     * @throws \{{invokerPackage}}\Errors\ApiException when the authenticator cannot get its token
+     * @throws \{{invokerPackage}}\Errors\SerializationException when the request body cannot be encoded
+{{>api/operation_doc_deprecated}}
+     */
+    public function {{vendorExtensions.op.asRequestName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}{{{vendorExtensions.phpView.streamOptionsParameter}}}): BuiltRequest
+    {
+        return $this->invokeApiForRequest({{{vendorExtensions.phpView.callExpression}}}{{{vendorExtensions.phpView.requestStreamArguments}}});
+    }

@@ -2781,6 +2781,29 @@ public class PetApiTest
         );
     }
 
+    [Theory(
+        DisplayName = "a binary result keeps the bytes of a JSON body and only a JSON string is decoded as base64"
+    )]
+    [Trait("bhv", "serialization860")]
+    [InlineData("\"dGVzdA==\"", "test")]
+    [InlineData("[1,2,3]", "[1,2,3]")]
+    [InlineData("5", "5")]
+    [InlineData("true", "true")]
+    [InlineData("null", "null")]
+    public async global::System.Threading.Tasks.Task ABinaryResultKeepsTheBytesOfAJSONBodyAndOnlyAJSONStringIsDecodedAsBase64(
+        string body,
+        string expected
+    )
+    {
+        await using ByteStream streamed = await NewPetApiForMock(200, "application/json", body)
+            .GetPetAvatarAsync(1L);
+        Assert.Equal(body, System.Text.Encoding.UTF8.GetString(await streamed.ReadAllAsync()));
+
+        byte[] bytes = await NewPetApiForMock(200, "application/json", body)
+            .GetPetAvatarThumbnailAsync(1L);
+        Assert.Equal(expected, System.Text.Encoding.UTF8.GetString(bytes));
+    }
+
     [Fact(DisplayName = "uploading a multipart mock sends the parts and returns the result")]
     [Trait("bhv", "operations089")]
     public async global::System.Threading.Tasks.Task UploadingAMultipartMockSendsThePartsAndReturnsTheResult()
@@ -3003,6 +3026,49 @@ public class PetApiTest
         Assert.Matches(
             "Content-Disposition: form-data; name=\"file\"; [^\r\n]*\r\nContent-Type: application/octet-stream\r\n\r\n",
             handler.Body
+        );
+    }
+
+    [Fact(
+        DisplayName = "a nested multipart part keeps the property order and ends with its delimiter and a blank line"
+    )]
+    [Trait("bhv", "langcsharp862")]
+    public async global::System.Threading.Tasks.Task ANestedMultipartPartKeepsThePropertyOrderAndEndsWithItsDelimiterAndABlankLine()
+    {
+        using var handler = new MultipartCapturingHandler();
+        using var client = new DefaultApiClient(
+            TransportOptions.Builder().HttpMessageHandler(handler).Build()
+        );
+        var part = new ValueSerializer.EncodedPart(
+            new Medication("1") { Dosage = "2" },
+            "multipart/mixed",
+            [],
+            new ValueSerializer.NestedEncoding(
+                new Dictionary<string, ValueSerializer.PartEncoding>(),
+                [],
+                null
+            )
+        );
+
+        _ = await client.SendRequestAsync(
+            "POST",
+            new Uri("http://localhost/items"),
+            new Dictionary<string, string> { { "Content-Type", "multipart/form-data" } },
+            new Dictionary<string, object> { { "outer", part } }
+        );
+
+        string inner = System
+            .Text.RegularExpressions.Regex.Match(
+                handler.Body,
+                "multipart/mixed; boundary=\"?([0-9a-f-]{36})"
+            )
+            .Groups[1]
+            .Value;
+        Assert.Contains(
+            $"\r\n\r\n--{inner}\r\nContent-Disposition: form-data; name=\"drugName\"\r\n\r\n1\r\n"
+                + $"--{inner}\r\nContent-Disposition: form-data; name=\"dosage\"\r\n\r\n2\r\n--{inner}--\r\n\r\n--",
+            handler.Body,
+            StringComparison.Ordinal
         );
     }
 
@@ -3438,6 +3504,24 @@ public class PetApiTest
         }
     }
 
+    [Fact(
+        DisplayName = "the deprecation marker carries the reason the replacement and the removal date"
+    )]
+    [Trait("bhv", "operations901")]
+    public void TheDeprecationMarkerCarriesTheReasonTheReplacementAndTheRemovalDate()
+    {
+        var method = typeof(PetApi).GetMethod("FindPetsByStatusAsync");
+        var marker = (ObsoleteAttribute?)
+            Attribute.GetCustomAttribute(method!, typeof(ObsoleteAttribute));
+
+        Assert.Equal(
+            "This operation is deprecated. Listing by status moved to the paged catalog."
+                + " Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15)."
+                + " It will be removed on 2027-01-31.",
+            marker?.Message
+        );
+    }
+
     [Fact(DisplayName = "deprecation markers sit on every variant of a deprecated operation")]
     [Trait("bhv", "operations033")]
     public void DeprecationMarkersSitOnEveryVariantOfADeprecatedOperation()
@@ -3801,5 +3885,489 @@ public class PetApiTest
         var call = Assert.Single(fake.Calls);
         Assert.Equal(7L, call[0]);
         Assert.All(call.Skip(1), a => Assert.True(a is null || a is CancellationToken));
+    }
+
+    private const string PetReply = "{\"id\":7,\"name\":\"rex\",\"photoUrls\":[]}";
+
+    private static RecordingServer PetServer(params int[] statuses) =>
+        new(statuses) { AnswerText = PetReply };
+
+    /* A pet API with a bearer credential, a default header in the transport and the given ones in the configuration. */
+    private static PetApi ControlledApi(
+        RecordingServer server,
+        Dictionary<string, string>? defaults = null,
+        ICallHook? hook = null
+    )
+    {
+        var client = new DefaultApiClient(
+            TransportOptions.Builder().DefaultHeader("X-Transport", "t").Build()
+        );
+        return new PetApi(
+            client,
+            new Configuration(server.Url + "/v1", defaults, hook),
+            new BearerAuthenticator(server.Url, "t0")
+        );
+    }
+
+    [Fact(
+        DisplayName = "a default header named in OmitHeaders is left out of that call and its retries"
+    )]
+    [Trait("bhv", "options960")]
+    public async global::System.Threading.Tasks.Task ADefaultHeaderNamedInOmitHeadersIsLeftOutOfThatCallAndItsRetries()
+    {
+        using RecordingServer server = PetServer(503);
+        PetApi api = ControlledApi(server, new() { ["X-Config"] = "c", ["X-Kept"] = "k" });
+
+        await api.GetPetByIdAsync(
+            7,
+            options: new() { OmitHeaders = ["x-CONFIG", "x-transport", "X-Unknown"] }
+        );
+        await api.GetPetByIdAsync(7);
+
+        Assert.Equal([null, null, "c"], server.Values("X-Config"));
+        Assert.Equal([null, null, "t"], server.Values("X-Transport"));
+        Assert.Equal(["k", "k", "k"], server.Values("X-Kept"));
+
+        /* A request the document does not describe takes the option too. */
+        using RecordingServer undocumented = PetServer();
+        using var client = new Client(
+            new BearerAuthenticator(undocumented.Url, "t0"),
+            TransportOptions.Builder().DefaultHeader("X-Transport", "t").Build()
+        );
+        _ = await client.RequestAsync(
+            "GET",
+            "/a",
+            options: new RequestOptions { OmitHeaders = ["X-Transport"] }
+        );
+        _ = await client.RequestAsync("GET", "/a");
+        Assert.Equal([null, "t"], undocumented.Values("X-Transport"));
+
+        /* A transport written before these options has one method. It still takes every call: the base
+           API leaves out the defaults it knows, and neither numbers nor compresses anything. */
+        var written = new HandWrittenTransport();
+        var old = new PetApi(
+            written,
+            new Configuration("http://localhost", new() { ["X-Config"] = "c" })
+        );
+        await old.AddPetAsync(new Pet("tom", []), new() { OmitHeaders = ["X-Config"] });
+        await old.AddPetAsync(new Pet("tom", []));
+        Assert.Equal(
+            [false, true],
+            written.Sent.Select(request => request.Headers.ContainsKey("X-Config"))
+        );
+        Assert.All(written.Sent, request => Assert.IsType<string>(request.Body));
+    }
+
+    /* A transport with only the member of IApiClient that has no default body. */
+    private sealed class HandWrittenTransport : IApiClient
+    {
+        public List<(Dictionary<string, string> Headers, object? Body)> Sent { get; } = [];
+
+        public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
+            string method,
+            Uri url,
+            Dictionary<string, string> headers,
+            object? body
+        )
+        {
+            Sent.Add((headers, body));
+            return global::System.Threading.Tasks.Task.FromResult(
+                new ApiHttpResponse(
+                    200,
+                    PetReply,
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { ["Content-Type"] = "application/json" }
+                    )
+                )
+            );
+        }
+    }
+
+    [Fact(DisplayName = "OmitHeaders keeps a header of the call itself and the credential")]
+    [Trait("bhv", "options961")]
+    public async global::System.Threading.Tasks.Task OmitHeadersKeepsAHeaderOfTheCallItselfAndTheCredential()
+    {
+        using RecordingServer server = PetServer();
+        PetApi api = ControlledApi(
+            server,
+            new() { ["X-Config"] = "c", ["Authorization"] = "default" }
+        );
+
+        await api.GetPetByIdAsync(
+            7,
+            options: new()
+            {
+                Headers = new Dictionary<string, string> { ["X-Config"] = "mine" },
+                OmitHeaders = ["X-Config", "Authorization", "Accept", "User-Agent"],
+            }
+        );
+
+        SeenExchange sent = Assert.Single(server.Seen);
+        Assert.Equal("mine", sent.Header("X-Config"));
+        Assert.Equal("Bearer t0", sent.Header("Authorization"));
+        Assert.NotNull(sent.Header("Accept"));
+        Assert.NotNull(sent.Header("User-Agent"));
+    }
+
+    [Fact(DisplayName = "a call with a request url is sent there and returns the typed model")]
+    [Trait("bhv", "options962")]
+    public async global::System.Threading.Tasks.Task ACallWithARequestURLIsSentThereAndReturnsTheTypedModel()
+    {
+        using RecordingServer server = PetServer();
+        PetApi api = ControlledApi(server);
+
+        Pet pet = await api.GetPetByIdAsync(
+            1,
+            options: new()
+            {
+                RequestUrl = server.Url + "/saved/link?token=a%2Fb%7E#part",
+                RawQuery = "extra=1",
+            }
+        );
+        _ = await api.AddPetAsync(new Pet("tom", []), new() { RequestUrl = server.Url + "/saved" });
+        _ = await api.FindPetsByStatusWithStreamingResponseAsync(
+            new() { Status = "sold", RequestUrl = server.Url + "/caf\u00e9 x" }
+        );
+
+        Assert.Equal("rex", pet.Name);
+        Assert.Equal(
+            ["GET /saved/link?token=a%2Fb%7E&extra=1", "POST /saved", "GET /caf%C3%A9%20x"],
+            server.Seen.Select(request => request.Line)
+        );
+        Assert.Contains("\"name\":\"tom\"", server.Seen[1].Text, StringComparison.Ordinal);
+        Assert.Equal("Bearer t0", server.Seen[0].Header("Authorization"));
+    }
+
+    [Fact(
+        DisplayName = "a call with a request url on another origin goes out without the credential"
+    )]
+    [Trait("bhv", "options963")]
+    public async global::System.Threading.Tasks.Task ACallWithARequestURLOnAnotherOriginGoesOutWithoutTheCredential()
+    {
+        using RecordingServer home = PetServer();
+        using RecordingServer other = PetServer();
+        PetApi api = ControlledApi(home, new() { ["X-Config"] = "c" });
+        string withUser = home.Url.Replace(
+            "http://",
+            "http://user:pass@",
+            StringComparison.Ordinal
+        );
+
+        await api.GetPetByIdAsync(7, options: new() { RequestUrl = other.Url + "/pet/7" });
+        await api.GetPetByIdAsync(7, options: new() { RequestUrl = withUser + "/pet/7" });
+        await api.GetPetByIdAsync(7, options: new() { RequestUrl = home.Url + "/pet/7" });
+
+        Assert.Equal([null], other.Values("Authorization"));
+        Assert.Equal(["c"], other.Values("X-Config"));
+        Assert.Equal([null, "Bearer t0"], home.Values("Authorization"));
+
+        TheCredentialMayGoToTheBaseOriginAndTheListedOnesOnly();
+    }
+
+    /* The rule on its own, with the forms of a URL that no local server can stand for. */
+    private static void TheCredentialMayGoToTheBaseOriginAndTheListedOnesOnly()
+    {
+        const string home = "https://api.example.test/v1";
+        string[] listed = ["https://files.example.test"];
+        foreach (
+            string path in new[]
+            {
+                "/pet/7",
+                "pet/7",
+                "https://api.example.test/x",
+                "https://API.example.test:443/x",
+                "https://files.example.test/x?a=b@c",
+            }
+        )
+        {
+            Assert.True(BaseApi.CredentialAllowed(path, home, listed), path);
+        }
+        foreach (
+            string path in new[]
+            {
+                "http://api.example.test/x",
+                "https://api.example.test:444/x",
+                "https://evil.test/https://api.example.test",
+                "https://api.example.test@evil.test/",
+                "https://user@api.example.test/x",
+                "https://evil.test\\@api.example.test/x",
+            }
+        )
+        {
+            Assert.False(BaseApi.CredentialAllowed(path, home, listed), path);
+        }
+    }
+
+    [Theory(
+        DisplayName = "a request url that is not an absolute http url is refused before any request"
+    )]
+    [Trait("bhv", "options964")]
+    [InlineData("")]
+    [InlineData("/pet/7")]
+    [InlineData("pet/7")]
+    [InlineData("ftp://example.test/a")]
+    [InlineData("https://")]
+    [InlineData("//example.test/a")]
+    [InlineData("http://example.test/a\r\nX-Evil: 1")]
+    public async global::System.Threading.Tasks.Task ARequestURLThatIsNotAnAbsoluteHTTPURLIsRefusedBeforeAnyRequest(
+        string text
+    )
+    {
+        using RecordingServer server = PetServer();
+
+        ArgumentException refused = await Assert.ThrowsAsync<ArgumentException>(() =>
+            ControlledApi(server).GetPetByIdAsync(7, options: new() { RequestUrl = text })
+        );
+
+        Assert.StartsWith(
+            "requestUrl must be an absolute http or https URL",
+            refused.Message,
+            StringComparison.Ordinal
+        );
+        Assert.Empty(server.Seen);
+    }
+
+    [Fact(DisplayName = "a file part takes its filename and media type from its body source")]
+    [Trait("bhv", "operations960")]
+    public async global::System.Threading.Tasks.Task AFilePartTakesItsFilenameAndMediaTypeFromItsBodySource()
+    {
+        BodySource source = BodySource.Of(System.Text.Encoding.UTF8.GetBytes("data"));
+        (BodySource File, string Filename, string MediaType)[] files =
+        [
+            (source, "file", "application/octet-stream"),
+            (source.WithFilename("invoice.pdf"), "invoice.pdf", "application/pdf"),
+            (
+                source.WithFilename("scan.bin").WithContentType("image/x-scan"),
+                "scan.bin",
+                "image/x-scan"
+            ),
+            (
+                source.WithContentType("image/x-scan").WithFilename("scan.bin"),
+                "scan.bin",
+                "image/x-scan"
+            ),
+            (source.WithContentType("image/x-scan"), "file", "image/x-scan"),
+            (source.WithFilename("").WithContentType(""), "file", "application/octet-stream"),
+        ];
+        using RecordingServer server = PetServer();
+        foreach ((BodySource file, string filename, string mediaType) in files)
+        {
+            await ControlledApi(server).AttachPetFilesAsync(1, new() { File = file });
+            Assert.Contains(
+                "; filename=\"" + filename + "\"\r\nContent-Type: " + mediaType + "\r\n",
+                server.Seen[^1].Text,
+                StringComparison.Ordinal
+            );
+        }
+        Assert.Null(source.Filename);
+        Assert.Null(source.ContentType);
+
+        /* The copies of a single-use source read the same stream, so only one of them can be sent. */
+        using var stream = new MemoryStream([1]);
+        BodySource once = BodySource.Once(stream);
+        using (once.WithFilename("a.bin").Open()) { }
+        Assert.Throws<InvalidOperationException>(once.Open);
+    }
+
+    [Theory(
+        DisplayName = "a filename or a media type with a line break or NUL is refused before any request"
+    )]
+    [Trait("bhv", "operations961")]
+    [InlineData("a\rb")]
+    [InlineData("a\nb")]
+    [InlineData("a\0b")]
+    public async global::System.Threading.Tasks.Task AFilenameOrAMediaTypeWithALineBreakOrNULIsRefusedBeforeAnyRequest(
+        string bad
+    )
+    {
+        using RecordingServer server = PetServer();
+        BodySource source = BodySource.Of([1]);
+
+        foreach (BodySource file in new[] { source.WithFilename(bad), source.WithContentType(bad) })
+        {
+            ArgumentException refused = await Assert.ThrowsAsync<ArgumentException>(() =>
+                ControlledApi(server).AttachPetFilesAsync(1, new() { File = file })
+            );
+            Assert.Contains(
+                "must not contain CR, LF, or NUL characters",
+                refused.Message,
+                StringComparison.Ordinal
+            );
+        }
+
+        Assert.Empty(server.Seen);
+    }
+
+    private sealed class StartCounter : ICallHook
+    {
+        public int Started { get; private set; }
+
+        public ICallObserver? Start(CallInfo info, IDictionary<string, string> headers)
+        {
+            Started++;
+            return null;
+        }
+    }
+
+    [Fact(DisplayName = "the AsRequest method returns the request of the call and sends nothing")]
+    [Trait("bhv", "operations962")]
+    public async global::System.Threading.Tasks.Task TheAsRequestMethodReturnsTheRequestOfTheCallAndSendsNothing()
+    {
+        using RecordingServer server = PetServer();
+        var hook = new StartCounter();
+        PetApi api = ControlledApi(server, new() { ["X-Config"] = "c" }, hook);
+        var pet = new Pet("tom", []);
+
+        BuiltRequest built = await api.AddPetAsRequestAsync(pet);
+        BuiltRequest bodiless = await api.GetPetByIdAsRequestAsync(7);
+        _ = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            api.GetPetByIdAsRequestAsync(7, options: new() { Timeout = 0 })
+        );
+
+        Assert.Empty(server.Seen);
+        Assert.Equal(0, hook.Started);
+        Assert.Equal("POST", built.Method);
+        Assert.Equal(server.Url + "/v1/pet", built.Url.OriginalString);
+        Assert.Equal("Bearer t0", built.Headers["Authorization"]);
+        Assert.Equal("c", built.Headers["X-Config"]);
+        Assert.Null(bodiless.Body);
+
+        /* The transport makes the same request of it as the operation does. */
+        using var client = new DefaultApiClient();
+        _ = await client.SendRequestAsync(built.Method, built.Url, built.Headers, built.Body);
+        _ = await api.AddPetAsync(pet);
+        Assert.Equal(server.Seen[1].Line, server.Seen[0].Line);
+        Assert.Equal(server.Seen[1].Text, server.Seen[0].Text);
+        Assert.Contains("tom", server.Seen[0].Text, StringComparison.Ordinal);
+        Assert.Equal(server.Seen[1].Header("Content-Type"), server.Seen[0].Header("Content-Type"));
+
+        await ABuiltMultipartRequestCarriesOneBodySourceWithTheBytesOfTheCall(knownLength: true);
+        await ABuiltMultipartRequestCarriesOneBodySourceWithTheBytesOfTheCall(knownLength: false);
+        await TheBuiltRequestOfAnEventStreamCarriesTheHeadersOfItsFirstRequest();
+    }
+
+    /* A built multipart request carries one body source with the bytes of the call. */
+    private static async global::System.Threading.Tasks.Task ABuiltMultipartRequestCarriesOneBodySourceWithTheBytesOfTheCall(
+        bool knownLength
+    )
+    {
+        byte[] data = [0, 255, 13, 10, 200];
+        BodySource File() =>
+            (
+                knownLength ? BodySource.Of(data) : BodySource.Once(new MemoryStream(data))
+            ).WithFilename("h\u00e9.pdf");
+        using RecordingServer server = PetServer();
+        PetApi api = ControlledApi(server);
+
+        BuiltRequest built = await api.AttachPetFilesAsRequestAsync(
+            1,
+            new() { File = File(), Caption = "hello" }
+        );
+        BodySource body = Assert.IsType<BodySource>(built.Body);
+        Assert.Equal(knownLength, body.IsReplayable);
+        Assert.Equal(knownLength, body.Length is not null);
+        using var client = new DefaultApiClient();
+        _ = await client.SendRequestAsync(built.Method, built.Url, built.Headers, body);
+        _ = await api.AttachPetFilesAsync(1, new() { File = File(), Caption = "hello" });
+
+        static string Framed(SeenExchange request) =>
+            System
+                .Text.Encoding.Latin1.GetString(request.Body)
+                .Replace(
+                    request.Header("Content-Type")!.Split("boundary=")[1],
+                    "BOUNDARY",
+                    StringComparison.Ordinal
+                );
+        Assert.StartsWith(
+            server.Seen[1].Header("Content-Type")!.Split("boundary=")[0] + "boundary=",
+            built.Headers["Content-Type"],
+            StringComparison.Ordinal
+        );
+        Assert.Equal(Framed(server.Seen[1]), Framed(server.Seen[0]));
+    }
+
+    /* The built request of an event stream carries the headers of its first request. */
+    private static async global::System.Threading.Tasks.Task TheBuiltRequestOfAnEventStreamCarriesTheHeadersOfItsFirstRequest()
+    {
+        using RecordingServer server = PetServer();
+        using var client = new DefaultApiClient();
+        var api = new StoreApi(client, new Configuration(server.Url));
+
+        BuiltRequest built = await api.WatchNoticesStreamAsRequestAsync(
+            streamOptions: new StreamOptions { LastEventId = "e7" }
+        );
+
+        Assert.Equal("text/event-stream", built.Headers["Accept"]);
+        Assert.Equal("no-cache", built.Headers["Cache-Control"]);
+        Assert.Equal("identity", built.Headers["Accept-Encoding"]);
+        Assert.Equal("e7", built.Headers["Last-Event-ID"]);
+        Assert.Empty(server.Seen);
+    }
+
+    [Fact(DisplayName = "the printed form of a built request shows no query no header and no body")]
+    [Trait("bhv", "operations963")]
+    public async global::System.Threading.Tasks.Task ThePrintedFormOfABuiltRequestShowsNoQueryNoHeaderAndNoBody()
+    {
+        using RecordingServer server = PetServer();
+
+        BuiltRequest built = await ControlledApi(server)
+            .AddPetAsRequestAsync(new Pet("tom", []), new() { RawQuery = "key=secret" });
+
+        Assert.EndsWith("?key=secret", built.Url.OriginalString, StringComparison.Ordinal);
+        Assert.Equal(
+            "BuiltRequest { Method = POST, Url = " + server.Url + "/v1/pet }",
+            built.ToString()
+        );
+        Assert.Equal(built.ToString(), $"{built with { }}");
+    }
+
+    [Fact(
+        DisplayName = "the WithStreamingResponse method returns when the headers arrive with the body unread"
+    )]
+    [Trait("bhv", "streaming960")]
+    public async global::System.Threading.Tasks.Task TheWithStreamingResponseMethodReturnsWhenTheHeadersArriveWithTheBodyUnread()
+    {
+        using RawServer server = RawServer.Serve(
+            async (self, socket, _, _) =>
+            {
+                await RawServer.HeadAsync(
+                    socket,
+                    200,
+                    "Content-Type: application/json",
+                    "X-Rate: 9",
+                    "Content-Length: " + PetReply.Length
+                );
+                await RawServer.WriteAsync(socket, PetReply[..8]);
+                _ = await self.AwaitReleaseAsync();
+                await RawServer.WriteAsync(socket, PetReply[8..]);
+            }
+        );
+        using var client = new DefaultApiClient();
+        var api = new PetApi(client, new Configuration(server.Url("")));
+
+        await using ByteStream open = await api.GetPetByIdWithStreamingResponseAsync(7);
+        /* The rest of the body is written only now, so the call did not wait for it. */
+        Assert.False(server.IsReleased);
+        server.Release();
+
+        Assert.Equal(200, open.StatusCode);
+        Assert.Equal("9", Assert.Single(open.Headers.GetValues("X-Rate")));
+        using var reader = new StreamReader(open);
+        Assert.Equal(PetReply, await reader.ReadToEndAsync());
+    }
+
+    [Fact(
+        DisplayName = "the WithStreamingResponse method raises the typed error of a status outside 2xx"
+    )]
+    [Trait("bhv", "streaming961")]
+    public async global::System.Threading.Tasks.Task TheWithStreamingResponseMethodRaisesTheTypedErrorOfAStatusOutside2xx()
+    {
+        using RecordingServer server = PetServer(404);
+
+        _ = await Assert.ThrowsAsync<PetstoreClient.Errors.NotFoundException>(() =>
+            ControlledApi(server).GetPetByIdWithStreamingResponseAsync(7)
+        );
+
+        Assert.Single(server.Seen);
     }
 }

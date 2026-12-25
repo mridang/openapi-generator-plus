@@ -29,6 +29,30 @@ import FoundationNetworking
         }
     }
 
+    // bhv: retries962
+    @Test("an attempt header name that is not a valid header name is refused")
+    func testAnAttemptHeaderNameThatIsNotAValidHeaderNameIsRefused() throws {
+        let off = try TransportOptionsBuilder().build()
+        #expect(off.attemptHeader == nil)
+        #expect(!off.compressRequests)
+        let on = try TransportOptionsBuilder().attemptHeader("{{{requestControls.exampleAttemptHeader}}}")
+            .compressRequests(true).build()
+        #expect(on.attemptHeader == "{{{requestControls.exampleAttemptHeader}}}")
+        #expect(on.compressRequests)
+        #expect(
+            on.description.contains(
+                "attemptHeader: {{{requestControls.exampleAttemptHeader}}}, compressRequests: true"))
+        #expect(try TransportOptionsBuilder().attemptHeader("X-A").attemptHeader(nil).build().attemptHeader == nil)
+        for name in ["", " ", "Attempt Number", "Attempt:", "Attempt\r\nX-Evil", "Schl\u{FC}ssel"] {
+            let error = #expect(throws: ConfigurationException.self) {
+                _ = try TransportOptionsBuilder().attemptHeader(name).build()
+            }
+            #expect(
+                error?.errorDescription
+                    == "Invalid attemptHeader: must be a valid HTTP header name (got '\(name)')")
+        }
+    }
+
     // bhv: misc135
     @Test("a cancellation handle given to the builder is stored on the built configuration")
     func testACancellationHandleGivenToTheBuilderIsStoredOnTheBuiltConfiguration() throws {
@@ -92,6 +116,14 @@ import FoundationNetworking
     func testUserAgentDefaultsToThePublishedArtifactNameVersionAndLanguage() throws {
         let opts = try TransportOptionsBuilder().build()
         #expect(opts.userAgent == "{{userAgentDefault}}")
+    }
+
+    // bhv: options940
+    @Test("the version constant is the version the default user agent names")
+    func testTheVersionConstantIsTheVersionTheDefaultUserAgentNames() throws {
+        #expect({{clientClassName}}.version == "{{packageVersion}}")
+        let opts = try TransportOptionsBuilder().build()
+        #expect(opts.userAgent == "{{userAgentProduct}}/\({{clientClassName}}.version) (swift)")
     }
 
     // bhv: options019
@@ -190,8 +222,7 @@ import FoundationNetworking
         #expect(opts.session === session)
     }
 
-    /* A supplied session is refused with the SDK's own TLS settings, and the
-       message names each conflicting setting. */
+    /* A supplied session is refused with the SDK's own TLS settings. */
     // bhv: lifecycle024
     @Test("a supplied HTTP client conflicts with sdk proxy and tls settings")
     func testASuppliedHTTPClientConflictsWithSdkProxyAndTlsSettings() throws {
@@ -199,35 +230,44 @@ import FoundationNetworking
         builder.caCertPath("/path/to/ca.pem")
         builder.verifySsl(false)
         #expect(throws: ConfigurationException.invalidArgument(
-            "a supplied URLSession conflicts with the SDK's own settings: caCertPath, verifySsl(false); configure them on the session instead")
+            "A supplied URLSession owns its proxy and TLS settings; do not combine it with proxy, caCertPath or verifySsl(false)")
         ) {
             _ = try builder.build()
         }
     }
 
-    /* A supplied session refused with the SDK's own redirect setting fails with a configuration error. */
+    /* Each setting the session owns is refused with one text; a redirect setting is not a conflict. */
     // bhv: lifecycle041
-    @Test("supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict")
-    func testSupplyingYourOwnHTTPClientWithSDKProxyTLSOrRedirectSettingsIsAConflict() throws {
-        let builder = TransportOptionsBuilder().session(URLSession(configuration: .ephemeral))
-        builder.followRedirects(false)
-        #expect(throws: ConfigurationException.self) {
-            _ = try builder.build()
+    @Test("supplying your own HTTP client with SDK proxy or TLS settings is a conflict")
+    func testSupplyingYourOwnHTTPClientWithSDKProxyOrTLSSettingsIsAConflict() throws {
+        let session = URLSession(configuration: .ephemeral)
+        for builder in [
+            TransportOptionsBuilder().proxy("http://proxy.example.com:8080"),
+            TransportOptionsBuilder().caCertPath("/path/to/ca.pem"),
+            TransportOptionsBuilder().verifySsl(false),
+        ] {
+            #expect(
+                throws: ConfigurationException.invalidArgument(
+                    "A supplied URLSession owns its proxy and TLS settings; do not combine it with proxy, caCertPath or verifySsl(false)"
+                )
+            ) {
+                _ = try builder.session(session).build()
+            }
         }
+        let options = try TransportOptionsBuilder().session(session).followRedirects(false).maxRedirects(3).build()
+        #expect(options.maxRedirects == 3)
     }
 
-    /* A supplied session cannot be combined with the SDK's own proxy, TLS or
-       redirect settings: build() fails fast. */
-    @Test(arguments: ["proxy", "caCertPath", "verifySsl", "followRedirects", "maxRedirects"])
+    /* A supplied session cannot be combined with the SDK's own proxy or TLS
+       settings: build() fails fast. */
+    @Test(arguments: ["proxy", "caCertPath", "verifySsl"])
     // bhv: transport078
     func testACallerHTTPClientOrConnectionIsRefusedAtConstructionWhenAProxyIsAlsoConfigured(setting: String) {
         let builder = TransportOptionsBuilder().session(URLSession(configuration: .ephemeral))
         switch setting {
         case "proxy": builder.proxy("http://proxy.example.com:8080")
         case "caCertPath": builder.caCertPath("/path/to/ca.pem")
-        case "verifySsl": builder.verifySsl(false)
-        case "followRedirects": builder.followRedirects(false)
-        default: builder.maxRedirects(3)
+        default: builder.verifySsl(false)
         }
         #expect(throws: ConfigurationException.self) {
             _ = try builder.build()

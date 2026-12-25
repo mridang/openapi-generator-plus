@@ -322,6 +322,18 @@ import Testing
         let rig = Rig()
         let transport = Transport()
 
+        try await call(rig.hook(), transport: transport)
+
+        let span = try #require(rig.spans.first)
+        #expect(transport.sent.first?["traceparent"]?.contains(span.spanId.hexString) == true)
+    }
+
+    // bhv: telemetry040
+    @Test("a propagator handed to the adapter writes the trace headers instead of the global one")
+    func testAPropagatorHandedToTheAdapterWritesTheTraceHeadersInsteadOfTheGlobalOne() async throws {
+        let rig = Rig()
+        let transport = Transport()
+
         try await call(rig.hook(propagator: CustomPropagator()), transport: transport)
 
         let span = try #require(rig.spans.first)

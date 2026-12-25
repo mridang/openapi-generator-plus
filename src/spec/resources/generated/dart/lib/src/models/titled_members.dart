@@ -77,7 +77,7 @@ class TitledMembers {
         'Cannot serialize TitledMembers: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is Note || v is Tagged || false)) {
       throw SerializationException(
         'Cannot serialize TitledMembers: ${v.runtimeType} is not a variant of TitledMembers',

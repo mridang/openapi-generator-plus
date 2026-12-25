@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.swift;
 
+import io.github.mridang.codegen.generators.model.ModelProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
@@ -90,8 +91,7 @@ public final class SwiftModelView {
         if (!OptionalBlock.isSet(model.description)) {
             return (oneOfs().isEmpty() ? ModelSentence.of(decided()) : ModelSentence.ONE_OF).about(model.classname);
         }
-        final String text = comment.apply(model.description);
-        return enumerations().isEmpty() ? model.classname + " " + text : text;
+        return comment.apply(model.description);
     }
 
     /** The attribute that marks a deprecated schema, none for any other. */
@@ -176,9 +176,9 @@ public final class SwiftModelView {
                         OptionalBlock.isSet(var.example) ? comment.apply(var.example) : null),
                 "pluralExamples", examples,
                 "readOnlyNotes", OptionalBlock.of(field.notedReadOnly()
-                        ? "- Note: This property is read-only; it is still sent and received." : null),
+                        ? "- Note: " + ModelProse.READ_ONLY : null),
                 "writeOnlyNotes", OptionalBlock.of(field.notedWriteOnly()
-                        ? "- Note: This property is write-only; it is still sent and received." : null),
+                        ? "- Note: " + ModelProse.WRITE_ONLY : null),
                 "deprecations", OptionalBlock.of(field.deprecated()
                         ? "@available(*, deprecated, message: \"This property is deprecated.\")" : null),
                 "declaration", declaration(field.boxed()),

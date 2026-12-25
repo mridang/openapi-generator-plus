@@ -46,13 +46,11 @@
 {{/namedExamples}}
 {{#readOnlyNotes}}
   ///
-  /// This property is read-only; it is still sent and received like any
-  /// other property.
+  /// {{{.}}}
 {{/readOnlyNotes}}
 {{#writeOnlyNotes}}
   ///
-  /// This property is write-only; it is still sent and received like any
-  /// other property.
+  /// {{{.}}}
 {{/writeOnlyNotes}}
 {{#deprecations}}
   @Deprecated('This property is deprecated.')
@@ -375,7 +373,7 @@ class {{classname}} {
       throw SerializationException('Cannot serialize {{classname}}: it holds no variant');
     }
 {{/typeChecks}}
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
 {{#typeChecks}}
     if (!({{#variants}}v is {{{typeText}}} || {{/variants}}false)) {
       throw SerializationException(
@@ -472,7 +470,7 @@ class {{classname}} {
       throw SerializationException('Cannot serialize {{classname}}: it holds no variant');
     }
 {{/typeChecks}}
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
 {{#typeChecks}}
     if (!({{#variants}}v is {{{typeText}}} || {{/variants}}false)) {
       throw SerializationException(
@@ -631,7 +629,7 @@ class {{classname}} {
       throw SerializationException('Cannot serialize {{classname}}: it holds no variant');
     }
 {{/typeChecks}}
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
 {{#typeChecks}}
     if (!({{#variants}}v is {{{typeText}}} || {{/variants}}false)) {
       throw SerializationException(
@@ -777,7 +775,7 @@ class {{classname}} {
 
   static Object? _encodeVariant(Object? v) {
     if (v == null) return null;
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     try {
       return (v as dynamic).toJson();
     } catch (_) {

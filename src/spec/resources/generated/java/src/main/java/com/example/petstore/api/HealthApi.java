@@ -12,6 +12,8 @@ package com.example.petstore.api;
 
 import com.example.petstore.ApiClient;
 import com.example.petstore.ApiResult;
+import com.example.petstore.BuiltRequest;
+import com.example.petstore.ByteStream;
 import com.example.petstore.Configuration;
 import com.example.petstore.api.options.PingHealthOptions;
 import com.example.petstore.api.options.ProbeHealthOptions;
@@ -21,6 +23,7 @@ import com.example.petstore.models.ProbeHealthProbeParameter;
 import com.fasterxml.jackson.core.type.TypeReference;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 
@@ -85,8 +88,7 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    * Reports that the service is up, with a body that names no model
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code String}
    * @throws ApiException if fails to make API call
@@ -100,8 +102,7 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    * Reports that the service is up, with a body that names no model
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code String}
    * @throws ApiException if fails to make API call
@@ -116,7 +117,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    *
    * <p>Response 200 example: Example {@code pong}
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code String}
    * @throws ApiException if fails to make API call
    */
@@ -126,16 +128,29 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
   }
 
   /**
-   * Reports that the service is up, with a body that names no model
+   * Reports that the service is up, with a body that names no model, with its status code, headers
+   * and body.
    *
    * <p>Response 200 example: Example {@code pong}
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code String}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<String> pingHealthWithHttpInfo(@Nullable PingHealthOptions options) {
+    DescribedCall call = pingHealthDescribed(options);
+    return invokeForResult(call, pingHealthTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest pingHealthAsRequest(@Nullable PingHealthOptions options) {
+    return buildRequest(pingHealthDescribed(options), null);
+  }
+
+  /* Checks the arguments of pingHealth and describes its call, for every method that sends or builds it. */
+  private DescribedCall pingHealthDescribed(@Nullable PingHealthOptions options) {
     String path = "/health/ping";
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
@@ -146,37 +161,43 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "pingHealth",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"text/plain"},
+        List.of("text/plain"),
         "application/json",
-        pingHealthTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "pingHealth",
         "/health/ping",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream pingHealthWithStreamingResponse(@Nullable PingHealthOptions options) {
+    return java.util.Objects.requireNonNull(invokeForStream(pingHealthDescribed(options)).data());
   }
 
   /**
    * Probes one component, whose path parameter is an inline union with no schema name
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param probe (required)
    * @return {@code String}
@@ -191,8 +212,7 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    * Probes one component, whose path parameter is an inline union with no schema name
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
+   * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param probe (required)
    * @return the API result wrapping {@code String}
@@ -209,7 +229,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    * <p>Response 200 example: Example {@code ok}
    *
    * @param probe (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return {@code String}
    * @throws ApiException if fails to make API call
    */
@@ -219,17 +240,32 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
   }
 
   /**
-   * Probes one component, whose path parameter is an inline union with no schema name
+   * Probes one component, whose path parameter is an inline union with no schema name, with its
+   * status code, headers and body.
    *
    * <p>Response 200 example: Example {@code ok}
    *
    * @param probe (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
+   *     headers, request URL and retry decision.
    * @return the API result wrapping {@code String}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<String> probeHealthWithHttpInfo(
+      ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options) {
+    DescribedCall call = probeHealthDescribed(probe, options);
+    return invokeForResult(call, probeHealthTypeRef, null);
+  }
+
+  @Override
+  public BuiltRequest probeHealthAsRequest(
+      ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options) {
+    return buildRequest(probeHealthDescribed(probe, options), null);
+  }
+
+  /* Checks the arguments of probeHealth and describes its call, for every method that sends or builds it. */
+  private DescribedCall probeHealthDescribed(
       ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options) {
     if (probe == null) {
       throw new IllegalArgumentException(
@@ -251,29 +287,38 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     Map<String, Object> callRawBody = options != null ? options.rawBody() : null;
+    List<String> callOmitHeaders = options != null ? options.omitHeaders() : null;
+    String callRequestUrl = options != null ? options.requestUrl() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
-    return invokeApiForResult(
+    return new DescribedCall(
         "probeHealth",
         "GET",
         path,
         queryParams,
         headerParams,
         null,
-        new String[] {"text/plain"},
+        List.of("text/plain"),
         "application/json",
-        probeHealthTypeRef,
         NO_AUTH,
         callTimeout,
         callMaxRetries,
-        callShouldRetry,
-        null,
         null,
         "probeHealth",
         "/health/probe/{probe}",
         callRawQuery,
-        callRawBody);
+        callRawBody,
+        callOmitHeaders,
+        callRequestUrl,
+        callShouldRetry);
+  }
+
+  @Override
+  public ByteStream probeHealthWithStreamingResponse(
+      ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options) {
+    return java.util.Objects.requireNonNull(
+        invokeForStream(probeHealthDescribed(probe, options)).data());
   }
 
   /**

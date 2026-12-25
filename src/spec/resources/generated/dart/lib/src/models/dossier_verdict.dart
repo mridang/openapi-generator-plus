@@ -81,7 +81,7 @@ class DossierVerdict {
         'Cannot serialize DossierVerdict: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is String || false)) {
       throw SerializationException(
         'Cannot serialize DossierVerdict: ${v.runtimeType} is not a variant of DossierVerdict',

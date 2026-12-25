@@ -76,7 +76,7 @@ class LabelOrNote {
         'Cannot serialize LabelOrNote: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is String || v is Note || false)) {
       throw SerializationException(
         'Cannot serialize LabelOrNote: ${v.runtimeType} is not a variant of LabelOrNote',

@@ -40,7 +40,7 @@ public record Account : global::System.Text.Json.Serialization.IJsonOnDeserializ
         this.Username = username;
     }
 
-    /// <remarks>This property is read-only.</remarks>
+    /// <remarks>Read-only: set by the server, and still sent and received like any other property.</remarks>
     [JsonPropertyName("id")]
     public long? Id { get; init; }
 
@@ -54,7 +54,7 @@ public record Account : global::System.Text.Json.Serialization.IJsonOnDeserializ
 
     private readonly string _username = null!;
 
-    /// <remarks>This property is write-only.</remarks>
+    /// <remarks>Write-only: never returned by the server, and still sent and received like any other property.</remarks>
     [JsonPropertyName("password")]
     public SecretString? Password { get; init; }
 

@@ -105,7 +105,7 @@ class BetterKotlinCodegenTest {
                 "decided", new io.github.mridang.codegen.generators.operation.DecidedOperationView(op, Map.of()::get));
         new BetterKotlinCodegen().viewCall(op, "ThingApi");
         assertEquals("thing", op.vendorExtensions.get("kotlinBodyArgument"));
-        assertEquals("invokeApiForJsonLines", op.vendorExtensions.get("kotlinStreamInvoker"));
+        assertEquals("invokeForJsonLines", op.vendorExtensions.get("kotlinStreamInvoker"));
         assertEquals("Thing", op.vendorExtensions.get("kotlinStreamItem"));
         org.junit.jupiter.api.Assertions.assertSame(op.vendorExtensions.get("kt"), server.vendorExtensions.get("kt"));
     }
@@ -311,41 +311,20 @@ class BetterKotlinCodegenTest {
         assertEquals("status", codegen.toParamName("status"));
     }
 
-    /* The package link options reach the POM and the README (F894). */
+    /* The authors reach the POM and the README one by one (F894). */
     @Test
-    void homepageDefaultsToTheRepositoryAndAuthorsAreSplit() {
+    void theAuthorsAreSplitIntoOneEntryEach() {
         BetterKotlinCodegen codegen = new BetterKotlinCodegen();
-        codegen.additionalProperties().put("repositoryUrl", "https://example.com/org/repo");
-        codegen.additionalProperties().put("authors", "Ada Lovelace, Alan Turing,, ");
-        codegen.additionalProperties().put("documentationUrl", "  ");
-        codegen.resolvePackageLinks();
+        codegen.putAuthors();
+        assertEquals(false, codegen.additionalProperties().get("hasAuthors"));
 
-        assertEquals("https://example.com/org/repo", codegen.additionalProperties().get("homepageUrl"));
+        codegen.additionalProperties().put("authors", "Ada Lovelace, Alan Turing");
+        codegen.putAuthors();
         assertEquals(
                 java.util.List.of(
                         java.util.Map.of("name", "Ada Lovelace"), java.util.Map.of("name", "Alan Turing")),
                 codegen.additionalProperties().get("authorList"));
         assertEquals(true, codegen.additionalProperties().get("hasAuthors"));
-        assertFalse(codegen.additionalProperties().containsKey("documentationUrl"));
-    }
-
-    @Test
-    void noLinkOptionsMeansNoLinks() {
-        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
-        codegen.resolvePackageLinks();
-
-        assertFalse(codegen.additionalProperties().containsKey("homepageUrl"));
-        assertEquals(false, codegen.additionalProperties().get("hasAuthors"));
-    }
-
-    @Test
-    void anExplicitHomepageIsKept() {
-        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
-        codegen.additionalProperties().put("repositoryUrl", "https://example.com/org/repo");
-        codegen.additionalProperties().put("homepageUrl", "https://example.com");
-        codegen.resolvePackageLinks();
-
-        assertEquals("https://example.com", codegen.additionalProperties().get("homepageUrl"));
     }
 
     /* Containers share /cache and each runs its shell as PID 1, so $$ is identical in all of them. */

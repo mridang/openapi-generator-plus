@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// ReserveStockResponse One of the success responses of reserveStock.
+/// One of the success responses of reserveStock.
 public struct ReserveStockResponse: Codable, @unchecked Sendable {
   private let _value: Any
 

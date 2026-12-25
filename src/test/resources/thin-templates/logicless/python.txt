@@ -11,6 +11,7 @@ loop schemaBodies
 loop pyHeader.appNames
 loop pyHeader.descriptions
 template python/_duration.mustache
+template python/_httpx_api_client.mustache
 template python/_types.mustache
 template python/api_client.mustache
 template python/api_info.mustache
@@ -31,6 +32,7 @@ template python/auth/oauth/oauth2_client_credentials_authenticator.mustache
 template python/auth/oauth/oauth2_device_authorization_authenticator.mustache
 template python/auth/oauth/oauth2_implicit_authenticator.mustache
 template python/auth/oauth/oauth2_password_authenticator.mustache
+template python/auth/oauth/oauth2_token.mustache
 template python/auth/oauth/oauth2_token_manager.mustache
 template python/auth/oauth/openid_connect_authenticator.mustache
 template python/authenticator.mustache
@@ -98,6 +100,7 @@ template python/test/test_credentials.mustache
 template python/test/test_default_api_client.mustache
 template python/test/test_event_stream.mustache
 template python/test/test_header_selector.mustache
+template python/test/test_httpx_api_client.mustache
 template python/test/test_oauth2_auth_code_authenticator.mustache
 template python/test/test_oauth2_client_credentials_authenticator.mustache
 template python/test/test_oauth2_implicit_authenticator.mustache
@@ -149,6 +152,7 @@ loop vendorExtensions.op.errorSchemaResponses
 loop vendorExtensions.py.bodies
 loop vendorExtensions.py.consumes
 loop vendorExtensions.py.examples
+loop vendorExtensions.py.streamOptionsParameters
 loop vendorExtensions.py.mediaRangePrefixes
 loop vendorExtensions.py.notes
 loop vendorExtensions.py.produces
@@ -201,6 +205,7 @@ template python/examples/quickstart.mustache
 template python/makefile.mustache
 template python/test/test_api_error.mustache
 template python/test/test_base_api.mustache
+template python/test/test_paginator.mustache
 template python/test/test_basic_authenticator.mustache
 template python/test/test_default_api_client_unit.mustache
 template python/test/test_oauth2_token_manager.mustache
@@ -302,6 +307,14 @@ template python/models/model_exclusive_unions.mustache
 template python/models/model_declared_properties.mustache
 template python/models/model_open_properties.mustache
 template python/models/model_validated_unions.mustache
+template python/api/api_request.mustache
+template python/api/api_request_protocol.mustache
+template python/api/api_streaming_response.mustache
+template python/api/operation_forward.mustache
+template python/built_request.mustache
+template python/code_samples.mustache
+template python/reference.mustache
+template python/reference_call.mustache
 loop vendorExtensions.py.orderedTable
 loop vendorExtensions.py.extensionLines
 loop vendorExtensions.decided.queryStrings
@@ -340,6 +353,7 @@ loop vendorExtensions.py.requestContentTypeArgument
 loop vendorExtensions.py.contentTypeDocLines
 loop vendorExtensions.py.returnDocTypes
 loop vendorExtensions.py.serverArgument
+loop vendorExtensions.py.serverDocLines
 loop vendorExtensions.py.rawBodyArgument
 loop vendorExtensions.py.maxRetriesArgument
 loop vendorExtensions.py.streamItemArgument
@@ -365,3 +379,12 @@ loop vendorExtensions.py.cookieStyledLines
 loop vendorExtensions.py.formBodyBlocks
 loop vendorExtensions.py.bodyAssignmentLines
 loop idempotency.safeMethods
+loop calls
+loop codeSamples
+loop deprecations
+loop entries
+loop referenceGroups
+loop summaries
+loop plainCalls
+loop feedCalls
+loop downloadCalls

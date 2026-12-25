@@ -1,7 +1,3 @@
-	/* The call hook follows the call to its end, the decoding of the response
-	 * included: it is told how the call ended when this method returns. */
-	call := &callState{}
-	defer call.end(&callErr)
 	settings, err := {{{vendorExtensions.go.settingsCall}}}
 	if err != nil {
 		return nil, err

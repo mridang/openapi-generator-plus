@@ -66,6 +66,17 @@ defmodule PetstoreClient.TransportOptions do
     every retry, redirect and replay after a 401 sends the same value. A header
     of that name in the default or the per-call headers, in any case, is kept
     instead.
+  * `attempt_header` - The name of the header that carries the number of the
+    attempt, such as `X-Attempt-Number`, or `nil` (the default) to send no number.
+    Every send carries it, `1` for the first and one more for each retry; it is
+    the `attempt` of the `RetryInfo` a call hook is told of. A header of that name
+    in the default or the per-call headers, in any case, is kept instead.
+  * `compress_requests` - Whether the bodies the SDK serialises (JSON, forms and
+    text) are sent gzipped with `Content-Encoding: gzip`. `false`, the default,
+    sends them as they are. A `BodySource`, a multipart body and a call that
+    carries its own `Content-Encoding` header are never compressed. When the
+    server answers 415, the body is sent once more as it is, whatever the
+    method; that is not a retry.
   * `max_retries` - How many times a failed call is tried again (default `2`; `0`
     turns retries off). A call is retried after a network error that happened
     before any response, and after a response with status 408, 409, 429 or
@@ -126,6 +137,8 @@ defmodule PetstoreClient.TransportOptions do
           default_headers: %{optional(String.t()) => String.t()},
           inject_request_id: boolean(),
           idempotency_header: String.t() | nil,
+          attempt_header: String.t() | nil,
+          compress_requests: boolean(),
           max_retries: non_neg_integer(),
           idle_timeout: pos_integer() | nil,
           max_response_bytes: pos_integer() | nil,
@@ -149,10 +162,12 @@ defmodule PetstoreClient.TransportOptions do
             timeout: 60_000,
             follow_redirects: true,
             max_redirects: nil,
-            user_agent: "petstore_client/2.4.1 (elixir)",
+            user_agent: "petstore_client/" <> PetstoreClient.version() <> " (elixir)",
             default_headers: %{},
             inject_request_id: false,
             idempotency_header: nil,
+            attempt_header: nil,
+            compress_requests: false,
             max_retries: 2,
             idle_timeout: 60_000,
             max_response_bytes: nil,
@@ -249,6 +264,7 @@ defmodule PetstoreClient.TransportOptions do
     * `:verify_ssl` - `true`
     * `:follow_redirects` - `true`
     * `:inject_request_id` - `false`
+    * `:compress_requests` - `false`
     * `:timeout` - `60_000` (60 seconds)
     * `:max_retries` - `2`
     * `:idle_timeout` - `60_000` (60 seconds)
@@ -269,6 +285,8 @@ defmodule PetstoreClient.TransportOptions do
     * `:default_headers` - Transport-level default headers.
     * `:inject_request_id` - Whether to auto-inject an X-Request-ID header.
     * `:idempotency_header` - The header that carries one generated key per call, or `nil` for none.
+    * `:attempt_header` - The header that carries the number of each attempt, or `nil` for none.
+    * `:compress_requests` - Whether the bodies the SDK serialises are sent gzipped.
     * `:max_retries` - How many times a failed call is retried (`2` by default, `0` for none).
     * `:idle_timeout` - The longest a streamed response body may stay silent, in milliseconds (`60_000` by default; `0` or `nil` disables it).
     * `:max_response_bytes` - The most bytes read of a buffered response body, raw or decompressed, or `nil` for no limit; a body that passes it raises `ResponseTooLargeException`.
@@ -280,7 +298,7 @@ defmodule PetstoreClient.TransportOptions do
 
     `ArgumentError` if `:max_retries` is not a non-negative integer, if `:idle_timeout` is negative or not an integer or `nil`, if the proxy URL is not a valid URL with an http or https scheme and a host,
     if `:timeout` is not a positive integer or `nil`, if `:max_response_bytes` is not a positive integer or `nil`, if a `:content_decoders` name is not an HTTP token or is `identity`, if `:req_options` is not a keyword list, if it carries `redirect: true`
-    (the SDK manages redirects itself), or if it carries `:connect_options` or `:finch` while `proxy`, `ca_cert_path` or `verify_ssl: false` is set, if `:cancellation_token` is not a `CancellationToken` or `nil`, or if `:idempotency_header` is not a valid HTTP header name or `nil`.
+    (the SDK manages redirects itself), or if it carries `:connect_options` or `:finch` while `proxy`, `ca_cert_path` or `verify_ssl: false` is set, if `:cancellation_token` is not a `CancellationToken` or `nil`, if `:idempotency_header` or `:attempt_header` is not a valid HTTP header name or `nil`, or if `:compress_requests` is not a boolean.
 
   """
   @spec new(keyword()) :: t()
@@ -292,7 +310,13 @@ defmodule PetstoreClient.TransportOptions do
             "Invalid maxRetries: must be a non-negative integer (got #{inspect(result.max_retries)})"
     end
 
-    validate_idempotency_header!(result.idempotency_header)
+    validate_header_name!(result.idempotency_header, "idempotencyHeader")
+    validate_header_name!(result.attempt_header, "attemptHeader")
+
+    unless is_boolean(result.compress_requests) do
+      raise ArgumentError,
+            "Invalid compressRequests: must be a boolean (got #{inspect(result.compress_requests)})"
+    end
 
     unless is_atom(result.clock) and not is_nil(result.clock) do
       raise ArgumentError,
@@ -359,17 +383,16 @@ defmodule PetstoreClient.TransportOptions do
     %{result | content_decoders: validate_content_decoders!(result.content_decoders)}
   end
 
-  # The idempotency header is `nil` (no key is added) or an HTTP header name
-  # (RFC 9110 tchar).
-  @spec validate_idempotency_header!(term()) :: :ok
-  defp validate_idempotency_header!(nil), do: :ok
+  # The name of an optional header is `nil` (the header is not sent) or an HTTP
+  # header name (RFC 9110 tchar).
+  @spec validate_header_name!(term(), String.t()) :: :ok
+  defp validate_header_name!(nil, _option), do: :ok
 
-  defp validate_idempotency_header!(name) do
+  defp validate_header_name!(name, option) do
     unless is_binary(name) and Regex.match?(~r/\A[A-Za-z0-9!#$%&'*+\-.^_`|~]+\z/, name) do
       shown = if is_binary(name), do: name, else: inspect(name)
 
-      raise ArgumentError,
-            "Invalid idempotencyHeader: must be a valid HTTP header name (got '#{shown}')"
+      raise ArgumentError, "Invalid #{option}: must be a valid HTTP header name (got '#{shown}')"
     end
 
     :ok
@@ -424,20 +447,14 @@ defmodule PetstoreClient.TransportOptions do
               "the SDK follows redirects itself (see follow_redirects and max_redirects)"
     end
 
-    own_pool_settings =
-      [
-        proxy: result.proxy != nil,
-        ca_cert_path: result.ca_cert_path != nil,
-        verify_ssl: result.verify_ssl == false
-      ]
-      |> Enum.filter(fn {_setting, set?} -> set? end)
-      |> Keyword.keys()
+    supplied_connection? =
+      Keyword.has_key?(req_options, :connect_options) or Keyword.has_key?(req_options, :finch)
 
-    if own_pool_settings != [] and
-         (Keyword.has_key?(req_options, :connect_options) or Keyword.has_key?(req_options, :finch)) do
+    if supplied_connection? and
+         (result.proxy != nil or result.ca_cert_path != nil or result.verify_ssl == false) do
       raise ArgumentError,
-            "req_options :connect_options/:finch conflicts with the SDK's own proxy/TLS settings " <>
-              "(#{Enum.join(own_pool_settings, ", ")}); configure the connection pool in one place"
+            "A supplied Req connection owns its proxy and TLS settings; " <>
+              "do not combine it with proxy, ca_cert_path or verify_ssl: false"
     end
 
     :ok

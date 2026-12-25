@@ -17,11 +17,11 @@ use std::sync::{Arc, Mutex};
 use petstore::api_client::{ApiClient, RequestBody};
 use petstore::api_http_response::ApiHttpResponse;
 use petstore::auth::oauth::{
-    OAuth2AuthorizationCodeAuthenticator, UserAuthAuthorizationCodeAuthenticator,
+    OAuth2AuthorizationCodeAuthenticator, OAuth2Token, UserAuthAuthorizationCodeAuthenticator,
 };
 use petstore::auth::Authenticator;
 use petstore::auth::HttpAwareAuthenticator;
-use petstore::OAuth2AuthorizationCodeException;
+use petstore::{OAuth2AuthorizationCodeException, SecretString};
 
 struct FakeApiClient {
     responses: Mutex<Vec<ApiHttpResponse>>,
@@ -587,8 +587,8 @@ async fn second_exchange_code_sends_the_new_code() {
 }
 
 /// An exchange whose response carries no refresh token leaves none behind:
-/// once its token expires the refresh is sent with an empty refresh token,
-/// never the previous session's.
+/// once its token expires the call fails, and neither an empty refresh token nor
+/// the previous session's is sent.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwoauthcode022 */
 async fn second_exchange_without_refresh_token_drops_the_old_refresh_token() {
@@ -598,7 +598,6 @@ async fn second_exchange_without_refresh_token_drops_the_old_refresh_token() {
         200,
     );
     client.enqueue(r#"{"access_token":"tok2","expires_in":0}"#, 200);
-    client.enqueue(r#"{"access_token":"tok3","expires_in":3600}"#, 200);
     let mut auth = create_authenticator();
     auth.set_api_client(client.clone());
 
@@ -608,9 +607,13 @@ async fn second_exchange_without_refresh_token_drops_the_old_refresh_token() {
     auth.exchange_code("code-b")
         .await
         .expect("second exchange succeeds");
-    assert!(
-        auth.try_auth_headers().await.is_err(),
-        "an expired token with no refresh token must not be served"
+    let err = auth
+        .try_auth_headers()
+        .await
+        .expect_err("an expired token with no refresh token must not be served");
+    assert_eq!(
+        "The access token has expired and no refresh token is held",
+        err.to_string()
     );
 
     let body = client.last_body().expect("should have body");
@@ -1117,4 +1120,57 @@ async fn a_generated_pkce_verifier_is_43_unreserved_characters_and_differs_on_ev
         );
     }
     assert_ne!(verifiers[0], verifiers[1]);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoauthtwoauthcode950 */
+async fn a_restored_token_needs_no_code_exchange_and_a_revoked_one_needs_a_new_exchange() {
+    let client = Arc::new(FakeApiClient::new());
+    client.enqueue(
+        r#"{"access_token":"tok2","refresh_token":"ref2","expires_in":3600}"#,
+        200,
+    );
+    client.enqueue("", 200);
+    let mut auth = create_authenticator();
+    auth.set_api_client(client.clone());
+    auth.restore_token(OAuth2Token {
+        access_token: SecretString::new(""),
+        refresh_token: Some(SecretString::new("ref1")),
+        expires_at: None,
+        scopes: vec![],
+    })
+    .await;
+    let saved = Arc::new(Mutex::new(Vec::new()));
+    let sink = saved.clone();
+    auth.set_token_listener(Some(Arc::new(move |token| {
+        sink.lock().unwrap().push(
+            token
+                .refresh_token
+                .map(|secret| secret.expose().to_string()),
+        );
+        Box::pin(std::future::ready(Ok(())))
+    })));
+
+    let headers = auth.try_auth_headers().await.expect("the refresh succeeds");
+    assert_eq!(
+        Some("Bearer tok2"),
+        headers.get("Authorization").map(String::as_str)
+    );
+    assert_eq!(vec![Some("ref2".to_string())], *saved.lock().unwrap());
+
+    auth.revoke_token("https://auth.example.com/revoke")
+        .await
+        .expect("the revocation succeeds");
+    assert_eq!(
+        Some("client_id=my-client-id&client_secret=my-client-secret&token=ref2&token_type_hint=refresh_token"),
+        client.last_body().as_deref()
+    );
+    let error = auth
+        .try_auth_headers()
+        .await
+        .expect_err("the session is gone");
+    assert_eq!(
+        Some(&OAuth2AuthorizationCodeException::CodeNotExchanged),
+        error.downcast_ref::<OAuth2AuthorizationCodeException>()
+    );
 }

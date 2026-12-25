@@ -45,16 +45,42 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         transportOptions.jitter
     }
 
+    /// The timeout in milliseconds and the retry count of a call that names neither. The replay
+    /// after a 401 gets what the first send left of them.
+    var callLimits: (timeout: Int?, maxRetries: Int) {
+        (transportOptions.timeout, transportOptions.maxRetries)
+    }
+
     /// The name of ``TransportOptions/idempotencyHeader``, or `nil` when a default header of that
     /// name is the key of every call.
     public var idempotencyHeader: String? {
-        guard let name = transportOptions.idempotencyHeader,
-            !transportOptions.defaultHeaders.keys.contains(where: {
-                $0.caseInsensitiveCompare(name) == .orderedSame
-            })
+        idempotencyHeader(omitting: [])
+    }
+
+    /// ``idempotencyHeader`` for a call that leaves out the default headers named in `omitted`.
+    func idempotencyHeader(omitting omitted: [String]) -> String? {
+        unlessDefault(transportOptions.idempotencyHeader, omitting: omitted)
+    }
+
+    /// The name of ``TransportOptions/attemptHeader`` for a call that leaves out the default headers
+    /// named in `omitted`, or `nil` when the option is off or a default header has that name.
+    func attemptHeader(omitting omitted: [String]) -> String? {
+        unlessDefault(transportOptions.attemptHeader, omitting: omitted)
+    }
+
+    /// Whether the body of a call is gzipped. A default `Content-Encoding` header says that the
+    /// caller encodes its bodies already.
+    func compressesRequests(omitting omitted: [String]) -> Bool {
+        transportOptions.compressRequests && unlessDefault("Content-Encoding", omitting: omitted) != nil
+    }
+
+    private func unlessDefault(_ name: String?, omitting omitted: [String]) -> String? {
+        guard let name = name,
+            !BaseApi.hasHeader(name, in: BaseApi.withoutHeaders(transportOptions.defaultHeaders, omitted))
         else { return nil }
         return name
     }
+
     private let session: URLSession
     private let sessionDelegate: SessionDelegate?
     /* The close lifecycle: a request is counted in before it starts and out
@@ -125,10 +151,11 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
             self.sessionDelegate = SessionDelegate(
                 verifySsl: true,
                 caCertPath: nil,
-                followRedirects: true,
-                maxRedirects: nil,
+                followRedirects: opts.followRedirects,
+                maxRedirects: opts.maxRedirects,
                 proxyCredential: nil,
-                idempotencyHeader: opts.idempotencyHeader
+                idempotencyHeader: opts.idempotencyHeader,
+                attemptHeader: opts.attemptHeader
             )
             self.ownsSession = false
             return
@@ -346,20 +373,20 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     }
 
     /// As ``sendRequest(method:url:headers:body:noRedirect:refreshHeaders:timeout:maxRetries:sendDefaultHeaders:)``,
-    /// and calls `onRetry` before the wait of each retry. `shouldRetry`, when given, is asked
-    /// before that and decides instead of the rule of the SDK (D1101).
+    /// applies the `controls` of an operation call, and calls `onRetry` before the wait of each retry.
+    /// `shouldRetry`, when given, is asked before that and decides instead of the rule of the SDK (D1101).
     func sendObserved(
         method: String, url: String, headers: [String: String], body: Any?, noRedirect: Bool,
         refreshHeaders: (@Sendable () async throws -> [String: String])?,
         timeout: Int?, maxRetries callRetries: Int?, sendDefaultHeaders: Bool = true,
-        onRetry: (@Sendable (RetryInfo) -> Void)?,
+        controls: RequestControls = RequestControls(), onRetry: (@Sendable (RetryInfo) -> Void)?,
         shouldRetry: (@Sendable (RetryInfo, Bool) -> Bool)?
     ) async throws -> ApiHttpResponse {
         return try await cancellable {
             try await self.sendCancellable(
                 method: method, url: url, headers: headers, body: body, noRedirect: noRedirect,
                 refreshHeaders: refreshHeaders, timeout: timeout, maxRetries: callRetries,
-                sendDefaultHeaders: sendDefaultHeaders, onRetry: onRetry, shouldRetry: shouldRetry)
+                sendDefaultHeaders: sendDefaultHeaders, controls: controls, onRetry: onRetry, shouldRetry: shouldRetry)
         }
     }
 
@@ -369,7 +396,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         method: String, url: String, headers: [String: String], body: Any?, noRedirect: Bool,
         refreshHeaders: (@Sendable () async throws -> [String: String])?,
         timeout: Int?, maxRetries callRetries: Int?, sendDefaultHeaders: Bool,
-        onRetry: (@Sendable (RetryInfo) -> Void)?,
+        controls: RequestControls, onRetry: (@Sendable (RetryInfo) -> Void)?,
         shouldRetry: (@Sendable (RetryInfo, Bool) -> Bool)?
     ) async throws -> ApiHttpResponse {
         /* A line break in a header value would start a header line of its own. */
@@ -387,23 +414,23 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         let limit = callRetries ?? transportOptions.maxRetries
         let maxRetries = noRedirect || !DefaultApiClient.isReplayable(body) ? 0 : limit
         let callTimeout: TimeInterval? = timeout.map { TimeInterval($0) / 1000.0 }
-        if maxRetries == 0 {
+        if maxRetries == 0, controls.compressed == nil {
             return try await sendOnce(
                 method: method, url: url, headers: headers, body: body, noRedirect: noRedirect,
                 budget: callTimeout, perCallTimeout: callTimeout,
-                sendDefaultHeaders: sendDefaultHeaders)
+                sendDefaultHeaders: sendDefaultHeaders, omitHeaders: controls.omitHeaders)
         }
         let total: TimeInterval? = callTimeout ?? transportOptions.timeout.map { TimeInterval($0) / 1000.0 }
         return try await withRetries(
-            method: method, headers: headers, maxRetries: maxRetries, total: total,
-            refreshHeaders: refreshHeaders, onRetry: onRetry, shouldRetry: shouldRetry,
+            method: method, headers: headers, body: body, maxRetries: maxRetries, total: total,
+            refreshHeaders: refreshHeaders, controls: controls, onRetry: onRetry, shouldRetry: shouldRetry,
             statusCode: { $0.statusCode }, header: { $0.headers.value(forName: $1) },
             discard: { _ in },
-            send: { current, remaining in
+            send: { current, sent, remaining in
                 try await self.sendOnce(
-                    method: method, url: url, headers: current, body: body, noRedirect: noRedirect,
+                    method: method, url: url, headers: current, body: sent, noRedirect: noRedirect,
                     budget: remaining, perCallTimeout: callTimeout,
-                    sendDefaultHeaders: sendDefaultHeaders)
+                    sendDefaultHeaders: sendDefaultHeaders, omitHeaders: controls.omitHeaders)
             })
     }
 
@@ -462,14 +489,15 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         method: String, url: String, headers: [String: String], body: Any?,
         timeout: Int?, maxRetries callRetries: Int?, idleTimeout: Int?,
         refreshHeaders: (@Sendable () async throws -> [String: String])?,
-        acceptCompression: Bool, onRetry: (@Sendable (RetryInfo) -> Void)? = nil,
+        acceptCompression: Bool, controls: RequestControls = RequestControls(),
+        onRetry: (@Sendable (RetryInfo) -> Void)? = nil,
         shouldRetry: (@Sendable (RetryInfo, Bool) -> Bool)? = nil
     ) async throws -> ApiStreamResponse {
         return try await cancellable {
             try await self.openCancellable(
                 method: method, url: url, headers: headers, body: body, timeout: timeout,
                 maxRetries: callRetries, idleTimeout: idleTimeout, refreshHeaders: refreshHeaders,
-                acceptCompression: acceptCompression, onRetry: onRetry, shouldRetry: shouldRetry)
+                acceptCompression: acceptCompression, controls: controls, onRetry: onRetry, shouldRetry: shouldRetry)
         }
     }
 
@@ -479,7 +507,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         method: String, url: String, headers: [String: String], body: Any?,
         timeout: Int?, maxRetries callRetries: Int?, idleTimeout: Int?,
         refreshHeaders: (@Sendable () async throws -> [String: String])?,
-        acceptCompression: Bool, onRetry: (@Sendable (RetryInfo) -> Void)?,
+        acceptCompression: Bool, controls: RequestControls, onRetry: (@Sendable (RetryInfo) -> Void)?,
         shouldRetry: (@Sendable (RetryInfo, Bool) -> Bool)?
     ) async throws -> ApiStreamResponse {
         /* A line break in a header value would start a header line of its own. */
@@ -504,14 +532,14 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         let callTimeout: TimeInterval? = timeout.map { TimeInterval($0) / 1000.0 }
         let total: TimeInterval? = callTimeout ?? transportOptions.timeout.map { TimeInterval($0) / 1000.0 }
         return try await withRetries(
-            method: method, headers: headers, maxRetries: maxRetries, total: total,
-            refreshHeaders: refreshHeaders, onRetry: onRetry, shouldRetry: shouldRetry,
+            method: method, headers: headers, body: body, maxRetries: maxRetries, total: total,
+            refreshHeaders: refreshHeaders, controls: controls, onRetry: onRetry, shouldRetry: shouldRetry,
             statusCode: { $0.statusCode }, header: { $0.headers.value(forName: $1) },
             discard: { $0.close() },
-            send: { current, remaining in
+            send: { current, sent, remaining in
                 try await self.openStreamOnce(
-                    method: method, url: url, headers: current, body: body, budget: remaining,
-                    idle: idle, acceptCompression: acceptCompression)
+                    method: method, url: url, headers: current, body: sent, budget: remaining,
+                    idle: idle, acceptCompression: acceptCompression, omitHeaders: controls.omitHeaders)
             })
     }
 
@@ -519,22 +547,23 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     /// returns once the final response headers are in.
     private func openStreamOnce(
         method: String, url: String, headers: [String: String], body: Any?,
-        budget: TimeInterval?, idle: TimeInterval?, acceptCompression: Bool
+        budget: TimeInterval?, idle: TimeInterval?, acceptCompression: Bool, omitHeaders: [String]
     ) async throws -> ApiStreamResponse {
         return try await DefaultApiClient.sending(body) {
             try await openStreamAttempt(
                 method: method, url: url, headers: headers, body: body, budget: budget, idle: idle,
-                acceptCompression: acceptCompression)
+                acceptCompression: acceptCompression, omitHeaders: omitHeaders)
         }
     }
 
     private func openStreamAttempt(
         method: String, url: String, headers: [String: String], body: Any?,
-        budget: TimeInterval?, idle: TimeInterval?, acceptCompression: Bool
+        budget: TimeInterval?, idle: TimeInterval?, acceptCompression: Bool, omitHeaders: [String]
     ) async throws -> ApiStreamResponse {
         let (request, _, streamed) = try buildRequest(
             method: method, url: url, headers: headers, body: body, noRedirect: false,
-            sendDefaultHeaders: true, streaming: true, acceptCompression: acceptCompression,
+            sendDefaultHeaders: true, omitHeaders: omitHeaders, streaming: true,
+            acceptCompression: acceptCompression,
             requestTimeout: StreamTransfer.noDeadline)
 
         /* A session the SDK built is copied for the stream, with no deadline of
@@ -557,7 +586,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
                 followRedirects: transportOptions.followRedirects,
                 maxRedirects: transportOptions.maxRedirects,
                 proxyCredential: proxyCredential,
-                idempotencyHeader: transportOptions.idempotencyHeader
+                idempotencyHeader: transportOptions.idempotencyHeader,
+                attemptHeader: transportOptions.attemptHeader
             )
             transfer = StreamTransfer(policy: policy, idleTimeout: idle, clock: clock)
             let created = URLSession(configuration: configuration, delegate: transfer, delegateQueue: nil)
@@ -569,7 +599,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
                 sessionDelegate
                 ?? SessionDelegate(
                     verifySsl: true, caCertPath: nil, followRedirects: true, maxRedirects: nil,
-                    idempotencyHeader: transportOptions.idempotencyHeader)
+                    idempotencyHeader: transportOptions.idempotencyHeader,
+                    attemptHeader: transportOptions.attemptHeader)
             transfer = StreamTransfer(policy: policy, idleTimeout: idle, clock: clock)
             streamSession = session
         }
@@ -684,6 +715,10 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     /// end-to-end budget `total`; the response of the last attempt stands when
     /// the retries are spent or the wait no longer fits.
     ///
+    /// A compressed body goes out in place of `body` until a server answers {{{requestControls.plainBodyStatus}}}.
+    /// It has not acted on the request then, so the plain body follows at once,
+    /// whatever the method and the retry limit; that is no retry (D963).
+    ///
     /// - Parameters:
     ///   - onRetry: Told of each retry once it is decided, before its wait.
     ///   - shouldRetry: The caller's own decision, given what `onRetry` would be told and the
@@ -692,14 +727,14 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     ///   - statusCode: The status of a response, to tell a retryable one.
     ///   - header: The value of a response header by name, if any.
     ///   - discard: Releases a response that is retried instead of returned.
-    ///   - send: One attempt, given the headers and the budget left.
+    ///   - send: One attempt, given the headers, the body and the budget left.
     private func withRetries<R>(
-        method: String, headers: [String: String], maxRetries: Int, total: TimeInterval?,
+        method: String, headers: [String: String], body: Any?, maxRetries: Int, total: TimeInterval?,
         refreshHeaders: (@Sendable () async throws -> [String: String])?,
-        onRetry: (@Sendable (RetryInfo) -> Void)?,
+        controls: RequestControls, onRetry: (@Sendable (RetryInfo) -> Void)?,
         shouldRetry: (@Sendable (RetryInfo, Bool) -> Bool)?,
         statusCode: (R) -> Int, header: (R, String) -> String?, discard: (R) -> Void,
-        send: ([String: String], TimeInterval?) async throws -> R
+        send: ([String: String], Any?, TimeInterval?) async throws -> R
     ) async throws -> R {
         let clock = self.clock
         let started = clock.uptime().timeInterval
@@ -711,11 +746,26 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
             var delay: TimeInterval = 0
             var failure: Error?
             var response: R?
+            var outgoing = current
+            var payload = body
+            if let name = controls.attemptHeader {
+                outgoing[name] = String(attempt + 1)
+            }
+            let compressed = controls.compressed.flatMap { $0.refused ? nil : $0 }
+            if let compressed = compressed {
+                outgoing["Content-Encoding"] = "gzip"
+                payload = compressed.data
+            }
             let byDefault: Bool
             let decision: (@Sendable (RetryInfo, Bool) -> Bool)?
             do {
-                let received = try await send(current, remaining)
+                let received = try await send(outgoing, payload, remaining)
                 let status = statusCode(received)
+                if let compressed = compressed, status == {{{requestControls.plainBodyStatus}}} {
+                    compressed.refuse()
+                    discard(received)
+                    continue
+                }
                 let hint = header(received, "x-should-retry")
                 byDefault = DefaultApiClient.shouldRetry(status: status, hint: hint)
                 /* A 401 is answered by the renewal of the credential and never by the caller (D1101). */
@@ -746,13 +796,22 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
                 if let response = response { return response }
                 throw failure ?? CancellationError()
             }
-            if let response = response { discard(response) }
             onRetry?(retry)
-            try await clock.sleep(for: .seconds(delay))
-            attempt += 1
-            if let refresh = refreshHeaders {
-                current = BaseApi.mergeHeaders(current, overriding: try await refresh())
+            do {
+                try await clock.sleep(for: .seconds(delay))
+                if let refresh = refreshHeaders {
+                    current = BaseApi.mergeHeaders(current, overriding: try await refresh())
+                }
+            } catch where BaseApi.isSDKError(error) {
+                /* With no credential for the retry, the last outcome stands. */
+                if let response = response { return response }
+                throw failure ?? error
+            } catch {
+                if let response = response { discard(response) }
+                throw error
             }
+            if let response = response { discard(response) }
+            attempt += 1
         }
     }
 
@@ -982,18 +1041,21 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
 
     private func sendOnce(
         method: String, url: String, headers: [String: String], body: Any?, noRedirect: Bool,
-        budget: TimeInterval?, perCallTimeout: TimeInterval? = nil, sendDefaultHeaders: Bool = true
+        budget: TimeInterval?, perCallTimeout: TimeInterval? = nil, sendDefaultHeaders: Bool = true,
+        omitHeaders: [String] = []
     ) async throws -> ApiHttpResponse {
         return try await DefaultApiClient.sending(body) {
             try await sendAttempt(
                 method: method, url: url, headers: headers, body: body, noRedirect: noRedirect,
-                budget: budget, perCallTimeout: perCallTimeout, sendDefaultHeaders: sendDefaultHeaders)
+                budget: budget, perCallTimeout: perCallTimeout, sendDefaultHeaders: sendDefaultHeaders,
+                omitHeaders: omitHeaders)
         }
     }
 
     private func sendAttempt(
         method: String, url: String, headers: [String: String], body: Any?, noRedirect: Bool,
-        budget: TimeInterval?, perCallTimeout: TimeInterval? = nil, sendDefaultHeaders: Bool = true
+        budget: TimeInterval?, perCallTimeout: TimeInterval? = nil, sendDefaultHeaders: Bool = true,
+        omitHeaders: [String] = []
     ) async throws -> ApiHttpResponse {
         /* A supplied session carries none of the SDK's timeouts (they are set
            on a session the SDK builds itself), so apply the timeout to the
@@ -1002,7 +1064,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
             budget ?? transportOptions.timeout.map { TimeInterval($0) / 1000.0 }
         let (request, callerManagedEncoding, streamed) = try buildRequest(
             method: method, url: url, headers: headers, body: body, noRedirect: noRedirect,
-            sendDefaultHeaders: sendDefaultHeaders, streaming: false,
+            sendDefaultHeaders: sendDefaultHeaders, omitHeaders: omitHeaders, streaming: false,
             requestTimeout: !ownsSession || perCallTimeout != nil ? effectiveTimeout : nil)
 
         var data: Data
@@ -1053,7 +1115,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
                     followRedirects: noRedirect ? false : transportOptions.followRedirects,
                     maxRedirects: noRedirect ? 0 : transportOptions.maxRedirects,
                     proxyCredential: proxyCredential,
-                    idempotencyHeader: transportOptions.idempotencyHeader
+                    idempotencyHeader: transportOptions.idempotencyHeader,
+                    attemptHeader: transportOptions.attemptHeader
                 )
                 let delegateOfCall: URLSessionDelegate
                 if let limit = responseLimit {
@@ -1266,7 +1329,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     ///   keeps the method reads it again, or is refused when it is single use).
     private func buildRequest(
         method: String, url: String, headers: [String: String], body: Any?, noRedirect: Bool,
-        sendDefaultHeaders: Bool, streaming: Bool, acceptCompression: Bool = false,
+        sendDefaultHeaders: Bool, omitHeaders: [String], streaming: Bool, acceptCompression: Bool = false,
         requestTimeout: TimeInterval?
     ) throws -> (request: URLRequest, callerManagedEncoding: Bool, streamed: BodySource?) {
         guard let requestURL = URL(string: url),
@@ -1281,7 +1344,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
          * out of the request. The no-redirect switch alone does not, since a
          * request that only refuses redirects is still an API request. */
         var merged = BaseApi.mergeHeaders(
-            sendDefaultHeaders ? transportOptions.defaultHeaders : [:],
+            sendDefaultHeaders ? BaseApi.withoutHeaders(transportOptions.defaultHeaders, omitHeaders) : [:],
             overriding: headers)
         /* A default header is a header too: the check covers every layer, as the per-call one does. */
         try DefaultApiClient.refuseControlCharacters(in: merged)
@@ -1442,9 +1505,9 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         if let source = value as? BodySource {
             /* A file part: its head is written, then the file is read from its source
              * as the body is sent. The bytes never enter the body buffer. */
-            let disposition = try buildContentDisposition(name: safeName, filename: name)
-            let mime = mimeTypeForFilename(name)
-            body.append(Data("--\(boundary)\(crlf)\(disposition)\(crlf)Content-Type: \(mime)\(crlf)\(crlf)".utf8))
+            let head = try BaseApi.fileHead(source, name: name, safeName: safeName)
+            let mime = source.contentType ?? head.mediaType
+            body.append(Data("--\(boundary)\(crlf)\(head.disposition)\(crlf)Content-Type: \(mime)\(crlf)\(crlf)".utf8))
             pieces.append(.bytes(body))
             body = Data()
             pieces.append(.source(source))
@@ -1992,7 +2055,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
                 followRedirects: opts.followRedirects,
                 maxRedirects: opts.maxRedirects,
                 proxyCredential: buildProxyCredential(opts.proxy),
-                idempotencyHeader: opts.idempotencyHeader
+                idempotencyHeader: opts.idempotencyHeader,
+                attemptHeader: opts.attemptHeader
             )
             return (URLSession(configuration: config, delegate: delegate, delegateQueue: nil), delegate)
         }
@@ -2125,8 +2189,10 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
      * authentication challenge (never written into a request, so it never
      * reaches an origin, redirect hops included). */
     private let proxyCredential: URLCredential?
-    /* The name of the idempotency header, which a redirect to another origin keeps. */
+    /* The names of the idempotency header and of the attempt number, which a
+     * redirect to another origin keeps. */
     private let idempotencyHeader: String?
+    private let attemptHeader: String?
     /* Redirect counting and the redirect-refusal error are scoped PER
        URLSessionTask, not per delegate instance. One ``SessionDelegate`` backs
        a single ``URLSession`` that is shared across every request a client
@@ -2164,7 +2230,7 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
 
     init(
         verifySsl: Bool, caCertPath: String?, followRedirects: Bool, maxRedirects: Int?,
-        proxyCredential: URLCredential? = nil, idempotencyHeader: String? = nil
+        proxyCredential: URLCredential? = nil, idempotencyHeader: String? = nil, attemptHeader: String? = nil
     ) {
         self.verifySsl = verifySsl
         self.caCertPath = caCertPath
@@ -2172,6 +2238,7 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
         self.maxRedirects = maxRedirects
         self.proxyCredential = proxyCredential
         self.idempotencyHeader = idempotencyHeader
+        self.attemptHeader = attemptHeader
         super.init()
     }
 
@@ -2351,7 +2418,8 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
            let nextURL = request.url,
            !DefaultApiClient.sameOrigin(originalURL, nextURL) {
             let sensitiveNames = (redirectRequest.allHTTPHeaderFields ?? [:]).keys.filter {
-                DefaultApiClient.isSensitiveRedirectHeader($0, idempotencyHeader: idempotencyHeader)
+                DefaultApiClient.isSensitiveRedirectHeader(
+                    $0, idempotencyHeader: idempotencyHeader, attemptHeader: attemptHeader)
             }
             for name in sensitiveNames {
                 redirectRequest.setValue(nil, forHTTPHeaderField: name)
@@ -2459,6 +2527,7 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
         if redirectRequest.httpBody == nil && redirectRequest.httpBodyStream == nil {
             redirectRequest.setValue(nil, forHTTPHeaderField: "Content-Length")
             redirectRequest.setValue(nil, forHTTPHeaderField: "Content-Type")
+            redirectRequest.setValue(nil, forHTTPHeaderField: "Content-Encoding")
         }
 
 #if os(Linux)
@@ -2549,14 +2618,17 @@ extension DefaultApiClient {
     /// `token` or `secret` (the rule the string forms of `Configuration` and
     /// `TransportOptions` use to redact a credential). A default header or a
     /// custom authenticator's header is covered without being listed. The
-    /// idempotency key belongs to the call and is no credential, so the header
-    /// named for it is exempt from the rule on words (D450), never from the list.
-    static func isSensitiveRedirectHeader(_ name: String, idempotencyHeader: String? = nil) -> Bool {
+    /// idempotency key and the attempt number belong to the call and are no
+    /// credential, so the headers named for them are exempt from the rule on words
+    /// (D450, D962), never from the list.
+    static func isSensitiveRedirectHeader(
+        _ name: String, idempotencyHeader: String? = nil, attemptHeader: String? = nil
+    ) -> Bool {
         let lower = name.lowercased()
         if sensitiveRedirectHeaders.contains(where: { $0.lowercased() == lower }) {
             return true
         }
-        if lower == idempotencyHeader?.lowercased() {
+        if lower == idempotencyHeader?.lowercased() || lower == attemptHeader?.lowercased() {
             return false
         }
         return {{#sensitiveHeaderWords}}lower.contains("{{word}}"){{or}}{{/sensitiveHeaderWords}}
@@ -2972,4 +3044,190 @@ final class BoundedBody: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         policy.urlSession(session, didReceive: challenge, completionHandler: completionHandler)
     }
 #endif
+}
+
+/// What one operation call asks of the SDK's own transport beside the request itself.
+struct RequestControls: Sendable {
+    /// The default headers of the transport options that the call leaves out, in any case.
+    var omitHeaders: [String] = []
+
+    /// The header that carries the number of the attempt, or nil when the SDK does not write one.
+    var attemptHeader: String?
+
+    /// The gzipped form of the body, or nil when the body is not compressed.
+    var compressed: CompressedBody?
+
+    init(omitHeaders: [String] = []) {
+        self.omitHeaders = omitHeaders
+    }
+}
+
+/// The gzipped form of the body of one call, and whether a server has refused it. Every later send
+/// of the call, the replay after a 401 included, then has the plain body.
+final class CompressedBody: @unchecked Sendable {
+    let data: Data
+    private let lock = NSLock()
+    private var isRefused = false
+
+    init(_ data: Data) {
+        self.data = data
+    }
+
+    var refused: Bool {
+        return lock.withLock { isRefused }
+    }
+
+    func refuse() {
+        lock.withLock { isRefused = true }
+    }
+}
+
+/// Writes the gzip format (RFC 1952) in plain Swift, because Foundation has no encoder and Linux
+/// ships no importable zlib. The body is one deflate block (RFC 1951) with the fixed Huffman codes
+/// and back references, which is what makes the repeated names of a JSON body small.
+struct GzipEncoder {
+    private static let minMatch = 3
+    private static let maxMatch = 258
+    private static let window = 32_768
+    private static let hashBits = 15
+
+    /* The first length and the first distance of each code, and the bits that select one in between. */
+    private static let lengthBases = [
+        3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227,
+        258,
+    ]
+    private static let lengthExtraBits = [
+        0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0,
+    ]
+    private static let distanceBases = [
+        1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097,
+        6145, 8193, 12289, 16385, 24577,
+    ]
+
+    private static let crcTable: [UInt32] = (0..<256).map { index in
+        (0..<8).reduce(UInt32(index)) { crc, _ in
+            crc & 1 == 1 ? 0xEDB8_8320 ^ (crc >> 1) : crc >> 1
+        }
+    }
+
+    private var output: [UInt8]
+    private var pending: UInt64 = 0
+    private var pendingBits = 0
+
+    /* A gzip header with no time and no name, so the same body always gives the same bytes. */
+    private init(reserving capacity: Int) {
+        output = [0x1F, 0x8B, 8, 0, 0, 0, 0, 0, 0, 0xFF]
+        output.reserveCapacity(capacity)
+    }
+
+    /// The gzip form of `data`.
+    static func compress(_ data: Data) -> Data {
+        let input = [UInt8](data)
+        var encoder = GzipEncoder(reserving: input.count / 2 + 32)
+        encoder.write(bits: 0b011, count: 3)
+        encoder.deflate(input)
+        encoder.write(symbol: 256)
+        encoder.write(bits: 0, count: (8 - encoder.pendingBits) % 8)
+        encoder.write(littleEndian: checksum(input))
+        encoder.write(littleEndian: UInt32(truncatingIfNeeded: input.count))
+        return Data(encoder.output)
+    }
+
+    private static func checksum(_ input: [UInt8]) -> UInt32 {
+        var crc: UInt32 = 0xFFFF_FFFF
+        for byte in input {
+            crc = crcTable[Int((crc ^ UInt32(byte)) & 0xFF)] ^ (crc >> 8)
+        }
+        return ~crc
+    }
+
+    /// Writes each byte as itself, or the longest run found at the last place that began with the
+    /// same three bytes as a reference to it.
+    private mutating func deflate(_ input: [UInt8]) {
+        var lastSeen = [Int](repeating: -1, count: 1 << Self.hashBits)
+        var position = 0
+        while position < input.count {
+            var length = 0
+            var candidate = -1
+            if position + Self.minMatch <= input.count {
+                let hash = Self.hash(input, position)
+                candidate = lastSeen[hash]
+                lastSeen[hash] = position
+                if candidate >= 0, position - candidate <= Self.window {
+                    length = Self.matchLength(input, candidate, position)
+                }
+            }
+            if length < Self.minMatch {
+                write(symbol: Int(input[position]))
+                position += 1
+                continue
+            }
+            write(length: length, distance: position - candidate)
+            let end = position + length
+            position += 1
+            while position < end {
+                if position + Self.minMatch <= input.count {
+                    lastSeen[Self.hash(input, position)] = position
+                }
+                position += 1
+            }
+        }
+    }
+
+    private static func hash(_ input: [UInt8], _ position: Int) -> Int {
+        let bytes = UInt32(input[position]) | UInt32(input[position + 1]) << 8 | UInt32(input[position + 2]) << 16
+        return Int((bytes &* 0x9E37_79B1) >> UInt32(32 - hashBits))
+    }
+
+    private static func matchLength(_ input: [UInt8], _ candidate: Int, _ position: Int) -> Int {
+        let limit = min(maxMatch, input.count - position)
+        var length = 0
+        while length < limit, input[candidate + length] == input[position + length] {
+            length += 1
+        }
+        return length
+    }
+
+    private mutating func write(length: Int, distance: Int) {
+        let lengthCode = Self.lengthBases.lastIndex { $0 <= length } ?? 0
+        write(symbol: 257 + lengthCode)
+        write(bits: UInt64(length - Self.lengthBases[lengthCode]), count: Self.lengthExtraBits[lengthCode])
+        let distanceCode = Self.distanceBases.lastIndex { $0 <= distance } ?? 0
+        write(code: distanceCode, count: 5)
+        write(bits: UInt64(distance - Self.distanceBases[distanceCode]), count: max(0, distanceCode / 2 - 1))
+    }
+
+    /// Writes a literal byte, the end of the block (256) or a length code with its fixed Huffman code.
+    private mutating func write(symbol: Int) {
+        switch symbol {
+        case ..<144: write(code: 0x30 + symbol, count: 8)
+        case ..<256: write(code: 0x190 + symbol - 144, count: 9)
+        case ..<280: write(code: symbol - 256, count: 7)
+        default: write(code: 0xC0 + symbol - 280, count: 8)
+        }
+    }
+
+    /// Writes a Huffman code, which goes out from its highest bit.
+    private mutating func write(code: Int, count: Int) {
+        var reversed: UInt64 = 0
+        for bit in 0..<count where code & (1 << bit) != 0 {
+            reversed |= 1 << UInt64(count - 1 - bit)
+        }
+        write(bits: reversed, count: count)
+    }
+
+    /// Writes a number from its lowest bit.
+    private mutating func write(bits: UInt64, count: Int) {
+        pending |= bits << UInt64(pendingBits)
+        pendingBits += count
+        while pendingBits >= 8 {
+            output.append(UInt8(truncatingIfNeeded: pending))
+            pending >>= 8
+            pendingBits -= 8
+        }
+    }
+
+    private mutating func write(littleEndian value: UInt32) {
+        write(bits: UInt64(value), count: 32)
+    }
 }

@@ -95,14 +95,17 @@ class RustOperationViewTest {
         final CodegenParameter described = parameter("a", true);
         described.description = "The a";
         op.allParams = List.of(described, parameter("b", true));
-        assertEquals(List.of(Map.of("paramName", "a", "descriptionDoc", "The a")), view.parameterDocs());
+        assertEquals(List.of(Map.of("paramName", "a", "descriptionDoc", "The a (required)")), view.parameterDocs());
     }
 
     @Test
     void theNamedExamplesCarryTheirParameter() {
         final CodegenParameter parameter = parameter("a", true);
         parameter.vendorExtensions.put("pluralExamples", List.of(Map.of("description", "first")));
-        op.allParams = List.of(parameter);
+        parameter.isPathParam = true;
+        final CodegenParameter option = parameter("b", false);
+        option.vendorExtensions.put("pluralExamples", List.of(Map.of("description", "on the options member")));
+        op.allParams = List.of(parameter, option);
         assertEquals(
                 List.of(Map.of("paramName", "a", "description", "first", "descriptionDoc", "first")),
                 view.parameterExamples());
@@ -378,6 +381,20 @@ class RustOperationViewTest {
     }
 
     @Test
+    void aBytesArmDecodesTheBase64TextOfItsBody() {
+        final var bytes = new io.github.mridang.codegen.generators.operation.SuccessResponses.Member("Vec<u8>",
+                io.github.mridang.codegen.generators.model.TypeNode.Scalar.of(
+                        io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.BYTES,
+                        io.github.mridang.codegen.generators.model.TypeNode.Wire.JSON_STRING), java.util.Set.of());
+        op.vendorExtensions.put("op", Map.of("successResponses", List.of(
+                Map.of("statusCode", "200", "returnType", "Vec<u8>", "member", bytes),
+                Map.of("statusCode", "202", "returnType", "Receipt"))));
+        assertEquals("deserialize_bytes", view.statusArms().get(0).get("deserializer"));
+        assertEquals("deserialize::<Receipt>", view.statusArms().get(1).get("deserializer"));
+    }
+
+    @Test
+    @SuppressWarnings("deprecation") // The method stays for its callers although no template reads it.
     void theRequestParametersAreMutableOnlyForAUrlPagedCursor() {
         assertEquals("params", view.paramsBinding());
         paging("isToken");
@@ -600,6 +617,7 @@ class RustOperationViewTest {
     }
 
     @Test
+    @SuppressWarnings("deprecation") // The method stays for its callers although no template reads it.
     void theUrlPagedTextsFollowTheUrlPaging() {
         assertEquals(List.of(), view.urlPagedNoneLines());
         assertEquals(List.of(), view.pageUrlParameterLines());
@@ -609,8 +627,19 @@ class RustOperationViewTest {
     }
 
     @Test
+    void theStreamSettingsAreWrittenForAStreamOnlyOperation() {
+        assertEquals(List.of(), view.streamOptionsParameterLines());
+        assertEquals(List.of(), view.streamOptionsForwardLines());
+        assertEquals("None", view.streamOptionsArgument());
+        decisions.put("streamOnly", true);
+        assertEquals(List.of("stream_options: Option<&StreamOptions>,"), view.streamOptionsParameterLines());
+        assertEquals(List.of("stream_options,"), view.streamOptionsForwardLines());
+        assertEquals("stream_options", view.streamOptionsArgument());
+    }
+
+    @Test
     void theEmptyResultCallIsWrittenForAnOperationWithoutAValue() {
-        assertEquals(List.of("self.base.invoke_api_for_empty_result(params).await"), view.emptyResultCallLines());
+        assertEquals(List.of("self.base.invoke_api_for_empty_result(call.params()).await"), view.emptyResultCallLines());
         op.returnType = "Pet";
         assertEquals(List.of(), view.emptyResultCallLines());
     }
@@ -619,7 +648,7 @@ class RustOperationViewTest {
     void thePlainResultCallIsWrittenForAnOperationWithAValue() {
         assertEquals(List.of(), view.plainResultCallLines());
         op.returnType = "Pet";
-        assertEquals(List.of("self.base.invoke_api_for_result::<Pet>(params).await"), view.plainResultCallLines());
+        assertEquals(List.of("self.base.invoke_api_for_result::<Pet>(call.params()).await"), view.plainResultCallLines());
     }
 
     @Test
@@ -691,6 +720,7 @@ class RustOperationViewTest {
     }
 
     @Test
+    @SuppressWarnings("deprecation") // The method stays for its callers although no template reads it.
     void theCredentialLinesFollowTheSecuritySchemes() {
         assertEquals(List.of("None,"), view.absentCredentialLines());
         assertEquals(List.of(), view.credentialLines());

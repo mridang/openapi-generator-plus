@@ -32,6 +32,7 @@ template java/auth/challenge_authenticator.mustache
 template java/auth/digest_authenticator.mustache
 template java/auth/http_aware_authenticator.mustache
 template java/auth/oauth/client_auth_method.mustache
+template java/auth/oauth/oauth2_token.mustache
 template java/auth/oauth/oauth2_auth_code_authenticator.mustache
 template java/auth/oauth/oauth2_client_credentials_authenticator.mustache
 template java/auth/oauth/oauth2_device_authorization_authenticator.mustache
@@ -105,6 +106,7 @@ template java/object_serializer.mustache
 template java/open_telemetry_call_hook.mustache
 template java/page.mustache
 template java/paginator.mustache
+template java/paginator_factory.mustache
 template java/patch_value.mustache
 template java/pom.mustache
 template java/readme.mustache
@@ -124,6 +126,7 @@ template java/test/ApiExceptionTest.mustache
 template java/test/ApiKeyAuthenticatorTest.mustache
 template java/test/ApiResultTest.mustache
 template java/test/BaseApiTest.mustache
+template java/test/PaginatorTest.mustache
 template java/test/BasicAuthenticatorTest.mustache
 template java/test/BearerAuthenticatorTest.mustache
 template java/test/CallHookTest.mustache
@@ -205,7 +208,6 @@ loop serverQualifiers
 loop optionsArguments
 loop rangeBranch
 loop statusBranch
-loop lastBranch
 loop javaApiClasses
 loop javaBodyReturns
 loop operation
@@ -469,4 +471,20 @@ template java/models/untyped_variant_match.mustache
 template java/models/typed_variant_match.mustache
 template java/models/exclusive_untyped_return.mustache
 template java/models/exclusive_typed_return.mustache
+template java/built_request.mustache
+template java/api/api_request.mustache
+template java/api/api_request_interface.mustache
+template java/api/api_stream_request_interface.mustache
+template java/api/api_streaming_response.mustache
+template java/api/api_streaming_response_interface.mustache
+template java/code_samples.mustache
+template java/reference.mustache
+template java/reference_call.mustache
+loop calls
+loop codeSamples
+loop referenceGroups
+loop summaries
+loop plainCalls
+loop feedCalls
+loop downloadCalls
 template java/models/union_match.mustache

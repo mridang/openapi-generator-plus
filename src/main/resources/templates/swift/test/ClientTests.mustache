@@ -1234,6 +1234,54 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         let relative = try #require(server.requests.last)
         #expect(relative.target == "/rel?a=b&c=d")
     }
+    /* The request method sends an absolute URL on another origin than the base URL without the credential of the client, and never treats a URL that hides its host behind user information as the base URL. */
+    // bhv: options950
+    @Test("request sends an absolute URL on another origin without the credential of the client")
+    func testRequestSendsAnAbsoluteURLOnAnotherOriginWithoutTheCredentialOfTheClient() async throws {
+        let server = try LoopbackServer { _, _ in .ok() }
+        let other = try LoopbackServer { _, _ in .ok() }
+        defer {
+            server.stop()
+            other.stop()
+        }
+        let client = try {{clientClassName}}(host: server.origin, accessToken: "t")
+        defer { client.close() }
+
+        _ = try await client.request(method: "GET", path: other.origin + "/elsewhere", headers: ["X-Probe": "1"])
+        /* A transport may refuse such a URL, so only what arrived is checked. */
+        let hidden = server.origin.replacingOccurrences(of: "://", with: "://user@") + "/hidden"
+        _ = try? await client.request(method: "GET", path: hidden)
+
+        #expect(other.requests.count == 1)
+        #expect(other.requests.first?.header("X-Probe") == "1")
+        #expect(other.requests.first?.header("Authorization") == nil)
+        #expect(server.requests.allSatisfy { $0.header("Authorization") != "Bearer t" })
+    }
+
+    /* The request method sends the credential of the client to an absolute URL on the origin of the base URL and to the origins the call allows, and to no other. */
+    // bhv: options951
+    @Test("request sends the credential to the origin of the base URL and to the origins the call allows")
+    func testRequestSendsTheCredentialToTheOriginOfTheBaseURLAndToTheOriginsTheCallAllows() async throws {
+        let server = try LoopbackServer { _, _ in .ok() }
+        let other = try LoopbackServer { _, _ in .ok() }
+        defer {
+            server.stop()
+            other.stop()
+        }
+        let client = try {{clientClassName}}(host: server.origin, accessToken: "t")
+        defer { client.close() }
+
+        _ = try await client.request(method: "GET", path: server.origin + "/v1/things")
+        for origin in [other.origin, "https://files.example.com"] {
+            _ = try await client.request(
+                method: "GET", path: other.origin + "/elsewhere",
+                options: RequestOptions(credentialOrigins: [origin]))
+        }
+
+        #expect(server.requests.map { $0.header("Authorization") } == ["Bearer t"])
+        #expect(other.requests.map { $0.header("Authorization") } == ["Bearer t", nil])
+    }
+
 }
 
 /* Sets a header and counts how often it is started and finished. */

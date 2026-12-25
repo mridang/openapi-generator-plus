@@ -12,9 +12,9 @@ defmodule PetstoreClient.Models.Account do
   @moduledoc """
   Account is a model class generated from the OpenAPI schema.
 
-  **Read-only field** `id` — set by the server; it is sent and received like any other field.
+  `id` — Read-only: set by the server, and still sent and received like any other property.
 
-  **Write-only field** `password` — never returned by the server; it is sent and received like any other field.
+  `password` — Write-only: never returned by the server, and still sent and received like any other property.
 
   See [Account <docs> & "notes" it's here](https://example.com/docs/account)
   """

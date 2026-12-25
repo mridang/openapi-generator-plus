@@ -43,6 +43,15 @@ class PythonOperationViewTest {
     }
 
     @Test
+    void onlyAStreamOperationBuildsItsRequestWithTheStreamSettings() {
+        assertEquals(List.of(), view().streamOptionsParameters());
+        assertEquals("call", view().buildRequestArguments());
+        decorators.put("streamOnly", true);
+        assertEquals(List.of("stream_options: Optional[StreamOptions] = None"), view().streamOptionsParameters());
+        assertEquals("call, stream_options", view().buildRequestArguments());
+    }
+
+    @Test
     void theStreamFlagsChooseTheBlocksAndInvokers() {
         assertEquals("json_lines", view().streamInvoker());
         assertEquals("result", view().resultInvoker());
@@ -177,8 +186,11 @@ class PythonOperationViewTest {
     void theServerArgumentIsPrintedOnlyWhenAServerIsSelected() {
         op.servers = List.of();
         assertEquals(NO, view().serverArgument());
+        assertEquals(List.of(), view().serverDocLines());
         op.servers = List.of(new CodegenServer());
         assertEquals(YES, view().serverArgument());
+        assertEquals(List.of(":param server: The server to send the request to, or None for the default."),
+                view().serverDocLines());
     }
 
     @Test

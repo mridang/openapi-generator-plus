@@ -800,6 +800,22 @@ class StoreApiTest {
     }
 
     @Test
+    @Tag("serialization861")
+    @DisplayName("a binary success body beside a JSON one is the bytes member of the union")
+    void binarySuccessBodyBesideAJSONOneIsTheBytesMemberOfTheUnion() throws Exception {
+        for (int status : new int[] {200, 203}) {
+            {{modelPackage}}.ExportShelvesResponse file =
+                    newStoreApiForMock(status, "application/octet-stream", "shelf").exportShelves();
+            assertThat(file.getActualInstance()).isEqualTo("shelf".getBytes(StandardCharsets.UTF_8));
+        }
+        for (int status : new int[] {202, 203}) {
+            {{modelPackage}}.ExportShelvesResponse accepted = newStoreApiForMock(status, "application/json",
+                    "{\"receiptCode\":\"R-1\",\"expiresAt\":\"2030-01-01T00:00:00Z\"}").exportShelves();
+            assertThat(accepted.getActualInstance()).isInstanceOf({{modelPackage}}.ReservationReceipt.class);
+        }
+    }
+
+    @Test
     @Tag("misc080")
     @DisplayName("a response body is decoded with the schema of its own status code so other bodies are refused")
     void responseBodyIsDecodedWithTheSchemaOfItsOwnStatusCodeSoOtherBodiesAreRefused() throws Exception {

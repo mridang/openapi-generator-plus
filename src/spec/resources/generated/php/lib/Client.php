@@ -396,13 +396,16 @@ class Client implements \PetstoreClient\ClientInterface
      *
      * @param string                     $method  GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS or TRACE, in any case
      * @param string                     $path    a path starting with `/`, joined to the base URL, or an absolute
-     *                                            http or https URL, used as it is
+     *                                            http or https URL, used as it is; an absolute URL gets the
+     *                                            credential of the client only when its scheme, host and port are
+     *                                            those of the base URL or of an origin in `credentialOrigins`
      * @param array<string, mixed>|null  $query   the query: a string, number or boolean value, or a list of them
      *                                            (the key repeats); a null value is left out
      * @param array<string, string>|null $headers the headers of this call, which win over the default headers
      * @param mixed                      $body    any JSON value, sent as `application/json` unless the headers name
      *                                            another content type; null sends no body
-     * @param RequestOptions|null        $options the timeout, the retries and the cancellation of this call
+     * @param RequestOptions|null        $options the timeout, the retries, the cancellation, the
+     *                                            credential origins and the omitted default headers of this call
      *
      * @return ApiResult<mixed> the result, whose data is the decoded JSON of a JSON response, else null
      *
@@ -591,8 +594,8 @@ class Client implements \PetstoreClient\ClientInterface
             || !$transportOptions->verifySsl;
         if ($conflicts) {
             throw new \InvalidArgumentException(
-                'TransportOptions proxy, caCertPath and verifySsl conflict with a supplied PSR-18 client: '
-                . 'configure proxy and TLS on the client you pass in, not on TransportOptions.'
+                'A supplied ClientInterface owns its proxy and TLS settings; '
+                . 'do not combine it with proxy, caCertPath or verifySsl(false)'
             );
         }
 

@@ -4390,7 +4390,17 @@ class DefaultApiClientUnitTest {
     try {
       new DefaultApiClient()
           .sendRequest(
-              method, urlOf(scripted), Map.of(), null, null, null, null, null, shouldRetry);
+              method,
+              urlOf(scripted),
+              Map.of(),
+              null,
+              null,
+              null,
+              null,
+              null,
+              List.of(),
+              null,
+              shouldRetry);
       return hits.get();
     } finally {
       scripted.stop(0);
@@ -4469,6 +4479,8 @@ class DefaultApiClientUnitTest {
                   null,
                   null,
                   null,
+                  null,
+                  List.of(),
                   null,
                   (retry, byDefault) -> {
                     asked.add(retry.statusCode() + " " + (retry.error() != null) + " " + byDefault);

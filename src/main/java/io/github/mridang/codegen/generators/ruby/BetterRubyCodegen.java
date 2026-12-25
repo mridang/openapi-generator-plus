@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.ruby;
 
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
+import io.github.mridang.codegen.generators.files.PackageOptions;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
@@ -8,7 +10,6 @@ import io.github.mridang.codegen.generators.files.FileCondition;
 
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
-import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
@@ -122,16 +123,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 .defaultValue("1.0.0"));
         cliOptions.add(CliOption.newString(CodegenConstants.MODULE_NAME,
                 CodegenConstants.MODULE_NAME_DESC));
-        cliOptions.add(CliOption.newString("authors",
-                "Comma-separated authors written to the gemspec (default: the API title)."));
-        cliOptions.add(CliOption.newString("repositoryUrl",
-                "Source repository URL, written to the gemspec as source_code_uri."));
-        cliOptions.add(CliOption.newString("homepageUrl",
-                "Home page URL, written to the gemspec as homepage."));
-        cliOptions.add(CliOption.newString("documentationUrl",
-                "Documentation URL, written to the gemspec as documentation_uri."));
-        cliOptions.add(CliOption.newString("issueTrackerUrl",
-                "Issue tracker URL, written to the gemspec as bug_tracker_uri."));
         cliOptions.add(CliOption.newString("apiErrorParent",
                 "Fully-qualified superclass for the generated ApiException, and the SDK-wide "
                         + "error base under which all serialization/HTTP errors are rooted. "
@@ -261,6 +252,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         
             filePlan.add("readme.mustache", "", "README.md");
             filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("reference.mustache", "", "REFERENCE.md");
             filePlan.add("gem.mustache", LIB_FOLDER, resolvedGemName + ".rb");
             filePlan.add("configuration.mustache", libPath, "configuration.rb");
             filePlan.add("system_clock.mustache", libPath, "system_clock.rb");
@@ -313,6 +305,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             filePlan.add("call_hook.mustache", libPath, "call_hook.rb");
             filePlan.add("api_response.mustache", libPath, "api_http_response.rb");
             filePlan.add("api_result.mustache", libPath, "api_result.rb");
+        filePlan.add("built_request.mustache", libPath, "built_request.rb");
             filePlan.add("response_headers.mustache", libPath, "response_headers.rb");
             filePlan.add("api_stream_response.mustache", libPath, "api_stream_response.rb");
             filePlan.add("body_source.mustache", libPath, "body_source.rb");
@@ -368,25 +361,17 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      * {@code licenseId} the shared generator already carries.
      */
     private void putManifestMetadata() {
-        final String authors = getPropertyOrDefault("authors", "");
         final List<Map<String, String>> authorList = new ArrayList<>();
-        for (final String author : Splitter.on(',').split(authors)) {
-            if (!author.trim().isEmpty()) {
-                authorList.add(Map.of("name", RubyModelDescriptor.DESCRIPTOR.stringBody(author.trim())));
-            }
+        for (final String name : PackageOptions.authorNames(additionalProperties)) {
+            authorList.add(Map.of("name", RubyModelDescriptor.DESCRIPTOR.stringBody(name)));
         }
         additionalProperties.put("authorList", authorList);
         additionalProperties.put("hasAuthorList", !authorList.isEmpty());
-        for (final String key :
-                new String[] {"repositoryUrl", "homepageUrl", "documentationUrl", "issueTrackerUrl"}) {
-            final String value = getPropertyOrDefault(key, "").trim();
-            if (value.isEmpty()) {
-                // An absent option stays absent: an empty string would still open a section.
-                additionalProperties.remove(key);
-                continue;
+        for (final String key : PackageOptions.URLS) {
+            final Object value = additionalProperties.get(key);
+            if (value != null) {
+                additionalProperties.put(key + "Literal", RubyModelDescriptor.DESCRIPTOR.stringBody(value.toString()));
             }
-            additionalProperties.put(key, value);
-            additionalProperties.put(key + "Literal", RubyModelDescriptor.DESCRIPTOR.stringBody(value));
         }
     }
 
@@ -781,7 +766,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /** Sentinel return type for a top-level {@code format: byte} response. */
-    private static final String BYTE_RETURN_TYPE = "ByteArray";
+    static final String BYTE_RETURN_TYPE = "ByteArray";
 
     /**
      * Re-types a top-level bare {@code format: byte} response so the transport
@@ -1401,12 +1386,13 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             sig.append(p.paramName).append(": nil");
         }
         // The per-call request options, on every Options object: a timeout in
-        // milliseconds, extra headers, a retry count, a raw query, a raw body and a
-        // retry decision that apply to this call alone (nil keeps the client's value). There is no
+        // milliseconds, extra headers, a retry count, a raw query, a raw body, the
+        // default headers to leave out, the URL to call and a retry decision, that
+        // apply to this call alone (nil keeps the client's value). There is no
         // per-call authenticator (F857): an operation uses the credential of
         // the scheme its spec names, held by the client.
         if (!first) sig.append(", ");
-        sig.append("timeout: nil, headers: nil, max_retries: nil, raw_query: nil, raw_body: nil, should_retry: nil");
+        sig.append("timeout: nil, headers: nil, max_retries: nil, raw_query: nil, raw_body: nil, omit_headers: nil, request_url: nil, should_retry: nil");
 
         // Single grouped attr_accessor line (Style/AccessorGrouping): all
         // option params plus the per-call request options.
@@ -1418,7 +1404,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             accessors.append(':').append(p.paramName);
         }
         if (!firstAcc) accessors.append(", ");
-        accessors.append(":timeout, :headers, :max_retries, :raw_query, :raw_body, :should_retry");
+        accessors.append(":timeout, :headers, :max_retries, :raw_query, :raw_body, :omit_headers, :request_url, :should_retry");
 
         context.put("moduleName", moduleName);
         context.put("initializeSignature", sig.toString());
@@ -1522,7 +1508,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             sig.append('?').append(p.paramName).append(": ").append(rbsType).append('?');
         }
         if (!first) sig.append(", ");
-        sig.append("?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?, ?raw_body: Hash[String, untyped]?, ?should_retry: ")
+        sig.append("?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?, ?raw_body: Hash[String, untyped]?, ?omit_headers: Array[String]?, ?request_url: String?, ?should_retry: ")
                 .append(shouldRetryType());
 
         final Map<String, Object> context = new HashMap<>();
@@ -1553,7 +1539,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     /**
      * Every operation gets an Options object (F827), so each call has a slot for
      * the optional per-call {@code timeout}, {@code headers}, {@code max_retries},
-     * {@code raw_query}, {@code raw_body} and {@code should_retry} even when it has no parameter of its own.
+     * {@code raw_query}, {@code raw_body}, {@code omit_headers}, {@code request_url} and
+     * {@code should_retry} even when it has no parameter of its own.
      */
     @Override
     protected boolean mintsOptionsForEveryOperation() {
@@ -1687,5 +1674,19 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     protected String interfaceName(String className) {
         return "_" + className + "Interface";
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        final Set<String> models = generatedModelNames();
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("*?", "nil")
+                .parameter("*", "%{name}")
+                .options(additionalProperties.get("moduleName") + "::Api::Options::%{type}.new(%{fields})",
+                        "%{name}: %{value}")
+                .literals(text -> ReferenceSyntax.rename(ReferenceSyntax.outsideStrings(text,
+                                plain -> plain.replace(".freeze", "").replace(".new()", ".new")),
+                        models::contains, name -> additionalProperties.get("moduleName") + "::Models::" + name));
     }
 }

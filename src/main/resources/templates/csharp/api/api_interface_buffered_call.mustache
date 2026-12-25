@@ -9,6 +9,7 @@
     {{{.}}}
 {{/vendorExtensions.cs.deprecationLines}}
     {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.contentTypeParam}}}{{{vendorExtensions.cs.cancellationLead}}}CancellationToken cancellationToken = default);
+{{>api/api_interface_companions}}
 {{#vendorExtensions.cs.when.callPaged}}
 {{>api/operation_pages_interface}}
 {{/vendorExtensions.cs.when.callPaged}}

@@ -395,6 +395,36 @@ class MetadataTest {
     }
 
     @Test
+    @Tag("operations901")
+    @DisplayName("the deprecation marker carries the reason the replacement and the removal date")
+    fun theDeprecationMarkerCarriesTheReasonTheReplacementAndTheRemovalDate() {
+        val api = Class.forName("com.example.petstore.api.PetApi")
+        val markers =
+            api.declaredMethods
+                .filter { it.name == "findPetsByStatus" && !it.isSynthetic }
+                .map { it.getAnnotation(Deprecated::class.java)?.message }
+        assertTrue(markers.isNotEmpty(), "PetApi.findPetsByStatus must exist")
+        val message =
+            "This operation is deprecated. Listing by status moved to the paged catalog. " +
+                "Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). " +
+                "It will be removed on 2027-01-31."
+        assertTrue(markers.all { it == message }, "$markers")
+    }
+
+    @Test
+    @Tag("operations902")
+    @DisplayName("the documentation of a pre release operation says so")
+    fun theDocumentationOfAPreReleaseOperationSaysSo() {
+        val source =
+            java.io
+                .File("src")
+                .walkTopDown()
+                .first { it.name == "PetApi.kt" }
+                .readText()
+        assertTrue(source.contains("Pre-release (beta): this operation can change or be removed without notice."))
+    }
+
+    @Test
     @Tag("operations033")
     @DisplayName("deprecation markers sit on every variant of a deprecated operation")
     fun deprecationMarkersSitOnEveryVariantOfADeprecatedOperation() {
@@ -766,6 +796,16 @@ class MetadataTest {
     }
 
     @Test
+    @Tag("metadata040")
+    @DisplayName("the Makefile has the target names that every SDK shares")
+    fun theMakefileHasTheTargetNamesThatEverySDKShares() {
+        val makefile = java.io.File("Makefile").readText()
+        listOf("install", "build", "test", "lint", "format", "analyze", "docs", "clean").forEach { target ->
+            assertTrue(makefile.contains("\n$target:"), "the Makefile must have the target $target")
+        }
+    }
+
+    @Test
     @Tag("mocking009")
     @DisplayName("the README has a Testing your code section that names the interfaces and shows a fake")
     fun theREADMEHasATestingYourCodeSectionThatNamesTheInterfacesAndShowsAFake() {
@@ -853,5 +893,28 @@ class MetadataTest {
         assertTrue(makefile.contains("\nexamples:\n"), "the Makefile must have an examples target")
         assertTrue(makefile.contains("\nexamples-run: examples\n"), "the Makefile must have an examples-run target")
         assertTrue(makefile.contains("src/examples/kotlin"), "the examples target must name the examples directory")
+    }
+
+    @Test
+    @Tag("examples007")
+    @DisplayName("the reference has every operation and a call of each one that is not deprecated")
+    fun theReferenceHasEveryOperationAndACallOfEachOneThatIsNotDeprecated() {
+        val row = Regex("\\| `\\w+` \\| `[A-Z]+ .*")
+        val operations =
+            java.io
+                .File("README.md")
+                .readLines()
+                .count { row.matches(it) }
+        val sections =
+            java.io
+                .File("REFERENCE.md")
+                .readText()
+                .split("\n### ")
+                .drop(1)
+        assertEquals(operations, sections.size)
+        for (section in sections) {
+            val deprecated = section.contains("\nDeprecated: ")
+            assertEquals(!deprecated, section.contains("\n```kotlin file\n"), section)
+        }
     }
 }

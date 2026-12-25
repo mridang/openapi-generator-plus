@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.dart;
 
+import io.github.mridang.codegen.generators.model.ModelProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
@@ -224,8 +225,8 @@ public final class DartModelView {
                 }
             }
             row.put("namedExamples", plural);
-            row.put("readOnlyNotes", OptionalBlock.when(field != null && field.readOnly()));
-            row.put("writeOnlyNotes", OptionalBlock.when(field != null && field.writeOnly()));
+            row.put("readOnlyNotes", ModelProse.readOnly(field != null && field.notedReadOnly()));
+            row.put("writeOnlyNotes", ModelProse.writeOnly(field != null && field.notedWriteOnly()));
             row.put("deprecations", OptionalBlock.when(field != null && field.deprecated()));
             row.put("declarations", field == null ? List.of() : List.of(Map.of(
                     "typeText", text(field.typeText()), "name", text(field.name()))));

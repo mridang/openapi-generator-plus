@@ -21,9 +21,13 @@ use reqwest::Client;
 
 use uuid::Uuid;
 
+use crate::api::base_api::{
+    fits_budget, is_idempotent_method, is_retryable_error, jitter_sample, retry_after_of,
+    retry_delay, should_retry,
+};
 use crate::api_client::{
-    insert_header, ordered_multipart_part, remove_header, ApiClient, MultipartValue, NestedBody,
-    PartEncoding, RequestBody, RequestOptions,
+    insert_header, ordered_multipart_part, remove_header, without_headers, ApiClient,
+    MultipartValue, NestedBody, PartEncoding, RequestBody, RequestOptions,
 };
 use crate::clock::{Clock, SystemClock};
 use crate::errors::api_exception::{ApiException, TransportFailure};
@@ -38,7 +42,7 @@ use crate::errors::{
     CancelledException, NetworkException, NetworkTimeoutException, ResponseTooLargeException,
     StreamException,
 };
-use crate::transport_options::TransportOptions;
+use crate::transport_options::{check_supplied_client, TransportOptions};
 use bytes::Bytes;
 
 /// Lowercased credential-bearing header names that must be stripped
@@ -75,6 +79,8 @@ pub const SENSITIVE_HEADER_NAMES: &[&str] = &[
 ///
 /// The idempotency key (`TransportOptions::idempotency_header`) belongs to the call
 /// and not to one send of it, so `BaseApi` adds it once to the caller-provided headers.
+/// `BaseApi` numbers the attempts and compresses the bodies as well, because the call hook
+/// sees the number and a refused body is sent again.
 pub struct DefaultApiClient {
     transport_options: TransportOptions,
     /* The pooled transport. `close()` takes it out so the connection pool and
@@ -93,9 +99,13 @@ impl DefaultApiClient {
     /// Creates a client with the given transport settings.
     ///
     /// If `transport_options` is `None`, default transport settings are used.
+    /// Requests go through the HTTP client the options carry, when they carry one.
     pub fn new(transport_options: Option<TransportOptions>) -> Self {
         let opts = transport_options.unwrap_or_default();
-        let http_client = platform::build_http_client(&opts);
+        let http_client = match opts.http_client() {
+            Some(supplied) => supplied.clone(),
+            None => platform::build_http_client(&opts),
+        };
         Self {
             transport_options: opts,
             http_client: Mutex::new(Some(http_client)),
@@ -120,7 +130,7 @@ impl DefaultApiClient {
     /// # Errors
     ///
     /// Returns [`ConfigurationException::InvalidArgument`] when `transport_options`
-    /// sets a proxy, a CA certificate, `verify_ssl(false)` or a redirect limit: those are
+    /// sets a proxy, a CA certificate or `verify_ssl(false)`: those are
     /// properties of the HTTP client itself, which the SDK cannot change on a
     /// client it did not build, so the conflict is reported instead of ignored.
     pub fn with_client(
@@ -128,24 +138,11 @@ impl DefaultApiClient {
         transport_options: Option<TransportOptions>,
     ) -> Result<Self, ConfigurationException> {
         let opts = transport_options.unwrap_or_default();
-        let conflict = if opts.proxy().is_some() {
-            Some("a proxy")
-        } else if opts.ca_cert_pem().is_some() {
-            Some("a CA certificate")
-        } else if !opts.verify_ssl() {
-            Some("verify_ssl(false)")
-        } else if opts.max_redirects().is_some() {
-            Some("a redirect limit")
-        } else {
-            None
-        };
-        if let Some(setting) = conflict {
-            return Err(ConfigurationException::InvalidArgument(format!(
-                "TransportOptions sets {} but a custom reqwest::Client was supplied; \
-                 configure proxy and TLS on that client instead",
-                setting
-            )));
-        }
+        check_supplied_client(
+            opts.proxy().is_some(),
+            opts.ca_cert_path().is_some(),
+            opts.verify_ssl(),
+        )?;
         Ok(Self {
             transport_options: opts,
             http_client: Mutex::new(Some(client)),
@@ -171,6 +168,112 @@ impl DefaultApiClient {
     /// Returns true once `close()` has been called on this client.
     pub fn is_closed(&self) -> bool {
         self.closed.load(Ordering::SeqCst)
+    }
+
+    /// Sends the request once, follows its redirects and reads the whole body.
+    async fn send_once(
+        &self,
+        method: String,
+        url: String,
+        headers: HashMap<String, String>,
+        body: Option<RequestBody>,
+        options: RequestOptions,
+    ) -> Result<ApiHttpResponse, Box<dyn std::error::Error + Send + Sync>> {
+        let (mut response, deadline) = self
+            .dispatch(method, url, headers, body, options, false)
+            .await?;
+        let status_code = response.status().as_u16();
+        /* Response header keys are normalised to lowercase so
+         * callers can look them up consistently regardless of the casing
+         * the server used (HTTP header names are case-insensitive per
+         * RFC 7230 section 3.2, and HTTP/2 mandates lowercase on the
+         * wire). Repeated header lines (for example multiple Link or
+         * Set-Cookie headers) keep every line in wire order (RFC 7230
+         * section 3.2.2); `ResponseHeaders::get` joins them, except
+         * Set-Cookie, and `get_all` returns them all. */
+        let mut resp_headers = ResponseHeaders::from_header_map(response.headers());
+
+        let content_type = resp_headers.get("content-type").unwrap_or_default();
+        /* A body-read failure that occurs AFTER response headers are
+         * received (connection reset, truncated chunked transfer) goes
+         * through the same classifier as a send-phase failure, so the
+         * deadline that `timeout` arms produces NetworkTimeoutException here
+         * too and everything else produces NetworkException. Both carry
+         * status 0. */
+        /* D138: with `max_response_bytes` set, the body is read chunk by
+         * chunk and the read stops as soon as it passes the limit; a
+         * declared Content-Length past it fails before anything is read.
+         * Returning drops the response, which aborts the connection
+         * instead of draining the rest. */
+        let limit = self.transport_options.max_response_bytes();
+        let raw_bytes: Vec<u8> = match limit {
+            None => platform::read_all(response)
+                .await
+                .map_err(|e| {
+                    transport_error_before(e, deadline, self.transport_options.clock().as_ref())
+                })?
+                .to_vec(),
+            Some(limit) => {
+                if response
+                    .content_length()
+                    .is_some_and(|length| length > limit)
+                {
+                    return Err(too_large(status_code, resp_headers, limit));
+                }
+                let mut read = Vec::new();
+                let mut chunks = platform::into_chunks(response);
+                while let Some(chunk) = next_chunk(&mut chunks).await.map_err(|e| {
+                    transport_error_before(e, deadline, self.transport_options.clock().as_ref())
+                })? {
+                    read.extend_from_slice(&chunk);
+                    if exceeds(read.len(), limit) {
+                        return Err(too_large(status_code, resp_headers, limit));
+                    }
+                }
+                read
+            }
+        };
+        /* A body that arrived but cannot be decompressed is not a network
+         * failure: the server answered, so it is an ApiException carrying the
+         * real status code. The decoder stops one byte past the limit, so
+         * a small body that inflates hugely is never inflated in full. */
+        let content_encoding = resp_headers.get("content-encoding").unwrap_or_default();
+        let max_output = limit.map(|limit| limit.saturating_add(1));
+        let resp_bytes = match decompress_body(
+            &content_encoding,
+            &raw_bytes,
+            self.transport_options.content_decoders(),
+            max_output,
+        ) {
+            Ok(Some(decoded)) => {
+                if let Some(limit) = limit.filter(|limit| exceeds(decoded.len(), *limit)) {
+                    return Err(too_large(status_code, resp_headers, limit));
+                }
+                /* D92: the returned headers describe the body the caller
+                 * receives, so the two that described the compressed body
+                 * are dropped. */
+                resp_headers.remove("content-encoding");
+                resp_headers.remove("content-length");
+                decoded
+            }
+            Ok(None) => raw_bytes,
+            Err(e) => {
+                return Err(Box::new(ApiException::with_source(
+                    status_code,
+                    format!(
+                        "Failed to decompress {} response body: {}",
+                        content_encoding, e
+                    ),
+                    None,
+                    Some(resp_headers),
+                    Arc::new(e),
+                ))
+                    as Box<dyn std::error::Error + Send + Sync>);
+            }
+        };
+        let resp_body = body_text(&resp_bytes, &content_type);
+
+        Ok(ApiHttpResponse::new(status_code, resp_body, resp_headers))
     }
 
     /// Sends the request, follows the redirects and returns the response as
@@ -210,7 +313,10 @@ impl DefaultApiClient {
         let mut merged: HashMap<String, String> = if options.no_default_headers {
             HashMap::new()
         } else {
-            self.transport_options.default_headers()
+            without_headers(
+                self.transport_options.default_headers(),
+                &options.omit_default_headers,
+            )
         };
         for (k, v) in &headers {
             insert_header(&mut merged, k.clone(), v.clone());
@@ -243,9 +349,9 @@ impl DefaultApiClient {
         if !has_header(&merged, "X-Request-ID") && self.transport_options.inject_request_id() {
             merged.insert("X-Request-ID".to_string(), Uuid::new_v4().to_string());
         }
-        /* T-new-3: Pre-serialize the body to a Vec<u8> up-front so we can
-         * replay it across 307/308 redirects per RFC 7231 §6.4.7 / RFC 7538.
-         * Multipart bodies are serialized here (rather than handed to
+        /* T-new-3: Frame the body up-front so we can replay it across
+         * 307/308 redirects per RFC 7231 §6.4.7 / RFC 7538.
+         * Multipart bodies are framed here (rather than handed to
          * reqwest::multipart::Form, which is not Clone) so the same bytes
          * and boundary can be re-sent on the follow-up request. */
         let body_bytes: Option<Payload> = match &body {
@@ -253,74 +359,7 @@ impl DefaultApiClient {
             /* A body source is not read here: it is opened for every send, so it
              * is sent as it is read and never buffered. */
             Some(RequestBody::Source(source)) => Some(Payload::Source(source.clone())),
-            Some(RequestBody::OrderedMultipart(parts)) => {
-                let boundary = Uuid::new_v4().to_string();
-                let source = ordered_multipart_source(parts, &boundary)
-                    .map_err(|e| Box::new(e) as Box<dyn std::error::Error + Send + Sync>)?;
-                let subtype = merged
-                    .iter()
-                    .find(|(k, _)| k.eq_ignore_ascii_case("Content-Type"))
-                    .map(|(_, v)| {
-                        v.split(';')
-                            .next()
-                            .unwrap_or("")
-                            .trim()
-                            .to_ascii_lowercase()
-                    })
-                    .filter(|t| {
-                        t.strip_prefix("multipart/").is_some_and(|sub| {
-                            !sub.is_empty()
-                                && sub
-                                    .chars()
-                                    .all(|c| c.is_ascii_alphanumeric() || "!#$&^_.+-".contains(c))
-                        })
-                    })
-                    .unwrap_or_else(|| "multipart/form-data".to_string());
-                remove_header(&mut merged, "Content-Type");
-                insert_header(
-                    &mut merged,
-                    "Content-Type".to_string(),
-                    format!("{}; boundary={}", subtype, boundary),
-                );
-                Some(Payload::Source(source))
-            }
-            Some(RequestBody::Multipart(fields)) => {
-                let boundary = Uuid::new_v4().to_string();
-                /* The file parts are streamed from their sources as the request
-                 * is sent, so the body is never built in memory whole. */
-                let source = multipart_source(fields, &boundary)
-                    .map_err(|e| Box::new(e) as Box<dyn std::error::Error + Send + Sync>)?;
-                /* Keep a declared multipart subtype (multipart/mixed, ...) and
-                 * fall back to form-data when the declared value is not a
-                 * plain multipart token. The boundary we generated is always
-                 * appended, so the server can parse the body. */
-                let subtype = merged
-                    .iter()
-                    .find(|(k, _)| k.eq_ignore_ascii_case("Content-Type"))
-                    .map(|(_, v)| {
-                        v.split(';')
-                            .next()
-                            .unwrap_or("")
-                            .trim()
-                            .to_ascii_lowercase()
-                    })
-                    .filter(|t| {
-                        t.strip_prefix("multipart/").is_some_and(|sub| {
-                            !sub.is_empty()
-                                && sub
-                                    .chars()
-                                    .all(|c| c.is_ascii_alphanumeric() || "!#$&^_.+-".contains(c))
-                        })
-                    })
-                    .unwrap_or_else(|| "multipart/form-data".to_string());
-                remove_header(&mut merged, "Content-Type");
-                insert_header(
-                    &mut merged,
-                    "Content-Type".to_string(),
-                    format!("{}; boundary={}", subtype, boundary),
-                );
-                Some(Payload::Source(source))
-            }
+            Some(parts) => frame_multipart(parts, &mut merged)?.map(Payload::Source),
             None => None,
         };
 
@@ -528,8 +567,8 @@ impl DefaultApiClient {
                     let keeps_method = next_method == current_method;
                     redirect_headers.retain(|k, v| {
                         let lk = k.to_lowercase();
-                        /* Drop Content-Type unconditionally when there is
-                         * no body. Drop Content-Length too, EXCEPT a
+                        /* Drop Content-Type and Content-Encoding unconditionally
+                         * when there is no body. Drop Content-Length too, EXCEPT a
                          * literal `0` on a hop that keeps the method: an
                          * original empty-body POST/PUT/PATCH carries an
                          * explicit `Content-Length: 0` workaround (for
@@ -538,14 +577,18 @@ impl DefaultApiClient {
                          * where the empty body is preserved. A hop demoted
                          * to GET sends neither entity header. */
                         lk != "content-type"
+                            && lk != "content-encoding"
                             && (lk != "content-length" || (keeps_method && v.trim() == "0"))
                     });
                 }
                 if cross_origin {
                     /* A credential stripped on a cross-origin hop stays stripped:
                      * a later hop back to the original origin must not restore it. */
-                    let idempotency = self.transport_options.idempotency_header();
-                    redirect_headers.retain(|k, _| !is_stripped_header(k, idempotency));
+                    let of_the_call = [
+                        self.transport_options.idempotency_header(),
+                        self.transport_options.attempt_header(),
+                    ];
+                    redirect_headers.retain(|k, _| !is_stripped_header(k, of_the_call));
                 }
                 for (k, v) in &redirect_headers {
                     redirect_builder = redirect_builder.header(k.as_str(), v.as_str());
@@ -645,10 +688,20 @@ impl ApiClient for DefaultApiClient {
     }
 
     fn idempotency_header(&self) -> Option<String> {
-        self.transport_options
-            .idempotency_header()
-            .filter(|name| !has_header(&self.transport_options.default_headers(), name))
-            .map(str::to_string)
+        self.idempotency_header_omitting(&[])
+    }
+
+    fn idempotency_header_omitting(&self, omitted: &[String]) -> Option<String> {
+        self.unless_default(self.transport_options.idempotency_header()?, omitted)
+    }
+
+    fn attempt_header(&self, omitted: &[String]) -> Option<String> {
+        self.unless_default(self.transport_options.attempt_header()?, omitted)
+    }
+
+    fn compresses_requests(&self, omitted: &[String]) -> bool {
+        self.transport_options.compress_requests()
+            && self.unless_default("Content-Encoding", omitted).is_some()
     }
 
     fn request_timeout(&self) -> Option<Duration> {
@@ -665,7 +718,9 @@ impl ApiClient for DefaultApiClient {
     /// Sends an HTTP request with transport-level settings applied.
     ///
     /// Merges headers according to the priority order documented on the struct,
-    /// then dispatches via reqwest.
+    /// then dispatches via reqwest. The request is sent once: whoever calls this
+    /// method, such as `BaseApi` through a client
+    /// that wraps this one, makes its own retries.
     fn send_request(
         &self,
         method: &str,
@@ -679,7 +734,13 @@ impl ApiClient for DefaultApiClient {
                 + '_,
         >,
     > {
-        self.send_request_with_options(method, url, headers, body, &RequestOptions::default())
+        self.send_request_with_options(
+            method,
+            url,
+            headers,
+            body,
+            &RequestOptions::new().max_retries(Some(0)),
+        )
     }
 
     /// Extended `send_request` that honours per-request options.
@@ -689,6 +750,11 @@ impl ApiClient for DefaultApiClient {
     /// the credentialed body is never silently replayed to a redirect target.
     /// Set `options.no_default_headers=true` as well to leave the transport's
     /// default headers out of the request.
+    ///
+    /// A request of an idempotent method (such as the OpenID Connect discovery
+    /// `GET`) is sent again after a retryable failure, up to `options.max_retries`
+    /// or [`TransportOptions::max_retries`] times and within the one timeout.
+    /// Any other request (such as a token `POST`) is sent once.
     fn send_request_with_options(
         &self,
         method: &str,
@@ -706,8 +772,8 @@ impl ApiClient for DefaultApiClient {
         let method = method.to_string();
         let url = url.to_string();
         let headers = headers.clone();
-        let body = body.cloned();
-        let options = options.clone();
+        let mut body = body.cloned();
+        let mut options = options.clone();
 
         let tokens = [
             options.cancellation_token.clone(),
@@ -715,109 +781,66 @@ impl ApiClient for DefaultApiClient {
         ];
         Box::pin(async move {
             cancellable(tokens, async move {
-                let (mut response, deadline) = self
-                    .dispatch(method, url, headers, body, options, false)
-                    .await?;
-                let status_code = response.status().as_u16();
-                /* Response header keys are normalised to lowercase so
-                 * callers can look them up consistently regardless of the casing
-                 * the server used (HTTP header names are case-insensitive per
-                 * RFC 7230 section 3.2, and HTTP/2 mandates lowercase on the
-                 * wire). Repeated header lines (for example multiple Link or
-                 * Set-Cookie headers) keep every line in wire order (RFC 7230
-                 * section 3.2.2); `ResponseHeaders::get` joins them, except
-                 * Set-Cookie, and `get_all` returns them all. */
-                let mut resp_headers = ResponseHeaders::from_header_map(response.headers());
-
-                let content_type = resp_headers.get("content-type").unwrap_or_default();
-                /* A body-read failure that occurs AFTER response headers are
-                 * received (connection reset, truncated chunked transfer) goes
-                 * through the same classifier as a send-phase failure, so the
-                 * deadline that `timeout` arms produces NetworkTimeoutException here
-                 * too and everything else produces NetworkException. Both carry
-                 * status 0. */
-                /* D138: with `max_response_bytes` set, the body is read chunk by
-                 * chunk and the read stops as soon as it passes the limit; a
-                 * declared Content-Length past it fails before anything is read.
-                 * Returning drops the response, which aborts the connection
-                 * instead of draining the rest. */
-                let limit = self.transport_options.max_response_bytes();
-                let raw_bytes: Vec<u8> = match limit {
-                    None => platform::read_all(response)
-                        .await
-                        .map_err(|e| {
-                            transport_error_before(
-                                e,
-                                deadline,
-                                self.transport_options.clock().as_ref(),
-                            )
-                        })?
-                        .to_vec(),
-                    Some(limit) => {
-                        if response
-                            .content_length()
-                            .is_some_and(|length| length > limit)
+                let clock = self.transport_options.clock();
+                let max_retries = if is_idempotent_method(&method)
+                    && body.as_ref().is_none_or(RequestBody::is_replayable)
+                {
+                    options
+                        .max_retries
+                        .unwrap_or_else(|| self.transport_options.max_retries())
+                } else {
+                    0
+                };
+                /* The attempts share the one end-to-end timeout. */
+                if max_retries > 0 && options.deadline.is_none() {
+                    options.deadline = self
+                        .request_timeout()
+                        .map(|budget| clock.instant() + budget);
+                }
+                let mut attempt: u32 = 0;
+                loop {
+                    /* Only an attempt that another may follow needs a copy of the body. */
+                    let payload = if attempt < max_retries {
+                        body.clone()
+                    } else {
+                        body.take()
+                    };
+                    let sent = self
+                        .send_once(
+                            method.clone(),
+                            url.clone(),
+                            headers.clone(),
+                            payload,
+                            options.clone(),
+                        )
+                        .await;
+                    if attempt >= max_retries {
+                        return sent;
+                    }
+                    let retry_after = match &sent {
+                        Ok(response)
+                            if should_retry(
+                                response.status_code(),
+                                response.headers().get("x-should-retry").as_deref(),
+                            ) =>
                         {
-                            return Err(too_large(status_code, resp_headers, limit));
+                            retry_after_of(response.headers(), clock.now())
                         }
-                        let mut read = Vec::new();
-                        let mut chunks = platform::into_chunks(response);
-                        while let Some(chunk) = next_chunk(&mut chunks).await.map_err(|e| {
-                            transport_error_before(
-                                e,
-                                deadline,
-                                self.transport_options.clock().as_ref(),
-                            )
-                        })? {
-                            read.extend_from_slice(&chunk);
-                            if exceeds(read.len(), limit) {
-                                return Err(too_large(status_code, resp_headers, limit));
-                            }
-                        }
-                        read
+                        Err(error) if is_retryable_error(error.as_ref()) => None,
+                        _ => return sent,
+                    };
+                    let delay = retry_delay(
+                        attempt,
+                        retry_after,
+                        jitter_sample(self.transport_options.jitter()),
+                    );
+                    if !fits_budget(clock.as_ref(), options.deadline, delay) {
+                        return sent;
                     }
-                };
-                /* A body that arrived but cannot be decompressed is not a network
-                 * failure: the server answered, so it is an ApiException carrying the
-                 * real status code. The decoder stops one byte past the limit, so
-                 * a small body that inflates hugely is never inflated in full. */
-                let content_encoding = resp_headers.get("content-encoding").unwrap_or_default();
-                let max_output = limit.map(|limit| limit.saturating_add(1));
-                let resp_bytes = match decompress_body(
-                    &content_encoding,
-                    &raw_bytes,
-                    self.transport_options.content_decoders(),
-                    max_output,
-                ) {
-                    Ok(Some(decoded)) => {
-                        if let Some(limit) = limit.filter(|limit| exceeds(decoded.len(), *limit)) {
-                            return Err(too_large(status_code, resp_headers, limit));
-                        }
-                        /* D92: the returned headers describe the body the caller
-                         * receives, so the two that described the compressed body
-                         * are dropped. */
-                        resp_headers.remove("content-encoding");
-                        resp_headers.remove("content-length");
-                        decoded
-                    }
-                    Ok(None) => raw_bytes,
-                    Err(e) => {
-                        return Err(Box::new(ApiException::with_source(
-                            status_code,
-                            format!(
-                                "Failed to decompress {} response body: {}",
-                                content_encoding, e
-                            ),
-                            None,
-                            Some(resp_headers),
-                            Arc::new(e),
-                        ))
-                            as Box<dyn std::error::Error + Send + Sync>);
-                    }
-                };
-                let resp_body = body_text(&resp_bytes, &content_type);
-
-                Ok(ApiHttpResponse::new(status_code, resp_body, resp_headers))
+                    drop(sent);
+                    clock.sleep(delay).await;
+                    attempt += 1;
+                }
             })
             .await
         })
@@ -912,6 +935,13 @@ impl ApiClient for DefaultApiClient {
 }
 
 impl DefaultApiClient {
+    /// `name`, or `None` when a default header of the transport that the call does
+    /// not leave out has it.
+    fn unless_default(&self, name: &str, omitted: &[String]) -> Option<String> {
+        let defaults = without_headers(self.transport_options.default_headers(), omitted);
+        Some(name.to_string()).filter(|name| !has_header(&defaults, name))
+    }
+
     /// The `Accept-Encoding` of a buffered call: the built-in codecs, then each
     /// registered decoder not already listed, in registration order.
     fn supported_encodings(&self) -> String {
@@ -1386,13 +1416,16 @@ fn is_credential_header(name: &str) -> bool {
 }
 
 /// Returns true when a header does not follow a redirect to another origin: a
-/// credential, except that the header named for the idempotency key is on every
-/// send of the call although its usual name holds the word `key`. A name in
-/// [`SENSITIVE_HEADER_NAMES`] stays a credential.
-fn is_stripped_header(name: &str, idempotency_header: Option<&str>) -> bool {
-    let idempotency = idempotency_header.is_some_and(|key| key.eq_ignore_ascii_case(name))
+/// credential, except that the headers named for the idempotency key and for the
+/// attempt number are on every send of the call, although a usual name of them holds
+/// the word `key`. A name in [`SENSITIVE_HEADER_NAMES`] stays a credential.
+fn is_stripped_header(name: &str, of_the_call: [Option<&str>; 2]) -> bool {
+    let kept = of_the_call
+        .into_iter()
+        .flatten()
+        .any(|own| own.eq_ignore_ascii_case(name))
         && !SENSITIVE_HEADER_NAMES.contains(&name.to_ascii_lowercase().as_str());
-    !idempotency && is_credential_header(name)
+    !kept && is_credential_header(name)
 }
 
 /// D16: the refusal text for a `Location` that is not an http(s) URL.
@@ -1534,6 +1567,49 @@ pub fn multipart_source(
     Ok(BodySource::multipart(multipart_pieces(fields, boundary)?))
 }
 
+/// Frames a multipart body as one [`BodySource`] and writes the Content-Type that
+/// names its boundary into `headers`; `None` for a body that is not multipart. The
+/// file parts are streamed from their sources as the body is sent, so it is never
+/// built in memory whole. A declared multipart subtype (multipart/mixed, ...) is
+/// kept, and a declared value that is not a plain multipart token falls back to
+/// form-data.
+pub(crate) fn frame_multipart(
+    body: &RequestBody,
+    headers: &mut HashMap<String, String>,
+) -> Result<Option<BodySource>, ConfigurationException> {
+    let boundary = Uuid::new_v4().to_string();
+    let source = match body {
+        RequestBody::Bytes(_) | RequestBody::Source(_) => return Ok(None),
+        RequestBody::Multipart(fields) => multipart_source(fields, &boundary)?,
+        RequestBody::OrderedMultipart(parts) => ordered_multipart_source(parts, &boundary)?,
+    };
+    let subtype = headers
+        .iter()
+        .find(|(k, _)| k.eq_ignore_ascii_case("Content-Type"))
+        .map(|(_, v)| {
+            v.split(';')
+                .next()
+                .unwrap_or("")
+                .trim()
+                .to_ascii_lowercase()
+        })
+        .filter(|t| {
+            t.strip_prefix("multipart/").is_some_and(|sub| {
+                !sub.is_empty()
+                    && sub
+                        .chars()
+                        .all(|c| c.is_ascii_alphanumeric() || "!#$&^_.+-".contains(c))
+            })
+        })
+        .unwrap_or_else(|| "multipart/form-data".to_string());
+    insert_header(
+        headers,
+        "Content-Type".to_string(),
+        format!("{}; boundary={}", subtype, boundary),
+    );
+    Ok(Some(source))
+}
+
 /// The body of an ordered multipart request (D287): each part is unnamed and
 /// written in order, and each file part is streamed from its source as it is sent.
 pub fn ordered_multipart_source(
@@ -1636,16 +1712,21 @@ fn append_multipart_part(
     };
     match value {
         MultipartValue::File(source) => {
-            let mime = match name {
-                Some(name) => {
-                    validate_multipart_filename(name)?;
-                    mime_for_filename(name)
-                }
-                None => "application/octet-stream",
-            };
-            /* An unnamed file part has no filename: it has no name to derive one from. */
-            let filename_directive = name
-                .map(|name| format!("; {}", build_filename_directive(name)))
+            /* The filename and the media type of the source come first (D960). An unnamed
+             * part has no field name to stand in for a filename. */
+            let filename = source.filename().or(name);
+            if let Some(filename) = filename {
+                validate_multipart_filename(filename)?;
+            }
+            if let Some(chosen) = source.content_type() {
+                validate_multipart_header_text(chosen)?;
+            }
+            let mime = source
+                .content_type()
+                .or(content_type)
+                .unwrap_or_else(|| filename.map_or("application/octet-stream", mime_for_filename));
+            let filename_directive = filename
+                .map(|filename| format!("; {}", build_filename_directive(filename)))
                 .unwrap_or_default();
             out.extend_from_slice(b"--");
             out.extend_from_slice(boundary.as_bytes());
@@ -1653,7 +1734,7 @@ fn append_multipart_part(
             out.extend_from_slice(
                 format!("Content-Disposition: {disposition}{filename_directive}\r\n").as_bytes(),
             );
-            write_part_headers(out, Some(content_type.unwrap_or(mime)), headers);
+            write_part_headers(out, Some(mime), headers);
             /* The head is flushed ahead of the file, which is then streamed from its
              * source; its bytes never enter the buffer. */
             pieces.push(MultipartPiece::Bytes(Bytes::from(std::mem::take(out))));

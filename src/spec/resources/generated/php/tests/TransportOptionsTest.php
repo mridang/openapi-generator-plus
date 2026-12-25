@@ -515,3 +515,21 @@ test('an idempotency header is off by default and a name that is not a valid hea
         expect(fn () => new TransportOptions(idempotencyHeader: $name))->toThrow(\InvalidArgumentException::class);
     }
 })->group('retries069');
+
+test('an attempt header is off by default and a name that is not a valid header name is refused', function (): void {
+    $off = TransportOptions::builder()->build();
+    expect($off->attemptHeader)->toBeNull();
+    expect($off->compressRequests)->toBeFalse();
+    $on = TransportOptions::builder()->attemptHeader('X-Attempt-Number')->compressRequests(true)->build();
+    expect($on->attemptHeader)->toBe('X-Attempt-Number');
+    expect($on->compressRequests)->toBeTrue();
+    expect(print_r($on, true))->toContain('[attemptHeader] => X-Attempt-Number');
+    expect(print_r($on, true))->toContain('[compressRequests] => 1');
+    foreach (['', 'Attempt Number', 'Attempt:', "Attempt\r\nX-Evil", "Attempt\n", 'Clé'] as $name) {
+        $message = "Invalid attemptHeader: must be a valid HTTP header name (got '$name')";
+        expect(fn () => TransportOptions::builder()->attemptHeader($name)->build())
+            ->toThrow(\InvalidArgumentException::class, $message);
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        expect(fn () => new TransportOptions(attemptHeader: $name))->toThrow(\InvalidArgumentException::class, $message);
+    }
+})->group('retries962');

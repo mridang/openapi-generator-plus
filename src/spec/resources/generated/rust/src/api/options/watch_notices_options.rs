@@ -27,6 +27,13 @@ pub struct WatchNoticesOptions {
     /// value where it stands. On an operation with no request body the fields are
     /// the whole body, sent as `application/json`; an empty list adds nothing.
     pub raw_body: Option<Vec<(String, crate::json_value::JsonValue)>>,
+    /// The names, in any case, of default headers this call leaves out: it is sent as
+    /// if neither the configuration nor the transport options held them. A header the
+    /// call sets itself, and the credential of the client, are still sent.
+    pub omit_headers: Vec<String>,
+    /// An absolute http or https URL that takes the place of the base URL, the path
+    /// and the documented query. See the setter of the same name.
+    pub request_url: Option<String>,
 }
 
 impl WatchNoticesOptions {
@@ -91,6 +98,29 @@ impl WatchNoticesOptions {
         self
     }
 
+    /// Leaves default headers out of this call: it is sent as if neither the
+    /// configuration nor the transport options held a header of these names, in any
+    /// case. A header the call sets itself, and the credential of the client, are still
+    /// sent. A name that no default header has does nothing. The names of several calls
+    /// add up.
+    pub fn omit_headers(mut self, names: &[&str]) -> Self {
+        self.omit_headers
+            .extend(names.iter().map(|name| name.to_string()));
+        self
+    }
+
+    /// Sends this call to an absolute http or https URL that the server returned, such
+    /// as a saved link or a delta link, and still returns the typed result of the
+    /// operation. The URL takes the place of the base URL, the path and the documented
+    /// query, so the path and query arguments of the call are not sent. The credential
+    /// of the client is sent only when the URL has the origin (scheme, host and port) of
+    /// the base URL. On a `_pages` method the URL is the first page. Any other text is
+    /// refused with `ConfigurationException::InvalidRequestUrl` before the request is sent.
+    pub fn request_url(mut self, request_url: &str) -> Self {
+        self.request_url = Some(request_url.to_string());
+        self
+    }
+
     /// The per-call settings the transport layer applies.
     pub(crate) fn call_options(&self) -> crate::api::base_api::CallOptions {
         crate::api::base_api::CallOptions {
@@ -102,6 +132,8 @@ impl WatchNoticesOptions {
             raw_body: self.raw_body.clone(),
             idle_timeout: None,
             cancellation_token: None,
+            omit_headers: self.omit_headers.clone(),
+            request_url: self.request_url.clone(),
         }
     }
 }

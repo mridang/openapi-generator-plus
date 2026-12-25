@@ -4208,7 +4208,7 @@ class DefaultApiClientUnitTest {
     HttpServer scripted = scriptedServer(n -> new Reply(status, "0"), hits);
     try {
       new DefaultApiClient()
-          .sendRequest(method, urlOf(scripted), Map.of(), null, null, null, null, null, shouldRetry);
+          .sendRequest(method, urlOf(scripted), Map.of(), null, null, null, null, null, List.of(), null, shouldRetry);
       return hits.get();
     } finally {
       scripted.stop(0);
@@ -4274,7 +4274,7 @@ class DefaultApiClientUnitTest {
       List<String> asked = new java.util.ArrayList<>();
       assertThrows(
           {{invokerPackage}}.errors.NetworkException.class,
-          () -> client.sendRequest("POST", url, Map.of(), "{}", null, null, null, null,
+          () -> client.sendRequest("POST", url, Map.of(), "{}", null, null, null, null, List.of(), null,
               (retry, byDefault) -> {
                 asked.add(retry.statusCode() + " " + (retry.error() != null) + " " + byDefault);
                 return true;

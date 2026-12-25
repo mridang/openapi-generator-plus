@@ -985,4 +985,30 @@ describe("Paginator", () => {
     ).toEqual([]);
     expect(typeof store.exportOrdersStream).toBe("function");
   });
+
+  // bhv: pagination960
+  test("a requestUrl is the first page only and the next pages are found as the document says", async () => {
+    const server = await catalogServer(3, 1);
+    const catalog = petApi(server).listPetCatalogPages(undefined, {
+      requestUrl: `${server.url}/saved/list?cursor=c1`,
+    });
+    /* Every read starts again from the URL. */
+    for (let read = 0; read < 2; read++) {
+      expect(await names(catalog)).toEqual(["p1-0", "p2-0"]);
+    }
+    expect(paramsSeen(server, "cursor")).toEqual(["c1", "c2", "c1", "c2"]);
+    const [first, second, again] = server.seen.map((request) => request.path);
+    expect([first, again]).toEqual(["/saved/list", "/saved/list"]);
+    expect(second).not.toBe("/saved/list");
+
+    const links = await nextUrlServer(3);
+    const linked = petApi(links).listPetNextUrlPages(undefined, {
+      requestUrl: `${links.url}/saved/feed?p=1`,
+    });
+    expect(await names(linked)).toEqual(["f1", "f2"]);
+    expect(links.seen.map((request) => request.path)).toEqual([
+      "/saved/feed",
+      "/pet/next",
+    ]);
+  });
 });

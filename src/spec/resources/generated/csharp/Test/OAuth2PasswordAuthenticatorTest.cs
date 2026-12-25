@@ -511,4 +511,42 @@ public class OAuth2PasswordAuthenticatorTest
         await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
         Assert.Equal("https://auth.example.com/refresh", client.LastUrl!.AbsoluteUri);
     }
+
+    [Fact(
+        DisplayName = "the password authenticator sends its token parameters, hands its token to the listener and revokes it with its own client authentication"
+    )]
+    [Trait("bhv", "authoauthtwopassword950")]
+    public async global::System.Threading.Tasks.Task SendsItsTokenParametersHandsItsTokenToTheListenerAndRevokesIt()
+    {
+        var client = new FakeApiClient();
+        client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
+        client.Enqueue("");
+        var auth = CreateAuthenticator();
+        auth.SetApiClient(client);
+        auth.SetTokenParams(new Dictionary<string, string> { ["audience"] = "a" });
+        List<string> saved = [];
+        auth.SetTokenListener(
+            (token, _) =>
+            {
+                saved.Add(token.AccessToken.Expose());
+                return global::System.Threading.Tasks.Task.CompletedTask;
+            }
+        );
+
+        await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
+        string grant = client.LastBody!;
+        await auth.RevokeTokenAsync(
+            new Uri("https://auth.example.com/revoke"),
+            TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal("tok1", Assert.Single(saved));
+        Assert.EndsWith("&audience=a", grant, StringComparison.Ordinal);
+        Assert.Equal("https://auth.example.com/revoke", client.LastUrl!.AbsoluteUri);
+        Assert.Equal(
+            "client_id=my-client-id&client_secret=my-client-secret&token=tok1&token_type_hint=access_token",
+            client.LastBody
+        );
+        Assert.False(client.LastHeaders.ContainsKey("Authorization"));
+    }
 }

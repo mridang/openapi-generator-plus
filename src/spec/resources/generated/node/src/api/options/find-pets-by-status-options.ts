@@ -4,8 +4,8 @@
 export interface FindPetsByStatusOptions {
   /**
    * Status values that need to be considered for filter
-   * @example status: Available only - available
-   * @example status: Sold pets - sold
+   * @example status: Available only (Show only pets currently in stock) - available
+   * @example status: Sold pets (Show pets that have been sold) - sold
    * @deprecated This parameter is deprecated.
    */
   readonly status?: string;

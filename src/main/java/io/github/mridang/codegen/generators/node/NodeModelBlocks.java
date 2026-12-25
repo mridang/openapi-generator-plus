@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.node;
 
+import io.github.mridang.codegen.generators.model.ModelProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
@@ -527,10 +528,10 @@ final class NodeModelBlocks {
         final List<Map<String, Object>> tags = new ArrayList<>(described ? examples : constraints);
         tags.addAll(described ? constraints : examples);
         if (readOnly) {
-            tags.add(tag("readonly", null));
+            tags.add(tag("remarks", ModelProse.READ_ONLY));
         }
         if (writeOnly) {
-            tags.add(tag("writeOnly", null));
+            tags.add(tag("remarks", ModelProse.WRITE_ONLY));
         }
         row.put("bareDeprecatedBlocks", when(!described && deprecated));
         row.put("tagComments", described || deprecated ? List.of() : tags);

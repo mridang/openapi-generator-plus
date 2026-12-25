@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.java;
 
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
@@ -124,12 +125,12 @@ public final class JavaOperationView {
 
     /** The method that runs a call answering with server-sent events or with JSON lines. */
     public String sseInvokerName() {
-        return call().callStreamsSse() ? "invokeApiForSse" : "invokeApiForJsonLines";
+        return call().callStreamsSse() ? "invokeForSse" : "invokeForJsonLines";
     }
 
     /** The method that runs a call answering with a binary stream or with a decoded result. */
     public String binaryInvokerName() {
-        return call().callStreamsBinary() ? "invokeApiForStream" : "invokeApiForResult";
+        return call().callStreamsBinary() ? "invokeForStream" : "invokeForResult";
     }
 
     /** The result as the documentation names it: its type in code, or {@code no body} when there is none. */
@@ -199,6 +200,57 @@ public final class JavaOperationView {
     /** The raw body argument of a call: the call's own fields, or null when it has no options. */
     public String rawBodyArgument() {
         return call().callPassesSettings() ? "callRawBody" : "null";
+    }
+
+    /** The argument that names the default headers a call leaves out, or null when it has no options. */
+    public String omitHeadersArgument() {
+        return call().callPassesSettings() ? "callOmitHeaders" : "null";
+    }
+
+    /** The argument that passes the URL a call is sent to instead of its own, or null when it has no options. */
+    public String requestUrlArgument() {
+        return call().callPassesSettings() ? "callRequestUrl" : "null";
+    }
+
+    /** The name of the private method that checks the arguments of the operation and describes its call. */
+    public String describedName() {
+        final String name = Objects.toString(decorators().get("helperName"), "");
+        return name.isEmpty() ? "" : name + "Described";
+    }
+
+    /** The parameter that chooses the request content type, in the methods that build, stream and describe the call. */
+    public String contentTypeParameter() {
+        return selectsContentType() ? ", @Nullable String requestContentType" : "";
+    }
+
+    /** The expression that describes the call from the arguments of a method, the chosen content type included. */
+    public String describedCall() {
+        return described(", requestContentType");
+    }
+
+    /** The expression that describes the call of a stream method, which leaves the content type at its default. */
+    public String describedStreamCall() {
+        return described(", null");
+    }
+
+    /**
+     * The last parameter of the method that builds the request: the stream settings of a stream
+     * operation, or the chosen content type of an operation that offers a choice.
+     */
+    public String requestParameter() {
+        return call().callStreamOnly() ? ", @Nullable StreamOptions streamOptions" : contentTypeParameter();
+    }
+
+    /** The arguments that build the request: the described call and the stream settings, null when there are none. */
+    public String buildArguments() {
+        return call().callStreamOnly() ? describedStreamCall() + ", streamOptions" : describedCall() + ", null";
+    }
+
+    private String described(String chosenContentType) {
+        return describedName() + "(" + signature().stream()
+                .map(argument -> Objects.toString(argument.get("paramName"), ""))
+                .collect(java.util.stream.Collectors.joining(", "))
+                + (selectsContentType() ? chosenContentType : "") + ")";
     }
 
     /** The lambda result of a body-paged call that reads the next URL, null when the page has none. */
@@ -334,7 +386,7 @@ public final class JavaOperationView {
 
     /** The {@code @deprecated} documentation line of a deprecated operation, or no item when it is not. */
     public List<String> deprecatedDocLines() {
-        return line(operation.isDeprecated, "@deprecated This operation is deprecated.");
+        return line(operation.isDeprecated, "@deprecated " + DecidedOperationView.of(operation).opDeprecationDoc());
     }
 
     /** One line of text when the condition holds, or no item. */
@@ -375,14 +427,19 @@ public final class JavaOperationView {
         return !hasDeclaredOptions() && OptionalBlock.isSet(decorators().get("optionsForEveryOperation"));
     }
 
+    /** The description of the server parameter. */
+    public String serverDoc() {
+        return OperationProse.server("{@code null}");
+    }
+
     /** The description of the options parameter when the operation declares parameters that travel on it. */
     public String declaredOptionsDoc() {
-        return "options for query, header, form, and cookie parameters";
+        return OperationProse.options(true);
     }
 
     /** The description of the options parameter when it carries only the per-call settings. */
     public String settingsOptionsDoc() {
-        return "options carrying the per-call timeout, retry count, headers and raw query";
+        return OperationProse.options(false);
     }
 
     @SuppressWarnings("unchecked")
@@ -694,8 +751,7 @@ public final class JavaOperationView {
     public List<Map<String, Object>> successBranches() {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final Map<String, Object> row : rows("successResponses")) {
-            final String kind = OptionalBlock.isSet(row.get("isLast")) ? "lastBranch"
-                    : OptionalBlock.isSet(row.get("isRange")) ? "rangeBranch" : "statusBranch";
+            final String kind = OptionalBlock.isSet(row.get("isRange")) ? "rangeBranch" : "statusBranch";
             out.add(Map.of(kind, List.of(row)));
         }
         return out;
@@ -706,9 +762,12 @@ public final class JavaOperationView {
         return paging("isUrlPaged");
     }
 
-    /** The statement that clears the raw query of the options, when following a page URL clears it. */
+    /**
+     * The statement that sends a call to the page that a link names, with its raw query reset, in the
+     * method that fetches the pages of a list.
+     */
     public List<String> rawQueryResetLines() {
-        return line(call().callOptionsOptional() || call().callOptionsRequired(), "callRawQuery = null;");
+        return line(urlPagedInfoMethod(), "call = call.atPage(pageUrl);");
     }
 
     /** The call buffers its answer: it is not a call that only opens a stream. */

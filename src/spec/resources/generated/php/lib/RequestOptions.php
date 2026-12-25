@@ -31,6 +31,12 @@ final class RequestOptions
      * @param int|null               $maxRetries        the retries after a transient failure for this call; replaces
      *                                                  the transport retry count
      * @param CancellationToken|null $cancellationToken cancels this call; the transport's token cancels it too
+     * @param array<array-key, string> $credentialOrigins the origins, such as `https://files.example.com`, that an
+     *                                                  absolute URL may send the credential of the client to,
+     *                                                  besides the origin of the base URL; an origin is the
+     *                                                  scheme, the host and the port
+     * @param list<string>|null      $omitHeaders       the names, in any case, of the default headers that are left
+     *                                                  out of this call
      * @param (\Closure(RetryInfo, bool): bool)|null $shouldRetry decides for this call only whether a failed attempt
      *                                                  is sent again. It is asked before each retry that is still
      *                                                  possible, with the attempt that failed and whether the SDK
@@ -45,6 +51,8 @@ final class RequestOptions
         public readonly ?int $timeout = null,
         public readonly ?int $maxRetries = null,
         public readonly ?CancellationToken $cancellationToken = null,
+        public readonly array $credentialOrigins = [],
+        public readonly ?array $omitHeaders = null,
         public readonly ?\Closure $shouldRetry = null,
     ) {
         if ($timeout !== null && $timeout <= 0) {

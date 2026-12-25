@@ -55,7 +55,7 @@ impl<'de> serde::Deserialize<'de> for PetWithOwnerStatusEnum {
     }
 }
 
-/// PetWithOwner A pet record extended with owner information
+/// A pet record extended with owner information
 #[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub struct PetWithOwner {
     /// Example: `10`

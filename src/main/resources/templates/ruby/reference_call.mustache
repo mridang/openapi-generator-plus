@@ -1,0 +1,19 @@
+require '{{gemName}}'
+
+def call(client{{{parameters}}})
+{{#plainCalls}}
+  client.{{property}}.{{method}}{{{enclosedArguments}}}
+{{/plainCalls}}
+{{#feedCalls}}
+  feed = client.{{property}}.{{method}}{{{enclosedArguments}}}
+  feed.each { |item| puts item }
+ensure
+  feed&.close
+{{/feedCalls}}
+{{#downloadCalls}}
+  stream = client.{{property}}.{{method}}{{{enclosedArguments}}}
+  puts stream.status_code
+ensure
+  stream&.close
+{{/downloadCalls}}
+end

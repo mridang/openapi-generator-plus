@@ -22,6 +22,12 @@ module Petstore::Client
         ).returns(::Petstore::Client::ApiResult[Models::Task])
       end
       def get_current_task_with_http_info(options = T.unsafe(nil)); end
+
+      sig { params(options: T.nilable(Options::GetCurrentTaskOptions)).returns(::Petstore::Client::ByteStream) }
+      def get_current_task_with_streaming_response(options = T.unsafe(nil)); end
+
+      sig { params(options: T.nilable(Options::GetCurrentTaskOptions)).returns(::Petstore::Client::BuiltRequest) }
+      def get_current_task_as_request(options = T.unsafe(nil)); end
     end
   end
 end

@@ -4912,7 +4912,6 @@ describe 'DefaultApiClientUnit' do
     stream = byte_stream_of(stream_of(server, '/items/blob'))
     _(stream.read_all).must_equal payload
     _(stream.to_s).must_equal "#<{{moduleName}}::ByteStream status_code=200 bytes_delivered=100000>"
-    _(stream.closed?).must_equal true
     assert_raises(IOError) { stream.read(1) }
   ensure
     server&.close

@@ -113,15 +113,23 @@ class LineLengthGuardTest {
     void moreThanOneThreadMarksTheFiles(@TempDir Path dir) throws IOException {
         fill(dir);
         java.util.Set<String> threads = java.util.concurrent.ConcurrentHashMap.newKeySet();
-        LineLengthGuard.enforce(dir, 5, (path, lines, index) -> {
-            threads.add(Thread.currentThread().getName());
-            try {
-                Thread.sleep(2);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-            return markAbove(lines, index);
-        }, 4);
+        /* A pool of its own: another test can hold every other worker of the shared pool, and then one worker
+         * marks all the files. The first marker waits for a second thread, so the check needs no timing. */
+        java.util.concurrent.CountDownLatch second = new java.util.concurrent.CountDownLatch(2);
+        GenerationPool.withThreads(GenerationPool.shared().parallelism() + 1, () -> {
+            LineLengthGuard.enforce(dir, 5, (path, lines, index) -> {
+                if (threads.add(Thread.currentThread().getName())) {
+                    second.countDown();
+                }
+                try {
+                    second.await(10, java.util.concurrent.TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return markAbove(lines, index);
+            }, 4);
+            return null;
+        });
         org.junit.jupiter.api.Assertions.assertTrue(threads.size() > 1, "marked on " + threads);
         org.junit.jupiter.api.Assertions.assertFalse(threads.contains(Thread.currentThread().getName()));
     }

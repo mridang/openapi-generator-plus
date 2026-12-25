@@ -1,0 +1,67 @@
+
+  /// Builds the request of [{{vendorExtensions.dartOp.methodName}}] and returns it without sending it: the
+  /// method, the URL, the headers with the credential, and the body. The arguments are those of the
+  /// operation, and the call hook is not called.
+{{#vendorExtensions.dartOp.deprecationLines}}
+  {{{.}}}
+{{/vendorExtensions.dartOp.deprecationLines}}
+  @override
+  Future<BuiltRequest> {{vendorExtensions.op.asRequestName}}({{{vendorExtensions.dartOp.requestParameters}}}) async {
+    return invokeForRequest({{vendorExtensions.dartOp.callName}}({{#vendorExtensions.dartOp.leadingArgumentNames}}{{{.}}}, {{/vendorExtensions.dartOp.leadingArgumentNames}}));
+  }
+
+  /* Checks the arguments of {{vendorExtensions.dartOp.methodName}} and describes its call. */
+  OperationCall {{vendorExtensions.dartOp.callName}}({{#vendorExtensions.dartOp.leadingParameters}}{{{.}}}, {{/vendorExtensions.dartOp.leadingParameters}}) {
+{{>api/operation_prelude}}
+
+    return atRequestUrl(OperationCall(
+      method: '{{httpMethod}}',
+      operation: '{{vendorExtensions.op.callName}}',
+      operationId: '{{{vendorExtensions.decided.opIdLiteral}}}',
+      urlTemplate: '{{{vendorExtensions.decided.opUrlTemplate}}}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [{{#vendorExtensions.dartOp.acceptedTypes}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.dartOp.acceptedTypes}}],
+{{! Optional request-content-type selector (decision H3). For an operation }}
+{{! that declares more than one request Content-Type, the caller may pass an }}
+{{! optional `requestContentType` to choose among the DECLARED types; when }}
+{{! null it defaults to the first declared type (effectiveConsumes), so }}
+{{! existing call sites keep sending the first type unchanged. Single-consume }}
+{{! operations keep the plain literal. }}
+      contentType: {{{vendorExtensions.dartOp.contentTypeExpression}}},
+{{#vendorExtensions.dartOp.rawBodyLines}}
+      {{{.}}}
+{{/vendorExtensions.dartOp.rawBodyLines}}
+      {{! security-none suppression: an operation without auth methods is }}
+      {{! declared `security: []` and must NOT inherit the client-level }}
+      {{! authenticator. Pass the `noAuth` sentinel (not `null`, which means }}
+      {{! "fall back to the client authenticator") so base_api suppresses auth }}
+      {{! entirely. A secured op passes its per-call override (`auth`, possibly }}
+      {{! null for "use the client credential") unchanged. }}
+      auth: {{vendorExtensions.dartOp.authArgument}},
+{{#vendorExtensions.dartOp.when.optionsArgument}}
+      timeout: options{{{vendorExtensions.op.optionsSafeAccess}}}.timeout,
+      callHeaders: options{{{vendorExtensions.op.optionsSafeAccess}}}.headers,
+      omitHeaders: options{{{vendorExtensions.op.optionsSafeAccess}}}.omitHeaders,
+      maxRetries: {{{vendorExtensions.dartOp.maxRetriesArgument}}},
+      shouldRetry: options{{{vendorExtensions.op.optionsSafeAccess}}}.shouldRetry,
+      rawQuery: {{{vendorExtensions.dartOp.rawQueryArgument}}},
+      extraBody: options{{{vendorExtensions.op.optionsSafeAccess}}}.rawBody,
+      requestUrl: {{{vendorExtensions.dartOp.requestUrlArgument}}},
+      cancellationToken: options{{{vendorExtensions.op.optionsSafeAccess}}}.cancellationToken,
+{{/vendorExtensions.dartOp.when.optionsArgument}}
+{{#vendorExtensions.decided.when.opStreamOnly}}
+      eventStream: {{vendorExtensions.dartOp.eventStream}},
+      streamOptions: streamOptions,
+{{/vendorExtensions.decided.when.opStreamOnly}}
+{{#vendorExtensions.dartOp.when.opHasErrorSchemaResponses}}
+      errorSchemas: const {
+{{#vendorExtensions.decided.opErrorSchemaResponses}}
+        '{{{status}}}': {{{schemaClassName}}}.fromErrorResponse,
+{{/vendorExtensions.decided.opErrorSchemaResponses}}
+      },
+{{/vendorExtensions.dartOp.when.opHasErrorSchemaResponses}}
+    ));
+  }

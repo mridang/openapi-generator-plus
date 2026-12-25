@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// TreatmentRecord Same members as PetTreatment declared in non-alphabetical order
+/// Same members as PetTreatment declared in non-alphabetical order
 public struct TreatmentRecord: Codable, @unchecked Sendable {
   /* anyOf is lossless: EVERY variant that successfully validates is retained,
      not just the first match. A payload co-satisfying several variants keeps

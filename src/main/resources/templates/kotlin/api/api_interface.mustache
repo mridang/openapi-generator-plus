@@ -4,6 +4,7 @@
 package {{package}}
 
 import {{invokerPackage}}.ApiResult
+import {{invokerPackage}}.BuiltRequest
 {{#kotlinApi.streamImports}}
 {{{.}}}
 {{/kotlinApi.streamImports}}
@@ -23,7 +24,7 @@ import {{package}}.options.{{optionsClassName}}
 {{#kotlinApi.groups}}
 /**
  * {{apiInterfaceName}} is the contract of [{{classname}}]: every operation of the {{baseName}}
- * API group and its `WithHttpInfo` variant. Depend on it instead of the class to substitute a
+ * API group and its variants. Depend on it instead of the class to substitute a
  * hand-written fake in your own tests. A fake overrides the full form of each operation; the
  * default values of the parameters live here, so an override does not restate them.
  */
@@ -40,6 +41,10 @@ interface {{apiInterfaceName}} {
 {{#vendorExtensions.kt.buffered}}
 {{>api/api_interface_buffered_call}}
 {{/vendorExtensions.kt.buffered}}
+{{>api/api_request_interface}}
+{{#vendorExtensions.decided.when.opHasStreamingResponse}}
+{{>api/api_streaming_response_interface}}
+{{/vendorExtensions.decided.when.opHasStreamingResponse}}
 {{#vendorExtensions.kt.paged}}
 {{>api/operation_pages_interface}}
 {{/vendorExtensions.kt.paged}}

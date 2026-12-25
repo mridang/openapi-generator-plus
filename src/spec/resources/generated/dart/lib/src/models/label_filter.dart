@@ -77,7 +77,7 @@ class LabelFilter {
         'Cannot serialize LabelFilter: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is LabelMatch || v is LabelNot || false)) {
       throw SerializationException(
         'Cannot serialize LabelFilter: ${v.runtimeType} is not a variant of LabelFilter',

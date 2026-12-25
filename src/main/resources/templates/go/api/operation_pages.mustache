@@ -42,7 +42,7 @@
 // {{httpMethod}} {{{path}}}
 {{#vendorExtensions.go.when.deprecations}}
 //
-// Deprecated: This operation is deprecated.
+// Deprecated: {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.go.when.deprecations}}
 func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) {{{vendorExtensions.op.pagination.paginatorType}}} {
 {{#vendorExtensions.decided.when.pagingToken}}
@@ -58,7 +58,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
 			page.{{vendorExtensions.op.pagination.goCursorField}} = cursor
-			return a.{{vendorExtensions.op.httpInfoName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageArgument}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
+			return a.{{vendorExtensions.op.httpInfoName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageArgument}}}, {{/vendorExtensions.decided.opSignatureArgs}}pageOptions(callOptions, cursor == base.{{vendorExtensions.op.pagination.goCursorField}})...)
 		},
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})
@@ -80,7 +80,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
 			page.{{vendorExtensions.op.pagination.goCursorField}} = cursor
-			return a.{{vendorExtensions.op.httpInfoName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageArgument}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
+			return a.{{vendorExtensions.op.httpInfoName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageArgument}}}, {{/vendorExtensions.decided.opSignatureArgs}}pageOptions(callOptions, cursor == base.{{vendorExtensions.op.pagination.goCursorField}})...)
 		},
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})
@@ -105,7 +105,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
 			page.{{vendorExtensions.op.pagination.goCursorField}} = cursor
-			return a.{{vendorExtensions.op.httpInfoName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageArgument}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
+			return a.{{vendorExtensions.op.httpInfoName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageArgument}}}, {{/vendorExtensions.decided.opSignatureArgs}}pageOptions(callOptions, cursor == base.{{vendorExtensions.op.pagination.goCursorField}})...)
 		},
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})
@@ -125,7 +125,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
 			page.{{vendorExtensions.op.pagination.goCursorField}} = cursor
-			return a.{{vendorExtensions.op.httpInfoName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageArgument}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
+			return a.{{vendorExtensions.op.httpInfoName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageArgument}}}, {{/vendorExtensions.decided.opSignatureArgs}}pageOptions(callOptions, cursor == base.{{vendorExtensions.op.pagination.goCursorField}})...)
 		},
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})

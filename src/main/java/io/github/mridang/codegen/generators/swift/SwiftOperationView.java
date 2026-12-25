@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.swift;
 
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
@@ -340,7 +341,12 @@ public final class SwiftOperationView {
         return pagination instanceof Map && OptionalBlock.isSet(((Map<?, ?>) pagination).get("isUrlPaged"));
     }
 
-    /** One item when the request goes to the path of the operation. */
+    /**
+     * One item when the request goes to the path of the operation.
+     *
+     * @deprecated no template reads it any more; {@link #pageUrlParameter()} and {@link #pageUrlArgument()} replaced it.
+     */
+    @Deprecated
     public boolean plainRequests() {
         return !urlPaged();
     }
@@ -446,7 +452,8 @@ public final class SwiftOperationView {
     /** How a field of the options argument is reached, when the signature has the argument. */
     public List<Map<String, Object>> optionsArguments() {
         return OptionalBlock.isSet(decorators.get("hasOptionsObject")) ? List.of(Map.of(
-                "optionsMember", optionsMember(), "maxRetries", maxRetriesArgument(), "rawQuery", rawQueryArgument())) : List.of();
+                "optionsMember", optionsMember(), "maxRetries", maxRetriesArgument(), "rawQuery", rawQueryArgument(),
+                "requestUrl", requestUrlArgument())) : List.of();
     }
 
     /** How a field of the options argument is reached. */
@@ -481,6 +488,51 @@ public final class SwiftOperationView {
         return (pageRequests() ? "pageURL != nil ? nil : " : "") + optionsMember() + "rawQuery";
     }
 
+    /** The request URL argument: the URL a page named when the request goes to a page, then the options' own. */
+    private String requestUrlArgument() {
+        return (pageRequests() ? "pageURL ?? " : "") + optionsMember() + "requestUrl";
+    }
+
+    /** The name of the private method that checks the arguments of the operation and describes its call. */
+    public String paramsName() {
+        final String method = Objects.toString(decorators.get("helperName"), operation.operationId);
+        return method.substring(0, 1).toLowerCase(java.util.Locale.ROOT) + method.substring(1) + "Params";
+    }
+
+    /** The page URL parameter of the method that describes a call, when the request may go to the URL a page named. */
+    public String pageUrlParameter() {
+        return pageRequests() ? ", pageURL: String? = nil" : "";
+    }
+
+    /** The page URL passed to the method that describes a call, when the request may go to the URL a page named. */
+    public String pageUrlArgument() {
+        return pageRequests() ? ", pageURL: pageURL" : "";
+    }
+
+    private String ofStream(String text) {
+        return OptionalBlock.isSet(decorators.get("streamOnly")) ? text : "";
+    }
+
+    /** The stream settings parameter that ends a signature, for an operation that only streams; nothing otherwise. */
+    public String streamOptionsParameter() {
+        return ofStream(afterSignature() + "streamOptions: StreamOptions? = nil");
+    }
+
+    /** The stream settings requirement of a protocol, for an operation that only streams; nothing otherwise. */
+    public String streamOptionsRequirement() {
+        return ofStream(afterSignature() + "streamOptions: StreamOptions?");
+    }
+
+    /** The stream settings the extension leaves out, for an operation that only streams; nothing otherwise. */
+    public String streamOptionsNil() {
+        return ofStream(afterSignature() + "streamOptions: nil");
+    }
+
+    /** The stream settings passed to the method that builds a request, for an operation that only streams. */
+    public String streamOptionsArgument() {
+        return ofStream(", streamOptions: streamOptions");
+    }
+
 
     /** The error responses that have a schema, each with what follows it in the dictionary. */
     public List<Map<String, Object>> errorSchemas() {
@@ -498,6 +550,11 @@ public final class SwiftOperationView {
 
     private List<String> lineOf(@Nullable Object value) {
         return OptionalBlock.of(OptionalBlock.isSet(value) ? line.apply(String.valueOf(value)) : null);
+    }
+
+    /** The summary of the method that returns the full result, as one line of a doc comment. */
+    public String httpInfoSummary() {
+        return line.apply(OperationProse.withHttpInfo(operation.summary, operation.operationId));
     }
 
     /** The summary as one line of a doc comment, when there is one. */
@@ -548,7 +605,7 @@ public final class SwiftOperationView {
             final String doc = described
                     ? line.apply(DocText.Unescape.DOUBLE_QUOTED.apply(p.description))
                     : p.isPathParam ? "The " + p.paramName + " path parameter." : "The request body.";
-            docs.add(Map.of("paramName", p.paramName, "doc", doc));
+            docs.add(Map.of("paramName", p.paramName, "doc", doc + (described ? OperationProse.parameterNote(p) : "")));
         }
         return docs;
     }
@@ -559,21 +616,23 @@ public final class SwiftOperationView {
         for (final Item argument : signature()) {
             final DecidedArgumentSlot slot = (DecidedArgumentSlot) Objects.requireNonNull(argument.get("decidedSlot"));
             if (slot.slotOptions()) {
-                docs.add("options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and "
-                        + "`rawBody`) and, where the operation has them, its query, header, form and cookie "
-                        + "parameters.");
+                docs.add("options: " + ((DecidedOperationView) Objects.requireNonNull(
+                        operation.vendorExtensions.get("decided"))).opOptionsDoc());
             }
             if (slot.slotServer()) {
-                docs.add("server: Optional per-operation server override.");
+                docs.add("server: " + OperationProse.server("nil"));
             }
         }
         return docs;
     }
 
-    /** The named examples of the parameters, in declaration order. */
+    /** The named examples of the path parameters and of the body, in declaration order. */
     public List<Map<String, Object>> namedExamples() {
         final List<Map<String, Object>> examples = new ArrayList<>();
         for (final CodegenParameter p : operation.allParams) {
+            if (!p.isPathParam && !p.isBodyParam) {
+                continue;
+            }
             final Object decided = p.vendorExtensions.get("decided");
             if (!(decided instanceof DecidedParameter decidedParameter)) {
                 continue;
@@ -842,7 +901,8 @@ public final class SwiftOperationView {
     /** The availability attribute of the operation, as a list of one item when the operation is deprecated. */
     public List<String> deprecationLines() {
         return deprecations()
-                ? List.of("@available(*, deprecated, message: \"This operation is deprecated.\")")
+                ? List.of("@available(*, deprecated, message: \""
+                        + DecidedOperationView.of(operation).opDeprecationLiteral() + "\")")
                 : List.of();
     }
 
