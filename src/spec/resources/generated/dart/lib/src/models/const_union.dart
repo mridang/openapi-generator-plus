@@ -58,7 +58,7 @@ class ConstUnion {
         'Cannot serialize ConstUnion: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is ConstChildA || v is ConstChildB || false)) {
       throw SerializationException(
         'Cannot serialize ConstUnion: ${v.runtimeType} is not a variant of ConstUnion',

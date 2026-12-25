@@ -48,7 +48,7 @@ public class TasksApi : BaseApi, ITasksApi
     /// <summary>
     ///
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[global::PetstoreClient.Models.Task]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -85,9 +85,9 @@ public class TasksApi : BaseApi, ITasksApi
     }
 
     /// <summary>
-    ///  (with HTTP info)
+    /// The GetCurrentTask operation, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>

@@ -1137,6 +1137,20 @@ func call(client: Client) async throws {
 }
 ```
 
+### `exportShelves`
+
+`GET /store/shelf-export`
+
+Export the shelves, answering with the file or with the receipt of an export that was accepted
+
+```swift file
+import PetstoreClient
+
+func call(client: Client) async throws {
+    _ = try await client.store.exportShelves()
+}
+```
+
 ### `followOrders`
 
 `GET /store/orders/feed`

@@ -139,7 +139,7 @@ public interface PetApiInterface {
    * Add a new pet to the store
    *
    * @param pet Create a new pet in the store (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -147,10 +147,10 @@ public interface PetApiInterface {
   Pet addPet(Pet pet, @Nullable AddPetOptions options);
 
   /**
-   * Add a new pet to the store
+   * Add a new pet to the store, with its status code, headers and body.
    *
    * @param pet Create a new pet in the store (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -196,19 +196,19 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param petLabel (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
   void addPetLabel(Long petId, PetLabel petLabel, @Nullable AddPetLabelOptions options);
 
   /**
-   * Add a label to a pet Adds one label to the pet. The same body is accepted as JSON or as an
-   * application/x-www-form-urlencoded form.
+   * Add a label to a pet, with its status code, headers and body. Adds one label to the pet. The
+   * same body is accepted as JSON or as an application/x-www-form-urlencoded form.
    *
    * @param petId (required)
    * @param petLabel (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -221,18 +221,20 @@ public interface PetApiInterface {
    * application/x-www-form-urlencoded form.
    *
    * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
   void addPetLabelForm(Long petId, AddPetLabelFormOptions options);
 
   /**
-   * Add a label to a pet Adds one label to the pet. The same body is accepted as JSON or as an
-   * application/x-www-form-urlencoded form.
+   * Add a label to a pet, with its status code, headers and body. Adds one label to the pet. The
+   * same body is accepted as JSON or as an application/x-www-form-urlencoded form.
    *
    * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -244,7 +246,8 @@ public interface PetApiInterface {
    * metadata part is serialised as JSON within the multipart body.
    *
    * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code List<Photo>}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -252,11 +255,13 @@ public interface PetApiInterface {
   List<Photo> addPetPhotos(Long petId, AddPetPhotosOptions options);
 
   /**
-   * Add photos to the pet's gallery Uploads one or more photos with structured metadata. The
-   * metadata part is serialised as JSON within the multipart body.
+   * Add photos to the pet's gallery, with its status code, headers and body. Uploads one or more
+   * photos with structured metadata. The metadata part is serialised as JSON within the multipart
+   * body.
    *
    * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code List<Photo>}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -301,7 +306,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param petTreatment (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code PetTreatment}
    * @throws ApiException if fails to make API call
    */
@@ -309,11 +314,11 @@ public interface PetApiInterface {
       Long petId, PetTreatment petTreatment, @Nullable AddPetTreatmentOptions options);
 
   /**
-   * Record a treatment for a pet
+   * Record a treatment for a pet, with its status code, headers and body.
    *
    * @param petId (required)
    * @param petTreatment (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code PetTreatment}
    * @throws ApiException if fails to make API call
    */
@@ -353,16 +358,19 @@ public interface PetApiInterface {
    * Appends a note to a pet, where every option is optional and the body is a form
    *
    * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @throws ApiException if fails to make API call
    */
   void appendPetNote(Long petId, @Nullable AppendPetNoteOptions options);
 
   /**
-   * Appends a note to a pet, where every option is optional and the body is a form
+   * Appends a note to a pet, where every option is optional and the body is a form, with its status
+   * code, headers and body.
    *
    * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -373,18 +381,20 @@ public interface PetApiInterface {
    * subtype other than form-data must reach the transport.
    *
    * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
   ApiResponse attachPetFiles(Long petId, AttachPetFilesOptions options);
 
   /**
-   * Attach files in a multipart/mixed request Declares multipart/mixed so a declared multipart
-   * subtype other than form-data must reach the transport.
+   * Attach files in a multipart/mixed request, with its status code, headers and body. Declares
+   * multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
    *
    * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
@@ -396,19 +406,22 @@ public interface PetApiInterface {
    * caller supplies (D298), and one header whose value the document fixes.
    *
    * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
   ApiResponse attachPetImage(Long petId, AttachPetImageOptions options);
 
   /**
-   * Upload an image whose content type the caller chooses The image part lists two content types,
-   * so the caller picks one (D297). The note part has a header with no fixed value, which the
-   * caller supplies (D298), and one header whose value the document fixes.
+   * Upload an image whose content type the caller chooses, with its status code, headers and body.
+   * The image part lists two content types, so the caller picks one (D297). The note part has a
+   * header with no fixed value, which the caller supplies (D298), and one header whose value the
+   * document fixes.
    *
    * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
@@ -448,17 +461,17 @@ public interface PetApiInterface {
    * Create an adoption request Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
    *
    * @param adoption (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Adoption}
    * @throws ApiException if fails to make API call
    */
   Adoption createAdoption(Adoption adoption, @Nullable CreateAdoptionOptions options);
 
   /**
-   * Create an adoption request
+   * Create an adoption request, with its status code, headers and body.
    *
    * @param adoption (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Adoption}
    * @throws ApiException if fails to make API call
    */
@@ -500,17 +513,19 @@ public interface PetApiInterface {
    * Deletes a pet Requires the OAuth scopes `pets:write` of `machineAuth`.
    *
    * @param petId Pet id to delete (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    */
   void deletePet(Long petId, @Nullable DeletePetOptions options);
 
   /**
-   * Deletes a pet
+   * Deletes a pet, with its status code, headers and body.
    *
    * @param petId Pet id to delete (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -557,7 +572,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param documentId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -566,12 +581,13 @@ public interface PetApiInterface {
       Long petId, Long documentId, @Nullable DownloadPetDocumentOptions options);
 
   /**
-   * Download a vet document Returns the raw document bytes as an octet-stream. The original MIME
-   * type is communicated via the Content-Type response header.
+   * Download a vet document, with its status code, headers and body. Returns the raw document bytes
+   * as an octet-stream. The original MIME type is communicated via the Content-Type response
+   * header.
    *
    * @param petId (required)
    * @param documentId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -613,17 +629,17 @@ public interface PetApiInterface {
    * List pets born on a given date
    *
    * @param bornOn Date of birth to match (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
    */
   List<Pet> findPetsBornOn(LocalDate bornOn, @Nullable FindPetsBornOnOptions options);
 
   /**
-   * List pets born on a given date
+   * List pets born on a given date, with its status code, headers and body.
    *
    * @param bornOn Date of birth to match (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
    */
@@ -665,7 +681,8 @@ public interface PetApiInterface {
   /**
    * Finds Pets by status
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -678,9 +695,10 @@ public interface PetApiInterface {
   List<Pet> findPetsByStatus(@Nullable FindPetsByStatusOptions options);
 
   /**
-   * Finds Pets by status
+   * Finds Pets by status, with its status code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -696,7 +714,7 @@ public interface PetApiInterface {
    * Get external pet info
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -705,10 +723,10 @@ public interface PetApiInterface {
   }
 
   /**
-   * Get external pet info
+   * Get external pet info, with its status code, headers and body.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -751,8 +769,8 @@ public interface PetApiInterface {
    * Get external pet info
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param server the server to send the request to, or {@code null} for the default
+   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param server The server to send the request to, or {@code null} for the default.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -762,11 +780,11 @@ public interface PetApiInterface {
       @Nullable GetExternalPetInfoOptions options);
 
   /**
-   * Get external pet info
+   * Get external pet info, with its status code, headers and body.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param server the server to send the request to, or {@code null} for the default
+   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param server The server to send the request to, or {@code null} for the default.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -779,7 +797,7 @@ public interface PetApiInterface {
    * Get multi-server pet info
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -788,10 +806,10 @@ public interface PetApiInterface {
   }
 
   /**
-   * Get multi-server pet info
+   * Get multi-server pet info, with its status code, headers and body.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -834,8 +852,8 @@ public interface PetApiInterface {
    * Get multi-server pet info
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param server the server to send the request to, or {@code null} for the default
+   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param server The server to send the request to, or {@code null} for the default.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -845,11 +863,11 @@ public interface PetApiInterface {
       @Nullable GetMultiServerPetInfoOptions options);
 
   /**
-   * Get multi-server pet info
+   * Get multi-server pet info, with its status code, headers and body.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param server the server to send the request to, or {@code null} for the default
+   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param server The server to send the request to, or {@code null} for the default.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -894,7 +912,7 @@ public interface PetApiInterface {
    * Get the pet's profile photo Returns the raw image bytes of the pet's current avatar.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -902,10 +920,11 @@ public interface PetApiInterface {
   ByteStream getPetAvatar(Long petId, @Nullable GetPetAvatarOptions options);
 
   /**
-   * Get the pet's profile photo Returns the raw image bytes of the pet's current avatar.
+   * Get the pet's profile photo, with its status code, headers and body. Returns the raw image
+   * bytes of the pet's current avatar.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -949,7 +968,7 @@ public interface PetApiInterface {
    * for embedding directly in mobile UI without a separate image request.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code byte[]}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -957,11 +976,12 @@ public interface PetApiInterface {
   byte[] getPetAvatarThumbnail(Long petId, @Nullable GetPetAvatarThumbnailOptions options);
 
   /**
-   * Get the pet's avatar thumbnail as base64 Returns a compact base64-encoded thumbnail suitable
-   * for embedding directly in mobile UI without a separate image request.
+   * Get the pet's avatar thumbnail as base64, with its status code, headers and body. Returns a
+   * compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a
+   * separate image request.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code byte[]}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -974,9 +994,11 @@ public interface PetApiInterface {
    *
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
    *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
-   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42} Example — Any id
-   *     of a list kept in C:\{@literal u}sers\Nina or under *{@literal /}*: {@code 7}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   *     Example — Small breed ID (A common small-breed pet identifier): {@code 1} Example — Large
+   *     breed ID (A common large-breed pet identifier): {@code 42} Example — Any id of a list kept
+   *     in C:\{@literal u}sers\Nina or under *{@literal /}* (An id read from C:\{@literal
+   *     u}sers\Nina, whatever the type *{@literal /}* is): {@code 7}
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -989,13 +1011,15 @@ public interface PetApiInterface {
   }
 
   /**
-   * Find pet by ID Returns a single pet
+   * Find pet by ID, with its status code, headers and body. Returns a single pet
    *
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
    *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
-   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42} Example — Any id
-   *     of a list kept in C:\{@literal u}sers\Nina or under *{@literal /}*: {@code 7}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   *     Example — Small breed ID (A common small-breed pet identifier): {@code 1} Example — Large
+   *     breed ID (A common large-breed pet identifier): {@code 42} Example — Any id of a list kept
+   *     in C:\{@literal u}sers\Nina or under *{@literal /}* (An id read from C:\{@literal
+   *     u}sers\Nina, whatever the type *{@literal /}* is): {@code 7}
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1016,8 +1040,10 @@ public interface PetApiInterface {
    *
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
    *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
-   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42} Example — Any id
-   *     of a list kept in C:\{@literal u}sers\Nina or under *{@literal /}*: {@code 7}
+   *     Example — Small breed ID (A common small-breed pet identifier): {@code 1} Example — Large
+   *     breed ID (A common large-breed pet identifier): {@code 42} Example — Any id of a list kept
+   *     in C:\{@literal u}sers\Nina or under *{@literal /}* (An id read from C:\{@literal
+   *     u}sers\Nina, whatever the type *{@literal /}* is): {@code 7}
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1037,8 +1063,10 @@ public interface PetApiInterface {
    *
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
    *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
-   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42} Example — Any id
-   *     of a list kept in C:\{@literal u}sers\Nina or under *{@literal /}*: {@code 7}
+   *     Example — Small breed ID (A common small-breed pet identifier): {@code 1} Example — Large
+   *     breed ID (A common large-breed pet identifier): {@code 42} Example — Any id of a list kept
+   *     in C:\{@literal u}sers\Nina or under *{@literal /}* (An id read from C:\{@literal
+   *     u}sers\Nina, whatever the type *{@literal /}* is): {@code 7}
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1054,10 +1082,12 @@ public interface PetApiInterface {
    *
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
    *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
-   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42} Example — Any id
-   *     of a list kept in C:\{@literal u}sers\Nina or under *{@literal /}*: {@code 7}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param server the server to send the request to, or {@code null} for the default
+   *     Example — Small breed ID (A common small-breed pet identifier): {@code 1} Example — Large
+   *     breed ID (A common large-breed pet identifier): {@code 42} Example — Any id of a list kept
+   *     in C:\{@literal u}sers\Nina or under *{@literal /}* (An id read from C:\{@literal
+   *     u}sers\Nina, whatever the type *{@literal /}* is): {@code 7}
+   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param server The server to send the request to, or {@code null} for the default.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1069,14 +1099,16 @@ public interface PetApiInterface {
       Long petId, @Nullable PetApi.GetPetByIdServer server, @Nullable GetPetByIdOptions options);
 
   /**
-   * Find pet by ID Returns a single pet
+   * Find pet by ID, with its status code, headers and body. Returns a single pet
    *
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
    *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
-   *     Example — Small breed ID: {@code 1} Example — Large breed ID: {@code 42} Example — Any id
-   *     of a list kept in C:\{@literal u}sers\Nina or under *{@literal /}*: {@code 7}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param server the server to send the request to, or {@code null} for the default
+   *     Example — Small breed ID (A common small-breed pet identifier): {@code 1} Example — Large
+   *     breed ID (A common large-breed pet identifier): {@code 42} Example — Any id of a list kept
+   *     in C:\{@literal u}sers\Nina or under *{@literal /}* (An id read from C:\{@literal
+   *     u}sers\Nina, whatever the type *{@literal /}* is): {@code 7}
+   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param server The server to send the request to, or {@code null} for the default.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1091,17 +1123,20 @@ public interface PetApiInterface {
    * Look up a pet by name (simple string path param + required query)
    *
    * @param name (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
   Pet getPetByName(String name, GetPetByNameOptions options);
 
   /**
-   * Look up a pet by name (simple string path param + required query)
+   * Look up a pet by name (simple string path param + required query), with its status code,
+   * headers and body.
    *
    * @param name (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -1110,16 +1145,19 @@ public interface PetApiInterface {
   /**
    * Look up a pet by note (required query parameters whose value may be null)
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
   Pet getPetByNote(GetPetByNoteOptions options);
 
   /**
-   * Look up a pet by note (required query parameters whose value may be null)
+   * Look up a pet by note (required query parameters whose value may be null), with its status
+   * code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -1164,7 +1202,7 @@ public interface PetApiInterface {
    * be removed without notice.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code PetPassport}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1172,13 +1210,13 @@ public interface PetApiInterface {
   PetPassport getPetPassport(Long petId, @Nullable GetPetPassportOptions options);
 
   /**
-   * Get the pet's passport Returns a single JSON document combining the pet's profile with an
-   * embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile
-   * clients that prefer a single-request workflow. Pre-release (beta): this operation can change or
-   * be removed without notice.
+   * Get the pet's passport, with its status code, headers and body. Returns a single JSON document
+   * combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each
+   * passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release
+   * (beta): this operation can change or be removed without notice.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code PetPassport}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1226,7 +1264,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param photoId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1234,12 +1272,12 @@ public interface PetApiInterface {
   ByteStream getPetPhoto(Long petId, Long photoId, @Nullable GetPetPhotoOptions options);
 
   /**
-   * Get a photo or its metadata Returns the raw image bytes or JSON metadata depending on the
-   * Accept header sent by the client.
+   * Get a photo or its metadata, with its status code, headers and body. Returns the raw image
+   * bytes or JSON metadata depending on the Accept header sent by the client.
    *
    * @param petId (required)
    * @param photoId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1287,7 +1325,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param photoId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1295,12 +1333,12 @@ public interface PetApiInterface {
   ByteStream getPetPhotoJpeg(Long petId, Long photoId, @Nullable GetPetPhotoJpegOptions options);
 
   /**
-   * Get a photo or its metadata Returns the raw image bytes or JSON metadata depending on the
-   * Accept header sent by the client.
+   * Get a photo or its metadata, with its status code, headers and body. Returns the raw image
+   * bytes or JSON metadata depending on the Accept header sent by the client.
    *
    * @param petId (required)
    * @param photoId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1348,7 +1386,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param photoId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1356,12 +1394,12 @@ public interface PetApiInterface {
   ByteStream getPetPhotoPng(Long petId, Long photoId, @Nullable GetPetPhotoPngOptions options);
 
   /**
-   * Get a photo or its metadata Returns the raw image bytes or JSON metadata depending on the
-   * Accept header sent by the client.
+   * Get a photo or its metadata, with its status code, headers and body. Returns the raw image
+   * bytes or JSON metadata depending on the Accept header sent by the client.
    *
    * @param petId (required)
    * @param photoId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1377,7 +1415,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param asOf Summary date, sent as a matrix-style path segment (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code String}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1385,14 +1424,16 @@ public interface PetApiInterface {
   String getPetSummary(Long petId, LocalDate asOf, GetPetSummaryOptions options);
 
   /**
-   * Get a {@literal <}plain{@literal >} "text" summary {@literal &} it's short Returns '''plain'''
-   * text for /pets/#{id} and {@literal <}b{@literal >} {@literal &} "c" it's done
+   * Get a {@literal <}plain{@literal >} "text" summary {@literal &} it's short, with its status
+   * code, headers and body. Returns '''plain''' text for /pets/#{id} and {@literal <}b{@literal >}
+   * {@literal &} "c" it's done
    *
    * <p>Response 200 example: Example {@code hello}
    *
    * @param petId (required)
    * @param asOf Summary date, sent as a matrix-style path segment (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code String}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1437,18 +1478,20 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param tagName (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
   Pet getPetTag(Long petId, String tagName, @Nullable GetPetTagOptions options);
 
   /**
-   * Get a tag for a pet
+   * Get a tag for a pet, with its status code, headers and body.
    *
    * @param petId (required)
    * @param tagName (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -1459,7 +1502,7 @@ public interface PetApiInterface {
    * Get staging pet info
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -1468,10 +1511,10 @@ public interface PetApiInterface {
   }
 
   /**
-   * Get staging pet info
+   * Get staging pet info, with its status code, headers and body.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -1514,8 +1557,8 @@ public interface PetApiInterface {
    * Get staging pet info
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param server the server to send the request to, or {@code null} for the default
+   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param server The server to send the request to, or {@code null} for the default.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -1525,11 +1568,11 @@ public interface PetApiInterface {
       @Nullable GetStagingPetInfoOptions options);
 
   /**
-   * Get staging pet info
+   * Get staging pet info, with its status code, headers and body.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param server the server to send the request to, or {@code null} for the default
+   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param server The server to send the request to, or {@code null} for the default.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -1569,16 +1612,19 @@ public interface PetApiInterface {
   /**
    * Lists archived pets; it looks paged, and the generator option says it is not
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code PetArchivePage}
    * @throws ApiException if fails to make API call
    */
   PetArchivePage listPetArchive(@Nullable ListPetArchiveOptions options);
 
   /**
-   * Lists archived pets; it looks paged, and the generator option says it is not
+   * Lists archived pets; it looks paged, and the generator option says it is not, with its status
+   * code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code PetArchivePage}
    * @throws ApiException if fails to make API call
    */
@@ -1615,16 +1661,19 @@ public interface PetApiInterface {
   /**
    * Lists the pet catalog one page at a time with a next-cursor token
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code PetCatalogPage}
    * @throws ApiException if fails to make API call
    */
   PetCatalogPage listPetCatalog(@Nullable ListPetCatalogOptions options);
 
   /**
-   * Lists the pet catalog one page at a time with a next-cursor token
+   * Lists the pet catalog one page at a time with a next-cursor token, with its status code,
+   * headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code PetCatalogPage}
    * @throws ApiException if fails to make API call
    */
@@ -1637,7 +1686,8 @@ public interface PetApiInterface {
    * item or a page, and each next page is requested only when you ask for more. Every page is an
    * ordinary call of {@link #listPetCatalogWithHttpInfo}, with the same options on each page.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the paginator over the items
    */
   Paginator<Pet, String> listPetCatalogPages(@Nullable ListPetCatalogOptions options);
@@ -1685,16 +1735,19 @@ public interface PetApiInterface {
   /**
    * Lists pet events; only the generator option says it is paged
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code PetEventPage}
    * @throws ApiException if fails to make API call
    */
   PetEventPage listPetEvents(@Nullable ListPetEventsOptions options);
 
   /**
-   * Lists pet events; only the generator option says it is paged
+   * Lists pet events; only the generator option says it is paged, with its status code, headers and
+   * body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code PetEventPage}
    * @throws ApiException if fails to make API call
    */
@@ -1707,7 +1760,8 @@ public interface PetApiInterface {
    * item or a page, and each next page is requested only when you ask for more. Every page is an
    * ordinary call of {@link #listPetEventsWithHttpInfo}, with the same options on each page.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the paginator over the items
    */
   Paginator<String, String> listPetEventsPages(@Nullable ListPetEventsOptions options);
@@ -1755,16 +1809,19 @@ public interface PetApiInterface {
   /**
    * Lists the pet feed one page at a time with a Link header
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
    */
   List<Pet> listPetFeed(@Nullable ListPetFeedOptions options);
 
   /**
-   * Lists the pet feed one page at a time with a Link header
+   * Lists the pet feed one page at a time with a Link header, with its status code, headers and
+   * body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
    */
@@ -1777,7 +1834,8 @@ public interface PetApiInterface {
    * item or a page, and each next page is requested only when you ask for more. Every page is an
    * ordinary call of {@link #listPetFeedWithHttpInfo}, with the same options on each page.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the paginator over the items
    */
   Paginator<Pet, Void> listPetFeedPages(@Nullable ListPetFeedOptions options);
@@ -1825,16 +1883,19 @@ public interface PetApiInterface {
   /**
    * Finds pets and their owners; two lists make it ambiguous, so it is not paged
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code PetMatchPage}
    * @throws ApiException if fails to make API call
    */
   PetMatchPage listPetMatches(@Nullable ListPetMatchesOptions options);
 
   /**
-   * Finds pets and their owners; two lists make it ambiguous, so it is not paged
+   * Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status
+   * code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code PetMatchPage}
    * @throws ApiException if fails to make API call
    */
@@ -1871,16 +1932,18 @@ public interface PetApiInterface {
   /**
    * Lists pets with the URL of the next page in the body
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code PetNextUrlPage}
    * @throws ApiException if fails to make API call
    */
   PetNextUrlPage listPetNextUrl(@Nullable ListPetNextUrlOptions options);
 
   /**
-   * Lists pets with the URL of the next page in the body
+   * Lists pets with the URL of the next page in the body, with its status code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code PetNextUrlPage}
    * @throws ApiException if fails to make API call
    */
@@ -1893,7 +1956,8 @@ public interface PetApiInterface {
    * item or a page, and each next page is requested only when you ask for more. Every page is an
    * ordinary call of {@link #listPetNextUrlWithHttpInfo}, with the same options on each page.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the paginator over the items
    */
   Paginator<Pet, Void> listPetNextUrlPages(@Nullable ListPetNextUrlOptions options);
@@ -1941,16 +2005,19 @@ public interface PetApiInterface {
   /**
    * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code PetNotePage}
    * @throws ApiException if fails to make API call
    */
   PetNotePage listPetNotes(@Nullable ListPetNotesOptions options);
 
   /**
-   * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
+   * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its
+   * status code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code PetNotePage}
    * @throws ApiException if fails to make API call
    */
@@ -1963,7 +2030,8 @@ public interface PetApiInterface {
    * item or a page, and each next page is requested only when you ask for more. Every page is an
    * ordinary call of {@link #listPetNotesWithHttpInfo}, with the same options on each page.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the paginator over the items
    */
   Paginator<String, String> listPetNotesPages(@Nullable ListPetNotesOptions options);
@@ -2011,16 +2079,19 @@ public interface PetApiInterface {
   /**
    * Lists pets by offset and limit; the list ends on an empty page
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code PetOffsetPage}
    * @throws ApiException if fails to make API call
    */
   PetOffsetPage listPetOffsets(@Nullable ListPetOffsetsOptions options);
 
   /**
-   * Lists pets by offset and limit; the list ends on an empty page
+   * Lists pets by offset and limit; the list ends on an empty page, with its status code, headers
+   * and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code PetOffsetPage}
    * @throws ApiException if fails to make API call
    */
@@ -2033,7 +2104,8 @@ public interface PetApiInterface {
    * item or a page, and each next page is requested only when you ask for more. Every page is an
    * ordinary call of {@link #listPetOffsetsWithHttpInfo}, with the same options on each page.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the paginator over the items
    */
   Paginator<Pet, Integer> listPetOffsetsPages(@Nullable ListPetOffsetsOptions options);
@@ -2081,16 +2153,19 @@ public interface PetApiInterface {
   /**
    * Lists pets one numbered page at a time; the list ends on an empty page
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code PetPageNumberPage}
    * @throws ApiException if fails to make API call
    */
   PetPageNumberPage listPetPageNumbers(@Nullable ListPetPageNumbersOptions options);
 
   /**
-   * Lists pets one numbered page at a time; the list ends on an empty page
+   * Lists pets one numbered page at a time; the list ends on an empty page, with its status code,
+   * headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code PetPageNumberPage}
    * @throws ApiException if fails to make API call
    */
@@ -2104,7 +2179,8 @@ public interface PetApiInterface {
    * item or a page, and each next page is requested only when you ask for more. Every page is an
    * ordinary call of {@link #listPetPageNumbersWithHttpInfo}, with the same options on each page.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the paginator over the items
    */
   Paginator<Pet, Integer> listPetPageNumbersPages(@Nullable ListPetPageNumbersOptions options);
@@ -2152,16 +2228,19 @@ public interface PetApiInterface {
   /**
    * Lists pets after the id of the last one; the has_more flag says when the list ends
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code PetAfterPage}
    * @throws ApiException if fails to make API call
    */
   PetAfterPage listPetsAfter(@Nullable ListPetsAfterOptions options);
 
   /**
-   * Lists pets after the id of the last one; the has_more flag says when the list ends
+   * Lists pets after the id of the last one; the has_more flag says when the list ends, with its
+   * status code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code PetAfterPage}
    * @throws ApiException if fails to make API call
    */
@@ -2174,7 +2253,8 @@ public interface PetApiInterface {
    * item or a page, and each next page is requested only when you ask for more. Every page is an
    * ordinary call of {@link #listPetsAfterWithHttpInfo}, with the same options on each page.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the paginator over the items
    */
   Paginator<Pet, String> listPetsAfterPages(@Nullable ListPetsAfterOptions options);
@@ -2224,16 +2304,16 @@ public interface PetApiInterface {
    * Post a note in either JSON or XML
    *
    * @param postNoteRequest (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    */
   void postNote(PostNoteRequest postNoteRequest, @Nullable PostNoteOptions options);
 
   /**
-   * Post a note in either JSON or XML
+   * Post a note in either JSON or XML, with its status code, headers and body.
    *
    * @param postNoteRequest (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -2273,16 +2353,16 @@ public interface PetApiInterface {
    * Post a note in either JSON or XML
    *
    * @param postNoteRequest (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    */
   void postNoteXml(PostNoteRequest postNoteRequest, @Nullable PostNoteXmlOptions options);
 
   /**
-   * Post a note in either JSON or XML
+   * Post a note in either JSON or XML, with its status code, headers and body.
    *
    * @param postNoteRequest (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -2326,7 +2406,7 @@ public interface PetApiInterface {
    * requires pets:write of the same scheme. Requires the OAuth scopes `pets:read` of `machineAuth`.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2334,11 +2414,11 @@ public interface PetApiInterface {
   Pet readPetAsMachine(Long petId, @Nullable ReadPetAsMachineOptions options);
 
   /**
-   * Reads a pet as a machine client Requires the pets:read scope of the machine scheme; deletePet
-   * requires pets:write of the same scheme.
+   * Reads a pet as a machine client, with its status code, headers and body. Requires the pets:read
+   * scope of the machine scheme; deletePet requires pets:write of the same scheme.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2403,7 +2483,7 @@ public interface PetApiInterface {
    * @param
    *     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
    *     (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    */
   void recordPetCatalogEntry(
@@ -2414,13 +2494,13 @@ public interface PetApiInterface {
 
   /**
    * Records a catalog entry whose model name is long enough to exceed 140 columns when fully
-   * qualified
+   * qualified, with its status code, headers and body.
    *
    * @param petId (required)
    * @param
    *     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
    *     (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -2434,16 +2514,19 @@ public interface PetApiInterface {
    * Registers a callback for a pet, with a uri query parameter and a required uri form field
    *
    * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @throws ApiException if fails to make API call
    */
   void registerPetWebhook(Long petId, RegisterPetWebhookOptions options);
 
   /**
-   * Registers a callback for a pet, with a uri query parameter and a required uri form field
+   * Registers a callback for a pet, with a uri query parameter and a required uri form field, with
+   * its status code, headers and body.
    *
    * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -2454,7 +2537,8 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param petLabel (optional)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
@@ -2462,11 +2546,12 @@ public interface PetApiInterface {
       Long petId, SchedulePetReminderOptions options, @Nullable PetLabel petLabel);
 
   /**
-   * Schedule a reminder for a pet
+   * Schedule a reminder for a pet, with its status code, headers and body.
    *
    * @param petId (required)
    * @param petLabel (optional)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2478,7 +2563,8 @@ public interface PetApiInterface {
    * Searches pets by owner; a required query sits beside optional array filters, and the list is
    * paged
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code PetNotePage}
    * @throws ApiException if fails to make API call
    */
@@ -2486,9 +2572,10 @@ public interface PetApiInterface {
 
   /**
    * Searches pets by owner; a required query sits beside optional array filters, and the list is
-   * paged
+   * paged, with its status code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code PetNotePage}
    * @throws ApiException if fails to make API call
    */
@@ -2502,7 +2589,8 @@ public interface PetApiInterface {
    * item or a page, and each next page is requested only when you ask for more. Every page is an
    * ordinary call of {@link #searchPetsByOwnerWithHttpInfo}, with the same options on each page.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the paginator over the items
    */
   Paginator<String, String> searchPetsByOwnerPages(SearchPetsByOwnerOptions options);
@@ -2549,7 +2637,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param setPetAvatarRequest (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
@@ -2557,14 +2645,14 @@ public interface PetApiInterface {
       Long petId, SetPetAvatarRequest setPetAvatarRequest, @Nullable SetPetAvatarOptions options);
 
   /**
-   * Set the pet's profile photo Accepts either raw image bytes (image/jpeg or image/png) or a JSON
-   * envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line
-   * that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early,
-   * and one that holds """ triple quotes.
+   * Set the pet's profile photo, with its status code, headers and body. Accepts either raw image
+   * bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients
+   * that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads
+   * as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
    *
    * @param petId (required)
    * @param setPetAvatarRequest (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2613,21 +2701,21 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param body (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
   void setPetAvatarJpeg(Long petId, BodySource body, @Nullable SetPetAvatarJpegOptions options);
 
   /**
-   * Set the pet's profile photo Accepts either raw image bytes (image/jpeg or image/png) or a JSON
-   * envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line
-   * that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early,
-   * and one that holds """ triple quotes.
+   * Set the pet's profile photo, with its status code, headers and body. Accepts either raw image
+   * bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients
+   * that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads
+   * as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
    *
    * @param petId (required)
    * @param body (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2676,21 +2764,21 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param body (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
   void setPetAvatarPng(Long petId, BodySource body, @Nullable SetPetAvatarPngOptions options);
 
   /**
-   * Set the pet's profile photo Accepts either raw image bytes (image/jpeg or image/png) or a JSON
-   * envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line
-   * that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early,
-   * and one that holds """ triple quotes.
+   * Set the pet's profile photo, with its status code, headers and body. Accepts either raw image
+   * bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients
+   * that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads
+   * as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
    *
    * @param petId (required)
    * @param body (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2739,7 +2827,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param setPetAvatarThumbnailRequest (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
@@ -2749,12 +2837,13 @@ public interface PetApiInterface {
       @Nullable SetPetAvatarThumbnailOptions options);
 
   /**
-   * Set the pet's avatar thumbnail as base64 Accepts either a single base64-encoded thumbnail or an
-   * array of candidates; the server selects the most suitable one.
+   * Set the pet's avatar thumbnail as base64, with its status code, headers and body. Accepts
+   * either a single base64-encoded thumbnail or an array of candidates; the server selects the most
+   * suitable one.
    *
    * @param petId (required)
    * @param setPetAvatarThumbnailRequest (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2770,7 +2859,8 @@ public interface PetApiInterface {
    * serialization and optional-field omission so the wire bytes are identical across every SDK.
    *
    * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2778,12 +2868,14 @@ public interface PetApiInterface {
   ApiResponse setPetPreferences(Long petId, SetPetPreferencesOptions options);
 
   /**
-   * Update a pet's notification preferences Submits preferences as an
-   * application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key)
-   * serialization and optional-field omission so the wire bytes are identical across every SDK.
+   * Update a pet's notification preferences, with its status code, headers and body. Submits
+   * preferences as an application/x-www-form-urlencoded form. Used to exercise array-field
+   * (repeated-key) serialization and optional-field omission so the wire bytes are identical across
+   * every SDK.
    *
    * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2832,7 +2924,7 @@ public interface PetApiInterface {
    *
    * @param petId ID of pet to update (required)
    * @param pet Pet object that needs to be updated (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2841,11 +2933,11 @@ public interface PetApiInterface {
   Pet updatePet(Long petId, Pet pet, @Nullable UpdatePetOptions options);
 
   /**
-   * Update an existing pet
+   * Update an existing pet, with its status code, headers and body.
    *
    * @param petId ID of pet to update (required)
    * @param pet Pet object that needs to be updated (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2891,19 +2983,19 @@ public interface PetApiInterface {
    *
    * @param petId ID of the pet to update (required)
    * @param petProfileUpdate (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    */
   void updatePetProfile(
       Long petId, PetProfileUpdate petProfileUpdate, @Nullable UpdatePetProfileOptions options);
 
   /**
-   * Update a part of a pet's profile A property that is left out keeps its value, and a property
-   * that is null is cleared.
+   * Update a part of a pet's profile, with its status code, headers and body. A property that is
+   * left out keeps its value, and a property that is null is cleared.
    *
    * @param petId ID of the pet to update (required)
    * @param petProfileUpdate (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -2915,7 +3007,8 @@ public interface PetApiInterface {
    * metadata fields are required alongside the file.
    *
    * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2923,11 +3016,12 @@ public interface PetApiInterface {
   ApiResponse uploadPetCertificate(Long petId, UploadPetCertificateOptions options);
 
   /**
-   * Upload the pet's adoption certificate Attaches a single adoption certificate document. No
-   * metadata fields are required alongside the file.
+   * Upload the pet's adoption certificate, with its status code, headers and body. Attaches a
+   * single adoption certificate document. No metadata fields are required alongside the file.
    *
    * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2941,7 +3035,8 @@ public interface PetApiInterface {
    * to stream bytes directly.
    *
    * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2949,12 +3044,13 @@ public interface PetApiInterface {
   ApiResponse uploadPetDocument(Long petId, UploadPetDocumentOptions options);
 
   /**
-   * Attach a vet document or health record Accepts either a multipart upload with document
-   * classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer
-   * to stream bytes directly.
+   * Attach a vet document or health record, with its status code, headers and body. Accepts either
+   * a multipart upload with document classification fields, or a raw octet-stream for
+   * server-to-server and CLI clients that prefer to stream bytes directly.
    *
    * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -3003,7 +3099,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param body (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -3012,13 +3108,13 @@ public interface PetApiInterface {
       Long petId, BodySource body, @Nullable UploadPetDocumentOctetOptions options);
 
   /**
-   * Attach a vet document or health record Accepts either a multipart upload with document
-   * classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer
-   * to stream bytes directly.
+   * Attach a vet document or health record, with its status code, headers and body. Accepts either
+   * a multipart upload with document classification fields, or a raw octet-stream for
+   * server-to-server and CLI clients that prefer to stream bytes directly.
    *
    * @param petId (required)
    * @param body (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -3066,7 +3162,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param body The scanned paperwork (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -3083,7 +3179,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param body The scanned paperwork (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @param requestContentType the request content-type to send, or {@code null} for the default
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
@@ -3104,7 +3200,7 @@ public interface PetApiInterface {
    *
    * @param petId (required)
    * @param body The scanned paperwork (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @param requestContentType the request content-type to send, or {@code null} for the default
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call
@@ -3117,12 +3213,12 @@ public interface PetApiInterface {
       @Nullable String requestContentType);
 
   /**
-   * Upload a scan of the pet's paperwork Accepts the scan in any image format and returns the
-   * processed scan in whatever format the server chooses.
+   * Upload a scan of the pet's paperwork, with its status code, headers and body. Accepts the scan
+   * in any image format and returns the processed scan in whatever format the server chooses.
    *
    * @param petId (required)
    * @param body The scanned paperwork (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404

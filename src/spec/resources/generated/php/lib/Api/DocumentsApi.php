@@ -32,7 +32,8 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface
 {
     /**
      *
-     * @param SearchDocumentsOptions|null $options Options for query, header, form, and cookie parameters
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param SearchDocumentsOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -60,7 +61,10 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface
     }
 
     /**
-     * @param SearchDocumentsOptions|null $options Options for query, header, form, and cookie parameters
+     * The searchDocuments operation, with its status code, headers and body.
+     *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @param SearchDocumentsOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return ApiResult<\PetstoreClient\Models\DocumentShapes>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong

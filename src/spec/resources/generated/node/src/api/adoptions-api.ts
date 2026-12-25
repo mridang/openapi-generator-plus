@@ -28,39 +28,63 @@ import type { GetAdoptionOptions } from "./options/get-adoption-options.js";
  * your own tests; the class has protected members, so a plain object cannot stand in for it.
  */
 export interface AdoptionsApiInterface {
+  /**
+   * The `createAdoption` operation.
+   */
   createAdoption(
     adoption: DeepInput<Adoption>,
     requestOptions?: RequestOptions,
   ): Promise<Adoption>;
+  /**
+   * The `createAdoption` operation with its status code, headers and body.
+   */
   createAdoptionWithHttpInfo(
     adoption: DeepInput<Adoption>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Adoption>>;
-  /** @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31. */
+  /**
+   * The `findPetsByStatus` operation.
+   * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+   */
   findPetsByStatus(
     options?: FindPetsByStatusOptions,
     requestOptions?: RequestOptions,
   ): Promise<Array<Pet>>;
-  /** @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31. */
+  /**
+   * The `findPetsByStatus` operation with its status code, headers and body.
+   * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+   */
   findPetsByStatusWithHttpInfo(
     options?: FindPetsByStatusOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Pet>>>;
+  /**
+   * The `getAdoption` operation.
+   */
   getAdoption(
     adoptionId: UUID,
     options?: GetAdoptionOptions,
     requestOptions?: RequestOptions,
   ): Promise<AdoptionResult>;
+  /**
+   * The `getAdoption` operation with its status code, headers and body.
+   */
   getAdoptionWithHttpInfo(
     adoptionId: UUID,
     options?: GetAdoptionOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<AdoptionResult>>;
+  /**
+   * The `uploadAdoptionContract` operation.
+   */
   uploadAdoptionContract(
     adoptionId: UUID,
     body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `uploadAdoptionContract` operation with its status code, headers and body.
+   */
   uploadAdoptionContractWithHttpInfo(
     adoptionId: UUID,
     body: BodySource,
@@ -86,7 +110,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Create an adoption request
    * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
    * @param adoption  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Adoption
    * @throws {ApiException} if fails to make API call
    */
@@ -114,8 +138,8 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   }
 
   /**
-   * Create an adoption request (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Create an adoption request, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async createAdoptionWithHttpInfo(
@@ -155,15 +179,13 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Finds Pets by status
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.status Status values that need to be considered for filter (optional) (deprecated)
-   * @example options.status: Available only - available
-   * @example options.status: Sold pets - sold
    * @param options.filter Filter criteria as key-value pairs (optional)
    * @param options.bornAfter Only return pets born on or after this date (optional)
    * @param options.n2ndPage  (optional)
    * @param options.reportDate Reference date for the report (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<Pet>
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
@@ -194,11 +216,12 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   }
 
   /**
-   * Finds Pets by status (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Finds Pets by status, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+   * @see {@link https://example.com/docs/filtering} Find out more about filtering
    */
   async findPetsByStatusWithHttpInfo(
     options?: FindPetsByStatusOptions,
@@ -291,10 +314,10 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Fetch the decision on an adoption
    * Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
    * @param adoptionId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.maxFee Highest fee in USD the caller will pay (optional)
    * @param options.minFee  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return AdoptionResult
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -325,8 +348,8 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   }
 
   /**
-   * Fetch the decision on an adoption (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Fetch the decision on an adoption, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -410,7 +433,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Upload the signed adoption contract
    * @param adoptionId  (required)
    * @param body  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -427,8 +450,8 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   }
 
   /**
-   * Upload the signed adoption contract (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Upload the signed adoption contract, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */

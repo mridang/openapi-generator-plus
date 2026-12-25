@@ -16,7 +16,10 @@
 {{/vendorExtensions.swiftView.discardedResultLines}}
     }
 
-    /// Performs the {{operationId}} operation and returns the full API result.
+    /// {{{vendorExtensions.swiftView.httpInfoSummary}}}
+{{#vendorExtensions.swiftView.externalDocs}}
+    /// See {{{url}}} {{{prose}}}
+{{/vendorExtensions.swiftView.externalDocs}}
 {{>api/operation_doc_throws}}
 {{>api/deprecation}}
     public func {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeParameter}}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {

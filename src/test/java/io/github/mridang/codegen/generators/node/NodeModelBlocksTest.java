@@ -66,7 +66,8 @@ class NodeModelBlocksTest {
         assertEquals(List.of(
                 Map.of("name", "minLength", "values", List.of("2")),
                 Map.of("name", "example", "values", List.of("abc")),
-                Map.of("name", "readonly", "values", List.of())),
+                Map.of("name", "remarks", "values",
+                        List.of("Read-only: set by the server, and still sent and received like any other property."))),
                 docs(property, false, true).get("tagComments"));
     }
 

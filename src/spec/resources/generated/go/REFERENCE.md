@@ -1598,6 +1598,25 @@ func call(ctx context.Context, client *petstore.Client) error {
 }
 ```
 
+### `ExportShelves`
+
+`GET /store/shelf-export`
+
+Export the shelves, answering with the file or with the receipt of an export that was accepted
+
+```go file
+import (
+	"context"
+
+	"petstore/pkg"
+)
+
+func call(ctx context.Context, client *petstore.Client) error {
+	_, err := client.Store.ExportShelves(ctx)
+	return err
+}
+```
+
 ### `FollowOrders`
 
 `GET /store/orders/feed`

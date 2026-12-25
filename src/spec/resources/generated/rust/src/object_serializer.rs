@@ -372,6 +372,23 @@ pub fn serialize<T: Serialize>(value: &T) -> Result<String, SerializationExcepti
     })
 }
 
+/// Deserializes the JSON string of a `format: byte` value into its bytes.
+pub fn deserialize_bytes(data: &[u8]) -> Result<Option<Vec<u8>>, SerializationException> {
+    use base64::Engine as _;
+    let Some(text) = deserialize::<String>(data)? else {
+        return Ok(None);
+    };
+    base64::engine::general_purpose::STANDARD
+        .decode(&text)
+        .map(Some)
+        .map_err(|e| {
+            SerializationException::new(
+                format!("Invalid base64 value for a format: byte response: {e}"),
+                Some(Box::new(e)),
+            )
+        })
+}
+
 /// Deserializes a JSON byte slice into the target type.
 ///
 /// Returns `None` if the data is empty or a bare JSON `null` (an absent body,

@@ -100,20 +100,12 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         modelTemplateFiles.put("models/model.mustache", ".py");
         apiTemplateFiles.put("api/api.mustache", ".py");
 
+        cliOptions.add(CliOption.newString("projectName",
+                "Name of the published distribution, which also starts the default User-Agent (default: packageName)."));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
                 "Version of the generated package (default: 1.0.0).").defaultValue("1.0.0"));
-        cliOptions.add(CliOption.newString(OPTION_REPOSITORY_URL,
-                "Source repository URL, written to the manifest and README."));
-        cliOptions.add(CliOption.newString(OPTION_HOMEPAGE_URL,
-                "Project homepage URL, written to the manifest and README."));
-        cliOptions.add(CliOption.newString(OPTION_AUTHORS,
-                "Comma-separated author names, written to the manifest."));
-        cliOptions.add(CliOption.newString(OPTION_DOCUMENTATION_URL,
-                "Documentation URL, written to the manifest and README (optional)."));
-        cliOptions.add(CliOption.newString(OPTION_ISSUE_TRACKER_URL,
-                "Issue tracker URL, written to the manifest and README (optional)."));
     }
 
     /** The Python model descriptor. */

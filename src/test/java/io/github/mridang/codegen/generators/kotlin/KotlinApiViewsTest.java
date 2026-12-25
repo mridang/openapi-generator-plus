@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.swagger.v3.oas.models.ExternalDocumentation;
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -57,9 +58,9 @@ class KotlinApiViewsTest {
     @Test
     void theOptionsFlagChoosesTheOptionsDocLine() {
         assertEquals(
-                List.of(KotlinApiViews.optionsDocLine(true)),
+                List.of(OperationProse.options(false)),
                 view(Map.of("hasOptionsParam", true)).get("optionsDocLine"));
-        assertEquals(List.of(KotlinApiViews.optionsDocLine(false)), view(Map.of()).get("optionsDocLine"));
+        assertEquals(List.of(), view(Map.of()).get("optionsDocLine"));
     }
 
     @Test
@@ -271,7 +272,7 @@ class KotlinApiViewsTest {
         assertEquals(List.of("@deprecated This operation is deprecated."), all.get("deprecatedDocs"));
         assertEquals(List.of("@Deprecated(\"This operation is deprecated.\")"), all.get("deprecatedAnnotations"));
         assertEquals(
-                List.of("@param server the server to send the request to; when null the default server is used"),
+                List.of("@param server The server to send the request to, or null for the default."),
                 all.get("serverDocs"));
     }
 
@@ -425,15 +426,6 @@ class KotlinApiViewsTest {
         assertFalse(OptionalBlock.isSet(List.of()));
         assertTrue(OptionalBlock.isSet(Map.of()));
         assertTrue(OptionalBlock.isSet("x"));
-    }
-
-    @Test
-    void theOptionsDocLineNamesTheOptionsOnlyWhenThereAreSome() {
-        assertEquals(
-                "options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody",
-                KotlinApiViews.optionsDocLine(true));
-        assertEquals(
-                "the per-call timeout, headers, maxRetries, rawQuery and rawBody", KotlinApiViews.optionsDocLine(false));
     }
 
     @Test

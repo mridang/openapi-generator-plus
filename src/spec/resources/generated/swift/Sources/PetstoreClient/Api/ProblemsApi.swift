@@ -26,7 +26,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - fallbackId: The fallbackId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``UnexpectedFailureException`` on HTTP default with a ``UnexpectedFailure`` body
@@ -45,7 +45,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     return data
   }
 
-  /// Performs the getFallback operation and returns the full API result.
+  /// Read a fallback, declaring a default response, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``UnexpectedFailureException`` on HTTP default with a ``UnexpectedFailure`` body
@@ -99,7 +99,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - memberId: The memberId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``MemberNotFoundException`` on HTTP 404 with a ``MemberNotFound`` body
@@ -118,7 +118,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     return data
   }
 
-  /// Performs the getMember operation and returns the full API result.
+  /// Read a member, declaring a 404 with a different schema, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``MemberNotFoundException`` on HTTP 404 with a ``MemberNotFound`` body
@@ -171,7 +171,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - projectId: The projectId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``ProjectNotFoundException`` on HTTP 404 with a ``ProjectNotFound`` body
@@ -190,7 +190,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     return data
   }
 
-  /// Performs the getProject operation and returns the full API result.
+  /// Read a project, declaring a 404 with its own schema, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``ProjectNotFoundException`` on HTTP 404 with a ``ProjectNotFound`` body
@@ -244,7 +244,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - rangeId: The rangeId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``RejectedRequestException`` on HTTP 4XX with a ``RejectedRequest`` body
@@ -262,7 +262,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     return data
   }
 
-  /// Performs the getRange operation and returns the full API result.
+  /// Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``RejectedRequestException`` on HTTP 4XX with a ``RejectedRequest`` body
@@ -315,7 +315,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - upstreamId: The upstreamId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``UpstreamFailureException`` on HTTP 5XX with a ``UpstreamFailure`` body
@@ -334,7 +334,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     return data
   }
 
-  /// Performs the getUpstream operation and returns the full API result.
+  /// Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``UpstreamFailureException`` on HTTP 5XX with a ``UpstreamFailure`` body
@@ -388,7 +388,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - lockId: The lockId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``StateConflictException`` on HTTP 409 with a ``StateConflict`` body
@@ -407,7 +407,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     return data
   }
 
-  /// Performs the takeLock operation and returns the full API result.
+  /// Take a lock, declaring one schema under two statuses, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``StateConflictException`` on HTTP 409 with a ``StateConflict`` body

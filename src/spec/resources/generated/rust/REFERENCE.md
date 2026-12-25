@@ -1219,6 +1219,21 @@ async fn call(client: &Client) -> Result<(), petstore::Error> {
 }
 ```
 
+### `export_shelves`
+
+`GET /store/shelf-export`
+
+Export the shelves, answering with the file or with the receipt of an export that was accepted
+
+```rust file
+use petstore::Client;
+
+async fn call(client: &Client) -> Result<(), petstore::Error> {
+    client.store.export_shelves(None).await?;
+    Ok(())
+}
+```
+
 ### `follow_orders`
 
 `GET /store/orders/feed`

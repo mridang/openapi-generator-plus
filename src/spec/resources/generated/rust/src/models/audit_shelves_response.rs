@@ -11,7 +11,7 @@
 
 use super::ShelfSlot;
 
-/// AuditShelvesResponse One of the success responses of auditShelves.
+/// One of the success responses of auditShelves.
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 #[serde(untagged)]
 pub enum AuditShelvesResponse {

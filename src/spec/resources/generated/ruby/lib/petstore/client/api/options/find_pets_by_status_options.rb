@@ -30,8 +30,8 @@ module Petstore::Client
       # field the specification does not declare. A key named like a documented
       # property replaces its value.
       # @param status [String] Status values that need to be considered for filter (deprecated)
-      # Example for +status+ — Available only: available
-      # Example for +status+ — Sold pets: sold
+      # Example for +status+ — Available only (Show only pets currently in stock): available
+      # Example for +status+ — Sold pets (Show pets that have been sold): sold
       # @deprecated This parameter is deprecated.
       # @param filter [Hash<String, String>] Filter criteria as key-value pairs
       # @param born_after [Date] Only return pets born on or after this date

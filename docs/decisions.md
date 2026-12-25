@@ -1931,6 +1931,87 @@ No language is left out. What differs is what each one already has to tell absen
 **Options considered.** A marker in more languages. C# `[Experimental]` and Kotlin `@RequiresOptIn` stop the build of every caller until they silence it, and removing the marker later is a change to their code as well. Dart `@experimental` needs `package:meta`, which the package does not depend on. Java, Python, Ruby, PHP, Go, Rust, Swift and Elixir have no marker that a package outside their standard library can use. A documentation tag that never changes whether a program builds is the only form added.
 
 **Consequences.** Documentation only. `operations902` checks the sentence in every SDK, and the tag in Node.
+## D1060: A bounded read of a stream gives a buffered response in PHP too
+
+**Context.** `readBounded` returned an `ApiHttpResponse` in eleven SDKs and a string in PHP, where it was marked internal ([#810](https://github.com/mridang/kaminoid/issues/810)). PHP has no `ApiStreamResponse`, because a `ByteStream` already carries the status and the headers.
+
+**Decision.** `ByteStream` stays the stream response of PHP, and its `readBounded(int $maxBytes)` is public and returns an `ApiHttpResponse`: the status, the headers, and the text of a text content type or the base64 text of any other one, as a buffered response has it.
+
+**Consequences.** No second class that holds the same three things is added to PHP. Test: `langphp860`.
+
+## D1061: The replay after a 401 runs in what the first send left of the call
+
+**Context.** D413 decides that the replay shares the deadline and the retries of the call. Java, Kotlin, C#, Swift and PHP sent it as a second transport call with a new timeout and a new retry count ([#822](https://github.com/mridang/kaminoid/issues/822)).
+
+**Decision.** The time is counted from the first send of the call, and the time in which a new token is obtained counts too. C#, Swift and Dart start counting a little earlier, before the credentials of the first send are obtained. The replay gets the milliseconds and the retries that are left. When no time is left the replay is not sent, and the call fails with `NetworkTimeoutException`. A transport that the caller wrote and that does not tell its own settings gets the per-call settings only.
+
+**Consequences.** The Java `ApiClient` interface has two more default methods, `timeoutMillis()` and `maxRetries()`, next to `clock()` and `idempotencyHeader()`, because Java has no visibility between package and public; Kotlin, C#, Swift and PHP read them internally. Tests: `langjava860`, `langkotlin860`, `langcsharp860`, `langswift860`, `langgo860`, `langdart860`, `langrust860` and `langelixir860`, next to `langnode189`, `langpython241`, `langphp861` and `langruby112`.
+
+## D1062: Go has no enum type for a parameter
+
+**Context.** D413 decides that an inline enum on an operation parameter keeps the plain wire type. Node lost its unused constant with an earlier change; Go still declared a type ([#825](https://github.com/mridang/kaminoid/issues/825)).
+
+**Decision.** The Go Options field is a pointer to the wire type (`Status *string`), and no type or constant is generated for the parameter. This replaces F876.
+
+**Consequences.** Test: `GenerateGoClientTest`.
+
+## D1063: A binary result keeps the bytes of a JSON body
+
+**Context.** D404 decides that a binary result is never JSON-parsed. Two paths produce bytes: a stream, for `format: binary`, and a byte value, for `format: byte`, whose JSON form is a base64 string. For a byte value Rust read `[1,2,3]` as three bytes, Kotlin and Elixir failed on a number or a boolean, and Dart gave no data for `null` ([#853](https://github.com/mridang/kaminoid/issues/853)).
+
+**Decision.** A stream hands over the bytes of every body as they arrived. A byte value decodes a JSON string as base64; an array, an object, a number, a boolean or `null` is handed over as the bytes that arrived.
+
+**Consequences.** Test: `serialization860` in all twelve languages.
+
+## D1064: The options of the published package are registered and read in one place
+
+**Context.** D413 decides that the package metadata options are registered once and read once. Eleven generators registered them with a text of their own, PHP registered none, and the values were split, trimmed and defaulted differently ([#864](https://github.com/mridang/kaminoid/issues/864)).
+
+**Decision.** `PackageOptions` registers `repositoryUrl`, `homepageUrl`, `authors`, `documentationUrl`, `issueTrackerUrl`, `licenseId`, `licenseUrl`, `skipFormatter` and `generationThreads` for all twelve, and reads them before a language does.
+
+- A blank value counts as absent, and a URL is trimmed.
+- `homepageUrl` falls back to `repositoryUrl` in every SDK.
+- `authors` is split on a comma only, so a semicolon is part of a name. PHP still writes `Name <email>` as a name and an email, because `composer.json` has a member for each.
+- `license`, the name Node accepted, is read as `licenseId` in every SDK when `licenseId` is not given.
+- `npmName` of Node and `projectName` of Python are registered as options of those two languages.
+- `apiPackage`, `modelPackage` and the default package names stay per language, because each is a name in the package system of its language. The default package name is fixed and does not follow `info.title`, so a new title never renames a published package.
+
+**Consequences.** Every language page has the same table of the options that every SDK takes. Test: `PackageOptionsTest`, which also fails when a page does not list an option its generator registers.
+
+## D1065: The documentation of an operation uses one set of sentences
+
+**Context.** D413 decides that the sentences of the operation documentation are written once in the shared Java code. The server argument was described in five SDKs, the options argument had about ten wordings, and the `WithHttpInfo` variant kept the link to the external documentation in Java only ([#827](https://github.com/mridang/kaminoid/issues/827), [#828](https://github.com/mridang/kaminoid/issues/828)).
+
+**Decision.** `OperationProse` holds the sentences, and every template prints them.
+
+- The server argument: `The server to send the request to, or null for the default.`, with the word of the language for an absent value.
+- The options argument: `The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.`, without the first half when the operation has no such parameter. Go and Node pass the parameters and the per-call settings as two arguments, so each gets its half. On a Go operation with no such parameter the first says `The operation has no query, header, form or cookie parameters, so pass nil.`
+- The `WithHttpInfo` variant: the summary of the operation followed by `, with its status code, headers and body.`, and the link to the external documentation of the operation.
+- The description of a parameter ends with `(required)` or `(optional)`, and with `(deprecated)` when it is.
+- A member of the operations interface has one line, `The <operation> operation.`, and `with its status code, headers and body` for the variant. Java and PHP keep the full comment there, because their tools show the comment of the interface on the class that implements it.
+
+**Consequences.** Tests: `OperationProseTest`, and the operation view tests of each language.
+
+## D1066: The documentation of parameters and properties says the same thing in the same place
+
+**Context.** D413 decides that these texts are written once. The description of a parameter example was printed in four SDKs, the example of an optional parameter was on the method, on the Options type or on both, and the read-only and write-only notes had twelve wordings ([#831](https://github.com/mridang/kaminoid/issues/831)).
+
+**Decision.**
+
+- The example of a path parameter or of the body is on the method. The example of a parameter that travels in the Options type is on its member there, and nowhere else.
+- An example on one line reads `<summary> (<description>): <value>`; an SDK that writes a block for each example puts the description on a line of its own.
+- `ModelProse` holds the notes: `Read-only: set by the server, and still sent and received like any other property.` and `Write-only: never returned by the server, and still sent and received like any other property.` Python writes the note into the `description` of the field, next to the `readOnly` and `writeOnly` keys of its JSON schema.
+- The comment of a model is its description. Go puts the name of the type in front, because a Go doc comment starts with the name it documents.
+
+**Consequences.** Tests: `ModelProseTest`, and the view tests of each language.
+
+## D1067: A binary success body beside a JSON one is a member of the union
+
+**Context.** D413 decides that an operation with several success bodies returns their union. When one status answered with bytes and another with JSON, the method returned a stream, and a JSON answer was handed over as bytes ([#835](https://github.com/mridang/kaminoid/issues/835)).
+
+**Decision.** Such an operation returns the union in every SDK. The binary body is a `format: byte` member, so it is read in full and the caller gets the bytes; the status decides which member the body is. The transport carries a binary body as base64 text, and the decoder takes that text as the JSON string of the member. An operation whose success statuses are all binary keeps its stream, and so does one status that offers both media types, because there the body is what the caller negotiated. It also keeps the stream when no union holds the bytes, as when the other status declares no schema. A success status the document does not name decodes as the first member that accepts the body.
+
+**Consequences.** An empty file is an empty body, which the operation reports as it does for any other result, where a stream was empty. The binary status must answer with a content type that is not text or JSON; bytes that arrive under a text content type are decoded as that text says and refused. Tests: `MultipleSuccessResponsesRuleTest`, `DecidedStreamTest`, and `serialization861` in every SDK.
 ## D1030: The OpenTelemetry adapters and recipes write the trace headers with one propagator, which a caller can hand over
 
 **Context.** [#779](https://github.com/mridang/kaminoid/issues/779): D141 is silent on the propagator. Python and Rust wrote a W3C `traceparent` whatever propagator the application had configured, and Rust, C# and the Ruby and Elixir recipes had no way to hand one over.
@@ -2058,4 +2139,4 @@ No language is left out. What differs is what each one already has to tell absen
 
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work), D970 to D972, which are the reference page, the deprecation text and the pre-release note (D973 to D979 are held for the same work), and D1030 to D1034, which are those of the second review of the older issues (D1035 to D1059 are held for it), and D980 to D982, which are the platform gaps (D983 to D989 are held for that work), and D950 to D953, which are the credential and token decisions (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D450 to D452, which are the final gaps (idempotency key, retry notification, decode path), D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work), D1060 to D1089, which are held for the third review of the older issues, D970 to D972, which are the reference page, the deprecation text and the pre-release note (D973 to D979 are held for the same work), and D1030 to D1034, which are those of the second review of the older issues (D1035 to D1059 are held for it), and D980 to D982, which are the platform gaps (D983 to D989 are held for that work), and D950 to D953, which are the credential and token decisions (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

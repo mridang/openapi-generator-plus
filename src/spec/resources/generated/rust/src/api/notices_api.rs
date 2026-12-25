@@ -72,7 +72,7 @@ impl NoticesApi {
     }
 
     /// Acknowledge a notice
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     ///
     /// Response 200 example: Example
     /// ```json
@@ -100,7 +100,7 @@ impl NoticesApi {
         }
     }
 
-    /// Performs the acknowledge_notice operation and returns the full API result.
+    /// Acknowledge a notice, with its status code, headers and body.
     pub async fn acknowledge_notice_with_http_info(
         &self,
         options: Option<&AcknowledgeNoticeOptions>,
@@ -183,7 +183,7 @@ impl NoticesApi {
     /// * `request_content_type`: the request Content-Type to send, one of
     ///   `image/*`; `None` sends the first declared one. Only the header changes:
     ///   the caller supplies a body the server accepts for the chosen type.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn attach_notice_image(
         &self,
         body: BodySource,
@@ -198,7 +198,7 @@ impl NoticesApi {
         Ok(())
     }
 
-    /// Performs the attach_notice_image operation and returns the full API result.
+    /// Attach an image to the notice board, with its status code, headers and body.
     pub async fn attach_notice_image_with_http_info(
         &self,
         body: BodySource,
@@ -313,14 +313,17 @@ impl NoticesApi {
 /// hand-written fake in your own tests. The futures are not required to be `Send`, because the
 /// per-operation server traits are not.
 pub trait NoticesApiTrait {
+    /// The `acknowledge_notice` operation.
     fn acknowledge_notice(
         &self,
         options: Option<&AcknowledgeNoticeOptions>,
     ) -> impl Future<Output = Result<NoticeAcknowledgement, crate::Error>>;
+    /// The `acknowledge_notice` operation with its status code, headers and body.
     fn acknowledge_notice_with_http_info(
         &self,
         options: Option<&AcknowledgeNoticeOptions>,
     ) -> impl Future<Output = Result<ApiResult<NoticeAcknowledgement>, crate::Error>>;
+    /// The `attach_notice_image` operation.
     fn attach_notice_image(
         &self,
         body: BodySource,
@@ -328,6 +331,7 @@ pub trait NoticesApiTrait {
 
         request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `attach_notice_image` operation with its status code, headers and body.
     fn attach_notice_image_with_http_info(
         &self,
         body: BodySource,

@@ -347,6 +347,7 @@ loop vendorExtensions.py.requestContentTypeArgument
 loop vendorExtensions.py.contentTypeDocLines
 loop vendorExtensions.py.returnDocTypes
 loop vendorExtensions.py.serverArgument
+loop vendorExtensions.py.serverDocLines
 loop vendorExtensions.py.rawBodyArgument
 loop vendorExtensions.py.streamItemArgument
 loop vendorExtensions.py.recordSeparatedArgument

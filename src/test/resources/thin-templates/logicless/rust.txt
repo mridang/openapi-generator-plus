@@ -467,3 +467,6 @@ loop entries
 loop imports
 loop referenceGroups
 loop summaries
+loop vendorExtensions.rust.serverDocs
+loop vendorExtensions.rust.readOnlyNotes
+loop vendorExtensions.rust.writeOnlyNotes

@@ -58,7 +58,7 @@ class TicketSettingsPace {
         'Cannot serialize TicketSettingsPace: it holds no variant',
       );
     }
-    if (v is Map) return wireValue(v);
+    if (v is Map || v is List) return wireValue(v);
     if (!(v is TicketMood || v is TicketTempo || false)) {
       throw SerializationException(
         'Cannot serialize TicketSettingsPace: ${v.runtimeType} is not a variant of TicketSettingsPace',

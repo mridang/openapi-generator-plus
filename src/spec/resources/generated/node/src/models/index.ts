@@ -81,6 +81,7 @@ export * from "./employee.js";
 export * from "./enum-flags.js";
 export * from "./environment.js";
 export * from "./episode-entry.js";
+export * from "./export-shelves-response.js";
 export * from "./file.js";
 export * from "./file2.js";
 export * from "./format-defaults.js";

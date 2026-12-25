@@ -611,6 +611,73 @@ public class BaseApiTest {
         }
 
         @Test
+        @Tag("langjava860")
+        @DisplayName("the replay after a 401 runs in the time and with the retries the first send left")
+        void replayAfterA401RunsInTheTimeAndWithTheRetriesTheFirstSendLeft() throws Exception {
+            try (var server = new ScriptedServer(Map.of(), 503, 401, 503, 503, 200)) {
+                var api =
+                        new TestableApi(
+                                new DefaultApiClient(instantRetries().maxRetries(2).build()),
+                                new Configuration(server.url, Map.of(), null));
+                assertThrows(
+                        {{invokerPackage}}.errors.ServiceUnavailableException.class,
+                        () ->
+                                api.hooked(
+                                        "GET", "/items/7", "/items/{id}", new HashMap<>(), null,
+                                        new RotatingTokenAuthenticator(true)));
+                assertEquals(4, server.requests.size());
+            }
+
+            var timeouts = new java.util.ArrayList<Integer>();
+            var clock = new ManualClock();
+            var client =
+                    new ScriptedApiClient(401, 200) {
+                        @Override
+                        public Clock clock() {
+                            return clock;
+                        }
+
+                        @Override
+                        public Integer timeoutMillis() {
+                            return 10_000;
+                        }
+
+                        @Override
+                        public ApiHttpResponse sendRequest(
+                                String method,
+                                String url,
+                                Map<String, String> headers,
+                                @Nullable Object body,
+                                @Nullable Integer timeoutMillis,
+                                @Nullable Integer maxRetries) {
+                            timeouts.add(timeoutMillis);
+                            clock.advance(java.time.Duration.ofSeconds(6));
+                            return super.sendRequest(method, url, headers, body);
+                        }
+                    };
+            callWith(client, new RotatingTokenAuthenticator(true), "{}", "application/json");
+            assertEquals(java.util.Arrays.asList(null, 4_000), timeouts);
+
+            var slow =
+                    new RotatingTokenAuthenticator(true) {
+                        @Override
+                        public void invalidateAccessToken() {
+                            clock.advance(java.time.Duration.ofSeconds(10));
+                            super.invalidateAccessToken();
+                        }
+                    };
+            client.sentHeaders.clear();
+            var spent =
+                    assertThrows(
+                            {{invokerPackage}}.errors.NetworkTimeoutException.class,
+                            () -> callWith(client, slow, "{}", "application/json"));
+            assertTrue(
+                    String.valueOf(spent.getMessage()).contains("Request timed out after 10000 ms"),
+                    spent.getMessage());
+            assertEquals(1, client.sentHeaders.size());
+        }
+
+        @Test
         @Tag("langjava084")
         @DisplayName("a renewal that fails after a 401 leaves the 401 as it is")
         void renewalThatFailsAfterA401LeavesThe401AsItIs() {
@@ -2288,6 +2355,24 @@ public class BaseApiTest {
             }
             assertEquals("bearer-cred", client.capturedHeaders.get("X-Bearer"));
             assertEquals("api-key-cred", client.capturedHeaders.get("X-Key"));
+        }
+
+        @Test
+        @Tag("langjava861")
+        @DisplayName("credential cookies keep the order of the requirement and an empty Cookie header counts as absent")
+        void credentialCookiesKeepTheOrderOfTheRequirementAndAnEmptyCookieHeaderCountsAsAbsent() {
+            var client = new CapturingApiClient();
+            var first = new TestAuthenticator(Map.of(), Map.of(), Map.of("zCookie", "1"));
+            var second = new TestAuthenticator(Map.of(), Map.of(), Map.of("aCookie", "2"));
+            var storeApi = new StoreApi(
+                    client, new Configuration("http://localhost", Map.of("Cookie", "")), null,
+                    Map.of("petStoreBearer", first, "apiKeyHeader", second));
+            try {
+                storeApi.getAuditTrail();
+            } catch (Exception ignored) {
+                // Response shape is irrelevant; only the outbound headers are asserted.
+            }
+            assertEquals("zCookie=1; aCookie=2", client.capturedHeaders.get("Cookie"));
         }
     }
 

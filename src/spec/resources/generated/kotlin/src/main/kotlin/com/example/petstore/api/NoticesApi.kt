@@ -46,7 +46,7 @@ class NoticesApi :
      *
      * Response 200 example: Example
      * `{"ok":true,"hosts":"see \[Mozilla's code of conduct enforcement ladder\]\[Mozilla CoC\]"}`
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return NoticeAcknowledgement
      * @throws ApiException if fails to make API call
      */
@@ -62,7 +62,9 @@ class NoticesApi :
             )
         }
 
-    /** Same as [acknowledgeNotice] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Acknowledge a notice, with its status code, headers and body.
+     */
     override suspend fun acknowledgeNoticeWithHttpInfo(options: AcknowledgeNoticeOptions?): ApiResult<NoticeAcknowledgement> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -102,7 +104,6 @@ class NoticesApi :
     /**
      * Attach an image to the notice board
      * @param body  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param requestContentType one of the declared request content-types; when null the first declared type is used (defaults to the first declared content-type)
      * @throws ApiException if fails to make API call
      */
@@ -118,7 +119,9 @@ class NoticesApi :
         )
     }
 
-    /** Same as [attachNoticeImage] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Attach an image to the notice board, with its status code, headers and body.
+     */
     override suspend fun attachNoticeImageWithHttpInfo(
         body: BodySource,
         options: AttachNoticeImageOptions?,

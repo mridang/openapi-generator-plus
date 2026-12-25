@@ -1246,7 +1246,7 @@ class PetApi(BaseApi):
     ) -> Pet:
         """Add a new pet to the store
         :param pet: Create a new pet in the store (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Pet
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
@@ -1274,9 +1274,9 @@ class PetApi(BaseApi):
         pet: Pet,
         options: Optional[AddPetOptions] = None,
     ) -> "ApiResult[Pet]":
-        """Add a new pet to the store (with HTTP info)
+        """Add a new pet to the store, with its status code, headers and body.
         :param pet: Create a new pet in the store (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
@@ -1316,7 +1316,7 @@ class PetApi(BaseApi):
         Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
         :param pet_id:  (required)
         :param pet_label:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
@@ -1334,11 +1334,11 @@ class PetApi(BaseApi):
         pet_label: PetLabel,
         options: Optional[AddPetLabelOptions] = None,
     ) -> "ApiResult[None]":
-        """Add a label to a pet (with HTTP info)
+        """Add a label to a pet, with its status code, headers and body.
         Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
         :param pet_id:  (required)
         :param pet_label:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -1389,7 +1389,7 @@ class PetApi(BaseApi):
         """Add a label to a pet
         Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
@@ -1405,10 +1405,10 @@ class PetApi(BaseApi):
         pet_id: Int64,
         options: AddPetLabelFormOptions,
     ) -> "ApiResult[None]":
-        """Add a label to a pet (with HTTP info)
+        """Add a label to a pet, with its status code, headers and body.
         Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -1461,7 +1461,7 @@ class PetApi(BaseApi):
         """Add photos to the pet's gallery
         Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: List[Photo]
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -1489,10 +1489,10 @@ class PetApi(BaseApi):
         pet_id: Int64,
         options: AddPetPhotosOptions,
     ) -> "ApiResult[List[Photo]]":
-        """Add photos to the pet's gallery (with HTTP info)
+        """Add photos to the pet's gallery, with its status code, headers and body.
         Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -1555,7 +1555,7 @@ class PetApi(BaseApi):
         """Record a treatment for a pet
         :param pet_id:  (required)
         :param pet_treatment:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: PetTreatment
         :raises ApiException: if fails to make API call
         """
@@ -1584,10 +1584,10 @@ class PetApi(BaseApi):
         pet_treatment: PetTreatment,
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> "ApiResult[PetTreatment]":
-        """Record a treatment for a pet (with HTTP info)
+        """Record a treatment for a pet, with its status code, headers and body.
         :param pet_id:  (required)
         :param pet_treatment:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -1636,7 +1636,7 @@ class PetApi(BaseApi):
     ) -> None:
         """Appends a note to a pet, where every option is optional and the body is a form
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         """
         result = await self.append_pet_note_with_http_info(
@@ -1651,9 +1651,9 @@ class PetApi(BaseApi):
         pet_id: Int64,
         options: Optional[AppendPetNoteOptions] = None,
     ) -> "ApiResult[None]":
-        """Appends a note to a pet, where every option is optional and the body is a form (with HTTP info)
+        """Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -1702,7 +1702,7 @@ class PetApi(BaseApi):
         """Attach files in a multipart/mixed request
         Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResponse
         :raises ApiException: if fails to make API call
         """
@@ -1729,10 +1729,10 @@ class PetApi(BaseApi):
         pet_id: Int64,
         options: AttachPetFilesOptions,
     ) -> "ApiResult[ApiResponse]":
-        """Attach files in a multipart/mixed request (with HTTP info)
+        """Attach files in a multipart/mixed request, with its status code, headers and body.
         Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -1791,7 +1791,7 @@ class PetApi(BaseApi):
         """Upload an image whose content type the caller chooses
         The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResponse
         :raises ApiException: if fails to make API call
         """
@@ -1818,10 +1818,10 @@ class PetApi(BaseApi):
         pet_id: Int64,
         options: AttachPetImageOptions,
     ) -> "ApiResult[ApiResponse]":
-        """Upload an image whose content type the caller chooses (with HTTP info)
+        """Upload an image whose content type the caller chooses, with its status code, headers and body.
         The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -1893,7 +1893,7 @@ class PetApi(BaseApi):
         """Create an adoption request
         Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
         :param adoption:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Adoption
         :raises ApiException: if fails to make API call
         """
@@ -1920,10 +1920,10 @@ class PetApi(BaseApi):
         adoption: Adoption,
         options: Optional[CreateAdoptionOptions] = None,
     ) -> "ApiResult[Adoption]":
-        """Create an adoption request (with HTTP info)
+        """Create an adoption request, with its status code, headers and body.
         Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
         :param adoption:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -1965,7 +1965,7 @@ class PetApi(BaseApi):
         """Deletes a pet
         Requires the OAuth scopes `pets:write` of `machineAuth`.
         :param pet_id: Pet id to delete (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
         """
@@ -1981,10 +1981,10 @@ class PetApi(BaseApi):
         pet_id: Int64,
         options: Optional[DeletePetOptions] = None,
     ) -> "ApiResult[None]":
-        """Deletes a pet (with HTTP info)
+        """Deletes a pet, with its status code, headers and body.
         Requires the OAuth scopes `pets:write` of `machineAuth`.
         :param pet_id: Pet id to delete (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
@@ -2059,7 +2059,7 @@ class PetApi(BaseApi):
         Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
         :param pet_id:  (required)
         :param document_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ByteStream
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -2089,11 +2089,11 @@ class PetApi(BaseApi):
         document_id: Int64,
         options: Optional[DownloadPetDocumentOptions] = None,
     ) -> "ApiResult[ByteStream]":
-        """Download a vet document (with HTTP info)
+        """Download a vet document, with its status code, headers and body.
         Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
         :param pet_id:  (required)
         :param document_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -2150,7 +2150,7 @@ class PetApi(BaseApi):
     ) -> List[Pet]:
         """List pets born on a given date
         :param born_on: Date of birth to match (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: List[Pet]
         :raises ApiException: if fails to make API call
         """
@@ -2177,9 +2177,9 @@ class PetApi(BaseApi):
         born_on: date,
         options: Optional[FindPetsBornOnOptions] = None,
     ) -> "ApiResult[List[Pet]]":
-        """List pets born on a given date (with HTTP info)
+        """List pets born on a given date, with its status code, headers and body.
         :param born_on: Date of birth to match (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -2221,7 +2221,7 @@ class PetApi(BaseApi):
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> List[Pet]:
         """Finds Pets by status
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: List[Pet]
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
@@ -2253,14 +2253,17 @@ class PetApi(BaseApi):
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> "ApiResult[List[Pet]]":
-        """Finds Pets by status (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Finds Pets by status, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
 
         .. deprecated::
             This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+
+        .. seealso::
+            `Find out more about filtering <https://example.com/docs/filtering>`_
         """
         path = "/pet/findByStatus"
         query_params: Dict[str, Any] = {}
@@ -2360,7 +2363,8 @@ class PetApi(BaseApi):
     ) -> Pet:
         """Get external pet info
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param server: The server to send the request to, or None for the default.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Pet
         :raises ApiException: if fails to make API call
         """
@@ -2389,9 +2393,10 @@ class PetApi(BaseApi):
         server: Optional["GetExternalPetInfoServer"] = None,
         options: Optional[GetExternalPetInfoOptions] = None,
     ) -> "ApiResult[Pet]":
-        """Get external pet info (with HTTP info)
+        """Get external pet info, with its status code, headers and body.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param server: The server to send the request to, or None for the default.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -2440,7 +2445,8 @@ class PetApi(BaseApi):
     ) -> Pet:
         """Get multi-server pet info
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param server: The server to send the request to, or None for the default.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Pet
         :raises ApiException: if fails to make API call
         """
@@ -2469,9 +2475,10 @@ class PetApi(BaseApi):
         server: Optional["GetMultiServerPetInfoServer"] = None,
         options: Optional[GetMultiServerPetInfoOptions] = None,
     ) -> "ApiResult[Pet]":
-        """Get multi-server pet info (with HTTP info)
+        """Get multi-server pet info, with its status code, headers and body.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param server: The server to send the request to, or None for the default.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -2520,7 +2527,7 @@ class PetApi(BaseApi):
         """Get the pet's profile photo
         Returns the raw image bytes of the pet's current avatar.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ByteStream
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -2548,10 +2555,10 @@ class PetApi(BaseApi):
         pet_id: Int64,
         options: Optional[GetPetAvatarOptions] = None,
     ) -> "ApiResult[ByteStream]":
-        """Get the pet's profile photo (with HTTP info)
+        """Get the pet's profile photo, with its status code, headers and body.
         Returns the raw image bytes of the pet's current avatar.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -2596,7 +2603,7 @@ class PetApi(BaseApi):
         """Get the pet's avatar thumbnail as base64
         Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: bytes
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -2624,10 +2631,10 @@ class PetApi(BaseApi):
         pet_id: Int64,
         options: Optional[GetPetAvatarThumbnailOptions] = None,
     ) -> "ApiResult[bytes]":
-        """Get the pet's avatar thumbnail as base64 (with HTTP info)
+        """Get the pet's avatar thumbnail as base64, with its status code, headers and body.
         Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -2683,7 +2690,8 @@ class PetApi(BaseApi):
         # Any id of a list kept in C:\\users\\Nina or under */*
         # An id read from C:\\users\\Nina, whatever the type */* is
         # >>> 7
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param server: The server to send the request to, or None for the default.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Pet
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
@@ -2717,10 +2725,11 @@ class PetApi(BaseApi):
         server: Optional["GetPetByIdServer"] = None,
         options: Optional[GetPetByIdOptions] = None,
     ) -> "ApiResult[Pet]":
-        """Find pet by ID (with HTTP info)
+        """Find pet by ID, with its status code, headers and body.
         Returns a single pet
         :param pet_id: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes. (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param server: The server to send the request to, or None for the default.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
@@ -2773,7 +2782,7 @@ class PetApi(BaseApi):
     ) -> Pet:
         """Look up a pet by name (simple string path param + required query)
         :param name:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: Pet
         :raises ApiException: if fails to make API call
         """
@@ -2800,9 +2809,9 @@ class PetApi(BaseApi):
         name: StrictStr,
         options: GetPetByNameOptions,
     ) -> "ApiResult[Pet]":
-        """Look up a pet by name (simple string path param + required query) (with HTTP info)
+        """Look up a pet by name (simple string path param + required query), with its status code, headers and body.
         :param name:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -2888,7 +2897,7 @@ class PetApi(BaseApi):
         options: GetPetByNoteOptions,
     ) -> Pet:
         """Look up a pet by note (required query parameters whose value may be null)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: Pet
         :raises ApiException: if fails to make API call
         """
@@ -2913,8 +2922,8 @@ class PetApi(BaseApi):
         self,
         options: GetPetByNoteOptions,
     ) -> "ApiResult[Pet]":
-        """Look up a pet by note (required query parameters whose value may be null) (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -2984,7 +2993,7 @@ class PetApi(BaseApi):
         """Get the pet's passport
         Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: PetPassport
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -3012,10 +3021,10 @@ class PetApi(BaseApi):
         pet_id: Int64,
         options: Optional[GetPetPassportOptions] = None,
     ) -> "ApiResult[PetPassport]":
-        """Get the pet's passport (with HTTP info)
+        """Get the pet's passport, with its status code, headers and body.
         Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -3063,7 +3072,7 @@ class PetApi(BaseApi):
         Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
         :param pet_id:  (required)
         :param photo_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ByteStream
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -3093,11 +3102,11 @@ class PetApi(BaseApi):
         photo_id: Int64,
         options: Optional[GetPetPhotoOptions] = None,
     ) -> "ApiResult[ByteStream]":
-        """Get a photo or its metadata (with HTTP info)
+        """Get a photo or its metadata, with its status code, headers and body.
         Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
         :param pet_id:  (required)
         :param photo_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -3157,7 +3166,7 @@ class PetApi(BaseApi):
         Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
         :param pet_id:  (required)
         :param photo_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ByteStream
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -3187,11 +3196,11 @@ class PetApi(BaseApi):
         photo_id: Int64,
         options: Optional[GetPetPhotoJpegOptions] = None,
     ) -> "ApiResult[ByteStream]":
-        """Get a photo or its metadata (with HTTP info)
+        """Get a photo or its metadata, with its status code, headers and body.
         Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
         :param pet_id:  (required)
         :param photo_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -3251,7 +3260,7 @@ class PetApi(BaseApi):
         Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
         :param pet_id:  (required)
         :param photo_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ByteStream
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -3281,11 +3290,11 @@ class PetApi(BaseApi):
         photo_id: Int64,
         options: Optional[GetPetPhotoPngOptions] = None,
     ) -> "ApiResult[ByteStream]":
-        """Get a photo or its metadata (with HTTP info)
+        """Get a photo or its metadata, with its status code, headers and body.
         Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
         :param pet_id:  (required)
         :param photo_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -3345,7 +3354,7 @@ class PetApi(BaseApi):
         Returns '''plain''' text for /pets/#{id} and <b> & \"c\" it's done
         :param pet_id:  (required)
         :param as_of: Summary date, sent as a matrix-style path segment (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: StrictStr
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -3378,11 +3387,11 @@ class PetApi(BaseApi):
         as_of: date,
         options: GetPetSummaryOptions,
     ) -> "ApiResult[StrictStr]":
-        """Get a <plain> \"text\" summary & it's short (with HTTP info)
+        """Get a <plain> \"text\" summary & it's short, with its status code, headers and body.
         Returns '''plain''' text for /pets/#{id} and <b> & \"c\" it's done
         :param pet_id:  (required)
         :param as_of: Summary date, sent as a matrix-style path segment (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -3486,7 +3495,7 @@ class PetApi(BaseApi):
         """Get a tag for a pet
         :param pet_id:  (required)
         :param tag_name:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: Pet
         :raises ApiException: if fails to make API call
         """
@@ -3515,10 +3524,10 @@ class PetApi(BaseApi):
         tag_name: StrictStr,
         options: Optional[GetPetTagOptions] = None,
     ) -> "ApiResult[Pet]":
-        """Get a tag for a pet (with HTTP info)
+        """Get a tag for a pet, with its status code, headers and body.
         :param pet_id:  (required)
         :param tag_name:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -3732,7 +3741,8 @@ class PetApi(BaseApi):
     ) -> Pet:
         """Get staging pet info
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param server: The server to send the request to, or None for the default.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Pet
         :raises ApiException: if fails to make API call
         """
@@ -3761,9 +3771,10 @@ class PetApi(BaseApi):
         server: Optional["GetStagingPetInfoServer"] = None,
         options: Optional[GetStagingPetInfoOptions] = None,
     ) -> "ApiResult[Pet]":
-        """Get staging pet info (with HTTP info)
+        """Get staging pet info, with its status code, headers and body.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param server: The server to send the request to, or None for the default.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -3809,7 +3820,7 @@ class PetApi(BaseApi):
         options: Optional[ListPetArchiveOptions] = None,
     ) -> PetArchivePage:
         """Lists archived pets; it looks paged, and the generator option says it is not
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: PetArchivePage
         :raises ApiException: if fails to make API call
         """
@@ -3834,8 +3845,8 @@ class PetApi(BaseApi):
         self,
         options: Optional[ListPetArchiveOptions] = None,
     ) -> "ApiResult[PetArchivePage]":
-        """Lists archived pets; it looks paged, and the generator option says it is not (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -3882,7 +3893,7 @@ class PetApi(BaseApi):
         options: Optional[ListPetCatalogOptions] = None,
     ) -> PetCatalogPage:
         """Lists the pet catalog one page at a time with a next-cursor token
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: PetCatalogPage
         :raises ApiException: if fails to make API call
         """
@@ -3907,8 +3918,8 @@ class PetApi(BaseApi):
         self,
         options: Optional[ListPetCatalogOptions] = None,
     ) -> "ApiResult[PetCatalogPage]":
-        """Lists the pet catalog one page at a time with a next-cursor token (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -3998,7 +4009,7 @@ class PetApi(BaseApi):
         The value of the ``cursor`` option is where the
         list starts, and the page after each one is requested with the ``next_cursor`` it returned.
 
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget, repeated on every page
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.
         :return: the paginator over the items
         """
         page_options = options if options is not None else ListPetCatalogOptions()
@@ -4021,7 +4032,7 @@ class PetApi(BaseApi):
         options: Optional[ListPetEventsOptions] = None,
     ) -> PetEventPage:
         """Lists pet events; only the generator option says it is paged
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: PetEventPage
         :raises ApiException: if fails to make API call
         """
@@ -4046,8 +4057,8 @@ class PetApi(BaseApi):
         self,
         options: Optional[ListPetEventsOptions] = None,
     ) -> "ApiResult[PetEventPage]":
-        """Lists pet events; only the generator option says it is paged (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Lists pet events; only the generator option says it is paged, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -4101,7 +4112,7 @@ class PetApi(BaseApi):
         The value of the ``since`` option is where the
         list starts, and the page after each one is requested with the ``upto`` it returned.
 
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget, repeated on every page
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.
         :return: the paginator over the items
         """
         page_options = options if options is not None else ListPetEventsOptions()
@@ -4124,7 +4135,7 @@ class PetApi(BaseApi):
         options: Optional[ListPetFeedOptions] = None,
     ) -> List[Pet]:
         """Lists the pet feed one page at a time with a Link header
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: List[Pet]
         :raises ApiException: if fails to make API call
         """
@@ -4149,8 +4160,8 @@ class PetApi(BaseApi):
         self,
         options: Optional[ListPetFeedOptions] = None,
     ) -> "ApiResult[List[Pet]]":
-        """Lists the pet feed one page at a time with a Link header (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -4220,7 +4231,7 @@ class PetApi(BaseApi):
         The page after each one is the ``rel="next"`` link of its ``Link`` header, followed only
         within the origin of the client.
 
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget, repeated on every page
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.
         :return: the paginator over the items
         """
         page_options = options if options is not None else ListPetFeedOptions()
@@ -4243,7 +4254,7 @@ class PetApi(BaseApi):
         options: Optional[ListPetMatchesOptions] = None,
     ) -> PetMatchPage:
         """Finds pets and their owners; two lists make it ambiguous, so it is not paged
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: PetMatchPage
         :raises ApiException: if fails to make API call
         """
@@ -4268,8 +4279,8 @@ class PetApi(BaseApi):
         self,
         options: Optional[ListPetMatchesOptions] = None,
     ) -> "ApiResult[PetMatchPage]":
-        """Finds pets and their owners; two lists make it ambiguous, so it is not paged (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -4316,7 +4327,7 @@ class PetApi(BaseApi):
         options: Optional[ListPetNextUrlOptions] = None,
     ) -> PetNextUrlPage:
         """Lists pets with the URL of the next page in the body
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: PetNextUrlPage
         :raises ApiException: if fails to make API call
         """
@@ -4341,8 +4352,8 @@ class PetApi(BaseApi):
         self,
         options: Optional[ListPetNextUrlOptions] = None,
     ) -> "ApiResult[PetNextUrlPage]":
-        """Lists pets with the URL of the next page in the body (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Lists pets with the URL of the next page in the body, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -4412,7 +4423,7 @@ class PetApi(BaseApi):
         The page after each one is the URL in its ``next_url``
         property, followed only within the origin of the client.
 
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget, repeated on every page
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.
         :return: the paginator over the items
         """
         page_options = options if options is not None else ListPetNextUrlOptions()
@@ -4436,7 +4447,7 @@ class PetApi(BaseApi):
         options: Optional[ListPetNotesOptions] = None,
     ) -> PetNotePage:
         """Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: PetNotePage
         :raises ApiException: if fails to make API call
         """
@@ -4461,8 +4472,8 @@ class PetApi(BaseApi):
         self,
         options: Optional[ListPetNotesOptions] = None,
     ) -> "ApiResult[PetNotePage]":
-        """Lists pet notes; the names are not a known cursor, a vendor hint says it is paged (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -4510,7 +4521,7 @@ class PetApi(BaseApi):
         The value of the ``pos`` option is where the
         list starts, and the page after each one is requested with the ``following`` it returned.
 
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget, repeated on every page
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.
         :return: the paginator over the items
         """
         page_options = options if options is not None else ListPetNotesOptions()
@@ -4533,7 +4544,7 @@ class PetApi(BaseApi):
         options: Optional[ListPetOffsetsOptions] = None,
     ) -> PetOffsetPage:
         """Lists pets by offset and limit; the list ends on an empty page
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: PetOffsetPage
         :raises ApiException: if fails to make API call
         """
@@ -4558,8 +4569,8 @@ class PetApi(BaseApi):
         self,
         options: Optional[ListPetOffsetsOptions] = None,
     ) -> "ApiResult[PetOffsetPage]":
-        """Lists pets by offset and limit; the list ends on an empty page (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -4632,7 +4643,7 @@ class PetApi(BaseApi):
         of the first item, and each page after one is requested at the offset past the items it received.
         The list ends on an empty page or when its ``has_more`` is false.
 
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget, repeated on every page
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.
         :return: the paginator over the items
         """
         page_options = options if options is not None else ListPetOffsetsOptions()
@@ -4655,7 +4666,7 @@ class PetApi(BaseApi):
         options: Optional[ListPetPageNumbersOptions] = None,
     ) -> PetPageNumberPage:
         """Lists pets one numbered page at a time; the list ends on an empty page
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: PetPageNumberPage
         :raises ApiException: if fails to make API call
         """
@@ -4680,8 +4691,8 @@ class PetApi(BaseApi):
         self,
         options: Optional[ListPetPageNumbersOptions] = None,
     ) -> "ApiResult[PetPageNumberPage]":
-        """Lists pets one numbered page at a time; the list ends on an empty page (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -4748,7 +4759,7 @@ class PetApi(BaseApi):
         number of the first request, and each page after one is requested with the next page number.
         The list ends on an empty page or when its ``has_more`` is false.
 
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget, repeated on every page
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.
         :return: the paginator over the items
         """
         page_options = options if options is not None else ListPetPageNumbersOptions()
@@ -4771,7 +4782,7 @@ class PetApi(BaseApi):
         options: Optional[ListPetsAfterOptions] = None,
     ) -> PetAfterPage:
         """Lists pets after the id of the last one; the has_more flag says when the list ends
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: PetAfterPage
         :raises ApiException: if fails to make API call
         """
@@ -4796,8 +4807,8 @@ class PetApi(BaseApi):
         self,
         options: Optional[ListPetsAfterOptions] = None,
     ) -> "ApiResult[PetAfterPage]":
-        """Lists pets after the id of the last one; the has_more flag says when the list ends (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -4870,7 +4881,7 @@ class PetApi(BaseApi):
         list starts, the page after each one is requested with the ``last_id``
         it returned, and the list ends when its ``has_more`` is false.
 
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget, repeated on every page
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.
         :return: the paginator over the items
         """
         page_options = options if options is not None else ListPetsAfterOptions()
@@ -4896,7 +4907,7 @@ class PetApi(BaseApi):
     ) -> None:
         """Post a note in either JSON or XML
         :param post_note_request:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         """
         result = await self.post_note_with_http_info(
@@ -4911,9 +4922,9 @@ class PetApi(BaseApi):
         post_note_request: PostNoteRequest,
         options: Optional[PostNoteOptions] = None,
     ) -> "ApiResult[None]":
-        """Post a note in either JSON or XML (with HTTP info)
+        """Post a note in either JSON or XML, with its status code, headers and body.
         :param post_note_request:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -4949,7 +4960,7 @@ class PetApi(BaseApi):
     ) -> None:
         """Post a note in either JSON or XML
         :param post_note_request:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         """
         result = await self.post_note_xml_with_http_info(
@@ -4964,9 +4975,9 @@ class PetApi(BaseApi):
         post_note_request: PostNoteRequest,
         options: Optional[PostNoteXmlOptions] = None,
     ) -> "ApiResult[None]":
-        """Post a note in either JSON or XML (with HTTP info)
+        """Post a note in either JSON or XML, with its status code, headers and body.
         :param post_note_request:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -5004,7 +5015,7 @@ class PetApi(BaseApi):
         Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
         Requires the OAuth scopes `pets:read` of `machineAuth`.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Pet
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -5032,11 +5043,11 @@ class PetApi(BaseApi):
         pet_id: Int64,
         options: Optional[ReadPetAsMachineOptions] = None,
     ) -> "ApiResult[Pet]":
-        """Reads a pet as a machine client (with HTTP info)
+        """Reads a pet as a machine client, with its status code, headers and body.
         Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
         Requires the OAuth scopes `pets:read` of `machineAuth`.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -5088,7 +5099,7 @@ class PetApi(BaseApi):
         """Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
         :param pet_id:  (required)
         :param pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         """
         result = await self.record_pet_catalog_entry_with_http_info(
@@ -5105,10 +5116,10 @@ class PetApi(BaseApi):
         pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         options: Optional[RecordPetCatalogEntryOptions] = None,
     ) -> "ApiResult[None]":
-        """Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified (with HTTP info)
+        """Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
         :param pet_id:  (required)
         :param pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -5160,7 +5171,7 @@ class PetApi(BaseApi):
     ) -> None:
         """Registers a callback for a pet, with a uri query parameter and a required uri form field
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         """
         result = await self.register_pet_webhook_with_http_info(
@@ -5175,9 +5186,9 @@ class PetApi(BaseApi):
         pet_id: Int64,
         options: RegisterPetWebhookOptions,
     ) -> "ApiResult[None]":
-        """Registers a callback for a pet, with a uri query parameter and a required uri form field (with HTTP info)
+        """Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -5269,7 +5280,7 @@ class PetApi(BaseApi):
         """Schedule a reminder for a pet
         :param pet_id:  (required)
         :param pet_label:  (optional)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
@@ -5287,10 +5298,10 @@ class PetApi(BaseApi):
         options: SchedulePetReminderOptions,
         pet_label: Optional[PetLabel] = None,
     ) -> "ApiResult[None]":
-        """Schedule a reminder for a pet (with HTTP info)
+        """Schedule a reminder for a pet, with its status code, headers and body.
         :param pet_id:  (required)
         :param pet_label:  (optional)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -5374,7 +5385,7 @@ class PetApi(BaseApi):
         options: SearchPetsByOwnerOptions,
     ) -> PetNotePage:
         """Searches pets by owner; a required query sits beside optional array filters, and the list is paged
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: PetNotePage
         :raises ApiException: if fails to make API call
         """
@@ -5399,8 +5410,8 @@ class PetApi(BaseApi):
         self,
         options: SearchPetsByOwnerOptions,
     ) -> "ApiResult[PetNotePage]":
-        """Searches pets by owner; a required query sits beside optional array filters, and the list is paged (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -5525,7 +5536,7 @@ class PetApi(BaseApi):
         The value of the ``cursor`` option is where the
         list starts, and the page after each one is requested with the ``following`` it returned.
 
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget, repeated on every page
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.
         :return: the paginator over the items
         """
         page_options = options
@@ -5553,7 +5564,7 @@ class PetApi(BaseApi):
         Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
         :param pet_id:  (required)
         :param set_pet_avatar_request:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
@@ -5571,11 +5582,11 @@ class PetApi(BaseApi):
         set_pet_avatar_request: SetPetAvatarRequest,
         options: Optional[SetPetAvatarOptions] = None,
     ) -> "ApiResult[None]":
-        """Set the pet's profile photo (with HTTP info)
+        """Set the pet's profile photo, with its status code, headers and body.
         Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
         :param pet_id:  (required)
         :param set_pet_avatar_request:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -5628,7 +5639,7 @@ class PetApi(BaseApi):
         Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
         :param pet_id:  (required)
         :param body:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
@@ -5646,11 +5657,11 @@ class PetApi(BaseApi):
         body: BodySource,
         options: Optional[SetPetAvatarJpegOptions] = None,
     ) -> "ApiResult[None]":
-        """Set the pet's profile photo (with HTTP info)
+        """Set the pet's profile photo, with its status code, headers and body.
         Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
         :param pet_id:  (required)
         :param body:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -5704,7 +5715,7 @@ class PetApi(BaseApi):
         Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
         :param pet_id:  (required)
         :param body:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
@@ -5722,11 +5733,11 @@ class PetApi(BaseApi):
         body: BodySource,
         options: Optional[SetPetAvatarPngOptions] = None,
     ) -> "ApiResult[None]":
-        """Set the pet's profile photo (with HTTP info)
+        """Set the pet's profile photo, with its status code, headers and body.
         Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
         :param pet_id:  (required)
         :param body:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -5780,7 +5791,7 @@ class PetApi(BaseApi):
         Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
         :param pet_id:  (required)
         :param set_pet_avatar_thumbnail_request:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
@@ -5798,11 +5809,11 @@ class PetApi(BaseApi):
         set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
         options: Optional[SetPetAvatarThumbnailOptions] = None,
     ) -> "ApiResult[None]":
-        """Set the pet's avatar thumbnail as base64 (with HTTP info)
+        """Set the pet's avatar thumbnail as base64, with its status code, headers and body.
         Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
         :param pet_id:  (required)
         :param set_pet_avatar_thumbnail_request:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -5853,7 +5864,7 @@ class PetApi(BaseApi):
         """Update a pet's notification preferences
         Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResponse
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -5881,10 +5892,10 @@ class PetApi(BaseApi):
         pet_id: Int64,
         options: SetPetPreferencesOptions,
     ) -> "ApiResult[ApiResponse]":
-        """Update a pet's notification preferences (with HTTP info)
+        """Update a pet's notification preferences, with its status code, headers and body.
         Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -5981,7 +5992,7 @@ class PetApi(BaseApi):
         """Update an existing pet
         :param pet_id: ID of pet to update (required)
         :param pet: Pet object that needs to be updated (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Pet
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
@@ -6012,10 +6023,10 @@ class PetApi(BaseApi):
         pet: Pet,
         options: Optional[UpdatePetOptions] = None,
     ) -> "ApiResult[Pet]":
-        """Update an existing pet (with HTTP info)
+        """Update an existing pet, with its status code, headers and body.
         :param pet_id: ID of pet to update (required)
         :param pet: Pet object that needs to be updated (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
@@ -6069,7 +6080,7 @@ class PetApi(BaseApi):
         A property that is left out keeps its value, and a property that is null is cleared.
         :param pet_id: ID of the pet to update (required)
         :param pet_profile_update:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         """
         result = await self.update_pet_profile_with_http_info(
@@ -6086,11 +6097,11 @@ class PetApi(BaseApi):
         pet_profile_update: PetProfileUpdate,
         options: Optional[UpdatePetProfileOptions] = None,
     ) -> "ApiResult[None]":
-        """Update a part of a pet's profile (with HTTP info)
+        """Update a part of a pet's profile, with its status code, headers and body.
         A property that is left out keeps its value, and a property that is null is cleared.
         :param pet_id: ID of the pet to update (required)
         :param pet_profile_update:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -6140,7 +6151,7 @@ class PetApi(BaseApi):
         """Upload the pet's adoption certificate
         Attaches a single adoption certificate document. No metadata fields are required alongside the file.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResponse
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -6168,10 +6179,10 @@ class PetApi(BaseApi):
         pet_id: Int64,
         options: UploadPetCertificateOptions,
     ) -> "ApiResult[ApiResponse]":
-        """Upload the pet's adoption certificate (with HTTP info)
+        """Upload the pet's adoption certificate, with its status code, headers and body.
         Attaches a single adoption certificate document. No metadata fields are required alongside the file.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -6224,7 +6235,7 @@ class PetApi(BaseApi):
         """Attach a vet document or health record
         Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResponse
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -6252,10 +6263,10 @@ class PetApi(BaseApi):
         pet_id: Int64,
         options: UploadPetDocumentOptions,
     ) -> "ApiResult[ApiResponse]":
-        """Attach a vet document or health record (with HTTP info)
+        """Attach a vet document or health record, with its status code, headers and body.
         Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
         :param pet_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -6322,7 +6333,7 @@ class PetApi(BaseApi):
         Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
         :param pet_id:  (required)
         :param body:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResponse
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -6352,11 +6363,11 @@ class PetApi(BaseApi):
         body: BodySource,
         options: Optional[UploadPetDocumentOctetOptions] = None,
     ) -> "ApiResult[ApiResponse]":
-        """Attach a vet document or health record (with HTTP info)
+        """Attach a vet document or health record, with its status code, headers and body.
         Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
         :param pet_id:  (required)
         :param body:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -6411,7 +6422,7 @@ class PetApi(BaseApi):
         Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
         :param pet_id:  (required)
         :param body: The scanned paperwork (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``image/*``); defaults to the first declared type when omitted.
         :return: ByteStream
         :raises ApiException: if fails to make API call
@@ -6444,11 +6455,11 @@ class PetApi(BaseApi):
         options: Optional[UploadPetScanOptions] = None,
         request_content_type: Optional[str] = None,
     ) -> "ApiResult[ByteStream]":
-        """Upload a scan of the pet's paperwork (with HTTP info)
+        """Upload a scan of the pet's paperwork, with its status code, headers and body.
         Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
         :param pet_id:  (required)
         :param body: The scanned paperwork (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``image/*``); defaults to the first declared type when omitted.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call

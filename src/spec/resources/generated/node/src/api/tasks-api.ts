@@ -23,7 +23,13 @@ import { Task } from "../models/index.js";
  * your own tests; the class has protected members, so a plain object cannot stand in for it.
  */
 export interface TasksApiInterface {
+  /**
+   * The `getCurrentTask` operation.
+   */
   getCurrentTask(requestOptions?: RequestOptions): Promise<Task>;
+  /**
+   * The `getCurrentTask` operation with its status code, headers and body.
+   */
   getCurrentTaskWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Task>>;
@@ -43,7 +49,7 @@ export class TasksApi extends BaseApi implements TasksApiInterface {
   }
 
   /**
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Task
    * @throws {ApiException} if fails to make API call
    */
@@ -66,8 +72,8 @@ export class TasksApi extends BaseApi implements TasksApiInterface {
   }
 
   /**
-   *  (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * The getCurrentTask operation, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getCurrentTaskWithHttpInfo(

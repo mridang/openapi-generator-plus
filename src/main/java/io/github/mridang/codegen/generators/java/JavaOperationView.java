@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.java;
 
+import io.github.mridang.codegen.generators.operation.OperationProse;
 import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
@@ -359,14 +360,19 @@ public final class JavaOperationView {
         return !hasDeclaredOptions() && OptionalBlock.isSet(decorators().get("optionsForEveryOperation"));
     }
 
+    /** The description of the server parameter. */
+    public String serverDoc() {
+        return OperationProse.server("{@code null}");
+    }
+
     /** The description of the options parameter when the operation declares parameters that travel on it. */
     public String declaredOptionsDoc() {
-        return "options for query, header, form, and cookie parameters";
+        return OperationProse.options(true);
     }
 
     /** The description of the options parameter when it carries only the per-call settings. */
     public String settingsOptionsDoc() {
-        return "options carrying the per-call timeout, retry count, headers and raw query";
+        return OperationProse.options(false);
     }
 
     @SuppressWarnings("unchecked")
@@ -678,8 +684,7 @@ public final class JavaOperationView {
     public List<Map<String, Object>> successBranches() {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final Map<String, Object> row : rows("successResponses")) {
-            final String kind = OptionalBlock.isSet(row.get("isLast")) ? "lastBranch"
-                    : OptionalBlock.isSet(row.get("isRange")) ? "rangeBranch" : "statusBranch";
+            final String kind = OptionalBlock.isSet(row.get("isRange")) ? "rangeBranch" : "statusBranch";
             out.add(Map.of(kind, List.of(row)));
         }
         return out;

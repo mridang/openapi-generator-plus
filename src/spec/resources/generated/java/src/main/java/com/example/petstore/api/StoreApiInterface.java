@@ -23,6 +23,7 @@ import com.example.petstore.api.options.ExportOrderLinesOptions;
 import com.example.petstore.api.options.ExportOrderPartsOptions;
 import com.example.petstore.api.options.ExportOrdersOptions;
 import com.example.petstore.api.options.ExportOrdersSequenceOptions;
+import com.example.petstore.api.options.ExportShelvesOptions;
 import com.example.petstore.api.options.FollowOrdersOptions;
 import com.example.petstore.api.options.GetAuditTrailOptions;
 import com.example.petstore.api.options.GetBySwatchOptions;
@@ -69,6 +70,7 @@ import com.example.petstore.models.Category;
 import com.example.petstore.models.CountShelvesResponse;
 import com.example.petstore.models.Defaults;
 import com.example.petstore.models.Department;
+import com.example.petstore.models.ExportShelvesResponse;
 import com.example.petstore.models.File2;
 import com.example.petstore.models.Memo;
 import com.example.petstore.models.NativeValues;
@@ -126,16 +128,17 @@ public interface StoreApiInterface {
   /**
    * Audit the shelves, answering with the slots or with a task that was accepted
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code AuditShelvesResponse}
    * @throws ApiException if fails to make API call
    */
   AuditShelvesResponse auditShelves(@Nullable AuditShelvesOptions options);
 
   /**
-   * Audit the shelves, answering with the slots or with a task that was accepted
+   * Audit the shelves, answering with the slots or with a task that was accepted, with its status
+   * code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code AuditShelvesResponse}
    * @throws ApiException if fails to make API call
    */
@@ -171,15 +174,15 @@ public interface StoreApiInterface {
   /**
    * Checks the ticket audit log
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    */
   void auditr153(@Nullable AUDITR153Options options);
 
   /**
-   * Checks the ticket audit log
+   * Checks the ticket audit log, with its status code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -216,16 +219,17 @@ public interface StoreApiInterface {
   /**
    * Count the shelves, answering with the counts or with a task that was accepted
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code CountShelvesResponse}
    * @throws ApiException if fails to make API call
    */
   CountShelvesResponse countShelves(@Nullable CountShelvesOptions options);
 
   /**
-   * Count the shelves, answering with the counts or with a task that was accepted
+   * Count the shelves, answering with the counts or with a task that was accepted, with its status
+   * code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code CountShelvesResponse}
    * @throws ApiException if fails to make API call
    */
@@ -265,17 +269,17 @@ public interface StoreApiInterface {
    * Create an account
    *
    * @param account (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Account}
    * @throws ApiException if fails to make API call
    */
   Account createAccount(Account account, @Nullable CreateAccountOptions options);
 
   /**
-   * Create an account
+   * Create an account, with its status code, headers and body.
    *
    * @param account (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Account}
    * @throws ApiException if fails to make API call
    */
@@ -319,7 +323,7 @@ public interface StoreApiInterface {
    * Delete purchase order by ID
    *
    * @param orderId ID of the order to delete (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -327,10 +331,10 @@ public interface StoreApiInterface {
   void deleteOrder(Long orderId, @Nullable DeleteOrderOptions options);
 
   /**
-   * Delete purchase order by ID
+   * Delete purchase order by ID, with its status code, headers and body.
    *
    * @param orderId ID of the order to delete (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -341,7 +345,7 @@ public interface StoreApiInterface {
   /**
    * Exports every order as JSON Lines, with an item schema beside the array schema
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -354,7 +358,7 @@ public interface StoreApiInterface {
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
    */
@@ -365,7 +369,7 @@ public interface StoreApiInterface {
   /**
    * Exports every order as a multipart/mixed body, one order per part
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -378,7 +382,7 @@ public interface StoreApiInterface {
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
    */
@@ -389,7 +393,7 @@ public interface StoreApiInterface {
   /**
    * Exports every order as JSON Lines
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -402,7 +406,7 @@ public interface StoreApiInterface {
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
    */
@@ -413,7 +417,7 @@ public interface StoreApiInterface {
   /**
    * Exports every order as a JSON text sequence
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -426,7 +430,7 @@ public interface StoreApiInterface {
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
    */
@@ -434,6 +438,54 @@ public interface StoreApiInterface {
       @Nullable ExportOrdersSequenceOptions options) {
     return exportOrdersSequenceStream(options, null);
   }
+
+  /**
+   * Export the shelves, answering with the file or with the receipt of an export that was accepted
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return {@code ExportShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  default ExportShelvesResponse exportShelves() {
+    return exportShelves(null);
+  }
+
+  /**
+   * Export the shelves, answering with the file or with the receipt of an export that was accepted
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return the API result wrapping {@code ExportShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  default ApiResult<ExportShelvesResponse> exportShelvesWithHttpInfo() {
+    return exportShelvesWithHttpInfo(null);
+  }
+
+  /**
+   * Export the shelves, answering with the file or with the receipt of an export that was accepted
+   *
+   * @param options The per-call timeout, retry count, headers and raw query.
+   * @return {@code ExportShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  ExportShelvesResponse exportShelves(@Nullable ExportShelvesOptions options);
+
+  /**
+   * Export the shelves, answering with the file or with the receipt of an export that was accepted,
+   * with its status code, headers and body.
+   *
+   * @param options The per-call timeout, retry count, headers and raw query.
+   * @return the API result wrapping {@code ExportShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<ExportShelvesResponse> exportShelvesWithHttpInfo(
+      @Nullable ExportShelvesOptions options);
 
   /**
    * Returns the latest order change, or streams the changes as server-sent events
@@ -466,16 +518,17 @@ public interface StoreApiInterface {
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    */
   Order followOrders(@Nullable FollowOrdersOptions options);
 
   /**
-   * Returns the latest order change, or streams the changes as server-sent events
+   * Returns the latest order change, or streams the changes as server-sent events, with its status
+   * code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    */
@@ -484,7 +537,7 @@ public interface StoreApiInterface {
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -497,7 +550,7 @@ public interface StoreApiInterface {
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
    */
@@ -537,17 +590,18 @@ public interface StoreApiInterface {
    * Read the audit trail, which needs a bearer token and an API key together One security
    * requirement that names two schemes, so a request carries both credentials.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
   ApiResponse getAuditTrail(@Nullable GetAuditTrailOptions options);
 
   /**
-   * Read the audit trail, which needs a bearer token and an API key together One security
-   * requirement that names two schemes, so a request carries both credentials.
+   * Read the audit trail, which needs a bearer token and an API key together, with its status code,
+   * headers and body. One security requirement that names two schemes, so a request carries both
+   * credentials.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
@@ -587,17 +641,20 @@ public interface StoreApiInterface {
    * Echoes a swatch supplied via path, query and header parameters.
    *
    * @param pathSwatch (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code Category}
    * @throws ApiException if fails to make API call
    */
   Category getBySwatch(Swatch pathSwatch, @Nullable GetBySwatchOptions options);
 
   /**
-   * Echoes a swatch supplied via path, query and header parameters.
+   * Echoes a swatch supplied via path, query and header parameters, with its status code, headers
+   * and body.
    *
    * @param pathSwatch (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code Category}
    * @throws ApiException if fails to make API call
    */
@@ -635,16 +692,17 @@ public interface StoreApiInterface {
   /**
    * Returns a model exercising schema defaults on deserialize.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Defaults}
    * @throws ApiException if fails to make API call
    */
   Defaults getDefaults(@Nullable GetDefaultsOptions options);
 
   /**
-   * Returns a model exercising schema defaults on deserialize.
+   * Returns a model exercising schema defaults on deserialize, with its status code, headers and
+   * body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Defaults}
    * @throws ApiException if fails to make API call
    */
@@ -681,16 +739,17 @@ public interface StoreApiInterface {
   /**
    * Returns a department (mutual-recursion codegen fixture).
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Department}
    * @throws ApiException if fails to make API call
    */
   Department getDepartment(@Nullable GetDepartmentOptions options);
 
   /**
-   * Returns a department (mutual-recursion codegen fixture).
+   * Returns a department (mutual-recursion codegen fixture), with its status code, headers and
+   * body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Department}
    * @throws ApiException if fails to make API call
    */
@@ -727,16 +786,17 @@ public interface StoreApiInterface {
   /**
    * Returns categories grouped into an array of string-keyed maps.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code List<Map<String, Category>>}
    * @throws ApiException if fails to make API call
    */
   List<Map<String, Category>> getGroupedCategories(@Nullable GetGroupedCategoriesOptions options);
 
   /**
-   * Returns categories grouped into an array of string-keyed maps.
+   * Returns categories grouped into an array of string-keyed maps, with its status code, headers
+   * and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code List<Map<String, Category>>}
    * @throws ApiException if fails to make API call
    */
@@ -774,16 +834,16 @@ public interface StoreApiInterface {
   /**
    * Returns pet inventories by status
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Map<String, Integer>}
    * @throws ApiException if fails to make API call
    */
   Map<String, Integer> getInventory(@Nullable GetInventoryOptions options);
 
   /**
-   * Returns pet inventories by status
+   * Returns pet inventories by status, with its status code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Map<String, Integer>}
    * @throws ApiException if fails to make API call
    */
@@ -827,7 +887,8 @@ public interface StoreApiInterface {
    *
    * @param accountId (required)
    * @param pathParam (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
@@ -835,12 +896,14 @@ public interface StoreApiInterface {
       String accountId, String pathParam, @Nullable GetLedgerEntryOptions options);
 
   /**
-   * Read a ledger entry, whose path parameter is named like a local of the generated method The
-   * query parameter has the wire name of a path parameter, and the path parameter is named path.
+   * Read a ledger entry, whose path parameter is named like a local of the generated method, with
+   * its status code, headers and body. The query parameter has the wire name of a path parameter,
+   * and the path parameter is named path.
    *
    * @param accountId (required)
    * @param pathParam (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
@@ -878,16 +941,16 @@ public interface StoreApiInterface {
   /**
    * Returns a matrix as an array of integer arrays.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code List<List<Integer>>}
    * @throws ApiException if fails to make API call
    */
   List<List<Integer>> getMatrix(@Nullable GetMatrixOptions options);
 
   /**
-   * Returns a matrix as an array of integer arrays.
+   * Returns a matrix as an array of integer arrays, with its status code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code List<List<Integer>>}
    * @throws ApiException if fails to make API call
    */
@@ -901,7 +964,7 @@ public interface StoreApiInterface {
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -912,14 +975,14 @@ public interface StoreApiInterface {
   }
 
   /**
-   * Reads a memo from the server its path declares
+   * Reads a memo from the server its path declares, with its status code, headers and body.
    *
    * <p>Response 200 example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
    *
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -971,8 +1034,8 @@ public interface StoreApiInterface {
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param server the server to send the request to, or {@code null} for the default
+   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param server The server to send the request to, or {@code null} for the default.
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -982,15 +1045,15 @@ public interface StoreApiInterface {
       String memoId, @Nullable StoreApi.GetMemoServer server, @Nullable GetMemoOptions options);
 
   /**
-   * Reads a memo from the server its path declares
+   * Reads a memo from the server its path declares, with its status code, headers and body.
    *
    * <p>Response 200 example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
    *
    * <p>Extension x-audience: internal-tools
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param server the server to send the request to, or {@code null} for the default
+   * @param options The per-call timeout, retry count, headers and raw query.
+   * @param server The server to send the request to, or {@code null} for the default.
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1030,16 +1093,16 @@ public interface StoreApiInterface {
   /**
    * Reads one exact decimal as the whole response body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code BigDecimal}
    * @throws ApiException if fails to make API call
    */
   BigDecimal getNativeAmount(@Nullable GetNativeAmountOptions options);
 
   /**
-   * Reads one exact decimal as the whole response body.
+   * Reads one exact decimal as the whole response body, with its status code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code BigDecimal}
    * @throws ApiException if fails to make API call
    */
@@ -1076,16 +1139,18 @@ public interface StoreApiInterface {
   /**
    * Reads values of the formats the SDKs type natively.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code NativeValues}
    * @throws ApiException if fails to make API call
    */
   NativeValues getNativeValues(@Nullable GetNativeValuesOptions options);
 
   /**
-   * Reads values of the formats the SDKs type natively.
+   * Reads values of the formats the SDKs type natively, with its status code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code NativeValues}
    * @throws ApiException if fails to make API call
    */
@@ -1129,7 +1194,7 @@ public interface StoreApiInterface {
    * Find purchase order by ID
    *
    * @param orderId ID of order to return (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1138,10 +1203,10 @@ public interface StoreApiInterface {
   Order getOrderById(Long orderId, @Nullable GetOrderByIdOptions options);
 
   /**
-   * Find purchase order by ID
+   * Find purchase order by ID, with its status code, headers and body.
    *
    * @param orderId ID of order to return (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1153,17 +1218,19 @@ public interface StoreApiInterface {
    * Find purchase order by tracking id
    *
    * @param trackingId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    */
   Order getOrderByTrackingId(UUID trackingId, GetOrderByTrackingIdOptions options);
 
   /**
-   * Find purchase order by tracking id
+   * Find purchase order by tracking id, with its status code, headers and body.
    *
    * @param trackingId (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    */
@@ -1201,16 +1268,19 @@ public interface StoreApiInterface {
   /**
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code StockItem}
    * @throws ApiException if fails to make API call
    */
   StockItem getStockItem(@Nullable GetStockItemOptions options);
 
   /**
-   * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
+   * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with
+   * its status code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code StockItem}
    * @throws ApiException if fails to make API call
    */
@@ -1247,16 +1317,17 @@ public interface StoreApiInterface {
   /**
    * Returns a bare enum (value-type response codegen fixture).
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Swatch}
    * @throws ApiException if fails to make API call
    */
   Swatch getSwatch(@Nullable GetSwatchOptions options);
 
   /**
-   * Returns a bare enum (value-type response codegen fixture).
+   * Returns a bare enum (value-type response codegen fixture), with its status code, headers and
+   * body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Swatch}
    * @throws ApiException if fails to make API call
    */
@@ -1293,16 +1364,17 @@ public interface StoreApiInterface {
   /**
    * Returns swatches grouped as an array of string-keyed enum maps.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code List<Map<String, Swatch>>}
    * @throws ApiException if fails to make API call
    */
   List<Map<String, Swatch>> getSwatchGroups(@Nullable GetSwatchGroupsOptions options);
 
   /**
-   * Returns swatches grouped as an array of string-keyed enum maps.
+   * Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers
+   * and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code List<Map<String, Swatch>>}
    * @throws ApiException if fails to make API call
    */
@@ -1340,16 +1412,17 @@ public interface StoreApiInterface {
   /**
    * Returns timestamps grouped as an array of string-keyed maps.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code List<Map<String, OffsetDateTime>>}
    * @throws ApiException if fails to make API call
    */
   List<Map<String, OffsetDateTime>> getTimestampGroups(@Nullable GetTimestampGroupsOptions options);
 
   /**
-   * Returns timestamps grouped as an array of string-keyed maps.
+   * Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and
+   * body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code List<Map<String, OffsetDateTime>>}
    * @throws ApiException if fails to make API call
    */
@@ -1387,16 +1460,17 @@ public interface StoreApiInterface {
   /**
    * Returns a self-referential tree (recursive-type codegen fixture)
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code TreeNode}
    * @throws ApiException if fails to make API call
    */
   TreeNode getTree(@Nullable GetTreeOptions options);
 
   /**
-   * Returns a self-referential tree (recursive-type codegen fixture)
+   * Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers
+   * and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code TreeNode}
    * @throws ApiException if fails to make API call
    */
@@ -1408,19 +1482,21 @@ public interface StoreApiInterface {
    * <p>Response 200 example: Example {"accept":"*{@literal /}*"}
    *
    * @param quote (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code Workspace}
    * @throws ApiException if fails to make API call
    */
   Workspace getWorkspace(String quote, GetWorkspaceOptions options);
 
   /**
-   * Reads a workspace
+   * Reads a workspace, with its status code, headers and body.
    *
    * <p>Response 200 example: Example {"accept":"*{@literal /}*"}
    *
    * @param quote (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code Workspace}
    * @throws ApiException if fails to make API call
    */
@@ -1463,18 +1539,18 @@ public interface StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    */
   void headMemo(String memoId, @Nullable HeadMemoOptions options);
 
   /**
-   * Checks that a memo exists with a HEAD request Revisions of one memo, read and changed with the
-   * less common HTTP methods.
+   * Checks that a memo exists with a HEAD request, with its status code, headers and body.
+   * Revisions of one memo, read and changed with the less common HTTP methods.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -1511,16 +1587,17 @@ public interface StoreApiInterface {
   /**
    * Reads a list of exact decimals as the whole response body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code List<BigDecimal>}
    * @throws ApiException if fails to make API call
    */
   List<BigDecimal> listNativeAmounts(@Nullable ListNativeAmountsOptions options);
 
   /**
-   * Reads a list of exact decimals as the whole response body.
+   * Reads a list of exact decimals as the whole response body, with its status code, headers and
+   * body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code List<BigDecimal>}
    * @throws ApiException if fails to make API call
    */
@@ -1530,16 +1607,19 @@ public interface StoreApiInterface {
   /**
    * Looks an account up by a password-formatted query and header value
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code Account}
    * @throws ApiException if fails to make API call
    */
   Account lookupAccount(LookupAccountOptions options);
 
   /**
-   * Looks an account up by a password-formatted query and header value
+   * Looks an account up by a password-formatted query and header value, with its status code,
+   * headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code Account}
    * @throws ApiException if fails to make API call
    */
@@ -1582,18 +1662,18 @@ public interface StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    */
   void optionsMemo(String memoId, @Nullable OptionsMemoOptions options);
 
   /**
-   * Lists the methods a memo accepts with an OPTIONS request Revisions of one memo, read and
-   * changed with the less common HTTP methods.
+   * Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and
+   * body. Revisions of one memo, read and changed with the less common HTTP methods.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -1646,15 +1726,15 @@ public interface StoreApiInterface {
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
    * @param memo The fields of the memo to change (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Memo}
    * @throws ApiException if fails to make API call
    */
   Memo patchMemo(String memoId, Memo memo, @Nullable PatchMemoOptions options);
 
   /**
-   * Changes a memo with a PATCH request Revisions of one memo, read and changed with the less
-   * common HTTP methods.
+   * Changes a memo with a PATCH request, with its status code, headers and body. Revisions of one
+   * memo, read and changed with the less common HTTP methods.
    *
    * <p>Request body example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
    * Request body example: A memo kept as a file {@code https://example.com/memos/m1.json} Request
@@ -1665,7 +1745,7 @@ public interface StoreApiInterface {
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
    * @param memo The fields of the memo to change (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Memo}
    * @throws ApiException if fails to make API call
    */
@@ -1734,7 +1814,7 @@ public interface StoreApiInterface {
    * Place an order for a pet
    *
    * @param order (optional)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1742,10 +1822,10 @@ public interface StoreApiInterface {
   Order placeOrder(@Nullable Order order, @Nullable PlaceOrderOptions options);
 
   /**
-   * Place an order for a pet
+   * Place an order for a pet, with its status code, headers and body.
    *
    * @param order (optional)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1756,16 +1836,18 @@ public interface StoreApiInterface {
   /**
    * Plan the shelves
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code File2}
    * @throws ApiException if fails to make API call
    */
   File2 planShelves(PlanShelvesOptions options);
 
   /**
-   * Plan the shelves
+   * Plan the shelves, with its status code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code File2}
    * @throws ApiException if fails to make API call
    */
@@ -1806,7 +1888,7 @@ public interface StoreApiInterface {
    * Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies
    * have different schemas.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code ReserveStockResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1814,11 +1896,11 @@ public interface StoreApiInterface {
   ReserveStockResponse reserveStock(@Nullable ReserveStockOptions options);
 
   /**
-   * Reserve stock, answering with the existing or a new reservation Answers 200 with the existing
-   * Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies
-   * have different schemas.
+   * Reserve stock, answering with the existing or a new reservation, with its status code, headers
+   * and body. Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a
+   * newly created one; the two success bodies have different schemas.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code ReserveStockResponse}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1856,16 +1938,19 @@ public interface StoreApiInterface {
   /**
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code List<Order>}
    * @throws ApiException if fails to make API call
    */
   List<Order> searchStore(@Nullable SearchStoreOptions options);
 
   /**
-   * Searches the store; exercises content-encoded, Set and time-of-day parameters.
+   * Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status
+   * code, headers and body.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code List<Order>}
    * @throws ApiException if fails to make API call
    */
@@ -1904,16 +1989,17 @@ public interface StoreApiInterface {
    * Submit an allowance whose schema uses every validation keyword
    *
    * @param allowance (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    */
   void submitAllowance(Allowance allowance, @Nullable SubmitAllowanceOptions options);
 
   /**
-   * Submit an allowance whose schema uses every validation keyword
+   * Submit an allowance whose schema uses every validation keyword, with its status code, headers
+   * and body.
    *
    * @param allowance (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -1969,7 +2055,8 @@ public interface StoreApiInterface {
    * description and its second line. {@code {}}
    *
    * @param submitTicket (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return {@code SubmitTicket}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
@@ -1982,13 +2069,14 @@ public interface StoreApiInterface {
   SubmitTicket submitTicket(SubmitTicket submitTicket, @Nullable SubmitTicketOptions options);
 
   /**
-   * Submits a support ticket
+   * Submits a support ticket, with its status code, headers and body.
    *
    * <p>Request body example: A ticket that refers to an external schema URL. The first line of the
    * description and its second line. {@code {}}
    *
    * @param submitTicket (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the API result wrapping {@code SubmitTicket}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
@@ -2031,15 +2119,15 @@ public interface StoreApiInterface {
   /**
    * Submits the last ticket again
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    */
   void submitTicket_0(@Nullable SubmitTicket0Options options);
 
   /**
-   * Submits the last ticket again
+   * Submits the last ticket again, with its status code, headers and body.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -2079,17 +2167,17 @@ public interface StoreApiInterface {
    * Reads the settings of a ticket
    *
    * @param ticketCode (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return {@code TicketSettings}
    * @throws ApiException if fails to make API call
    */
   TicketSettings ticketsSettings(String ticketCode, @Nullable TicketsSettingsOptions options);
 
   /**
-   * Reads the settings of a ticket
+   * Reads the settings of a ticket, with its status code, headers and body.
    *
    * @param ticketCode (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping {@code TicketSettings}
    * @throws ApiException if fails to make API call
    */
@@ -2133,18 +2221,18 @@ public interface StoreApiInterface {
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @throws ApiException if fails to make API call
    */
   void traceMemo(String memoId, @Nullable TraceMemoOptions options);
 
   /**
-   * Echoes a memo request with a TRACE request Revisions of one memo, read and changed with the
-   * less common HTTP methods.
+   * Echoes a memo request with a TRACE request, with its status code, headers and body. Revisions
+   * of one memo, read and changed with the less common HTTP methods.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
@@ -2153,7 +2241,7 @@ public interface StoreApiInterface {
   /**
    * Streams plain text notices as server-sent events
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -2166,7 +2254,7 @@ public interface StoreApiInterface {
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
    */
@@ -2177,7 +2265,7 @@ public interface StoreApiInterface {
   /**
    * Streams order changes as server-sent events whose data is JSON
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -2190,7 +2278,7 @@ public interface StoreApiInterface {
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options The per-call timeout, retry count, headers and raw query.
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
    */
@@ -2201,7 +2289,8 @@ public interface StoreApiInterface {
   /**
    * Streams order changes as server-sent events
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @param streamOptions the stream settings, or {@code null} for the defaults
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
@@ -2214,7 +2303,8 @@ public interface StoreApiInterface {
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
+   *     count, headers and raw query.
    * @return the open stream; close it when you stop early
    * @throws ApiException if fails to make API call
    */

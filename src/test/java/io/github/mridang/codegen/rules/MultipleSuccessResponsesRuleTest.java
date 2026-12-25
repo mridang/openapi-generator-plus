@@ -71,6 +71,57 @@ class MultipleSuccessResponsesRuleTest extends BaseRuleTest<MultipleSuccessRespo
                 Objects.requireNonNull(op(api).getExtensions()).get(MultipleSuccessResponsesRule.X_SUCCESS_RESPONSES));
     }
 
+    private static ApiResponse binary() {
+        return new ApiResponse().description("file").content(new Content().addMediaType("application/octet-stream",
+                new MediaType().schema(new StringSchema().format("binary"))));
+    }
+
+    @Test
+    @DisplayName("Should make a binary success body beside a JSON one a bytes variant of the union")
+    void aBinarySuccessBesideAJsonOneIsAVariant() {
+        final OpenAPI api = spec(new ApiResponses()
+                .addApiResponse("200", binary())
+                .addApiResponse("201", json(ref("Receipt"))));
+        rule.apply(api, Map.of(), logger);
+
+        assertEquals(List.of("#/components/schemas/ReserveStockResponse1", "#/components/schemas/Receipt"),
+                unionRefs(schema(api, "ReserveStockResponse")));
+        assertEquals("byte", schema(api, "ReserveStockResponse1").getFormat());
+        assertEquals(List.of("200", "201"), mapping(api).stream().map(row -> row.get("status")).toList());
+    }
+
+    @Test
+    @DisplayName("Should mark the union that holds bytes, and no other")
+    void onlyAUnionThatHoldsBytesIsMarked() {
+        final OpenAPI bytes = spec(new ApiResponses().addApiResponse("200", binary())
+                .addApiResponse("201", json(ref("Receipt"))));
+        rule.apply(bytes, Map.of(), logger);
+        assertEquals(true, op(bytes).getExtensions().get(MultipleSuccessResponsesRule.X_SUCCESS_BYTES));
+
+        final ApiResponse either = json(ref("Reservation"));
+        either.getContent().addMediaType("application/octet-stream",
+                new MediaType().schema(new StringSchema().format("binary")));
+        final OpenAPI negotiated = spec(new ApiResponses().addApiResponse("200", either)
+                .addApiResponse("202", json(ref("Receipt"))));
+        rule.apply(negotiated, Map.of(), logger);
+        assertFalse(op(negotiated).getExtensions().containsKey(MultipleSuccessResponsesRule.X_SUCCESS_BYTES));
+
+        final OpenAPI schemaless = spec(new ApiResponses().addApiResponse("200", binary()).addApiResponse("202",
+                new ApiResponse().description("ok")
+                        .content(new Content().addMediaType("application/json", new MediaType()))));
+        rule.apply(schemaless, Map.of(), logger);
+        assertNull(op(schemaless).getExtensions());
+    }
+
+    @Test
+    @DisplayName("Should leave two binary success bodies alone")
+    void binarySuccessesWithoutAJsonOneAreLeftAlone() {
+        final OpenAPI api = spec(new ApiResponses().addApiResponse("200", binary()).addApiResponse("206", binary()));
+        rule.apply(api, Map.of(), logger);
+
+        assertNull(op(api).getExtensions());
+    }
+
     @Test
     @DisplayName("Should give each operation its own union when operations share a response component")
     void aSharedResponseComponentIsNotRewrittenInPlace() {

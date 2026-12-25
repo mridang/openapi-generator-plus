@@ -21,7 +21,10 @@ func (a *{{operations.classname}}) {{operationId}}(ctx context.Context, {{#vendo
 {{/vendorExtensions.go.when.returningNothingFlag}}
 }
 
-// {{vendorExtensions.op.httpInfoName}} performs the {{operationId}} operation and returns the full API result.
+// {{vendorExtensions.op.httpInfoName}} {{{vendorExtensions.decided.opHttpInfoSummaryDoc}}}
+{{#vendorExtensions.go.externalDocs}}
+// See {{{url}}} {{{line}}}
+{{/vendorExtensions.go.externalDocs}}
 {{#vendorExtensions.go.when.deprecations}}
 //
 // Deprecated: {{{vendorExtensions.decided.opDeprecationDoc}}}

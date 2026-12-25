@@ -24,7 +24,7 @@ class ElixirOperationBlocksTest {
 
     private ElixirOperationBlocks blocks(@javax.annotation.Nullable String optionsName, boolean required) {
         return new ElixirOperationBlocks(op, new DecidedOperationView(op, decided::get), "Sdk",
-                properties, text -> "<" + text + ">", optionsName, required, true);
+                properties, text -> "<" + text + ">", optionsName, required);
     }
 
     private void decorate(Map<String, Object> decorators) {
@@ -137,7 +137,6 @@ class ElixirOperationBlocksTest {
     void theOptionsDocumentationFollowsTheSignature() {
         assertThat(blocks().optionsDocs()).isTrue();
         assertThat(blocks(null, false).optionsDocs()).isFalse();
-        assertThat(blocks().optionalParameterNotes()).isTrue();
     }
 
     @Test
@@ -471,17 +470,9 @@ class ElixirOperationBlocksTest {
         decorate(Map.of("streamItem", "Pet"));
         decided.put("streamTyped", true);
         final ElixirOperationBlocks special = new ElixirOperationBlocks(op, new DecidedOperationView(op, decided::get),
-                "A&B", properties, text -> "<" + text + ">", "options", false, true);
+                "A&B", properties, text -> "<" + text + ">", "options", false);
         assertThat(special.typedDataDecoder())
                 .isEqualTo("fn data -> A&B.ObjectSerializer.deserialize(data, \"Pet\") end");
-    }
-
-    @Test
-    void theOptionalParametersAreNamedOnlyWhenTheOperationHasThem() {
-        assertThat(blocks().optionalParamsDoc()).isEqualTo(", the optional parameters (query, header, form, cookie)");
-        final ElixirOperationBlocks none = new ElixirOperationBlocks(op, new DecidedOperationView(op, decided::get),
-                "Sdk", properties, text -> "<" + text + ">", "options", false, false);
-        assertThat(none.optionalParamsDoc()).isEmpty();
     }
 
     @Test

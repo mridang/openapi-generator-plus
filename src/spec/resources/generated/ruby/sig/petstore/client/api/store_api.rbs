@@ -22,6 +22,8 @@ module Petstore::Client
       def export_order_parts_stream: (?Options::ExportOrderPartsOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
       def export_orders_stream: (?Options::ExportOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
       def export_orders_sequence_stream: (?Options::ExportOrdersSequenceOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
+      def export_shelves: (?Options::ExportShelvesOptions? options) -> Models::ExportShelvesResponse
+      def export_shelves_with_http_info: (?Options::ExportShelvesOptions? options) -> ::Petstore::Client::ApiResult[Models::ExportShelvesResponse]
       def follow_orders: (?Options::FollowOrdersOptions? options) -> Models::Order
       def follow_orders_with_http_info: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::ApiResult[Models::Order]
       def follow_orders_stream: (?Options::FollowOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
@@ -111,6 +113,8 @@ module Petstore::Client
       def export_order_parts_stream: (?Options::ExportOrderPartsOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
       def export_orders_stream: (?Options::ExportOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
       def export_orders_sequence_stream: (?Options::ExportOrdersSequenceOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
+      def export_shelves: (?Options::ExportShelvesOptions? options) -> Models::ExportShelvesResponse
+      def export_shelves_with_http_info: (?Options::ExportShelvesOptions? options) -> ::Petstore::Client::ApiResult[Models::ExportShelvesResponse]
       def follow_orders: (?Options::FollowOrdersOptions? options) -> Models::Order
       def follow_orders_with_http_info: (?Options::FollowOrdersOptions? options) -> ::Petstore::Client::ApiResult[Models::Order]
       def follow_orders_stream: (?Options::FollowOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream

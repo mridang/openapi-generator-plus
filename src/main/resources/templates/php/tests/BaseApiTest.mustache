@@ -369,6 +369,43 @@ test('the replay after a 401 is retried under the retries of the call', function
     expect(count($attempts))->toBe(3);
 })->group('langphp096');
 
+test('the replay after a 401 has the retries that the first send left', function (): void {
+    /** @var \ArrayObject<int, string> $attempts */
+    $attempts = new \ArrayObject();
+    $mock = new \Symfony\Component\HttpClient\MockHttpClient(
+        function (string $method, string $url, array $options) use ($attempts): \Symfony\Component\HttpClient\Response\MockResponse {
+            if ($url === 'https://auth.example.com/token') {
+                return new \Symfony\Component\HttpClient\Response\MockResponse(
+                    (string) json_encode(['access_token' => 't' . (count($attempts) + 1), 'expires_in' => 3600]),
+                    ['http_code' => 200, 'response_headers' => ['Content-Type' => 'application/json']]
+                );
+            }
+            $attempts[] = $url;
+            $status = [1 => 503, 2 => 401, 3 => 503, 4 => 503][count($attempts)] ?? 200;
+
+            return new \Symfony\Component\HttpClient\Response\MockResponse(
+                '{"ok":true}',
+                ['http_code' => $status, 'response_headers' => ['Content-Type' => 'application/json']]
+            );
+        }
+    );
+    $client = new StubbedDefaultApiClient($mock, TransportOptions::builder()->maxRetries(0)->build());
+    $auth = new \{{invokerPackage}}\Auth\OAuth\OAuth2ClientCredentialsAuthenticator(
+        'https://api.example.com',
+        'id',
+        'secret',
+        'https://auth.example.com/token',
+        []
+    );
+    $auth->setApiClient($client);
+    $api = new TestableApi($client, new Configuration('http://localhost'), $auth);
+
+    $call = static fn (): mixed => $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object', null, maxRetries: 2);
+
+    expect($call)->toThrow(\{{invokerPackage}}\Errors\ServiceUnavailableException::class);
+    expect(count($attempts))->toBe(4);
+})->group('langphp861');
+
 test('a query parameter whose value is empty or unset produces no query entry at all', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
@@ -1493,6 +1530,43 @@ test('a multipart part whose encoding declares a content type sends it after its
     expect(substr_count($sent, 'X-Caption-Format'))->toBe(1);
     expect(substr_count($sent, 'text/markdown'))->toBe(1);
 })->group('serializationwire503');
+
+test('a nested multipart part keeps the property order and ends with its delimiter and a blank line', function (): void {
+    $sent = '';
+    $mock = new MockHttpClient(
+        function (string $method, string $url, array $options) use (&$sent): MockResponse {
+            $body = $options['body'] ?? '';
+            if ($body instanceof \Closure) {
+                while (is_string($chunk = $body(16384)) && $chunk !== '') {
+                    $sent .= $chunk;
+                }
+            } elseif (is_iterable($body)) {
+                foreach ($body as $chunk) {
+                    $sent .= is_string($chunk) ? $chunk : '';
+                }
+            } elseif (is_string($body)) {
+                $sent = $body;
+            }
+            return new MockResponse('{}', ['http_code' => 200, 'response_headers' => ['Content-Type: application/json']]);
+        }
+    );
+    $part = new \{{invokerPackage}}\EncodedPart(
+        new \{{modelPackage}}\Medication('1', '2'),
+        'multipart/mixed',
+        [],
+        ['named' => [], 'prefix' => [], 'item' => null]
+    );
+
+    (new StubbedDefaultApiClient($mock))
+        ->sendRequest('POST', 'http://localhost/items', ['Content-Type' => 'multipart/form-data'], ['outer' => $part]);
+
+    expect(preg_match('~multipart/mixed; boundary="?([0-9a-f-]{36})~', $sent, $found))->toBe(1);
+    $inner = $found[1] ?? '';
+    expect($sent)->toContain(
+        "\r\n\r\n--{$inner}\r\nContent-Disposition: form-data; name=\"drugName\"\r\n\r\n1\r\n"
+        . "--{$inner}\r\nContent-Disposition: form-data; name=\"dosage\"\r\n\r\n2\r\n--{$inner}--\r\n\r\n--"
+    );
+})->group('langphp862');
 
 test('a multipart part whose encoding lists several content types is sent with the one the caller picks', function (): void {
     $sent = '';

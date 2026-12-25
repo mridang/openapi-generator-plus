@@ -217,7 +217,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
   ## Parameters
     * `fallback_id` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -286,7 +286,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
   end
 
   @doc """
-  Same as `get_fallback` but returns the full `ApiResult`.
+  Read a fallback, declaring a default response, with its status code, headers and body.
   """
   @spec get_fallback_with_http_info(
           t(),
@@ -376,7 +376,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
   ## Parameters
     * `member_id` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -445,7 +445,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
   end
 
   @doc """
-  Same as `get_member` but returns the full `ApiResult`.
+  Read a member, declaring a 404 with a different schema, with its status code, headers and body.
   """
   @spec get_member_with_http_info(
           t(),
@@ -535,7 +535,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
   ## Parameters
     * `project_id` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -604,7 +604,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
   end
 
   @doc """
-  Same as `get_project` but returns the full `ApiResult`.
+  Read a project, declaring a 404 with its own schema, with its status code, headers and body.
   """
   @spec get_project_with_http_info(
           t(),
@@ -694,7 +694,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
   ## Parameters
     * `range_id` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -763,7 +763,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
   end
 
   @doc """
-  Same as `get_range` but returns the full `ApiResult`.
+  Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
   """
   @spec get_range_with_http_info(
           t(),
@@ -853,7 +853,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
   ## Parameters
     * `upstream_id` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -922,7 +922,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
   end
 
   @doc """
-  Same as `get_upstream` but returns the full `ApiResult`.
+  Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
   """
   @spec get_upstream_with_http_info(
           t(),
@@ -1012,7 +1012,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
   ## Parameters
     * `lock_id` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -1083,7 +1083,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
   end
 
   @doc """
-  Same as `take_lock` but returns the full `ApiResult`.
+  Take a lock, declaring one schema under two statuses, with its status code, headers and body.
   """
   @spec take_lock_with_http_info(
           t(),

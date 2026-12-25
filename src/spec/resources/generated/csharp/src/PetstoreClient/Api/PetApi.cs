@@ -370,8 +370,8 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Add a new pet to the store
     /// </summary>
-    /// <param name="pet">Create a new pet in the store</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="pet">Create a new pet in the store (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -413,10 +413,10 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Add a new pet to the store (with HTTP info)
+    /// Add a new pet to the store, with its status code, headers and body.
     /// </summary>
-    /// <param name="pet">Create a new pet in the store</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="pet">Create a new pet in the store (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -458,9 +458,9 @@ public class PetApi : BaseApi, IPetApi
     /// Add a label to a pet
     /// </summary>
     /// <remarks>Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="petLabel"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="petLabel"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
@@ -481,12 +481,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Add a label to a pet (with HTTP info)
+    /// Add a label to a pet, with its status code, headers and body.
     /// </summary>
     /// <remarks>Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="petLabel"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="petLabel"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -545,8 +545,8 @@ public class PetApi : BaseApi, IPetApi
     /// Add a label to a pet
     /// </summary>
     /// <remarks>Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
@@ -562,11 +562,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Add a label to a pet (with HTTP info)
+    /// Add a label to a pet, with its status code, headers and body.
     /// </summary>
     /// <remarks>Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -649,8 +649,8 @@ public class PetApi : BaseApi, IPetApi
     /// Add photos to the pet's gallery
     /// </summary>
     /// <remarks>Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Photo>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -689,11 +689,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Add photos to the pet's gallery (with HTTP info)
+    /// Add photos to the pet's gallery, with its status code, headers and body.
     /// </summary>
     /// <remarks>Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -784,9 +784,9 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Record a treatment for a pet
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="petTreatment"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="petTreatment"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetTreatment]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -825,11 +825,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Record a treatment for a pet (with HTTP info)
+    /// Record a treatment for a pet, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="petTreatment"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="petTreatment"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -886,8 +886,8 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Appends a note to a pet, where every option is optional and the body is a form
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task AppendPetNoteAsync(
@@ -902,10 +902,10 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Appends a note to a pet, where every option is optional and the body is a form (with HTTP info)
+    /// Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -971,8 +971,8 @@ public class PetApi : BaseApi, IPetApi
     /// Attach files in a multipart/mixed request
     /// </summary>
     /// <remarks>Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1010,11 +1010,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Attach files in a multipart/mixed request (with HTTP info)
+    /// Attach files in a multipart/mixed request, with its status code, headers and body.
     /// </summary>
     /// <remarks>Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1098,8 +1098,8 @@ public class PetApi : BaseApi, IPetApi
     /// Upload an image whose content type the caller chooses
     /// </summary>
     /// <remarks>The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1137,11 +1137,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Upload an image whose content type the caller chooses (with HTTP info)
+    /// Upload an image whose content type the caller chooses, with its status code, headers and body.
     /// </summary>
     /// <remarks>The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1238,8 +1238,8 @@ public class PetApi : BaseApi, IPetApi
     /// Create an adoption request
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.</para>
-    /// <param name="adoption"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="adoption"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Adoption]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1277,11 +1277,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Create an adoption request (with HTTP info)
+    /// Create an adoption request, with its status code, headers and body.
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.</para>
-    /// <param name="adoption"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="adoption"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1327,8 +1327,8 @@ public class PetApi : BaseApi, IPetApi
     /// Deletes a pet
     /// </summary>
     /// <para>Requires the OAuth scopes `pets:write` of `machineAuth`.</para>
-    /// <param name="petId">Pet id to delete</param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId">Pet id to delete (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
@@ -1347,11 +1347,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Deletes a pet (with HTTP info)
+    /// Deletes a pet, with its status code, headers and body.
     /// </summary>
     /// <para>Requires the OAuth scopes `pets:write` of `machineAuth`.</para>
-    /// <param name="petId">Pet id to delete</param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId">Pet id to delete (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1450,9 +1450,9 @@ public class PetApi : BaseApi, IPetApi
     /// Download a vet document
     /// </summary>
     /// <remarks>Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="documentId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="documentId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1483,12 +1483,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Download a vet document (with HTTP info)
+    /// Download a vet document, with its status code, headers and body.
     /// </summary>
     /// <remarks>Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="documentId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="documentId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1559,8 +1559,8 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// List pets born on a given date
     /// </summary>
-    /// <param name="bornOn">Date of birth to match</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="bornOn">Date of birth to match (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Pet>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1598,10 +1598,10 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// List pets born on a given date (with HTTP info)
+    /// List pets born on a given date, with its status code, headers and body.
     /// </summary>
-    /// <param name="bornOn">Date of birth to match</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="bornOn">Date of birth to match (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1657,7 +1657,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Finds Pets by status
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Pet>]]></returns>
     /// <seealso href="https://example.com/docs/filtering">Find out more about filtering</seealso>
@@ -1699,11 +1699,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Finds Pets by status (with HTTP info)
+    /// Finds Pets by status, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <seealso href="https://example.com/docs/filtering">Find out more about filtering</seealso>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     [Obsolete(
@@ -1815,9 +1816,9 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Get external pet info
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1856,11 +1857,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get external pet info (with HTTP info)
+    /// Get external pet info, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1928,9 +1929,9 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Get multi-server pet info
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -1969,11 +1970,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get multi-server pet info (with HTTP info)
+    /// Get multi-server pet info, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2042,8 +2043,8 @@ public class PetApi : BaseApi, IPetApi
     /// Get the pet's profile photo
     /// </summary>
     /// <remarks>Returns the raw image bytes of the pet's current avatar.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2073,11 +2074,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get the pet's profile photo (with HTTP info)
+    /// Get the pet's profile photo, with its status code, headers and body.
     /// </summary>
     /// <remarks>Returns the raw image bytes of the pet's current avatar.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2134,8 +2135,8 @@ public class PetApi : BaseApi, IPetApi
     /// Get the pet's avatar thumbnail as base64
     /// </summary>
     /// <remarks>Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[byte[]]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2174,11 +2175,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get the pet's avatar thumbnail as base64 (with HTTP info)
+    /// Get the pet's avatar thumbnail as base64, with its status code, headers and body.
     /// </summary>
     /// <remarks>Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2236,12 +2237,12 @@ public class PetApi : BaseApi, IPetApi
     /// Find pet by ID
     /// </summary>
     /// <remarks>Returns a single pet</remarks>
-    /// <param name="petId">ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</param>
-    /// <example>Small breed ID: 1</example>
-    /// <example>Large breed ID: 42</example>
-    /// <example>Any id of a list kept in C:\users\Nina or under */*: 7</example>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId">ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes. (required)</param>
+    /// <example>Small breed ID (A common small-breed pet identifier): 1</example>
+    /// <example>Large breed ID (A common large-breed pet identifier): 42</example>
+    /// <example>Any id of a list kept in C:\users\Nina or under */* (An id read from C:\users\Nina, whatever the type */* is): 7</example>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2287,12 +2288,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Find pet by ID (with HTTP info)
+    /// Find pet by ID, with its status code, headers and body.
     /// </summary>
     /// <remarks>Returns a single pet</remarks>
-    /// <param name="petId">ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</param>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId">ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes. (required)</param>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2361,8 +2362,8 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Look up a pet by name (simple string path param + required query)
     /// </summary>
-    /// <param name="name"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="name"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2403,10 +2404,10 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Look up a pet by name (simple string path param + required query) (with HTTP info)
+    /// Look up a pet by name (simple string path param + required query), with its status code, headers and body.
     /// </summary>
-    /// <param name="name"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="name"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2535,7 +2536,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Look up a pet by note (required query parameters whose value may be null)
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2574,9 +2575,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Look up a pet by note (required query parameters whose value may be null) (with HTTP info)
+    /// Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2677,8 +2678,8 @@ public class PetApi : BaseApi, IPetApi
     /// Get the pet's passport
     /// </summary>
     /// <remarks>Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetPassport]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2717,11 +2718,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get the pet's passport (with HTTP info)
+    /// Get the pet's passport, with its status code, headers and body.
     /// </summary>
     /// <remarks>Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2779,9 +2780,9 @@ public class PetApi : BaseApi, IPetApi
     /// Get a photo or its metadata
     /// </summary>
     /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="photoId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="photoId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2812,12 +2813,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get a photo or its metadata (with HTTP info)
+    /// Get a photo or its metadata, with its status code, headers and body.
     /// </summary>
     /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="photoId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="photoId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2889,9 +2890,9 @@ public class PetApi : BaseApi, IPetApi
     /// Get a photo or its metadata
     /// </summary>
     /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="photoId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="photoId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2922,12 +2923,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get a photo or its metadata (with HTTP info)
+    /// Get a photo or its metadata, with its status code, headers and body.
     /// </summary>
     /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="photoId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="photoId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -2999,9 +3000,9 @@ public class PetApi : BaseApi, IPetApi
     /// Get a photo or its metadata
     /// </summary>
     /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="photoId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="photoId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3032,12 +3033,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get a photo or its metadata (with HTTP info)
+    /// Get a photo or its metadata, with its status code, headers and body.
     /// </summary>
     /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="photoId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="photoId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3109,9 +3110,9 @@ public class PetApi : BaseApi, IPetApi
     /// <![CDATA[Get a <plain> \"text\" summary & it's short]]>
     /// </summary>
     /// <remarks><![CDATA[Returns '''plain''' text for /pets/#{id} and <b> & \"c\" it's done]]></remarks>
-    /// <param name="petId"></param>
-    /// <param name="asOf">Summary date, sent as a matrix-style path segment</param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="asOf">Summary date, sent as a matrix-style path segment (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -3156,12 +3157,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// <![CDATA[Get a <plain> \"text\" summary & it's short]]> (with HTTP info)
+    /// <![CDATA[Get a <plain> \"text\" summary & it's short, with its status code, headers and body.]]>
     /// </summary>
     /// <remarks><![CDATA[Returns '''plain''' text for /pets/#{id} and <b> & \"c\" it's done]]></remarks>
-    /// <param name="petId"></param>
-    /// <param name="asOf">Summary date, sent as a matrix-style path segment</param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="asOf">Summary date, sent as a matrix-style path segment (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     ///
     /// <example>
@@ -3315,9 +3316,9 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Get a tag for a pet
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="tagName"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="tagName"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3360,11 +3361,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get a tag for a pet (with HTTP info)
+    /// Get a tag for a pet, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="tagName"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="tagName"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3582,9 +3583,9 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Get staging pet info
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3623,11 +3624,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Get staging pet info (with HTTP info)
+    /// Get staging pet info, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="server">Optional per-operation server override.</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3695,7 +3696,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Lists archived pets; it looks paged, and the generator option says it is not
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetArchivePage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3732,9 +3733,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Lists archived pets; it looks paged, and the generator option says it is not (with HTTP info)
+    /// Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3790,7 +3791,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Lists the pet catalog one page at a time with a next-cursor token
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetCatalogPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3827,9 +3828,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Lists the pet catalog one page at a time with a next-cursor token (with HTTP info)
+    /// Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3924,7 +3925,7 @@ public class PetApi : BaseApi, IPetApi
     /// the list starts, and the page after each one is requested with the
     /// <c>NextCursor</c> it returned.
     /// </remarks>
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
     public Paginator<Pet, string?> ListPetCatalogPagesAsync(
@@ -3948,7 +3949,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Lists pet events; only the generator option says it is paged
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetEventPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -3985,9 +3986,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Lists pet events; only the generator option says it is paged (with HTTP info)
+    /// Lists pet events; only the generator option says it is paged, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4052,7 +4053,7 @@ public class PetApi : BaseApi, IPetApi
     /// the list starts, and the page after each one is requested with the
     /// <c>Upto</c> it returned.
     /// </remarks>
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
     public Paginator<string, string?> ListPetEventsPagesAsync(
@@ -4076,7 +4077,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Lists the pet feed one page at a time with a Link header
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Pet>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4113,9 +4114,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Lists the pet feed one page at a time with a Link header (with HTTP info)
+    /// Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4191,7 +4192,7 @@ public class PetApi : BaseApi, IPetApi
     /// The page after each one is the <c>rel="next"</c> link of its <c>Link</c> header, followed only
     /// within the origin of the client.
     /// </remarks>
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
     public Paginator<Pet, string?> ListPetFeedPagesAsync(
@@ -4211,7 +4212,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Finds pets and their owners; two lists make it ambiguous, so it is not paged
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetMatchPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4248,9 +4249,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Finds pets and their owners; two lists make it ambiguous, so it is not paged (with HTTP info)
+    /// Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4306,7 +4307,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Lists pets with the URL of the next page in the body
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetNextUrlPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4343,9 +4344,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Lists pets with the URL of the next page in the body (with HTTP info)
+    /// Lists pets with the URL of the next page in the body, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4425,7 +4426,7 @@ public class PetApi : BaseApi, IPetApi
     /// The page after each one is the URL in its <c>NextUrl</c>
     /// property, followed only within the origin of the client.
     /// </remarks>
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
     public Paginator<Pet, string?> ListPetNextUrlPagesAsync(
@@ -4446,7 +4447,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetNotePage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4483,9 +4484,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged (with HTTP info)
+    /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4550,7 +4551,7 @@ public class PetApi : BaseApi, IPetApi
     /// the list starts, and the page after each one is requested with the
     /// <c>Following</c> it returned.
     /// </remarks>
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
     public Paginator<string, string?> ListPetNotesPagesAsync(
@@ -4574,7 +4575,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Lists pets by offset and limit; the list ends on an empty page
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetOffsetPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4611,9 +4612,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Lists pets by offset and limit; the list ends on an empty page (with HTTP info)
+    /// Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4693,7 +4694,7 @@ public class PetApi : BaseApi, IPetApi
     /// of the first item, and each page after one is requested at the offset past the items it received.
     /// The list ends on an empty page or when its has_more flag is false.
     /// </remarks>
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
     public Paginator<Pet, int?> ListPetOffsetsPagesAsync(
@@ -4717,7 +4718,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Lists pets one numbered page at a time; the list ends on an empty page
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetPageNumberPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4754,9 +4755,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Lists pets one numbered page at a time; the list ends on an empty page (with HTTP info)
+    /// Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4836,7 +4837,7 @@ public class PetApi : BaseApi, IPetApi
     /// number of the first request, and each page after one is requested with the next page number.
     /// The list ends on an empty page or when its has_more flag is false.
     /// </remarks>
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
     public Paginator<Pet, int?> ListPetPageNumbersPagesAsync(
@@ -4860,7 +4861,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Lists pets after the id of the last one; the has_more flag says when the list ends
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetAfterPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4897,9 +4898,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Lists pets after the id of the last one; the has_more flag says when the list ends (with HTTP info)
+    /// Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4980,7 +4981,7 @@ public class PetApi : BaseApi, IPetApi
     /// <c>LastId</c> it returned, and the list ends when
     /// its <c>HasMore</c> is false.
     /// </remarks>
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
     public Paginator<Pet, string?> ListPetsAfterPagesAsync(
@@ -5004,8 +5005,8 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Post a note in either JSON or XML
     /// </summary>
-    /// <param name="postNoteRequest"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="postNoteRequest"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task PostNoteAsync(
@@ -5023,10 +5024,10 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Post a note in either JSON or XML (with HTTP info)
+    /// Post a note in either JSON or XML, with its status code, headers and body.
     /// </summary>
-    /// <param name="postNoteRequest"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="postNoteRequest"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5066,8 +5067,8 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Post a note in either JSON or XML
     /// </summary>
-    /// <param name="postNoteRequest"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="postNoteRequest"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task PostNoteXmlAsync(
@@ -5085,10 +5086,10 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Post a note in either JSON or XML (with HTTP info)
+    /// Post a note in either JSON or XML, with its status code, headers and body.
     /// </summary>
-    /// <param name="postNoteRequest"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="postNoteRequest"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5132,8 +5133,8 @@ public class PetApi : BaseApi, IPetApi
     /// </summary>
     /// <remarks>Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.</remarks>
     /// <para>Requires the OAuth scopes `pets:read` of `machineAuth`.</para>
-    /// <param name="petId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5172,12 +5173,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Reads a pet as a machine client (with HTTP info)
+    /// Reads a pet as a machine client, with its status code, headers and body.
     /// </summary>
     /// <remarks>Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.</remarks>
     /// <para>Requires the OAuth scopes `pets:read` of `machineAuth`.</para>
-    /// <param name="petId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5237,9 +5238,9 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task RecordPetCatalogEntryAsync(
@@ -5260,11 +5261,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified (with HTTP info)
+    /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5321,8 +5322,8 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Registers a callback for a pet, with a uri query parameter and a required uri form field
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task RegisterPetWebhookAsync(
@@ -5337,10 +5338,10 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Registers a callback for a pet, with a uri query parameter and a required uri form field (with HTTP info)
+    /// Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5454,9 +5455,9 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Schedule a reminder for a pet
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="petLabel"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="petLabel"> (optional)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
@@ -5473,11 +5474,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Schedule a reminder for a pet (with HTTP info)
+    /// Schedule a reminder for a pet, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId"></param>
-    /// <param name="petLabel"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="petLabel"> (optional)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5588,7 +5589,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetNotePage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5625,9 +5626,9 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged (with HTTP info)
+    /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
     /// </summary>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5775,7 +5776,7 @@ public class PetApi : BaseApi, IPetApi
     /// the list starts, and the page after each one is requested with the
     /// <c>Following</c> it returned.
     /// </remarks>
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query, sent with every page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
     public Paginator<string, string?> SearchPetsByOwnerPagesAsync(
@@ -5801,9 +5802,9 @@ public class PetApi : BaseApi, IPetApi
     /// Set the pet's profile photo
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="setPetAvatarRequest"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="setPetAvatarRequest"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
@@ -5820,12 +5821,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Set the pet's profile photo (with HTTP info)
+    /// Set the pet's profile photo, with its status code, headers and body.
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="setPetAvatarRequest"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="setPetAvatarRequest"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5884,9 +5885,9 @@ public class PetApi : BaseApi, IPetApi
     /// Set the pet's profile photo
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="body"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="body"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
@@ -5903,12 +5904,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Set the pet's profile photo (with HTTP info)
+    /// Set the pet's profile photo, with its status code, headers and body.
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="body"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="body"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5968,9 +5969,9 @@ public class PetApi : BaseApi, IPetApi
     /// Set the pet's profile photo
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="body"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="body"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
@@ -5987,12 +5988,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Set the pet's profile photo (with HTTP info)
+    /// Set the pet's profile photo, with its status code, headers and body.
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="body"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="body"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6052,9 +6053,9 @@ public class PetApi : BaseApi, IPetApi
     /// Set the pet's avatar thumbnail as base64
     /// </summary>
     /// <remarks>Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="setPetAvatarThumbnailRequest"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="setPetAvatarThumbnailRequest"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
@@ -6076,12 +6077,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Set the pet's avatar thumbnail as base64 (with HTTP info)
+    /// Set the pet's avatar thumbnail as base64, with its status code, headers and body.
     /// </summary>
     /// <remarks>Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="setPetAvatarThumbnailRequest"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="setPetAvatarThumbnailRequest"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6140,8 +6141,8 @@ public class PetApi : BaseApi, IPetApi
     /// Update a pet's notification preferences
     /// </summary>
     /// <remarks>Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6180,11 +6181,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Update a pet's notification preferences (with HTTP info)
+    /// Update a pet's notification preferences, with its status code, headers and body.
     /// </summary>
     /// <remarks>Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6330,9 +6331,9 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Update an existing pet
     /// </summary>
-    /// <param name="petId">ID of pet to update</param>
-    /// <param name="pet">Pet object that needs to be updated</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId">ID of pet to update (required)</param>
+    /// <param name="pet">Pet object that needs to be updated (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6377,11 +6378,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Update an existing pet (with HTTP info)
+    /// Update an existing pet, with its status code, headers and body.
     /// </summary>
-    /// <param name="petId">ID of pet to update</param>
-    /// <param name="pet">Pet object that needs to be updated</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId">ID of pet to update (required)</param>
+    /// <param name="pet">Pet object that needs to be updated (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6439,9 +6440,9 @@ public class PetApi : BaseApi, IPetApi
     /// Update a part of a pet's profile
     /// </summary>
     /// <remarks>A property that is left out keeps its value, and a property that is null is cleared.</remarks>
-    /// <param name="petId">ID of the pet to update</param>
-    /// <param name="petProfileUpdate"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId">ID of the pet to update (required)</param>
+    /// <param name="petProfileUpdate"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async global::System.Threading.Tasks.Task UpdatePetProfileAsync(
@@ -6457,12 +6458,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Update a part of a pet's profile (with HTTP info)
+    /// Update a part of a pet's profile, with its status code, headers and body.
     /// </summary>
     /// <remarks>A property that is left out keeps its value, and a property that is null is cleared.</remarks>
-    /// <param name="petId">ID of the pet to update</param>
-    /// <param name="petProfileUpdate"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId">ID of the pet to update (required)</param>
+    /// <param name="petProfileUpdate"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6520,8 +6521,8 @@ public class PetApi : BaseApi, IPetApi
     /// Upload the pet's adoption certificate
     /// </summary>
     /// <remarks>Attaches a single adoption certificate document. No metadata fields are required alongside the file.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6560,11 +6561,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Upload the pet's adoption certificate (with HTTP info)
+    /// Upload the pet's adoption certificate, with its status code, headers and body.
     /// </summary>
     /// <remarks>Attaches a single adoption certificate document. No metadata fields are required alongside the file.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6640,8 +6641,8 @@ public class PetApi : BaseApi, IPetApi
     /// Attach a vet document or health record
     /// </summary>
     /// <remarks>Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6680,11 +6681,11 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Attach a vet document or health record (with HTTP info)
+    /// Attach a vet document or health record, with its status code, headers and body.
     /// </summary>
     /// <remarks>Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6784,9 +6785,9 @@ public class PetApi : BaseApi, IPetApi
     /// Attach a vet document or health record
     /// </summary>
     /// <remarks>Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="body"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="body"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6826,12 +6827,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Attach a vet document or health record (with HTTP info)
+    /// Attach a vet document or health record, with its status code, headers and body.
     /// </summary>
     /// <remarks>Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="body"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="body"> (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -6891,9 +6892,9 @@ public class PetApi : BaseApi, IPetApi
     /// Upload a scan of the pet's paperwork
     /// </summary>
     /// <remarks>Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="body">The scanned paperwork</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="body">The scanned paperwork (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (image/*). Defaults to the first declared type when null.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ByteStream]]></returns>
@@ -6932,12 +6933,12 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
-    /// Upload a scan of the pet's paperwork (with HTTP info)
+    /// Upload a scan of the pet's paperwork, with its status code, headers and body.
     /// </summary>
     /// <remarks>Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.</remarks>
-    /// <param name="petId"></param>
-    /// <param name="body">The scanned paperwork</param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="petId"> (required)</param>
+    /// <param name="body">The scanned paperwork (required)</param>
+    /// <param name="options">The per-call timeout, retry count, headers and raw query.</param>
     /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (image/*). Defaults to the first declared type when null.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>

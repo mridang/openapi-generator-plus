@@ -123,7 +123,7 @@ class AdoptionsApi(BaseApi):
         """Create an adoption request
         Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
         :param adoption:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Adoption
         :raises ApiException: if fails to make API call
         """
@@ -150,10 +150,10 @@ class AdoptionsApi(BaseApi):
         adoption: Adoption,
         options: Optional[CreateAdoptionOptions] = None,
     ) -> "ApiResult[Adoption]":
-        """Create an adoption request (with HTTP info)
+        """Create an adoption request, with its status code, headers and body.
         Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
         :param adoption:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -192,7 +192,7 @@ class AdoptionsApi(BaseApi):
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> List[Pet]:
         """Finds Pets by status
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: List[Pet]
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
@@ -224,14 +224,17 @@ class AdoptionsApi(BaseApi):
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> "ApiResult[List[Pet]]":
-        """Finds Pets by status (with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """Finds Pets by status, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises BadRequestException: on HTTP 400
 
         .. deprecated::
             This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+
+        .. seealso::
+            `Find out more about filtering <https://example.com/docs/filtering>`_
         """
         path = "/pet/findByStatus"
         query_params: Dict[str, Any] = {}
@@ -331,7 +334,7 @@ class AdoptionsApi(BaseApi):
         """Fetch the decision on an adoption
         Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
         :param adoption_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: AdoptionResult
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -359,10 +362,10 @@ class AdoptionsApi(BaseApi):
         adoption_id: uuid.UUID,
         options: Optional[GetAdoptionOptions] = None,
     ) -> "ApiResult[AdoptionResult]":
-        """Fetch the decision on an adoption (with HTTP info)
+        """Fetch the decision on an adoption, with its status code, headers and body.
         Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
         :param adoption_id:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -450,7 +453,7 @@ class AdoptionsApi(BaseApi):
         """Upload the signed adoption contract
         :param adoption_id:  (required)
         :param body:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
@@ -468,10 +471,10 @@ class AdoptionsApi(BaseApi):
         body: BodySource,
         options: Optional[UploadAdoptionContractOptions] = None,
     ) -> "ApiResult[None]":
-        """Upload the signed adoption contract (with HTTP info)
+        """Upload the signed adoption contract, with its status code, headers and body.
         :param adoption_id:  (required)
         :param body:  (required)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404

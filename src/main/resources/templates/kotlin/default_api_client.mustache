@@ -324,10 +324,15 @@ class DefaultApiClient internal constructor(
         // `timeout` is one end-to-end budget for the whole call: every attempt, every redirect
         // hop, the body read and every wait between retries draw from it.
         val callSettings = kotlin.coroutines.coroutineContext[CallSettings]
-        val budget = TimeoutBudget(clock, callSettings?.timeout ?: transportOptions.timeout)
+        // The replay after a 401 is a second send of the same call, so it goes on with the budget
+        // and the retries that the first one left (D137, D1061).
+        val budget =
+            callSettings?.budget
+                ?: TimeoutBudget(clock, callSettings?.timeout ?: transportOptions.timeout).also { callSettings?.budget = it }
         /* A single-use body has been read to its end by the first request, so there is nothing to
          * send again: it is never retried and the first outcome is reported unchanged. */
-        val maxRetries = if (!isReplayableRequestBody(body)) 0 else callSettings?.maxRetries ?: transportOptions.maxRetries
+        val retryLimit = if (!isReplayableRequestBody(body)) 0 else callSettings?.maxRetries ?: transportOptions.maxRetries
+        val maxRetries = maxOf(retryLimit - (callSettings?.retriesUsed ?: 0), 0)
         var attempt = 0
         var attemptHeaders = headers
         while (true) {
@@ -342,7 +347,7 @@ class DefaultApiClient internal constructor(
                     // failure is never retried.
                     if (!RetryPolicy.isIdempotentMethod(method) || isTlsFailure(e)) throw e
                     val pause = retryPause(attempt, maxRetries, null, budget) ?: throw e
-                    callSettings?.retryListener?.invoke(retryInfo(attempt, pause, 0, e))
+                    callSettings?.recordRetry(retryInfo(attempt, pause, 0, e))
                     clock.sleep(pause.milliseconds)
                     attemptHeaders = nextHeaders(callSettings, attemptHeaders) ?: throw e
                     attempt++
@@ -359,7 +364,7 @@ class DefaultApiClient internal constructor(
             }
             var reported = false
             try {
-                callSettings?.retryListener?.invoke(retryInfo(attempt, pause, response.statusCode, null))
+                callSettings?.recordRetry(retryInfo(attempt, pause, response.statusCode, null))
                 clock.sleep(pause.milliseconds)
                 val next = nextHeaders(callSettings, attemptHeaders)
                 if (next == null) {
@@ -1592,15 +1597,28 @@ private fun openDecoder(
  * (the per-call `timeout` and `maxRetries` of an operation's options, and the `idleTimeout` of a
  * stream call's [StreamOptions]), and [DefaultApiClient] reads it; another [ApiClient]
  * implementation keeps its own settings. [retryHeaders] gives the headers of each retry, so a
- * credential that was refreshed since the first attempt is the one a retry sends.
+ * credential that was refreshed since the first attempt is the one a retry sends. The sends of one
+ * call share one instance, so it also holds what the call has spent: the [budget] of its first send
+ * and the [retriesUsed] so far.
  */
 internal class CallSettings(
     val timeout: Long?,
     val maxRetries: Int?,
     val idleTimeout: Long? = null,
     val retryHeaders: (suspend () -> Map<String, String>)? = null,
-    val retryListener: ((RetryInfo) -> Unit)? = null,
+    private val retryListener: ((RetryInfo) -> Unit)? = null,
 ) : kotlin.coroutines.AbstractCoroutineContextElement(Key) {
+    var budget: TimeoutBudget? = null
+
+    var retriesUsed: Int = 0
+        private set
+
+    /** Counts one retry of the call and tells the listener of it. */
+    fun recordRetry(retry: RetryInfo) {
+        retriesUsed++
+        retryListener?.invoke(retry)
+    }
+
     internal companion object Key : kotlin.coroutines.CoroutineContext.Key<CallSettings>
 }
 

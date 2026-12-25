@@ -22,8 +22,8 @@ module Petstore::Client
 
       # Create an adoption request
       # Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
-      # @param adoption [Adoption]
-      # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers and max_retries
+      # @param adoption [Adoption] (required)
+      # @param options [CreateAdoptionOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Adoption]
       # @raise [ApiException] if fails to make API call
       def create_adoption(adoption, options = nil)
@@ -44,6 +44,7 @@ module Petstore::Client
         result.data
       end
 
+      # Create an adoption request, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def create_adoption_with_http_info(adoption, options = nil)
@@ -78,7 +79,7 @@ module Petstore::Client
       end
 
       # Finds Pets by status
-      # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param options [FindPetsByStatusOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
       # @return [Array<Pet>]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -102,10 +103,12 @@ module Petstore::Client
         result.data
       end
 
+      # Finds Pets by status, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
       # @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+      # @see https://example.com/docs/filtering Find out more about filtering
       def find_pets_by_status_with_http_info(options = nil)
         path = '/pet/findByStatus'
         # @type var query_params: Hash[String, untyped]
@@ -154,8 +157,8 @@ module Petstore::Client
 
       # Fetch the decision on an adoption
       # Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
-      # @param adoption_id [String]
-      # @param options [GetAdoptionOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @param adoption_id [String] (required)
+      # @param options [GetAdoptionOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
       # @return [AdoptionResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -177,6 +180,7 @@ module Petstore::Client
         result.data
       end
 
+      # Fetch the decision on an adoption, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -228,9 +232,9 @@ module Petstore::Client
       end
 
       # Upload the signed adoption contract
-      # @param adoption_id [String]
-      # @param body [BodySource]
-      # @param options [UploadAdoptionContractOptions] per-call options: the optional timeout, headers and max_retries
+      # @param adoption_id [String] (required)
+      # @param body [BodySource] (required)
+      # @param options [UploadAdoptionContractOptions] The per-call timeout, retry count, headers and raw query.
       # @return [nil]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -238,6 +242,7 @@ module Petstore::Client
         upload_adoption_contract_with_http_info(adoption_id, body, options).data
       end
 
+      # Upload the signed adoption contract, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404

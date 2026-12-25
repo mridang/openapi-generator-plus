@@ -21,8 +21,8 @@ module Petstore::Client
       end
 
       # Read a fallback, declaring a default response
-      # @param fallback_id [String]
-      # @param options [GetFallbackOptions] per-call options: the optional timeout, headers and max_retries
+      # @param fallback_id [String] (required)
+      # @param options [GetFallbackOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Result]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::UnexpectedFailureException] on HTTP default with a UnexpectedFailure body
@@ -44,6 +44,7 @@ module Petstore::Client
         result.data
       end
 
+      # Read a fallback, declaring a default response, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::UnexpectedFailureException] on HTTP default with a UnexpectedFailure body
@@ -82,8 +83,8 @@ module Petstore::Client
       end
 
       # Read a member, declaring a 404 with a different schema
-      # @param member_id [String]
-      # @param options [GetMemberOptions] per-call options: the optional timeout, headers and max_retries
+      # @param member_id [String] (required)
+      # @param options [GetMemberOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Result]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::MemberNotFoundException] on HTTP 404 with a MemberNotFound body
@@ -105,6 +106,7 @@ module Petstore::Client
         result.data
       end
 
+      # Read a member, declaring a 404 with a different schema, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::MemberNotFoundException] on HTTP 404 with a MemberNotFound body
@@ -143,8 +145,8 @@ module Petstore::Client
       end
 
       # Read a project, declaring a 404 with its own schema
-      # @param project_id [String]
-      # @param options [GetProjectOptions] per-call options: the optional timeout, headers and max_retries
+      # @param project_id [String] (required)
+      # @param options [GetProjectOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Result]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::ProjectNotFoundException] on HTTP 404 with a ProjectNotFound body
@@ -166,6 +168,7 @@ module Petstore::Client
         result.data
       end
 
+      # Read a project, declaring a 404 with its own schema, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::ProjectNotFoundException] on HTTP 404 with a ProjectNotFound body
@@ -204,8 +207,8 @@ module Petstore::Client
       end
 
       # Read a range, declaring one schema for every 4XX status
-      # @param range_id [String]
-      # @param options [GetRangeOptions] per-call options: the optional timeout, headers and max_retries
+      # @param range_id [String] (required)
+      # @param options [GetRangeOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Result]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::RejectedRequestException] on HTTP 4XX with a RejectedRequest body
@@ -227,6 +230,7 @@ module Petstore::Client
         result.data
       end
 
+      # Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::RejectedRequestException] on HTTP 4XX with a RejectedRequest body
@@ -265,8 +269,8 @@ module Petstore::Client
       end
 
       # Read an upstream, declaring one schema for every 5XX status
-      # @param upstream_id [String]
-      # @param options [GetUpstreamOptions] per-call options: the optional timeout, headers and max_retries
+      # @param upstream_id [String] (required)
+      # @param options [GetUpstreamOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Result]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::UpstreamFailureException] on HTTP 5XX with a UpstreamFailure body
@@ -288,6 +292,7 @@ module Petstore::Client
         result.data
       end
 
+      # Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::UpstreamFailureException] on HTTP 5XX with a UpstreamFailure body
@@ -326,8 +331,8 @@ module Petstore::Client
       end
 
       # Take a lock, declaring one schema under two statuses
-      # @param lock_id [String]
-      # @param options [TakeLockOptions] per-call options: the optional timeout, headers and max_retries
+      # @param lock_id [String] (required)
+      # @param options [TakeLockOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Result]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::StateConflictException] on HTTP 409 with a StateConflict body
@@ -350,6 +355,7 @@ module Petstore::Client
         result.data
       end
 
+      # Take a lock, declaring one schema under two statuses, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::StateConflictException] on HTTP 409 with a StateConflict body

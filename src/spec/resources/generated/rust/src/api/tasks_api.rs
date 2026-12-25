@@ -70,7 +70,7 @@ impl TasksApi {
         self
     }
 
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_current_task(
         &self,
         options: Option<&GetCurrentTaskOptions>,
@@ -93,7 +93,7 @@ impl TasksApi {
         }
     }
 
-    /// Performs the get_current_task operation and returns the full API result.
+    /// The get_current_task operation, with its status code, headers and body.
     pub async fn get_current_task_with_http_info(
         &self,
         options: Option<&GetCurrentTaskOptions>,
@@ -163,10 +163,12 @@ impl TasksApi {
 /// hand-written fake in your own tests. The futures are not required to be `Send`, because the
 /// per-operation server traits are not.
 pub trait TasksApiTrait {
+    /// The `get_current_task` operation.
     fn get_current_task(
         &self,
         options: Option<&GetCurrentTaskOptions>,
     ) -> impl Future<Output = Result<Task, crate::Error>>;
+    /// The `get_current_task` operation with its status code, headers and body.
     fn get_current_task_with_http_info(
         &self,
         options: Option<&GetCurrentTaskOptions>,

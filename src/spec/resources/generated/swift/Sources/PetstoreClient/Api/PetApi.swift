@@ -169,8 +169,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Add a new pet to the store
   ///
   /// - Parameters:
-  ///   - pet: Create a new pet in the store
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - pet: Create a new pet in the store (required)
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -187,7 +187,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the addPet operation and returns the full API result.
+  /// Add a new pet to the store, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -231,7 +231,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - petLabel: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -243,7 +243,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the addPetLabel operation and returns the full API result.
+  /// Add a label to a pet, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -293,7 +293,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -302,7 +302,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the addPetLabelForm operation and returns the full API result.
+  /// Add a label to a pet, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -364,7 +364,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -381,7 +381,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the addPetPhotos operation and returns the full API result.
+  /// Add photos to the pet's gallery, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -441,7 +441,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - petTreatment: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func addPetTreatment(
     petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions? = nil
   ) async throws -> PetTreatment {
@@ -458,7 +458,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the addPetTreatment operation and returns the full API result.
+  /// Record a treatment for a pet, with its status code, headers and body.
   public func addPetTreatmentWithHTTPInfo(
     petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions? = nil
   ) async throws -> ApiResult<PetTreatment> {
@@ -504,13 +504,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func appendPetNote(petId: Int64, options: AppendPetNoteOptions? = nil) async throws {
     let result = try await appendPetNoteWithHTTPInfo(petId: petId, options: options)
     _ = result
   }
 
-  /// Performs the appendPetNote operation and returns the full API result.
+  /// Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
   public func appendPetNoteWithHTTPInfo(petId: Int64, options: AppendPetNoteOptions? = nil)
     async throws -> ApiResult<Void>
   {
@@ -570,7 +570,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func attachPetFiles(petId: Int64, options: AttachPetFilesOptions) async throws
     -> ApiResponse
   {
@@ -586,7 +586,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the attachPetFiles operation and returns the full API result.
+  /// Attach files in a multipart/mixed request, with its status code, headers and body.
   public func attachPetFilesWithHTTPInfo(petId: Int64, options: AttachPetFilesOptions) async throws
     -> ApiResult<ApiResponse>
   {
@@ -646,7 +646,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func attachPetImage(petId: Int64, options: AttachPetImageOptions) async throws
     -> ApiResponse
   {
@@ -662,7 +662,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the attachPetImage operation and returns the full API result.
+  /// Upload an image whose content type the caller chooses, with its status code, headers and body.
   public func attachPetImageWithHTTPInfo(petId: Int64, options: AttachPetImageOptions) async throws
     -> ApiResult<ApiResponse>
   {
@@ -728,7 +728,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - adoption: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func createAdoption(adoption: Adoption, options: CreateAdoptionOptions? = nil) async throws
     -> Adoption
   {
@@ -744,7 +744,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the createAdoption operation and returns the full API result.
+  /// Create an adoption request, with its status code, headers and body.
   public func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions? = nil)
     async throws -> ApiResult<Adoption>
   {
@@ -783,8 +783,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Requires the OAuth scopes `pets:write` of `machineAuth`.
   ///
   /// - Parameters:
-  ///   - petId: Pet id to delete
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - petId: Pet id to delete (required)
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -793,7 +793,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the deletePet operation and returns the full API result.
+  /// Deletes a pet, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -867,7 +867,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - documentId: The documentId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -887,7 +887,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the downloadPetDocument operation and returns the full API result.
+  /// Download a vet document, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -942,8 +942,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// List pets born on a given date
   ///
   /// - Parameters:
-  ///   - bornOn: Date of birth to match
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - bornOn: Date of birth to match (required)
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func findPetsBornOn(bornOn: DateComponents, options: FindPetsBornOnOptions? = nil)
     async throws -> [Pet]
   {
@@ -959,7 +959,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the findPetsBornOn operation and returns the full API result.
+  /// List pets born on a given date, with its status code, headers and body.
   public func findPetsBornOnWithHTTPInfo(
     bornOn: DateComponents, options: FindPetsBornOnOptions? = nil
   ) async throws -> ApiResult<[Pet]> {
@@ -1006,22 +1006,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// See https://example.com/docs/filtering Find out more about filtering
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
-  ///
-  /// ### `status` — Available only
-  /// Show only pets currently in stock
-  /// ```json
-  /// available
-  /// ```
-  ///
-  /// ### `status` — Sold pets
-  /// Show pets that have been sold
-  /// ```json
-  /// sold
-  /// ```
   @available(
     *, deprecated,
     message:
@@ -1040,7 +1028,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the findPetsByStatus operation and returns the full API result.
+  /// Finds Pets by status, with its status code, headers and body.
+  /// See https://example.com/docs/filtering Find out more about filtering
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -1116,8 +1105,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - server: Optional per-operation server override.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - server: The server to send the request to, or nil for the default.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getExternalPetInfo(
     petId: Int64, server: (any GetExternalPetInfoServer)? = nil,
     options: GetExternalPetInfoOptions? = nil
@@ -1135,7 +1124,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getExternalPetInfo operation and returns the full API result.
+  /// Get external pet info, with its status code, headers and body.
   public func getExternalPetInfoWithHTTPInfo(
     petId: Int64, server: (any GetExternalPetInfoServer)? = nil,
     options: GetExternalPetInfoOptions? = nil
@@ -1188,8 +1177,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - server: Optional per-operation server override.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - server: The server to send the request to, or nil for the default.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getMultiServerPetInfo(
     petId: Int64, server: (any GetMultiServerPetInfoServer)? = nil,
     options: GetMultiServerPetInfoOptions? = nil
@@ -1207,7 +1196,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getMultiServerPetInfo operation and returns the full API result.
+  /// Get multi-server pet info, with its status code, headers and body.
   public func getMultiServerPetInfoWithHTTPInfo(
     petId: Int64, server: (any GetMultiServerPetInfoServer)? = nil,
     options: GetMultiServerPetInfoOptions? = nil
@@ -1261,7 +1250,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1280,7 +1269,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getPetAvatar operation and returns the full API result.
+  /// Get the pet's profile photo, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1330,7 +1319,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1349,7 +1338,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getPetAvatarThumbnail operation and returns the full API result.
+  /// Get the pet's avatar thumbnail as base64, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1398,9 +1387,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Returns a single pet
   ///
   /// - Parameters:
-  ///   - petId: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-  ///   - server: Optional per-operation server override.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - petId: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
+  ///   - server: The server to send the request to, or nil for the default.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -1439,7 +1428,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getPetById operation and returns the full API result.
+  /// Find pet by ID, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -1496,7 +1485,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - name: The name path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func getPetByName(name: String, options: GetPetByNameOptions) async throws -> Pet {
     let result = try await getPetByNameWithHTTPInfo(name: name, options: options)
     guard let data = result.data else {
@@ -1510,7 +1499,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getPetByName operation and returns the full API result.
+  /// Look up a pet by name (simple string path param + required query), with its status code, headers and body.
   public func getPetByNameWithHTTPInfo(name: String, options: GetPetByNameOptions) async throws
     -> ApiResult<Pet>
   {
@@ -1575,7 +1564,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Look up a pet by note (required query parameters whose value may be null)
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func getPetByNote(options: GetPetByNoteOptions) async throws -> Pet {
     let result = try await getPetByNoteWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1589,7 +1578,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getPetByNote operation and returns the full API result.
+  /// Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
   public func getPetByNoteWithHTTPInfo(options: GetPetByNoteOptions) async throws -> ApiResult<Pet>
   {
     guard options.note?.isEmpty != true else {
@@ -1648,7 +1637,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1667,7 +1656,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getPetPassport operation and returns the full API result.
+  /// Get the pet's passport, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1718,7 +1707,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - photoId: The photoId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1737,7 +1726,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getPetPhoto operation and returns the full API result.
+  /// Get a photo or its metadata, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1795,7 +1784,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - photoId: The photoId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1815,7 +1804,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getPetPhotoJpeg operation and returns the full API result.
+  /// Get a photo or its metadata, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1873,7 +1862,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - photoId: The photoId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1893,7 +1882,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getPetPhotoPng operation and returns the full API result.
+  /// Get a photo or its metadata, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1950,8 +1939,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - asOf: Summary date, sent as a matrix-style path segment
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - asOf: Summary date, sent as a matrix-style path segment (required)
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1975,7 +1964,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getPetSummary operation and returns the full API result.
+  /// Get a <plain> \"text\" summary & it's short, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -2063,7 +2052,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - tagName: The tagName path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func getPetTag(petId: Int64, tagName: String, options: GetPetTagOptions? = nil)
     async throws -> Pet
   {
@@ -2079,7 +2068,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getPetTag operation and returns the full API result.
+  /// Get a tag for a pet, with its status code, headers and body.
   public func getPetTagWithHTTPInfo(petId: Int64, tagName: String, options: GetPetTagOptions? = nil)
     async throws -> ApiResult<Pet>
   {
@@ -2192,8 +2181,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - server: Optional per-operation server override.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - server: The server to send the request to, or nil for the default.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getStagingPetInfo(
     petId: Int64, server: (any GetStagingPetInfoServer)? = nil,
     options: GetStagingPetInfoOptions? = nil
@@ -2211,7 +2200,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getStagingPetInfo operation and returns the full API result.
+  /// Get staging pet info, with its status code, headers and body.
   public func getStagingPetInfoWithHTTPInfo(
     petId: Int64, server: (any GetStagingPetInfoServer)? = nil,
     options: GetStagingPetInfoOptions? = nil
@@ -2263,7 +2252,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists archived pets; it looks paged, and the generator option says it is not
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func listPetArchive(options: ListPetArchiveOptions? = nil) async throws -> PetArchivePage {
     let result = try await listPetArchiveWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2277,7 +2266,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the listPetArchive operation and returns the full API result.
+  /// Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
   public func listPetArchiveWithHTTPInfo(options: ListPetArchiveOptions? = nil) async throws
     -> ApiResult<PetArchivePage>
   {
@@ -2321,7 +2310,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists the pet catalog one page at a time with a next-cursor token
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func listPetCatalog(options: ListPetCatalogOptions? = nil) async throws -> PetCatalogPage {
     let result = try await listPetCatalogWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2335,7 +2324,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the listPetCatalog operation and returns the full API result.
+  /// Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
   public func listPetCatalogWithHTTPInfo(options: ListPetCatalogOptions? = nil) async throws
     -> ApiResult<PetCatalogPage>
   {
@@ -2411,7 +2400,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists pet events; only the generator option says it is paged
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func listPetEvents(options: ListPetEventsOptions? = nil) async throws -> PetEventPage {
     let result = try await listPetEventsWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2425,7 +2414,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the listPetEvents operation and returns the full API result.
+  /// Lists pet events; only the generator option says it is paged, with its status code, headers and body.
   public func listPetEventsWithHTTPInfo(options: ListPetEventsOptions? = nil) async throws
     -> ApiResult<PetEventPage>
   {
@@ -2490,7 +2479,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists the pet feed one page at a time with a Link header
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func listPetFeed(options: ListPetFeedOptions? = nil) async throws -> [Pet] {
     let result = try await listPetFeedWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2504,7 +2493,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the listPetFeed operation and returns the full API result.
+  /// Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
   public func listPetFeedWithHTTPInfo(options: ListPetFeedOptions? = nil) async throws -> ApiResult<
     [Pet]
   > {
@@ -2572,7 +2561,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Finds pets and their owners; two lists make it ambiguous, so it is not paged
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func listPetMatches(options: ListPetMatchesOptions? = nil) async throws -> PetMatchPage {
     let result = try await listPetMatchesWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2586,7 +2575,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the listPetMatches operation and returns the full API result.
+  /// Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
   public func listPetMatchesWithHTTPInfo(options: ListPetMatchesOptions? = nil) async throws
     -> ApiResult<PetMatchPage>
   {
@@ -2630,7 +2619,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists pets with the URL of the next page in the body
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func listPetNextUrl(options: ListPetNextUrlOptions? = nil) async throws -> PetNextUrlPage {
     let result = try await listPetNextUrlWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2644,7 +2633,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the listPetNextUrl operation and returns the full API result.
+  /// Lists pets with the URL of the next page in the body, with its status code, headers and body.
   public func listPetNextUrlWithHTTPInfo(options: ListPetNextUrlOptions? = nil) async throws
     -> ApiResult<PetNextUrlPage>
   {
@@ -2713,7 +2702,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func listPetNotes(options: ListPetNotesOptions? = nil) async throws -> PetNotePage {
     let result = try await listPetNotesWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2727,7 +2716,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the listPetNotes operation and returns the full API result.
+  /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
   public func listPetNotesWithHTTPInfo(options: ListPetNotesOptions? = nil) async throws
     -> ApiResult<PetNotePage>
   {
@@ -2791,7 +2780,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists pets by offset and limit; the list ends on an empty page
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func listPetOffsets(options: ListPetOffsetsOptions? = nil) async throws -> PetOffsetPage {
     let result = try await listPetOffsetsWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2805,7 +2794,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the listPetOffsets operation and returns the full API result.
+  /// Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
   public func listPetOffsetsWithHTTPInfo(options: ListPetOffsetsOptions? = nil) async throws
     -> ApiResult<PetOffsetPage>
   {
@@ -2876,7 +2865,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists pets one numbered page at a time; the list ends on an empty page
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func listPetPageNumbers(options: ListPetPageNumbersOptions? = nil) async throws
     -> PetPageNumberPage
   {
@@ -2892,7 +2881,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the listPetPageNumbers operation and returns the full API result.
+  /// Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
   public func listPetPageNumbersWithHTTPInfo(options: ListPetPageNumbersOptions? = nil) async throws
     -> ApiResult<PetPageNumberPage>
   {
@@ -2965,7 +2954,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Lists pets after the id of the last one; the has_more flag says when the list ends
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func listPetsAfter(options: ListPetsAfterOptions? = nil) async throws -> PetAfterPage {
     let result = try await listPetsAfterWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2979,7 +2968,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the listPetsAfter operation and returns the full API result.
+  /// Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
   public func listPetsAfterWithHTTPInfo(options: ListPetsAfterOptions? = nil) async throws
     -> ApiResult<PetAfterPage>
   {
@@ -3052,7 +3041,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - postNoteRequest: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func postNote(postNoteRequest: PostNoteRequest, options: PostNoteOptions? = nil)
     async throws
   {
@@ -3060,7 +3049,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the postNote operation and returns the full API result.
+  /// Post a note in either JSON or XML, with its status code, headers and body.
   public func postNoteWithHTTPInfo(
     postNoteRequest: PostNoteRequest, options: PostNoteOptions? = nil
   ) async throws -> ApiResult<Void> {
@@ -3099,7 +3088,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - postNoteRequest: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func postNoteXml(postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions? = nil)
     async throws
   {
@@ -3108,7 +3097,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the postNoteXml operation and returns the full API result.
+  /// Post a note in either JSON or XML, with its status code, headers and body.
   public func postNoteXmlWithHTTPInfo(
     postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions? = nil
   ) async throws -> ApiResult<Void> {
@@ -3149,7 +3138,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3168,7 +3157,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the readPetAsMachine operation and returns the full API result.
+  /// Reads a pet as a machine client, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3218,7 +3207,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func recordPetCatalogEntry(
     petId: Int64,
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
@@ -3233,7 +3222,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the recordPetCatalogEntry operation and returns the full API result.
+  /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
   public func recordPetCatalogEntryWithHTTPInfo(
     petId: Int64,
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
@@ -3283,13 +3272,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func registerPetWebhook(petId: Int64, options: RegisterPetWebhookOptions) async throws {
     let result = try await registerPetWebhookWithHTTPInfo(petId: petId, options: options)
     _ = result
   }
 
-  /// Performs the registerPetWebhook operation and returns the full API result.
+  /// Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
   public func registerPetWebhookWithHTTPInfo(petId: Int64, options: RegisterPetWebhookOptions)
     async throws -> ApiResult<Void>
   {
@@ -3365,7 +3354,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - petLabel: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3377,7 +3366,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the schedulePetReminder operation and returns the full API result.
+  /// Schedule a reminder for a pet, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3442,25 +3431,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
-  ///
-  /// ### `owner` — Example
-  ///
-  /// ```json
-  /// Ada
-  /// ```
-  ///
-  /// ### `tags` — Example
-  ///
-  /// ```json
-  /// ["red","blue"]
-  /// ```
-  ///
-  /// ### `ids` — Example
-  ///
-  /// ```json
-  /// [1,2,3]
-  /// ```
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func searchPetsByOwner(options: SearchPetsByOwnerOptions) async throws -> PetNotePage {
     let result = try await searchPetsByOwnerWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -3474,7 +3445,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the searchPetsByOwner operation and returns the full API result.
+  /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
   public func searchPetsByOwnerWithHTTPInfo(options: SearchPetsByOwnerOptions) async throws
     -> ApiResult<PetNotePage>
   {
@@ -3570,7 +3541,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - setPetAvatarRequest: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3582,7 +3553,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the setPetAvatar operation and returns the full API result.
+  /// Set the pet's profile photo, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3633,7 +3604,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - body: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3644,7 +3615,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the setPetAvatarJpeg operation and returns the full API result.
+  /// Set the pet's profile photo, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3696,7 +3667,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - body: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3707,7 +3678,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the setPetAvatarPng operation and returns the full API result.
+  /// Set the pet's profile photo, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3759,7 +3730,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - setPetAvatarThumbnailRequest: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3772,7 +3743,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the setPetAvatarThumbnail operation and returns the full API result.
+  /// Set the pet's avatar thumbnail as base64, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3823,7 +3794,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3842,7 +3813,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the setPetPreferences operation and returns the full API result.
+  /// Update a pet's notification preferences, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -3941,9 +3912,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Update an existing pet
   ///
   /// - Parameters:
-  ///   - petId: ID of pet to update
-  ///   - pet: Pet object that needs to be updated
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - petId: ID of pet to update (required)
+  ///   - pet: Pet object that needs to be updated (required)
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -3963,7 +3934,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the updatePet operation and returns the full API result.
+  /// Update an existing pet, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -4013,9 +3984,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// A property that is left out keeps its value, and a property that is null is cleared.
   ///
   /// - Parameters:
-  ///   - petId: ID of the pet to update
+  ///   - petId: ID of the pet to update (required)
   ///   - petProfileUpdate: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func updatePetProfile(
     petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions? = nil
   ) async throws {
@@ -4024,7 +3995,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the updatePetProfile operation and returns the full API result.
+  /// Update a part of a pet's profile, with its status code, headers and body.
   public func updatePetProfileWithHTTPInfo(
     petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions? = nil
   ) async throws -> ApiResult<Void> {
@@ -4071,7 +4042,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -4090,7 +4061,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the uploadPetCertificate operation and returns the full API result.
+  /// Upload the pet's adoption certificate, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -4148,7 +4119,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -4167,7 +4138,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the uploadPetDocument operation and returns the full API result.
+  /// Attach a vet document or health record, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -4244,7 +4215,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - body: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -4264,7 +4235,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the uploadPetDocumentOctet operation and returns the full API result.
+  /// Attach a vet document or health record, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -4315,8 +4286,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
-  ///   - body: The scanned paperwork
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - body: The scanned paperwork (required)
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///   - requestContentType: Optional request Content-Type, chosen from the declared types (image/*). Defaults to the first declared type (application/octet-stream) when nil; an unrecognized value throws `ConfigurationException.invalidArgument`.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
@@ -4338,7 +4309,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the uploadPetScan operation and returns the full API result.
+  /// Upload a scan of the pet's paperwork, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404

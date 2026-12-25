@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// PetWithOwner A pet record extended with owner information
+/// A pet record extended with owner information
 /// Typed enum for PetWithOwner.status.
 public enum PetWithOwnerStatusEnum: String, Codable, Sendable, CaseIterable, CustomStringConvertible
 {

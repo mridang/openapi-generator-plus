@@ -1384,6 +1384,23 @@ describe {{moduleName}}::Api::PetApi do
       end
     end
 
+    # bhv: serialization860
+    it 'a binary result keeps the bytes of a JSON body and only a JSON string is decoded as base64' do
+      ['"dGVzdA=="', '[1,2,3]', '5', 'true', 'null'].each do |body|
+        expected = { get_pet_avatar: body, get_pet_avatar_thumbnail: body.start_with?('"') ? 'test' : body }
+        expected.each do |operation, bytes|
+          api, server, thread = new_pet_api_for_mock(200, 'application/json', body)
+          begin
+            result = api.public_send(operation, 1)
+            _(operation == :get_pet_avatar ? result.read_all : result).must_equal bytes
+          ensure
+            server.close
+            thread.join(2)
+          end
+        end
+      end
+    end
+
     # bhv: operations089
     it 'uploading a multipart mock sends the parts and returns the result' do
       api, server, thread = new_pet_api_for_mock(200, 'application/json', '{"code":200,"type":"","message":"success"}')
@@ -1986,6 +2003,28 @@ describe {{moduleName}}::Api::PetApi do
       end
     end
 
+    # bhv: langruby862
+    it 'a nested multipart part keeps the property order and ends with its delimiter and a blank line' do
+      _api, server, thread, captured = capture_request_body
+      begin
+        nested = {{moduleName}}::ValueSerializer::NestedEncoding.new({}, [], nil)
+        part = {{moduleName}}::ValueSerializer::EncodedPart.new(
+          {{moduleName}}::Models::Medication.new(drug_name: '1', dosage: '2'), 'multipart/mixed', {}, nested
+        )
+        {{moduleName}}::DefaultApiClient.new.send_request(
+          'POST', "http://127.0.0.1:#{server.addr[1]}/items", { 'Content-Type' => 'multipart/form-data' }, { 'outer' => part }
+        )
+        sent = captured.pop
+        inner = sent[%r{multipart/mixed; boundary="?([0-9a-f-]{36})}, 1]
+        _(sent).must_include "\r\n\r\n--#{inner}\r\nContent-Disposition: form-data; name=\"drugName\"\r\n\r\n1\r\n" \
+                             "--#{inner}\r\nContent-Disposition: form-data; name=\"dosage\"\r\n\r\n2\r\n" \
+                             "--#{inner}--\r\n\r\n--"
+      ensure
+        server.close
+        thread.join(2)
+      end
+    end
+
     # A multipart part whose Encoding Object lists several types sends the one
     # the caller chose as its Content-Type.
     # bhv: serializationwire504
@@ -2200,8 +2239,8 @@ describe {{moduleName}}::Api::PetApi do
       block = doc_block('find_pets_by_status')
       _(block.first).must_equal '# Finds Pets by status'
       _(block).must_include '# @param options [FindPetsByStatusOptions] ' \
-                            'per-call options: the optional timeout, headers and max_retries, ' \
-                            'plus the query, header, form and cookie parameters'
+                            'The query, header, form and cookie parameters, ' \
+                            'and the per-call timeout, retry count, headers and raw query.'
       _(block).must_include '# @raise [ApiException] if fails to make API call'
     end
 
@@ -2251,11 +2290,11 @@ describe {{moduleName}}::Api::PetApi do
     # bhv: operations082
     it 'no operation options object offers a per call authenticator' do
       _(doc_block('add_pet')).must_include '# @param options [AddPetOptions] ' \
-                                           'per-call options: the optional timeout, headers and max_retries'
+                                           'The per-call timeout, retry count, headers and raw query.'
       _(doc_block('add_pet')).wont_include 'authenticator'
       _(doc_block('delete_pet')).must_include '# @param options [DeletePetOptions] ' \
-                                              'per-call options: the optional timeout, headers and max_retries, ' \
-                                              'plus the query, header, form and cookie parameters'
+                                              'The query, header, form and cookie parameters, ' \
+                                              'and the per-call timeout, retry count, headers and raw query.'
       _(doc_block('delete_pet')).wont_include 'authenticator'
     end
 

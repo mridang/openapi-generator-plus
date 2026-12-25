@@ -80,12 +80,12 @@ public class CSharpFormattingSpec extends AbstractFormattingSpec implements CSha
     Path petApi = tempOutputDir.resolve("src/PetstoreClient/Api/PetApi.cs");
     assertThat(java.nio.file.Files.readString(petApi))
         .as("a path parameter keeps its named examples in the API reference")
-        .contains("/// <example>Small breed ID: 1</example>")
-        .contains("/// <example>Large breed ID: 42</example>");
+        .contains("/// <example>Small breed ID (A common small-breed pet identifier): 1</example>")
+        .contains("/// <example>Large breed ID (A common large-breed pet identifier): 42</example>");
     Path options = tempOutputDir.resolve("src/PetstoreClient/Api/Options/FindPetsByStatusOptions.cs");
     assertThat(java.nio.file.Files.readString(options))
         .as("an optional parameter keeps its named examples on the options property")
-        .contains("/// <example>Available only: available</example>")
-        .contains("/// <example>Sold pets: sold</example>");
+        .contains("/// <example>Available only (Show only pets currently in stock): available</example>")
+        .contains("/// <example>Sold pets (Show pets that have been sold): sold</example>");
   }
 }

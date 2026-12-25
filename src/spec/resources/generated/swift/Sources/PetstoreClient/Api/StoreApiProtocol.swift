@@ -14,148 +14,240 @@ import Foundation
 /// your own tests. A fake implements the full form of each operation; the forms that leave out
 /// the optional parameters are provided by the extension below.
 public protocol StoreApiProtocol: Sendable {
+  /// The `auditShelves` operation.
   func auditShelves(options: AuditShelvesOptions?) async throws -> AuditShelvesResponse
+  /// The `auditShelves` operation with its status code, headers and body.
   func auditShelvesWithHTTPInfo(options: AuditShelvesOptions?) async throws -> ApiResult<
     AuditShelvesResponse
   >
+  /// The `auditr153` operation.
   func auditr153(options: AUDITR153Options?) async throws
+  /// The `auditr153` operation with its status code, headers and body.
   func auditr153WithHTTPInfo(options: AUDITR153Options?) async throws -> ApiResult<Void>
+  /// The `countShelves` operation.
   func countShelves(options: CountShelvesOptions?) async throws -> CountShelvesResponse
+  /// The `countShelves` operation with its status code, headers and body.
   func countShelvesWithHTTPInfo(options: CountShelvesOptions?) async throws -> ApiResult<
     CountShelvesResponse
   >
+  /// The `createAccount` operation.
   func createAccount(account: Account, options: CreateAccountOptions?) async throws -> Account
+  /// The `createAccount` operation with its status code, headers and body.
   func createAccountWithHTTPInfo(account: Account, options: CreateAccountOptions?) async throws
     -> ApiResult<Account>
+  /// The `deleteOrder` operation.
   func deleteOrder(orderId: Int64, options: DeleteOrderOptions?) async throws
+  /// The `deleteOrder` operation with its status code, headers and body.
   func deleteOrderWithHTTPInfo(orderId: Int64, options: DeleteOrderOptions?) async throws
     -> ApiResult<Void>
+  /// The `exportOrderLines` operation as a stream; it has no buffered form.
   func exportOrderLinesStream(options: ExportOrderLinesOptions?, streamOptions: StreamOptions?)
     async throws -> JsonLinesStream<Order>
+  /// The `exportOrderParts` operation as a stream; it has no buffered form.
   func exportOrderPartsStream(options: ExportOrderPartsOptions?, streamOptions: StreamOptions?)
     async throws -> JsonLinesStream<Order>
+  /// The `exportOrders` operation as a stream; it has no buffered form.
   func exportOrdersStream(options: ExportOrdersOptions?, streamOptions: StreamOptions?) async throws
     -> JsonLinesStream<Order>
+  /// The `exportOrdersSequence` operation as a stream; it has no buffered form.
   func exportOrdersSequenceStream(
     options: ExportOrdersSequenceOptions?, streamOptions: StreamOptions?
   ) async throws -> JsonLinesStream<Order>
+  /// The `exportShelves` operation.
+  func exportShelves(options: ExportShelvesOptions?) async throws -> ExportShelvesResponse
+  /// The `exportShelves` operation with its status code, headers and body.
+  func exportShelvesWithHTTPInfo(options: ExportShelvesOptions?) async throws -> ApiResult<
+    ExportShelvesResponse
+  >
+  /// The `followOrders` operation.
   func followOrders(options: FollowOrdersOptions?) async throws -> Order
+  /// The `followOrders` operation with its status code, headers and body.
   func followOrdersWithHTTPInfo(options: FollowOrdersOptions?) async throws -> ApiResult<Order>
+  /// The `followOrders` operation as a stream; it has no buffered form.
   func followOrdersStream(options: FollowOrdersOptions?, streamOptions: StreamOptions?) async throws
     -> SseStream<Order>
+  /// The `getAuditTrail` operation.
   func getAuditTrail(options: GetAuditTrailOptions?) async throws -> ApiResponse
+  /// The `getAuditTrail` operation with its status code, headers and body.
   func getAuditTrailWithHTTPInfo(options: GetAuditTrailOptions?) async throws -> ApiResult<
     ApiResponse
   >
+  /// The `getBySwatch` operation.
   func getBySwatch(pathSwatch: Swatch, options: GetBySwatchOptions?) async throws -> Category
+  /// The `getBySwatch` operation with its status code, headers and body.
   func getBySwatchWithHTTPInfo(pathSwatch: Swatch, options: GetBySwatchOptions?) async throws
     -> ApiResult<Category>
+  /// The `getDefaults` operation.
   func getDefaults(options: GetDefaultsOptions?) async throws -> Defaults
+  /// The `getDefaults` operation with its status code, headers and body.
   func getDefaultsWithHTTPInfo(options: GetDefaultsOptions?) async throws -> ApiResult<Defaults>
+  /// The `getDepartment` operation.
   func getDepartment(options: GetDepartmentOptions?) async throws -> Department
+  /// The `getDepartment` operation with its status code, headers and body.
   func getDepartmentWithHTTPInfo(options: GetDepartmentOptions?) async throws -> ApiResult<
     Department
   >
+  /// The `getGroupedCategories` operation.
   func getGroupedCategories(options: GetGroupedCategoriesOptions?) async throws -> [[String:
     Category]]
+  /// The `getGroupedCategories` operation with its status code, headers and body.
   func getGroupedCategoriesWithHTTPInfo(options: GetGroupedCategoriesOptions?) async throws
     -> ApiResult<[[String: Category]]>
+  /// The `getInventory` operation.
   func getInventory(options: GetInventoryOptions?) async throws -> [String: Int]
+  /// The `getInventory` operation with its status code, headers and body.
   func getInventoryWithHTTPInfo(options: GetInventoryOptions?) async throws -> ApiResult<
     [String: Int]
   >
+  /// The `getLedgerEntry` operation.
   func getLedgerEntry(accountId: String, pathParam: String, options: GetLedgerEntryOptions?)
     async throws -> ApiResponse
+  /// The `getLedgerEntry` operation with its status code, headers and body.
   func getLedgerEntryWithHTTPInfo(
     accountId: String, pathParam: String, options: GetLedgerEntryOptions?
   ) async throws -> ApiResult<ApiResponse>
+  /// The `getMatrix` operation.
   func getMatrix(options: GetMatrixOptions?) async throws -> [[Int]]
+  /// The `getMatrix` operation with its status code, headers and body.
   func getMatrixWithHTTPInfo(options: GetMatrixOptions?) async throws -> ApiResult<[[Int]]>
+  /// The `getMemo` operation.
   func getMemo(memoId: String, server: (any GetMemoServer)?, options: GetMemoOptions?) async throws
     -> Memo
+  /// The `getMemo` operation with its status code, headers and body.
   func getMemoWithHTTPInfo(memoId: String, server: (any GetMemoServer)?, options: GetMemoOptions?)
     async throws -> ApiResult<Memo>
+  /// The `getNativeAmount` operation.
   func getNativeAmount(options: GetNativeAmountOptions?) async throws -> ExactDecimal
+  /// The `getNativeAmount` operation with its status code, headers and body.
   func getNativeAmountWithHTTPInfo(options: GetNativeAmountOptions?) async throws -> ApiResult<
     ExactDecimal
   >
+  /// The `getNativeValues` operation.
   func getNativeValues(options: GetNativeValuesOptions?) async throws -> NativeValues
+  /// The `getNativeValues` operation with its status code, headers and body.
   func getNativeValuesWithHTTPInfo(options: GetNativeValuesOptions?) async throws -> ApiResult<
     NativeValues
   >
+  /// The `getOrderById` operation.
   func getOrderById(orderId: Int64, options: GetOrderByIdOptions?) async throws -> Order
+  /// The `getOrderById` operation with its status code, headers and body.
   func getOrderByIdWithHTTPInfo(orderId: Int64, options: GetOrderByIdOptions?) async throws
     -> ApiResult<Order>
+  /// The `getOrderByTrackingId` operation.
   func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions) async throws
     -> Order
+  /// The `getOrderByTrackingId` operation with its status code, headers and body.
   func getOrderByTrackingIdWithHTTPInfo(trackingId: UUID, options: GetOrderByTrackingIdOptions)
     async throws -> ApiResult<Order>
+  /// The `getStockItem` operation.
   func getStockItem(options: GetStockItemOptions?) async throws -> StockItem
+  /// The `getStockItem` operation with its status code, headers and body.
   func getStockItemWithHTTPInfo(options: GetStockItemOptions?) async throws -> ApiResult<StockItem>
+  /// The `getSwatch` operation.
   func getSwatch(options: GetSwatchOptions?) async throws -> Swatch
+  /// The `getSwatch` operation with its status code, headers and body.
   func getSwatchWithHTTPInfo(options: GetSwatchOptions?) async throws -> ApiResult<Swatch>
+  /// The `getSwatchGroups` operation.
   func getSwatchGroups(options: GetSwatchGroupsOptions?) async throws -> [[String: Swatch]]
+  /// The `getSwatchGroups` operation with its status code, headers and body.
   func getSwatchGroupsWithHTTPInfo(options: GetSwatchGroupsOptions?) async throws -> ApiResult<
     [[String: Swatch]]
   >
+  /// The `getTimestampGroups` operation.
   func getTimestampGroups(options: GetTimestampGroupsOptions?) async throws -> [[String: Date]]
+  /// The `getTimestampGroups` operation with its status code, headers and body.
   func getTimestampGroupsWithHTTPInfo(options: GetTimestampGroupsOptions?) async throws
     -> ApiResult<[[String: Date]]>
+  /// The `getTree` operation.
   func getTree(options: GetTreeOptions?) async throws -> TreeNode
+  /// The `getTree` operation with its status code, headers and body.
   func getTreeWithHTTPInfo(options: GetTreeOptions?) async throws -> ApiResult<TreeNode>
+  /// The `getWorkspace` operation.
   func getWorkspace(quote: String, options: GetWorkspaceOptions) async throws -> Workspace
+  /// The `getWorkspace` operation with its status code, headers and body.
   func getWorkspaceWithHTTPInfo(quote: String, options: GetWorkspaceOptions) async throws
     -> ApiResult<Workspace>
+  /// The `headMemo` operation.
   func headMemo(memoId: String, options: HeadMemoOptions?) async throws
+  /// The `headMemo` operation with its status code, headers and body.
   func headMemoWithHTTPInfo(memoId: String, options: HeadMemoOptions?) async throws -> ApiResult<
     Void
   >
+  /// The `listNativeAmounts` operation.
   func listNativeAmounts(options: ListNativeAmountsOptions?) async throws -> [ExactDecimal]
+  /// The `listNativeAmounts` operation with its status code, headers and body.
   func listNativeAmountsWithHTTPInfo(options: ListNativeAmountsOptions?) async throws -> ApiResult<
     [ExactDecimal]
   >
+  /// The `lookupAccount` operation.
   func lookupAccount(options: LookupAccountOptions) async throws -> Account
+  /// The `lookupAccount` operation with its status code, headers and body.
   func lookupAccountWithHTTPInfo(options: LookupAccountOptions) async throws -> ApiResult<Account>
+  /// The `optionsMemo` operation.
   func optionsMemo(memoId: String, options: OptionsMemoOptions?) async throws
+  /// The `optionsMemo` operation with its status code, headers and body.
   func optionsMemoWithHTTPInfo(memoId: String, options: OptionsMemoOptions?) async throws
     -> ApiResult<Void>
+  /// The `patchMemo` operation.
   func patchMemo(memoId: String, memo: Memo, options: PatchMemoOptions?) async throws -> Memo
+  /// The `patchMemo` operation with its status code, headers and body.
   func patchMemoWithHTTPInfo(memoId: String, memo: Memo, options: PatchMemoOptions?) async throws
     -> ApiResult<Memo>
+  /// The `placeOrder` operation.
   func placeOrder(order: Order?, options: PlaceOrderOptions?) async throws -> Order
+  /// The `placeOrder` operation with its status code, headers and body.
   func placeOrderWithHTTPInfo(order: Order?, options: PlaceOrderOptions?) async throws -> ApiResult<
     Order
   >
+  /// The `planShelves` operation.
   func planShelves(options: PlanShelvesOptions) async throws -> File2
+  /// The `planShelves` operation with its status code, headers and body.
   func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<File2>
+  /// The `reserveStock` operation.
   func reserveStock(options: ReserveStockOptions?) async throws -> ReserveStockResponse
+  /// The `reserveStock` operation with its status code, headers and body.
   func reserveStockWithHTTPInfo(options: ReserveStockOptions?) async throws -> ApiResult<
     ReserveStockResponse
   >
+  /// The `searchStore` operation.
   func searchStore(options: SearchStoreOptions?) async throws -> [Order]
+  /// The `searchStore` operation with its status code, headers and body.
   func searchStoreWithHTTPInfo(options: SearchStoreOptions?) async throws -> ApiResult<[Order]>
+  /// The `submitAllowance` operation.
   func submitAllowance(allowance: Allowance, options: SubmitAllowanceOptions?) async throws
+  /// The `submitAllowance` operation with its status code, headers and body.
   func submitAllowanceWithHTTPInfo(allowance: Allowance, options: SubmitAllowanceOptions?)
     async throws -> ApiResult<Void>
+  /// The `submitTicket` operation.
   func submitTicket(submitTicket: SubmitTicket, options: SubmitTicketOptions?) async throws
     -> SubmitTicket
+  /// The `submitTicket` operation with its status code, headers and body.
   func submitTicketWithHTTPInfo(submitTicket: SubmitTicket, options: SubmitTicketOptions?)
     async throws -> ApiResult<SubmitTicket>
+  /// The `submitTicket_0` operation.
   func submitTicket_0(options: SubmitTicket0Options?) async throws
+  /// The `submitTicket_0` operation with its status code, headers and body.
   func submitTicket_0WithHTTPInfo(options: SubmitTicket0Options?) async throws -> ApiResult<Void>
+  /// The `ticketsSettings` operation.
   func ticketsSettings(ticketCode: String, options: TicketsSettingsOptions?) async throws
     -> TicketSettings
+  /// The `ticketsSettings` operation with its status code, headers and body.
   func ticketsSettingsWithHTTPInfo(ticketCode: String, options: TicketsSettingsOptions?)
     async throws -> ApiResult<TicketSettings>
+  /// The `traceMemo` operation.
   func traceMemo(memoId: String, options: TraceMemoOptions?) async throws
+  /// The `traceMemo` operation with its status code, headers and body.
   func traceMemoWithHTTPInfo(memoId: String, options: TraceMemoOptions?) async throws -> ApiResult<
     Void
   >
+  /// The `watchNotices` operation as a stream; it has no buffered form.
   func watchNoticesStream(options: WatchNoticesOptions?, streamOptions: StreamOptions?) async throws
     -> SseStream<String>
+  /// The `watchOrderEnvelopes` operation as a stream; it has no buffered form.
   func watchOrderEnvelopesStream(
     options: WatchOrderEnvelopesOptions?, streamOptions: StreamOptions?
   ) async throws -> SseStream<Order>
+  /// The `watchOrders` operation as a stream; it has no buffered form.
   func watchOrdersStream(options: WatchOrdersOptions?, streamOptions: StreamOptions?) async throws
     -> SseStream<Order>
 }
@@ -230,6 +322,16 @@ extension StoreApiProtocol {
   /// The `exportOrdersSequenceStream` operation with every optional parameter left out.
   public func exportOrdersSequenceStream() async throws -> JsonLinesStream<Order> {
     try await self.exportOrdersSequenceStream(options: nil, streamOptions: nil)
+  }
+
+  /// The `exportShelves` operation with every optional parameter left out.
+  public func exportShelves() async throws -> ExportShelvesResponse {
+    try await self.exportShelves(options: nil)
+  }
+
+  /// The `exportShelvesWithHTTPInfo` operation with every optional parameter left out.
+  public func exportShelvesWithHTTPInfo() async throws -> ApiResult<ExportShelvesResponse> {
+    try await self.exportShelvesWithHTTPInfo(options: nil)
   }
 
   /// The `followOrders` operation with every optional parameter left out.
