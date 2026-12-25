@@ -6,14 +6,14 @@ import {{invokerPackage}}.errors.OAuth2ServerException
 import {{invokerPackage}}.errors.OAuth2TokenException
 import {{invokerPackage}}.ApiClient
 import {{invokerPackage}}.Clock
+import {{invokerPackage}}.{{secretTypeName}}
 import {{invokerPackage}}.SystemClock
 import {{invokerPackage}}.ApiHttpResponse
 import {{invokerPackage}}.errors.{{rootErrorClassName}}
-import java.net.URLEncoder
-import java.nio.charset.StandardCharsets
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.math.floor
+import kotlin.time.Instant
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
@@ -90,7 +90,19 @@ class OAuth2TokenManager {
     @Volatile
     private var stopped: Boolean = false
 
-    /* One manager per scope set an operation asks for, sharing this one's client. */
+    /** The fields [setTokenParams] adds to every token request. */
+    @Volatile
+    private var extraParams: Map<String, String> = emptyMap()
+
+    /** Told of every token this manager obtains; null when nobody listens. */
+    @Volatile
+    private var listener: (suspend (OAuth2Token) -> Unit)? = null
+
+    /** The scope set this manager caches the token of, empty for the configured scopes. */
+    private var scopes: List<String> = emptyList()
+
+    /* One manager per scope set an operation asks for, sharing this one's client, token
+     * parameters and listener. */
     private val scoped = java.util.concurrent.ConcurrentHashMap<String, OAuth2TokenManager>()
 
     /**
@@ -98,15 +110,97 @@ class OAuth2TokenManager {
      * scopes do not matter: the same set always yields the same manager, so each set is
      * fetched once and cached on its own.
      */
+    @Synchronized
     fun forScopes(scopes: Collection<String>): OAuth2TokenManager {
-        val manager = scoped.computeIfAbsent(
-            scopes.toSortedSet().joinToString(" "),
-        ) { OAuth2TokenManager() }
+        val unique = scopes.toSortedSet().toList()
+        val manager = scoped.computeIfAbsent(unique.joinToString(" ")) {
+            OAuth2TokenManager().also {
+                it.scopes = unique
+                it.extraParams = extraParams
+                it.listener = listener
+            }
+        }
         apiClient?.let { manager.apiClient = it }
         if (stopped) {
             manager.stop()
         }
         return manager
+    }
+
+    /**
+     * Sets fields to add to every token request, refreshes included, such as the `audience` some
+     * servers require. A field the grant itself sends keeps its value. The map is copied.
+     *
+     * @param params the names and values of the fields
+     */
+    @Synchronized
+    fun setTokenParams(params: Map<String, String>) {
+        extraParams = params.toMap()
+        scoped.values.forEach { it.setTokenParams(params) }
+    }
+
+    /**
+     * Sets the function told of every token this manager obtains, by a grant or a refresh. An
+     * exception it throws fails the call that obtained the token; the token itself is kept and
+     * the next call uses it. It must not call the token manager.
+     *
+     * @param listener the function, or null to remove it
+     */
+    @Synchronized
+    fun setTokenListener(listener: (suspend (OAuth2Token) -> Unit)?) {
+        this.listener = listener
+        scoped.values.forEach { it.setTokenListener(listener) }
+    }
+
+    /**
+     * Replaces the session with a token saved earlier. A token with scopes becomes the token of
+     * that scope set. The listener is not told.
+     *
+     * @param token the saved token
+     */
+    fun restoreToken(token: OAuth2Token) {
+        if (token.scopes.isNotEmpty()) {
+            forScopes(token.scopes).restoreToken(token.copy(scopes = emptyList()))
+            return
+        }
+        refreshToken = token.refreshToken?.{{secretAccessor}}()
+        val accessToken = token.accessToken.{{secretAccessor}}()
+        cachedToken.set(
+            if (accessToken.isEmpty()) null else CachedToken(accessToken, token.expiresAt?.toEpochMilliseconds()),
+        )
+        exchanged = true
+    }
+
+    /**
+     * Revokes the tokens of this manager and of its scope sets at [revocationUrl] (RFC 7009) and
+     * forgets them. For each it sends the refresh token, which ends the access tokens of the same
+     * grant with it, or the access token when no refresh token is held; a manager that holds
+     * neither sends nothing.
+     *
+     * @param revocationUrl the revocation endpoint URL
+     * @param params the form fields of the client authentication
+     * @param extraHeaders the headers of the client authentication
+     * @throws OAuth2ServerException when the server refuses; that token is then kept, so the call
+     *   can be repeated
+     */
+    suspend fun revokeToken(
+        revocationUrl: String,
+        params: Map<String, String> = emptyMap(),
+        extraHeaders: Map<String, String> = emptyMap(),
+    ) {
+        refreshMutex.withLock {
+            requireRunning()
+            val heldRefreshToken = refreshToken.orEmpty()
+            val token = heldRefreshToken.ifEmpty { cachedToken.get()?.accessToken.orEmpty() }
+            if (token.isNotEmpty()) {
+                val hint = if (heldRefreshToken.isEmpty()) "access_token" else "refresh_token"
+                postForm(revocationUrl, mapOf("token" to token, "token_type_hint" to hint) + params, extraHeaders)
+            }
+            cachedToken.set(null)
+            refreshToken = null
+            exchanged = false
+            scoped.values.forEach { it.revokeToken(revocationUrl, params, extraHeaders) }
+        }
     }
 
     /**
@@ -171,30 +265,59 @@ class OAuth2TokenManager {
         return refreshMutex.withLock {
             // Re-check inside the lock; another coroutine may have refreshed while we waited.
             freshToken()?.let { return@withLock it }
-            if (params["grant_type"] == "refresh_token") {
-                return@withLock fetchToken(refreshUrl ?: tokenUrl, params, extraHeaders)
-            }
-            val currentRefreshToken = refreshToken
-            if (!currentRefreshToken.isNullOrEmpty()) {
-                val refreshParams = buildMap {
-                    put("grant_type", "refresh_token")
-                    put("refresh_token", currentRefreshToken)
-                    params["client_id"]?.let { put("client_id", it) }
-                    params["client_secret"]?.let { put("client_secret", it) }
-                }
-                try {
-                    return@withLock fetchToken(refreshUrl ?: tokenUrl, refreshParams, extraHeaders)
-                } catch (e: kotlinx.coroutines.CancellationException) {
-                    /* Coroutine cancellation is not a refresh failure: let it
-                     * through untouched so structured concurrency keeps working. */
-                    throw e
-                } catch (_: RuntimeException) {
-                    /* Refresh failed (e.g. refresh token revoked or expired).
-                     * Fall back to re-running the original grant below. */
-                }
-            }
-            fetchToken(tokenUrl, params, extraHeaders)
+            requestToken(tokenUrl, params, extraHeaders, refreshUrl ?: tokenUrl).also { notifyListener() }
         }
+    }
+
+    /**
+     * Run the refresh grant when a refresh token is held, else the grant of [params], and keep
+     * the answer. Runs under [refreshMutex].
+     */
+    private suspend fun requestToken(
+        tokenUrl: String,
+        params: Map<String, String>,
+        extraHeaders: Map<String, String>,
+        refreshUrl: String,
+    ): String {
+        if (params["grant_type"] == "refresh_token") {
+            return fetchToken(refreshUrl, params, extraHeaders)
+        }
+        val currentRefreshToken = refreshToken
+        if (!currentRefreshToken.isNullOrEmpty()) {
+            val refreshParams = buildMap {
+                put("grant_type", "refresh_token")
+                put("refresh_token", currentRefreshToken)
+                params["client_id"]?.let { put("client_id", it) }
+                params["client_secret"]?.let { put("client_secret", it) }
+            }
+            try {
+                return fetchToken(refreshUrl, refreshParams, extraHeaders)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                /* Coroutine cancellation is not a refresh failure: let it
+                 * through untouched so structured concurrency keeps working. */
+                throw e
+            } catch (_: RuntimeException) {
+                /* Refresh failed (e.g. refresh token revoked or expired).
+                 * Fall back to re-running the original grant below. */
+            }
+        }
+        return fetchToken(tokenUrl, params, extraHeaders)
+    }
+
+    /**
+     * Hand the session to the listener. Runs under [refreshMutex], so the listener sees the
+     * tokens in the order they were obtained.
+     */
+    private suspend fun notifyListener() {
+        val current = cachedToken.get()
+        listener?.invoke(
+            OAuth2Token(
+                {{secretTypeName}}(current?.accessToken.orEmpty()),
+                refreshToken?.let { {{secretTypeName}}(it) },
+                current?.expiryMs?.let { Instant.fromEpochMilliseconds(it) },
+                scopes,
+            ),
+        )
     }
 
     /**
@@ -228,15 +351,16 @@ class OAuth2TokenManager {
             val previousToken = cachedToken.getAndSet(null)
             val previousRefresh = refreshToken
             refreshToken = null
-            try {
-                val token = fetchToken(tokenUrl, params, extraHeaders)
-                idTokenCheck?.invoke(lastIdToken)
-                token
+            val token = try {
+                fetchToken(tokenUrl, params, extraHeaders).also { idTokenCheck?.invoke(lastIdToken) }
             } catch (e: Throwable) {
                 cachedToken.set(previousToken)
                 refreshToken = previousRefresh
                 throw e
             }
+            exchanged = true
+            notifyListener()
+            token
         }
 
     /**
@@ -272,6 +396,11 @@ class OAuth2TokenManager {
         cachedToken.set(CachedToken(token, null))
     }
 
+    /**
+     * Whether [exchange] or [restoreToken] gave the session. The flag lives here, next to the
+     * tokens, so an authenticator rebuilt around this manager (for example after OIDC
+     * rediscovery) keeps the session.
+     */
     @Volatile
     private var exchanged: Boolean = false
 
@@ -280,16 +409,7 @@ class OAuth2TokenManager {
     @Volatile
     private var lastIdToken: String? = null
 
-    /**
-     * Record that an authorization code was exchanged for this session. The
-     * flag lives here, next to the tokens, so an authenticator rebuilt around
-     * this manager (for example after OIDC rediscovery) keeps the session.
-     */
-    internal fun markExchanged() {
-        exchanged = true
-    }
-
-    /** True once [markExchanged] was called for this session. */
+    /** Whether the session came from a grant the user took part in, or from [restoreToken]. */
     internal fun isExchanged(): Boolean = exchanged
 
     /**
@@ -326,15 +446,6 @@ class OAuth2TokenManager {
                         "Ensure the {{clientClassName}} constructor calls setApiClient() " +
                         "on HttpAwareAuthenticator before making API requests.",
                 )
-
-        /* application/x-www-form-urlencoded: a space is '+'. URLEncoder keeps
-         * '*' literal and escapes '~' to %7E — the reverse of the RFC 3986
-         * unreserved set (A-Za-z0-9-._~) — so normalise both ('*' -> %2A,
-         * %7E -> '~') to emit byte-identical output across every SDK. */
-        fun formEncode(s: String): String =
-            URLEncoder.encode(s, StandardCharsets.UTF_8)
-                .replace("*", "%2A")
-                .replace("%7E", "~")
 
         /* The body follows the fixed shared key order, then any other key sorted, so the
          * bytes do not depend on the order in which the caller built the map. */
@@ -377,7 +488,7 @@ class OAuth2TokenManager {
         params: Map<String, String>,
         extraHeaders: Map<String, String> = emptyMap(),
     ): String {
-        val responseBody = postForm(tokenUrl, params, extraHeaders)
+        val responseBody = postForm(tokenUrl, extraParams + params, extraHeaders)
         val element = try {
             json.parseToJsonElement(responseBody)
         } catch (_: IllegalArgumentException) {

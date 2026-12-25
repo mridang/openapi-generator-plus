@@ -90,6 +90,51 @@ open class OAuth2AuthorizationCodeAuthenticator internal constructor(
         tokenManager.apiClient = apiClient
     }
 
+    /**
+     * Sets fields to add to every token request, refreshes included, such as the `audience` some
+     * servers require. A field the grant itself sends keeps its value. The map is copied.
+     *
+     * @param params the names and values of the fields
+     */
+    fun setTokenParams(params: Map<String, String>) {
+        tokenManager.setTokenParams(params)
+    }
+
+    /**
+     * Sets the function told of every token this authenticator obtains, by a grant or a refresh,
+     * so that it can be saved for a later process. An exception it throws fails the call that
+     * obtained the token; the token itself is kept and the next call uses it. It must not call
+     * the authenticator.
+     *
+     * @param listener the function, or null to remove it
+     */
+    fun setTokenListener(listener: (suspend (OAuth2Token) -> Unit)?) {
+        tokenManager.setTokenListener(listener)
+    }
+
+    /**
+     * Makes the authenticator use a token saved earlier, as if it had obtained it itself. No code
+     * exchange is needed then.
+     *
+     * @param token the saved token
+     */
+    fun restoreToken(token: OAuth2Token) {
+        tokenManager.restoreToken(token)
+    }
+
+    /**
+     * Revokes the held tokens at [revocationUrl] (RFC 7009) and forgets them, for a
+     * sign-out: a new code must be exchanged before the next request. It sends the refresh token,
+     * which ends its access tokens too, or the access token when there is no refresh token.
+     *
+     * @param revocationUrl the revocation endpoint URL of the authorization server
+     * @throws com.example.petstore.errors.OAuth2ServerException when the server refuses; the token
+     *   is then kept
+     */
+    suspend fun revokeToken(revocationUrl: String) {
+        tokenManager.revokeToken(revocationUrl, mapOf("client_id" to clientId, "client_secret" to clientSecret))
+    }
+
     override fun invalidateAccessToken() {
         tokenManager.invalidateAccessToken()
     }
@@ -170,7 +215,6 @@ open class OAuth2AuthorizationCodeAuthenticator internal constructor(
         // Always POST the new code: a cached token or a stored refresh token
         // from an earlier exchange must not stand in for this grant.
         tokenManager.exchange(tokenUrl, params, idTokenCheck = idTokenCheck)
-        tokenManager.markExchanged()
         pkceVerifier = null
     }
 
