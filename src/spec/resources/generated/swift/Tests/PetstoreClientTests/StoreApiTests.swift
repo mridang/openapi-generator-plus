@@ -224,6 +224,24 @@ import Testing
     #expect(result.asReservationReceipt?.receiptCode == "C1")
   }
 
+  /* The bytes of a 200 and the receipt of a 202 are the two members of one result. */
+  // bhv: serialization861
+  @Test("a binary success body beside a JSON one is the bytes member of the union")
+  func testABinarySuccessBodyBesideAJSONOneIsTheBytesMemberOfTheUnion() async throws {
+    for status in [200, 203] {
+      let file = try await storeApiForMock(
+        statusCode: status, body: "c2hlbGY=", contentType: "application/octet-stream"
+      ).exportShelves()
+      #expect(file.asData == Data("shelf".utf8))
+    }
+    for status in [202, 203] {
+      let accepted = try await storeApiForMock(
+        statusCode: status, body: "{\"receiptCode\":\"R-1\",\"expiresAt\":\"2030-01-01T00:00:00Z\"}"
+      ).exportShelves()
+      #expect(accepted.asReservationReceipt?.receiptCode == "R-1")
+    }
+  }
+
   /* Per-call options are values: changing a copy of a field leaves the built options as they were. */
   // bhv: options063
   @Test("a built per call options object cannot have its fields changed")

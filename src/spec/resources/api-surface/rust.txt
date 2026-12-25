@@ -160,6 +160,8 @@ async fn petstore::api::StoreApi::export_order_lines_stream(&self, Option<&petst
 async fn petstore::api::StoreApi::export_order_parts_stream(&self, Option<&petstore::api::options::ExportOrderPartsOptions>, Option<&petstore::StreamOptions>) -> Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>
 async fn petstore::api::StoreApi::export_orders_sequence_stream(&self, Option<&petstore::api::options::ExportOrdersSequenceOptions>, Option<&petstore::StreamOptions>) -> Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>
 async fn petstore::api::StoreApi::export_orders_stream(&self, Option<&petstore::api::options::ExportOrdersOptions>, Option<&petstore::StreamOptions>) -> Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>
+async fn petstore::api::StoreApi::export_shelves(&self, Option<&petstore::api::options::ExportShelvesOptions>) -> Result<petstore::models::ExportShelvesResponse, petstore::errors::Error>
+async fn petstore::api::StoreApi::export_shelves_with_http_info(&self, Option<&petstore::api::options::ExportShelvesOptions>) -> Result<petstore::ApiResult<petstore::models::ExportShelvesResponse>, petstore::errors::Error>
 async fn petstore::api::StoreApi::follow_orders(&self, Option<&petstore::api::options::FollowOrdersOptions>) -> Result<petstore::models::Order, petstore::errors::Error>
 async fn petstore::api::StoreApi::follow_orders_stream(&self, Option<&petstore::api::options::FollowOrdersOptions>, Option<&petstore::StreamOptions>) -> Result<petstore::SseStream<petstore::models::Order>, petstore::errors::Error>
 async fn petstore::api::StoreApi::follow_orders_with_http_info(&self, Option<&petstore::api::options::FollowOrdersOptions>) -> Result<petstore::ApiResult<petstore::models::Order>, petstore::errors::Error>
@@ -311,6 +313,7 @@ enum petstore::models::EdgeCasesPhaseEnum
 enum petstore::models::EnumFlagsFlagEnum
 enum petstore::models::EnumFlagsRatioEnum
 enum petstore::models::EpisodeEntryTypeEnum
+enum petstore::models::ExportShelvesResponse
 enum petstore::models::FulfilmentState
 enum petstore::models::IdOrCode
 enum petstore::models::LabelFilter
@@ -523,6 +526,11 @@ field petstore::api::options::ExportOrdersSequenceOptions::max_retries: Option<u
 field petstore::api::options::ExportOrdersSequenceOptions::raw_body: Option<Vec<(String, petstore::JsonValue)>>
 field petstore::api::options::ExportOrdersSequenceOptions::raw_query: Option<String>
 field petstore::api::options::ExportOrdersSequenceOptions::timeout: Option<Duration>
+field petstore::api::options::ExportShelvesOptions::headers: HashMap<String, String>
+field petstore::api::options::ExportShelvesOptions::max_retries: Option<u32>
+field petstore::api::options::ExportShelvesOptions::raw_body: Option<Vec<(String, petstore::JsonValue)>>
+field petstore::api::options::ExportShelvesOptions::raw_query: Option<String>
+field petstore::api::options::ExportShelvesOptions::timeout: Option<Duration>
 field petstore::api::options::FindPetsBornOnOptions::headers: HashMap<String, String>
 field petstore::api::options::FindPetsBornOnOptions::max_retries: Option<u32>
 field petstore::api::options::FindPetsBornOnOptions::raw_body: Option<Vec<(String, petstore::JsonValue)>>
@@ -2050,6 +2058,8 @@ fn petstore::api::StoreApiTrait::export_order_lines_stream(&self, Option<&petsto
 fn petstore::api::StoreApiTrait::export_order_parts_stream(&self, Option<&petstore::api::options::ExportOrderPartsOptions>, Option<&petstore::StreamOptions>) -> impl Future<Output = Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::export_orders_sequence_stream(&self, Option<&petstore::api::options::ExportOrdersSequenceOptions>, Option<&petstore::StreamOptions>) -> impl Future<Output = Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::export_orders_stream(&self, Option<&petstore::api::options::ExportOrdersOptions>, Option<&petstore::StreamOptions>) -> impl Future<Output = Result<petstore::JsonLinesStream<petstore::models::Order>, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::export_shelves(&self, Option<&petstore::api::options::ExportShelvesOptions>) -> impl Future<Output = Result<petstore::models::ExportShelvesResponse, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::export_shelves_with_http_info(&self, Option<&petstore::api::options::ExportShelvesOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::ExportShelvesResponse>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::follow_orders(&self, Option<&petstore::api::options::FollowOrdersOptions>) -> impl Future<Output = Result<petstore::models::Order, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::follow_orders_stream(&self, Option<&petstore::api::options::FollowOrdersOptions>, Option<&petstore::StreamOptions>) -> impl Future<Output = Result<petstore::SseStream<petstore::models::Order>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::follow_orders_with_http_info(&self, Option<&petstore::api::options::FollowOrdersOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::Order>, petstore::errors::Error>>
@@ -2265,6 +2275,12 @@ fn petstore::api::options::ExportOrdersSequenceOptions::new() -> Self
 fn petstore::api::options::ExportOrdersSequenceOptions::raw_body(self, Vec<(String, petstore::JsonValue)>) -> Self
 fn petstore::api::options::ExportOrdersSequenceOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ExportOrdersSequenceOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::ExportShelvesOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::ExportShelvesOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::ExportShelvesOptions::new() -> Self
+fn petstore::api::options::ExportShelvesOptions::raw_body(self, Vec<(String, petstore::JsonValue)>) -> Self
+fn petstore::api::options::ExportShelvesOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::ExportShelvesOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::FindPetsBornOnOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::FindPetsBornOnOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::FindPetsBornOnOptions::new() -> Self
@@ -3916,6 +3932,7 @@ impl Clone for petstore::api::options::ExportOrderLinesOptions
 impl Clone for petstore::api::options::ExportOrderPartsOptions
 impl Clone for petstore::api::options::ExportOrdersOptions
 impl Clone for petstore::api::options::ExportOrdersSequenceOptions
+impl Clone for petstore::api::options::ExportShelvesOptions
 impl Clone for petstore::api::options::FindPetsBornOnOptions
 impl Clone for petstore::api::options::FindPetsByStatusOptions
 impl Clone for petstore::api::options::FollowOrdersOptions
@@ -4164,6 +4181,7 @@ impl Clone for petstore::models::Environment
 impl Clone for petstore::models::EpisodeEntry
 impl Clone for petstore::models::EpisodeEntryTypeEnum
 impl Clone for petstore::models::Error
+impl Clone for petstore::models::ExportShelvesResponse
 impl Clone for petstore::models::File
 impl Clone for petstore::models::File2
 impl Clone for petstore::models::FormatDefaults
@@ -4414,6 +4432,7 @@ impl Debug for petstore::api::options::ExportOrderLinesOptions
 impl Debug for petstore::api::options::ExportOrderPartsOptions
 impl Debug for petstore::api::options::ExportOrdersOptions
 impl Debug for petstore::api::options::ExportOrdersSequenceOptions
+impl Debug for petstore::api::options::ExportShelvesOptions
 impl Debug for petstore::api::options::FindPetsBornOnOptions
 impl Debug for petstore::api::options::FindPetsByStatusOptions
 impl Debug for petstore::api::options::FollowOrdersOptions
@@ -4698,6 +4717,7 @@ impl Debug for petstore::models::Environment
 impl Debug for petstore::models::EpisodeEntry
 impl Debug for petstore::models::EpisodeEntryTypeEnum
 impl Debug for petstore::models::Error
+impl Debug for petstore::models::ExportShelvesResponse
 impl Debug for petstore::models::File
 impl Debug for petstore::models::File2
 impl Debug for petstore::models::FormatDefaults
@@ -4923,6 +4943,7 @@ impl Default for petstore::api::options::ExportOrderLinesOptions
 impl Default for petstore::api::options::ExportOrderPartsOptions
 impl Default for petstore::api::options::ExportOrdersOptions
 impl Default for petstore::api::options::ExportOrdersSequenceOptions
+impl Default for petstore::api::options::ExportShelvesOptions
 impl Default for petstore::api::options::FindPetsBornOnOptions
 impl Default for petstore::api::options::FindPetsByStatusOptions
 impl Default for petstore::api::options::FollowOrdersOptions
@@ -5481,6 +5502,7 @@ impl Eq for petstore::models::Environment
 impl Eq for petstore::models::EpisodeEntry
 impl Eq for petstore::models::EpisodeEntryTypeEnum
 impl Eq for petstore::models::Error
+impl Eq for petstore::models::ExportShelvesResponse
 impl Eq for petstore::models::File
 impl Eq for petstore::models::File2
 impl Eq for petstore::models::FormatDefaults
@@ -5806,6 +5828,7 @@ impl Hash for petstore::models::Environment
 impl Hash for petstore::models::EpisodeEntry
 impl Hash for petstore::models::EpisodeEntryTypeEnum
 impl Hash for petstore::models::Error
+impl Hash for petstore::models::ExportShelvesResponse
 impl Hash for petstore::models::File
 impl Hash for petstore::models::File2
 impl Hash for petstore::models::FormatDefaults
@@ -6069,6 +6092,7 @@ impl PartialEq for petstore::models::Environment
 impl PartialEq for petstore::models::EpisodeEntry
 impl PartialEq for petstore::models::EpisodeEntryTypeEnum
 impl PartialEq for petstore::models::Error
+impl PartialEq for petstore::models::ExportShelvesResponse
 impl PartialEq for petstore::models::File
 impl PartialEq for petstore::models::File2
 impl PartialEq for petstore::models::FormatDefaults
@@ -6376,6 +6400,7 @@ impl StructuralPartialEq for petstore::models::Environment
 impl StructuralPartialEq for petstore::models::EpisodeEntry
 impl StructuralPartialEq for petstore::models::EpisodeEntryTypeEnum
 impl StructuralPartialEq for petstore::models::Error
+impl StructuralPartialEq for petstore::models::ExportShelvesResponse
 impl StructuralPartialEq for petstore::models::File
 impl StructuralPartialEq for petstore::models::File2
 impl StructuralPartialEq for petstore::models::FormatDefaults
@@ -6841,6 +6866,7 @@ impl serde::Serialize for petstore::models::Environment
 impl serde::Serialize for petstore::models::EpisodeEntry
 impl serde::Serialize for petstore::models::EpisodeEntryTypeEnum
 impl serde::Serialize for petstore::models::Error
+impl serde::Serialize for petstore::models::ExportShelvesResponse
 impl serde::Serialize for petstore::models::File
 impl serde::Serialize for petstore::models::File2
 impl serde::Serialize for petstore::models::FormatDefaults
@@ -7136,6 +7162,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::Environment
 impl<'de> serde::Deserialize<'de> for petstore::models::EpisodeEntry
 impl<'de> serde::Deserialize<'de> for petstore::models::EpisodeEntryTypeEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Error
+impl<'de> serde::Deserialize<'de> for petstore::models::ExportShelvesResponse
 impl<'de> serde::Deserialize<'de> for petstore::models::File
 impl<'de> serde::Deserialize<'de> for petstore::models::File2
 impl<'de> serde::Deserialize<'de> for petstore::models::FormatDefaults
@@ -7509,6 +7536,7 @@ struct petstore::api::options::ExportOrderLinesOptions
 struct petstore::api::options::ExportOrderPartsOptions
 struct petstore::api::options::ExportOrdersOptions
 struct petstore::api::options::ExportOrdersSequenceOptions
+struct petstore::api::options::ExportShelvesOptions
 struct petstore::api::options::FindPetsBornOnOptions
 struct petstore::api::options::FindPetsByStatusOptions
 struct petstore::api::options::FollowOrdersOptions
@@ -8126,6 +8154,8 @@ variant petstore::models::EnumFlagsFlagEnum::True
 variant petstore::models::EnumFlagsRatioEnum::Number1Dot5
 variant petstore::models::EnumFlagsRatioEnum::Number2Dot5
 variant petstore::models::EpisodeEntryTypeEnum::Episode
+variant petstore::models::ExportShelvesResponse::ReservationReceipt(petstore::models::ReservationReceipt)
+variant petstore::models::ExportShelvesResponse::VecU8(Vec<u8>)
 variant petstore::models::FulfilmentState::Pending
 variant petstore::models::FulfilmentState::Shipped
 variant petstore::models::IdOrCode::String(String)

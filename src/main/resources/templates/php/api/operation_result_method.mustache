@@ -26,6 +26,7 @@
      * @throws \{{invokerPackage}}\Errors\SerializationException when the request or response body cannot be encoded or decoded
 {{>api/operation_doc_throws}}
 {{>api/operation_doc_deprecated}}
+{{>api/operation_doc_see}}
      */
     public function {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult
     {
@@ -69,7 +70,7 @@
 {{#vendorExtensions.phpView.successMaps}}
             successTypes: [
 {{#vendorExtensions.decided.callSuccessResponses}}
-                '{{statusCode}}' => '{{{returnType}}}',
+                '{{statusCode}}' => '{{{deserializedType}}}',
 {{/vendorExtensions.decided.callSuccessResponses}}
             ],
 {{/vendorExtensions.phpView.successMaps}}

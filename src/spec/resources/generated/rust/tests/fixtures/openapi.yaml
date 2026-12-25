@@ -2361,6 +2361,28 @@ paths:
                 type: object
                 additionalProperties: true
 
+  /store/shelf-export:
+    get:
+      tags:
+        - store
+      summary: Export the shelves, answering with the file or with the receipt of an export that was accepted
+      operationId: exportShelves
+      security: []
+      responses:
+        '200':
+          description: The exported file
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '202':
+          description: The export was accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationReceipt'
+
   /store/shelf-count:
     get:
       tags:

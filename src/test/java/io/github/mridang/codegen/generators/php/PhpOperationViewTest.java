@@ -406,14 +406,14 @@ class PhpOperationViewTest {
     }
 
     @Test
-    void theMethodDocumentsDeprecationAndExamplesAndTheHttpInfoVariantDoesNot() {
+    void onlyTheMethodDocumentsExamplesAndBothVariantsNoteTheDeprecation() {
         op.pathParams.add(describedId());
         Map<?, ?> view = view();
         assertEquals(YES, row(view, "methodTags", 0).get("tags"));
         assertEquals(List.of("The id"), row(view, "methodTags", 0).get("descriptions"));
-        assertEquals(" (deprecated)", row(view, "methodTags", 0).get("deprecatedNote"));
+        assertEquals(" (required) (deprecated)", row(view, "methodTags", 0).get("deprecatedNote"));
         assertEquals(List.of("7 seven"), row(view, "methodTags", 0).get("examples"));
-        assertEquals("", row(view, "infoTags", 0).get("deprecatedNote"));
+        assertEquals(" (required) (deprecated)", row(view, "infoTags", 0).get("deprecatedNote"));
         assertEquals(List.of(), row(view, "infoTags", 0).get("examples"));
     }
 

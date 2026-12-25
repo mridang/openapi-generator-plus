@@ -41,7 +41,7 @@
 {{#vendorExtensions.py.bodies}}
         :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
 {{/vendorExtensions.py.bodies}}
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget, repeated on every page
+        :param options: {{{vendorExtensions.decided.opPageOptionsDoc}}}
         :return: the paginator over the items
 {{>api/operation_doc_raises}}{{#vendorExtensions.py.when.deprecations}}
 

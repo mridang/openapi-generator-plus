@@ -468,3 +468,4 @@ loop vendorExtensions.decided.queryStrings
 loop forms
 loop reserved
 loop decided.clientSecuritySchemeEnvVars
+loop vendorExtensions.dartOp.httpInfoSummaryDocs

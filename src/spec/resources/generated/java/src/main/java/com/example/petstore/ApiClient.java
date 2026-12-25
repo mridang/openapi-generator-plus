@@ -346,6 +346,30 @@ public interface ApiClient extends AutoCloseable {
   }
 
   /**
+   * The end-to-end timeout of a call that names none. The default is {@code null}, no timeout that
+   * is known; {@link DefaultApiClient} returns {@link TransportOptions#getTimeout()}. The replay
+   * after a {@code 401} runs in what the first send left of it.
+   *
+   * @return the timeout in milliseconds, or {@code null}
+   */
+  @Nullable
+  default Integer timeoutMillis() {
+    return null;
+  }
+
+  /**
+   * The retry count of a call that names none. The default is {@code null}, not known; {@link
+   * DefaultApiClient} returns {@link TransportOptions#getMaxRetries()}. The replay after a {@code
+   * 401} has the retries the first send left.
+   *
+   * @return the retry count, or {@code null}
+   */
+  @Nullable
+  default Integer maxRetries() {
+    return null;
+  }
+
+  /**
    * The name of the header an API call puts a generated idempotency key in. The default is {@code
    * null}, no key; {@link DefaultApiClient} returns {@link
    * TransportOptions#getIdempotencyHeader()}, or {@code null} when its own default headers already

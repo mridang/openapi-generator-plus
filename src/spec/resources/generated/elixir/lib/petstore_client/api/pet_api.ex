@@ -1694,9 +1694,9 @@ defmodule PetstoreClient.Api.PetApi do
   Add a new pet to the store
 
   ## Parameters
-    * `pet` - Pet - Create a new pet in the store
+    * `pet` - Pet - Create a new pet in the store (required)
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -1765,7 +1765,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `add_pet` but returns the full `ApiResult`.
+  Add a new pet to the store, with its status code, headers and body.
   """
   @spec add_pet_with_http_info(
           t(),
@@ -1837,7 +1837,7 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `pet_label` - PetLabel
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -1892,7 +1892,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `add_pet_label` but returns the full `ApiResult`.
+  Add a label to a pet, with its status code, headers and body.
   """
   @spec add_pet_label_with_http_info(
           t(),
@@ -1994,7 +1994,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -2047,7 +2047,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `add_pet_label_form` but returns the full `ApiResult`.
+  Add a label to a pet, with its status code, headers and body.
   """
   @spec add_pet_label_form_with_http_info(
           t(),
@@ -2141,7 +2141,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -2210,7 +2210,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `add_pet_photos` but returns the full `ApiResult`.
+  Add photos to the pet's gallery, with its status code, headers and body.
   """
   @spec add_pet_photos_with_http_info(
           t(),
@@ -2315,7 +2315,7 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `pet_treatment` - PetTreatment
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -2379,7 +2379,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `add_pet_treatment` but returns the full `ApiResult`.
+  Record a treatment for a pet, with its status code, headers and body.
   """
   @spec add_pet_treatment_with_http_info(
           t(),
@@ -2480,7 +2480,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -2526,7 +2526,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `append_pet_note` but returns the full `ApiResult`.
+  Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
   """
   @spec append_pet_note_with_http_info(
           t(),
@@ -2624,7 +2624,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -2686,7 +2686,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `attach_pet_files` but returns the full `ApiResult`.
+  Attach files in a multipart/mixed request, with its status code, headers and body.
   """
   @spec attach_pet_files_with_http_info(
           t(),
@@ -2792,7 +2792,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -2854,7 +2854,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `attach_pet_image` but returns the full `ApiResult`.
+  Upload an image whose content type the caller chooses, with its status code, headers and body.
   """
   @spec attach_pet_image_with_http_info(
           t(),
@@ -2980,7 +2980,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `adoption` - Adoption
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -3042,7 +3042,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `create_adoption` but returns the full `ApiResult`.
+  Create an adoption request, with its status code, headers and body.
   """
   @spec create_adoption_with_http_info(
           t(),
@@ -3116,9 +3116,9 @@ defmodule PetstoreClient.Api.PetApi do
   Requires the OAuth scopes `pets:write` of `machineAuth`.
 
   ## Parameters
-    * `pet_id` - integer() - Pet id to delete
+    * `pet_id` - integer() - Pet id to delete (required)
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -3171,7 +3171,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `delete_pet` but returns the full `ApiResult`.
+  Deletes a pet, with its status code, headers and body.
   """
   @spec delete_pet_with_http_info(
           t(),
@@ -3299,7 +3299,7 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `document_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -3370,7 +3370,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `download_pet_document` but returns the full `ApiResult`.
+  Download a vet document, with its status code, headers and body.
   """
   @spec download_pet_document_with_http_info(
           t(),
@@ -3491,9 +3491,9 @@ defmodule PetstoreClient.Api.PetApi do
   List pets born on a given date
 
   ## Parameters
-    * `born_on` - Date.t() - Date of birth to match
+    * `born_on` - Date.t() - Date of birth to match (required)
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -3555,7 +3555,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `find_pets_born_on` but returns the full `ApiResult`.
+  List pets born on a given date, with its status code, headers and body.
   """
   @spec find_pets_born_on_with_http_info(
           t(),
@@ -3642,7 +3642,7 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -3715,7 +3715,11 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `find_pets_by_status` but returns the full `ApiResult`.
+  Finds Pets by status, with its status code, headers and body.
+
+  ## See also
+
+    * [Find out more about filtering](https://example.com/docs/filtering)
   """
   @deprecated "This operation is deprecated."
   @spec find_pets_by_status_with_http_info(
@@ -3878,7 +3882,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list. Supports `:server` (per-call server override).
 
@@ -3940,7 +3944,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `get_external_pet_info` but returns the full `ApiResult`.
+  Get external pet info, with its status code, headers and body.
   """
   @spec get_external_pet_info_with_http_info(
           t(),
@@ -4053,7 +4057,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list. Supports `:server` (per-call server override).
 
@@ -4115,7 +4119,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `get_multi_server_pet_info` but returns the full `ApiResult`.
+  Get multi-server pet info, with its status code, headers and body.
   """
   @spec get_multi_server_pet_info_with_http_info(
           t(),
@@ -4230,7 +4234,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -4299,7 +4303,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `get_pet_avatar` but returns the full `ApiResult`.
+  Get the pet's profile photo, with its status code, headers and body.
   """
   @spec get_pet_avatar_with_http_info(
           t(),
@@ -4392,7 +4396,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -4461,7 +4465,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `get_pet_avatar_thumbnail` but returns the full `ApiResult`.
+  Get the pet's avatar thumbnail as base64, with its status code, headers and body.
   """
   @spec get_pet_avatar_thumbnail_with_http_info(
           t(),
@@ -4554,21 +4558,21 @@ defmodule PetstoreClient.Api.PetApi do
   **Deprecated**: This operation is deprecated.
 
   ## Parameters
-    * `pet_id` - integer() - ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
+    * `pet_id` - integer() - ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes. (required)
 
-  ### `pet_id` example — Small breed ID
+  ### `pet_id` example — Small breed ID (A common small-breed pet identifier)
 
       1
 
-  ### `pet_id` example — Large breed ID
+  ### `pet_id` example — Large breed ID (A common large-breed pet identifier)
 
       42
 
-  ### `pet_id` example — Any id of a list kept in C:\\users\\Nina or under */*
+  ### `pet_id` example — Any id of a list kept in C:\\users\\Nina or under */* (An id read from C:\\users\\Nina, whatever the type */* is)
 
       7
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list. Supports `:server` (per-call server override).
 
@@ -4641,7 +4645,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `get_pet_by_id` but returns the full `ApiResult`.
+  Find pet by ID, with its status code, headers and body.
   """
   @deprecated "This operation is deprecated."
   @spec get_pet_by_id_with_http_info(
@@ -4750,7 +4754,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `name` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -4812,7 +4816,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `get_pet_by_name` but returns the full `ApiResult`.
+  Look up a pet by name (simple string path param + required query), with its status code, headers and body.
   """
   @spec get_pet_by_name_with_http_info(
           t(),
@@ -4956,7 +4960,7 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -5008,7 +5012,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `get_pet_by_note` but returns the full `ApiResult`.
+  Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
   """
   @spec get_pet_by_note_with_http_info(
           t(),
@@ -5137,7 +5141,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -5206,7 +5210,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `get_pet_passport` but returns the full `ApiResult`.
+  Get the pet's passport, with its status code, headers and body.
   """
   @spec get_pet_passport_with_http_info(
           t(),
@@ -5295,7 +5299,7 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `photo_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -5366,7 +5370,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `get_pet_photo` but returns the full `ApiResult`.
+  Get a photo or its metadata, with its status code, headers and body.
   """
   @spec get_pet_photo_with_http_info(
           t(),
@@ -5488,7 +5492,7 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `photo_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -5559,7 +5563,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `get_pet_photo_jpeg` but returns the full `ApiResult`.
+  Get a photo or its metadata, with its status code, headers and body.
   """
   @spec get_pet_photo_jpeg_with_http_info(
           t(),
@@ -5681,7 +5685,7 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `photo_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -5752,7 +5756,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `get_pet_photo_png` but returns the full `ApiResult`.
+  Get a photo or its metadata, with its status code, headers and body.
   """
   @spec get_pet_photo_png_with_http_info(
           t(),
@@ -5872,9 +5876,9 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
     * `pet_id` - integer()
-    * `as_of` - Date.t() - Summary date, sent as a matrix-style path segment
+    * `as_of` - Date.t() - Summary date, sent as a matrix-style path segment (required)
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -5949,7 +5953,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `get_pet_summary` but returns the full `ApiResult`.
+  Get a <plain> \\"text\\" summary & it's short, with its status code, headers and body.
   """
   @spec get_pet_summary_with_http_info(
           t(),
@@ -6122,7 +6126,7 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `tag_name` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -6186,7 +6190,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `get_pet_tag` but returns the full `ApiResult`.
+  Get a tag for a pet, with its status code, headers and body.
   """
   @spec get_pet_tag_with_http_info(
           t(),
@@ -6512,7 +6516,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list. Supports `:server` (per-call server override).
 
@@ -6574,7 +6578,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `get_staging_pet_info` but returns the full `ApiResult`.
+  Get staging pet info, with its status code, headers and body.
   """
   @spec get_staging_pet_info_with_http_info(
           t(),
@@ -6681,7 +6685,7 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -6741,7 +6745,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `list_pet_archive` but returns the full `ApiResult`.
+  Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
   """
   @spec list_pet_archive_with_http_info(
           t(),
@@ -6825,7 +6829,7 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -6885,7 +6889,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `list_pet_catalog` but returns the full `ApiResult`.
+  Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
   """
   @spec list_pet_catalog_with_http_info(
           t(),
@@ -7047,7 +7051,7 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -7103,7 +7107,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `list_pet_events` but returns the full `ApiResult`.
+  Lists pet events; only the generator option says it is paged, with its status code, headers and body.
   """
   @spec list_pet_events_with_http_info(
           t(),
@@ -7221,7 +7225,7 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -7273,7 +7277,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `list_pet_feed` but returns the full `ApiResult`.
+  Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
   """
   @spec list_pet_feed_with_http_info(
           t(),
@@ -7396,7 +7400,7 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -7456,7 +7460,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `list_pet_matches` but returns the full `ApiResult`.
+  Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
   """
   @spec list_pet_matches_with_http_info(
           t(),
@@ -7540,7 +7544,7 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -7600,7 +7604,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `list_pet_next_url` but returns the full `ApiResult`.
+  Lists pets with the URL of the next page in the body, with its status code, headers and body.
   """
   @spec list_pet_next_url_with_http_info(
           t(),
@@ -7724,7 +7728,7 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -7776,7 +7780,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `list_pet_notes` but returns the full `ApiResult`.
+  Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
   """
   @spec list_pet_notes_with_http_info(
           t(),
@@ -7894,7 +7898,7 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -7954,7 +7958,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `list_pet_offsets` but returns the full `ApiResult`.
+  Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
   """
   @spec list_pet_offsets_with_http_info(
           t(),
@@ -8094,7 +8098,7 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -8154,7 +8158,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `list_pet_page_numbers` but returns the full `ApiResult`.
+  Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
   """
   @spec list_pet_page_numbers_with_http_info(
           t(),
@@ -8294,7 +8298,7 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -8350,7 +8354,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `list_pets_after` but returns the full `ApiResult`.
+  Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
   """
   @spec list_pets_after_with_http_info(
           t(),
@@ -8493,7 +8497,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `post_note_request` - PostNoteRequest
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -8539,7 +8543,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `post_note` but returns the full `ApiResult`.
+  Post a note in either JSON or XML, with its status code, headers and body.
   """
   @spec post_note_with_http_info(
           t(),
@@ -8615,7 +8619,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `post_note_request` - PostNoteRequest
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -8661,7 +8665,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `post_note_xml` but returns the full `ApiResult`.
+  Post a note in either JSON or XML, with its status code, headers and body.
   """
   @spec post_note_xml_with_http_info(
           t(),
@@ -8746,7 +8750,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -8815,7 +8819,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `read_pet_as_machine` but returns the full `ApiResult`.
+  Reads a pet as a machine client, with its status code, headers and body.
   """
   @spec read_pet_as_machine_with_http_info(
           t(),
@@ -8905,7 +8909,7 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields` - PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -8983,7 +8987,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `record_pet_catalog_entry` but returns the full `ApiResult`.
+  Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
   """
   @spec record_pet_catalog_entry_with_http_info(
           t(),
@@ -9093,7 +9097,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -9139,7 +9143,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `register_pet_webhook` but returns the full `ApiResult`.
+  Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
   """
   @spec register_pet_webhook_with_http_info(
           t(),
@@ -9287,7 +9291,7 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `pet_label` - PetLabel
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -9342,7 +9346,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `schedule_pet_reminder` but returns the full `ApiResult`.
+  Schedule a reminder for a pet, with its status code, headers and body.
   """
   @spec schedule_pet_reminder_with_http_info(
           t(),
@@ -9492,7 +9496,7 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -9552,7 +9556,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `search_pets_by_owner` but returns the full `ApiResult`.
+  Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
   """
   @spec search_pets_by_owner_with_http_info(
           t(),
@@ -9772,7 +9776,7 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `set_pet_avatar_request` - SetPetAvatarRequest
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -9839,7 +9843,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `set_pet_avatar` but returns the full `ApiResult`.
+  Set the pet's profile photo, with its status code, headers and body.
   """
   @spec set_pet_avatar_with_http_info(
           t(),
@@ -9945,7 +9949,7 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `body` - PetstoreClient.BodySource.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -10000,7 +10004,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `set_pet_avatar_jpeg` but returns the full `ApiResult`.
+  Set the pet's profile photo, with its status code, headers and body.
   """
   @spec set_pet_avatar_jpeg_with_http_info(
           t(),
@@ -10103,7 +10107,7 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `body` - PetstoreClient.BodySource.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -10158,7 +10162,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `set_pet_avatar_png` but returns the full `ApiResult`.
+  Set the pet's profile photo, with its status code, headers and body.
   """
   @spec set_pet_avatar_png_with_http_info(
           t(),
@@ -10261,7 +10265,7 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `set_pet_avatar_thumbnail_request` - SetPetAvatarThumbnailRequest
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -10334,7 +10338,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `set_pet_avatar_thumbnail` but returns the full `ApiResult`.
+  Set the pet's avatar thumbnail as base64, with its status code, headers and body.
   """
   @spec set_pet_avatar_thumbnail_with_http_info(
           t(),
@@ -10439,7 +10443,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -10508,7 +10512,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `set_pet_preferences` but returns the full `ApiResult`.
+  Update a pet's notification preferences, with its status code, headers and body.
   """
   @spec set_pet_preferences_with_http_info(
           t(),
@@ -10678,10 +10682,10 @@ defmodule PetstoreClient.Api.PetApi do
   Update an existing pet
 
   ## Parameters
-    * `pet_id` - integer() - ID of pet to update
-    * `pet` - Pet - Pet object that needs to be updated
+    * `pet_id` - integer() - ID of pet to update (required)
+    * `pet` - Pet - Pet object that needs to be updated (required)
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -10754,7 +10758,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `update_pet` but returns the full `ApiResult`.
+  Update an existing pet, with its status code, headers and body.
   """
   @spec update_pet_with_http_info(
           t(),
@@ -10846,10 +10850,10 @@ defmodule PetstoreClient.Api.PetApi do
   A property that is left out keeps its value, and a property that is null is cleared.
 
   ## Parameters
-    * `pet_id` - integer() - ID of the pet to update
+    * `pet_id` - integer() - ID of the pet to update (required)
     * `pet_profile_update` - PetProfileUpdate
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -10909,7 +10913,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `update_pet_profile` but returns the full `ApiResult`.
+  Update a part of a pet's profile, with its status code, headers and body.
   """
   @spec update_pet_profile_with_http_info(
           t(),
@@ -11014,7 +11018,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -11083,7 +11087,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `upload_pet_certificate` but returns the full `ApiResult`.
+  Upload the pet's adoption certificate, with its status code, headers and body.
   """
   @spec upload_pet_certificate_with_http_info(
           t(),
@@ -11177,7 +11181,7 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -11246,7 +11250,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `upload_pet_document` but returns the full `ApiResult`.
+  Attach a vet document or health record, with its status code, headers and body.
   """
   @spec upload_pet_document_with_http_info(
           t(),
@@ -11371,7 +11375,7 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `body` - PetstoreClient.BodySource.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -11442,7 +11446,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `upload_pet_document_octet` but returns the full `ApiResult`.
+  Attach a vet document or health record, with its status code, headers and body.
   """
   @spec upload_pet_document_octet_with_http_info(
           t(),
@@ -11543,9 +11547,9 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
     * `pet_id` - integer()
-    * `body` - PetstoreClient.BodySource.t() - The scanned paperwork
+    * `body` - PetstoreClient.BodySource.t() - The scanned paperwork (required)
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list. Supports `:content_type` (select the request content-type among the declared types `image/*`; defaults to `application/octet-stream`).
 
@@ -11616,7 +11620,7 @@ defmodule PetstoreClient.Api.PetApi do
   end
 
   @doc """
-  Same as `upload_pet_scan` but returns the full `ApiResult`.
+  Upload a scan of the pet's paperwork, with its status code, headers and body.
   """
   @spec upload_pet_scan_with_http_info(
           t(),

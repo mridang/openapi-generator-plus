@@ -986,6 +986,52 @@ public class BaseApiTest
     }
 
     [Fact(
+        DisplayName = "the replay after a 401 runs in the time and with the retries the first send left"
+    )]
+    [Trait("bhv", "langcsharp860")]
+    public async global::System.Threading.Tasks.Task TheReplayAfterA401RunsInTheTimeAndWithTheRetriesTheFirstSendLeft()
+    {
+        var retried = new StepHandler(503, 401, 503, 503, 200);
+        _ = await Assert.ThrowsAsync<ServiceUnavailableException>(() =>
+            Hooked(
+                    new DefaultApiClient(
+                        TransportOptions.Builder().HttpMessageHandler(retried).MaxRetries(2).Build()
+                    ),
+                    null
+                )
+                .CallAsync<object>("/items/7", auth: new RefreshableAuthenticator())
+        );
+        Assert.Equal(4, retried.Keys.Count);
+
+        var clock = new FakeTimeProvider();
+        var spent = new StepHandler(401, 200);
+        var auth = new RefreshableAuthenticator
+        {
+            OnInvalidate = () => clock.Advance(TimeSpan.FromSeconds(10)),
+        };
+        NetworkTimeoutException thrown = await Assert.ThrowsAsync<NetworkTimeoutException>(() =>
+            Hooked(
+                    new DefaultApiClient(
+                        TransportOptions
+                            .Builder()
+                            .HttpMessageHandler(spent)
+                            .TimeProvider(clock)
+                            .Timeout(10_000)
+                            .Build()
+                    ),
+                    null
+                )
+                .CallAsync<object>("/items/7", auth: auth)
+        );
+        Assert.Contains(
+            "Request timed out after 10000 ms",
+            thrown.Message,
+            StringComparison.Ordinal
+        );
+        Assert.Single(spent.Keys);
+    }
+
+    [Fact(
         DisplayName = "fresh authentication headers of a replay replace a hook header of the same name"
     )]
     [Trait("bhv", "hooks007")]
@@ -2160,7 +2206,14 @@ public class BaseApiTest
                 }
             );
 
-        public void InvalidateAccessToken() => Invalidations++;
+        /// <summary>What happens while the token is dropped, such as time passing.</summary>
+        public Action? OnInvalidate { get; init; }
+
+        public void InvalidateAccessToken()
+        {
+            Invalidations++;
+            OnInvalidate?.Invoke();
+        }
     }
 
     /// <summary>Answers a stream call from a script of statuses and keeps what each call was sent.</summary>
@@ -2906,6 +2959,45 @@ public class BaseApiTest
 
         Assert.Equal("bearer-cred", client.CapturedHeaders["X-Bearer"]);
         Assert.Equal("api-key-cred", client.CapturedHeaders["X-Key"]);
+    }
+
+    [Fact(
+        DisplayName = "credential cookies keep the order of the requirement and an empty Cookie header counts as absent"
+    )]
+    [Trait("bhv", "langcsharp861")]
+    public async global::System.Threading.Tasks.Task CredentialCookiesKeepTheOrderOfTheRequirementAndAnEmptyCookieHeaderCountsAsAbsent()
+    {
+        var client = new CapturingApiClient();
+        var first = new TestAuthenticator(
+            cookies: new Dictionary<string, string> { { "zCookie", "1" } }
+        );
+        var second = new TestAuthenticator(
+            cookies: new Dictionary<string, string> { { "aCookie", "2" } }
+        );
+        var api = new StoreApi(
+            client,
+            new Configuration(
+                "http://localhost",
+                new Dictionary<string, string> { { "Cookie", "" } }
+            ),
+            null,
+            new Dictionary<string, IAuthenticator>
+            {
+                ["petStoreBearer"] = first,
+                ["apiKeyHeader"] = second,
+            }
+        );
+
+        try
+        {
+            await api.GetAuditTrailAsync();
+        }
+        catch (OpenAPIException)
+        {
+            // The captured request is asserted regardless of the response shape.
+        }
+
+        Assert.Equal("zCookie=1; aCookie=2", client.CapturedHeaders["Cookie"]);
     }
 
     [Fact(

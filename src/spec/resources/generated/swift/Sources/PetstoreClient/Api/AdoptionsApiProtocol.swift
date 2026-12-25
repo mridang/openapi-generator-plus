@@ -14,20 +14,28 @@ import Foundation
 /// your own tests. A fake implements the full form of each operation; the forms that leave out
 /// the optional parameters are provided by the extension below.
 public protocol AdoptionsApiProtocol: Sendable {
+  /// The `createAdoption` operation.
   func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws -> Adoption
+  /// The `createAdoption` operation with its status code, headers and body.
   func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions?) async throws
     -> ApiResult<Adoption>
+  /// The `findPetsByStatus` operation.
   @available(*, deprecated, message: "This operation is deprecated.")
   func findPetsByStatus(options: FindPetsByStatusOptions?) async throws -> [Pet]
+  /// The `findPetsByStatus` operation with its status code, headers and body.
   @available(*, deprecated, message: "This operation is deprecated.")
   func findPetsByStatusWithHTTPInfo(options: FindPetsByStatusOptions?) async throws -> ApiResult<
     [Pet]
   >
+  /// The `getAdoption` operation.
   func getAdoption(adoptionId: UUID, options: GetAdoptionOptions?) async throws -> AdoptionResult
+  /// The `getAdoption` operation with its status code, headers and body.
   func getAdoptionWithHTTPInfo(adoptionId: UUID, options: GetAdoptionOptions?) async throws
     -> ApiResult<AdoptionResult>
+  /// The `uploadAdoptionContract` operation.
   func uploadAdoptionContract(
     adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions?) async throws
+  /// The `uploadAdoptionContract` operation with its status code, headers and body.
   func uploadAdoptionContractWithHTTPInfo(
     adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions?
   ) async throws -> ApiResult<Void>

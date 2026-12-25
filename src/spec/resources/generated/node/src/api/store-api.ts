@@ -30,6 +30,7 @@ import {
   CountShelvesResponse,
   Defaults,
   Department,
+  ExportShelvesResponse,
   File2,
   Memo,
   NativeValues,
@@ -43,8 +44,8 @@ import {
   Workspace,
   ShelfSlot,
   ShelfCounts,
-  Reservation,
   ReservationReceipt,
+  Reservation,
 } from "../models/index.js";
 import {
   AccessRefusalException,
@@ -83,275 +84,545 @@ export class GetMemoServerMemos extends GetMemoServer {
  * your own tests; the class has protected members, so a plain object cannot stand in for it.
  */
 export interface StoreApiInterface {
+  /**
+   * The `auditShelves` operation.
+   */
   auditShelves(requestOptions?: RequestOptions): Promise<AuditShelvesResponse>;
+  /**
+   * The `auditShelves` operation with its status code, headers and body.
+   */
   auditShelvesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<AuditShelvesResponse>>;
+  /**
+   * The `auditr153` operation.
+   */
   auditr153(requestOptions?: RequestOptions): Promise<void>;
+  /**
+   * The `auditr153` operation with its status code, headers and body.
+   */
   auditr153WithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `countShelves` operation.
+   */
   countShelves(requestOptions?: RequestOptions): Promise<CountShelvesResponse>;
+  /**
+   * The `countShelves` operation with its status code, headers and body.
+   */
   countShelvesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<CountShelvesResponse>>;
+  /**
+   * The `createAccount` operation.
+   */
   createAccount(
     account: DeepInput<Account>,
     requestOptions?: RequestOptions,
   ): Promise<Account>;
+  /**
+   * The `createAccount` operation with its status code, headers and body.
+   */
   createAccountWithHttpInfo(
     account: DeepInput<Account>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Account>>;
+  /**
+   * The `deleteOrder` operation.
+   */
   deleteOrder(orderId: bigint, requestOptions?: RequestOptions): Promise<void>;
+  /**
+   * The `deleteOrder` operation with its status code, headers and body.
+   */
   deleteOrderWithHttpInfo(
     orderId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `exportOrderLines` operation as a stream; it has no buffered form.
+   */
   exportOrderLinesStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>>;
+  /**
+   * The `exportOrderParts` operation as a stream; it has no buffered form.
+   */
   exportOrderPartsStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>>;
+  /**
+   * The `exportOrders` operation as a stream; it has no buffered form.
+   */
   exportOrdersStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>>;
+  /**
+   * The `exportOrdersSequence` operation as a stream; it has no buffered form.
+   */
   exportOrdersSequenceStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>>;
+  /**
+   * The `exportShelves` operation.
+   */
+  exportShelves(
+    requestOptions?: RequestOptions,
+  ): Promise<ExportShelvesResponse>;
+  /**
+   * The `exportShelves` operation with its status code, headers and body.
+   */
+  exportShelvesWithHttpInfo(
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<ExportShelvesResponse>>;
+  /**
+   * The `followOrders` operation.
+   */
   followOrders(requestOptions?: RequestOptions): Promise<Order>;
+  /**
+   * The `followOrders` operation with its status code, headers and body.
+   */
   followOrdersWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>>;
+  /**
+   * The `followOrders` operation as a stream; it has no buffered form.
+   */
   followOrdersStream(streamOptions?: StreamOptions): Promise<SseStream<Order>>;
+  /**
+   * The `getAuditTrail` operation.
+   */
   getAuditTrail(requestOptions?: RequestOptions): Promise<ApiResponse>;
+  /**
+   * The `getAuditTrail` operation with its status code, headers and body.
+   */
   getAuditTrailWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
+  /**
+   * The `getBySwatch` operation.
+   */
   getBySwatch(
     pathSwatch: Swatch,
     options?: GetBySwatchOptions,
     requestOptions?: RequestOptions,
   ): Promise<Category>;
+  /**
+   * The `getBySwatch` operation with its status code, headers and body.
+   */
   getBySwatchWithHttpInfo(
     pathSwatch: Swatch,
     options?: GetBySwatchOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Category>>;
+  /**
+   * The `getDefaults` operation.
+   */
   getDefaults(requestOptions?: RequestOptions): Promise<Defaults>;
+  /**
+   * The `getDefaults` operation with its status code, headers and body.
+   */
   getDefaultsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Defaults>>;
+  /**
+   * The `getDepartment` operation.
+   */
   getDepartment(requestOptions?: RequestOptions): Promise<Department>;
+  /**
+   * The `getDepartment` operation with its status code, headers and body.
+   */
   getDepartmentWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Department>>;
+  /**
+   * The `getGroupedCategories` operation.
+   */
   getGroupedCategories(
     requestOptions?: RequestOptions,
   ): Promise<Array<{ [key: string]: Category }>>;
+  /**
+   * The `getGroupedCategories` operation with its status code, headers and body.
+   */
   getGroupedCategoriesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<{ [key: string]: Category }>>>;
+  /**
+   * The `getInventory` operation.
+   */
   getInventory(
     requestOptions?: RequestOptions,
   ): Promise<{ [key: string]: number }>;
+  /**
+   * The `getInventory` operation with its status code, headers and body.
+   */
   getInventoryWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<{ [key: string]: number }>>;
+  /**
+   * The `getLedgerEntry` operation.
+   */
   getLedgerEntry(
     accountId: string,
     pathParam: string,
     options?: GetLedgerEntryOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse>;
+  /**
+   * The `getLedgerEntry` operation with its status code, headers and body.
+   */
   getLedgerEntryWithHttpInfo(
     accountId: string,
     pathParam: string,
     options?: GetLedgerEntryOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
+  /**
+   * The `getMatrix` operation.
+   */
   getMatrix(requestOptions?: RequestOptions): Promise<Array<Array<number>>>;
+  /**
+   * The `getMatrix` operation with its status code, headers and body.
+   */
   getMatrixWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Array<number>>>>;
+  /**
+   * The `getMemo` operation.
+   */
   getMemo(
     memoId: string,
     server?: GetMemoServer,
     requestOptions?: RequestOptions,
   ): Promise<Memo>;
+  /**
+   * The `getMemo` operation with its status code, headers and body.
+   */
   getMemoWithHttpInfo(
     memoId: string,
     server?: GetMemoServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Memo>>;
+  /**
+   * The `getNativeAmount` operation.
+   */
   getNativeAmount(requestOptions?: RequestOptions): Promise<Decimal>;
+  /**
+   * The `getNativeAmount` operation with its status code, headers and body.
+   */
   getNativeAmountWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Decimal>>;
+  /**
+   * The `getNativeValues` operation.
+   */
   getNativeValues(
     options?: GetNativeValuesOptions,
     requestOptions?: RequestOptions,
   ): Promise<NativeValues>;
+  /**
+   * The `getNativeValues` operation with its status code, headers and body.
+   */
   getNativeValuesWithHttpInfo(
     options?: GetNativeValuesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<NativeValues>>;
+  /**
+   * The `getOrderById` operation.
+   */
   getOrderById(
     orderId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<Order>;
+  /**
+   * The `getOrderById` operation with its status code, headers and body.
+   */
   getOrderByIdWithHttpInfo(
     orderId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>>;
+  /**
+   * The `getOrderByTrackingId` operation.
+   */
   getOrderByTrackingId(
     trackingId: UUID,
     options: GetOrderByTrackingIdOptions,
     requestOptions?: RequestOptions,
   ): Promise<Order>;
+  /**
+   * The `getOrderByTrackingId` operation with its status code, headers and body.
+   */
   getOrderByTrackingIdWithHttpInfo(
     trackingId: UUID,
     options: GetOrderByTrackingIdOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>>;
+  /**
+   * The `getStockItem` operation.
+   */
   getStockItem(
     options?: GetStockItemOptions,
     requestOptions?: RequestOptions,
   ): Promise<StockItem>;
+  /**
+   * The `getStockItem` operation with its status code, headers and body.
+   */
   getStockItemWithHttpInfo(
     options?: GetStockItemOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<StockItem>>;
+  /**
+   * The `getSwatch` operation.
+   */
   getSwatch(requestOptions?: RequestOptions): Promise<Swatch>;
+  /**
+   * The `getSwatch` operation with its status code, headers and body.
+   */
   getSwatchWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Swatch>>;
+  /**
+   * The `getSwatchGroups` operation.
+   */
   getSwatchGroups(
     requestOptions?: RequestOptions,
   ): Promise<Array<{ [key: string]: Swatch }>>;
+  /**
+   * The `getSwatchGroups` operation with its status code, headers and body.
+   */
   getSwatchGroupsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<{ [key: string]: Swatch }>>>;
+  /**
+   * The `getTimestampGroups` operation.
+   */
   getTimestampGroups(
     requestOptions?: RequestOptions,
   ): Promise<Array<{ [key: string]: Date }>>;
+  /**
+   * The `getTimestampGroups` operation with its status code, headers and body.
+   */
   getTimestampGroupsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<{ [key: string]: Date }>>>;
+  /**
+   * The `getTree` operation.
+   */
   getTree(requestOptions?: RequestOptions): Promise<TreeNode>;
+  /**
+   * The `getTree` operation with its status code, headers and body.
+   */
   getTreeWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<TreeNode>>;
+  /**
+   * The `getWorkspace` operation.
+   */
   getWorkspace(
     quote: string,
     options: GetWorkspaceOptions,
     requestOptions?: RequestOptions,
   ): Promise<Workspace>;
+  /**
+   * The `getWorkspace` operation with its status code, headers and body.
+   */
   getWorkspaceWithHttpInfo(
     quote: string,
     options: GetWorkspaceOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Workspace>>;
+  /**
+   * The `headMemo` operation.
+   */
   headMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>;
+  /**
+   * The `headMemo` operation with its status code, headers and body.
+   */
   headMemoWithHttpInfo(
     memoId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `listNativeAmounts` operation.
+   */
   listNativeAmounts(requestOptions?: RequestOptions): Promise<Array<Decimal>>;
+  /**
+   * The `listNativeAmounts` operation with its status code, headers and body.
+   */
   listNativeAmountsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Decimal>>>;
+  /**
+   * The `lookupAccount` operation.
+   */
   lookupAccount(
     options: LookupAccountOptions,
     requestOptions?: RequestOptions,
   ): Promise<Account>;
+  /**
+   * The `lookupAccount` operation with its status code, headers and body.
+   */
   lookupAccountWithHttpInfo(
     options: LookupAccountOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Account>>;
+  /**
+   * The `optionsMemo` operation.
+   */
   optionsMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>;
+  /**
+   * The `optionsMemo` operation with its status code, headers and body.
+   */
   optionsMemoWithHttpInfo(
     memoId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `patchMemo` operation.
+   */
   patchMemo(
     memoId: string,
     memo: DeepInput<Memo>,
     requestOptions?: RequestOptions,
   ): Promise<Memo>;
+  /**
+   * The `patchMemo` operation with its status code, headers and body.
+   */
   patchMemoWithHttpInfo(
     memoId: string,
     memo: DeepInput<Memo>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Memo>>;
+  /**
+   * The `placeOrder` operation.
+   */
   placeOrder(
     order?: DeepInput<Order>,
     requestOptions?: RequestOptions,
   ): Promise<Order>;
+  /**
+   * The `placeOrder` operation with its status code, headers and body.
+   */
   placeOrderWithHttpInfo(
     order?: DeepInput<Order>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>>;
+  /**
+   * The `planShelves` operation.
+   */
   planShelves(
     options: PlanShelvesOptions,
     requestOptions?: RequestOptions,
   ): Promise<File2>;
+  /**
+   * The `planShelves` operation with its status code, headers and body.
+   */
   planShelvesWithHttpInfo(
     options: PlanShelvesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<File2>>;
+  /**
+   * The `reserveStock` operation.
+   */
   reserveStock(requestOptions?: RequestOptions): Promise<ReserveStockResponse>;
+  /**
+   * The `reserveStock` operation with its status code, headers and body.
+   */
   reserveStockWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ReserveStockResponse>>;
+  /**
+   * The `searchStore` operation.
+   */
   searchStore(
     options?: SearchStoreOptions,
     requestOptions?: RequestOptions,
   ): Promise<Array<Order>>;
+  /**
+   * The `searchStore` operation with its status code, headers and body.
+   */
   searchStoreWithHttpInfo(
     options?: SearchStoreOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Order>>>;
+  /**
+   * The `submitAllowance` operation.
+   */
   submitAllowance(
     allowance: DeepInput<Allowance>,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `submitAllowance` operation with its status code, headers and body.
+   */
   submitAllowanceWithHttpInfo(
     allowance: DeepInput<Allowance>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `submitTicket` operation.
+   */
   submitTicket(
     submitTicket: DeepInput<SubmitTicket>,
     options?: SubmitTicketOptions,
     requestOptions?: RequestOptions,
   ): Promise<SubmitTicket>;
+  /**
+   * The `submitTicket` operation with its status code, headers and body.
+   */
   submitTicketWithHttpInfo(
     submitTicket: DeepInput<SubmitTicket>,
     options?: SubmitTicketOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<SubmitTicket>>;
+  /**
+   * The `submitTicket_0` operation.
+   */
   submitTicket_0(requestOptions?: RequestOptions): Promise<void>;
+  /**
+   * The `submitTicket_0` operation with its status code, headers and body.
+   */
   submitTicket_0WithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `ticketsSettings` operation.
+   */
   ticketsSettings(
     ticketCode: string,
     requestOptions?: RequestOptions,
   ): Promise<TicketSettings>;
+  /**
+   * The `ticketsSettings` operation with its status code, headers and body.
+   */
   ticketsSettingsWithHttpInfo(
     ticketCode: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<TicketSettings>>;
+  /**
+   * The `traceMemo` operation.
+   */
   traceMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>;
+  /**
+   * The `traceMemo` operation with its status code, headers and body.
+   */
   traceMemoWithHttpInfo(
     memoId: string,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `watchNotices` operation as a stream; it has no buffered form.
+   */
   watchNoticesStream(streamOptions?: StreamOptions): Promise<SseStream<string>>;
+  /**
+   * The `watchOrderEnvelopes` operation as a stream; it has no buffered form.
+   */
   watchOrderEnvelopesStream(
     streamOptions?: StreamOptions,
   ): Promise<SseStream<Order>>;
+  /**
+   * The `watchOrders` operation as a stream; it has no buffered form.
+   */
   watchOrdersStream(
     options?: WatchOrdersOptions,
     streamOptions?: StreamOptions,
@@ -374,7 +645,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Audit the shelves, answering with the slots or with a task that was accepted
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return AuditShelvesResponse
    * @throws {ApiException} if fails to make API call
    */
@@ -399,8 +670,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Audit the shelves, answering with the slots or with a task that was accepted (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async auditShelvesWithHttpInfo(
@@ -451,7 +722,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
       NO_AUTH,
       false,
-      "model",
+      "union",
       "auditShelves",
       requestOptions,
       undefined,
@@ -462,7 +733,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Checks the ticket audit log
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async auditr153(requestOptions?: RequestOptions): Promise<void> {
@@ -470,8 +741,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Checks the ticket audit log (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Checks the ticket audit log, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async auditr153WithHttpInfo(
@@ -502,7 +773,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Count the shelves, answering with the counts or with a task that was accepted
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return CountShelvesResponse
    * @throws {ApiException} if fails to make API call
    */
@@ -527,8 +798,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Count the shelves, answering with the counts or with a task that was accepted (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async countShelvesWithHttpInfo(
@@ -571,7 +842,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
       NO_AUTH,
       false,
-      "model",
+      "union",
       "countShelves",
       requestOptions,
       undefined,
@@ -583,7 +854,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Create an account
    * @param account  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Account
    * @throws {ApiException} if fails to make API call
    */
@@ -611,8 +882,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Create an account (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Create an account, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async createAccountWithHttpInfo(
@@ -651,7 +922,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Delete purchase order by ID
    * @param orderId ID of the order to delete (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @throws NotFoundException on HTTP 404
@@ -664,8 +935,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Delete purchase order by ID (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Delete purchase order by ID, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @throws NotFoundException on HTTP 404
@@ -844,8 +1115,90 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
+   * Export the shelves, answering with the file or with the receipt of an export that was accepted
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @return ExportShelvesResponse
+   * @throws {ApiException} if fails to make API call
+   */
+  async exportShelves(
+    requestOptions?: RequestOptions,
+  ): Promise<ExportShelvesResponse> {
+    const exportShelvesResult =
+      await this.exportShelvesWithHttpInfo(requestOptions);
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiException, never a silently-cast `undefined`. */
+    if (exportShelvesResult.data == null) {
+      throw new ApiException(
+        exportShelvesResult.statusCode,
+        "Expected a response body for exportShelves but received none",
+        exportShelvesResult.headers,
+        exportShelvesResult.rawBody,
+        null,
+      );
+    }
+    return exportShelvesResult.data as ExportShelvesResponse;
+  }
+
+  /**
+   * Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
+   * @throws {ApiException} if fails to make API call
+   */
+  async exportShelvesWithHttpInfo(
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<ExportShelvesResponse>> {
+    const path = "/store/shelf-export";
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      ["application/octet-stream", "application/json"],
+      "application/json",
+      (json: unknown, statusCode: number): ExportShelvesResponse => {
+        if (statusCode === 200) {
+          return ObjectSerializer.deserializeLeaf<Uint8Array>(json, "byte");
+        }
+        if (statusCode === 202) {
+          return ObjectSerializer.deserialize(json, ReservationReceipt)!;
+        }
+        /* An undeclared success status decodes as the union return type: the
+         * first member, in declaration order, that the body decodes as wins. */
+        const candidates: Array<(value: unknown) => unknown> = [
+          (value: unknown) =>
+            ObjectSerializer.deserializeLeaf<Uint8Array>(value, "byte"),
+          (value: unknown) =>
+            ObjectSerializer.deserialize(value, ReservationReceipt),
+        ];
+        let lastError: unknown;
+        for (const decode of candidates) {
+          try {
+            return decode(json) as ExportShelvesResponse;
+          } catch (error) {
+            lastError = error;
+          }
+        }
+        throw lastError;
+      },
+
+      NO_AUTH,
+      false,
+      "union",
+      "exportShelves",
+      requestOptions,
+      undefined,
+      "exportShelves",
+      "/store/shelf-export",
+    );
+  }
+
+  /**
    * Returns the latest order change, or streams the changes as server-sent events
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Order
    * @throws {ApiException} if fails to make API call
    */
@@ -868,8 +1221,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns the latest order change, or streams the changes as server-sent events (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async followOrdersWithHttpInfo(
@@ -933,7 +1286,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Read the audit trail, which needs a bearer token and an API key together
    * One security requirement that names two schemes, so a request carries both credentials.
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
    */
@@ -956,8 +1309,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Read the audit trail, which needs a bearer token and an API key together (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getAuditTrailWithHttpInfo(
@@ -989,10 +1342,10 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Echoes a swatch supplied via path, query and header parameters.
    * @param pathSwatch  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.querySwatch  (optional)
    * @param options.preferredSwatch  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Category
    * @throws {ApiException} if fails to make API call
    */
@@ -1022,8 +1375,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Echoes a swatch supplied via path, query and header parameters. (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getBySwatchWithHttpInfo(
@@ -1099,7 +1452,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a model exercising schema defaults on deserialize.
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Defaults
    * @throws {ApiException} if fails to make API call
    */
@@ -1122,8 +1475,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns a model exercising schema defaults on deserialize. (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getDefaultsWithHttpInfo(
@@ -1154,7 +1507,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a department (mutual-recursion codegen fixture).
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Department
    * @throws {ApiException} if fails to make API call
    */
@@ -1177,8 +1530,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns a department (mutual-recursion codegen fixture). (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getDepartmentWithHttpInfo(
@@ -1209,7 +1562,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns categories grouped into an array of string-keyed maps.
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<{ [key: string]: Category }>
    * @throws {ApiException} if fails to make API call
    */
@@ -1236,8 +1589,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns categories grouped into an array of string-keyed maps. (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getGroupedCategoriesWithHttpInfo(
@@ -1271,7 +1624,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns pet inventories by status
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return { [key: string]: number }
    * @throws {ApiException} if fails to make API call
    */
@@ -1296,8 +1649,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns pet inventories by status (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Returns pet inventories by status, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getInventoryWithHttpInfo(
@@ -1334,9 +1687,9 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * The query parameter has the wire name of a path parameter, and the path parameter is named path.
    * @param accountId  (required)
    * @param pathParam  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.accountId2  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
    */
@@ -1368,8 +1721,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Read a ledger entry, whose path parameter is named like a local of the generated method (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getLedgerEntryWithHttpInfo(
@@ -1453,7 +1806,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a matrix as an array of integer arrays.
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<Array<number>>
    * @throws {ApiException} if fails to make API call
    */
@@ -1477,8 +1830,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns a matrix as an array of integer arrays. (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Returns a matrix as an array of integer arrays, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getMatrixWithHttpInfo(
@@ -1521,8 +1874,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Extension x-audience: internal-tools
    * @param memoId The memo to address (required)
    * @example memoId: Example - m1
-   * @param server the server to send the request to, or null for the default
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param server The server to send the request to, or undefined for the default.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Memo
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -1554,8 +1907,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Reads a memo from the server its path declares (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Reads a memo from the server its path declares, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    * @throws ServerException on HTTP 5XX
@@ -1612,7 +1965,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads one exact decimal as the whole response body.
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Decimal
    * @throws {ApiException} if fails to make API call
    */
@@ -1635,8 +1988,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Reads one exact decimal as the whole response body. (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Reads one exact decimal as the whole response body, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getNativeAmountWithHttpInfo(
@@ -1667,14 +2020,14 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads values of the formats the SDKs type natively.
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.address4  (optional)
    * @param options.delay  (optional)
    * @param options.amount  (optional)
    * @param options.wait  (optional)
    * @param options.toString  (optional)
    * @param options.xAddress6  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return NativeValues
    * @throws {ApiException} if fails to make API call
    */
@@ -1702,8 +2055,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Reads values of the formats the SDKs type natively. (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Reads values of the formats the SDKs type natively, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getNativeValuesWithHttpInfo(
@@ -1817,7 +2170,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Find purchase order by ID
    * @param orderId ID of order to return (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Order
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
@@ -1847,8 +2200,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Find purchase order by ID (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Find purchase order by ID, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @throws NotFoundException on HTTP 404
@@ -1901,10 +2254,10 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Find purchase order by tracking id
    * @param trackingId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.sessionId  (required)
    * @param options.since  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Order
    * @throws {ApiException} if fails to make API call
    */
@@ -1935,8 +2288,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Find purchase order by tracking id (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Find purchase order by tracking id, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getOrderByTrackingIdWithHttpInfo(
@@ -2025,9 +2378,9 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.asOf Only consider stock as of this instant (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return StockItem
    * @throws {ApiException} if fails to make API call
    */
@@ -2055,8 +2408,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields. (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getStockItemWithHttpInfo(
@@ -2102,7 +2455,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a bare enum (value-type response codegen fixture).
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Swatch
    * @throws {ApiException} if fails to make API call
    */
@@ -2124,8 +2477,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns a bare enum (value-type response codegen fixture). (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getSwatchWithHttpInfo(
@@ -2160,7 +2513,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns swatches grouped as an array of string-keyed enum maps.
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<{ [key: string]: Swatch }>
    * @throws {ApiException} if fails to make API call
    */
@@ -2185,8 +2538,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns swatches grouped as an array of string-keyed enum maps. (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getSwatchGroupsWithHttpInfo(
@@ -2225,7 +2578,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns timestamps grouped as an array of string-keyed maps.
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<{ [key: string]: Date }>
    * @throws {ApiException} if fails to make API call
    */
@@ -2250,8 +2603,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns timestamps grouped as an array of string-keyed maps. (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getTimestampGroupsWithHttpInfo(
@@ -2287,7 +2640,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a self-referential tree (recursive-type codegen fixture)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return TreeNode
    * @throws {ApiException} if fails to make API call
    */
@@ -2309,8 +2662,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Returns a self-referential tree (recursive-type codegen fixture) (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getTreeWithHttpInfo(
@@ -2345,10 +2698,10 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Response 200 example: Example
    * {"accept":"*\/*"}
    * @param quote  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.window  (required)
    * @param options.expand  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Workspace
    * @throws {ApiException} if fails to make API call
    */
@@ -2378,8 +2731,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Reads a workspace (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Reads a workspace, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getWorkspaceWithHttpInfo(
@@ -2452,7 +2805,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Revisions of one memo, read and changed with the less common HTTP methods.
    * @param memoId The memo whose revisions are read or changed (required)
    * @example memoId: Example - m1
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async headMemo(
@@ -2463,8 +2816,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Checks that a memo exists with a HEAD request (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Checks that a memo exists with a HEAD request, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async headMemoWithHttpInfo(
@@ -2514,7 +2867,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads a list of exact decimals as the whole response body.
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<Decimal>
    * @throws {ApiException} if fails to make API call
    */
@@ -2539,8 +2892,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Reads a list of exact decimals as the whole response body. (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Reads a list of exact decimals as the whole response body, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listNativeAmountsWithHttpInfo(
@@ -2574,10 +2927,10 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Looks an account up by a password-formatted query and header value
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.passphrase  (required)
    * @param options.xAccountPin  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Account
    * @throws {ApiException} if fails to make API call
    */
@@ -2605,8 +2958,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Looks an account up by a password-formatted query and header value (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Looks an account up by a password-formatted query and header value, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async lookupAccountWithHttpInfo(
@@ -2671,7 +3024,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Revisions of one memo, read and changed with the less common HTTP methods.
    * @param memoId The memo whose revisions are read or changed (required)
    * @example memoId: Example - m1
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async optionsMemo(
@@ -2682,8 +3035,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Lists the methods a memo accepts with an OPTIONS request (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async optionsMemoWithHttpInfo(
@@ -2746,7 +3099,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @param memoId The memo whose revisions are read or changed (required)
    * @example memoId: Example - m1
    * @param memo The fields of the memo to change (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Memo
    * @throws {ApiException} if fails to make API call
    */
@@ -2776,8 +3129,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Changes a memo with a PATCH request (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Changes a memo with a PATCH request, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async patchMemoWithHttpInfo(
@@ -2835,7 +3188,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Place an order for a pet
    * @param order  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Order
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
@@ -2864,8 +3217,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Place an order for a pet (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Place an order for a pet, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    */
@@ -2899,10 +3252,10 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Plan the shelves
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.labels  (optional)
    * @param options.slots  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return File2
    * @throws {ApiException} if fails to make API call
    */
@@ -2930,8 +3283,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Plan the shelves (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Plan the shelves, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async planShelvesWithHttpInfo(
@@ -2977,7 +3330,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Reserve stock, answering with the existing or a new reservation
    * Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ReserveStockResponse
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
@@ -3003,8 +3356,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Reserve stock, answering with the existing or a new reservation (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    */
@@ -3058,7 +3411,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
       NO_AUTH,
       false,
-      "model",
+      "union",
       "reserveStock",
       requestOptions,
       undefined,
@@ -3069,12 +3422,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.q JSON-encoded query parameter (OAS `content`, not `schema`) (optional)
    * @param options.labels  (optional)
    * @param options.at  (optional)
    * @param options.xFilter  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<Order>
    * @throws {ApiException} if fails to make API call
    */
@@ -3102,8 +3455,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Searches the store; exercises content-encoded, Set and time-of-day parameters. (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async searchStoreWithHttpInfo(
@@ -3170,7 +3523,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Submit an allowance whose schema uses every validation keyword
    * @param allowance  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async submitAllowance(
@@ -3181,8 +3534,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Submit an allowance whose schema uses every validation keyword (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async submitAllowanceWithHttpInfo(
@@ -3225,9 +3578,9 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * The first line of the description and its second line.
    * {}
    * @param submitTicket  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.xTicketChannel  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return SubmitTicket
    * @throws {ApiException} if fails to make API call
    * @throws AccessRefusalException on HTTP 403 with a AccessRefusal body
@@ -3260,8 +3613,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Submits a support ticket (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Submits a support ticket, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws AccessRefusalException on HTTP 403 with a AccessRefusal body
    * @throws NotImplementedModelException on HTTP 501 with a NotImplemented body
@@ -3336,7 +3689,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Submits the last ticket again
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async submitTicket_0(requestOptions?: RequestOptions): Promise<void> {
@@ -3344,8 +3697,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Submits the last ticket again (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Submits the last ticket again, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async submitTicket_0WithHttpInfo(
@@ -3377,7 +3730,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Reads the settings of a ticket
    * @param ticketCode  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return TicketSettings
    * @throws {ApiException} if fails to make API call
    */
@@ -3405,8 +3758,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Reads the settings of a ticket (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Reads the settings of a ticket, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async ticketsSettingsWithHttpInfo(
@@ -3459,7 +3812,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Revisions of one memo, read and changed with the less common HTTP methods.
    * @param memoId The memo whose revisions are read or changed (required)
    * @example memoId: Example - m1
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async traceMemo(
@@ -3470,8 +3823,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /**
-   * Echoes a memo request with a TRACE request (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Echoes a memo request with a TRACE request, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async traceMemoWithHttpInfo(
@@ -3585,7 +3938,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Streams order changes as server-sent events
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.status  (optional)
    * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return SseStream<Order> the open stream; close it when you stop early

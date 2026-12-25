@@ -2249,6 +2249,21 @@ class PetApiTest {
         }
 
         @Test
+        @Tag("serialization860")
+        @DisplayName("a binary result keeps the bytes of a JSON body and only a JSON string is decoded as base64")
+        fun aBinaryResultKeepsTheBytesOfAJsonBodyAndOnlyAJsonStringIsDecodedAsBase64() {
+            for (body in listOf("\"dGVzdA==\"", "[1,2,3]", "5", "true", "null")) {
+                val engine = FakeEngine { respond(body, HttpStatusCode.OK, headersOf("Content-Type", "application/json")) }
+                val api = PetApi(DefaultApiClient(HttpClient(engine)), Configuration.builder().baseUrl("http://localhost").build())
+
+                val streamed = runBlocking { api.getPetAvatar(1L).use { it.readAll() } }
+                assertEquals(body, String(streamed, Charsets.UTF_8))
+                val bytes = runBlocking { api.getPetAvatarThumbnail(1L) }
+                assertEquals(if (body.startsWith("\"")) "test" else body, String(bytes, Charsets.UTF_8))
+            }
+        }
+
+        @Test
         @Tag("operations034")
         @DisplayName("downloading a binary mock returns the bytes")
         fun testDownloadBinaryMock() {
@@ -2410,6 +2425,34 @@ class PetApiTest {
             }
 
             assertEquals("nickname=rex&aliases=a+b%7Cc", capturedBody)
+        }
+
+        @Test
+        @Tag("langkotlin862")
+        @DisplayName("a nested multipart part keeps the property order and ends with its delimiter and a blank line")
+        fun aNestedMultipartPartKeepsThePropertyOrderAndEndsWithItsDelimiterAndABlankLine() {
+            var body = ""
+            val engine =
+                FakeEngine { request ->
+                    body = String(request.body.toByteArray(), Charsets.UTF_8)
+                    respond("{}", HttpStatusCode.OK, headersOf("Content-Type", "application/json"))
+                }
+            val nested = ValueSerializer.NestedEncoding(emptyMap(), emptyList(), null)
+            val part = ValueSerializer.EncodedPart(Medication(drugName = "1", dosage = "2"), "multipart/mixed", emptyMap(), nested)
+
+            runBlocking {
+                DefaultApiClient(HttpClient(engine))
+                    .sendRequest("POST", "http://localhost/items", mapOf("Content-Type" to "multipart/form-data"), mapOf("outer" to part))
+            }
+
+            val inner = Regex("multipart/mixed; boundary=\"?([0-9a-f-]{36})").find(body)!!.groupValues[1]
+            assertTrue(
+                body.contains(
+                    "\r\n\r\n--$inner\r\nContent-Disposition: form-data; name=\"drugName\"\r\n\r\n1\r\n" +
+                        "--$inner\r\nContent-Disposition: form-data; name=\"dosage\"\r\n\r\n2\r\n--$inner--\r\n\r\n--",
+                ),
+                body,
+            )
         }
 
         @Test

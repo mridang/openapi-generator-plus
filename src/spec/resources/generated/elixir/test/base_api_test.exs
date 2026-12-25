@@ -6764,6 +6764,16 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert Enum.map(retries(), fn {info, _waits, _name} -> info.attempt end) == [1, 1]
   end
 
+  @tag bhv: "langelixir860"
+  test "the replay after a 401 has the retries that the first send left" do
+    {:ok, tokens} = Agent.start_link(fn -> 1 end)
+    script = [503, 401, 503, 503, 200]
+    state = waiting_nowhere(script, [max_retries: 2], %DroppingAuthenticator{agent: tokens})
+
+    assert {:error, %PetstoreClient.Errors.ServiceUnavailableException{}} = get_thing(state)
+    assert length(attempts()) == 4
+  end
+
   @tag bhv: "hooks028"
   test "an error thrown by the retry notification is swallowed and a chain tells its observers in the order of the hooks" do
     failing = recording(%{name: :first, retry_raises: "observer broke"})

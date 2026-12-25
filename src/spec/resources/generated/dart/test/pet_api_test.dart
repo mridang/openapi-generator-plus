@@ -1304,6 +1304,40 @@ void main() {
     );
 
     test(
+      'a binary result keeps the bytes of a JSON body and only a JSON string is decoded as base64',
+      tags: ['serialization860'],
+      () async {
+        for (final body in ['"dGVzdA=="', '[1,2,3]', '5', 'true', 'null']) {
+          final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+          server.listen((request) {
+            request.response
+              ..statusCode = 200
+              ..headers.contentType = ContentType.json
+              ..write(body)
+              ..close();
+          });
+
+          try {
+            final config = ConfigurationBuilder()
+                .baseUrl('http://localhost:${server.port}')
+                .build();
+            final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+            final streamed = await api.getPetAvatar(1, null);
+            expect(utf8.decode(await streamed.readAll()), equals(body));
+            final bytes = await api.getPetAvatarThumbnail(1, null);
+            expect(
+              utf8.decode(bytes),
+              equals(body.startsWith('"') ? 'test' : body),
+            );
+          } finally {
+            await server.close();
+          }
+        }
+      },
+    );
+
+    test(
       'downloading a binary mock returns the bytes',
       tags: ['operations034'],
       () async {
@@ -3392,8 +3426,8 @@ void main() {
         expect(
           source,
           contains(
-            '  /// `server` the server to send the request to, or null for the default\n'
-            '  /// `options` options carrying the per-call timeout, retry count, headers and raw query\n'
+            '  /// `server` The server to send the request to, or null for the default.\n'
+            '  /// `options` The per-call timeout, retry count, headers and raw query.\n'
             '  /// ### `petId` ',
           ),
         );
@@ -3421,7 +3455,7 @@ void main() {
         expect(
           source,
           contains(
-            '  /// `options` options carrying the per-call timeout, retry count, headers and raw query\n'
+            '  /// `options` The per-call timeout, retry count, headers and raw query.\n'
             '  /// Throws `BadRequestException` on HTTP 400.\n'
             '  @override\n'
             '  Future<Pet> addPet(',
@@ -3430,7 +3464,7 @@ void main() {
         expect(
           source,
           contains(
-            '  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query\n'
+            '  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.\n'
             '  /// Throws `BadRequestException` on HTTP 400.\n'
             '  @override\n'
             '  Future<void> deletePet(',
@@ -3439,8 +3473,8 @@ void main() {
         expect(
           source,
           contains(
-            '  /// `days` Extra dates to summarise\n'
-            '  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query\n'
+            '  /// `days` Extra dates to summarise (optional)\n'
+            '  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.\n'
             '  ///\n'
             '  /// Response 200 example: Example\n'
             '  /// ```json\n'
@@ -3466,7 +3500,9 @@ void main() {
         );
         expect(
           source,
-          contains("  /// `session` Session token: \"a<b>\" & it's required\n"),
+          contains(
+            "  /// `session` Session token: \"a<b>\" & it's required (required)\n",
+          ),
         );
         final docLines = source
             .split('\n')

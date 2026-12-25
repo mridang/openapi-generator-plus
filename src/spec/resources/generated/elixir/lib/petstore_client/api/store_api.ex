@@ -200,6 +200,27 @@ defmodule PetstoreClient.Api.StoreApiBehaviour do
             ) ::
               PetstoreClient.JsonLinesStream.t()
 
+  @callback export_shelves(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Api.Options.ExportShelvesOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.Models.ExportShelvesResponse.t()} | {:error, Exception.t()}
+
+  @callback export_shelves!(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Api.Options.ExportShelvesOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.Models.ExportShelvesResponse.t()
+
+  @callback export_shelves_with_http_info(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Api.Options.ExportShelvesOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
   @callback follow_orders(
               PetstoreClient.Api.StoreApi.t(),
               PetstoreClient.Api.Options.FollowOrdersOptions.t() | nil,
@@ -1075,7 +1096,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -1127,7 +1148,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `audit_shelves` but returns the full `ApiResult`.
+  Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
   """
   @spec audit_shelves_with_http_info(
           t(),
@@ -1190,7 +1211,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -1226,7 +1247,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `auditr153` but returns the full `ApiResult`.
+  Checks the ticket audit log, with its status code, headers and body.
   """
   @spec auditr153_with_http_info(
           t(),
@@ -1289,7 +1310,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -1341,7 +1362,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `count_shelves` but returns the full `ApiResult`.
+  Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
   """
   @spec count_shelves_with_http_info(
           t(),
@@ -1405,7 +1426,7 @@ defmodule PetstoreClient.Api.StoreApi do
   ## Parameters
     * `account` - Account
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -1467,7 +1488,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `create_account` but returns the full `ApiResult`.
+  Create an account, with its status code, headers and body.
   """
   @spec create_account_with_http_info(
           t(),
@@ -1538,9 +1559,9 @@ defmodule PetstoreClient.Api.StoreApi do
   Delete purchase order by ID
 
   ## Parameters
-    * `order_id` - integer() - ID of the order to delete
+    * `order_id` - integer() - ID of the order to delete (required)
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -1595,7 +1616,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `delete_order` but returns the full `ApiResult`.
+  Delete purchase order by ID, with its status code, headers and body.
   """
   @spec delete_order_with_http_info(
           t(),
@@ -2133,11 +2154,126 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
+  Export the shelves, answering with the file or with the receipt of an export that was accepted
+
+  ## Parameters
+
+    * `options` - The per-call timeout, retry count, headers and raw query.
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries`, `:raw_query` (query text appended after the encoded query parameters exactly as written) and `:raw_body` (a map of fields the document does not declare, merged into the top level of a JSON object body, or the whole body of a call that has none). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+
+  ## Returns
+
+    * `{:ok, ExportShelvesResponse}` on success.
+    * `{:error, exception}` on failure.
+
+  """
+  @spec export_shelves(t(), PetstoreClient.Api.Options.ExportShelvesOptions.t() | nil, keyword()) ::
+          {:ok, PetstoreClient.Models.ExportShelvesResponse.t()} | {:error, Exception.t()}
+  @impl true
+  def export_shelves(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    case export_shelves_with_http_info(api, options, opts) do
+      # convenience-empty-body-handling: a body-returning operation that
+      # comes back with no decodable body surfaces a typed ApiException rather
+      # than silently handing back nil, so callers never get a silent
+      # null for a declared-non-null return.
+      {:ok, %{data: nil} = result} ->
+        {:error,
+         PetstoreClient.Errors.ApiException.exception(
+           message: "Expected a response body for export_shelves but received none",
+           status_code: result.status_code,
+           response_body: result.raw_body,
+           response_headers: result.headers
+         )}
+
+      {:ok, result} ->
+        {:ok, result.data}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  @doc """
+  Bang version of `export_shelves`. Raises on error.
+  """
+  @spec export_shelves!(t(), PetstoreClient.Api.Options.ExportShelvesOptions.t() | nil, keyword()) ::
+          PetstoreClient.Models.ExportShelvesResponse.t()
+  @impl true
+  def export_shelves!(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    case export_shelves(api, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+  """
+  @spec export_shelves_with_http_info(
+          t(),
+          PetstoreClient.Api.Options.ExportShelvesOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def export_shelves_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:raw_body`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [
+        :timeout,
+        :headers,
+        :max_retries,
+        :raw_query,
+        :raw_body,
+        :cancellation_token
+      ])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries`, `raw_query` and `raw_body`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # Operation declared `security: []` — no auth applied even if the client
+    # has a default authenticator configured (OpenAPI 3.0 spec). Pass the
+    # BaseApi no-auth SENTINEL (not nil) so BaseApi suppresses the client
+    # credential instead of falling back to it; nil would re-acquire the
+    # client-level authenticator and leak the credential on this unauthenticated
+    # operation.
+    auth = PetstoreClient.Api.BaseApi.no_auth()
+    path = "/store/shelf-export"
+    query_params = []
+    header_params = %{}
+    request_body = nil
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :GET,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["application/octet-stream", "application/json"],
+      "application/json",
+      {"ExportShelvesResponse", [{"200", "binary()"}, {"202", "ReservationReceipt"}]},
+      auth,
+      Keyword.put(call, :operation, {"exportShelves", "/store/shelf-export"}),
+      %{}
+    )
+  end
+
+  @doc """
   Returns the latest order change, or streams the changes as server-sent events
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -2189,7 +2325,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `follow_orders` but returns the full `ApiResult`.
+  Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
   """
   @spec follow_orders_with_http_info(
           t(),
@@ -2375,7 +2511,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -2431,7 +2567,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_audit_trail` but returns the full `ApiResult`.
+  Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
   """
   @spec get_audit_trail_with_http_info(
           t(),
@@ -2493,7 +2629,7 @@ defmodule PetstoreClient.Api.StoreApi do
   ## Parameters
     * `path_swatch` - Swatch
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -2555,7 +2691,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_by_swatch` but returns the full `ApiResult`.
+  Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
   """
   @spec get_by_swatch_with_http_info(
           t(),
@@ -2686,7 +2822,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -2738,7 +2874,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_defaults` but returns the full `ApiResult`.
+  Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
   """
   @spec get_defaults_with_http_info(
           t(),
@@ -2801,7 +2937,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -2853,7 +2989,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_department` but returns the full `ApiResult`.
+  Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
   """
   @spec get_department_with_http_info(
           t(),
@@ -2916,7 +3052,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -2976,7 +3112,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_grouped_categories` but returns the full `ApiResult`.
+  Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
   """
   @spec get_grouped_categories_with_http_info(
           t(),
@@ -3039,7 +3175,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -3091,7 +3227,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_inventory` but returns the full `ApiResult`.
+  Returns pet inventories by status, with its status code, headers and body.
   """
   @spec get_inventory_with_http_info(
           t(),
@@ -3158,7 +3294,7 @@ defmodule PetstoreClient.Api.StoreApi do
     * `account_id` - String.t()
     * `path_param` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -3222,7 +3358,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_ledger_entry` but returns the full `ApiResult`.
+  Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
   """
   @spec get_ledger_entry_with_http_info(
           t(),
@@ -3358,7 +3494,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -3410,7 +3546,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_matrix` but returns the full `ApiResult`.
+  Returns a matrix as an array of integer arrays, with its status code, headers and body.
   """
   @spec get_matrix_with_http_info(
           t(),
@@ -3472,13 +3608,13 @@ defmodule PetstoreClient.Api.StoreApi do
   Reads a memo from the server its path declares
 
   ## Parameters
-    * `memo_id` - String.t() - The memo to address
+    * `memo_id` - String.t() - The memo to address (required)
 
   ### `memo_id` example — Example
 
       m1
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list. Supports `:server` (per-call server override).
 
@@ -3545,7 +3681,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_memo` but returns the full `ApiResult`.
+  Reads a memo from the server its path declares, with its status code, headers and body.
   """
   @spec get_memo_with_http_info(
           t(),
@@ -3654,7 +3790,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -3714,7 +3850,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_native_amount` but returns the full `ApiResult`.
+  Reads one exact decimal as the whole response body, with its status code, headers and body.
   """
   @spec get_native_amount_with_http_info(
           t(),
@@ -3777,7 +3913,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -3837,7 +3973,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_native_values` but returns the full `ApiResult`.
+  Reads values of the formats the SDKs type natively, with its status code, headers and body.
   """
   @spec get_native_values_with_http_info(
           t(),
@@ -4031,9 +4167,9 @@ defmodule PetstoreClient.Api.StoreApi do
   Find purchase order by ID
 
   ## Parameters
-    * `order_id` - integer() - ID of order to return
+    * `order_id` - integer() - ID of order to return (required)
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -4104,7 +4240,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_order_by_id` but returns the full `ApiResult`.
+  Find purchase order by ID, with its status code, headers and body.
   """
   @spec get_order_by_id_with_http_info(
           t(),
@@ -4190,7 +4326,7 @@ defmodule PetstoreClient.Api.StoreApi do
   ## Parameters
     * `tracking_id` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -4252,7 +4388,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_order_by_tracking_id` but returns the full `ApiResult`.
+  Find purchase order by tracking id, with its status code, headers and body.
   """
   @spec get_order_by_tracking_id_with_http_info(
           t(),
@@ -4413,7 +4549,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -4465,7 +4601,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_stock_item` but returns the full `ApiResult`.
+  Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
   """
   @spec get_stock_item_with_http_info(
           t(),
@@ -4551,7 +4687,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -4603,7 +4739,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_swatch` but returns the full `ApiResult`.
+  Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
   """
   @spec get_swatch_with_http_info(
           t(),
@@ -4666,7 +4802,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -4726,7 +4862,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_swatch_groups` but returns the full `ApiResult`.
+  Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
   """
   @spec get_swatch_groups_with_http_info(
           t(),
@@ -4789,7 +4925,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -4849,7 +4985,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_timestamp_groups` but returns the full `ApiResult`.
+  Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
   """
   @spec get_timestamp_groups_with_http_info(
           t(),
@@ -4912,7 +5048,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -4964,7 +5100,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_tree` but returns the full `ApiResult`.
+  Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
   """
   @spec get_tree_with_http_info(
           t(),
@@ -5028,7 +5164,7 @@ defmodule PetstoreClient.Api.StoreApi do
   ## Parameters
     * `quote_` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -5094,7 +5230,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `get_workspace` but returns the full `ApiResult`.
+  Reads a workspace, with its status code, headers and body.
   """
   @spec get_workspace_with_http_info(
           t(),
@@ -5209,13 +5345,13 @@ defmodule PetstoreClient.Api.StoreApi do
   Revisions of one memo, read and changed with the less common HTTP methods.
 
   ## Parameters
-    * `memo_id` - String.t() - The memo whose revisions are read or changed
+    * `memo_id` - String.t() - The memo whose revisions are read or changed (required)
 
   ### `memo_id` example — Example
 
       m1
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -5261,7 +5397,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `head_memo` but returns the full `ApiResult`.
+  Checks that a memo exists with a HEAD request, with its status code, headers and body.
   """
   @spec head_memo_with_http_info(
           t(),
@@ -5348,7 +5484,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -5408,7 +5544,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `list_native_amounts` but returns the full `ApiResult`.
+  Reads a list of exact decimals as the whole response body, with its status code, headers and body.
   """
   @spec list_native_amounts_with_http_info(
           t(),
@@ -5471,7 +5607,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -5523,7 +5659,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `lookup_account` but returns the full `ApiResult`.
+  Looks an account up by a password-formatted query and header value, with its status code, headers and body.
   """
   @spec lookup_account_with_http_info(
           t(),
@@ -5641,13 +5777,13 @@ defmodule PetstoreClient.Api.StoreApi do
   Revisions of one memo, read and changed with the less common HTTP methods.
 
   ## Parameters
-    * `memo_id` - String.t() - The memo whose revisions are read or changed
+    * `memo_id` - String.t() - The memo whose revisions are read or changed (required)
 
   ### `memo_id` example — Example
 
       m1
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -5693,7 +5829,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `options_memo` but returns the full `ApiResult`.
+  Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
   """
   @spec options_memo_with_http_info(
           t(),
@@ -5781,14 +5917,14 @@ defmodule PetstoreClient.Api.StoreApi do
   Revisions of one memo, read and changed with the less common HTTP methods.
 
   ## Parameters
-    * `memo_id` - String.t() - The memo whose revisions are read or changed
+    * `memo_id` - String.t() - The memo whose revisions are read or changed (required)
 
   ### `memo_id` example — Example
 
       m1
-    * `memo` - Memo - The fields of the memo to change
+    * `memo` - Memo - The fields of the memo to change (required)
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -5868,7 +6004,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `patch_memo` but returns the full `ApiResult`.
+  Changes a memo with a PATCH request, with its status code, headers and body.
   """
   @spec patch_memo_with_http_info(
           t(),
@@ -5962,7 +6098,7 @@ defmodule PetstoreClient.Api.StoreApi do
   ## Parameters
     * `order` - Order
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -6031,7 +6167,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `place_order` but returns the full `ApiResult`.
+  Place an order for a pet, with its status code, headers and body.
   """
   @spec place_order_with_http_info(
           t(),
@@ -6095,7 +6231,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -6147,7 +6283,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `plan_shelves` but returns the full `ApiResult`.
+  Plan the shelves, with its status code, headers and body.
   """
   @spec plan_shelves_with_http_info(
           t(),
@@ -6227,7 +6363,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -6286,7 +6422,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `reserve_stock` but returns the full `ApiResult`.
+  Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
   """
   @spec reserve_stock_with_http_info(
           t(),
@@ -6349,7 +6485,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -6401,7 +6537,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `search_store` but returns the full `ApiResult`.
+  Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
   """
   @spec search_store_with_http_info(
           t(),
@@ -6529,7 +6665,7 @@ defmodule PetstoreClient.Api.StoreApi do
   ## Parameters
     * `allowance` - Allowance
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -6575,7 +6711,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `submit_allowance` but returns the full `ApiResult`.
+  Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
   """
   @spec submit_allowance_with_http_info(
           t(),
@@ -6646,7 +6782,7 @@ defmodule PetstoreClient.Api.StoreApi do
   ## Parameters
     * `submit_ticket` - SubmitTicket
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -6725,7 +6861,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `submit_ticket` but returns the full `ApiResult`.
+  Submits a support ticket, with its status code, headers and body.
   """
   @spec submit_ticket_with_http_info(
           t(),
@@ -6824,7 +6960,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -6864,7 +7000,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `submit_ticket_0` but returns the full `ApiResult`.
+  Submits the last ticket again, with its status code, headers and body.
   """
   @spec submit_ticket_0_with_http_info(
           t(),
@@ -6928,7 +7064,7 @@ defmodule PetstoreClient.Api.StoreApi do
   ## Parameters
     * `ticket_code` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -6990,7 +7126,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `tickets_settings` but returns the full `ApiResult`.
+  Reads the settings of a ticket, with its status code, headers and body.
   """
   @spec tickets_settings_with_http_info(
           t(),
@@ -7083,13 +7219,13 @@ defmodule PetstoreClient.Api.StoreApi do
   Revisions of one memo, read and changed with the less common HTTP methods.
 
   ## Parameters
-    * `memo_id` - String.t() - The memo whose revisions are read or changed
+    * `memo_id` - String.t() - The memo whose revisions are read or changed (required)
 
   ### `memo_id` example — Example
 
       m1
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -7135,7 +7271,7 @@ defmodule PetstoreClient.Api.StoreApi do
   end
 
   @doc """
-  Same as `trace_memo` but returns the full `ApiResult`.
+  Echoes a memo request with a TRACE request, with its status code, headers and body.
   """
   @spec trace_memo_with_http_info(
           t(),

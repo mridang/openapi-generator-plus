@@ -58,15 +58,35 @@ HTTP is the standard library. Other requirements in the manifest are for the gen
 
 | Option | Default | What it does |
 |---|---|---|
-| `packageName` | none | Name of the generated module. |
+| `packageName` | `openapiclient` | Name of the generated module. |
 | `packageVersion` | `1.0.0` | Version written to the README. Defaults to `info.version` when that is a valid version |
-| `repositoryUrl` | none | Source repository URL, written to the README. |
-| `homepageUrl` | none | Project homepage, written to the README. |
-| `authors` | none | Comma-separated author names, written to the README. |
-| `documentationUrl` | none | Documentation URL, written to the README. |
-| `issueTrackerUrl` | none | Issue tracker URL, written to the README. |
-| `envVarPrefix` | the API title in upper snake case without a trailing `SDK`, else `API` | Prefix of the credential environment variables, see Idiom notes. The same option and default in every language. |
+
+### Options every SDK takes
+
+The twelve generators register these options once and read them the same way (D1064). An empty value counts as not given.
+
+| Option | Default | Effect |
+|---|---|---|
+| `repositoryUrl` | none | URL of the source repository, written to the package manifest, where the manifest has a place for it, and to the README |
+| `homepageUrl` | `repositoryUrl` | URL of the project home page, written to the same places |
+| `documentationUrl` | none | URL of the documentation, written to the same places |
+| `issueTrackerUrl` | none | URL of the issue tracker, written to the same places |
+| `authors` | the contact of the document, where the manifest has an author | names of the authors, separated by commas |
+| `licenseId` | the license of the document, else `MIT` | SPDX identifier of the package license; it is also read under the name `license` |
+| `licenseUrl` | the one of the document, else derived from `licenseId` | URL of the license text |
+| `clientClassName` | `Client` | name of the client facade |
+| `errorPrefix` | `OpenAPI` | prefix of the root error type; `Exception` is appended |
+| `envVarPrefix` | the API title in upper snake case without a trailing `SDK`, else `API` | prefix of the environment variables that the credentials default from |
+| `sseTerminator` | none | the `data` value that ends an event stream and is not delivered, such as `[DONE]`; printable ASCII without quotes, backslashes, braces, `$` or `#` |
+| `pagination` | `auto` | `auto` generates a pages method for each paged list operation, `off` generates none |
+| `paginationOverrides` | none | a JSON object that maps an operation id to `none` or to its paging style and property names; it beats detection |
+| `exposedExtensions` | none | comma-separated `x-` extension names of an operation that the SDK documents on it |
 | `threeStateOptional` | `false` | keep an absent key, a null and a value apart in the optional nullable properties of a JSON PATCH body ([D460](../decisions.md)) |
+| `generateExamples` | `false` | emit `examples/quickstart`, one complete program that calls an operation |
+| `generateTests` | `false` | emit the full test suite, including the petstore-coupled tests (the golden only; a client never needs it) |
+| `generateUnitTests` | `false` | emit only the spec-independent unit tests |
+| `skipFormatter` | `false` | leave the files as the templates write them and start no formatter container |
+| `generationThreads` | the number of processors | number of threads for the work that is independent per file |
 
 ## Idiom notes
 
@@ -199,7 +219,7 @@ Choose the operations with the normaliser rather than a generator option: the `F
 
 ## Streaming
 
-An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns `*ByteStream`, an `io.ReadCloser`, from the one operation method (there is no second method), and `...WithHTTPInfo` returns `*ApiResult[ByteStream]` with an empty `RawBody`. A `ByteStream` has `StatusCode()`, the lower-cased `Headers()`, an idempotent `Close()` that aborts the connection instead of draining it, a `ReadAll()` that reads the rest and leaves the stream closed, and a `String()` that shows only the status and the bytes delivered.
+An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns `*ByteStream`, an `io.ReadCloser`, from the one operation method (there is no second method), and `...WithHTTPInfo` returns `*ApiResult[ByteStream]` with an empty `RawBody`. When another success status of the operation answers with JSON, the method returns the union of the success bodies instead, read in full, and its binary member holds the bytes (D1067). A `ByteStream` has `StatusCode()`, the lower-cased `Headers()`, an idempotent `Close()` that aborts the connection instead of draining it, a `ReadAll()` that reads the rest and leaves the stream closed, and a `String()` that shows only the status and the bytes delivered.
 
 ```go
 stream, err := client.Pet.GetPetAvatar(ctx, petID)

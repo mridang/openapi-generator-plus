@@ -192,7 +192,7 @@ class BetterRubyCodegenTest {
                 List.of(Map.of("name", "Ada L."), Map.of("name", "Bob O\\'Neil")),
                 props.get("authorList"));
         assertEquals("https://example.test/o\\'r", props.get("repositoryUrlLiteral"));
-        assertFalse(props.containsKey("homepageUrl"));
+        assertEquals(props.get("repositoryUrl"), props.get("homepageUrl"));
         assertFalse(props.containsKey("documentationUrl"));
     }
 

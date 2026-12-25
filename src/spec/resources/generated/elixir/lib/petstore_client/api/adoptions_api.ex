@@ -171,7 +171,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   ## Parameters
     * `adoption` - Adoption
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -233,7 +233,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   end
 
   @doc """
-  Same as `create_adoption` but returns the full `ApiResult`.
+  Create an adoption request, with its status code, headers and body.
   """
   @spec create_adoption_with_http_info(
           t(),
@@ -308,7 +308,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -381,7 +381,11 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   end
 
   @doc """
-  Same as `find_pets_by_status` but returns the full `ApiResult`.
+  Finds Pets by status, with its status code, headers and body.
+
+  ## See also
+
+    * [Find out more about filtering](https://example.com/docs/filtering)
   """
   @deprecated "This operation is deprecated."
   @spec find_pets_by_status_with_http_info(
@@ -546,7 +550,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   ## Parameters
     * `adoption_id` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`), the optional parameters (query, header, form, cookie).
+    * `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -615,7 +619,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   end
 
   @doc """
-  Same as `get_adoption` but returns the full `ApiResult`.
+  Fetch the decision on an adoption, with its status code, headers and body.
   """
   @spec get_adoption_with_http_info(
           t(),
@@ -750,7 +754,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
     * `adoption_id` - String.t()
     * `body` - PetstoreClient.BodySource.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`).
+    * `options` - The per-call timeout, retry count, headers and raw query.
 
     * `opts` - Keyword list.
 
@@ -811,7 +815,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   end
 
   @doc """
-  Same as `upload_adoption_contract` but returns the full `ApiResult`.
+  Upload the signed adoption contract, with its status code, headers and body.
   """
   @spec upload_adoption_contract_with_http_info(
           t(),

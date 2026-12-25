@@ -8,8 +8,8 @@ import java.time.LocalDate
 class FindPetsByStatusOptions(
     /**
      * Status values that need to be considered for filter
-     * Example — Available only: `available`
-     * Example — Sold pets: `sold`
+     * Example — Available only (Show only pets currently in stock): `available`
+     * Example — Sold pets (Show pets that have been sold): `sold`
      *
      * @deprecated This parameter is deprecated.
      */

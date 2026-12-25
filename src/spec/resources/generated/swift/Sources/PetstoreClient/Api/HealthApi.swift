@@ -25,7 +25,7 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
   /// Reports that the service is up, with a body that names no model
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -44,7 +44,7 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the pingHealth operation and returns the full API result.
+  /// Reports that the service is up, with a body that names no model, with its status code, headers and body.
   public func pingHealthWithHTTPInfo(options: PingHealthOptions? = nil) async throws -> ApiResult<
     String
   > {
@@ -83,7 +83,7 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - probe: The probe path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -104,7 +104,7 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the probeHealth operation and returns the full API result.
+  /// Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
   public func probeHealthWithHTTPInfo(
     probe: ProbeHealthProbeParameter, options: ProbeHealthOptions? = nil
   ) async throws -> ApiResult<String> {

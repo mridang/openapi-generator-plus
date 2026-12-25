@@ -42,7 +42,7 @@ class DocumentsApi :
 
     /**
      *
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return DocumentShapes
      * @throws ApiException if fails to make API call
      */
@@ -58,7 +58,9 @@ class DocumentsApi :
             )
         }
 
-    /** Same as [searchDocuments] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * The searchDocuments operation, with its status code, headers and body.
+     */
     override suspend fun searchDocumentsWithHttpInfo(options: SearchDocumentsOptions?): ApiResult<DocumentShapes> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers

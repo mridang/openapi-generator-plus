@@ -253,15 +253,18 @@ final class ByteStream implements StreamInterface
     }
 
     /**
-     * Reads at most $maxBytes of the body and closes the stream, whatever happens. It is how the
-     * body of an error response is read, bounded, before the typed error is raised. A failure while
-     * reading is ignored, except a cancellation, which is raised.
+     * Reads at most $maxBytes of the body, closes the stream and returns the result as a buffered
+     * response, so the same typed error as a buffered call can be raised from it. The body text is
+     * decoded for a text content type and is base64 text otherwise, as a buffered response is. A
+     * failure while reading ends the text early, except a cancellation, which is raised.
+     *
+     * @param int $maxBytes the most bytes to read
+     *
+     * @return ApiHttpResponse the status, the headers and the text that was read
      *
      * @throws CancelledException when the call is cancelled while the body is read
-     *
-     * @internal
      */
-    public function readBounded(int $maxBytes): string
+    public function readBounded(int $maxBytes): ApiHttpResponse
     {
         $collected = '';
         try {
@@ -281,7 +284,53 @@ final class ByteStream implements StreamInterface
             $this->close();
         }
 
-        return $collected;
+        return new ApiHttpResponse($this->statusCode, self::bodyText($collected, $this->headers), $this->headers);
+    }
+
+    /**
+     * Whether a response media type is text the transport hands over as a
+     * decoded string (the same rule the transport uses), as opposed to a
+     * binary body it base64-encodes.
+     *
+     * @internal
+     */
+    public static function isTextMediaType(string $mediaType): bool
+    {
+        $mediaType = strtolower($mediaType);
+        return str_starts_with($mediaType, 'text/')
+            || in_array($mediaType, ['application/json', 'application/xml', 'application/javascript'], true)
+            || str_ends_with($mediaType, '+json')
+            || str_ends_with($mediaType, '+xml');
+    }
+
+    /**
+     * The bytes of a body as a buffered call hands them over: the decoded text for a text
+     * content type, and base64 text for anything else.
+     *
+     * @param ResponseHeaders $headers the response headers
+     */
+    private static function bodyText(string $bytes, ResponseHeaders $headers): string
+    {
+        $contentType = $headers->getFirstHeader('content-type') ?? '';
+        $mediaType = trim(explode(';', $contentType)[0]);
+        if ($mediaType !== '' && !self::isTextMediaType($mediaType)) {
+            return base64_encode($bytes);
+        }
+        if (preg_match('/(?:^|;)\s*charset\s*=\s*"?([^";\s]+)/i', $contentType, $found) === 1
+            && !in_array(strtolower($found[1]), ['utf-8', 'utf8'], true)
+            && function_exists('mb_convert_encoding')
+        ) {
+            try {
+                $converted = mb_convert_encoding($bytes, 'UTF-8', $found[1]);
+                if ($converted !== false) {
+                    return $converted;
+                }
+            } catch (\ValueError) {
+                /* an unknown charset: the bytes are handled as UTF-8 */
+            }
+        }
+
+        return function_exists('mb_scrub') ? mb_scrub($bytes, 'UTF-8') : $bytes;
     }
 
     /** A stream that is dropped without being read to the end releases its connection. */

@@ -92,7 +92,7 @@ fn default_ui_control() -> Option<PackageRootsUiControlEnum> {
     Some(PackageRootsUiControlEnum::Input)
 }
 
-/// PackageRoots Read the name through {@link java} and {@code system}, as the prose says.
+/// Read the name through {@link java} and {@code system}, as the prose says.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub struct PackageRoots {
     #[serde(rename = "java")]

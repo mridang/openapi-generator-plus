@@ -19,7 +19,10 @@
 {{#vendorExtensions.py.bodies}}
         :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
 {{/vendorExtensions.py.bodies}}
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+{{#vendorExtensions.py.serverDocLines}}
+        {{{.}}}
+{{/vendorExtensions.py.serverDocLines}}
+        :param options: {{{vendorExtensions.decided.opOptionsDoc}}}
         :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
         :return: {{{returnType}}}
         :raises ApiException: if the first request fails

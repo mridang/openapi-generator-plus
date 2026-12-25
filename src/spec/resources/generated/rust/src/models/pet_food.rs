@@ -12,7 +12,7 @@
 use super::DryFood;
 use super::WetFood;
 
-/// PetFood Food for pets, discriminated by foodType
+/// Food for pets, discriminated by foodType
 /* Discriminated oneOf — variant structs carry the discriminator
  * field themselves (initialised by their `new()`), so we use
  * `untagged` for `Serialize` and let each variant's own rename'd

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.php;
 
+import io.github.mridang.codegen.generators.model.ModelProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -445,8 +446,8 @@ final class PhpModelView {
         out.put("varDocs", OptionalBlock.of(field.collection() ? field.varDoc() : null));
         out.put("examples", OptionalBlock.of(bytes ? null : example(property)));
         out.put("namedExamples", description == null ? List.of() : namedExamples(property));
-        out.put("readOnlys", OptionalBlock.when(field.readOnly()));
-        out.put("writeOnlys", OptionalBlock.when(field.writeOnly()));
+        out.put("readOnlys", ModelProse.readOnly(field.notedReadOnly()));
+        out.put("writeOnlys", ModelProse.writeOnly(field.notedWriteOnly()));
         out.put("deprecations", OptionalBlock.when(field.deprecated()));
         return out;
     }
@@ -463,8 +464,8 @@ final class PhpModelView {
         out.put("deprecatedValues", OptionalBlock.when(deprecated && !collection));
         out.put("examples", OptionalBlock.of(tags ? example(property) : null));
         out.put("namedExamples", tags ? namedExamples(property) : List.of());
-        out.put("readOnlys", OptionalBlock.when(tags && field.readOnly()));
-        out.put("writeOnlys", OptionalBlock.when(tags && field.writeOnly()));
+        out.put("readOnlys", ModelProse.readOnly(tags && field.notedReadOnly()));
+        out.put("writeOnlys", ModelProse.writeOnly(tags && field.notedWriteOnly()));
         return out;
     }
 

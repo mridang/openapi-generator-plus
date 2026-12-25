@@ -25,8 +25,9 @@ public final class FindPetsByStatusOptions {
    *
    * <p>Status values that need to be considered for filter.
    *
-   * @param status Status values that need to be considered for filter. Example — Available only:
-   *     {@code available} Example — Sold pets: {@code sold}
+   * @param status Status values that need to be considered for filter. Example — Available only
+   *     (Show only pets currently in stock): {@code available} Example — Sold pets (Show pets that
+   *     have been sold): {@code sold}
    * @return this options instance for chaining
    * @deprecated This parameter is deprecated.
    */

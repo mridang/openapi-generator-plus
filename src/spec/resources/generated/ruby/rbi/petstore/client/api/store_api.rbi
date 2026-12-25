@@ -108,6 +108,16 @@ module Petstore::Client
       end
       def export_orders_sequence_stream(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
+      sig { params(options: T.nilable(Options::ExportShelvesOptions)).returns(Models::ExportShelvesResponse) }
+      def export_shelves(options = T.unsafe(nil)); end
+
+      sig do
+        params(
+          options: T.nilable(Options::ExportShelvesOptions)
+        ).returns(::Petstore::Client::ApiResult[Models::ExportShelvesResponse])
+      end
+      def export_shelves_with_http_info(options = T.unsafe(nil)); end
+
       sig { params(options: T.nilable(Options::FollowOrdersOptions)).returns(Models::Order) }
       def follow_orders(options = T.unsafe(nil)); end
 

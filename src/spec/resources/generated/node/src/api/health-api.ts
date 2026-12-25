@@ -23,14 +23,26 @@ import { ProbeHealthProbeParameter } from "../models/index.js";
  * your own tests; the class has protected members, so a plain object cannot stand in for it.
  */
 export interface HealthApiInterface {
+  /**
+   * The `pingHealth` operation.
+   */
   pingHealth(requestOptions?: RequestOptions): Promise<string>;
+  /**
+   * The `pingHealth` operation with its status code, headers and body.
+   */
   pingHealthWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<string>>;
+  /**
+   * The `probeHealth` operation.
+   */
   probeHealth(
     probe: ProbeHealthProbeParameter,
     requestOptions?: RequestOptions,
   ): Promise<string>;
+  /**
+   * The `probeHealth` operation with its status code, headers and body.
+   */
   probeHealthWithHttpInfo(
     probe: ProbeHealthProbeParameter,
     requestOptions?: RequestOptions,
@@ -56,7 +68,7 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
    *
    * Response 200 example: Example
    * pong
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return string
    * @throws {ApiException} if fails to make API call
    */
@@ -78,8 +90,8 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
   }
 
   /**
-   * Reports that the service is up, with a body that names no model (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Reports that the service is up, with a body that names no model, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async pingHealthWithHttpInfo(
@@ -114,7 +126,7 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
    * Response 200 example: Example
    * ok
    * @param probe  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return string
    * @throws {ApiException} if fails to make API call
    */
@@ -142,8 +154,8 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
   }
 
   /**
-   * Probes one component, whose path parameter is an inline union with no schema name (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async probeHealthWithHttpInfo(

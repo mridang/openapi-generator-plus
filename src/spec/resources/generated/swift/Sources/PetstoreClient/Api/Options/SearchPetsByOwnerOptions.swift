@@ -3,10 +3,13 @@ import Foundation
 /// Options for the searchPetsByOwner operation.
 public struct SearchPetsByOwnerOptions: Sendable {
   /// The owner of the pets to search for; a manager is written `"the boss"` in the records.
+  /// Example — Example: Ada
   public let owner: String
   /// Tags the pets must carry.
+  /// Example — Example: ["red","blue"]
   public let tags: [String]?
   /// Pet ids to match.
+  /// Example — Example: [1,2,3]
   public let ids: [Int64]?
   /// Tag objects the pets must match.
   public let owners: [Tag]?

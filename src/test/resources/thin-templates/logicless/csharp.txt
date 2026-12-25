@@ -421,3 +421,4 @@ loop vendorExtensions.cs.converterLines
 loop vendorExtensions.cs.baseConstructorLines
 loop vendorExtensions.cs.openPropertyDocLines
 loop vendorExtensions.cs.structuralEqualsCalls
+loop vendorExtensions.cs.plainSummaryTexts

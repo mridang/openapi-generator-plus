@@ -1048,7 +1048,15 @@ class BaseApi:
                     if resp_content_type and not self._header_selector.is_json_mime(
                         resp_content_type
                     ):
-                        if return_type == "bytes":
+                        if decode_success is not None and not self._is_text_media_type(
+                            resp_content_type
+                        ):
+                            # The transport carries a binary body as base64 text: it is handed over as
+                            # the JSON string of a format: byte value, which decodes to the bytes.
+                            data = decode_success(
+                                response.status_code, f'"{response.body}"'
+                            )
+                        elif return_type == "bytes":
                             data = (
                                 base64.b64decode(response.body)
                                 if response.body

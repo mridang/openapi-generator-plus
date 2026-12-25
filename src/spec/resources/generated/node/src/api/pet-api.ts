@@ -259,551 +259,908 @@ export class GetStagingPetInfoServerStagingServer extends GetStagingPetInfoServe
  * your own tests; the class has protected members, so a plain object cannot stand in for it.
  */
 export interface PetApiInterface {
+  /**
+   * The `addPet` operation.
+   */
   addPet(pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<Pet>;
+  /**
+   * The `addPet` operation with its status code, headers and body.
+   */
   addPetWithHttpInfo(
     pet: DeepInput<Pet>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
+  /**
+   * The `addPetLabel` operation.
+   */
   addPetLabel(
     petId: bigint,
     petLabel: DeepInput<PetLabel>,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `addPetLabel` operation with its status code, headers and body.
+   */
   addPetLabelWithHttpInfo(
     petId: bigint,
     petLabel: DeepInput<PetLabel>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `addPetLabelForm` operation.
+   */
   addPetLabelForm(
     petId: bigint,
     options: AddPetLabelFormOptions,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `addPetLabelForm` operation with its status code, headers and body.
+   */
   addPetLabelFormWithHttpInfo(
     petId: bigint,
     options: AddPetLabelFormOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `addPetPhotos` operation.
+   */
   addPetPhotos(
     petId: bigint,
     options: AddPetPhotosOptions,
     requestOptions?: RequestOptions,
   ): Promise<Array<Photo>>;
+  /**
+   * The `addPetPhotos` operation with its status code, headers and body.
+   */
   addPetPhotosWithHttpInfo(
     petId: bigint,
     options: AddPetPhotosOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Photo>>>;
+  /**
+   * The `addPetTreatment` operation.
+   */
   addPetTreatment(
     petId: bigint,
     petTreatment: DeepInput<PetTreatment>,
     requestOptions?: RequestOptions,
   ): Promise<PetTreatment>;
+  /**
+   * The `addPetTreatment` operation with its status code, headers and body.
+   */
   addPetTreatmentWithHttpInfo(
     petId: bigint,
     petTreatment: DeepInput<PetTreatment>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetTreatment>>;
+  /**
+   * The `appendPetNote` operation.
+   */
   appendPetNote(
     petId: bigint,
     options?: AppendPetNoteOptions,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `appendPetNote` operation with its status code, headers and body.
+   */
   appendPetNoteWithHttpInfo(
     petId: bigint,
     options?: AppendPetNoteOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `attachPetFiles` operation.
+   */
   attachPetFiles(
     petId: bigint,
     options: AttachPetFilesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse>;
+  /**
+   * The `attachPetFiles` operation with its status code, headers and body.
+   */
   attachPetFilesWithHttpInfo(
     petId: bigint,
     options: AttachPetFilesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
+  /**
+   * The `attachPetImage` operation.
+   */
   attachPetImage(
     petId: bigint,
     options: AttachPetImageOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse>;
+  /**
+   * The `attachPetImage` operation with its status code, headers and body.
+   */
   attachPetImageWithHttpInfo(
     petId: bigint,
     options: AttachPetImageOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
+  /**
+   * The `createAdoption` operation.
+   */
   createAdoption(
     adoption: DeepInput<Adoption>,
     requestOptions?: RequestOptions,
   ): Promise<Adoption>;
+  /**
+   * The `createAdoption` operation with its status code, headers and body.
+   */
   createAdoptionWithHttpInfo(
     adoption: DeepInput<Adoption>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Adoption>>;
+  /**
+   * The `deletePet` operation.
+   */
   deletePet(
     petId: bigint,
     options?: DeletePetOptions,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `deletePet` operation with its status code, headers and body.
+   */
   deletePetWithHttpInfo(
     petId: bigint,
     options?: DeletePetOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `downloadPetDocument` operation.
+   */
   downloadPetDocument(
     petId: bigint,
     documentId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
+  /**
+   * The `downloadPetDocument` operation with its status code, headers and body.
+   */
   downloadPetDocumentWithHttpInfo(
     petId: bigint,
     documentId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>>;
+  /**
+   * The `findPetsBornOn` operation.
+   */
   findPetsBornOn(
     bornOn: string | Date,
     requestOptions?: RequestOptions,
   ): Promise<Array<Pet>>;
+  /**
+   * The `findPetsBornOn` operation with its status code, headers and body.
+   */
   findPetsBornOnWithHttpInfo(
     bornOn: string | Date,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Pet>>>;
-  /** @deprecated This operation is deprecated. */
+  /**
+   * The `findPetsByStatus` operation.
+   * @deprecated This operation is deprecated.
+   */
   findPetsByStatus(
     options?: FindPetsByStatusOptions,
     requestOptions?: RequestOptions,
   ): Promise<Array<Pet>>;
-  /** @deprecated This operation is deprecated. */
+  /**
+   * The `findPetsByStatus` operation with its status code, headers and body.
+   * @deprecated This operation is deprecated.
+   */
   findPetsByStatusWithHttpInfo(
     options?: FindPetsByStatusOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Pet>>>;
+  /**
+   * The `getExternalPetInfo` operation.
+   */
   getExternalPetInfo(
     petId: bigint,
     server?: GetExternalPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
+  /**
+   * The `getExternalPetInfo` operation with its status code, headers and body.
+   */
   getExternalPetInfoWithHttpInfo(
     petId: bigint,
     server?: GetExternalPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
+  /**
+   * The `getMultiServerPetInfo` operation.
+   */
   getMultiServerPetInfo(
     petId: bigint,
     server?: GetMultiServerPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
+  /**
+   * The `getMultiServerPetInfo` operation with its status code, headers and body.
+   */
   getMultiServerPetInfoWithHttpInfo(
     petId: bigint,
     server?: GetMultiServerPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
+  /**
+   * The `getPetAvatar` operation.
+   */
   getPetAvatar(
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
+  /**
+   * The `getPetAvatar` operation with its status code, headers and body.
+   */
   getPetAvatarWithHttpInfo(
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>>;
+  /**
+   * The `getPetAvatarThumbnail` operation.
+   */
   getPetAvatarThumbnail(
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<Uint8Array>;
+  /**
+   * The `getPetAvatarThumbnail` operation with its status code, headers and body.
+   */
   getPetAvatarThumbnailWithHttpInfo(
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Uint8Array>>;
-  /** @deprecated This operation is deprecated. */
+  /**
+   * The `getPetById` operation.
+   * @deprecated This operation is deprecated.
+   */
   getPetById(
     petId: bigint,
     server?: GetPetByIdServer,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
-  /** @deprecated This operation is deprecated. */
+  /**
+   * The `getPetById` operation with its status code, headers and body.
+   * @deprecated This operation is deprecated.
+   */
   getPetByIdWithHttpInfo(
     petId: bigint,
     server?: GetPetByIdServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
+  /**
+   * The `getPetByName` operation.
+   */
   getPetByName(
     name: string,
     options: GetPetByNameOptions,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
+  /**
+   * The `getPetByName` operation with its status code, headers and body.
+   */
   getPetByNameWithHttpInfo(
     name: string,
     options: GetPetByNameOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
+  /**
+   * The `getPetByNote` operation.
+   */
   getPetByNote(
     options: GetPetByNoteOptions,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
+  /**
+   * The `getPetByNote` operation with its status code, headers and body.
+   */
   getPetByNoteWithHttpInfo(
     options: GetPetByNoteOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
+  /**
+   * The `getPetPassport` operation.
+   */
   getPetPassport(
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<PetPassport>;
+  /**
+   * The `getPetPassport` operation with its status code, headers and body.
+   */
   getPetPassportWithHttpInfo(
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetPassport>>;
+  /**
+   * The `getPetPhoto` operation.
+   */
   getPetPhoto(
     petId: bigint,
     photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
+  /**
+   * The `getPetPhoto` operation with its status code, headers and body.
+   */
   getPetPhotoWithHttpInfo(
     petId: bigint,
     photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>>;
+  /**
+   * The `getPetPhotoJpeg` operation.
+   */
   getPetPhotoJpeg(
     petId: bigint,
     photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
+  /**
+   * The `getPetPhotoJpeg` operation with its status code, headers and body.
+   */
   getPetPhotoJpegWithHttpInfo(
     petId: bigint,
     photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>>;
+  /**
+   * The `getPetPhotoPng` operation.
+   */
   getPetPhotoPng(
     petId: bigint,
     photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
+  /**
+   * The `getPetPhotoPng` operation with its status code, headers and body.
+   */
   getPetPhotoPngWithHttpInfo(
     petId: bigint,
     photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>>;
+  /**
+   * The `getPetSummary` operation.
+   */
   getPetSummary(
     petId: bigint,
     asOf: string | Date,
     options: GetPetSummaryOptions,
     requestOptions?: RequestOptions,
   ): Promise<string>;
+  /**
+   * The `getPetSummary` operation with its status code, headers and body.
+   */
   getPetSummaryWithHttpInfo(
     petId: bigint,
     asOf: string | Date,
     options: GetPetSummaryOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<string>>;
+  /**
+   * The `getPetTag` operation.
+   */
   getPetTag(
     petId: bigint,
     tagName: string,
     options?: GetPetTagOptions,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
+  /**
+   * The `getPetTag` operation with its status code, headers and body.
+   */
   getPetTagWithHttpInfo(
     petId: bigint,
     tagName: string,
     options?: GetPetTagOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
+  /**
+   * The `getStagingPetInfo` operation.
+   */
   getStagingPetInfo(
     petId: bigint,
     server?: GetStagingPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
+  /**
+   * The `getStagingPetInfo` operation with its status code, headers and body.
+   */
   getStagingPetInfoWithHttpInfo(
     petId: bigint,
     server?: GetStagingPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
+  /**
+   * The `listPetArchive` operation.
+   */
   listPetArchive(
     options?: ListPetArchiveOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetArchivePage>;
+  /**
+   * The `listPetArchive` operation with its status code, headers and body.
+   */
   listPetArchiveWithHttpInfo(
     options?: ListPetArchiveOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetArchivePage>>;
+  /**
+   * The `listPetCatalog` operation.
+   */
   listPetCatalog(
     options?: ListPetCatalogOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetCatalogPage>;
+  /**
+   * The `listPetCatalog` operation with its status code, headers and body.
+   */
   listPetCatalogWithHttpInfo(
     options?: ListPetCatalogOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetCatalogPage>>;
+  /**
+   * The items of the `listPetCatalog` operation, read page by page.
+   */
   listPetCatalogPages(
     options?: ListPetCatalogOptions,
     requestOptions?: RequestOptions,
   ): Paginator<Pet, string>;
+  /**
+   * The `listPetEvents` operation.
+   */
   listPetEvents(
     options?: ListPetEventsOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetEventPage>;
+  /**
+   * The `listPetEvents` operation with its status code, headers and body.
+   */
   listPetEventsWithHttpInfo(
     options?: ListPetEventsOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetEventPage>>;
+  /**
+   * The items of the `listPetEvents` operation, read page by page.
+   */
   listPetEventsPages(
     options?: ListPetEventsOptions,
     requestOptions?: RequestOptions,
   ): Paginator<string, string>;
+  /**
+   * The `listPetFeed` operation.
+   */
   listPetFeed(
     options?: ListPetFeedOptions,
     requestOptions?: RequestOptions,
   ): Promise<Array<Pet>>;
+  /**
+   * The `listPetFeed` operation with its status code, headers and body.
+   */
   listPetFeedWithHttpInfo(
     options?: ListPetFeedOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Pet>>>;
+  /**
+   * The items of the `listPetFeed` operation, read page by page.
+   */
   listPetFeedPages(
     options?: ListPetFeedOptions,
     requestOptions?: RequestOptions,
   ): Paginator<Pet, never>;
+  /**
+   * The `listPetMatches` operation.
+   */
   listPetMatches(
     options?: ListPetMatchesOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetMatchPage>;
+  /**
+   * The `listPetMatches` operation with its status code, headers and body.
+   */
   listPetMatchesWithHttpInfo(
     options?: ListPetMatchesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetMatchPage>>;
+  /**
+   * The `listPetNextUrl` operation.
+   */
   listPetNextUrl(
     options?: ListPetNextUrlOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetNextUrlPage>;
+  /**
+   * The `listPetNextUrl` operation with its status code, headers and body.
+   */
   listPetNextUrlWithHttpInfo(
     options?: ListPetNextUrlOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetNextUrlPage>>;
+  /**
+   * The items of the `listPetNextUrl` operation, read page by page.
+   */
   listPetNextUrlPages(
     options?: ListPetNextUrlOptions,
     requestOptions?: RequestOptions,
   ): Paginator<Pet, never>;
+  /**
+   * The `listPetNotes` operation.
+   */
   listPetNotes(
     options?: ListPetNotesOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetNotePage>;
+  /**
+   * The `listPetNotes` operation with its status code, headers and body.
+   */
   listPetNotesWithHttpInfo(
     options?: ListPetNotesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetNotePage>>;
+  /**
+   * The items of the `listPetNotes` operation, read page by page.
+   */
   listPetNotesPages(
     options?: ListPetNotesOptions,
     requestOptions?: RequestOptions,
   ): Paginator<string, string>;
+  /**
+   * The `listPetOffsets` operation.
+   */
   listPetOffsets(
     options?: ListPetOffsetsOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetOffsetPage>;
+  /**
+   * The `listPetOffsets` operation with its status code, headers and body.
+   */
   listPetOffsetsWithHttpInfo(
     options?: ListPetOffsetsOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetOffsetPage>>;
+  /**
+   * The items of the `listPetOffsets` operation, read page by page.
+   */
   listPetOffsetsPages(
     options?: ListPetOffsetsOptions,
     requestOptions?: RequestOptions,
   ): Paginator<Pet, number>;
+  /**
+   * The `listPetPageNumbers` operation.
+   */
   listPetPageNumbers(
     options?: ListPetPageNumbersOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetPageNumberPage>;
+  /**
+   * The `listPetPageNumbers` operation with its status code, headers and body.
+   */
   listPetPageNumbersWithHttpInfo(
     options?: ListPetPageNumbersOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetPageNumberPage>>;
+  /**
+   * The items of the `listPetPageNumbers` operation, read page by page.
+   */
   listPetPageNumbersPages(
     options?: ListPetPageNumbersOptions,
     requestOptions?: RequestOptions,
   ): Paginator<Pet, number>;
+  /**
+   * The `listPetsAfter` operation.
+   */
   listPetsAfter(
     options?: ListPetsAfterOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetAfterPage>;
+  /**
+   * The `listPetsAfter` operation with its status code, headers and body.
+   */
   listPetsAfterWithHttpInfo(
     options?: ListPetsAfterOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetAfterPage>>;
+  /**
+   * The items of the `listPetsAfter` operation, read page by page.
+   */
   listPetsAfterPages(
     options?: ListPetsAfterOptions,
     requestOptions?: RequestOptions,
   ): Paginator<Pet, string>;
+  /**
+   * The `postNote` operation.
+   */
   postNote(
     postNoteRequest: DeepInput<PostNoteRequest>,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `postNote` operation with its status code, headers and body.
+   */
   postNoteWithHttpInfo(
     postNoteRequest: DeepInput<PostNoteRequest>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `postNoteXml` operation.
+   */
   postNoteXml(
     postNoteRequest: DeepInput<PostNoteRequest>,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `postNoteXml` operation with its status code, headers and body.
+   */
   postNoteXmlWithHttpInfo(
     postNoteRequest: DeepInput<PostNoteRequest>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `readPetAsMachine` operation.
+   */
   readPetAsMachine(
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
+  /**
+   * The `readPetAsMachine` operation with its status code, headers and body.
+   */
   readPetAsMachineWithHttpInfo(
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
+  /**
+   * The `recordPetCatalogEntry` operation.
+   */
   recordPetCatalogEntry(
     petId: bigint,
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `recordPetCatalogEntry` operation with its status code, headers and body.
+   */
   recordPetCatalogEntryWithHttpInfo(
     petId: bigint,
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `registerPetWebhook` operation.
+   */
   registerPetWebhook(
     petId: bigint,
     options: RegisterPetWebhookOptions,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `registerPetWebhook` operation with its status code, headers and body.
+   */
   registerPetWebhookWithHttpInfo(
     petId: bigint,
     options: RegisterPetWebhookOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `schedulePetReminder` operation.
+   */
   schedulePetReminder(
     petId: bigint,
     options: SchedulePetReminderOptions,
     petLabel?: DeepInput<PetLabel>,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `schedulePetReminder` operation with its status code, headers and body.
+   */
   schedulePetReminderWithHttpInfo(
     petId: bigint,
     options: SchedulePetReminderOptions,
     petLabel?: DeepInput<PetLabel>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `searchPetsByOwner` operation.
+   */
   searchPetsByOwner(
     options: SearchPetsByOwnerOptions,
     requestOptions?: RequestOptions,
   ): Promise<PetNotePage>;
+  /**
+   * The `searchPetsByOwner` operation with its status code, headers and body.
+   */
   searchPetsByOwnerWithHttpInfo(
     options: SearchPetsByOwnerOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetNotePage>>;
+  /**
+   * The items of the `searchPetsByOwner` operation, read page by page.
+   */
   searchPetsByOwnerPages(
     options: SearchPetsByOwnerOptions,
     requestOptions?: RequestOptions,
   ): Paginator<string, string>;
+  /**
+   * The `setPetAvatar` operation.
+   */
   setPetAvatar(
     petId: bigint,
     setPetAvatarRequest: DeepInput<SetPetAvatarRequest>,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `setPetAvatar` operation with its status code, headers and body.
+   */
   setPetAvatarWithHttpInfo(
     petId: bigint,
     setPetAvatarRequest: DeepInput<SetPetAvatarRequest>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `setPetAvatarJpeg` operation.
+   */
   setPetAvatarJpeg(
     petId: bigint,
     body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `setPetAvatarJpeg` operation with its status code, headers and body.
+   */
   setPetAvatarJpegWithHttpInfo(
     petId: bigint,
     body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `setPetAvatarPng` operation.
+   */
   setPetAvatarPng(
     petId: bigint,
     body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `setPetAvatarPng` operation with its status code, headers and body.
+   */
   setPetAvatarPngWithHttpInfo(
     petId: bigint,
     body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `setPetAvatarThumbnail` operation.
+   */
   setPetAvatarThumbnail(
     petId: bigint,
     setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `setPetAvatarThumbnail` operation with its status code, headers and body.
+   */
   setPetAvatarThumbnailWithHttpInfo(
     petId: bigint,
     setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `setPetPreferences` operation.
+   */
   setPetPreferences(
     petId: bigint,
     options: SetPetPreferencesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse>;
+  /**
+   * The `setPetPreferences` operation with its status code, headers and body.
+   */
   setPetPreferencesWithHttpInfo(
     petId: bigint,
     options: SetPetPreferencesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
+  /**
+   * The `updatePet` operation.
+   */
   updatePet(
     petId: bigint,
     pet: DeepInput<Pet>,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
+  /**
+   * The `updatePet` operation with its status code, headers and body.
+   */
   updatePetWithHttpInfo(
     petId: bigint,
     pet: DeepInput<Pet>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
+  /**
+   * The `updatePetProfile` operation.
+   */
   updatePetProfile(
     petId: bigint,
     petProfileUpdate: DeepInput<PetProfileUpdate>,
     requestOptions?: RequestOptions,
   ): Promise<void>;
+  /**
+   * The `updatePetProfile` operation with its status code, headers and body.
+   */
   updatePetProfileWithHttpInfo(
     petId: bigint,
     petProfileUpdate: DeepInput<PetProfileUpdate>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  /**
+   * The `uploadPetCertificate` operation.
+   */
   uploadPetCertificate(
     petId: bigint,
     options: UploadPetCertificateOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse>;
+  /**
+   * The `uploadPetCertificate` operation with its status code, headers and body.
+   */
   uploadPetCertificateWithHttpInfo(
     petId: bigint,
     options: UploadPetCertificateOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
+  /**
+   * The `uploadPetDocument` operation.
+   */
   uploadPetDocument(
     petId: bigint,
     options: UploadPetDocumentOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse>;
+  /**
+   * The `uploadPetDocument` operation with its status code, headers and body.
+   */
   uploadPetDocumentWithHttpInfo(
     petId: bigint,
     options: UploadPetDocumentOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
+  /**
+   * The `uploadPetDocumentOctet` operation.
+   */
   uploadPetDocumentOctet(
     petId: bigint,
     body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse>;
+  /**
+   * The `uploadPetDocumentOctet` operation with its status code, headers and body.
+   */
   uploadPetDocumentOctetWithHttpInfo(
     petId: bigint,
     body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
+  /**
+   * The `uploadPetScan` operation.
+   */
   uploadPetScan(
     petId: bigint,
     body: BodySource,
     requestContentType?: string,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
+  /**
+   * The `uploadPetScan` operation with its status code, headers and body.
+   */
   uploadPetScanWithHttpInfo(
     petId: bigint,
     body: BodySource,
@@ -830,7 +1187,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Add a new pet to the store
    * @param pet Create a new pet in the store (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
@@ -856,8 +1213,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Add a new pet to the store (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Add a new pet to the store, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    */
@@ -899,7 +1256,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
    * @param petId  (required)
    * @param petLabel  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -912,8 +1269,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Add a label to a pet (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Add a label to a pet, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -973,9 +1330,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Add a label to a pet
    * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
    * @param petId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.label The label text. (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -988,8 +1345,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Add a label to a pet (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Add a label to a pet, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -1053,10 +1410,10 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Add photos to the pet's gallery
    * Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
    * @param petId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.files  (required)
    * @param options.metadata  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<Photo>
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -1087,8 +1444,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Add photos to the pet's gallery (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Add photos to the pet's gallery, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -1164,7 +1521,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Record a treatment for a pet
    * @param petId  (required)
    * @param petTreatment  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetTreatment
    * @throws {ApiException} if fails to make API call
    */
@@ -1194,8 +1551,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Record a treatment for a pet (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Record a treatment for a pet, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async addPetTreatmentWithHttpInfo(
@@ -1253,10 +1610,10 @@ export class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Appends a note to a pet, where every option is optional and the body is a form
    * @param petId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.note  (optional)
    * @param options.pinned  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async appendPetNote(
@@ -1268,8 +1625,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Appends a note to a pet, where every option is optional and the body is a form (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async appendPetNoteWithHttpInfo(
@@ -1330,10 +1687,10 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Attach files in a multipart/mixed request
    * Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
    * @param petId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.file  (required)
    * @param options.caption  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
    */
@@ -1363,8 +1720,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Attach files in a multipart/mixed request (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Attach files in a multipart/mixed request, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async attachPetFilesWithHttpInfo(
@@ -1434,10 +1791,10 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Upload an image whose content type the caller chooses
    * The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
    * @param petId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.image  (required)
    * @param options.note  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
    */
@@ -1467,8 +1824,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Upload an image whose content type the caller chooses (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Upload an image whose content type the caller chooses, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async attachPetImageWithHttpInfo(
@@ -1549,7 +1906,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Create an adoption request
    * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
    * @param adoption  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Adoption
    * @throws {ApiException} if fails to make API call
    */
@@ -1577,8 +1934,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Create an adoption request (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Create an adoption request, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async createAdoptionWithHttpInfo(
@@ -1620,9 +1977,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Deletes a pet
    * Requires the OAuth scopes `pets:write` of `machineAuth`.
    * @param petId Pet id to delete (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.apiKey Session cookie used for authentication (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    */
@@ -1635,8 +1992,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Deletes a pet (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Deletes a pet, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    */
@@ -1714,7 +2071,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
    * @param petId  (required)
    * @param documentId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ByteStream
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -1746,8 +2103,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Download a vet document (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Download a vet document, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -1816,7 +2173,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
   /**
    * List pets born on a given date
    * @param bornOn Date of birth to match (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<Pet>
    * @throws {ApiException} if fails to make API call
    */
@@ -1844,8 +2201,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * List pets born on a given date (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * List pets born on a given date, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async findPetsBornOnWithHttpInfo(
@@ -1895,15 +2252,13 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Finds Pets by status
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.status Status values that need to be considered for filter (optional) (deprecated)
-   * @example options.status: Available only - available
-   * @example options.status: Sold pets - sold
    * @param options.filter Filter criteria as key-value pairs (optional)
    * @param options.bornAfter Only return pets born on or after this date (optional)
    * @param options.n2ndPage  (optional)
    * @param options.reportDate Reference date for the report (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<Pet>
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
@@ -1934,11 +2289,12 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Finds Pets by status (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Finds Pets by status, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @deprecated This operation is deprecated.
+   * @see {@link https://example.com/docs/filtering} Find out more about filtering
    */
   async findPetsByStatusWithHttpInfo(
     options?: FindPetsByStatusOptions,
@@ -2030,8 +2386,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get external pet info
    * @param petId  (required)
-   * @param server the server to send the request to, or null for the default
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param server The server to send the request to, or undefined for the default.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    */
@@ -2061,8 +2417,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get external pet info (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Get external pet info, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getExternalPetInfoWithHttpInfo(
@@ -2118,8 +2474,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get multi-server pet info
    * @param petId  (required)
-   * @param server the server to send the request to, or null for the default
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param server The server to send the request to, or undefined for the default.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    */
@@ -2150,8 +2506,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get multi-server pet info (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Get multi-server pet info, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getMultiServerPetInfoWithHttpInfo(
@@ -2208,7 +2564,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Get the pet's profile photo
    * Returns the raw image bytes of the pet's current avatar.
    * @param petId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ByteStream
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -2237,8 +2593,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get the pet's profile photo (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Get the pet's profile photo, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -2289,7 +2645,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Get the pet's avatar thumbnail as base64
    * Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
    * @param petId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Uint8Array
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -2316,8 +2672,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get the pet's avatar thumbnail as base64 (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Get the pet's avatar thumbnail as base64, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -2357,7 +2713,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
       (json: unknown) => ObjectSerializer.decodeBase64(json as string),
       this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
       false,
-      "model",
+      "byte",
       "getPetAvatarThumbnail",
       requestOptions,
       undefined,
@@ -2370,11 +2726,11 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Find pet by ID
    * Returns a single pet
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes. (required)
-   * @example petId: Small breed ID - 1
-   * @example petId: Large breed ID - 42
-   * @example petId: Any id of a list kept in C:\users\Nina or under *\/* - 7
-   * @param server the server to send the request to, or null for the default
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @example petId: Small breed ID (A common small-breed pet identifier) - 1
+   * @example petId: Large breed ID (A common large-breed pet identifier) - 42
+   * @example petId: Any id of a list kept in C:\users\Nina or under *\/* (An id read from C:\users\Nina, whatever the type *\/* is) - 7
+   * @param server The server to send the request to, or undefined for the default.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
@@ -2407,8 +2763,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Find pet by ID (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Find pet by ID, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @throws NotFoundException on HTTP 404
@@ -2467,10 +2823,10 @@ export class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Look up a pet by name (simple string path param + required query)
    * @param name  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.category  (required)
    * @param options.xCorrelationId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    */
@@ -2500,8 +2856,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Look up a pet by name (simple string path param + required query) (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Look up a pet by name (simple string path param + required query), with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getPetByNameWithHttpInfo(
@@ -2587,10 +2943,10 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Look up a pet by note (required query parameters whose value may be null)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.note  (required)
    * @param options.rank  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    */
@@ -2618,8 +2974,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Look up a pet by note (required query parameters whose value may be null) (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getPetByNoteWithHttpInfo(
@@ -2690,7 +3046,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Get the pet's passport
    * Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
    * @param petId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetPassport
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -2719,8 +3075,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get the pet's passport (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Get the pet's passport, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -2774,7 +3130,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
    * @param petId  (required)
    * @param photoId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ByteStream
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -2805,8 +3161,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get a photo or its metadata (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Get a photo or its metadata, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -2877,7 +3233,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
    * @param petId  (required)
    * @param photoId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ByteStream
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -2908,8 +3264,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get a photo or its metadata (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Get a photo or its metadata, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -2980,7 +3336,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
    * @param petId  (required)
    * @param photoId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ByteStream
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -3011,8 +3367,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get a photo or its metadata (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Get a photo or its metadata, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -3086,10 +3442,10 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * hello
    * @param petId  (required)
    * @param asOf Summary date, sent as a matrix-style path segment (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.days Extra dates to summarise (optional)
    * @param options.session Session token: \"a<b>\" & it's required (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return string
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -3122,8 +3478,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get a <plain> \"text\" summary & it's short (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Get a <plain> \"text\" summary & it's short, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -3236,7 +3592,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Get a tag for a pet
    * @param petId  (required)
    * @param tagName  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.colors  (optional)
    * @param options.sizes  (optional)
    * @param options.filter  (optional)
@@ -3247,7 +3603,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @param options.fingerprint Opaque bytes, base64 on the wire (OAS format byte) (optional)
    * @param options.xCriteria  (optional)
    * @param options.xFingerprint  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    */
@@ -3279,8 +3635,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get a tag for a pet (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Get a tag for a pet, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getPetTagWithHttpInfo(
@@ -3478,8 +3834,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get staging pet info
    * @param petId  (required)
-   * @param server the server to send the request to, or null for the default
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param server The server to send the request to, or undefined for the default.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    */
@@ -3509,8 +3865,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get staging pet info (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Get staging pet info, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async getStagingPetInfoWithHttpInfo(
@@ -3565,9 +3921,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Lists archived pets; it looks paged, and the generator option says it is not
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.cursor  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetArchivePage
    * @throws {ApiException} if fails to make API call
    */
@@ -3595,8 +3951,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Lists archived pets; it looks paged, and the generator option says it is not (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetArchiveWithHttpInfo(
@@ -3642,11 +3998,11 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Lists the pet catalog one page at a time with a next-cursor token
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.bucket Bucket to filter the catalog by, an integer enum with non-contiguous values (optional)
    * @param options.limit The number of pets on a page (optional)
    * @param options.cursor Where to continue, as returned in next_cursor of the previous page (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetCatalogPage
    * @throws {ApiException} if fails to make API call
    */
@@ -3674,8 +4030,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Lists the pet catalog one page at a time with a next-cursor token (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetCatalogWithHttpInfo(
@@ -3757,7 +4113,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * list starts, and the page after each one is requested with the `next_cursor`
    * it returned.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
    * @returns the paginator over the items
    */
@@ -3781,9 +4137,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Lists pet events; only the generator option says it is paged
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.since  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetEventPage
    * @throws {ApiException} if fails to make API call
    */
@@ -3811,8 +4167,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Lists pet events; only the generator option says it is paged (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Lists pet events; only the generator option says it is paged, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetEventsWithHttpInfo(
@@ -3866,7 +4222,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * list starts, and the page after each one is requested with the `upto`
    * it returned.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
    * @returns the paginator over the items
    */
@@ -3890,9 +4246,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Lists the pet feed one page at a time with a Link header
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.limit The number of pets on a page (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Array<Pet>
    * @throws {ApiException} if fails to make API call
    */
@@ -3920,8 +4276,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Lists the pet feed one page at a time with a Link header (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetFeedWithHttpInfo(
@@ -3990,7 +4346,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * The page after each one is the `rel="next"` link of its `Link` header, followed only within
    * the origin of the client.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
    * @returns the paginator over the items
    */
@@ -4008,9 +4364,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Finds pets and their owners; two lists make it ambiguous, so it is not paged
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.cursor  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetMatchPage
    * @throws {ApiException} if fails to make API call
    */
@@ -4038,8 +4394,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Finds pets and their owners; two lists make it ambiguous, so it is not paged (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetMatchesWithHttpInfo(
@@ -4085,9 +4441,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Lists pets with the URL of the next page in the body
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.limit The number of pets on a page (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetNextUrlPage
    * @throws {ApiException} if fails to make API call
    */
@@ -4115,8 +4471,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Lists pets with the URL of the next page in the body (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Lists pets with the URL of the next page in the body, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetNextUrlWithHttpInfo(
@@ -4185,7 +4541,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * The page after each one is the URL in its `next_url`
    * property, followed only within the origin of the client.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
    * @returns the paginator over the items
    */
@@ -4204,9 +4560,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.pos  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetNotePage
    * @throws {ApiException} if fails to make API call
    */
@@ -4234,8 +4590,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetNotesWithHttpInfo(
@@ -4289,7 +4645,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * list starts, and the page after each one is requested with the `following`
    * it returned.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
    * @returns the paginator over the items
    */
@@ -4313,10 +4669,10 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Lists pets by offset and limit; the list ends on an empty page
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.offset The offset of the first pet on the page (optional)
    * @param options.limit The number of pets on a page (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetOffsetPage
    * @throws {ApiException} if fails to make API call
    */
@@ -4344,8 +4700,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Lists pets by offset and limit; the list ends on an empty page (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetOffsetsWithHttpInfo(
@@ -4413,7 +4769,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * first item, and each page after one is requested at the offset past the items it received. The list
    * ends on an empty page or when its `has_more` is false.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
    * @returns the paginator over the items
    */
@@ -4436,10 +4792,10 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Lists pets one numbered page at a time; the list ends on an empty page
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.page The number of the page, from 1 (optional)
    * @param options.perPage The number of pets on a page (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetPageNumberPage
    * @throws {ApiException} if fails to make API call
    */
@@ -4467,8 +4823,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Lists pets one numbered page at a time; the list ends on an empty page (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetPageNumbersWithHttpInfo(
@@ -4536,7 +4892,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * the first request, and each page after one is requested with the next page number. The list ends on
    * an empty page or when its `has_more` is false.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
    * @returns the paginator over the items
    */
@@ -4559,10 +4915,10 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Lists pets after the id of the last one; the has_more flag says when the list ends
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.startingAfter The id of the last pet of the previous page (optional)
    * @param options.limit The number of pets on a page (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetAfterPage
    * @throws {ApiException} if fails to make API call
    */
@@ -4590,8 +4946,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Lists pets after the id of the last one; the has_more flag says when the list ends (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async listPetsAfterWithHttpInfo(
@@ -4659,7 +5015,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * list starts, the page after each one is requested with the `last_id`
    * it returned, and the list ends when its `has_more` is false.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
    * @returns the paginator over the items
    */
@@ -4684,7 +5040,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Post a note in either JSON or XML
    * @param postNoteRequest  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async postNote(
@@ -4695,8 +5051,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Post a note in either JSON or XML (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Post a note in either JSON or XML, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async postNoteWithHttpInfo(
@@ -4735,7 +5091,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Post a note in either JSON or XML
    * @param postNoteRequest  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async postNoteXml(
@@ -4746,8 +5102,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Post a note in either JSON or XML (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Post a note in either JSON or XML, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async postNoteXmlWithHttpInfo(
@@ -4788,7 +5144,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
    * Requires the OAuth scopes `pets:read` of `machineAuth`.
    * @param petId  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -4817,8 +5173,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Reads a pet as a machine client (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Reads a pet as a machine client, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -4871,7 +5227,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
    * @param petId  (required)
    * @param petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async recordPetCatalogEntry(
@@ -4887,8 +5243,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async recordPetCatalogEntryWithHttpInfo(
@@ -4949,11 +5305,11 @@ export class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Registers a callback for a pet, with a uri query parameter and a required uri form field
    * @param petId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.callbackUri  (required)
    * @param options.filter  (optional)
    * @param options.url  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async registerPetWebhook(
@@ -4965,8 +5321,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Registers a callback for a pet, with a uri query parameter and a required uri form field (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async registerPetWebhookWithHttpInfo(
@@ -5062,10 +5418,10 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Schedule a reminder for a pet
    * @param petId  (required)
    * @param petLabel  (optional)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.snoozeMinutes  (optional)
    * @param options.channel  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -5084,8 +5440,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Schedule a reminder for a pet (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Schedule a reminder for a pet, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -5172,16 +5528,13 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Searches pets by owner; a required query sits beside optional array filters, and the list is paged
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.owner The owner of the pets to search for; a manager is written `\"the boss\"` in the records. (required)
-   * @example options.owner: Example - Ada
    * @param options.tags Tags the pets must carry. (optional)
-   * @example options.tags: Example - ["red","blue"]
    * @param options.ids Pet ids to match. (optional)
-   * @example options.ids: Example - [1,2,3]
    * @param options.owners Tag objects the pets must match. (optional)
    * @param options.cursor  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return PetNotePage
    * @throws {ApiException} if fails to make API call
    */
@@ -5209,8 +5562,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Searches pets by owner; a required query sits beside optional array filters, and the list is paged (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async searchPetsByOwnerWithHttpInfo(
@@ -5325,7 +5678,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * list starts, and the page after each one is requested with the `following`
    * it returned.
    *
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to each page
    * @returns the paginator over the items
    */
@@ -5352,7 +5705,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
    * @param petId  (required)
    * @param setPetAvatarRequest  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -5369,8 +5722,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Set the pet's profile photo (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Set the pet's profile photo, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -5431,7 +5784,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
    * @param petId  (required)
    * @param body  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -5444,8 +5797,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Set the pet's profile photo (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Set the pet's profile photo, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -5505,7 +5858,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
    * @param petId  (required)
    * @param body  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -5518,8 +5871,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Set the pet's profile photo (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Set the pet's profile photo, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -5579,7 +5932,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
    * @param petId  (required)
    * @param setPetAvatarThumbnailRequest  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -5596,8 +5949,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Set the pet's avatar thumbnail as base64 (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Set the pet's avatar thumbnail as base64, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -5657,7 +6010,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Update a pet's notification preferences
    * Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
    * @param petId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.nickname  (required)
    * @param options.tags  (optional)
    * @param options.note  (optional)
@@ -5671,7 +6024,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @param options.aliases  (optional)
    * @param options.limits  (optional)
    * @param options.labels  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -5702,8 +6055,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Update a pet's notification preferences (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Update a pet's notification preferences, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -5831,7 +6184,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Update an existing pet
    * @param petId ID of pet to update (required)
    * @param pet Pet object that needs to be updated (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return Pet
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
@@ -5863,8 +6216,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Update an existing pet (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Update an existing pet, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @throws NotFoundException on HTTP 404
@@ -5926,7 +6279,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * A property that is left out keeps its value, and a property that is null is cleared.
    * @param petId ID of the pet to update (required)
    * @param petProfileUpdate  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async updatePetProfile(
@@ -5942,8 +6295,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Update a part of a pet's profile (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Update a part of a pet's profile, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    */
   async updatePetProfileWithHttpInfo(
@@ -6002,9 +6355,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Upload the pet's adoption certificate
    * Attaches a single adoption certificate document. No metadata fields are required alongside the file.
    * @param petId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.file  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -6036,8 +6389,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Upload the pet's adoption certificate (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Upload the pet's adoption certificate, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -6101,7 +6454,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Attach a vet document or health record
    * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
    * @param petId  (required)
-   * @param options options for query, header, form, and cookie parameters
+   * @param options The query, header, form and cookie parameters.
    * @param options.file  (required)
    * @param options.documentType  (optional)
    * @param options.notes  (optional)
@@ -6109,7 +6462,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @param options.pageCount  (optional)
    * @param options.takenAt  (optional)
    * @param options.swatch  (optional)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -6140,8 +6493,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Attach a vet document or health record (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Attach a vet document or health record, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -6224,7 +6577,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
    * @param petId  (required)
    * @param body  (required)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -6256,8 +6609,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Attach a vet document or health record (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Attach a vet document or health record, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
@@ -6318,7 +6671,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @param petId  (required)
    * @param body The scanned paperwork (required)
    * @param requestContentType optional request Content-Type; one of image/*. Defaults to the first declared type (application/octet-stream) when omitted.
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @return ByteStream
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
@@ -6351,8 +6704,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Upload a scan of the pet's paperwork (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers`, `rawQuery` and `rawBody` apply to this call only
+   * Upload a scan of the pet's paperwork, with its status code, headers and body.
+   * @param requestOptions The per-call timeout, retry count, headers and raw query. `signal` cancels the call, and `rawBody` adds fields to its body.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */

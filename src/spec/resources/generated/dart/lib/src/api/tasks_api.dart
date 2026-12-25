@@ -19,8 +19,10 @@ import 'options/get_current_task_options.dart';
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
 abstract interface class TasksApiInterface {
+  /// The `getCurrentTask` operation.
   Future<Task> getCurrentTask(GetCurrentTaskOptions? options);
 
+  /// The `getCurrentTask` operation with its status code, headers and body.
   Future<ApiResult<Task>> getCurrentTaskWithHttpInfo(
     GetCurrentTaskOptions? options,
   );
@@ -35,7 +37,7 @@ class TasksApi extends BaseApi implements TasksApiInterface {
     super.schemeAuthenticators,
   });
 
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<Task> getCurrentTask(GetCurrentTaskOptions? options) async {
     final result = await getCurrentTaskWithHttpInfo(options);
@@ -57,7 +59,7 @@ class TasksApi extends BaseApi implements TasksApiInterface {
     return data;
   }
 
-  /// Performs the getCurrentTask operation and returns the full API result.
+  /// The getCurrentTask operation, with its status code, headers and body.
   @override
   Future<ApiResult<Task>> getCurrentTaskWithHttpInfo(
     GetCurrentTaskOptions? options,

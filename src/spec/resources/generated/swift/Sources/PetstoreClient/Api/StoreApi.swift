@@ -42,7 +42,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Audit the shelves, answering with the slots or with a task that was accepted
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func auditShelves(options: AuditShelvesOptions? = nil) async throws -> AuditShelvesResponse
   {
     let result = try await auditShelvesWithHTTPInfo(options: options)
@@ -57,7 +57,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the auditShelves operation and returns the full API result.
+  /// Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
   public func auditShelvesWithHTTPInfo(options: AuditShelvesOptions? = nil) async throws
     -> ApiResult<AuditShelvesResponse>
   {
@@ -129,13 +129,13 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Checks the ticket audit log
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func auditr153(options: AUDITR153Options? = nil) async throws {
     let result = try await auditr153WithHTTPInfo(options: options)
     _ = result
   }
 
-  /// Performs the auditr153 operation and returns the full API result.
+  /// Checks the ticket audit log, with its status code, headers and body.
   public func auditr153WithHTTPInfo(options: AUDITR153Options? = nil) async throws -> ApiResult<
     Void
   > {
@@ -173,7 +173,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Count the shelves, answering with the counts or with a task that was accepted
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func countShelves(options: CountShelvesOptions? = nil) async throws -> CountShelvesResponse
   {
     let result = try await countShelvesWithHTTPInfo(options: options)
@@ -188,7 +188,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the countShelves operation and returns the full API result.
+  /// Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
   public func countShelvesWithHTTPInfo(options: CountShelvesOptions? = nil) async throws
     -> ApiResult<CountShelvesResponse>
   {
@@ -261,7 +261,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - account: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func createAccount(account: Account, options: CreateAccountOptions? = nil) async throws
     -> Account
   {
@@ -277,7 +277,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the createAccount operation and returns the full API result.
+  /// Create an account, with its status code, headers and body.
   public func createAccountWithHTTPInfo(account: Account, options: CreateAccountOptions? = nil)
     async throws -> ApiResult<Account>
   {
@@ -315,8 +315,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Delete purchase order by ID
   ///
   /// - Parameters:
-  ///   - orderId: ID of the order to delete
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - orderId: ID of the order to delete (required)
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -326,7 +326,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the deleteOrder operation and returns the full API result.
+  /// Delete purchase order by ID, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -375,7 +375,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Exports every order as JSON Lines, with an item schema beside the array schema
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func exportOrderLinesStream(
     options: ExportOrderLinesOptions? = nil, streamOptions: StreamOptions? = nil
@@ -416,7 +416,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Exports every order as a multipart/mixed body, one order per part
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func exportOrderPartsStream(
     options: ExportOrderPartsOptions? = nil, streamOptions: StreamOptions? = nil
@@ -457,7 +457,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Exports every order as JSON Lines
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func exportOrdersStream(
     options: ExportOrdersOptions? = nil, streamOptions: StreamOptions? = nil
@@ -498,7 +498,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Exports every order as a JSON text sequence
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func exportOrdersSequenceStream(
     options: ExportOrdersSequenceOptions? = nil, streamOptions: StreamOptions? = nil
@@ -537,10 +537,98 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
   }
 
+  /// Export the shelves, answering with the file or with the receipt of an export that was accepted
+  ///
+  /// - Parameters:
+  ///   - options: The per-call timeout, retry count, headers and raw query.
+  public func exportShelves(options: ExportShelvesOptions? = nil) async throws
+    -> ExportShelvesResponse
+  {
+    let result = try await exportShelvesWithHTTPInfo(options: options)
+    guard let data = result.data else {
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: "Expected a response body for exportShelves but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+  public func exportShelvesWithHTTPInfo(options: ExportShelvesOptions? = nil) async throws
+    -> ApiResult<ExportShelvesResponse>
+  {
+
+    let path = "/store/shelf-export"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/octet-stream", "application/json"],
+      contentType: "application/json",
+      returnType: "ExportShelvesResponse",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.exportShelves",
+      operationId: "exportShelves",
+      urlTemplate: "/store/shelf-export",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      rawBodyFields: options?.rawBody
+    )
+
+    /* Several 2xx responses with different schemas: the body is read as the
+     * schema of the status that arrived. */
+    return try await invokeAPIForResult(params) {
+      (response: ApiHttpResponse) -> ExportShelvesResponse? in
+      switch response.statusCode {
+      case 200:
+        return try ObjectSerializer.deserialize(response.body, as: Data.self)
+          .map { ExportShelvesResponse($0) }
+      case 202:
+        return try ObjectSerializer.deserialize(response.body, as: ReservationReceipt.self)
+          .map { ExportShelvesResponse($0) }
+      default:
+        /* An undeclared success status takes the first success schema that
+         * decodes the body, in declaration order. */
+        var lastError: Error?
+        do {
+          if let value = try ObjectSerializer.deserialize(response.body, as: Data.self) {
+            return ExportShelvesResponse(value)
+          }
+        } catch {
+          lastError = error
+        }
+        do {
+          if let value = try ObjectSerializer.deserialize(
+            response.body, as: ReservationReceipt.self)
+          {
+            return ExportShelvesResponse(value)
+          }
+        } catch {
+          lastError = error
+        }
+        if let lastError { throw lastError }
+        return nil
+      }
+    }
+  }
+
   /// Returns the latest order change, or streams the changes as server-sent events
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func followOrders(options: FollowOrdersOptions? = nil) async throws -> Order {
     let result = try await followOrdersWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -554,7 +642,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the followOrders operation and returns the full API result.
+  /// Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
   public func followOrdersWithHTTPInfo(options: FollowOrdersOptions? = nil) async throws
     -> ApiResult<Order>
   {
@@ -592,7 +680,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns the latest order change, or streams the changes as server-sent events
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func followOrdersStream(
     options: FollowOrdersOptions? = nil, streamOptions: StreamOptions? = nil
@@ -634,7 +722,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// One security requirement that names two schemes, so a request carries both credentials.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getAuditTrail(options: GetAuditTrailOptions? = nil) async throws -> ApiResponse {
     let result = try await getAuditTrailWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -648,7 +736,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getAuditTrail operation and returns the full API result.
+  /// Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
   public func getAuditTrailWithHTTPInfo(options: GetAuditTrailOptions? = nil) async throws
     -> ApiResult<ApiResponse>
   {
@@ -687,7 +775,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - pathSwatch: The pathSwatch path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func getBySwatch(pathSwatch: Swatch, options: GetBySwatchOptions? = nil) async throws
     -> Category
   {
@@ -703,7 +791,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getBySwatch operation and returns the full API result.
+  /// Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
   public func getBySwatchWithHTTPInfo(pathSwatch: Swatch, options: GetBySwatchOptions? = nil)
     async throws -> ApiResult<Category>
   {
@@ -760,7 +848,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns a model exercising schema defaults on deserialize.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getDefaults(options: GetDefaultsOptions? = nil) async throws -> Defaults {
     let result = try await getDefaultsWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -774,7 +862,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getDefaults operation and returns the full API result.
+  /// Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
   public func getDefaultsWithHTTPInfo(options: GetDefaultsOptions? = nil) async throws -> ApiResult<
     Defaults
   > {
@@ -812,7 +900,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns a department (mutual-recursion codegen fixture).
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getDepartment(options: GetDepartmentOptions? = nil) async throws -> Department {
     let result = try await getDepartmentWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -826,7 +914,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getDepartment operation and returns the full API result.
+  /// Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
   public func getDepartmentWithHTTPInfo(options: GetDepartmentOptions? = nil) async throws
     -> ApiResult<Department>
   {
@@ -864,7 +952,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns categories grouped into an array of string-keyed maps.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getGroupedCategories(options: GetGroupedCategoriesOptions? = nil) async throws
     -> [[String: Category]]
   {
@@ -880,7 +968,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getGroupedCategories operation and returns the full API result.
+  /// Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
   public func getGroupedCategoriesWithHTTPInfo(options: GetGroupedCategoriesOptions? = nil)
     async throws -> ApiResult<[[String: Category]]>
   {
@@ -918,7 +1006,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns pet inventories by status
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getInventory(options: GetInventoryOptions? = nil) async throws -> [String: Int] {
     let result = try await getInventoryWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -932,7 +1020,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getInventory operation and returns the full API result.
+  /// Returns pet inventories by status, with its status code, headers and body.
   public func getInventoryWithHTTPInfo(options: GetInventoryOptions? = nil) async throws
     -> ApiResult<[String: Int]>
   {
@@ -973,7 +1061,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - accountId: The accountId path parameter.
   ///   - pathParam: The pathParam path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func getLedgerEntry(
     accountId: String, pathParam: String, options: GetLedgerEntryOptions? = nil
   ) async throws -> ApiResponse {
@@ -990,7 +1078,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getLedgerEntry operation and returns the full API result.
+  /// Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
   public func getLedgerEntryWithHTTPInfo(
     accountId: String, pathParam: String, options: GetLedgerEntryOptions? = nil
   ) async throws -> ApiResult<ApiResponse> {
@@ -1051,7 +1139,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns a matrix as an array of integer arrays.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getMatrix(options: GetMatrixOptions? = nil) async throws -> [[Int]] {
     let result = try await getMatrixWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1065,7 +1153,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getMatrix operation and returns the full API result.
+  /// Returns a matrix as an array of integer arrays, with its status code, headers and body.
   public func getMatrixWithHTTPInfo(options: GetMatrixOptions? = nil) async throws -> ApiResult<
     [[Int]]
   > {
@@ -1103,9 +1191,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Reads a memo from the server its path declares
   ///
   /// - Parameters:
-  ///   - memoId: The memo to address
-  ///   - server: Optional per-operation server override.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - memoId: The memo to address (required)
+  ///   - server: The server to send the request to, or nil for the default.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1138,7 +1226,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getMemo operation and returns the full API result.
+  /// Reads a memo from the server its path declares, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
@@ -1194,7 +1282,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Reads one exact decimal as the whole response body.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getNativeAmount(options: GetNativeAmountOptions? = nil) async throws -> ExactDecimal {
     let result = try await getNativeAmountWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1208,7 +1296,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getNativeAmount operation and returns the full API result.
+  /// Reads one exact decimal as the whole response body, with its status code, headers and body.
   public func getNativeAmountWithHTTPInfo(options: GetNativeAmountOptions? = nil) async throws
     -> ApiResult<ExactDecimal>
   {
@@ -1246,7 +1334,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Reads values of the formats the SDKs type natively.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func getNativeValues(options: GetNativeValuesOptions? = nil) async throws -> NativeValues {
     let result = try await getNativeValuesWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1260,7 +1348,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getNativeValues operation and returns the full API result.
+  /// Reads values of the formats the SDKs type natively, with its status code, headers and body.
   public func getNativeValuesWithHTTPInfo(options: GetNativeValuesOptions? = nil) async throws
     -> ApiResult<NativeValues>
   {
@@ -1334,8 +1422,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Find purchase order by ID
   ///
   /// - Parameters:
-  ///   - orderId: ID of order to return
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - orderId: ID of order to return (required)
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -1355,7 +1443,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getOrderById operation and returns the full API result.
+  /// Find purchase order by ID, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -1405,7 +1493,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - trackingId: The trackingId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions)
     async throws -> Order
   {
@@ -1422,7 +1510,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getOrderByTrackingId operation and returns the full API result.
+  /// Find purchase order by tracking id, with its status code, headers and body.
   public func getOrderByTrackingIdWithHTTPInfo(
     trackingId: UUID, options: GetOrderByTrackingIdOptions
   ) async throws -> ApiResult<Order> {
@@ -1483,7 +1571,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func getStockItem(options: GetStockItemOptions? = nil) async throws -> StockItem {
     let result = try await getStockItemWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1497,7 +1585,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getStockItem operation and returns the full API result.
+  /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
   public func getStockItemWithHTTPInfo(options: GetStockItemOptions? = nil) async throws
     -> ApiResult<StockItem>
   {
@@ -1541,7 +1629,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns a bare enum (value-type response codegen fixture).
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getSwatch(options: GetSwatchOptions? = nil) async throws -> Swatch {
     let result = try await getSwatchWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1555,7 +1643,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getSwatch operation and returns the full API result.
+  /// Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
   public func getSwatchWithHTTPInfo(options: GetSwatchOptions? = nil) async throws -> ApiResult<
     Swatch
   > {
@@ -1593,7 +1681,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns swatches grouped as an array of string-keyed enum maps.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getSwatchGroups(options: GetSwatchGroupsOptions? = nil) async throws -> [[String:
     Swatch]]
   {
@@ -1609,7 +1697,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getSwatchGroups operation and returns the full API result.
+  /// Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
   public func getSwatchGroupsWithHTTPInfo(options: GetSwatchGroupsOptions? = nil) async throws
     -> ApiResult<[[String: Swatch]]>
   {
@@ -1647,7 +1735,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns timestamps grouped as an array of string-keyed maps.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getTimestampGroups(options: GetTimestampGroupsOptions? = nil) async throws
     -> [[String: Date]]
   {
@@ -1663,7 +1751,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getTimestampGroups operation and returns the full API result.
+  /// Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
   public func getTimestampGroupsWithHTTPInfo(options: GetTimestampGroupsOptions? = nil) async throws
     -> ApiResult<[[String: Date]]>
   {
@@ -1701,7 +1789,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns a self-referential tree (recursive-type codegen fixture)
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func getTree(options: GetTreeOptions? = nil) async throws -> TreeNode {
     let result = try await getTreeWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1715,7 +1803,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getTree operation and returns the full API result.
+  /// Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
   public func getTreeWithHTTPInfo(options: GetTreeOptions? = nil) async throws -> ApiResult<
     TreeNode
   > {
@@ -1754,7 +1842,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - quote: The quote path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   ///
   /// Response 200 example: Example
   /// ```json
@@ -1773,7 +1861,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the getWorkspace operation and returns the full API result.
+  /// Reads a workspace, with its status code, headers and body.
   public func getWorkspaceWithHTTPInfo(quote: String, options: GetWorkspaceOptions) async throws
     -> ApiResult<Workspace>
   {
@@ -1831,8 +1919,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Revisions of one memo, read and changed with the less common HTTP methods.
   ///
   /// - Parameters:
-  ///   - memoId: The memo whose revisions are read or changed
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - memoId: The memo whose revisions are read or changed (required)
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// ### `memoId` — Example
   ///
@@ -1844,7 +1932,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the headMemo operation and returns the full API result.
+  /// Checks that a memo exists with a HEAD request, with its status code, headers and body.
   public func headMemoWithHTTPInfo(memoId: String, options: HeadMemoOptions? = nil) async throws
     -> ApiResult<Void>
   {
@@ -1890,7 +1978,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Reads a list of exact decimals as the whole response body.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func listNativeAmounts(options: ListNativeAmountsOptions? = nil) async throws
     -> [ExactDecimal]
   {
@@ -1906,7 +1994,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the listNativeAmounts operation and returns the full API result.
+  /// Reads a list of exact decimals as the whole response body, with its status code, headers and body.
   public func listNativeAmountsWithHTTPInfo(options: ListNativeAmountsOptions? = nil) async throws
     -> ApiResult<[ExactDecimal]>
   {
@@ -1944,7 +2032,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Looks an account up by a password-formatted query and header value
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func lookupAccount(options: LookupAccountOptions) async throws -> Account {
     let result = try await lookupAccountWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1958,7 +2046,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the lookupAccount operation and returns the full API result.
+  /// Looks an account up by a password-formatted query and header value, with its status code, headers and body.
   public func lookupAccountWithHTTPInfo(options: LookupAccountOptions) async throws -> ApiResult<
     Account
   > {
@@ -2010,8 +2098,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Revisions of one memo, read and changed with the less common HTTP methods.
   ///
   /// - Parameters:
-  ///   - memoId: The memo whose revisions are read or changed
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - memoId: The memo whose revisions are read or changed (required)
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// ### `memoId` — Example
   ///
@@ -2023,7 +2111,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the optionsMemo operation and returns the full API result.
+  /// Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
   public func optionsMemoWithHTTPInfo(memoId: String, options: OptionsMemoOptions? = nil)
     async throws -> ApiResult<Void>
   {
@@ -2070,9 +2158,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Revisions of one memo, read and changed with the less common HTTP methods.
   ///
   /// - Parameters:
-  ///   - memoId: The memo whose revisions are read or changed
-  ///   - memo: The fields of the memo to change
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - memoId: The memo whose revisions are read or changed (required)
+  ///   - memo: The fields of the memo to change (required)
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// ### `memoId` — Example
   ///
@@ -2111,7 +2199,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the patchMemo operation and returns the full API result.
+  /// Changes a memo with a PATCH request, with its status code, headers and body.
   public func patchMemoWithHTTPInfo(memoId: String, memo: Memo, options: PatchMemoOptions? = nil)
     async throws -> ApiResult<Memo>
   {
@@ -2158,7 +2246,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - order: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -2177,7 +2265,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the placeOrder operation and returns the full API result.
+  /// Place an order for a pet, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -2218,7 +2306,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Plan the shelves
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func planShelves(options: PlanShelvesOptions) async throws -> File2 {
     let result = try await planShelvesWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2232,7 +2320,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the planShelves operation and returns the full API result.
+  /// Plan the shelves, with its status code, headers and body.
   public func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<File2>
   {
 
@@ -2285,7 +2373,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -2303,7 +2391,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the reserveStock operation and returns the full API result.
+  /// Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
@@ -2378,7 +2466,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Searches the store; exercises content-encoded, Set and time-of-day parameters.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   public func searchStore(options: SearchStoreOptions? = nil) async throws -> [Order] {
     let result = try await searchStoreWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2392,7 +2480,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the searchStore operation and returns the full API result.
+  /// Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
   public func searchStoreWithHTTPInfo(options: SearchStoreOptions? = nil) async throws -> ApiResult<
     [Order]
   > {
@@ -2453,7 +2541,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - allowance: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func submitAllowance(allowance: Allowance, options: SubmitAllowanceOptions? = nil)
     async throws
   {
@@ -2461,7 +2549,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the submitAllowance operation and returns the full API result.
+  /// Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
   public func submitAllowanceWithHTTPInfo(
     allowance: Allowance, options: SubmitAllowanceOptions? = nil
   ) async throws -> ApiResult<Void> {
@@ -2500,7 +2588,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - submitTicket: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``AccessRefusalException`` on HTTP 403 with a ``AccessRefusal`` body
@@ -2527,7 +2615,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the submitTicket operation and returns the full API result.
+  /// Submits a support ticket, with its status code, headers and body.
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``AccessRefusalException`` on HTTP 403 with a ``AccessRefusal`` body
@@ -2581,13 +2669,13 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Submits the last ticket again
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func submitTicket_0(options: SubmitTicket0Options? = nil) async throws {
     let result = try await submitTicket_0WithHTTPInfo(options: options)
     _ = result
   }
 
-  /// Performs the submitTicket_0 operation and returns the full API result.
+  /// Submits the last ticket again, with its status code, headers and body.
   public func submitTicket_0WithHTTPInfo(options: SubmitTicket0Options? = nil) async throws
     -> ApiResult<Void>
   {
@@ -2626,7 +2714,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - ticketCode: The ticketCode path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   public func ticketsSettings(ticketCode: String, options: TicketsSettingsOptions? = nil)
     async throws -> TicketSettings
   {
@@ -2642,7 +2730,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return data
   }
 
-  /// Performs the ticketsSettings operation and returns the full API result.
+  /// Reads the settings of a ticket, with its status code, headers and body.
   public func ticketsSettingsWithHTTPInfo(
     ticketCode: String, options: TicketsSettingsOptions? = nil
   ) async throws -> ApiResult<TicketSettings> {
@@ -2690,8 +2778,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Revisions of one memo, read and changed with the less common HTTP methods.
   ///
   /// - Parameters:
-  ///   - memoId: The memo whose revisions are read or changed
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - memoId: The memo whose revisions are read or changed (required)
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///
   /// ### `memoId` — Example
   ///
@@ -2703,7 +2791,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     _ = result
   }
 
-  /// Performs the traceMemo operation and returns the full API result.
+  /// Echoes a memo request with a TRACE request, with its status code, headers and body.
   public func traceMemoWithHTTPInfo(memoId: String, options: TraceMemoOptions? = nil) async throws
     -> ApiResult<Void>
   {
@@ -2749,7 +2837,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Streams plain text notices as server-sent events
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func watchNoticesStream(
     options: WatchNoticesOptions? = nil, streamOptions: StreamOptions? = nil
@@ -2790,7 +2878,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Streams order changes as server-sent events whose data is JSON
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The per-call timeout, retry count, headers and raw query.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func watchOrderEnvelopesStream(
     options: WatchOrderEnvelopesOptions? = nil, streamOptions: StreamOptions? = nil
@@ -2831,7 +2919,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Streams order changes as server-sent events
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries`, `rawQuery` and `rawBody`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func watchOrdersStream(
     options: WatchOrdersOptions? = nil, streamOptions: StreamOptions? = nil

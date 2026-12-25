@@ -20,7 +20,7 @@ module Petstore::Client
       end
 
       #
-      # @param options [GetCurrentTaskOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetCurrentTaskOptions] The per-call timeout, retry count, headers and raw query.
       # @return [Task]
       # @raise [ApiException] if fails to make API call
       def get_current_task(options = nil)
@@ -41,6 +41,7 @@ module Petstore::Client
         result.data
       end
 
+      # The get_current_task operation, with its status code, headers and body.
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_current_task_with_http_info(options = nil)

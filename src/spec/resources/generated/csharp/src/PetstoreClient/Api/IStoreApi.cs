@@ -116,6 +116,20 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>ExportShelves</c> operation.</summary>
+    global::System.Threading.Tasks.Task<ExportShelvesResponse> ExportShelvesAsync(
+        ExportShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>ExportShelves</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<
+        ApiResult<ExportShelvesResponse>
+    > ExportShelvesWithHttpInfoAsync(
+        ExportShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>FollowOrders</c> operation.</summary>
     global::System.Threading.Tasks.Task<Order> FollowOrdersAsync(
         FollowOrdersOptions? options = null,

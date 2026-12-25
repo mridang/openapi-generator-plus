@@ -782,6 +782,8 @@ class ClientTest {
     assertTrue(storeListed.contains("exportOrderPartsStream"));
     assertTrue(storeListed.contains("exportOrdersStream"));
     assertTrue(storeListed.contains("exportOrdersSequenceStream"));
+    assertTrue(storeListed.contains("exportShelves"));
+    assertTrue(storeListed.contains("exportShelvesWithHttpInfo"));
     assertTrue(storeListed.contains("followOrders"));
     assertTrue(storeListed.contains("followOrdersWithHttpInfo"));
     assertTrue(storeListed.contains("followOrdersStream"));

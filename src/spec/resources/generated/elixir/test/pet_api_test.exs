@@ -293,13 +293,12 @@ defmodule PetstoreClient.Api.PetApiTest do
 
   @tag bhv: "operations082"
   test "no operation options object offers a per call authenticator" do
-    settings =
-      "Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`, `raw_body`)"
-
     options_plain =
-      "* `options` - " <> settings <> ", the optional parameters (query, header, form, cookie)."
+      "* `options` - The query, header, form and cookie parameters, and the per-call timeout, retry count," <>
+        " headers and raw query."
 
-    options_settings_only = "* `options` - " <> settings <> "."
+    options_settings_only =
+      "* `options` - The per-call timeout, retry count, headers and raw query."
 
     for name <- [:add_pet, :delete_pet, :get_pet_by_name, :get_pet_avatar] do
       [doc] = function_docs(name)
@@ -1233,6 +1232,24 @@ defmodule PetstoreClient.Api.PetApiTest do
              PetstoreClient.Api.PetApi.get_pet_avatar(api, :rand.uniform(1_000_000_000))
 
     assert {:ok, "FAKE_BINARY_DATA"} = PetstoreClient.ByteStream.read_all(result)
+  end
+
+  @tag bhv: "serialization860"
+  test "a binary result keeps the bytes of a JSON body and only a JSON string is decoded as base64" do
+    for {body, bytes} <- [
+          {~s("dGVzdA=="), "test"},
+          {"[1,2,3]", "[1,2,3]"},
+          {"5", "5"},
+          {"true", "true"},
+          {"null", "null"}
+        ] do
+      api = new_pet_api_for_mock(200, "application/json", body)
+      assert {:ok, stream} = PetstoreClient.Api.PetApi.get_pet_avatar(api, 1)
+      assert {:ok, ^body} = PetstoreClient.ByteStream.read_all(stream)
+
+      api = new_pet_api_for_mock(200, "application/json", body)
+      assert {:ok, ^bytes} = PetstoreClient.Api.PetApi.get_pet_avatar_thumbnail(api, 1)
+    end
   end
 
   @tag bhv: "operations089"

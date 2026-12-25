@@ -10,6 +10,7 @@
 import { BaseApi } from "../src/api/base-api.js";
 import { Configuration } from "../src/configuration.js";
 import { DefaultApiClient } from "../src/default-api-client.js";
+import { EncodedPart } from "../src/value-serializer.js";
 import {
   ServerConfiguration,
   ServerVariable,
@@ -52,7 +53,12 @@ import { DigestAuthenticator } from "../src/auth/digest-authenticator.js";
 import { ApiKeyAuthenticator } from "../src/auth/api-key-authenticator.js";
 import { OAuth2ClientCredentialsAuthenticator } from "../src/auth/oauth/oauth2-client-credentials-authenticator.js";
 import { ApiKeyLocation } from "../src/auth/api-key-location.js";
-import { Allowance, Category, Counters } from "../src/models/index.js";
+import {
+  Allowance,
+  Category,
+  Counters,
+  Medication,
+} from "../src/models/index.js";
 import { ObjectSerializer } from "../src/object-serializer.js";
 import {
   OpenAPIException,
@@ -6305,5 +6311,50 @@ describe("BaseApi constraint validation", () => {
     );
 
     expect(transport.sends()).toBe(1);
+  });
+});
+
+describe("nested multipart parts", () => {
+  // bhv: langnode862
+  it("a nested multipart part keeps the property order and ends with its delimiter and a blank line", async () => {
+    let wire = "";
+    const fetching = (async (
+      input: string | URL | Request,
+      init?: RequestInit,
+    ) => {
+      wire = await new Request(input, {
+        ...init,
+        duplex: "half",
+      } as RequestInit).text();
+      return new Response("{}", {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }) as typeof fetch;
+    const client = new DefaultApiClient(
+      TransportOptions.builder().fetch(fetching).build(),
+    );
+    const part = new EncodedPart(
+      new Medication({ drugName: "1", dosage: "2" }),
+      "multipart/mixed",
+      [],
+      { named: {}, prefix: [], item: null },
+    );
+
+    await client.sendRequest(
+      "POST",
+      "http://localhost/items",
+      { "Content-Type": "multipart/form-data" },
+      { outer: part },
+    );
+
+    const inner = /multipart\/mixed; boundary="?([0-9a-f-]{36})/.exec(
+      wire,
+    )?.[1];
+    expect(wire).toContain(
+      `\r\n\r\n--${inner}\r\nContent-Disposition: form-data; name="drugName"\r\n\r\n1\r\n` +
+        `--${inner}\r\nContent-Disposition: form-data; name="dosage"\r\n\r\n2\r\n--${inner}--\r\n\r\n--`,
+    );
+    await client.close();
   });
 });

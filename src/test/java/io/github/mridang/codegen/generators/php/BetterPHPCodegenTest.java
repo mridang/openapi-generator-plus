@@ -730,7 +730,7 @@ class BetterPHPCodegenTest {
         options.put("repositoryUrl", "https://github.com/acme/sdk");
         options.put("documentationUrl", "https://docs.example.com");
         options.put("issueTrackerUrl", "https://github.com/acme/sdk/issues");
-        options.put("authors", "Ada Lovelace <ada@example.com>; Bob \"B\" Smith");
+        options.put("authors", "Ada Lovelace <ada@example.com>, Bob \"B\" Smith");
 
         assertEquals(
                 List.of(
@@ -764,13 +764,6 @@ class BetterPHPCodegenTest {
     @Test
     void writesNoPackageMetadataWhenNoOptionIsSet() {
         assertEquals(List.of(), BetterPHPCodegen.composerExtras(new HashMap<>()));
-    }
-
-    @Test
-    void readsTheAuthorsOptionAsAListOrAString() {
-        assertEquals(List.of("A", "B"), BetterPHPCodegen.authorList("A, B,"));
-        assertEquals(List.of("A", "B"), BetterPHPCodegen.authorList(List.of(" A ", "B", " ")));
-        assertEquals(List.of(), BetterPHPCodegen.authorList(null));
     }
 
     @Test

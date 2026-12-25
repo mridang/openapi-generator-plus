@@ -94,7 +94,7 @@ impl StoreApi {
     }
 
     /// Audit the shelves, answering with the slots or with a task that was accepted
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn audit_shelves(
         &self,
         options: Option<&AuditShelvesOptions>,
@@ -117,7 +117,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the audit_shelves operation and returns the full API result.
+    /// Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
     pub async fn audit_shelves_with_http_info(
         &self,
         options: Option<&AuditShelvesOptions>,
@@ -197,14 +197,14 @@ impl StoreApi {
     }
 
     /// Checks the ticket audit log
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn auditr153(&self, options: Option<&Auditr153Options>) -> Result<(), crate::Error> {
         let result = self.auditr153_with_http_info(options).await?;
         let _ = result;
         Ok(())
     }
 
-    /// Performs the auditr153 operation and returns the full API result.
+    /// Checks the ticket audit log, with its status code, headers and body.
     pub async fn auditr153_with_http_info(
         &self,
         options: Option<&Auditr153Options>,
@@ -269,7 +269,7 @@ impl StoreApi {
     }
 
     /// Count the shelves, answering with the counts or with a task that was accepted
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn count_shelves(
         &self,
         options: Option<&CountShelvesOptions>,
@@ -292,7 +292,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the count_shelves operation and returns the full API result.
+    /// Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
     pub async fn count_shelves_with_http_info(
         &self,
         options: Option<&CountShelvesOptions>,
@@ -372,7 +372,7 @@ impl StoreApi {
     }
 
     /// Create an account
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn create_account(
         &self,
         account: Account,
@@ -396,7 +396,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the create_account operation and returns the full API result.
+    /// Create an account, with its status code, headers and body.
     pub async fn create_account_with_http_info(
         &self,
         account: Account,
@@ -464,8 +464,8 @@ impl StoreApi {
     }
 
     /// Delete purchase order by ID
-    /// * `order_id`: ID of the order to delete
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `order_id`: ID of the order to delete (required)
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -481,7 +481,7 @@ impl StoreApi {
         Ok(())
     }
 
-    /// Performs the delete_order operation and returns the full API result.
+    /// Delete purchase order by ID, with its status code, headers and body.
     pub async fn delete_order_with_http_info(
         &self,
         order_id: i64,
@@ -868,8 +868,109 @@ impl StoreApi {
             .await
     }
 
+    /// Export the shelves, answering with the file or with the receipt of an export that was accepted
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
+    pub async fn export_shelves(
+        &self,
+        options: Option<&ExportShelvesOptions>,
+    ) -> Result<ExportShelvesResponse, crate::Error> {
+        let result = self.export_shelves_with_http_info(options).await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiException
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiException::new(
+                status_code,
+                "Expected a response body for export_shelves but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+    pub async fn export_shelves_with_http_info(
+        &self,
+        options: Option<&ExportShelvesOptions>,
+    ) -> Result<ApiResult<ExportShelvesResponse>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.export_shelves_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the export_shelves operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn export_shelves_invoke(
+        &self,
+        options: Option<&ExportShelvesOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<ExportShelvesResponse>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/store/shelf-export".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let ordered_multipart = None;
+        let params = InvokeApiParams {
+            operation: "StoreApi.export_shelves",
+            method: "GET",
+            path: &path,
+            operation_id: "exportShelves",
+            url_template: "/store/shelf-export",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            ordered_multipart,
+            accepts: vec!["application/octet-stream", "application/json"],
+            content_type: request_content_type,
+            return_type: "ExportShelvesResponse",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        /* Several 2xx responses with different schemas: the body is decoded as
+         * the variant the ACTUAL status code declares. A 2xx status the
+         * operation does not declare falls back to the union's own decoding. */
+        self.base
+            .invoke_api_for_status_union::<ExportShelvesResponse, _>(params, |status, body| {
+                match status {
+                    200 => Ok(object_serializer::deserialize_bytes(body)?
+                        .map(ExportShelvesResponse::VecU8)),
+                    202 => Ok(object_serializer::deserialize::<ReservationReceipt>(body)?
+                        .map(ExportShelvesResponse::ReservationReceipt)),
+                    _ => object_serializer::deserialize::<ExportShelvesResponse>(body),
+                }
+            })
+            .await
+    }
+
     /// Returns the latest order change, or streams the changes as server-sent events
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn follow_orders(
         &self,
         options: Option<&FollowOrdersOptions>,
@@ -892,7 +993,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the follow_orders operation and returns the full API result.
+    /// Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
     pub async fn follow_orders_with_http_info(
         &self,
         options: Option<&FollowOrdersOptions>,
@@ -1033,7 +1134,7 @@ impl StoreApi {
 
     /// Read the audit trail, which needs a bearer token and an API key together
     /// One security requirement that names two schemes, so a request carries both credentials.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_audit_trail(
         &self,
         options: Option<&GetAuditTrailOptions>,
@@ -1056,7 +1157,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_audit_trail operation and returns the full API result.
+    /// Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
     pub async fn get_audit_trail_with_http_info(
         &self,
         options: Option<&GetAuditTrailOptions>,
@@ -1127,7 +1228,7 @@ impl StoreApi {
     }
 
     /// Echoes a swatch supplied via path, query and header parameters.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn get_by_swatch(
         &self,
         path_swatch: Swatch,
@@ -1153,7 +1254,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_by_swatch operation and returns the full API result.
+    /// Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
     pub async fn get_by_swatch_with_http_info(
         &self,
         path_swatch: Swatch,
@@ -1290,7 +1391,7 @@ impl StoreApi {
     }
 
     /// Returns a model exercising schema defaults on deserialize.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_defaults(
         &self,
         options: Option<&GetDefaultsOptions>,
@@ -1313,7 +1414,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_defaults operation and returns the full API result.
+    /// Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
     pub async fn get_defaults_with_http_info(
         &self,
         options: Option<&GetDefaultsOptions>,
@@ -1378,7 +1479,7 @@ impl StoreApi {
     }
 
     /// Returns a department (mutual-recursion codegen fixture).
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_department(
         &self,
         options: Option<&GetDepartmentOptions>,
@@ -1401,7 +1502,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_department operation and returns the full API result.
+    /// Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
     pub async fn get_department_with_http_info(
         &self,
         options: Option<&GetDepartmentOptions>,
@@ -1466,7 +1567,7 @@ impl StoreApi {
     }
 
     /// Returns categories grouped into an array of string-keyed maps.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_grouped_categories(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
@@ -1489,7 +1590,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_grouped_categories operation and returns the full API result.
+    /// Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
     pub async fn get_grouped_categories_with_http_info(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
@@ -1559,7 +1660,7 @@ impl StoreApi {
     }
 
     /// Returns pet inventories by status
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_inventory(
         &self,
         options: Option<&GetInventoryOptions>,
@@ -1582,7 +1683,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_inventory operation and returns the full API result.
+    /// Returns pet inventories by status, with its status code, headers and body.
     pub async fn get_inventory_with_http_info(
         &self,
         options: Option<&GetInventoryOptions>,
@@ -1653,7 +1754,7 @@ impl StoreApi {
 
     /// Read a ledger entry, whose path parameter is named like a local of the generated method
     /// The query parameter has the wire name of a path parameter, and the path parameter is named path.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn get_ledger_entry(
         &self,
         account_id: String,
@@ -1680,7 +1781,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_ledger_entry operation and returns the full API result.
+    /// Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
     pub async fn get_ledger_entry_with_http_info(
         &self,
         account_id: String,
@@ -1832,7 +1933,7 @@ impl StoreApi {
     }
 
     /// Returns a matrix as an array of integer arrays.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_matrix(
         &self,
         options: Option<&GetMatrixOptions>,
@@ -1855,7 +1956,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_matrix operation and returns the full API result.
+    /// Returns a matrix as an array of integer arrays, with its status code, headers and body.
     pub async fn get_matrix_with_http_info(
         &self,
         options: Option<&GetMatrixOptions>,
@@ -1922,8 +2023,9 @@ impl StoreApi {
     }
 
     /// Reads a memo from the server its path declares
-    /// * `memo_id`: The memo to address
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `memo_id`: The memo to address (required)
+    /// * `server`: The server to send the request to, or `None` for the default.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -1967,7 +2069,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_memo operation and returns the full API result.
+    /// Reads a memo from the server its path declares, with its status code, headers and body.
     pub async fn get_memo_with_http_info(
         &self,
         memo_id: String,
@@ -2071,7 +2173,7 @@ impl StoreApi {
     }
 
     /// Reads one exact decimal as the whole response body.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_native_amount(
         &self,
         options: Option<&GetNativeAmountOptions>,
@@ -2094,7 +2196,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_native_amount operation and returns the full API result.
+    /// Reads one exact decimal as the whole response body, with its status code, headers and body.
     pub async fn get_native_amount_with_http_info(
         &self,
         options: Option<&GetNativeAmountOptions>,
@@ -2161,7 +2263,7 @@ impl StoreApi {
     }
 
     /// Reads values of the formats the SDKs type natively.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn get_native_values(
         &self,
         options: Option<&GetNativeValuesOptions>,
@@ -2184,7 +2286,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_native_values operation and returns the full API result.
+    /// Reads values of the formats the SDKs type natively, with its status code, headers and body.
     pub async fn get_native_values_with_http_info(
         &self,
         options: Option<&GetNativeValuesOptions>,
@@ -2392,8 +2494,8 @@ impl StoreApi {
     }
 
     /// Find purchase order by ID
-    /// * `order_id`: ID of order to return
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `order_id`: ID of order to return (required)
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -2424,7 +2526,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_order_by_id operation and returns the full API result.
+    /// Find purchase order by ID, with its status code, headers and body.
     pub async fn get_order_by_id_with_http_info(
         &self,
         order_id: i64,
@@ -2516,7 +2618,7 @@ impl StoreApi {
     }
 
     /// Find purchase order by tracking id
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn get_order_by_tracking_id(
         &self,
         tracking_id: uuid::Uuid,
@@ -2543,7 +2645,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_order_by_tracking_id operation and returns the full API result.
+    /// Find purchase order by tracking id, with its status code, headers and body.
     pub async fn get_order_by_tracking_id_with_http_info(
         &self,
         tracking_id: uuid::Uuid,
@@ -2694,8 +2796,8 @@ impl StoreApi {
     }
 
     /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
-    /// * `as_of`: Only consider stock as of this instant
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `as_of`: Only consider stock as of this instant (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn get_stock_item(
         &self,
         options: Option<&GetStockItemOptions>,
@@ -2718,7 +2820,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_stock_item operation and returns the full API result.
+    /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
     pub async fn get_stock_item_with_http_info(
         &self,
         options: Option<&GetStockItemOptions>,
@@ -2807,7 +2909,7 @@ impl StoreApi {
     }
 
     /// Returns a bare enum (value-type response codegen fixture).
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_swatch(
         &self,
         options: Option<&GetSwatchOptions>,
@@ -2830,7 +2932,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_swatch operation and returns the full API result.
+    /// Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
     pub async fn get_swatch_with_http_info(
         &self,
         options: Option<&GetSwatchOptions>,
@@ -2895,7 +2997,7 @@ impl StoreApi {
     }
 
     /// Returns swatches grouped as an array of string-keyed enum maps.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_swatch_groups(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
@@ -2918,7 +3020,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_swatch_groups operation and returns the full API result.
+    /// Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
     pub async fn get_swatch_groups_with_http_info(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
@@ -2988,7 +3090,7 @@ impl StoreApi {
     }
 
     /// Returns timestamps grouped as an array of string-keyed maps.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_timestamp_groups(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
@@ -3012,7 +3114,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_timestamp_groups operation and returns the full API result.
+    /// Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
     pub async fn get_timestamp_groups_with_http_info(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
@@ -3083,7 +3185,7 @@ impl StoreApi {
     }
 
     /// Returns a self-referential tree (recursive-type codegen fixture)
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn get_tree(
         &self,
         options: Option<&GetTreeOptions>,
@@ -3106,7 +3208,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_tree operation and returns the full API result.
+    /// Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
     pub async fn get_tree_with_http_info(
         &self,
         options: Option<&GetTreeOptions>,
@@ -3171,7 +3273,7 @@ impl StoreApi {
     }
 
     /// Reads a workspace
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     ///
     /// Response 200 example: Example
     /// ```json
@@ -3200,7 +3302,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the get_workspace operation and returns the full API result.
+    /// Reads a workspace, with its status code, headers and body.
     pub async fn get_workspace_with_http_info(
         &self,
         quote: String,
@@ -3318,8 +3420,8 @@ impl StoreApi {
 
     /// Checks that a memo exists with a HEAD request
     /// Revisions of one memo, read and changed with the less common HTTP methods.
-    /// * `memo_id`: The memo whose revisions are read or changed
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `memo_id`: The memo whose revisions are read or changed (required)
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// ### `memo_id` — Example
     ///
     /// ```json
@@ -3335,7 +3437,7 @@ impl StoreApi {
         Ok(())
     }
 
-    /// Performs the head_memo operation and returns the full API result.
+    /// Checks that a memo exists with a HEAD request, with its status code, headers and body.
     pub async fn head_memo_with_http_info(
         &self,
         memo_id: String,
@@ -3431,7 +3533,7 @@ impl StoreApi {
     }
 
     /// Reads a list of exact decimals as the whole response body.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn list_native_amounts(
         &self,
         options: Option<&ListNativeAmountsOptions>,
@@ -3454,7 +3556,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the list_native_amounts operation and returns the full API result.
+    /// Reads a list of exact decimals as the whole response body, with its status code, headers and body.
     pub async fn list_native_amounts_with_http_info(
         &self,
         options: Option<&ListNativeAmountsOptions>,
@@ -3522,7 +3624,7 @@ impl StoreApi {
     }
 
     /// Looks an account up by a password-formatted query and header value
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn lookup_account(
         &self,
         options: Option<&LookupAccountOptions>,
@@ -3545,7 +3647,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the lookup_account operation and returns the full API result.
+    /// Looks an account up by a password-formatted query and header value, with its status code, headers and body.
     pub async fn lookup_account_with_http_info(
         &self,
         options: Option<&LookupAccountOptions>,
@@ -3670,8 +3772,8 @@ impl StoreApi {
 
     /// Lists the methods a memo accepts with an OPTIONS request
     /// Revisions of one memo, read and changed with the less common HTTP methods.
-    /// * `memo_id`: The memo whose revisions are read or changed
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `memo_id`: The memo whose revisions are read or changed (required)
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// ### `memo_id` — Example
     ///
     /// ```json
@@ -3687,7 +3789,7 @@ impl StoreApi {
         Ok(())
     }
 
-    /// Performs the options_memo operation and returns the full API result.
+    /// Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
     pub async fn options_memo_with_http_info(
         &self,
         memo_id: String,
@@ -3784,9 +3886,9 @@ impl StoreApi {
 
     /// Changes a memo with a PATCH request
     /// Revisions of one memo, read and changed with the less common HTTP methods.
-    /// * `memo_id`: The memo whose revisions are read or changed
-    /// * `memo`: The fields of the memo to change
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `memo_id`: The memo whose revisions are read or changed (required)
+    /// * `memo`: The fields of the memo to change (required)
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// ### `memo_id` — Example
     ///
     /// ```json
@@ -3835,7 +3937,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the patch_memo operation and returns the full API result.
+    /// Changes a memo with a PATCH request, with its status code, headers and body.
     pub async fn patch_memo_with_http_info(
         &self,
         memo_id: String,
@@ -3934,7 +4036,7 @@ impl StoreApi {
     }
 
     /// Place an order for a pet
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3962,7 +4064,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the place_order operation and returns the full API result.
+    /// Place an order for a pet, with its status code, headers and body.
     pub async fn place_order_with_http_info(
         &self,
         order: Option<Order>,
@@ -4044,7 +4146,7 @@ impl StoreApi {
     }
 
     /// Plan the shelves
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn plan_shelves(
         &self,
         options: Option<&PlanShelvesOptions>,
@@ -4067,7 +4169,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the plan_shelves operation and returns the full API result.
+    /// Plan the shelves, with its status code, headers and body.
     pub async fn plan_shelves_with_http_info(
         &self,
         options: Option<&PlanShelvesOptions>,
@@ -4157,7 +4259,7 @@ impl StoreApi {
 
     /// Reserve stock, answering with the existing or a new reservation
     /// Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -4184,7 +4286,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the reserve_stock operation and returns the full API result.
+    /// Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
     pub async fn reserve_stock_with_http_info(
         &self,
         options: Option<&ReserveStockOptions>,
@@ -4262,8 +4364,8 @@ impl StoreApi {
     }
 
     /// Searches the store; exercises content-encoded, Set and time-of-day parameters.
-    /// * `q`: JSON-encoded query parameter (OAS `content`, not `schema`)
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `q`: JSON-encoded query parameter (OAS `content`, not `schema`) (optional)
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     pub async fn search_store(
         &self,
         options: Option<&SearchStoreOptions>,
@@ -4286,7 +4388,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the search_store operation and returns the full API result.
+    /// Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
     pub async fn search_store_with_http_info(
         &self,
         options: Option<&SearchStoreOptions>,
@@ -4403,7 +4505,7 @@ impl StoreApi {
     }
 
     /// Submit an allowance whose schema uses every validation keyword
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn submit_allowance(
         &self,
         allowance: Allowance,
@@ -4416,7 +4518,7 @@ impl StoreApi {
         Ok(())
     }
 
-    /// Performs the submit_allowance operation and returns the full API result.
+    /// Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
     pub async fn submit_allowance_with_http_info(
         &self,
         allowance: Allowance,
@@ -4490,7 +4592,7 @@ impl StoreApi {
     }
 
     /// Submits a support ticket
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -4528,7 +4630,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the submit_ticket operation and returns the full API result.
+    /// Submits a support ticket, with its status code, headers and body.
     pub async fn submit_ticket_with_http_info(
         &self,
         submit_ticket: SubmitTicket,
@@ -4635,7 +4737,7 @@ impl StoreApi {
     }
 
     /// Submits the last ticket again
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn submit_ticket_0(
         &self,
         options: Option<&SubmitTicket0Options>,
@@ -4645,7 +4747,7 @@ impl StoreApi {
         Ok(())
     }
 
-    /// Performs the submit_ticket_0 operation and returns the full API result.
+    /// Submits the last ticket again, with its status code, headers and body.
     pub async fn submit_ticket_0_with_http_info(
         &self,
         options: Option<&SubmitTicket0Options>,
@@ -4710,7 +4812,7 @@ impl StoreApi {
     }
 
     /// Reads the settings of a ticket
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     pub async fn tickets_settings(
         &self,
         ticket_code: String,
@@ -4736,7 +4838,7 @@ impl StoreApi {
         }
     }
 
-    /// Performs the tickets_settings operation and returns the full API result.
+    /// Reads the settings of a ticket, with its status code, headers and body.
     pub async fn tickets_settings_with_http_info(
         &self,
         ticket_code: String,
@@ -4831,8 +4933,8 @@ impl StoreApi {
 
     /// Echoes a memo request with a TRACE request
     /// Revisions of one memo, read and changed with the less common HTTP methods.
-    /// * `memo_id`: The memo whose revisions are read or changed
-    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `memo_id`: The memo whose revisions are read or changed (required)
+    /// * `options`: The per-call timeout, retry count, headers and raw query.
     /// ### `memo_id` — Example
     ///
     /// ```json
@@ -4848,7 +4950,7 @@ impl StoreApi {
         Ok(())
     }
 
-    /// Performs the trace_memo operation and returns the full API result.
+    /// Echoes a memo request with a TRACE request, with its status code, headers and body.
     pub async fn trace_memo_with_http_info(
         &self,
         memo_id: String,
@@ -5198,234 +5300,294 @@ impl StoreApi {
 /// hand-written fake in your own tests. The futures are not required to be `Send`, because the
 /// per-operation server traits are not.
 pub trait StoreApiTrait {
+    /// The `audit_shelves` operation.
     fn audit_shelves(
         &self,
         options: Option<&AuditShelvesOptions>,
     ) -> impl Future<Output = Result<AuditShelvesResponse, crate::Error>>;
+    /// The `audit_shelves` operation with its status code, headers and body.
     fn audit_shelves_with_http_info(
         &self,
         options: Option<&AuditShelvesOptions>,
     ) -> impl Future<Output = Result<ApiResult<AuditShelvesResponse>, crate::Error>>;
+    /// The `auditr153` operation.
     fn auditr153(
         &self,
         options: Option<&Auditr153Options>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `auditr153` operation with its status code, headers and body.
     fn auditr153_with_http_info(
         &self,
         options: Option<&Auditr153Options>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `count_shelves` operation.
     fn count_shelves(
         &self,
         options: Option<&CountShelvesOptions>,
     ) -> impl Future<Output = Result<CountShelvesResponse, crate::Error>>;
+    /// The `count_shelves` operation with its status code, headers and body.
     fn count_shelves_with_http_info(
         &self,
         options: Option<&CountShelvesOptions>,
     ) -> impl Future<Output = Result<ApiResult<CountShelvesResponse>, crate::Error>>;
+    /// The `create_account` operation.
     fn create_account(
         &self,
         account: Account,
         options: Option<&CreateAccountOptions>,
     ) -> impl Future<Output = Result<Account, crate::Error>>;
+    /// The `create_account` operation with its status code, headers and body.
     fn create_account_with_http_info(
         &self,
         account: Account,
         options: Option<&CreateAccountOptions>,
     ) -> impl Future<Output = Result<ApiResult<Account>, crate::Error>>;
+    /// The `delete_order` operation.
     fn delete_order(
         &self,
         order_id: i64,
         options: Option<&DeleteOrderOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `delete_order` operation with its status code, headers and body.
     fn delete_order_with_http_info(
         &self,
         order_id: i64,
         options: Option<&DeleteOrderOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `export_order_lines` operation as a stream; it has no buffered form.
     fn export_order_lines_stream(
         &self,
         options: Option<&ExportOrderLinesOptions>,
 
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>>;
+    /// The `export_order_parts` operation as a stream; it has no buffered form.
     fn export_order_parts_stream(
         &self,
         options: Option<&ExportOrderPartsOptions>,
 
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>>;
+    /// The `export_orders` operation as a stream; it has no buffered form.
     fn export_orders_stream(
         &self,
         options: Option<&ExportOrdersOptions>,
 
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>>;
+    /// The `export_orders_sequence` operation as a stream; it has no buffered form.
     fn export_orders_sequence_stream(
         &self,
         options: Option<&ExportOrdersSequenceOptions>,
 
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>>;
+    /// The `export_shelves` operation.
+    fn export_shelves(
+        &self,
+        options: Option<&ExportShelvesOptions>,
+    ) -> impl Future<Output = Result<ExportShelvesResponse, crate::Error>>;
+    /// The `export_shelves` operation with its status code, headers and body.
+    fn export_shelves_with_http_info(
+        &self,
+        options: Option<&ExportShelvesOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ExportShelvesResponse>, crate::Error>>;
+    /// The `follow_orders` operation.
     fn follow_orders(
         &self,
         options: Option<&FollowOrdersOptions>,
     ) -> impl Future<Output = Result<Order, crate::Error>>;
+    /// The `follow_orders` operation with its status code, headers and body.
     fn follow_orders_with_http_info(
         &self,
         options: Option<&FollowOrdersOptions>,
     ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>>;
+    /// The `follow_orders` operation as a stream; it has no buffered form.
     fn follow_orders_stream(
         &self,
         options: Option<&FollowOrdersOptions>,
 
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<SseStream<Order>, crate::Error>>;
+    /// The `get_audit_trail` operation.
     fn get_audit_trail(
         &self,
         options: Option<&GetAuditTrailOptions>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
+    /// The `get_audit_trail` operation with its status code, headers and body.
     fn get_audit_trail_with_http_info(
         &self,
         options: Option<&GetAuditTrailOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    /// The `get_by_swatch` operation.
     fn get_by_swatch(
         &self,
         path_swatch: Swatch,
         options: Option<&GetBySwatchOptions>,
     ) -> impl Future<Output = Result<Category, crate::Error>>;
+    /// The `get_by_swatch` operation with its status code, headers and body.
     fn get_by_swatch_with_http_info(
         &self,
         path_swatch: Swatch,
         options: Option<&GetBySwatchOptions>,
     ) -> impl Future<Output = Result<ApiResult<Category>, crate::Error>>;
+    /// The `get_defaults` operation.
     fn get_defaults(
         &self,
         options: Option<&GetDefaultsOptions>,
     ) -> impl Future<Output = Result<Defaults, crate::Error>>;
+    /// The `get_defaults` operation with its status code, headers and body.
     fn get_defaults_with_http_info(
         &self,
         options: Option<&GetDefaultsOptions>,
     ) -> impl Future<Output = Result<ApiResult<Defaults>, crate::Error>>;
+    /// The `get_department` operation.
     fn get_department(
         &self,
         options: Option<&GetDepartmentOptions>,
     ) -> impl Future<Output = Result<Department, crate::Error>>;
+    /// The `get_department` operation with its status code, headers and body.
     fn get_department_with_http_info(
         &self,
         options: Option<&GetDepartmentOptions>,
     ) -> impl Future<Output = Result<ApiResult<Department>, crate::Error>>;
+    /// The `get_grouped_categories` operation.
     fn get_grouped_categories(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
     ) -> impl Future<Output = Result<Vec<std::collections::HashMap<String, Category>>, crate::Error>>;
+    /// The `get_grouped_categories` operation with its status code, headers and body.
     fn get_grouped_categories_with_http_info(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
     ) -> impl Future<
         Output = Result<ApiResult<Vec<std::collections::HashMap<String, Category>>>, crate::Error>,
     >;
+    /// The `get_inventory` operation.
     fn get_inventory(
         &self,
         options: Option<&GetInventoryOptions>,
     ) -> impl Future<Output = Result<std::collections::HashMap<String, i32>, crate::Error>>;
+    /// The `get_inventory` operation with its status code, headers and body.
     fn get_inventory_with_http_info(
         &self,
         options: Option<&GetInventoryOptions>,
     ) -> impl Future<Output = Result<ApiResult<std::collections::HashMap<String, i32>>, crate::Error>>;
+    /// The `get_ledger_entry` operation.
     fn get_ledger_entry(
         &self,
         account_id: String,
         path_param: String,
         options: Option<&GetLedgerEntryOptions>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
+    /// The `get_ledger_entry` operation with its status code, headers and body.
     fn get_ledger_entry_with_http_info(
         &self,
         account_id: String,
         path_param: String,
         options: Option<&GetLedgerEntryOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    /// The `get_matrix` operation.
     fn get_matrix(
         &self,
         options: Option<&GetMatrixOptions>,
     ) -> impl Future<Output = Result<Vec<Vec<i32>>, crate::Error>>;
+    /// The `get_matrix` operation with its status code, headers and body.
     fn get_matrix_with_http_info(
         &self,
         options: Option<&GetMatrixOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Vec<i32>>>, crate::Error>>;
+    /// The `get_memo` operation.
     fn get_memo(
         &self,
         memo_id: String,
         server: Option<&dyn GetMemoServer>,
         options: Option<&GetMemoOptions>,
     ) -> impl Future<Output = Result<Memo, crate::Error>>;
+    /// The `get_memo` operation with its status code, headers and body.
     fn get_memo_with_http_info(
         &self,
         memo_id: String,
         server: Option<&dyn GetMemoServer>,
         options: Option<&GetMemoOptions>,
     ) -> impl Future<Output = Result<ApiResult<Memo>, crate::Error>>;
+    /// The `get_native_amount` operation.
     fn get_native_amount(
         &self,
         options: Option<&GetNativeAmountOptions>,
     ) -> impl Future<Output = Result<rust_decimal::Decimal, crate::Error>>;
+    /// The `get_native_amount` operation with its status code, headers and body.
     fn get_native_amount_with_http_info(
         &self,
         options: Option<&GetNativeAmountOptions>,
     ) -> impl Future<Output = Result<ApiResult<rust_decimal::Decimal>, crate::Error>>;
+    /// The `get_native_values` operation.
     fn get_native_values(
         &self,
         options: Option<&GetNativeValuesOptions>,
     ) -> impl Future<Output = Result<NativeValues, crate::Error>>;
+    /// The `get_native_values` operation with its status code, headers and body.
     fn get_native_values_with_http_info(
         &self,
         options: Option<&GetNativeValuesOptions>,
     ) -> impl Future<Output = Result<ApiResult<NativeValues>, crate::Error>>;
+    /// The `get_order_by_id` operation.
     fn get_order_by_id(
         &self,
         order_id: i64,
         options: Option<&GetOrderByIdOptions>,
     ) -> impl Future<Output = Result<Order, crate::Error>>;
+    /// The `get_order_by_id` operation with its status code, headers and body.
     fn get_order_by_id_with_http_info(
         &self,
         order_id: i64,
         options: Option<&GetOrderByIdOptions>,
     ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>>;
+    /// The `get_order_by_tracking_id` operation.
     fn get_order_by_tracking_id(
         &self,
         tracking_id: uuid::Uuid,
         options: Option<&GetOrderByTrackingIdOptions>,
     ) -> impl Future<Output = Result<Order, crate::Error>>;
+    /// The `get_order_by_tracking_id` operation with its status code, headers and body.
     fn get_order_by_tracking_id_with_http_info(
         &self,
         tracking_id: uuid::Uuid,
         options: Option<&GetOrderByTrackingIdOptions>,
     ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>>;
+    /// The `get_stock_item` operation.
     fn get_stock_item(
         &self,
         options: Option<&GetStockItemOptions>,
     ) -> impl Future<Output = Result<StockItem, crate::Error>>;
+    /// The `get_stock_item` operation with its status code, headers and body.
     fn get_stock_item_with_http_info(
         &self,
         options: Option<&GetStockItemOptions>,
     ) -> impl Future<Output = Result<ApiResult<StockItem>, crate::Error>>;
+    /// The `get_swatch` operation.
     fn get_swatch(
         &self,
         options: Option<&GetSwatchOptions>,
     ) -> impl Future<Output = Result<Swatch, crate::Error>>;
+    /// The `get_swatch` operation with its status code, headers and body.
     fn get_swatch_with_http_info(
         &self,
         options: Option<&GetSwatchOptions>,
     ) -> impl Future<Output = Result<ApiResult<Swatch>, crate::Error>>;
+    /// The `get_swatch_groups` operation.
     fn get_swatch_groups(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
     ) -> impl Future<Output = Result<Vec<std::collections::HashMap<String, Swatch>>, crate::Error>>;
+    /// The `get_swatch_groups` operation with its status code, headers and body.
     fn get_swatch_groups_with_http_info(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
     ) -> impl Future<
         Output = Result<ApiResult<Vec<std::collections::HashMap<String, Swatch>>>, crate::Error>,
     >;
+    /// The `get_timestamp_groups` operation.
     fn get_timestamp_groups(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
@@ -5435,6 +5597,7 @@ pub trait StoreApiTrait {
             crate::Error,
         >,
     >;
+    /// The `get_timestamp_groups` operation with its status code, headers and body.
     fn get_timestamp_groups_with_http_info(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
@@ -5444,166 +5607,201 @@ pub trait StoreApiTrait {
             crate::Error,
         >,
     >;
+    /// The `get_tree` operation.
     fn get_tree(
         &self,
         options: Option<&GetTreeOptions>,
     ) -> impl Future<Output = Result<TreeNode, crate::Error>>;
+    /// The `get_tree` operation with its status code, headers and body.
     fn get_tree_with_http_info(
         &self,
         options: Option<&GetTreeOptions>,
     ) -> impl Future<Output = Result<ApiResult<TreeNode>, crate::Error>>;
+    /// The `get_workspace` operation.
     fn get_workspace(
         &self,
         quote: String,
         options: Option<&GetWorkspaceOptions>,
     ) -> impl Future<Output = Result<Workspace, crate::Error>>;
+    /// The `get_workspace` operation with its status code, headers and body.
     fn get_workspace_with_http_info(
         &self,
         quote: String,
         options: Option<&GetWorkspaceOptions>,
     ) -> impl Future<Output = Result<ApiResult<Workspace>, crate::Error>>;
+    /// The `head_memo` operation.
     fn head_memo(
         &self,
         memo_id: String,
         options: Option<&HeadMemoOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `head_memo` operation with its status code, headers and body.
     fn head_memo_with_http_info(
         &self,
         memo_id: String,
         options: Option<&HeadMemoOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `list_native_amounts` operation.
     fn list_native_amounts(
         &self,
         options: Option<&ListNativeAmountsOptions>,
     ) -> impl Future<Output = Result<Vec<rust_decimal::Decimal>, crate::Error>>;
+    /// The `list_native_amounts` operation with its status code, headers and body.
     fn list_native_amounts_with_http_info(
         &self,
         options: Option<&ListNativeAmountsOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<rust_decimal::Decimal>>, crate::Error>>;
+    /// The `lookup_account` operation.
     fn lookup_account(
         &self,
         options: Option<&LookupAccountOptions>,
     ) -> impl Future<Output = Result<Account, crate::Error>>;
+    /// The `lookup_account` operation with its status code, headers and body.
     fn lookup_account_with_http_info(
         &self,
         options: Option<&LookupAccountOptions>,
     ) -> impl Future<Output = Result<ApiResult<Account>, crate::Error>>;
+    /// The `options_memo` operation.
     fn options_memo(
         &self,
         memo_id: String,
         options: Option<&OptionsMemoOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `options_memo` operation with its status code, headers and body.
     fn options_memo_with_http_info(
         &self,
         memo_id: String,
         options: Option<&OptionsMemoOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `patch_memo` operation.
     fn patch_memo(
         &self,
         memo_id: String,
         memo: Memo,
         options: Option<&PatchMemoOptions>,
     ) -> impl Future<Output = Result<Memo, crate::Error>>;
+    /// The `patch_memo` operation with its status code, headers and body.
     fn patch_memo_with_http_info(
         &self,
         memo_id: String,
         memo: Memo,
         options: Option<&PatchMemoOptions>,
     ) -> impl Future<Output = Result<ApiResult<Memo>, crate::Error>>;
+    /// The `place_order` operation.
     fn place_order(
         &self,
         order: Option<Order>,
         options: Option<&PlaceOrderOptions>,
     ) -> impl Future<Output = Result<Order, crate::Error>>;
+    /// The `place_order` operation with its status code, headers and body.
     fn place_order_with_http_info(
         &self,
         order: Option<Order>,
         options: Option<&PlaceOrderOptions>,
     ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>>;
+    /// The `plan_shelves` operation.
     fn plan_shelves(
         &self,
         options: Option<&PlanShelvesOptions>,
     ) -> impl Future<Output = Result<File2, crate::Error>>;
+    /// The `plan_shelves` operation with its status code, headers and body.
     fn plan_shelves_with_http_info(
         &self,
         options: Option<&PlanShelvesOptions>,
     ) -> impl Future<Output = Result<ApiResult<File2>, crate::Error>>;
+    /// The `reserve_stock` operation.
     fn reserve_stock(
         &self,
         options: Option<&ReserveStockOptions>,
     ) -> impl Future<Output = Result<ReserveStockResponse, crate::Error>>;
+    /// The `reserve_stock` operation with its status code, headers and body.
     fn reserve_stock_with_http_info(
         &self,
         options: Option<&ReserveStockOptions>,
     ) -> impl Future<Output = Result<ApiResult<ReserveStockResponse>, crate::Error>>;
+    /// The `search_store` operation.
     fn search_store(
         &self,
         options: Option<&SearchStoreOptions>,
     ) -> impl Future<Output = Result<Vec<Order>, crate::Error>>;
+    /// The `search_store` operation with its status code, headers and body.
     fn search_store_with_http_info(
         &self,
         options: Option<&SearchStoreOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Order>>, crate::Error>>;
+    /// The `submit_allowance` operation.
     fn submit_allowance(
         &self,
         allowance: Allowance,
         options: Option<&SubmitAllowanceOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `submit_allowance` operation with its status code, headers and body.
     fn submit_allowance_with_http_info(
         &self,
         allowance: Allowance,
         options: Option<&SubmitAllowanceOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `submit_ticket` operation.
     fn submit_ticket(
         &self,
         submit_ticket: SubmitTicket,
         options: Option<&SubmitTicketOptions>,
     ) -> impl Future<Output = Result<SubmitTicket, crate::Error>>;
+    /// The `submit_ticket` operation with its status code, headers and body.
     fn submit_ticket_with_http_info(
         &self,
         submit_ticket: SubmitTicket,
         options: Option<&SubmitTicketOptions>,
     ) -> impl Future<Output = Result<ApiResult<SubmitTicket>, crate::Error>>;
+    /// The `submit_ticket_0` operation.
     fn submit_ticket_0(
         &self,
         options: Option<&SubmitTicket0Options>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `submit_ticket_0` operation with its status code, headers and body.
     fn submit_ticket_0_with_http_info(
         &self,
         options: Option<&SubmitTicket0Options>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `tickets_settings` operation.
     fn tickets_settings(
         &self,
         ticket_code: String,
         options: Option<&TicketsSettingsOptions>,
     ) -> impl Future<Output = Result<TicketSettings, crate::Error>>;
+    /// The `tickets_settings` operation with its status code, headers and body.
     fn tickets_settings_with_http_info(
         &self,
         ticket_code: String,
         options: Option<&TicketsSettingsOptions>,
     ) -> impl Future<Output = Result<ApiResult<TicketSettings>, crate::Error>>;
+    /// The `trace_memo` operation.
     fn trace_memo(
         &self,
         memo_id: String,
         options: Option<&TraceMemoOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
+    /// The `trace_memo` operation with its status code, headers and body.
     fn trace_memo_with_http_info(
         &self,
         memo_id: String,
         options: Option<&TraceMemoOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    /// The `watch_notices` operation as a stream; it has no buffered form.
     fn watch_notices_stream(
         &self,
         options: Option<&WatchNoticesOptions>,
 
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<SseStream<String>, crate::Error>>;
+    /// The `watch_order_envelopes` operation as a stream; it has no buffered form.
     fn watch_order_envelopes_stream(
         &self,
         options: Option<&WatchOrderEnvelopesOptions>,
 
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<SseStream<Order>, crate::Error>>;
+    /// The `watch_orders` operation as a stream; it has no buffered form.
     fn watch_orders_stream(
         &self,
         options: Option<&WatchOrdersOptions>,
@@ -5713,6 +5911,19 @@ impl StoreApiTrait for StoreApi {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>> {
         StoreApi::export_orders_sequence_stream(self, options, stream_options)
+    }
+    fn export_shelves(
+        &self,
+        options: Option<&ExportShelvesOptions>,
+    ) -> impl Future<Output = Result<ExportShelvesResponse, crate::Error>> {
+        StoreApi::export_shelves(self, options)
+    }
+
+    fn export_shelves_with_http_info(
+        &self,
+        options: Option<&ExportShelvesOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ExportShelvesResponse>, crate::Error>> {
+        StoreApi::export_shelves_with_http_info(self, options)
     }
     fn follow_orders(
         &self,

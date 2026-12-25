@@ -61,7 +61,7 @@ class TasksApi(BaseApi):
         options: Optional[GetCurrentTaskOptions] = None,
     ) -> Task:
         """
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: Task
         :raises ApiException: if fails to make API call
         """
@@ -86,8 +86,8 @@ class TasksApi(BaseApi):
         self,
         options: Optional[GetCurrentTaskOptions] = None,
     ) -> "ApiResult[Task]":
-        """(with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """The get_current_task operation, with its status code, headers and body.
+        :param options: The per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """

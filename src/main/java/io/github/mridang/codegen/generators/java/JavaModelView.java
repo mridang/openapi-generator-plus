@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.java;
 
+import io.github.mridang.codegen.generators.model.ModelProse;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
@@ -380,8 +381,8 @@ public final class JavaModelView {
         row.put("examples", example == null || example.isEmpty() ? List.of() : List.of(docText.comment(example)));
         final Object plural = property.vendorExtensions.get("pluralExamples");
         row.put("namedExamples", plural instanceof Collection ? plural : List.of());
-        row.put("readOnlyNotes", when(field.notedReadOnly()));
-        row.put("writeOnlyNotes", when(field.notedWriteOnly()));
+        row.put("readOnlyNotes", ModelProse.readOnly(field.notedReadOnly()));
+        row.put("writeOnlyNotes", ModelProse.writeOnly(field.notedWriteOnly()));
         row.put("deprecations", when(field.notedDeprecated()));
         final boolean present = field.required() && !field.nullable();
         row.put("requiredValues", when(present));

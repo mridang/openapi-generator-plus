@@ -40,9 +40,13 @@ func NewHealthApi(apiClient ApiClient, config *Configuration, authenticator Auth
 // HealthApiInterface is the set of operations HealthApi provides. Depend
 // on it instead of the struct to substitute a fake in your own tests.
 type HealthApiInterface interface {
+	// The PingHealth operation.
 	PingHealth(ctx context.Context, callOptions ...RequestOption) (string, error)
+	// The PingHealth operation with its status code, headers and body.
 	PingHealthWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[string], error)
+	// The ProbeHealth operation.
 	ProbeHealth(ctx context.Context, probe ProbeHealthProbeParameter, callOptions ...RequestOption) (string, error)
+	// The ProbeHealth operation with its status code, headers and body.
 	ProbeHealthWithHTTPInfo(ctx context.Context, probe ProbeHealthProbeParameter, callOptions ...RequestOption) (*ApiResult[string], error)
 }
 
@@ -51,7 +55,7 @@ var _ HealthApiInterface = (*HealthApi)(nil)
 // PingHealth Reports that the service is up, with a body that names no model
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Response 200 example: Example
 // pong
@@ -72,7 +76,7 @@ func (a *HealthApi) PingHealth(ctx context.Context, callOptions ...RequestOption
 	return *result.Data, nil
 }
 
-// PingHealthWithHTTPInfo performs the PingHealth operation and returns the full API result.
+// PingHealthWithHTTPInfo Reports that the service is up, with a body that names no model, with its status code, headers and body.
 func (a *HealthApi) PingHealthWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[string], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
@@ -123,22 +127,21 @@ func (a *HealthApi) PingHealthWithHTTPInfo(ctx context.Context, callOptions ...R
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
 				return &ApiResult[string]{
 					StatusCode: response.StatusCode,
 					Data:       nil,
 					RawBody:    response.Body,
 					Headers:    response.Headers,
 				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
 				return nil, attachResponseContext(err, response, "GET", path)
 			}
@@ -184,7 +187,7 @@ func (a *HealthApi) PingHealthWithHTTPInfo(ctx context.Context, callOptions ...R
 // ProbeHealth Probes one component, whose path parameter is an inline union with no schema name
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithRawQuery.
+// param callOptions: The per-call timeout, retry count, headers and raw query. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery)
 //
 // Response 200 example: Example
 // ok
@@ -205,7 +208,7 @@ func (a *HealthApi) ProbeHealth(ctx context.Context, probe ProbeHealthProbeParam
 	return *result.Data, nil
 }
 
-// ProbeHealthWithHTTPInfo performs the ProbeHealth operation and returns the full API result.
+// ProbeHealthWithHTTPInfo Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
 func (a *HealthApi) ProbeHealthWithHTTPInfo(ctx context.Context, probe ProbeHealthProbeParameter, callOptions ...RequestOption) (_ *ApiResult[string], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
@@ -270,22 +273,21 @@ func (a *HealthApi) ProbeHealthWithHTTPInfo(ctx context.Context, probe ProbeHeal
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			/* A bare JSON null is an absent body, not a value to decode: decoding
-			 * it would fabricate a default-valued model (or trip the model's
-			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiException like the other SDKs. */
-			if isJSONNull([]byte(response.Body)) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if isJSONNull([]byte(response.Body)) {
+				/* A bare JSON null is an absent body, not a value to decode: decoding
+				 * it would fabricate a default-valued model (or trip the model's
+				 * required-field check). Leave dataPtr nil so the convenience method
+				 * raises the empty-body ApiException like the other SDKs. */
 				return &ApiResult[string]{
 					StatusCode: response.StatusCode,
 					Data:       nil,
 					RawBody:    response.Body,
 					Headers:    response.Headers,
 				}, nil
-			}
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
-				/* A binary operation answered with a JSON document (content
-				 * negotiation): the caller gets its raw bytes. */
-				*bytesPtr = []byte(response.Body)
 			} else if err := deserialize([]byte(response.Body), &data); err != nil {
 				return nil, attachResponseContext(err, response, "GET", path)
 			}

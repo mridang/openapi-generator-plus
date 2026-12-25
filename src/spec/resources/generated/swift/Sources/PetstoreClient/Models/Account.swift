@@ -12,10 +12,10 @@ import Foundation
 /// Account is a model class generated from the OpenAPI schema.
 /// See https://example.com/docs/account Account <docs> & "notes" it's here
 public struct Account: Codable, Sendable, Equatable, Hashable {
-  /// - Note: This property is read-only; it is still sent and received.
+  /// - Note: Read-only: set by the server, and still sent and received like any other property.
   public let id: Int64?
   public let username: String
-  /// - Note: This property is write-only; it is still sent and received.
+  /// - Note: Write-only: never returned by the server, and still sent and received like any other property.
   public let password: SecretString?
 
   enum CodingKeys: String, CodingKey, CaseIterable {

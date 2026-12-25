@@ -62,7 +62,7 @@ class DocumentsApi(BaseApi):
         options: Optional[SearchDocumentsOptions] = None,
     ) -> DocumentShapes:
         """
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: DocumentShapes
         :raises ApiException: if fails to make API call
         """
@@ -87,8 +87,8 @@ class DocumentsApi(BaseApi):
         self,
         options: Optional[SearchDocumentsOptions] = None,
     ) -> "ApiResult[DocumentShapes]":
-        """(with HTTP info)
-        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        """The search_documents operation, with its status code, headers and body.
+        :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """

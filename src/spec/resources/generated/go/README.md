@@ -458,6 +458,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `ExportOrderParts` | `GET /store/orders/parts` | none |
 | `ExportOrders` | `GET /store/orders/export` | none |
 | `ExportOrdersSequence` | `GET /store/orders/sequence` | none |
+| `ExportShelves` | `GET /store/shelf-export` | none |
 | `FollowOrders` | `GET /store/orders/feed` | none |
 | `FollowOrders` | `GET /store/orders/feed` | none |
 | `GetAuditTrail` | `GET /store/audit` | none |

@@ -72,7 +72,12 @@
 {{/vendorExtensions.kt.returns}}
     }
 
-    /** Same as [{{operationId}}] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * {{{vendorExtensions.decided.opHttpInfoSummaryDoc}}}
+{{#vendorExtensions.kt.externalDocs}}
+     * @see <a href="{{{url}}}">{{{line}}}</a>
+{{/vendorExtensions.kt.externalDocs}}
+     */
 {{#vendorExtensions.kt.deprecatedAnnotations}}
     {{{.}}}
 {{/vendorExtensions.kt.deprecatedAnnotations}}

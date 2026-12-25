@@ -71,6 +71,26 @@ public final class DecidedOperationView {
         return docProse.apply(operation.summary == null ? "" : operation.summary);
     }
 
+    /** The summary of the method that returns the full result, as the language writes prose in documentation. */
+    public String opHttpInfoSummaryDoc() {
+        return docProse.apply(OperationProse.withHttpInfo(operation.summary, operation.operationId));
+    }
+
+    /** The description of the options argument, the same in every SDK. */
+    public String opOptionsDoc() {
+        return OperationProse.options(takesParameters());
+    }
+
+    /** The description of the options argument of a method that reads a list page by page. */
+    public String opPageOptionsDoc() {
+        return OperationProse.pageOptions(takesParameters());
+    }
+
+    private boolean takesParameters() {
+        return !operation.queryParams.isEmpty() || !operation.headerParams.isEmpty()
+                || !operation.formParams.isEmpty() || !operation.cookieParams.isEmpty();
+    }
+
     /** The notes of the operation as the language writes prose in documentation, or null when it has none. */
     @Nullable
     public String opNotesDoc() {

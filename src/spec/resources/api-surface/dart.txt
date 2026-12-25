@@ -1356,6 +1356,23 @@ ExportOrdersSequenceOptions::final Map<String, String>? headers
 ExportOrdersSequenceOptions::final String? rawQuery
 ExportOrdersSequenceOptions::final int? maxRetries
 ExportOrdersSequenceOptions::final int? timeout
+ExportShelvesOptions::ExportShelvesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, Map<String, Object?>? rawBody, CancellationToken? cancellationToken})
+ExportShelvesOptions::final CancellationToken? cancellationToken
+ExportShelvesOptions::final Map<String, Object?>? rawBody
+ExportShelvesOptions::final Map<String, String>? headers
+ExportShelvesOptions::final String? rawQuery
+ExportShelvesOptions::final int? maxRetries
+ExportShelvesOptions::final int? timeout
+ExportShelvesResponse::ExportShelvesResponse(Object? actualInstance)
+ExportShelvesResponse::ExportShelvesResponse.fromJson(Object? json)
+ExportShelvesResponse::ExportShelvesResponse.reservationReceipt(ReservationReceipt value)
+ExportShelvesResponse::Object? get actualInstance
+ExportShelvesResponse::Object? toJson()
+ExportShelvesResponse::ReservationReceipt? get asReservationReceipt
+ExportShelvesResponse::String toString()
+ExportShelvesResponse::bool ==(Object other)
+ExportShelvesResponse::bool get isReservationReceipt
+ExportShelvesResponse::int get hashCode
 File2::File2 copyWith({Object? checksum = copyUnset})
 File2::File2({String? checksum})
 File2::File2.fromJson(Map<String, dynamic> json)
@@ -3949,6 +3966,7 @@ StoreApi::Future<ApiResult<CountShelvesResponse>> countShelvesWithHttpInfo(Count
 StoreApi::Future<ApiResult<Decimal>> getNativeAmountWithHttpInfo(GetNativeAmountOptions? options) [uses decimal:Decimal]
 StoreApi::Future<ApiResult<Defaults>> getDefaultsWithHttpInfo(GetDefaultsOptions? options)
 StoreApi::Future<ApiResult<Department>> getDepartmentWithHttpInfo(GetDepartmentOptions? options)
+StoreApi::Future<ApiResult<ExportShelvesResponse>> exportShelvesWithHttpInfo(ExportShelvesOptions? options)
 StoreApi::Future<ApiResult<File2>> planShelvesWithHttpInfo(PlanShelvesOptions options)
 StoreApi::Future<ApiResult<List<Decimal>>> listNativeAmountsWithHttpInfo(ListNativeAmountsOptions? options) [uses decimal:Decimal]
 StoreApi::Future<ApiResult<List<List<int>>>> getMatrixWithHttpInfo(GetMatrixOptions? options)
@@ -3984,6 +4002,7 @@ StoreApi::Future<CountShelvesResponse> countShelves(CountShelvesOptions? options
 StoreApi::Future<Decimal> getNativeAmount(GetNativeAmountOptions? options) [uses decimal:Decimal]
 StoreApi::Future<Defaults> getDefaults(GetDefaultsOptions? options)
 StoreApi::Future<Department> getDepartment(GetDepartmentOptions? options)
+StoreApi::Future<ExportShelvesResponse> exportShelves(ExportShelvesOptions? options)
 StoreApi::Future<File2> planShelves(PlanShelvesOptions options)
 StoreApi::Future<JsonLinesStream<Order>> exportOrderLinesStream(ExportOrderLinesOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<JsonLinesStream<Order>> exportOrderPartsStream(ExportOrderPartsOptions? options, [StreamOptions? streamOptions])
@@ -4036,6 +4055,7 @@ StoreApiInterface::Future<ApiResult<CountShelvesResponse>> countShelvesWithHttpI
 StoreApiInterface::Future<ApiResult<Decimal>> getNativeAmountWithHttpInfo(GetNativeAmountOptions? options) [uses decimal:Decimal]
 StoreApiInterface::Future<ApiResult<Defaults>> getDefaultsWithHttpInfo(GetDefaultsOptions? options)
 StoreApiInterface::Future<ApiResult<Department>> getDepartmentWithHttpInfo(GetDepartmentOptions? options)
+StoreApiInterface::Future<ApiResult<ExportShelvesResponse>> exportShelvesWithHttpInfo(ExportShelvesOptions? options)
 StoreApiInterface::Future<ApiResult<File2>> planShelvesWithHttpInfo(PlanShelvesOptions options)
 StoreApiInterface::Future<ApiResult<List<Decimal>>> listNativeAmountsWithHttpInfo(ListNativeAmountsOptions? options) [uses decimal:Decimal]
 StoreApiInterface::Future<ApiResult<List<List<int>>>> getMatrixWithHttpInfo(GetMatrixOptions? options)
@@ -4071,6 +4091,7 @@ StoreApiInterface::Future<CountShelvesResponse> countShelves(CountShelvesOptions
 StoreApiInterface::Future<Decimal> getNativeAmount(GetNativeAmountOptions? options) [uses decimal:Decimal]
 StoreApiInterface::Future<Defaults> getDefaults(GetDefaultsOptions? options)
 StoreApiInterface::Future<Department> getDepartment(GetDepartmentOptions? options)
+StoreApiInterface::Future<ExportShelvesResponse> exportShelves(ExportShelvesOptions? options)
 StoreApiInterface::Future<File2> planShelves(PlanShelvesOptions options)
 StoreApiInterface::Future<JsonLinesStream<Order>> exportOrderLinesStream(ExportOrderLinesOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<JsonLinesStream<Order>> exportOrderPartsStream(ExportOrderPartsOptions? options, [StreamOptions? streamOptions])
@@ -4989,6 +5010,8 @@ class ExportOrderLinesOptions
 class ExportOrderPartsOptions
 class ExportOrdersOptions
 class ExportOrdersSequenceOptions
+class ExportShelvesOptions
+class ExportShelvesResponse
 class File
 class File2
 class FindPetsBornOnOptions

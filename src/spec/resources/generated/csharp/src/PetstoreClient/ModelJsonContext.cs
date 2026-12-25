@@ -518,6 +518,10 @@ namespace PetstoreClient;
     TypeInfoPropertyName = "NullableEpisodeEntryTypeEnumJson"
 )]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Error), TypeInfoPropertyName = "ErrorJson")]
+[JsonSerializable(
+    typeof(global::PetstoreClient.Models.ExportShelvesResponse),
+    TypeInfoPropertyName = "ExportShelvesResponseJson"
+)]
 [JsonSerializable(typeof(global::PetstoreClient.Models.File), TypeInfoPropertyName = "FileJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.File2), TypeInfoPropertyName = "File2Json")]
 [JsonSerializable(

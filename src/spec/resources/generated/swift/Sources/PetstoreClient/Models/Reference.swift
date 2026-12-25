@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// Reference A numeric or textual reference, with no discriminator
+/// A numeric or textual reference, with no discriminator
 public struct Reference: Codable, @unchecked Sendable {
   private let _value: Any
 

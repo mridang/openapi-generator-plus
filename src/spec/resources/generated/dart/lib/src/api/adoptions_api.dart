@@ -26,37 +26,48 @@ import 'options/upload_adoption_contract_options.dart';
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
 abstract interface class AdoptionsApiInterface {
+  /// The `createAdoption` operation.
   Future<Adoption> createAdoption(
     Adoption adoption,
     CreateAdoptionOptions? options,
   );
 
+  /// The `createAdoption` operation with its status code, headers and body.
   Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(
     Adoption adoption,
     CreateAdoptionOptions? options,
   );
+
+  /// The `findPetsByStatus` operation.
   @Deprecated('This operation is deprecated.')
   Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options);
 
+  /// The `findPetsByStatus` operation with its status code, headers and body.
   @Deprecated('This operation is deprecated.')
   Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(
     FindPetsByStatusOptions? options,
   );
+
+  /// The `getAdoption` operation.
   Future<AdoptionResult> getAdoption(
     UuidValue adoptionId,
     GetAdoptionOptions? options,
   );
 
+  /// The `getAdoption` operation with its status code, headers and body.
   Future<ApiResult<AdoptionResult>> getAdoptionWithHttpInfo(
     UuidValue adoptionId,
     GetAdoptionOptions? options,
   );
+
+  /// The `uploadAdoptionContract` operation.
   Future<void> uploadAdoptionContract(
     UuidValue adoptionId,
     BodySource body,
     UploadAdoptionContractOptions? options,
   );
 
+  /// The `uploadAdoptionContract` operation with its status code, headers and body.
   Future<ApiResult<void>> uploadAdoptionContractWithHttpInfo(
     UuidValue adoptionId,
     BodySource body,
@@ -76,7 +87,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /// Create an adoption request
   /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   @override
   Future<Adoption> createAdoption(
     Adoption adoption,
@@ -101,7 +112,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     return data;
   }
 
-  /// Performs the createAdoption operation and returns the full API result.
+  /// Create an adoption request, with its status code, headers and body.
   @override
   Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(
     Adoption adoption,
@@ -146,11 +157,11 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   }
 
   /// Finds Pets by status
-  /// `status` Status values that need to be considered for filter
-  /// `filter` Filter criteria as key-value pairs
-  /// `bornAfter` Only return pets born on or after this date
-  /// `reportDate` Reference date for the report
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `status` Status values that need to be considered for filter (optional) (deprecated)
+  /// `filter` Filter criteria as key-value pairs (optional)
+  /// `bornAfter` Only return pets born on or after this date (optional)
+  /// `reportDate` Reference date for the report (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// See <https://example.com/docs/filtering> Find out more about filtering
   /// Throws `BadRequestException` on HTTP 400.
   @Deprecated('This operation is deprecated.')
@@ -175,7 +186,8 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     return data;
   }
 
-  /// Performs the findPetsByStatus operation and returns the full API result.
+  /// Finds Pets by status, with its status code, headers and body.
+  /// See <https://example.com/docs/filtering> Find out more about filtering
   /// Throws `BadRequestException` on HTTP 400.
   @Deprecated('This operation is deprecated.')
   @override
@@ -276,8 +288,8 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /// Fetch the decision on an adoption
   /// Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
-  /// `maxFee` Highest fee in USD the caller will pay
-  /// `options` options carrying the query, header, form and cookie parameters and the per-call timeout, retry count, headers and raw query
+  /// `maxFee` Highest fee in USD the caller will pay (optional)
+  /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<AdoptionResult> getAdoption(
@@ -302,7 +314,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     return data;
   }
 
-  /// Performs the getAdoption operation and returns the full API result.
+  /// Fetch the decision on an adoption, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<AdoptionResult>> getAdoptionWithHttpInfo(
@@ -398,7 +410,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   }
 
   /// Upload the signed adoption contract
-  /// `options` options carrying the per-call timeout, retry count, headers and raw query
+  /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<void> uploadAdoptionContract(
@@ -409,7 +421,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     await uploadAdoptionContractWithHttpInfo(adoptionId, body, options);
   }
 
-  /// Performs the uploadAdoptionContract operation and returns the full API result.
+  /// Upload the signed adoption contract, with its status code, headers and body.
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> uploadAdoptionContractWithHttpInfo(

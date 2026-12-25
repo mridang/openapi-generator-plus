@@ -49,7 +49,6 @@ class ProblemsApi :
     /**
      * Read a fallback, declaring a default response
      * @param fallbackId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.UnexpectedFailureException on HTTP default with a `UnexpectedFailure` body
@@ -70,7 +69,9 @@ class ProblemsApi :
             )
         }
 
-    /** Same as [getFallback] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Read a fallback, declaring a default response, with its status code, headers and body.
+     */
     override suspend fun getFallbackWithHttpInfo(
         fallbackId: String,
         options: GetFallbackOptions?,
@@ -127,7 +128,6 @@ class ProblemsApi :
     /**
      * Read a member, declaring a 404 with a different schema
      * @param memberId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.MemberNotFoundException on HTTP 404 with a `MemberNotFound` body
@@ -148,7 +148,9 @@ class ProblemsApi :
             )
         }
 
-    /** Same as [getMember] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Read a member, declaring a 404 with a different schema, with its status code, headers and body.
+     */
     override suspend fun getMemberWithHttpInfo(
         memberId: String,
         options: GetMemberOptions?,
@@ -205,7 +207,6 @@ class ProblemsApi :
     /**
      * Read a project, declaring a 404 with its own schema
      * @param projectId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.ProjectNotFoundException on HTTP 404 with a `ProjectNotFound` body
@@ -226,7 +227,9 @@ class ProblemsApi :
             )
         }
 
-    /** Same as [getProject] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Read a project, declaring a 404 with its own schema, with its status code, headers and body.
+     */
     override suspend fun getProjectWithHttpInfo(
         projectId: String,
         options: GetProjectOptions?,
@@ -283,7 +286,6 @@ class ProblemsApi :
     /**
      * Read a range, declaring one schema for every 4XX status
      * @param rangeId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.RejectedRequestException on HTTP 4XX with a `RejectedRequest` body
@@ -304,7 +306,9 @@ class ProblemsApi :
             )
         }
 
-    /** Same as [getRange] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
+     */
     override suspend fun getRangeWithHttpInfo(
         rangeId: String,
         options: GetRangeOptions?,
@@ -361,7 +365,6 @@ class ProblemsApi :
     /**
      * Read an upstream, declaring one schema for every 5XX status
      * @param upstreamId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.UpstreamFailureException on HTTP 5XX with a `UpstreamFailure` body
@@ -382,7 +385,9 @@ class ProblemsApi :
             )
         }
 
-    /** Same as [getUpstream] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
+     */
     override suspend fun getUpstreamWithHttpInfo(
         upstreamId: String,
         options: GetUpstreamOptions?,
@@ -439,7 +444,6 @@ class ProblemsApi :
     /**
      * Take a lock, declaring one schema under two statuses
      * @param lockId  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.StateConflictException on HTTP 409 with a `StateConflict` body
@@ -461,7 +465,9 @@ class ProblemsApi :
             )
         }
 
-    /** Same as [takeLock] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Take a lock, declaring one schema under two statuses, with its status code, headers and body.
+     */
     override suspend fun takeLockWithHttpInfo(
         lockId: String,
         options: TakeLockOptions?,

@@ -199,12 +199,16 @@ func unescapeLineSeparators(data []byte) []byte {
 
 // isJSONNull reports whether data is exactly the JSON literal null, ignoring
 // surrounding whitespace and a leading UTF-8 byte order mark.
-// looksLikeJSONDocument reports whether body is a JSON object or array. A binary
-// operation that also declares application/json can be answered with one; it is
-// returned as raw bytes instead of failing to decode into a byte slice.
+// looksLikeJSONDocument reports whether body is a JSON document other than a
+// string: an object, an array, a number, a boolean or null. Only a string holds
+// the base64 text of a byte slice; an operation that returns bytes hands over
+// any other JSON document as the bytes that arrived.
 func looksLikeJSONDocument(body string) bool {
 	trimmed := strings.TrimLeft(body, " \t\r\n")
-	return strings.HasPrefix(trimmed, "{") || strings.HasPrefix(trimmed, "[")
+	if strings.HasPrefix(trimmed, "{") || strings.HasPrefix(trimmed, "[") {
+		return true
+	}
+	return !strings.HasPrefix(trimmed, "\"") && json.Valid([]byte(trimmed))
 }
 
 func isJSONNull(data []byte) bool {

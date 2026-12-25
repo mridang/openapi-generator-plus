@@ -27,6 +27,7 @@ class petstore_client.api.options.export_order_lines_options.ExportOrderLinesOpt
 class petstore_client.api.options.export_order_parts_options.ExportOrderPartsOptions
 class petstore_client.api.options.export_orders_options.ExportOrdersOptions
 class petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions
+class petstore_client.api.options.export_shelves_options.ExportShelvesOptions
 class petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions
 class petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions
 class petstore_client.api.options.follow_orders_options.FollowOrdersOptions
@@ -274,6 +275,7 @@ class petstore_client.models.enum_flags.EnumFlags(petstore_client._types.ApiMode
 class petstore_client.models.environment.Environment(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.episode_entry.EpisodeEntry(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.error.Error(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.export_shelves_response.ExportShelvesResponse(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.file.File(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.file2.File2(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.format_defaults.FormatDefaults(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -551,6 +553,7 @@ export petstore_client.EnumFlags = petstore_client.models.enum_flags.EnumFlags
 export petstore_client.Environment = petstore_client.models.environment.Environment
 export petstore_client.EpisodeEntry = petstore_client.models.episode_entry.EpisodeEntry
 export petstore_client.Error = petstore_client.models.error.Error
+export petstore_client.ExportShelvesResponse = petstore_client.models.export_shelves_response.ExportShelvesResponse
 export petstore_client.File = petstore_client.models.file.File
 export petstore_client.File2 = petstore_client.models.file2.File2
 export petstore_client.ForbiddenException = petstore_client.errors.forbidden_exception.ForbiddenException
@@ -803,6 +806,7 @@ export petstore_client.api.options.ExportOrderLinesOptions = petstore_client.api
 export petstore_client.api.options.ExportOrderPartsOptions = petstore_client.api.options.export_order_parts_options.ExportOrderPartsOptions
 export petstore_client.api.options.ExportOrdersOptions = petstore_client.api.options.export_orders_options.ExportOrdersOptions
 export petstore_client.api.options.ExportOrdersSequenceOptions = petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions
+export petstore_client.api.options.ExportShelvesOptions = petstore_client.api.options.export_shelves_options.ExportShelvesOptions
 export petstore_client.api.options.FindPetsBornOnOptions = petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions
 export petstore_client.api.options.FindPetsByStatusOptions = petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions
 export petstore_client.api.options.FollowOrdersOptions = petstore_client.api.options.follow_orders_options.FollowOrdersOptions
@@ -1040,6 +1044,7 @@ export petstore_client.models.EnumFlags = petstore_client.models.enum_flags.Enum
 export petstore_client.models.Environment = petstore_client.models.environment.Environment
 export petstore_client.models.EpisodeEntry = petstore_client.models.episode_entry.EpisodeEntry
 export petstore_client.models.Error = petstore_client.models.error.Error
+export petstore_client.models.ExportShelvesResponse = petstore_client.models.export_shelves_response.ExportShelvesResponse
 export petstore_client.models.File = petstore_client.models.file.File
 export petstore_client.models.File2 = petstore_client.models.file2.File2
 export petstore_client.models.FormatDefaults = petstore_client.models.format_defaults.FormatDefaults
@@ -1510,6 +1515,17 @@ petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceO
 petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions.raw_body: collections.abc.Mapping[str, Any] | None
 petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions.raw_query: str | None
 petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions.timeout: int | None
+petstore_client.api.options.export_shelves_options.ExportShelvesOptions.__delattr__(self, name)
+petstore_client.api.options.export_shelves_options.ExportShelvesOptions.__eq__(self, other)
+petstore_client.api.options.export_shelves_options.ExportShelvesOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None, raw_body: collections.abc.Mapping[str, Any] | None = None) -> None
+petstore_client.api.options.export_shelves_options.ExportShelvesOptions.__post_init__(self) -> None
+petstore_client.api.options.export_shelves_options.ExportShelvesOptions.__repr__(self)
+petstore_client.api.options.export_shelves_options.ExportShelvesOptions.__setattr__(self, name, value)
+petstore_client.api.options.export_shelves_options.ExportShelvesOptions.headers: collections.abc.Mapping[str, str] | None
+petstore_client.api.options.export_shelves_options.ExportShelvesOptions.max_retries: int | None
+petstore_client.api.options.export_shelves_options.ExportShelvesOptions.raw_body: collections.abc.Mapping[str, Any] | None
+petstore_client.api.options.export_shelves_options.ExportShelvesOptions.raw_query: str | None
+petstore_client.api.options.export_shelves_options.ExportShelvesOptions.timeout: int | None
 petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions.__delattr__(self, name)
 petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions.__eq__(self, other)
 petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None, raw_body: collections.abc.Mapping[str, Any] | None = None) -> None
@@ -2971,6 +2987,8 @@ petstore_client.api.store_api.StoreApi.export_order_lines_stream(self, options: 
 petstore_client.api.store_api.StoreApi.export_order_parts_stream(self, options: petstore_client.api.options.export_order_parts_options.ExportOrderPartsOptions | None = None, stream_options: petstore_client.stream_options.StreamOptions | None = None) -> petstore_client.json_lines_stream.JsonLinesStream[petstore_client.models.order.Order]
 petstore_client.api.store_api.StoreApi.export_orders_sequence_stream(self, options: petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions | None = None, stream_options: petstore_client.stream_options.StreamOptions | None = None) -> petstore_client.json_lines_stream.JsonLinesStream[petstore_client.models.order.Order]
 petstore_client.api.store_api.StoreApi.export_orders_stream(self, options: petstore_client.api.options.export_orders_options.ExportOrdersOptions | None = None, stream_options: petstore_client.stream_options.StreamOptions | None = None) -> petstore_client.json_lines_stream.JsonLinesStream[petstore_client.models.order.Order]
+petstore_client.api.store_api.StoreApi.export_shelves(self, options: petstore_client.api.options.export_shelves_options.ExportShelvesOptions | None = None) -> petstore_client.models.export_shelves_response.ExportShelvesResponse
+petstore_client.api.store_api.StoreApi.export_shelves_with_http_info(self, options: petstore_client.api.options.export_shelves_options.ExportShelvesOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.export_shelves_response.ExportShelvesResponse]
 petstore_client.api.store_api.StoreApi.follow_orders(self, options: petstore_client.api.options.follow_orders_options.FollowOrdersOptions | None = None) -> petstore_client.models.order.Order
 petstore_client.api.store_api.StoreApi.follow_orders_stream(self, options: petstore_client.api.options.follow_orders_options.FollowOrdersOptions | None = None, stream_options: petstore_client.stream_options.StreamOptions | None = None) -> petstore_client.sse_stream.SseStream[petstore_client.models.order.Order]
 petstore_client.api.store_api.StoreApi.follow_orders_with_http_info(self, options: petstore_client.api.options.follow_orders_options.FollowOrdersOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.order.Order]
@@ -3058,6 +3076,8 @@ petstore_client.api.store_api.StoreApiProtocol.export_order_lines_stream(self, o
 petstore_client.api.store_api.StoreApiProtocol.export_order_parts_stream(self, options: petstore_client.api.options.export_order_parts_options.ExportOrderPartsOptions | None = None, stream_options: petstore_client.stream_options.StreamOptions | None = None) -> petstore_client.json_lines_stream.JsonLinesStream[petstore_client.models.order.Order]
 petstore_client.api.store_api.StoreApiProtocol.export_orders_sequence_stream(self, options: petstore_client.api.options.export_orders_sequence_options.ExportOrdersSequenceOptions | None = None, stream_options: petstore_client.stream_options.StreamOptions | None = None) -> petstore_client.json_lines_stream.JsonLinesStream[petstore_client.models.order.Order]
 petstore_client.api.store_api.StoreApiProtocol.export_orders_stream(self, options: petstore_client.api.options.export_orders_options.ExportOrdersOptions | None = None, stream_options: petstore_client.stream_options.StreamOptions | None = None) -> petstore_client.json_lines_stream.JsonLinesStream[petstore_client.models.order.Order]
+petstore_client.api.store_api.StoreApiProtocol.export_shelves(self, options: petstore_client.api.options.export_shelves_options.ExportShelvesOptions | None = None) -> petstore_client.models.export_shelves_response.ExportShelvesResponse
+petstore_client.api.store_api.StoreApiProtocol.export_shelves_with_http_info(self, options: petstore_client.api.options.export_shelves_options.ExportShelvesOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.export_shelves_response.ExportShelvesResponse]
 petstore_client.api.store_api.StoreApiProtocol.follow_orders(self, options: petstore_client.api.options.follow_orders_options.FollowOrdersOptions | None = None) -> petstore_client.models.order.Order
 petstore_client.api.store_api.StoreApiProtocol.follow_orders_stream(self, options: petstore_client.api.options.follow_orders_options.FollowOrdersOptions | None = None, stream_options: petstore_client.stream_options.StreamOptions | None = None) -> petstore_client.sse_stream.SseStream[petstore_client.models.order.Order]
 petstore_client.api.store_api.StoreApiProtocol.follow_orders_with_http_info(self, options: petstore_client.api.options.follow_orders_options.FollowOrdersOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.order.Order]
@@ -4033,6 +4053,14 @@ petstore_client.models.error.Error.code: int | None
 petstore_client.models.error.Error.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.error.Error.message: str | None
 petstore_client.models.error.Error.model_config: dict
+petstore_client.models.export_shelves_response.ExportShelvesResponse.__init__(self, *args: Any, **kwargs: Any) -> None
+petstore_client.models.export_shelves_response.ExportShelvesResponse.__init__(self, /, **data: Any) -> None
+petstore_client.models.export_shelves_response.ExportShelvesResponse.actual_instance: bytes | petstore_client.models.reservation_receipt.ReservationReceipt | None
+petstore_client.models.export_shelves_response.ExportShelvesResponse.classmethod actual_instance_must_validate_oneof(cls, v: Any) -> Any
+petstore_client.models.export_shelves_response.ExportShelvesResponse.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
+petstore_client.models.export_shelves_response.ExportShelvesResponse.classvar one_of_schemas: tuple[str, ...]
+petstore_client.models.export_shelves_response.ExportShelvesResponse.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.export_shelves_response.ExportShelvesResponse.model_config: dict
 petstore_client.models.file.File.__init__(self, /, **data: Any) -> None
 petstore_client.models.file.File.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.file.File.model_config: dict

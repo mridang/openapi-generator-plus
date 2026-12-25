@@ -127,6 +127,12 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      */
     private ?float $retryDeadline = null;
 
+    /** The end of the time budget of the call that was sent last, or null without a timeout. */
+    private ?float $lastBudgetEnd = null;
+
+    /** The retries the call that was sent last has not used. */
+    private int $lastRetriesLeft = 0;
+
     /**
      * Request timeout in milliseconds that one {@see sendWithRetries()} call
      * asks for, replacing {@see TransportOptions::$timeout} for that call, or
@@ -1102,6 +1108,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             : 0;
         $budgetEnd = $timeout === null ? null : $this->monotonic() + $timeout / 1000.0;
         $attempt = 0;
+        $this->lastBudgetEnd = $budgetEnd;
+        $this->lastRetriesLeft = $maxRetries;
         while (true) {
             $this->retryDeadline = $budgetEnd;
             try {
@@ -1145,12 +1153,47 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             }
             $this->pause($delay);
             $attempt++;
+            $this->lastBudgetEnd = $budgetEnd;
+            $this->lastRetriesLeft = $maxRetries - $attempt;
         }
         if ($failure instanceof \PetstoreClient\Errors\NetworkException) {
             throw $failure;
         }
 
         return $response;
+    }
+
+    /**
+     * What the call that was sent last leaves for its replay after a 401, which is part of the same
+     * call (D137, D1061). Read it before anything else is sent through this client.
+     *
+     * @internal Not part of the public API; the operations use it.
+     *
+     * @return \Closure(string, string): array{int|null, int} given the method and the URL, the milliseconds
+     *                                                       (null without a timeout) and the retries that are left;
+     *                                                       it throws when the time is spent
+     */
+    public function callBudget(): \Closure
+    {
+        $budgetEnd = $this->lastBudgetEnd;
+        $retriesLeft = $this->lastRetriesLeft;
+
+        return function (string $method, string $url) use ($budgetEnd, $retriesLeft): array {
+            if ($budgetEnd === null) {
+                return [null, $retriesLeft];
+            }
+            $left = (int) floor(($budgetEnd - $this->monotonic()) * 1000);
+            if ($left <= 0) {
+                throw new NetworkTimeoutException(
+                    'API Request timed out: the timeout of the call was spent before the replay after a 401',
+                    null,
+                    $method,
+                    $url
+                );
+            }
+
+            return [$left, $retriesLeft];
+        };
     }
 
     /**

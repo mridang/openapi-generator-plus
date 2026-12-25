@@ -27,6 +27,7 @@ import com.example.petstore.api.options.ExportOrderLinesOptions
 import com.example.petstore.api.options.ExportOrderPartsOptions
 import com.example.petstore.api.options.ExportOrdersOptions
 import com.example.petstore.api.options.ExportOrdersSequenceOptions
+import com.example.petstore.api.options.ExportShelvesOptions
 import com.example.petstore.api.options.FollowOrdersOptions
 import com.example.petstore.api.options.GetAuditTrailOptions
 import com.example.petstore.api.options.GetBySwatchOptions
@@ -75,6 +76,7 @@ import com.example.petstore.models.Category
 import com.example.petstore.models.CountShelvesResponse
 import com.example.petstore.models.Defaults
 import com.example.petstore.models.Department
+import com.example.petstore.models.ExportShelvesResponse
 import com.example.petstore.models.Memo
 import com.example.petstore.models.ModelFile2
 import com.example.petstore.models.NativeValues
@@ -130,7 +132,6 @@ class StoreApi :
 
     /**
      * Audit the shelves, answering with the slots or with a task that was accepted
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return AuditShelvesResponse
      * @throws ApiException if fails to make API call
      */
@@ -146,7 +147,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [auditShelves] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
+     */
     override suspend fun auditShelvesWithHttpInfo(options: AuditShelvesOptions?): ApiResult<AuditShelvesResponse> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -189,7 +192,6 @@ class StoreApi :
 
     /**
      * Checks the ticket audit log
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun auditr153(options: AUDITR153Options?) {
@@ -198,7 +200,9 @@ class StoreApi :
         )
     }
 
-    /** Same as [auditr153] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Checks the ticket audit log, with its status code, headers and body.
+     */
     override suspend fun auditr153WithHttpInfo(options: AUDITR153Options?): ApiResult<Unit> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -230,7 +234,6 @@ class StoreApi :
 
     /**
      * Count the shelves, answering with the counts or with a task that was accepted
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return CountShelvesResponse
      * @throws ApiException if fails to make API call
      */
@@ -246,7 +249,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [countShelves] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
+     */
     override suspend fun countShelvesWithHttpInfo(options: CountShelvesOptions?): ApiResult<CountShelvesResponse> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -290,7 +295,6 @@ class StoreApi :
     /**
      * Create an account
      * @param account  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Account
      * @throws ApiException if fails to make API call
      */
@@ -310,7 +314,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [createAccount] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Create an account, with its status code, headers and body.
+     */
     override suspend fun createAccountWithHttpInfo(
         account: Account,
         options: CreateAccountOptions?,
@@ -351,7 +357,6 @@ class StoreApi :
     /**
      * Delete purchase order by ID
      * @param orderId ID of the order to delete (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -366,7 +371,9 @@ class StoreApi :
         )
     }
 
-    /** Same as [deleteOrder] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Delete purchase order by ID, with its status code, headers and body.
+     */
     override suspend fun deleteOrderWithHttpInfo(
         orderId: Long,
         options: DeleteOrderOptions?,
@@ -409,7 +416,6 @@ class StoreApi :
 
     /**
      * Exports every order as JSON Lines, with an item schema beside the array schema
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -449,7 +455,6 @@ class StoreApi :
 
     /**
      * Exports every order as a multipart/mixed body, one order per part
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -489,7 +494,6 @@ class StoreApi :
 
     /**
      * Exports every order as JSON Lines
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -529,7 +533,6 @@ class StoreApi :
 
     /**
      * Exports every order as a JSON text sequence
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -569,8 +572,67 @@ class StoreApi :
     }
 
     /**
+     * Export the shelves, answering with the file or with the receipt of an export that was accepted
+     * @return ExportShelvesResponse
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun exportShelves(options: ExportShelvesOptions?): ExportShelvesResponse =
+        exportShelvesWithHttpInfo(
+            options,
+        ).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for exportShelves but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /**
+     * Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+     */
+    override suspend fun exportShelvesWithHttpInfo(options: ExportShelvesOptions?): ApiResult<ExportShelvesResponse> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        val callRawBody: Map<String, Any?>? = options?.rawBody
+        var path = "/store/shelf-export"
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<
+            ExportShelvesResponse,
+        >(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf("application/octet-stream", "application/json"),
+            "application/json",
+            NoAuth,
+            "StoreApi.exportShelves",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            callRawBody = callRawBody,
+            operationId = "exportShelves",
+            urlTemplate = "/store/shelf-export",
+            decodeSuccess = { status, text ->
+                when {
+                    status == 200 ->
+                        ExportShelvesResponse(objectSerializer.deserialize<ByteArray>(text))
+                    status == 202 ->
+                        ExportShelvesResponse(objectSerializer.deserialize<ReservationReceipt>(text))
+                    else -> objectSerializer.deserialize<ExportShelvesResponse>(text)
+                }
+            },
+        )
+    }
+
+    /**
      * Returns the latest order change, or streams the changes as server-sent events
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Order
      * @throws ApiException if fails to make API call
      */
@@ -586,7 +648,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [followOrders] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
+     */
     override suspend fun followOrdersWithHttpInfo(options: FollowOrdersOptions?): ApiResult<Order> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -620,7 +684,6 @@ class StoreApi :
 
     /**
      * Returns the latest order change, or streams the changes as server-sent events
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -662,7 +725,6 @@ class StoreApi :
     /**
      * Read the audit trail, which needs a bearer token and an API key together
      * One security requirement that names two schemes, so a request carries both credentials.
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
@@ -678,7 +740,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getAuditTrail] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
+     */
     override suspend fun getAuditTrailWithHttpInfo(options: GetAuditTrailOptions?): ApiResult<ApiResponse> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -713,7 +777,7 @@ class StoreApi :
     /**
      * Echoes a swatch supplied via path, query and header parameters.
      * @param pathSwatch  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return Category
      * @throws ApiException if fails to make API call
      */
@@ -733,7 +797,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getBySwatch] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
+     */
     override suspend fun getBySwatchWithHttpInfo(
         pathSwatch: Swatch,
         options: GetBySwatchOptions?,
@@ -784,7 +850,6 @@ class StoreApi :
 
     /**
      * Returns a model exercising schema defaults on deserialize.
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Defaults
      * @throws ApiException if fails to make API call
      */
@@ -800,7 +865,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getDefaults] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
+     */
     override suspend fun getDefaultsWithHttpInfo(options: GetDefaultsOptions?): ApiResult<Defaults> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -834,7 +901,6 @@ class StoreApi :
 
     /**
      * Returns a department (mutual-recursion codegen fixture).
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Department
      * @throws ApiException if fails to make API call
      */
@@ -850,7 +916,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getDepartment] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
+     */
     override suspend fun getDepartmentWithHttpInfo(options: GetDepartmentOptions?): ApiResult<Department> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -884,7 +952,6 @@ class StoreApi :
 
     /**
      * Returns categories grouped into an array of string-keyed maps.
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<Map<String, Category>>
      * @throws ApiException if fails to make API call
      */
@@ -900,7 +967,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getGroupedCategories] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
+     */
     override suspend fun getGroupedCategoriesWithHttpInfo(options: GetGroupedCategoriesOptions?): ApiResult<List<Map<String, Category>>> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -934,7 +1003,6 @@ class StoreApi :
 
     /**
      * Returns pet inventories by status
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Map<String, Int>
      * @throws ApiException if fails to make API call
      */
@@ -950,7 +1018,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getInventory] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Returns pet inventories by status, with its status code, headers and body.
+     */
     override suspend fun getInventoryWithHttpInfo(options: GetInventoryOptions?): ApiResult<Map<String, Int>> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -987,7 +1057,7 @@ class StoreApi :
      * The query parameter has the wire name of a path parameter, and the path parameter is named path.
      * @param accountId  (required)
      * @param pathParam  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
@@ -1009,7 +1079,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getLedgerEntry] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
+     */
     override suspend fun getLedgerEntryWithHttpInfo(
         accountId: String,
         pathParam: String,
@@ -1070,7 +1142,6 @@ class StoreApi :
 
     /**
      * Returns a matrix as an array of integer arrays.
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<List<Int>>
      * @throws ApiException if fails to make API call
      */
@@ -1086,7 +1157,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getMatrix] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Returns a matrix as an array of integer arrays, with its status code, headers and body.
+     */
     override suspend fun getMatrixWithHttpInfo(options: GetMatrixOptions?): ApiResult<List<List<Int>>> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -1127,8 +1200,7 @@ class StoreApi :
      * Extension x-audience: internal-tools
      * @param memoId The memo to address (required)
      * Example — Example: `m1`
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
-     * @param server the server to send the request to; when null the default server is used
+     * @param server The server to send the request to, or null for the default.
      * @return Memo
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1152,7 +1224,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getMemo] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Reads a memo from the server its path declares, with its status code, headers and body.
+     */
     override suspend fun getMemoWithHttpInfo(
         memoId: String,
         server: GetMemoServer?,
@@ -1207,7 +1281,6 @@ class StoreApi :
 
     /**
      * Reads one exact decimal as the whole response body.
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return BigDecimal
      * @throws ApiException if fails to make API call
      */
@@ -1223,7 +1296,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getNativeAmount] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Reads one exact decimal as the whole response body, with its status code, headers and body.
+     */
     override suspend fun getNativeAmountWithHttpInfo(options: GetNativeAmountOptions?): ApiResult<BigDecimal> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -1257,7 +1332,7 @@ class StoreApi :
 
     /**
      * Reads values of the formats the SDKs type natively.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return NativeValues
      * @throws ApiException if fails to make API call
      */
@@ -1273,7 +1348,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getNativeValues] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Reads values of the formats the SDKs type natively, with its status code, headers and body.
+     */
     override suspend fun getNativeValuesWithHttpInfo(options: GetNativeValuesOptions?): ApiResult<NativeValues> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -1326,7 +1403,6 @@ class StoreApi :
     /**
      * Find purchase order by ID
      * @param orderId ID of order to return (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Order
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1348,7 +1424,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getOrderById] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Find purchase order by ID, with its status code, headers and body.
+     */
     override suspend fun getOrderByIdWithHttpInfo(
         orderId: Long,
         options: GetOrderByIdOptions?,
@@ -1394,7 +1472,7 @@ class StoreApi :
     /**
      * Find purchase order by tracking id
      * @param trackingId  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return Order
      * @throws ApiException if fails to make API call
      */
@@ -1414,7 +1492,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getOrderByTrackingId] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Find purchase order by tracking id, with its status code, headers and body.
+     */
     override suspend fun getOrderByTrackingIdWithHttpInfo(
         trackingId: Uuid,
         options: GetOrderByTrackingIdOptions,
@@ -1467,7 +1547,7 @@ class StoreApi :
 
     /**
      * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return StockItem
      * @throws ApiException if fails to make API call
      */
@@ -1483,7 +1563,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getStockItem] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
+     */
     override suspend fun getStockItemWithHttpInfo(options: GetStockItemOptions?): ApiResult<StockItem> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -1520,7 +1602,6 @@ class StoreApi :
 
     /**
      * Returns a bare enum (value-type response codegen fixture).
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Swatch
      * @throws ApiException if fails to make API call
      */
@@ -1536,7 +1617,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getSwatch] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
+     */
     override suspend fun getSwatchWithHttpInfo(options: GetSwatchOptions?): ApiResult<Swatch> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -1570,7 +1653,6 @@ class StoreApi :
 
     /**
      * Returns swatches grouped as an array of string-keyed enum maps.
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<Map<String, Swatch>>
      * @throws ApiException if fails to make API call
      */
@@ -1586,7 +1668,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getSwatchGroups] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
+     */
     override suspend fun getSwatchGroupsWithHttpInfo(options: GetSwatchGroupsOptions?): ApiResult<List<Map<String, Swatch>>> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -1620,7 +1704,6 @@ class StoreApi :
 
     /**
      * Returns timestamps grouped as an array of string-keyed maps.
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<Map<String, OffsetDateTime>>
      * @throws ApiException if fails to make API call
      */
@@ -1636,7 +1719,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getTimestampGroups] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
+     */
     override suspend fun getTimestampGroupsWithHttpInfo(options: GetTimestampGroupsOptions?): ApiResult<List<Map<String, OffsetDateTime>>> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -1670,7 +1755,6 @@ class StoreApi :
 
     /**
      * Returns a self-referential tree (recursive-type codegen fixture)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return TreeNode
      * @throws ApiException if fails to make API call
      */
@@ -1686,7 +1770,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getTree] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
+     */
     override suspend fun getTreeWithHttpInfo(options: GetTreeOptions?): ApiResult<TreeNode> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -1724,7 +1810,7 @@ class StoreApi :
      * Response 200 example: Example
      * `{"accept":"* / *"}`
      * @param quote  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return Workspace
      * @throws ApiException if fails to make API call
      */
@@ -1744,7 +1830,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [getWorkspace] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Reads a workspace, with its status code, headers and body.
+     */
     override suspend fun getWorkspaceWithHttpInfo(
         quote: String,
         options: GetWorkspaceOptions,
@@ -1802,7 +1890,6 @@ class StoreApi :
      * Revisions of one memo, read and changed with the less common HTTP methods.
      * @param memoId The memo whose revisions are read or changed (required)
      * Example — Example: `m1`
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun headMemo(
@@ -1815,7 +1902,9 @@ class StoreApi :
         )
     }
 
-    /** Same as [headMemo] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Checks that a memo exists with a HEAD request, with its status code, headers and body.
+     */
     override suspend fun headMemoWithHttpInfo(
         memoId: String,
         options: HeadMemoOptions?,
@@ -1861,7 +1950,6 @@ class StoreApi :
 
     /**
      * Reads a list of exact decimals as the whole response body.
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return List<BigDecimal>
      * @throws ApiException if fails to make API call
      */
@@ -1877,7 +1965,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [listNativeAmounts] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Reads a list of exact decimals as the whole response body, with its status code, headers and body.
+     */
     override suspend fun listNativeAmountsWithHttpInfo(options: ListNativeAmountsOptions?): ApiResult<List<BigDecimal>> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -1911,7 +2001,7 @@ class StoreApi :
 
     /**
      * Looks an account up by a password-formatted query and header value
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return Account
      * @throws ApiException if fails to make API call
      */
@@ -1927,7 +2017,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [lookupAccount] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Looks an account up by a password-formatted query and header value, with its status code, headers and body.
+     */
     override suspend fun lookupAccountWithHttpInfo(options: LookupAccountOptions): ApiResult<Account> {
         val callTimeout: Long? = options.timeout
         val callHeaders: Map<String, String>? = options.headers
@@ -1971,7 +2063,6 @@ class StoreApi :
      * Revisions of one memo, read and changed with the less common HTTP methods.
      * @param memoId The memo whose revisions are read or changed (required)
      * Example — Example: `m1`
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun optionsMemo(
@@ -1984,7 +2075,9 @@ class StoreApi :
         )
     }
 
-    /** Same as [optionsMemo] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
+     */
     override suspend fun optionsMemoWithHttpInfo(
         memoId: String,
         options: OptionsMemoOptions?,
@@ -2043,7 +2136,6 @@ class StoreApi :
      * @param memoId The memo whose revisions are read or changed (required)
      * Example — Example: `m1`
      * @param memo The fields of the memo to change (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Memo
      * @throws ApiException if fails to make API call
      */
@@ -2065,7 +2157,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [patchMemo] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Changes a memo with a PATCH request, with its status code, headers and body.
+     */
     override suspend fun patchMemoWithHttpInfo(
         memoId: String,
         memo: Memo,
@@ -2118,7 +2212,6 @@ class StoreApi :
     /**
      * Place an order for a pet
      * @param order  (optional)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return Order
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2139,7 +2232,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [placeOrder] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Place an order for a pet, with its status code, headers and body.
+     */
     override suspend fun placeOrderWithHttpInfo(
         order: Order?,
         options: PlaceOrderOptions?,
@@ -2176,7 +2271,7 @@ class StoreApi :
 
     /**
      * Plan the shelves
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return ModelFile2
      * @throws ApiException if fails to make API call
      */
@@ -2192,7 +2287,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [planShelves] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Plan the shelves, with its status code, headers and body.
+     */
     override suspend fun planShelvesWithHttpInfo(options: PlanShelvesOptions): ApiResult<ModelFile2> {
         val callTimeout: Long? = options.timeout
         val callHeaders: Map<String, String>? = options.headers
@@ -2236,7 +2333,6 @@ class StoreApi :
     /**
      * Reserve stock, answering with the existing or a new reservation
      * Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return ReserveStockResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2253,7 +2349,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [reserveStock] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
+     */
     override suspend fun reserveStockWithHttpInfo(options: ReserveStockOptions?): ApiResult<ReserveStockResponse> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -2296,7 +2394,7 @@ class StoreApi :
 
     /**
      * Searches the store; exercises content-encoded, Set and time-of-day parameters.
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return List<Order>
      * @throws ApiException if fails to make API call
      */
@@ -2312,7 +2410,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [searchStore] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
+     */
     override suspend fun searchStoreWithHttpInfo(options: SearchStoreOptions?): ApiResult<List<Order>> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -2359,7 +2459,6 @@ class StoreApi :
     /**
      * Submit an allowance whose schema uses every validation keyword
      * @param allowance  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun submitAllowance(
@@ -2372,7 +2471,9 @@ class StoreApi :
         )
     }
 
-    /** Same as [submitAllowance] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
+     */
     override suspend fun submitAllowanceWithHttpInfo(
         allowance: Allowance,
         options: SubmitAllowanceOptions?,
@@ -2415,7 +2516,7 @@ class StoreApi :
      * The first line of the description and its second line.
      * `{}`
      * @param submitTicket  (required)
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @return SubmitTicket
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a `AccessRefusal` body
@@ -2438,7 +2539,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [submitTicket] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Submits a support ticket, with its status code, headers and body.
+     */
     override suspend fun submitTicketWithHttpInfo(
         submitTicket: SubmitTicket,
         options: SubmitTicketOptions?,
@@ -2499,7 +2602,6 @@ class StoreApi :
 
     /**
      * Submits the last ticket again
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun submitTicket_0(options: SubmitTicket0Options?) {
@@ -2508,7 +2610,9 @@ class StoreApi :
         )
     }
 
-    /** Same as [submitTicket_0] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Submits the last ticket again, with its status code, headers and body.
+     */
     override suspend fun submitTicket_0WithHttpInfo(options: SubmitTicket0Options?): ApiResult<Unit> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -2541,7 +2645,6 @@ class StoreApi :
     /**
      * Reads the settings of a ticket
      * @param ticketCode  (required)
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @return TicketSettings
      * @throws ApiException if fails to make API call
      */
@@ -2561,7 +2664,9 @@ class StoreApi :
             )
         }
 
-    /** Same as [ticketsSettings] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Reads the settings of a ticket, with its status code, headers and body.
+     */
     override suspend fun ticketsSettingsWithHttpInfo(
         ticketCode: String,
         options: TicketsSettingsOptions?,
@@ -2612,7 +2717,6 @@ class StoreApi :
      * Revisions of one memo, read and changed with the less common HTTP methods.
      * @param memoId The memo whose revisions are read or changed (required)
      * Example — Example: `m1`
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @throws ApiException if fails to make API call
      */
     override suspend fun traceMemo(
@@ -2625,7 +2729,9 @@ class StoreApi :
         )
     }
 
-    /** Same as [traceMemo] but returns the full [ApiResult] (status code, headers and body). */
+    /**
+     * Echoes a memo request with a TRACE request, with its status code, headers and body.
+     */
     override suspend fun traceMemoWithHttpInfo(
         memoId: String,
         options: TraceMemoOptions?,
@@ -2671,7 +2777,6 @@ class StoreApi :
 
     /**
      * Streams plain text notices as server-sent events
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -2712,7 +2817,6 @@ class StoreApi :
 
     /**
      * Streams order changes as server-sent events whose data is JSON
-     * @param options the per-call timeout, headers, maxRetries, rawQuery and rawBody
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -2753,7 +2857,7 @@ class StoreApi :
 
     /**
      * Streams order changes as server-sent events
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries, rawQuery and rawBody
+     * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call

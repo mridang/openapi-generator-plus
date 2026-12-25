@@ -61,10 +61,12 @@ import Testing
   {
     var generation = 1
     var invalidations = 0
+    var onInvalidate: (() -> Void)?
 
     func invalidateAccessToken() {
       invalidations += 1
       generation += 1
+      onInvalidate?()
     }
     override func host() -> String { return "" }
     override func authHeaders() async -> [String: String] {
@@ -449,6 +451,30 @@ import Testing
       #expect(isUuid4(keys(replaying)[0]))
       #expect(Set(keys(replaying)).count == 1)
     }
+  }
+
+  // bhv: langswift860
+  @Test("the replay after a 401 runs in the time and with the retries the first send left")
+  func testTheReplayAfterA401RunsInTheTimeAndWithTheRetriesTheFirstSendLeft() async throws {
+    let retried = try scriptedStatuses([503, 401, 503, 503, 200])
+    defer { retried.stop() }
+    let api = try observedApi(retried, authenticator: RotatingAuth()) { $0.maxRetries(2) }
+    await #expect(throws: ServiceUnavailableException.self) {
+      _ = try await api.invokeAPI(call("GET"))
+    }
+    #expect(retried.requests.count == 4)
+
+    let clock = ManualClock()
+    let server = try scriptedStatuses([401, 200])
+    defer { server.stop() }
+    let slow = RotatingAuth()
+    slow.onInvalidate = { clock.advance(by: .seconds(10)) }
+    let timed = try observedApi(server, authenticator: slow, clock: clock) { $0.timeout(10_000) }
+    let spent = await #expect(throws: NetworkTimeoutException.self) {
+      _ = try await timed.invokeAPI(call("GET"))
+    }
+    #expect(spent?.message.contains("Request timed out after 10000 ms") == true)
+    #expect(server.requests.count == 1)
   }
 
   // bhv: retries067
@@ -2986,6 +3012,7 @@ import Testing
     let zeta = try #require(text.range(of: "name=\"zeta\""))
     let alpha = try #require(text.range(of: "name=\"alpha\""))
     #expect(zeta.lowerBound < alpha.lowerBound)
+    #expect(text.hasSuffix("--\r\n\r\n--b--\r\n"))
   }
 
   /* An authenticator passed for one call overrides the client-level one. */
