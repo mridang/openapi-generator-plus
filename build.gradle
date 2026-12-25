@@ -392,7 +392,7 @@ tasks.register('nativeImageBinary', Exec) {
 
 // The jars nativeCompile puts into the binary, for etc/native-smoke.sh, which runs them on the JVM.
 tasks.register('nativeSmokeClasspath') {
-	dependsOn nativeClasspath
+	dependsOn 'jar', 'copyOpenapiGeneratorCli'
 	def output = layout.buildDirectory.file('native-smoke-classpath.txt')
 	def jars = nativeClasspath
 	inputs.files(jars)
