@@ -1,6 +1,5 @@
 {{>api_info}}
 
-using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -13,7 +12,6 @@ namespace {{packageName}};
 /// <c>null</c> converts to it, so an initializer assigns either one.
 /// </summary>
 /// <typeparam name="T">The nullable type of the value.</typeparam>
-[JsonConverter(typeof({{threeStateType}}ConverterFactory))]
 public readonly struct {{threeStateType}}<T> : IEquatable<{{threeStateType}}<T>>
 {
     private readonly bool _present;
@@ -37,7 +35,7 @@ public readonly struct {{threeStateType}}<T> : IEquatable<{{threeStateType}}<T>>
 
     /// <summary>Sets a property to a value, or to <c>null</c>.</summary>
     /// <param name="value">The value.</param>
-    [SuppressMessage(
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
         "Usage",
         "CA2225:Operator overloads have named alternates",
         Justification = "The constructor is the named alternate."
@@ -70,42 +68,26 @@ public readonly struct {{threeStateType}}<T> : IEquatable<{{threeStateType}}<T>>
     public override string ToString() => _present ? ObjectSerializer.Describe(Value) : "absent";
 }
 
-/// <summary>Makes the converter of a <see cref="{{threeStateType}}{T}"/> from the converter of its value.</summary>
-internal sealed class {{threeStateType}}ConverterFactory : JsonConverterFactory
+/// <summary>Reads and writes the value, or <c>null</c>; an absent property never reaches it.</summary>
+internal sealed class {{threeStateType}}Converter<T> : JsonConverter<{{threeStateType}}<T>>
 {
-    public override bool CanConvert(global::System.Type typeToConvert) =>
-        typeToConvert.IsGenericType && typeToConvert.GetGenericTypeDefinition() == typeof({{threeStateType}}<>);
+    public override bool HandleNull => true;
 
-    public override JsonConverter? CreateConverter(
+    public override {{threeStateType}}<T> Read(
+        ref Utf8JsonReader reader,
         global::System.Type typeToConvert,
         JsonSerializerOptions options
-    ) => Create(typeToConvert, null);
+    ) => new(ObjectSerializer.ReadJson<T>(ref reader, options));
 
-    internal static JsonConverter? Create(global::System.Type typeToConvert, JsonConverter? held) =>
-        (JsonConverter?)
-            Activator.CreateInstance(
-                typeof({{threeStateType}}Converter<>).MakeGenericType(typeToConvert.GetGenericArguments()[0]),
-                held
-            );
+    public override void Write(Utf8JsonWriter writer, {{threeStateType}}<T> value, JsonSerializerOptions options) =>
+        ObjectSerializer.WriteJson(writer, value.Value, options);
 }
 
 /// <summary>Reads and writes the value of a property with a converter of its own.</summary>
-[AttributeUsage(AttributeTargets.Property)]
-internal sealed class {{threeStateType}}ConverterAttribute(
-    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)]
-        global::System.Type held
-) : JsonConverterAttribute
-{
-    /// <summary>The type of the converter of the value.</summary>
-    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)]
-    public global::System.Type Held { get; } = held;
-
-    public override JsonConverter? CreateConverter(global::System.Type typeToConvert) =>
-        {{threeStateType}}ConverterFactory.Create(typeToConvert, (JsonConverter?)Activator.CreateInstance(Held));
-}
-
-/// <summary>Reads and writes the value, or <c>null</c>; an absent property never reaches it.</summary>
-internal sealed class {{threeStateType}}Converter<T>(JsonConverter? held) : JsonConverter<{{threeStateType}}<T>>
+/// <typeparam name="T">The nullable type of the value.</typeparam>
+/// <typeparam name="THeld">The converter of the value.</typeparam>
+internal sealed class {{threeStateType}}Converter<T, THeld> : JsonConverter<{{threeStateType}}<T>>
+    where THeld : JsonConverter, new()
 {
     private JsonSerializerOptions? _source;
     private JsonSerializerOptions? _withHeld;
@@ -116,23 +98,19 @@ internal sealed class {{threeStateType}}Converter<T>(JsonConverter? held) : Json
         ref Utf8JsonReader reader,
         global::System.Type typeToConvert,
         JsonSerializerOptions options
-    ) => new(JsonSerializer.Deserialize<T>(ref reader, Options(options)));
+    ) => new(ObjectSerializer.ReadJson<T>(ref reader, Options(options)));
 
     public override void Write(Utf8JsonWriter writer, {{threeStateType}}<T> value, JsonSerializerOptions options) =>
-        JsonSerializer.Serialize(writer, value.Value, Options(options));
+        ObjectSerializer.WriteJson(writer, value.Value, Options(options));
 
-    /// <summary>The options with the converter of the value first, when the property declares one.</summary>
+    /// <summary>The options with the converter of the value first.</summary>
     private JsonSerializerOptions Options(JsonSerializerOptions options)
     {
-        if (held is null)
-        {
-            return options;
-        }
-
         if (!ReferenceEquals(_source, options) || _withHeld is null)
         {
             JsonSerializerOptions copy = new(options);
-            copy.Converters.Insert(0, held);
+            copy.Converters.Insert(0, new THeld());
+            copy.MakeReadOnly();
             _withHeld = copy;
             _source = options;
         }

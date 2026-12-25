@@ -407,6 +407,7 @@ public class ApiException : OpenAPIException
 
     private static readonly System.Text.Json.JsonSerializerOptions HeaderRenderingOptions = new()
     {
+        TypeInfoResolver = ModelJsonContext.Default,
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
@@ -443,7 +444,7 @@ public class ApiException : OpenAPIException
                 IReadOnlyList<string> lines = headers.GetValues(name);
                 if (string.Equals(name, "set-cookie", StringComparison.OrdinalIgnoreCase))
                 {
-                    shown[name] = lines.Select(_ => "***").ToArray();
+                    shown[name] = lines.Select(_ => "***").ToList();
                 }
                 else
                 {
@@ -452,7 +453,7 @@ public class ApiException : OpenAPIException
             }
             rendered
                 .Append("\nResponse headers: ")
-                .Append(System.Text.Json.JsonSerializer.Serialize(shown, HeaderRenderingOptions));
+                .Append(ObjectSerializer.ToJson(shown, HeaderRenderingOptions));
         }
         if (!string.IsNullOrEmpty(ResponseBody))
         {

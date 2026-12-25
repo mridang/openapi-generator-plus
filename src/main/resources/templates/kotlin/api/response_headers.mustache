@@ -18,27 +18,21 @@ class {{className}}(
 {{#exampleDescriptions}}
      * {{{.}}}
 {{/exampleDescriptions}}
-{{#exampleFallbacks}}
-     * The `{{{header.headerNameDoc}}}` response header; null when the response does not carry it.
-{{/exampleFallbacks}}
      * Example: `{{{header.headerExampleDoc}}}`
      */
 {{/exampleDocs}}
 {{#plainDocs}}
     /** {{{.}}} */
 {{/plainDocs}}
-{{#plainFallbacks}}
-    /** The `{{{header.headerNameDoc}}}` response header; null when the response does not carry it. */
-{{/plainFallbacks}}
     val {{header.varName}}: {{{header.fieldType}}}? = null,
 {{/headerRows}}
 ) {
     companion object {
 {{#integralPatterns}}
-        private val INTEGER = Regex("[+-]?[0-9]+")
+        {{{.}}}
 {{/integralPatterns}}
 {{#fractionalPatterns}}
-        private val DECIMAL = Regex("[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?")
+        {{{.}}}
 {{/fractionalPatterns}}
 
         /**
@@ -53,9 +47,9 @@ class {{className}}(
         fun from(headers: ResponseHeaders): {{className}} =
             {{className}}(
 {{#headerRows}}
-{{#lineReads}}
-                {{header.varName}} = headers.getAll("{{{header.wireLiteral}}}").takeIf { it.isNotEmpty() },
-{{/lineReads}}
+{{#textLines}}
+                {{{.}}}
+{{/textLines}}
 {{#textListReads}}
                 {{header.varName}} =
                     headers.getAll("{{{header.wireLiteral}}}").takeIf { it.isNotEmpty() }
@@ -68,9 +62,6 @@ class {{className}}(
                         ?.flatMap { it.split(',') }
                         ?.map { {{{.}}}("{{{header.wireLiteral}}}", it.trim()) },
 {{/parsedListReads}}
-{{#textReads}}
-                {{header.varName}} = header(headers, "{{{header.wireLiteral}}}"),
-{{/textReads}}
 {{#parsedReads}}
                 {{header.varName}} = header(headers, "{{{header.wireLiteral}}}")?.let { {{{.}}}("{{{header.wireLiteral}}}", it) },
 {{/parsedReads}}

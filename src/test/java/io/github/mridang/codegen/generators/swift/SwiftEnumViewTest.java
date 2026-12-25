@@ -11,13 +11,13 @@ class SwiftEnumViewTest {
     @Test
     void aMemberWithARawValuePrintsItsLiteral() {
         assertEquals(
-                Map.of("name", "a", "literal", "\"A\"", "docs", List.of(), "rawValues", List.of(true)),
+                Map.of("name", "a", "literal", "\"A\"", "docs", List.of(), "rawValueText", " = \"A\""),
                 SwiftEnumView.member("a", "\"A\"", null, false, text -> text));
     }
 
     @Test
     void aBooleanMemberHasNoRawValue() {
-        assertEquals(List.of(), SwiftEnumView.member("yes", "true", null, true, text -> text).get("rawValues"));
+        assertEquals("", SwiftEnumView.member("yes", "true", null, true, text -> text).get("rawValueText"));
     }
 
     @Test

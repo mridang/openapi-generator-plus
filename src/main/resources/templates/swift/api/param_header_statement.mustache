@@ -1,6 +1,6 @@
-{{#contentValues}}
-        headerParams["{{{wire}}}"] = try ObjectSerializer.serialize({{{value}}})
-{{/contentValues}}
+{{#contentHeaderLines}}
+        {{{.}}}
+{{/contentHeaderLines}}
 {{#styledValues}}
         headerParams["{{{wire}}}"] = try ValueSerializer.headerValue({{>api/styled_header_value}})
 {{/styledValues}}

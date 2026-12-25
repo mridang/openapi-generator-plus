@@ -20,7 +20,8 @@ final class KotlinFileViews {
      */
     static void authenticator(Map<String, Object> context) {
         context.put("ktDeprecations", OptionalBlock.when(OptionalBlock.isSet(context.get("schemeDeprecated"))));
-        context.put("ktThrowing", OptionalBlock.when(OptionalBlock.isSet(context.get("hasEnvVars"))));
+        context.put("ktThrowing", OptionalBlock.of(OptionalBlock.isSet(context.get("hasEnvVars"))
+                ? "@throws IllegalArgumentException if a credential is neither passed nor set in its variable" : null));
         context.put("ktMetadataUrls", OptionalBlock.when(OptionalBlock.isSet(context.get("hasOAuth2MetadataUrl"))));
         final List<Map<String, Object>> parameters = new ArrayList<>();
         for (final Object item : list(context.get("constructorParams"))) {
@@ -46,7 +47,10 @@ final class KotlinFileViews {
      */
     static void errorSchema(Map<String, Object> context) {
         final boolean family = OptionalBlock.isSet(context.get("parentIsFamily"));
-        context.put("ktFamilies", OptionalBlock.when(family));
+        context.put("ktStatusDocs",
+                OptionalBlock.of(family ? "@param statusCode the HTTP status code of the response" : null));
+        context.put("ktStatusParameters", OptionalBlock.of(family ? "statusCode: Int," : null));
+        context.put("ktStatusArguments", OptionalBlock.of(family ? "statusCode," : null));
         context.put("superStatusArgument", family ? "statusCode, " : "");
         final List<Map<String, Object>> statuses = new ArrayList<>();
         for (final Object status : list(context.get("statuses"))) {

@@ -91,7 +91,7 @@ public class RetentionLength(object value)
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class RetentionLengthConverter : JsonConverter<RetentionLength>
+    internal sealed class RetentionLengthConverter : JsonConverter<RetentionLength>
     {
         public override RetentionLength? Read(
             ref Utf8JsonReader reader,
@@ -105,12 +105,16 @@ public class RetentionLength(object value)
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
             try
             {
-                return new RetentionLength(JsonSerializer.Deserialize<string>(raw, options)!);
+                return new RetentionLength(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<string>(raw, options)!
+                );
             }
             catch (JsonException) { }
             try
             {
-                return new RetentionLength(JsonSerializer.Deserialize<string>(raw, options)!);
+                return new RetentionLength(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<string>(raw, options)!
+                );
             }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
@@ -135,7 +139,11 @@ public class RetentionLength(object value)
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the RetentionLength union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

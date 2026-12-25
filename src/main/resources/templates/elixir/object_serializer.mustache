@@ -1667,7 +1667,7 @@ defmodule {{moduleName}}.ObjectSerializer do
       %_{} = instance, acc ->
         instance
         |> Map.from_struct()
-        |> Enum.reject(fn {_k, v} -> is_nil(v){{#threeStateSections}} or {{moduleName}}.{{threeStateType}}.absent?(v){{/threeStateSections}} end)
+        |> Enum.reject(fn {_k, v} -> {{{elixirView.unsentCondition}}} end)
         |> Map.new()
         |> then(&Map.merge(acc, &1))
 

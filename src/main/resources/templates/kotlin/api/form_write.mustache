@@ -1,9 +1,9 @@
 {{#guards}}
         if ({{{probe}}} != null) {
 {{/guards}}
-{{#styled}}
-        ValueSerializer.putQuery(formBody, "{{{wire}}}", ValueSerializer.serializeStyled("{{{wire}}}", {{{value}}}, "query", "{{{schemaTag}}}", null, "{{{style}}}", {{explode}}), {{reserved}})
-{{/styled}}
+{{#formLines}}
+        {{{.}}}
+{{/formLines}}
 {{#encoded}}
         formBody["{{{wire}}}"] =
             ValueSerializer.encodedPart(
@@ -15,9 +15,6 @@
 {{/nestedArguments}}
             )
 {{/encoded}}
-{{#plain}}
-        formBody["{{{wire}}}"] = {{{valueExpression}}}
-{{/plain}}
 {{#guards}}
         }
 {{/guards}}

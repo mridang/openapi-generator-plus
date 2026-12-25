@@ -91,7 +91,7 @@ public class TicketSettingsPace(object value)
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class TicketSettingsPaceConverter : JsonConverter<TicketSettingsPace>
+    internal sealed class TicketSettingsPaceConverter : JsonConverter<TicketSettingsPace>
     {
         public override TicketSettingsPace? Read(
             ref Utf8JsonReader reader,
@@ -106,14 +106,14 @@ public class TicketSettingsPace(object value)
             try
             {
                 return new TicketSettingsPace(
-                    JsonSerializer.Deserialize<TicketMood>(raw, options)!
+                    global::PetstoreClient.ObjectSerializer.ReadJson<TicketMood>(raw, options)!
                 );
             }
             catch (JsonException) { }
             try
             {
                 return new TicketSettingsPace(
-                    JsonSerializer.Deserialize<TicketTempo>(raw, options)!
+                    global::PetstoreClient.ObjectSerializer.ReadJson<TicketTempo>(raw, options)!
                 );
             }
             catch (JsonException) { }
@@ -139,7 +139,11 @@ public class TicketSettingsPace(object value)
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the TicketSettingsPace union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

@@ -25,7 +25,7 @@ public record DocumentShapes
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class SignersEnumConverter : JsonConverter<SignersEnum>
+    internal sealed class SignersEnumConverter : JsonConverter<SignersEnum>
     {
         public override SignersEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -33,7 +33,7 @@ public record DocumentShapes
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+            string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
                 ref reader,
                 options
             );
@@ -52,7 +52,7 @@ public record DocumentShapes
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {
@@ -79,7 +79,7 @@ public record DocumentShapes
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class ModeEnumConverter : JsonConverter<ModeEnum>
+    internal sealed class ModeEnumConverter : JsonConverter<ModeEnum>
     {
         public override ModeEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -87,7 +87,7 @@ public record DocumentShapes
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+            string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
                 ref reader,
                 options
             );
@@ -107,7 +107,7 @@ public record DocumentShapes
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {
@@ -139,7 +139,7 @@ public record DocumentShapes
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class DirectionEnumConverter : JsonConverter<DirectionEnum>
+    internal sealed class DirectionEnumConverter : JsonConverter<DirectionEnum>
     {
         public override DirectionEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -147,7 +147,7 @@ public record DocumentShapes
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+            string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
                 ref reader,
                 options
             );
@@ -169,7 +169,7 @@ public record DocumentShapes
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {

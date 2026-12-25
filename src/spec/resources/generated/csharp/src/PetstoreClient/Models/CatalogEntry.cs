@@ -16,7 +16,7 @@ namespace PetstoreClient.Models;
 [JsonConverter(typeof(CatalogEntryConverter))]
 public abstract record CatalogEntry
 {
-    private sealed class CatalogEntryConverter : JsonConverter<CatalogEntry>
+    internal sealed class CatalogEntryConverter : JsonConverter<CatalogEntry>
     {
         public override CatalogEntry? Read(
             ref Utf8JsonReader reader,
@@ -30,7 +30,9 @@ public abstract record CatalogEntry
             {
                 if (disc.ValueKind == JsonValueKind.Null)
                 {
-                    throw new JsonException("Missing discriminator property 'type' in CatalogEntry");
+                    throw new JsonException(
+                        "Missing discriminator property 'type' in CatalogEntry"
+                    );
                 }
                 if (disc.ValueKind != JsonValueKind.String)
                 {
@@ -41,8 +43,14 @@ public abstract record CatalogEntry
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "track" => JsonSerializer.Deserialize<TrackEntry>(raw, options),
-                    "episode" => JsonSerializer.Deserialize<EpisodeEntry>(raw, options),
+                    "track" => global::PetstoreClient.ObjectSerializer.ReadJson<TrackEntry>(
+                        raw,
+                        options
+                    ),
+                    "episode" => global::PetstoreClient.ObjectSerializer.ReadJson<EpisodeEntry>(
+                        raw,
+                        options
+                    ),
                     _ => throw new JsonException(
                         $"Unknown discriminator value '{discValue}' for CatalogEntry"
                     ),
@@ -57,7 +65,12 @@ public abstract record CatalogEntry
             JsonSerializerOptions options
         )
         {
-            JsonSerializer.Serialize(writer, value, value.GetType(), options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value,
+                value.GetType(),
+                options
+            );
         }
     }
 }

@@ -15,6 +15,8 @@ import java.util.function.Predicate;
  */
 public final class SwiftFieldView {
 
+    private static final String DECIMAL_MAP = ".map { try ObjectSerializer.decodeDecimalString($0) }";
+
     private final DecidedModel.Field field;
     private final int index;
     private final boolean last;
@@ -168,16 +170,6 @@ public final class SwiftFieldView {
         return OptionalBlock.isSet(field.checkedNumber());
     }
 
-    /** The arity of the tuple the property holds, when it holds one. */
-    public List<Integer> tuples() {
-        return OptionalBlock.of(field.tupleArity());
-    }
-
-    /** One item when the property holds no tuple. */
-    public List<Boolean> singles() {
-        return when(field.tupleArity() == null);
-    }
-
     /** The comparison of the property of two models: the tuple comparison when it holds a tuple, else {@code ==}. */
     public String equality() {
         return equality(field.tupleArity() == null ? field.name() : access(), field.tupleArity());
@@ -187,11 +179,6 @@ public final class SwiftFieldView {
         return arity == null
                 ? "lhs." + name + " == rhs." + name
                 : "ObjectSerializer.sameTuple" + arity + "(lhs." + name + ", rhs." + name + ")";
-    }
-
-    /** The member access of each element of the tuple the property holds, such as {@code .0}. */
-    public List<String> tupleSlots() {
-        return memberAccess(field.tupleSlots());
     }
 
     /** The member access of each element index, such as {@code .0} for index {@code 0}. */
@@ -241,24 +228,9 @@ public final class SwiftFieldView {
         return field.nullable();
     }
 
-    /** One item for a required decimal that may be null. */
-    public List<Boolean> nullableDecimalReads() {
-        return decodes(Codec.DECIMAL, required() && nullable());
-    }
-
-    /** One item for a required decimal. */
-    public List<Boolean> requiredDecimalReads() {
-        return decodes(Codec.DECIMAL, required() && !nullable());
-    }
-
     /** One item for an optional decimal with a default. */
     public List<Boolean> defaultedDecimalReads() {
         return decodes(Codec.DECIMAL, !required() && defaulted());
-    }
-
-    /** One item for an optional decimal. */
-    public List<Boolean> optionalDecimalReads() {
-        return decodes(Codec.DECIMAL, !required() && !defaulted());
     }
 
     /** The reader of a checked number with a default. */
@@ -278,19 +250,9 @@ public final class SwiftFieldView {
         return decodes(Codec.TEMPORAL_CONTAINER, true);
     }
 
-    /** One item for a required temporal value. */
-    public List<Boolean> requiredTemporalReads() {
-        return decodes(Codec.TEMPORAL, required());
-    }
-
     /** One item for an optional temporal value with a default. */
     public List<Boolean> defaultedTemporalReads() {
         return decodes(Codec.TEMPORAL, !required() && defaulted());
-    }
-
-    /** One item for an optional temporal value. */
-    public List<Boolean> optionalTemporalReads() {
-        return decodes(Codec.TEMPORAL, !required() && !defaulted());
     }
 
     /** One item for a required value with a default. */
@@ -298,24 +260,64 @@ public final class SwiftFieldView {
         return decodes(Codec.PLAIN, required() && defaulted());
     }
 
-    /** One item for a required value. */
-    public List<Boolean> requiredReads() {
-        return decodes(Codec.PLAIN, required() && !defaulted());
-    }
-
     /** One item for an optional value with a default. */
     public List<Boolean> defaultedReads() {
         return decodes(Codec.PLAIN, !required() && defaulted());
     }
 
-    /** One item for an optional value. */
-    public List<Boolean> optionalReads() {
-        return decodes(Codec.PLAIN, !required() && !defaulted());
-    }
-
     /** One item for a list or map of temporal values that is optional and has a default. */
     public boolean defaultedContainerReads() {
         return !required() && defaulted();
+    }
+
+    /** The statement that reads the property, none for one whose read takes its default or has forms of its own. */
+    public List<String> readLines() {
+        final String key = "forKey: ." + name() + ")";
+        final String value = switch (decoder()) {
+            case TUPLE -> "try ObjectSerializer.decodeTuple" + form("tupleSuffix") + field.tupleArity() + "(container, " + key;
+            case DECIMAL -> decimalRead(key);
+            case CHECKED, TEMPORAL_CONTAINER -> null;
+            case TEMPORAL -> temporalRead(key);
+            case PLAIN -> defaulted() ? null : required()
+                    ? "try container.decode(" + typeText() + ".self, " + key
+                    : "try container.decodeIfPresent(" + valueTypeText() + ".self, " + key;
+        };
+        return OptionalBlock.of(value == null ? null : target() + " = " + value);
+    }
+
+    @javax.annotation.Nullable
+    private String decimalRead(String key) {
+        if (!required()) {
+            return defaulted() ? null
+                    : "try container.decodeIfPresent(String.self, " + key + DECIMAL_MAP;
+        }
+        return nullable()
+                ? "try container.decode(String?.self, " + key + DECIMAL_MAP
+                : "try ObjectSerializer.decodeDecimalString(try container.decode(String.self, " + key + ")";
+    }
+
+    @javax.annotation.Nullable
+    private String temporalRead(String key) {
+        if (required()) {
+            return form("decodeOpen") + coded("codec") + form("decodeClose");
+        }
+        return defaulted() ? null
+                : "try container.decodeIfPresent(String.self, " + key + ".map { try ObjectSerializer.decode"
+                        + coded("codec") + "($0) }";
+    }
+
+    /** The statements that add the property to a hasher: a tuple is not Hashable, so its elements are added. */
+    public List<String> hashLines() {
+        if (field.tupleArity() == null) {
+            return List.of("hasher.combine(" + name() + ")");
+        }
+        return memberAccess(field.tupleSlots()).stream()
+                .map(slot -> "hasher.combine(" + name() + form("chain") + slot + ")")
+                .toList();
+    }
+
+    private String form(String key) {
+        return Objects.toString(fieldText().get(key), "");
     }
 
     private String coded(String key) {
@@ -421,57 +423,26 @@ public final class SwiftFieldView {
         return item(Shape::uuid) ? Writer.UUID_ITEMS : Writer.ORDERED;
     }
 
-    private List<Boolean> encodes(Writer writer, boolean whenRequired) {
-        return when(encoder() == writer && required() == whenRequired);
-    }
-
-    /** One item for a required decimal. */
-    public List<Boolean> requiredDecimalWrites() {
-        return encodes(Writer.DECIMAL, true);
-    }
-
-    /** One item for an optional decimal. */
-    public List<Boolean> optionalDecimalWrites() {
-        return encodes(Writer.DECIMAL, false);
-    }
-
-    /** One item for a required temporal value. */
-    public List<Boolean> requiredTemporalWrites() {
-        return encodes(Writer.TEMPORAL, true);
-    }
-
-    /** One item for an optional temporal value. */
-    public List<Boolean> optionalTemporalWrites() {
-        return encodes(Writer.TEMPORAL, false);
-    }
-
-    /** One item for a required UUID. */
-    public List<Boolean> requiredUuidWrites() {
-        return encodes(Writer.UUID, true);
-    }
-
-    /** One item for an optional UUID. */
-    public List<Boolean> optionalUuidWrites() {
-        return encodes(Writer.UUID, false);
-    }
-
-    /** One item for a required collection of UUIDs. */
-    public List<Boolean> requiredUuidItemWrites() {
-        return encodes(Writer.UUID_ITEMS, true);
-    }
-
-    /** One item for an optional collection of UUIDs. */
-    public List<Boolean> optionalUuidItemWrites() {
-        return encodes(Writer.UUID_ITEMS, false);
-    }
-
-    /** One item for any other required value. */
-    public List<Boolean> requiredWrites() {
-        return encodes(Writer.ORDERED, true);
-    }
-
-    /** One item for any other optional value. */
-    public List<Boolean> optionalWrites() {
-        return encodes(Writer.ORDERED, false);
+    /** The statement that writes the property, none for a list or map of temporal values, which has its own forms. */
+    public List<String> writeLines() {
+        final String self = "self." + access();
+        final String encode = "try container." + (required() ? "encode" : optionalEncoder()) + "(";
+        final String value = switch (encoder()) {
+            case TUPLE -> null;
+            case DECIMAL -> required() ? form("decimalText") : self + ".map { $0.description }";
+            case TEMPORAL_CONTAINER -> null;
+            case TEMPORAL -> required()
+                    ? "try " + form("encodeOpen") + coded("codec") + form("encodeClose")
+                    : "try " + self + ".map { try ObjectSerializer.encode" + coded("codec") + "($0) }";
+            case UUID -> self + (required() ? form("chain") : "?") + ".uuidString.lowercased()";
+            case UUID_ITEMS -> required() ? form("lowercaseUuids")
+                    : self + ".map { ObjectSerializer.lowercaseUuids($0) }";
+            case ORDERED -> "ObjectSerializer.ordered(" + self + ")";
+        };
+        if (encoder() == Writer.TUPLE) {
+            return List.of("try ObjectSerializer.encodeTuple" + form("tupleSuffix") + field.tupleArity() + "(" + self
+                    + ", into: &container, forKey: ." + name() + ")");
+        }
+        return OptionalBlock.of(value == null ? null : encode + value + ", forKey: ." + name() + ")");
     }
 }

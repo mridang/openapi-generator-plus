@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.files;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.Collections;
@@ -99,6 +100,11 @@ public final class DecidedViews {
         /** The description, as prose. */
         public String docDescription() {
             return prose.apply(text("description"));
+        }
+
+        /** The description, as prose, none when there is none. */
+        public List<String> docDescriptions() {
+            return OptionalBlock.of(text("description").isEmpty() ? null : docDescription());
         }
 
         /** The description, as a block. */

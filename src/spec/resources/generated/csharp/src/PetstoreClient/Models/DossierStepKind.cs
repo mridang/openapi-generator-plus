@@ -36,7 +36,7 @@ internal sealed class DossierStepKindConverter : JsonConverter<DossierStepKind>
         JsonSerializerOptions options
     )
     {
-        string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+        string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
             ref reader,
             options
         );
@@ -54,7 +54,7 @@ internal sealed class DossierStepKindConverter : JsonConverter<DossierStepKind>
         JsonSerializerOptions options
     )
     {
-        global::System.Text.Json.JsonSerializer.Serialize(
+        global::PetstoreClient.ObjectSerializer.WriteJson(
             writer,
             value switch
             {

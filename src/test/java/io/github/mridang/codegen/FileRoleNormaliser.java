@@ -358,7 +358,6 @@ final class FileRoleNormaliser {
     manifest("csharp", "toc.yml", "docfx documentation table of contents");
     manifest("csharp", "xunit.runner.json", "xunit runner configuration");
     manifest("csharp", "src/PetstoreClient/PetstoreClient.csproj", "the dotnet library project file");
-    manifest("csharp", "src/PetstoreClient/ILLink.Descriptors.xml", "trimming descriptor so AOT keeps models");
     manifest("dart", "analysis_options.yaml", "dart analyzer and lint configuration");
     manifest("dart", "dart_test.yaml", "declares the behaviour ids the tests carry as tags");
     manifest("dart", "pubspec.yaml", "dart package manifest");
@@ -467,7 +466,7 @@ final class FileRoleNormaliser {
         || EXAMPLE_CONFIGS.getOrDefault(language, Collections.emptySet()).contains(path)) {
       return new Classified(Kind.EXAMPLE, baseName(file), "shipped example program");
     }
-    if (path.endsWith(".rbs") || path.startsWith("sig/")) {
+    if (path.endsWith(".rbs") || path.startsWith("sig/") || path.endsWith(".rbi")) {
       return new Classified(Kind.TYPE_DECLARATION, baseName(file), "type declaration companion");
     }
     String relative = null;

@@ -275,6 +275,8 @@ class GeneratedFileLayoutTest {
         "allofhttpawareauthenticator",
         "the token-aware variant of the requirement composite, in its own file for the same reason");
     allow(ALLOWED_EXTRA, "php", "callhookchain", "PHP chains hooks in one class, as it does for authenticators");
+    allow(ALLOWED_EXTRA, "csharp", "modeljsoncontext", "the context the source generator of System.Text.Json reads (D470)");
+    allow(ALLOWED_EXTRA, "csharp", "modelshapes", "how the source-generated decoder builds a model with init properties (D471)");
     allow(ALLOWED_EXTRA, "csharp", "chainedcallhook", "C# chains hooks in one class behind ICallHook.Chain");
     for (String language : Arrays.asList("csharp", "java", "kotlin", "node", "php", "python", "rust")) {
       allow(

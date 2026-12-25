@@ -598,9 +598,7 @@ public class PetApiTest
         Assert.Equal("image/jpeg", client.CapturedHeaders["Content-Type"]);
     }
 
-    [Fact(
-        DisplayName = "set pet avatar thumbnail still sends a byte body as a base64 json string"
-    )]
+    [Fact(DisplayName = "set pet avatar thumbnail still sends a byte body as a base64 json string")]
     [Trait("bhv", "operations077")]
     public async global::System.Threading.Tasks.Task SetPetAvatarThumbnailStillSendsAByteBodyAsABase64JsonString()
     {
@@ -847,7 +845,9 @@ public class PetApiTest
         Assert.IsType<PetPassport>(result);
     }
 
-    [Fact(DisplayName = "get pet by id with http info returns the full result with its status code")]
+    [Fact(
+        DisplayName = "get pet by id with http info returns the full result with its status code"
+    )]
     [Trait("bhv", "operations048")]
     public async global::System.Threading.Tasks.Task GetPetByIdWithHttpInfo()
     {
@@ -902,7 +902,9 @@ public class PetApiTest
         Assert.True(result.StatusCode >= 200 && result.StatusCode < 300);
     }
 
-    [Fact(DisplayName = "find pets by status with http info returns the full result with its status code")]
+    [Fact(
+        DisplayName = "find pets by status with http info returns the full result with its status code"
+    )]
     [Trait("bhv", "operations042")]
     public async global::System.Threading.Tasks.Task FindPetsByStatusWithHttpInfo()
     {
@@ -914,7 +916,9 @@ public class PetApiTest
         Assert.Equal(200, result.StatusCode);
     }
 
-    [Fact(DisplayName = "get pet passport with http info returns the full result with its status code")]
+    [Fact(
+        DisplayName = "get pet passport with http info returns the full result with its status code"
+    )]
     [Trait("bhv", "operations054")]
     public async global::System.Threading.Tasks.Task GetPetPassportWithHttpInfo()
     {
@@ -3053,9 +3057,7 @@ public class PetApiTest
         );
     }
 
-    [Fact(
-        DisplayName = "a part header value holding a line break is refused and nothing is sent"
-    )]
+    [Fact(DisplayName = "a part header value holding a line break is refused and nothing is sent")]
     [Trait("bhv", "serializationwire508")]
     public async global::System.Threading.Tasks.Task ASuppliedPartHeaderValueHoldingALineBreakIsRefusedAndNothingIsSent()
     {

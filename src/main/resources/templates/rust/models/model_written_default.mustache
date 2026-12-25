@@ -15,9 +15,9 @@ impl {{builtin.Default}} for {{classname}} {
             /* Auto-set discriminator from oneOf mapping. */
             {{name}}: {{{defaultText}}}.to_string(),
 {{/vendorExtensions.rust.when.requiredDiscriminator}}
-{{#vendorExtensions.rust.requiredPlainBlock}}
-            {{name}}: {{builtin.Default}}::default(),
-{{/vendorExtensions.rust.requiredPlainBlock}}
+{{#vendorExtensions.rust.requiredPlainNames}}
+            {{{.}}}: {{builtin.Default}}::default(),
+{{/vendorExtensions.rust.requiredPlainNames}}
 {{/vendorExtensions.rust.decided}}
 {{/vars}}
 {{#vars}}
@@ -32,9 +32,9 @@ impl {{builtin.Default}} for {{classname}} {
              * SDKs) rather than emitting `None`. */
             {{name}}: {{{fieldOptionalDefault}}},
 {{/vendorExtensions.rust.when.optionalSeeded}}
-{{#vendorExtensions.rust.emptyFieldBlock}}
-            {{name}}: None,
-{{/vendorExtensions.rust.emptyFieldBlock}}
+{{#vendorExtensions.rust.emptyFieldLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.emptyFieldLines}}
 {{/vendorExtensions.rust.decided}}
 {{/vars}}
 {{#vendorExtensions.rust.additionalPropertiesInitLines}}

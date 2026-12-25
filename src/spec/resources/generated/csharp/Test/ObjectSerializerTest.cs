@@ -8608,4 +8608,140 @@ public static class ObjectSerializerTest
             return result;
         }
     }
+
+    /* The Native AOT publish of the SDK has no reflection, which a test run on the JIT hides: the
+     * serializer would read a type the context leaves out by reflection there. */
+    public class CompiledMetadataTests
+    {
+        /// <summary>The metadata a Native AOT application has: that of the context and nothing else.</summary>
+        private static System.Text.Json.JsonSerializerOptions CompiledOnly() =>
+            new()
+            {
+                TypeInfoResolver =
+                    System.Text.Json.Serialization.Metadata.JsonTypeInfoResolver.WithAddedModifier(
+                        ModelJsonContext.Default,
+                        ModelShapes.Apply
+                    ),
+            };
+
+        /// <summary>A value that differs from the default of the type, or null when it has none to offer.</summary>
+        private static object? Sample(Type declared)
+        {
+            Type type = Nullable.GetUnderlyingType(declared) ?? declared;
+            if (type == typeof(string))
+            {
+                return Guid.NewGuid().ToString();
+            }
+            if (type == typeof(bool))
+            {
+                return true;
+            }
+            if (type.IsEnum)
+            {
+                return Enum.GetValues(type).GetValue(Enum.GetValues(type).Length - 1);
+            }
+            if (type.IsPrimitive || type == typeof(decimal))
+            {
+                return Convert.ChangeType(
+                    Random.Shared.Next(1, 100),
+                    type,
+                    System.Globalization.CultureInfo.InvariantCulture
+                );
+            }
+            return type.IsAbstract || type.IsArray || type == typeof(object)
+                ? null
+                : System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(type);
+        }
+
+        [Fact(
+            DisplayName = "every model and every enum inside one has metadata made at compile time"
+        )]
+        [Trait("bhv", "serializationobject852")]
+        public void EveryModelAndEveryEnumInsideOneHasMetadataMadeAtCompileTime()
+        {
+            Type[] models = typeof(ModelJsonContext)
+                .Assembly.GetTypes()
+                .Where(type => type.IsVisible && type.Namespace == "PetstoreClient.Models")
+                .ToArray();
+
+            var options = CompiledOnly();
+            Assert.NotEmpty(models);
+            foreach (Type model in models)
+            {
+                Assert.True(options.TryGetTypeInfo(model, out _), $"{model} has no metadata");
+            }
+        }
+
+        [Fact(DisplayName = "the decoder sets each property of a model through its own accessor")]
+        [Trait("bhv", "serializationobject853")]
+        public void TheDecoderSetsEachPropertyOfAModelThroughItsOwnAccessor()
+        {
+            var options = CompiledOnly();
+            foreach (Type model in typeof(ModelJsonContext).Assembly.GetTypes())
+            {
+                if (
+                    !model.IsVisible
+                    || model.IsAbstract
+                    || model.Namespace != "PetstoreClient.Models"
+                )
+                {
+                    continue;
+                }
+                var typeInfo = options.GetTypeInfo(model);
+                if (
+                    typeInfo.Kind != System.Text.Json.Serialization.Metadata.JsonTypeInfoKind.Object
+                )
+                {
+                    continue;
+                }
+                object instance = typeInfo.CreateObject!();
+                foreach (var property in typeInfo.Properties)
+                {
+                    if (property.Get is null)
+                    {
+                        continue;
+                    }
+                    Assert.True(property.Set is not null, $"{model}.{property.Name} has no setter");
+                    object? value = Sample(property.PropertyType) ?? property.Get(instance);
+                    property.Set!(instance, value);
+                    Assert.True(
+                        Equals(value, property.Get(instance)),
+                        $"{model}.{property.Name} was not set by its own accessor"
+                    );
+                }
+            }
+        }
+
+        [Fact(DisplayName = "a map key is written and read by the converter of the SDK")]
+        [Trait("bhv", "serializationobject854")]
+        public void AMapKeyIsWrittenAndReadByTheConverterOfTheSdk()
+        {
+            var converter = new LiteralStringConverter();
+            using var stream = new MemoryStream();
+            using (var writer = new System.Text.Json.Utf8JsonWriter(stream))
+            {
+                writer.WriteStartObject();
+                converter.WriteAsPropertyName(
+                    writer,
+                    "a key",
+                    System.Text.Json.JsonSerializerOptions.Default
+                );
+                writer.WriteNumberValue(1);
+                writer.WriteEndObject();
+            }
+
+            var reader = new System.Text.Json.Utf8JsonReader(stream.ToArray());
+            Assert.True(reader.Read());
+            Assert.True(reader.Read());
+
+            Assert.Equal(
+                "a key",
+                converter.ReadAsPropertyName(
+                    ref reader,
+                    typeof(string),
+                    System.Text.Json.JsonSerializerOptions.Default
+                )
+            );
+        }
+    }
 }

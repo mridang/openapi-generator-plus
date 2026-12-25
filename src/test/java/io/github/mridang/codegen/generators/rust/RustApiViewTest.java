@@ -116,8 +116,8 @@ class RustApiViewTest {
 
     @Test
     void aVariantWithoutVariablesHasAFixedUrl() {
-        final Map<?, ?> decided = variant(Map.of());
-        assertEquals(YES, decided.get("fixed"));
+        final Map<?, ?> decided = variant(Map.of("urlLiteral", "/v1"));
+        assertEquals(List.of("\"/v1\".to_string()"), decided.get("fixed"));
     }
 
     @Test

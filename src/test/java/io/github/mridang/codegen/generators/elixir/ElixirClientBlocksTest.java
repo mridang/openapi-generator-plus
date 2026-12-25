@@ -199,7 +199,7 @@ class ElixirClientBlocksTest {
         data.put("constraintModels", List.of(model));
         final List<?> properties = (List<?>) java.util.Objects.requireNonNull(blocks.constraintModels().get(0).get("exConstraintProps"));
         final Map<?, ?> property = (Map<?, ?>) properties.get(0);
-        assertThat(property.get("exNestedModels")).isEqualTo(List.of(true));
+        assertThat(property.get("exNestedModels")).isEqualTo(List.of("validate_value(field, path <> \".\")"));
         assertThat(property.get("exNestedItemModels")).isEqualTo(List.of());
         assertThat(((Map<?, ?>) ((List<?>) java.util.Objects.requireNonNull(property.get("checks"))).get(0)).get("messageBody"))
                 .isEqualTo("body:too long");
@@ -288,10 +288,18 @@ class ElixirClientBlocksTest {
                 Map.of("isBasic", true, "credentials", List.of(Map.of("name", "u"), Map.of("name", "p"))),
                 Map.of("deviceTest", true, "metadataUrlTest", true)));
         final List<Map<String, Object>> rows = blocks.schemeEntries();
-        assertThat(rows.get(0)).containsEntry("exBasics", List.of(true)).containsEntry("comma", ",")
-                .containsEntry("exDeviceTests", List.of());
-        assertThat(rows.get(1)).containsEntry("exBasics", List.of()).containsEntry("exDeviceTests", List.of(true))
-                .containsEntry("exMetadataUrlTests", List.of(true)).containsEntry("comma", "");
+        assertThat(rows.get(0)).containsEntry("exMetadataUrlTests", List.of()).containsEntry("comma", ",");
+        assertThat(rows.get(1)).containsEntry("exMetadataUrlTests", List.of(true)).containsEntry("comma", "");
+    }
+
+    @Test
+    void theBasicAndDeviceSchemesAreListsOfTheirOwn() {
+        assertThat(blocks.basicSchemeEntries()).isEmpty();
+        assertThat(blocks.deviceSchemeEntries()).isEmpty();
+        data.put("perSchemeAuthEntries", List.of(
+                Map.of("isBasic", true, "module", "Login"), Map.of("deviceTest", true, "module", "Tv")));
+        assertThat(blocks.basicSchemeEntries()).extracting(row -> row.get("module")).containsExactly("Login");
+        assertThat(blocks.deviceSchemeEntries()).extracting(row -> row.get("module")).containsExactly("Tv");
     }
 
     @Test

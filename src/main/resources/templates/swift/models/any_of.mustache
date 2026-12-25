@@ -1,6 +1,6 @@
 /// {{{docLine}}}
 {{#deprecations}}
-@available(*, deprecated, message: "This schema is deprecated.")
+{{{.}}}
 {{/deprecations}}
 public struct {{modelName}}: Codable, @unchecked Sendable {
     /* anyOf is lossless: EVERY variant that successfully validates is retained,
@@ -60,12 +60,7 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
         var matched: [Any] = []
         /* Try each anyOf type in declaration order and RETAIN every variant that decodes. */
 {{#variants}}
-{{#tuples}}
-        if let v = try? ObjectSerializer.decodeFromData(rawData, as: {{{typeText}}}TupleBox.self).value {
-{{/tuples}}
-{{#singles}}
-        if let v = try? ObjectSerializer.decodeFromData(rawData, as: {{{typeText}}}.self) {
-{{/singles}}
+        if {{{decodeBinding}}} {
             matched.append(v)
         }
 {{/variants}}
@@ -152,12 +147,10 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
     /* A tuple variant is written through its box, because a tuple is not Encodable. */
     private static func encodableValue(_ value: Any) -> Any {
         switch value {
-{{#variants}}
-{{#tuples}}
-        case let tuple as {{{typeText}}}:
-            return {{{typeText}}}TupleBox(value: tuple)
-{{/tuples}}
-{{/variants}}
+{{#tupleVariantTypes}}
+        case let tuple as {{{.}}}:
+            return {{{.}}}TupleBox(value: tuple)
+{{/tupleVariantTypes}}
         default:
             return value
         }

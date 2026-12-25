@@ -1,5 +1,5 @@
 {{#fileOptIns}}
-@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)
+{{{.}}}
 {{/fileOptIns}}
 package {{package}}
 
@@ -26,10 +26,10 @@ class {{className}}(
      */
 {{/deprecatedDocs}}
 {{#bareDeprecatedDocs}}
-    /** @deprecated This parameter is deprecated. */
+    {{{.}}}
 {{/bareDeprecatedDocs}}
 {{#deprecations}}
-    @Deprecated("This parameter is deprecated.")
+    {{{.}}}
 {{/deprecations}}
 {{#exampleDocs}}
     /**
@@ -58,10 +58,10 @@ class {{className}}(
      */
 {{/deprecatedDocs}}
 {{#bareDeprecatedDocs}}
-    /** @deprecated This parameter is deprecated. */
+    {{{.}}}
 {{/bareDeprecatedDocs}}
 {{#deprecations}}
-    @Deprecated("This parameter is deprecated.")
+    {{{.}}}
 {{/deprecations}}
 {{#exampleDocs}}
     /**

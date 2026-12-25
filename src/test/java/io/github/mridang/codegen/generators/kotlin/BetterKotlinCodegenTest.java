@@ -103,7 +103,7 @@ class BetterKotlinCodegenTest {
         op.vendorExtensions.put("op", Map.of("streamItem", "Thing"));
         op.vendorExtensions.put(
                 "decided", new io.github.mridang.codegen.generators.operation.DecidedOperationView(op, Map.of()::get));
-        new BetterKotlinCodegen().viewCall(op);
+        new BetterKotlinCodegen().viewCall(op, "ThingApi");
         assertEquals("thing", op.vendorExtensions.get("kotlinBodyArgument"));
         assertEquals("invokeApiForJsonLines", op.vendorExtensions.get("kotlinStreamInvoker"));
         assertEquals("Thing", op.vendorExtensions.get("kotlinStreamItem"));

@@ -94,7 +94,7 @@ public class AuditShelvesResponse(object value)
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class AuditShelvesResponseConverter : JsonConverter<AuditShelvesResponse>
+    internal sealed class AuditShelvesResponseConverter : JsonConverter<AuditShelvesResponse>
     {
         public override AuditShelvesResponse? Read(
             ref Utf8JsonReader reader,
@@ -109,14 +109,17 @@ public class AuditShelvesResponse(object value)
             try
             {
                 return new AuditShelvesResponse(
-                    JsonSerializer.Deserialize<List<ShelfSlot>>(raw, options)!
+                    global::PetstoreClient.ObjectSerializer.ReadJson<List<ShelfSlot>>(raw, options)!
                 );
             }
             catch (JsonException) { }
             try
             {
                 return new AuditShelvesResponse(
-                    JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options)!
+                    global::PetstoreClient.ObjectSerializer.ReadJson<Dictionary<string, object>>(
+                        raw,
+                        options
+                    )!
                 );
             }
             catch (JsonException) { }
@@ -142,7 +145,11 @@ public class AuditShelvesResponse(object value)
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the AuditShelvesResponse union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

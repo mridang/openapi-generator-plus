@@ -861,7 +861,9 @@ public class DefaultApiClientUnitTest
         Assert.Equal("SdkDefault/9.9", captured["User-Agent"]);
     }
 
-    [Fact(DisplayName = "a request that only refuses redirects still carries the transport default headers")]
+    [Fact(
+        DisplayName = "a request that only refuses redirects still carries the transport default headers"
+    )]
     [Trait("bhv", "redirects057")]
     public async global::System.Threading.Tasks.Task ARequestThatOnlyRefusesRedirectsStillCarriesTheTransportDefaultHeaders()
     {
@@ -1631,7 +1633,11 @@ public class DefaultApiClientUnitTest
     {
         using var stream = new MemoryStream();
         var error = Assert.Throws<ArgumentOutOfRangeException>(() => BodySource.Once(stream, -5));
-        Assert.StartsWith("The length of a body cannot be negative", error.Message, StringComparison.Ordinal);
+        Assert.StartsWith(
+            "The length of a body cannot be negative",
+            error.Message,
+            StringComparison.Ordinal
+        );
     }
 
     [Fact(DisplayName = "a caller supplied stream is left open after the request body is sent")]
@@ -1707,7 +1713,9 @@ public class DefaultApiClientUnitTest
         );
     }
 
-    [Fact(DisplayName = "a control character in a non ASCII multipart filename becomes an underscore in the fallback")]
+    [Fact(
+        DisplayName = "a control character in a non ASCII multipart filename becomes an underscore in the fallback"
+    )]
     [Trait("bhv", "serializationwire513")]
     public void AControlCharacterInANonASCIIMultipartFilenameBecomesAnUnderscoreInTheFallback()
     {
@@ -2737,7 +2745,9 @@ public class DefaultApiClientUnitTest
         Assert.True(second.Headers.Contains("Cookie"));
     }
 
-    [Fact(DisplayName = "a redirect response is returned as is when redirects are turned off for the call")]
+    [Fact(
+        DisplayName = "a redirect response is returned as is when redirects are turned off for the call"
+    )]
     [Trait("bhv", "redirects015")]
     public async global::System.Threading.Tasks.Task NoRedirectReturns307Response()
     {
@@ -4092,7 +4102,9 @@ public class DefaultApiClientUnitTest
         Assert.Equal(source.Token, options.CancellationToken);
     }
 
-    [Fact(DisplayName = "sending a request after the client is closed raises the invalid-state error")]
+    [Fact(
+        DisplayName = "sending a request after the client is closed raises the invalid-state error"
+    )]
     [Trait("bhv", "lifecycle023")]
     public async global::System.Threading.Tasks.Task CallingSendAfterCloseThrowsTheInvalidStateError()
     {
@@ -6182,7 +6194,9 @@ public class DefaultApiClientUnitTest
         Assert.Equal(3, handler.Requests.Count);
     }
 
-    [Fact(DisplayName = "a retryable answer after a redirect starts the call again from its first url with one retry count")]
+    [Fact(
+        DisplayName = "a retryable answer after a redirect starts the call again from its first url with one retry count"
+    )]
     [Trait("bhv", "retries061")]
     public async global::System.Threading.Tasks.Task ARetryableAnswerAfterARedirectStartsTheCallAgainFromItsFirstUrlWithOneRetryCount()
     {
@@ -6190,16 +6204,26 @@ public class DefaultApiClientUnitTest
         {
             if (index % 2 == 0)
             {
-                var redirect = new HttpResponseMessage(HttpStatusCode.Found) { Content = new StringContent("x") };
+                var redirect = new HttpResponseMessage(HttpStatusCode.Found)
+                {
+                    Content = new StringContent("x"),
+                };
                 redirect.Headers.Location = new Uri("http://example.com/b");
                 return redirect;
             }
             return Respond(503);
         });
-        var client = new DefaultApiClient(new HttpClient(handler), TransportOptions.Builder().MaxRetries(2).Build());
+        var client = new DefaultApiClient(
+            new HttpClient(handler),
+            TransportOptions.Builder().MaxRetries(2).Build()
+        );
 
         var response = await client.SendRequestAsync(
-            "GET", new Uri("http://example.com/a"), new Dictionary<string, string>(), null);
+            "GET",
+            new Uri("http://example.com/a"),
+            new Dictionary<string, string>(),
+            null
+        );
 
         Assert.Equal(503, response.StatusCode);
         Assert.Equal(
@@ -6212,15 +6236,21 @@ public class DefaultApiClientUnitTest
                 "GET http://example.com/a",
                 "GET http://example.com/b",
             },
-            handler.Requests);
+            handler.Requests
+        );
     }
 
-    [Fact(DisplayName = "a retry after a wait sends the authentication headers the authenticator gives then")]
+    [Fact(
+        DisplayName = "a retry after a wait sends the authentication headers the authenticator gives then"
+    )]
     [Trait("bhv", "retries062")]
     public async global::System.Threading.Tasks.Task ARetryAfterAWaitSendsTheAuthenticationHeadersTheAuthenticatorGivesThen()
     {
         var handler = new SequenceHandler(index => index == 0 ? Respond(503) : Respond(200, null));
-        var client = new DefaultApiClient(new HttpClient(handler), TransportOptions.Builder().MaxRetries(1).Build());
+        var client = new DefaultApiClient(
+            new HttpClient(handler),
+            TransportOptions.Builder().MaxRetries(1).Build()
+        );
 
         var response = await client.SendRequestAsync(
             "GET",
@@ -6228,10 +6258,14 @@ public class DefaultApiClientUnitTest
             new Dictionary<string, string> { ["Authorization"] = "Bearer t1" },
             null,
             false,
-            () => global::System.Threading.Tasks.Task.FromResult(new Dictionary<string, string> { ["Authorization"] = "Bearer t2" }),
+            () =>
+                global::System.Threading.Tasks.Task.FromResult(
+                    new Dictionary<string, string> { ["Authorization"] = "Bearer t2" }
+                ),
             null,
             null,
-            CancellationToken.None);
+            CancellationToken.None
+        );
 
         Assert.Equal(200, response.StatusCode);
         Assert.Equal(new[] { "Bearer t1", "Bearer t2" }, handler.Authorizations);
@@ -6755,7 +6789,9 @@ public class DefaultApiClientUnitTest
         Assert.Equal("{\"ok\":true}", response.Body);
     }
 
-    [Fact(DisplayName = "a zstd body whose frame does not declare its size is decoded whatever the expansion ratio")]
+    [Fact(
+        DisplayName = "a zstd body whose frame does not declare its size is decoded whatever the expansion ratio"
+    )]
     [Trait("bhv", "transport075")]
     public async global::System.Threading.Tasks.Task ARegisteredZstdDecoderIsNotCutOffWhateverItsExpansionRatio()
     {
@@ -7725,20 +7761,31 @@ public class DefaultApiClientUnitTest
     {
         var now = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
         var both = ResponseHeaders.From(
-            new Dictionary<string, string> { ["retry-after-ms"] = "250", ["retry-after"] = "7" });
+            new Dictionary<string, string> { ["retry-after-ms"] = "250", ["retry-after"] = "7" }
+        );
         var soon = ResponseHeaders.From(
-            new Dictionary<string, string> { ["retry-after-ms"] = "soon", ["retry-after"] = "7" });
+            new Dictionary<string, string> { ["retry-after-ms"] = "soon", ["retry-after"] = "7" }
+        );
 
         Assert.Equal(TimeSpan.FromMilliseconds(250), DefaultApiClient.RetryDelay(0, both, now, 0));
         Assert.Equal(
-            TimeSpan.FromMilliseconds(12), DefaultApiClient.RetryDelay(0, Named("Retry-After-Ms", "12.5"), now, 0));
+            TimeSpan.FromMilliseconds(12),
+            DefaultApiClient.RetryDelay(0, Named("Retry-After-Ms", "12.5"), now, 0)
+        );
         Assert.Equal(
-            TimeSpan.FromSeconds(60), DefaultApiClient.RetryDelay(0, Named("Retry-After-Ms", "900000"), now, 0));
+            TimeSpan.FromSeconds(60),
+            DefaultApiClient.RetryDelay(0, Named("Retry-After-Ms", "900000"), now, 0)
+        );
         Assert.Equal(TimeSpan.FromSeconds(7), DefaultApiClient.RetryDelay(0, Header("7"), now, 0));
         Assert.Equal(TimeSpan.FromSeconds(7), DefaultApiClient.RetryDelay(0, soon, now, 0));
         Assert.Equal(
-            TimeSpan.FromSeconds(0.5), DefaultApiClient.RetryDelay(0, Named("Retry-After-Ms", "-5"), now, 0));
-        Assert.Equal(TimeSpan.FromSeconds(0.5), DefaultApiClient.RetryDelay(0, Named("X-Other", "1"), now, 0));
+            TimeSpan.FromSeconds(0.5),
+            DefaultApiClient.RetryDelay(0, Named("Retry-After-Ms", "-5"), now, 0)
+        );
+        Assert.Equal(
+            TimeSpan.FromSeconds(0.5),
+            DefaultApiClient.RetryDelay(0, Named("X-Other", "1"), now, 0)
+        );
     }
 
     [Fact(DisplayName = "a Retry-After header given as an HTTP date is honoured")]
@@ -8758,7 +8805,9 @@ public class DefaultApiClientUnitTest
             await server.ClientGoneAsync(TimeSpan.FromSeconds(10)),
             "the server saw the connection dropped and was not made to finish the body"
         );
-        ObjectDisposedException refused = Assert.Throws<ObjectDisposedException>(() => stream.ReadByte());
+        ObjectDisposedException refused = Assert.Throws<ObjectDisposedException>(() =>
+            stream.ReadByte()
+        );
         Assert.Equal("The byte stream is closed", refused.Message);
     }
 

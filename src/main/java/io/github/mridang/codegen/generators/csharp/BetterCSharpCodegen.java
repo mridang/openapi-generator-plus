@@ -327,6 +327,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add("server_configuration.mustache", invokerFolder, "ServerConfiguration.cs");
             filePlan.add("servers.mustache", invokerFolder, "Servers.cs");
             filePlan.add("object_serializer.mustache", invokerFolder, "ObjectSerializer.cs");
+            filePlan.add("model_json_context.mustache", invokerFolder, "ModelJsonContext.cs");
+            filePlan.add("model_shapes.mustache", invokerFolder, "ModelShapes.cs");
             filePlan.add("value_serializer.mustache", invokerFolder, "ValueSerializer.cs");
             filePlan.add("header_selector.mustache", invokerFolder, "HeaderSelector.cs");
             filePlan.add("constraint_validator.mustache", invokerFolder, "ConstraintValidator.cs");
@@ -339,7 +341,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add(
                 "open_telemetry_call_hook.mustache", invokerFolder, "OpenTelemetryCallHook.cs");
             filePlan.add("authenticator.mustache", Path.of(invokerFolder, "Auth").toString(), "IAuthenticator.cs");
-            filePlan.add("illink_descriptors.mustache", invokerFolder, "ILLink.Descriptors.xml");
             filePlan.add("csproj.mustache", invokerFolder, pkg + ".csproj");
             filePlan.add("editorconfig.mustache", "", ".editorconfig");
             filePlan.add("gitignore.mustache", "", ".gitignore");
@@ -1160,11 +1161,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         public List<Map<String, Object>> dispatches() {
             final List<Map<String, Object>> out = new ArrayList<>();
             for (final DecidedModel.Dispatch dispatch : decided().dispatches()) {
-                final String property = dispatch.property();
-                final String other = dispatch.defaultType() == null
-                        ? "null => throw new JsonException(\"Missing discriminator property '" + property + "'\"),"
-                        : "_ => JsonSerializer.Deserialize<" + dispatch.defaultType() + ">(raw, options),";
-                out.add(Map.of("property", property, "entries", dispatch.mapping(), "fallback", other,
+                out.add(Map.of("property", dispatch.property(), "entries", dispatch.mapping(),
+                        "fallbackTypes", OptionalBlock.of(dispatch.defaultType()),
                         "refusals", OptionalBlock.when(dispatch.defaultType() == null)));
             }
             return out;
@@ -1411,11 +1409,17 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
 
         public List<String> annotationLines() {
-            // The converter of a value is applied inside the three states of a PATCH body property (D460).
-            return decided().threeState()
-                    ? decided().annotationLines().stream()
-                            .map(line -> line.replace("[JsonConverter(", "[PatchValueConverter(")).toList()
-                    : decided().annotationLines();
+            if (!decided().threeState()) {
+                return decided().annotationLines();
+            }
+            /* The converter of a value is applied inside the three states of a PATCH body property (D460), by a
+             * converter that names both types, because the source generator reads no attribute of ours (D470). */
+            final String state = typeText();
+            final String held = state.substring(state.indexOf('<') + 1, state.length() - 1);
+            return decided().annotationLines().stream()
+                    .map(line -> line.replace("[JsonConverter(typeof(", "[JsonConverter(typeof("
+                            + ModelDescriptor.THREE_STATE_TYPE + "Converter<" + held + ", ").replace("))]", ">))]"))
+                    .toList();
         }
 
         public boolean jsonRequireds() {

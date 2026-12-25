@@ -91,7 +91,7 @@ public class PetTreatUpdate(object value)
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class PetTreatUpdateConverter : JsonConverter<PetTreatUpdate>
+    internal sealed class PetTreatUpdateConverter : JsonConverter<PetTreatUpdate>
     {
         public override PetTreatUpdate? Read(
             ref Utf8JsonReader reader,
@@ -105,12 +105,16 @@ public class PetTreatUpdate(object value)
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
             try
             {
-                return new PetTreatUpdate(JsonSerializer.Deserialize<string>(raw, options)!);
+                return new PetTreatUpdate(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<string>(raw, options)!
+                );
             }
             catch (JsonException) { }
             try
             {
-                return new PetTreatUpdate(JsonSerializer.Deserialize<long>(raw, options)!);
+                return new PetTreatUpdate(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<long>(raw, options)!
+                );
             }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
@@ -135,7 +139,11 @@ public class PetTreatUpdate(object value)
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the PetTreatUpdate union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

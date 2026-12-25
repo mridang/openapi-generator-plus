@@ -31,6 +31,7 @@ This generator emits a gem (`ruby-plus`, class `BetterRubyCodegen`) from an Open
 | `test/*.mustache`, `test/api/` | The generated minitest suite (extend these, never add a new file) | Tests |
 | `src/main/java/.../generators/ruby/RubyModelDescriptor.java` | The model descriptor (data only): casing per identifier kind, reserved words and escapes per kind, the enum's own `VALUES` constant, scalar and container text, literals, layout, library requires | Model naming, reserved words, escaping, library requires of model files |
 | `src/main/java/.../generators/ruby/BetterRubyCodegen.java` | Type mapping, enum/default literals, supporting-file list, formatter commands, RBS type lambdas | Type mapping, file layout |
+| `src/main/java/.../generators/ruby/RubyRbiFile.java`, `RubyRbiTypes.java` | The Sorbet `rbi/` tree, written from the text of each finished `.rbs` file (D480) | Sorbet spelling; edit the RBS template to change a type |
 | `src/main/resources/reserved-words/ruby.txt` | Keyword list (checked against `Ripper` by `RubyReservedWordsSpec`) | Reserved words |
 
 ## Idioms (deliberate differences from the other eleven)
@@ -286,6 +287,11 @@ Where: `test/test_helper.mustache` (`SeamDefaultApiClient`, `OwnedConnectionApiC
 
 ### Mock seam (mocking001 to 009, issue #122 and the Invoker line of #131)
 Rule: every API group has an interface and the client has one where the language can state it, additive next to the existing classes, using only SDK and standard-library types. `interface _<Group>ApiInterface` in each group's `.rbs` and `interface _<Client>Interface` in `sig/infrastructure.rbs`; no runtime module (duck typing needs none, and Steep's `:test` target has core diagnostics off). The tests read the signature files and compare the interface members with `public_instance_methods(false)`. Tests: test/client_test.mustache (001, 002, 007, 008), test/api/pet_api_test.mustache (003 to 006), test/readme_test.mustache (009). Where: the templates named above, `BetterRubyCodegen`, the README template (`Testing your code`), `docs/languages/ruby.md`.
+
+### Sorbet RBI definitions (D480, #899)
+Rule: no RBI template names a type. `BetterRubyCodegen.signatureCompanions` gives the text of each finished `.rbs` file to `RubyRbiFile`, and `rbi.mustache` lays out the declarations it returns in `rbi/<path>.rbi`; a new or changed signature is made in the RBS template only. The reader knows the RBS forms the templates use (`use`, `module`, `class` with type parameters, `include`, `attr_*`, constants, `def` with overloads) and stops the generation on any other, so a new form needs a case there. Private methods, instance variables, interfaces and declarations outside the gem's module are left out; an interface type is `T.untyped`.
+Why: both trees state one decided type and cannot drift.
+Test: `RubyRbiTypesTest`, `RubyRbiFileTest`, `test/client_test.mustache` (mocking010), and `RubySorbetSpec`, which runs `sorbet-static` in `ruby:4.0-slim` because the binary needs glibc.
 
 ## Compiled examples (#111)
 

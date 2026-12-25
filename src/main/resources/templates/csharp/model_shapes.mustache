@@ -1,0 +1,112 @@
+{{>api_info}}
+
+using System.Collections;
+using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization.Metadata;
+
+namespace {{packageName}};
+
+/// <summary>
+/// Says how each model is built when it is decoded. The source generator of System.Text.Json passes every
+/// <c>init</c> property through an object initializer, which overwrites the default of a property the
+/// payload leaves out and refuses the dictionary of undeclared properties. Here a model is built by its
+/// parameterless constructor and only the properties that arrived are set, through accessors the compiler
+/// binds without reflection.
+/// </summary>
+internal static class ModelShapes
+{
+    /// <summary>Gives the metadata of a model its constructor and its setters.</summary>
+    /// <param name="typeInfo">The metadata of any type; one that is no model is left as it is.</param>
+    internal static void Apply(JsonTypeInfo typeInfo)
+    {
+        if (typeInfo.Kind == JsonTypeInfoKind.Object && s_shapes.TryGetValue(typeInfo.Type, out Action<JsonTypeInfo>? shape))
+        {
+            shape(typeInfo);
+        }
+    }
+
+    /// <summary>Copies a list into a new one of the same type, or into a list of any value.</summary>
+    /// <param name="type">The type of the list.</param>
+    /// <param name="list">The list.</param>
+    /// <returns>The copy.</returns>
+    internal static IList CopyList(Type type, IList list)
+    {
+        return s_lists.TryGetValue(type, out Func<IList, IList>? copy) ? copy(list) : list.Cast<object?>().ToList();
+    }
+
+    /// <summary>Makes an empty dictionary of a type the document declares.</summary>
+    /// <param name="type">The type of the dictionary.</param>
+    /// <returns>The dictionary, or null for a type the document does not declare.</returns>
+    internal static IDictionary? NewDictionary(Type type)
+    {
+        return s_dictionaries.TryGetValue(type, out Func<IDictionary>? create) ? create() : null;
+    }
+
+    private static readonly Dictionary<Type, Func<IList, IList>> s_lists = new()
+    {
+        {{#csJsonLists}}
+        [typeof(List<{{{typeText}}}>)] = list => new List<{{{typeText}}}>((List<{{{typeText}}}>)list),
+        {{/csJsonLists}}
+    };
+
+    private static readonly Dictionary<Type, Func<IDictionary>> s_dictionaries = new()
+    {
+        {{#csJsonMaps}}
+        [typeof(Dictionary<string, {{{typeText}}}>)] = () => new Dictionary<string, {{{typeText}}}>(),
+        {{/csJsonMaps}}
+    };
+
+    private static readonly Dictionary<Type, Action<JsonTypeInfo>> s_shapes = new()
+    {
+        {{#csJsonShapes}}
+        {{#builds}}
+        [typeof({{typeText}})] = Shape{{modelName}},
+        {{/builds}}
+        {{/csJsonShapes}}
+    };
+{{#csJsonShapes}}
+{{#builds}}
+
+    [UnsafeAccessor(UnsafeAccessorKind.Constructor)]
+    private static extern {{typeText}} New{{modelName}}();
+{{/builds}}
+{{#declared}}
+
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_{{name}}")]
+    private static extern void Set{{name}}({{ownerText}} model, {{{typeText}}} value);
+{{/declared}}
+{{#declaredExtensions}}
+
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_{{name}}")]
+    private static extern void Set{{name}}({{ownerText}} model, {{{typeText}}} value);
+{{/declaredExtensions}}
+{{#builds}}
+
+    private static void Shape{{modelName}}(JsonTypeInfo typeInfo)
+    {
+        typeInfo.CreateObject = New{{modelName}};
+        foreach (JsonPropertyInfo property in typeInfo.Properties)
+        {
+            property.Set = property.Name switch
+            {
+                {{#extensions}}
+                _ when property.IsExtensionData => (model, value) => Set{{name}}(({{ownerText}})model, ({{{typeText}}})value!),
+                {{/extensions}}
+                {{#properties}}
+                "{{{wireLiteral}}}" => (model, value) => Set{{name}}(({{ownerText}})model, ({{{typeText}}})value!),
+                {{/properties}}
+                _ => property.Set,
+            };
+        }
+        {{#typed}}
+        ObjectSerializer.TypedAdditionalProperties<{{{valueText}}}>(
+            typeInfo,
+            {{nullableText}},
+            model => (({{typeText}})model).AdditionalProperties!,
+            model => (({{typeText}})model).AdditionalPropertiesWire,
+            (model, value) => SetAdditionalPropertiesWire(({{typeText}})model, value));
+        {{/typed}}
+    }
+{{/builds}}
+{{/csJsonShapes}}
+}

@@ -268,12 +268,9 @@ extension {{classname}}: ConstraintValidated {
             self.{{name}}, path: ConstraintValidator.join(path, "{{{wire}}}"),
             checks: Self.constraintChecks.first { $0.name == "{{{wire}}}" }?.checks ?? [])
 {{/checked}}
-{{#nested}}
-        try self.{{name}}.validateConstraints(path: ConstraintValidator.join(path, "{{{wire}}}"))
-{{/nested}}
-{{#nestedItems}}
-        try self.{{name}}.validateConstraints(path: ConstraintValidator.join(path, "{{{wire}}}"))
-{{/nestedItems}}
+{{#nestedLines}}
+        {{{.}}}
+{{/nestedLines}}
 {{/validations}}
     }
 }

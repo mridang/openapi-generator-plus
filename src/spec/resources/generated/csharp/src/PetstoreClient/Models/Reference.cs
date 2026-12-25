@@ -92,7 +92,7 @@ public class Reference(object value) : IEquatable<Reference>, global::PetstoreCl
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    private sealed class ReferenceConverter : JsonConverter<Reference>
+    internal sealed class ReferenceConverter : JsonConverter<Reference>
     {
         public override Reference? Read(
             ref Utf8JsonReader reader,
@@ -106,12 +106,16 @@ public class Reference(object value) : IEquatable<Reference>, global::PetstoreCl
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
             try
             {
-                return new Reference(JsonSerializer.Deserialize<long>(raw, options)!);
+                return new Reference(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<long>(raw, options)!
+                );
             }
             catch (JsonException) { }
             try
             {
-                return new Reference(JsonSerializer.Deserialize<string>(raw, options)!);
+                return new Reference(
+                    global::PetstoreClient.ObjectSerializer.ReadJson<string>(raw, options)!
+                );
             }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
@@ -134,7 +138,11 @@ public class Reference(object value) : IEquatable<Reference>, global::PetstoreCl
                     $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the Reference union"
                 );
             }
-            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+            global::PetstoreClient.ObjectSerializer.WriteJson(
+                writer,
+                value.ActualInstance,
+                options
+            );
         }
     }
 }

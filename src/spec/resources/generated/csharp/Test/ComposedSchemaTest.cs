@@ -52,10 +52,15 @@ public class ComposedSchemaTest
          * Swift / Dart / Go / Rust — surfaces data-shape bugs loudly
          * rather than letting them mask as null. */
         var json = "{\"foodType\":\"raw\",\"calories\":300}";
-        var ex = Assert.Throws<SerializationException>(() => _serializer.Deserialize<PetFood>(json));
+        var ex = Assert.Throws<SerializationException>(() =>
+            _serializer.Deserialize<PetFood>(json)
+        );
         Assert.NotNull(ex.InnerException);
         Assert.StartsWith(
-            "Unknown discriminator value 'raw' for PetFood", ex.InnerException!.Message, StringComparison.Ordinal);
+            "Unknown discriminator value 'raw' for PetFood",
+            ex.InnerException!.Message,
+            StringComparison.Ordinal
+        );
     }
 
     [Fact(DisplayName = "a missing discriminator raises a serialization error")]
@@ -63,10 +68,15 @@ public class ComposedSchemaTest
     public void RaisesSerializationErrorForMissingDiscriminator()
     {
         var json = "{\"weightKg\":2.5}";
-        var ex = Assert.Throws<SerializationException>(() => _serializer.Deserialize<PetFood>(json));
+        var ex = Assert.Throws<SerializationException>(() =>
+            _serializer.Deserialize<PetFood>(json)
+        );
         Assert.NotNull(ex.InnerException);
         Assert.StartsWith(
-            "Missing discriminator property 'foodType' in PetFood", ex.InnerException!.Message, StringComparison.Ordinal);
+            "Missing discriminator property 'foodType' in PetFood",
+            ex.InnerException!.Message,
+            StringComparison.Ordinal
+        );
     }
 
     [Fact(DisplayName = "an empty discriminator value is refused")]
@@ -250,7 +260,10 @@ public class ComposedSchemaTest
         );
         Assert.NotNull(ex.InnerException);
         Assert.StartsWith(
-            "Unknown discriminator value 'raw' for PetFood", ex.InnerException!.Message, StringComparison.Ordinal);
+            "Unknown discriminator value 'raw' for PetFood",
+            ex.InnerException!.Message,
+            StringComparison.Ordinal
+        );
     }
 
     [Fact(DisplayName = "a DryFood serializes back to JSON")]
@@ -811,7 +824,10 @@ public class ComposedSchemaTest
         );
         Assert.NotNull(ex.InnerException);
         Assert.StartsWith(
-            "Unknown discriminator value 'boat' for Vehicle", ex.InnerException!.Message, StringComparison.Ordinal);
+            "Unknown discriminator value 'boat' for Vehicle",
+            ex.InnerException!.Message,
+            StringComparison.Ordinal
+        );
     }
 
     [Fact(DisplayName = "an all of base payload without its discriminator fails")]
@@ -819,10 +835,15 @@ public class ComposedSchemaTest
     public void AnAllOfBasePayloadWithoutItsDiscriminatorFails()
     {
         var json = "{\"plate\":\"AB-12\"}";
-        var ex = Assert.Throws<SerializationException>(() => _serializer.Deserialize<Vehicle>(json));
+        var ex = Assert.Throws<SerializationException>(() =>
+            _serializer.Deserialize<Vehicle>(json)
+        );
         Assert.NotNull(ex.InnerException);
         Assert.StartsWith(
-            "Missing discriminator property 'vehicleType' in Vehicle", ex.InnerException!.Message, StringComparison.Ordinal);
+            "Missing discriminator property 'vehicleType' in Vehicle",
+            ex.InnerException!.Message,
+            StringComparison.Ordinal
+        );
     }
 
     [Fact(DisplayName = "an all of subtype writes its discriminator value when serialized")]

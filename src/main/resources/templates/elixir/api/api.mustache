@@ -19,12 +19,7 @@ end
 {{/elixirEnums}}{{/serverVariables}}
 
 defmodule {{moduleName}}.Api.{{serverTypeName}}.{{variantName}} do
-  {{#elixirDescriptions}}
-  @moduledoc {{{.}}}
-  {{/elixirDescriptions}}
-  {{#elixirDefaultDescriptions}}
-  @moduledoc "{{variantName}} server variant."
-  {{/elixirDefaultDescriptions}}
+  @moduledoc {{{elixirModuleDoc}}}
 
   @behaviour {{moduleName}}.Api.{{serverTypeName}}
 
@@ -41,34 +36,11 @@ defmodule {{moduleName}}.Api.{{serverTypeName}}.{{variantName}} do
   @impl true
   def url({{{urlArgument}}}) do
   {{#elixirStructs}}
-  {{#serverVariables}}
-  {{#elixirEnums}}
-    # Like the global ServerConfiguration, refuse a value outside the variable's
-    # enum: it would otherwise be spliced into the request host unchecked.
-    allowed_{{snakeName}} = [{{#enumValues}}{{{literal}}}{{elixirSpacedSep}}{{/enumValues}}]
-
-    if server.{{snakeName}} not in allowed_{{snakeName}} do
-      raise ArgumentError,
-            "Invalid value '#{server.{{snakeName}}}' for server variable '{{{nameLiteral}}}'. Allowed values: [#{Enum.join(allowed_{{snakeName}}, ", ")}]"
-    end
-
-  {{/elixirEnums}}
-  {{/serverVariables}}
-    values = %{
-  {{#serverVariables}}
-      "{{{nameLiteral}}}" => to_string(server.{{snakeName}}){{elixirSep}}
-  {{/serverVariables}}
-    }
-
-    # One pass over the template: a placeholder that a substituted value
-    # introduces is never expanded again.
-    Regex.replace(~r/\{([^{}]+)\}/, "{{{urlLiteral}}}", fn placeholder, name ->
-      Map.get(values, name, placeholder)
-    end)
+{{>api/api_server_url_template}}
   {{/elixirStructs}}
-  {{#elixirPlain}}
-    "{{{urlLiteral}}}"
-  {{/elixirPlain}}
+  {{#elixirPlainUrls}}
+    {{{.}}}
+  {{/elixirPlainUrls}}
   end
 end
 {{/variants}}
@@ -346,7 +318,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       {{{vendorExtensions.ex.responseSpec}}},
       auth,
       Keyword.put(call, :operation, {"{{{vendorExtensions.decided.opIdLiteral}}}", "{{{vendorExtensions.decided.opUrlTemplate}}}"}),
-      {{#vendorExtensions.ex.emptyErrorMaps}}%{}{{/vendorExtensions.ex.emptyErrorMaps}}{{#vendorExtensions.ex.errorModules}}%{
+      {{#vendorExtensions.ex.emptyErrorMaps}}{{{.}}}{{/vendorExtensions.ex.emptyErrorMaps}}{{#vendorExtensions.ex.errorModules}}%{
 {{#exRows}}
         "{{{status}}}" => {{moduleName}}.Errors.{{{schemaClassName}}}{{sep}}
 {{/exRows}}

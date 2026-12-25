@@ -255,13 +255,13 @@ module Petstore::Client
       def list_pet_events_pages: (?Options::ListPetEventsOptions? options) -> ::Petstore::Client::Paginator[String, String]
       def list_pet_feed: (?Options::ListPetFeedOptions? options) -> Array[Models::Pet]
       def list_pet_feed_with_http_info: (?Options::ListPetFeedOptions? options) -> ::Petstore::Client::ApiResult[Array[Models::Pet]]
-      def list_pet_feed_page: (?Options::ListPetFeedOptions? options, ?page_url: String?) -> ::Petstore::Client::ApiResult[Array[Models::Pet]]
+      private def list_pet_feed_page: (?Options::ListPetFeedOptions? options, ?page_url: String?) -> ::Petstore::Client::ApiResult[Array[Models::Pet]]
       def list_pet_feed_pages: (?Options::ListPetFeedOptions? options) -> ::Petstore::Client::Paginator[Models::Pet, nil]
       def list_pet_matches: (?Options::ListPetMatchesOptions? options) -> Models::PetMatchPage
       def list_pet_matches_with_http_info: (?Options::ListPetMatchesOptions? options) -> ::Petstore::Client::ApiResult[Models::PetMatchPage]
       def list_pet_next_url: (?Options::ListPetNextUrlOptions? options) -> Models::PetNextUrlPage
       def list_pet_next_url_with_http_info: (?Options::ListPetNextUrlOptions? options) -> ::Petstore::Client::ApiResult[Models::PetNextUrlPage]
-      def list_pet_next_url_page: (?Options::ListPetNextUrlOptions? options, ?page_url: String?) -> ::Petstore::Client::ApiResult[Models::PetNextUrlPage]
+      private def list_pet_next_url_page: (?Options::ListPetNextUrlOptions? options, ?page_url: String?) -> ::Petstore::Client::ApiResult[Models::PetNextUrlPage]
       def list_pet_next_url_pages: (?Options::ListPetNextUrlOptions? options) -> ::Petstore::Client::Paginator[Models::Pet, nil]
       def list_pet_notes: (?Options::ListPetNotesOptions? options) -> Models::PetNotePage
       def list_pet_notes_with_http_info: (?Options::ListPetNotesOptions? options) -> ::Petstore::Client::ApiResult[Models::PetNotePage]

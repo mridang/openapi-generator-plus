@@ -98,7 +98,10 @@ public record WorkspaceChannels
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public List<string>? AsListString()
     {
-        return MatchedInstances.OfType<List<string>>().Select(instance => (List<string>?)instance).FirstOrDefault();
+        return MatchedInstances
+            .OfType<List<string>>()
+            .Select(instance => (List<string>?)instance)
+            .FirstOrDefault();
     }
 
     /// <summary>Wraps a <c>bool</c> value as this union.</summary>
@@ -123,7 +126,7 @@ public record WorkspaceChannels
         return MatchedInstances.OfType<bool>().Select(instance => (bool?)instance).FirstOrDefault();
     }
 
-    private sealed class WorkspaceChannelsConverter : JsonConverter<WorkspaceChannels>
+    internal sealed class WorkspaceChannelsConverter : JsonConverter<WorkspaceChannels>
     {
         public override WorkspaceChannels? Read(
             ref Utf8JsonReader reader,
@@ -137,12 +140,18 @@ public record WorkspaceChannels
             /* Declaration order: the bare anyOf set is alphabetical. */
             try
             {
-                AddDistinct(matched, JsonSerializer.Deserialize<List<string>>(raw, options)!);
+                AddDistinct(
+                    matched,
+                    global::PetstoreClient.ObjectSerializer.ReadJson<List<string>>(raw, options)!
+                );
             }
             catch (JsonException) { }
             try
             {
-                AddDistinct(matched, JsonSerializer.Deserialize<bool>(raw, options)!);
+                AddDistinct(
+                    matched,
+                    global::PetstoreClient.ObjectSerializer.ReadJson<bool>(raw, options)!
+                );
             }
             catch (JsonException) { }
             if (matched.Count > 0)
@@ -192,7 +201,11 @@ public record WorkspaceChannels
              * losslessly. Each key is emitted exactly once (no duplicate). */
             if (value.MatchedInstances.Count == 1)
             {
-                JsonSerializer.Serialize(writer, value.MatchedInstances[0], options);
+                global::PetstoreClient.ObjectSerializer.WriteJson(
+                    writer,
+                    value.MatchedInstances[0],
+                    options
+                );
                 return;
             }
             List<string> order = new List<string>();
@@ -202,13 +215,17 @@ public record WorkspaceChannels
             foreach (object instance in value.MatchedInstances)
             {
                 using JsonDocument part = JsonDocument.Parse(
-                    JsonSerializer.Serialize(instance, options)
+                    global::PetstoreClient.ObjectSerializer.ToJson(instance, options)
                 );
                 if (part.RootElement.ValueKind != JsonValueKind.Object)
                 {
                     /* A value that is not an object cannot be merged with another variant: it is
                      * the whole value, so the first retained variant is written. */
-                    JsonSerializer.Serialize(writer, value.MatchedInstances[0], options);
+                    global::PetstoreClient.ObjectSerializer.WriteJson(
+                        writer,
+                        value.MatchedInstances[0],
+                        options
+                    );
                     return;
                 }
                 foreach (JsonProperty property in part.RootElement.EnumerateObject())

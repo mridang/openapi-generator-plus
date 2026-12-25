@@ -231,6 +231,8 @@ public final class RustModelView {
             final Map<String, Object> row = new HashMap<>();
             row.put("name", variant.name());
             row.put("typeText", variant.typeText());
+            row.put("serdeLines", OptionalBlock.of(variant.bytesScalar() ? "#[serde(with = \"super::base64_serde\")]"
+                    : variant.bytesList() ? "#[serde(with = \"super::base64_serde::vec\")]" : null));
             row.put("bytesScalar", when(variant.bytesScalar()));
             row.put("bytesList", when(variant.bytesList()));
             row.put("plain", when(!OptionalBlock.isSet(variant.bytesKind())));

@@ -58,7 +58,7 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class KindEnumConverter : JsonConverter<KindEnum>
+    internal sealed class KindEnumConverter : JsonConverter<KindEnum>
     {
         public override KindEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -66,7 +66,7 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+            string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
                 ref reader,
                 options
             );
@@ -87,7 +87,7 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {
@@ -114,7 +114,7 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
     /// values -- an explicit replacement for the
     /// <c>[JsonStringEnumMemberName]</c> attribute.
     /// </summary>
-    private sealed class UiControlEnumConverter : JsonConverter<UiControlEnum>
+    internal sealed class UiControlEnumConverter : JsonConverter<UiControlEnum>
     {
         public override UiControlEnum Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -122,7 +122,7 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            string? value = global::System.Text.Json.JsonSerializer.Deserialize<string>(
+            string? value = global::PetstoreClient.ObjectSerializer.ReadJson<string>(
                 ref reader,
                 options
             );
@@ -141,7 +141,7 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value switch
                 {

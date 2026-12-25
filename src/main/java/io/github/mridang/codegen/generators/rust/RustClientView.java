@@ -369,7 +369,7 @@ public final class RustClientView {
         final Map<String, Object> row = new HashMap<>();
         row.put("name", name);
         row.put("visibility", reexport ? "" : "pub(crate) ");
-        row.put("reexported", OptionalBlock.when(reexport));
+        row.put("reexported", OptionalBlock.of(reexport ? "pub use " + name + "::*;" : null));
         return row;
     }
 

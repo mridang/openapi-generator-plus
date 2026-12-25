@@ -75,7 +75,7 @@ final class SwiftSchemeArguments {
         ctx.put("superInit", (validates ? "try " : "") + "super.init(" + SUPER.joined(spec) + ")");
         ctx.put("environmentBacked", OptionalBlock.when(environmentBacked));
         ctx.put("explicitOnly", OptionalBlock.when(!environmentBacked));
-        ctx.put("deprecations", OptionalBlock.when(Boolean.TRUE.equals(ctx.get("schemeDeprecated"))));
+        ctx.put("schemeDeprecations", OptionalBlock.when(Boolean.TRUE.equals(ctx.get("schemeDeprecated"))));
         ctx.put("metadataUrls", OptionalBlock.of(Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))
                 ? SwiftModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(ctx.get("oauth2MetadataUrl")))
                 : null));

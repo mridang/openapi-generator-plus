@@ -3706,7 +3706,9 @@ public class BaseApiTest
         Assert.Contains("{}", client.CapturedBody!.ToString()!, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "an array query parameter is expanded into one pair per element by default")]
+    [Fact(
+        DisplayName = "an array query parameter is expanded into one pair per element by default"
+    )]
     [Trait("bhv", "serializationwire009")]
     public async global::System.Threading.Tasks.Task ExpandsArrayQueryParams()
     {
@@ -4115,7 +4117,9 @@ public class BaseApiTest
     public async global::System.Threading.Tasks.Task ATextPlainBodyThatIsNotAStringIsWrittenAsTheSharedText()
     {
         var oldCulture = System.Globalization.CultureInfo.CurrentCulture;
-        System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("de-DE");
+        System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo(
+            "de-DE"
+        );
         try
         {
             foreach (var (value, text) in new (object, string)[] { (true, "true"), (1.5, "1.5") })
@@ -4123,10 +4127,14 @@ public class BaseApiTest
                 var client = new CapturingApiClient();
                 var testApi = new TestableApi(client, "http://localhost");
                 await testApi.CallAsync<object>(
-                    "POST", "/test/echo",
+                    "POST",
+                    "/test/echo",
                     new Dictionary<string, object?>(),
                     new Dictionary<string, string>(),
-                    value, ["application/json"], "text/plain");
+                    value,
+                    ["application/json"],
+                    "text/plain"
+                );
                 Assert.Equal(text, client.CapturedBody!.ToString());
             }
         }
@@ -6255,7 +6263,8 @@ public class BaseApiTest
         var client = new ScriptedApiClient(204);
 
         ArgumentException refused = await Assert.ThrowsAsync<ArgumentException>(() =>
-            ConstraintApi(client, true).SubmitAllowanceAsync(ValidAllowance with { Label = "abc\n" })
+            ConstraintApi(client, true)
+                .SubmitAllowanceAsync(ValidAllowance with { Label = "abc\n" })
         );
 
         Assert.Equal(
@@ -6272,7 +6281,8 @@ public class BaseApiTest
         var client = new ScriptedApiClient(204);
 
         ArgumentException refused = await Assert.ThrowsAsync<ArgumentException>(() =>
-            ConstraintApi(client, true).SubmitAllowanceAsync(ValidAllowance with { Ratio = double.NaN })
+            ConstraintApi(client, true)
+                .SubmitAllowanceAsync(ValidAllowance with { Ratio = double.NaN })
         );
 
         Assert.Equal("Invalid request body: ratio must be greater than 0", refused.Message);

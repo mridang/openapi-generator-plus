@@ -496,13 +496,11 @@ class RustOperationViewTest {
     }
 
     @Test
-    void theSlotsThatNeedAnImportAreMarked() {
+    void theSlotsThatNeedAnImportNameTheirPath() {
         decisions.put("signatureArgs", List.of(
-                Map.of("decidedSlot", new DecidedArgumentSlot("server")),
-                Map.of("decidedSlot", new DecidedArgumentSlot("options"))));
-        assertEquals(YES, view.slotImports().get(0).get("server"));
-        assertEquals(NO, view.slotImports().get(0).get("options"));
-        assertEquals(YES, view.slotImports().get(1).get("options"));
+                Map.of("dataType", "PetServer", "decidedSlot", new DecidedArgumentSlot("server")),
+                Map.of("dataType", "PetOptions", "decidedSlot", new DecidedArgumentSlot("options"))));
+        assertEquals(List.of("api::PetServer", "api::options::PetOptions"), view.slotImports());
     }
 
     @Test

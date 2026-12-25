@@ -20,7 +20,7 @@ public abstract record Vehicle : global::System.Text.Json.Serialization.IJsonOnD
     /// the value names (classic allOf inheritance). A missing or unknown value
     /// fails with a <see cref="global::System.Text.Json.JsonException"/> that names it.
     /// </summary>
-    private sealed class VehicleConverter : JsonConverter<Vehicle>
+    internal sealed class VehicleConverter : JsonConverter<Vehicle>
     {
         public override Vehicle? Read(
             ref global::System.Text.Json.Utf8JsonReader reader,
@@ -51,8 +51,8 @@ public abstract record Vehicle : global::System.Text.Json.Serialization.IJsonOnD
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "car" => global::System.Text.Json.JsonSerializer.Deserialize<Car>(raw, options),
-                    "truck" => global::System.Text.Json.JsonSerializer.Deserialize<Truck>(
+                    "car" => global::PetstoreClient.ObjectSerializer.ReadJson<Car>(raw, options),
+                    "truck" => global::PetstoreClient.ObjectSerializer.ReadJson<Truck>(
                         raw,
                         options
                     ),
@@ -72,7 +72,7 @@ public abstract record Vehicle : global::System.Text.Json.Serialization.IJsonOnD
             global::System.Text.Json.JsonSerializerOptions options
         )
         {
-            global::System.Text.Json.JsonSerializer.Serialize(
+            global::PetstoreClient.ObjectSerializer.WriteJson(
                 writer,
                 value,
                 value.GetType(),

@@ -10413,6 +10413,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (this instanceof WithTypeSignatureSupport ts) {
             if (file.getName().endsWith(ts.getSignatureFileExtension())) {
                 moveToSignatureDir(file, ts);
+                writeSignatureCompanions(file, ts);
             }
         }
     }
@@ -10576,6 +10577,31 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         } catch (IOException e) {
             LOGGER.warn("Failed to move signature file {} to {}: {}",
                     filePath, sigPath, e.getMessage());
+        }
+    }
+
+    /** Writes the files {@link WithTypeSignatureSupport#signatureCompanions} makes from a finished signature file. */
+    private void writeSignatureCompanions(final File file, final WithTypeSignatureSupport ts) {
+        final Path outputDir = outputPath(getOutputDir());
+        final Path signatureDir = outputDir.resolve(ts.getSignatureDir());
+        final Path written = outputPath(file.getPath());
+        final Path sourceDir = outputDir.resolve(ts.getSignatureSourceDir());
+        final Path relative = (written.startsWith(sourceDir) ? sourceDir : signatureDir).relativize(written);
+        final Path signature = signatureDir.resolve(relative);
+        try {
+            final Map<String, String> companions = ts.signatureCompanions(
+                    relative.toString().replace('\\', '/'), Files.readString(signature, StandardCharsets.UTF_8));
+            for (final Map.Entry<String, String> companion : companions.entrySet()) {
+                final Path path = outputDir.resolve(companion.getKey());
+                final Path parent = path.getParent();
+                if (parent != null) {
+                    Files.createDirectories(parent);
+                }
+                Files.writeString(path, companion.getValue(), StandardCharsets.UTF_8);
+                extraManifestFiles.add(companion.getKey());
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to write the companions of " + signature, e);
         }
     }
 

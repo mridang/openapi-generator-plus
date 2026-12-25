@@ -1681,21 +1681,21 @@ Go writes the two discriminator texts and the CA texts with a lowercase first le
 
 **Status.** Built as D460, which states the exact rule: a property that is optional and nullable qualifies, because an optional one that is not nullable has no legal `null` and a required one is never absent. Node.js, Python and Ruby keep what they have to tell the two apart and take no wrapper, and a schema that a PATCH body shares with a response is one model, so it holds three states there too.
 
-## D431: C# uses System.Text.Json source generation for Native AOT (design, not yet built)
+## D431: C# uses System.Text.Json source generation for Native AOT (built as D470 to D472)
 
 **Context.** The C# SDK serialises by reflection and says that Native AOT is not supported ([#905](https://github.com/mridang/openapi-generator-plus/issues/905)). Source generation was blocked because each model's enum converter is a private nested class (SYSLIB1220).
 
-**Decision.** The SDK generates one `JsonSerializerContext` that lists every model, and the enum converters become `internal` top-level types that the context can name. The project sets `IsAotCompatible` only when a build with the trimming and AOT analysers reports no IL2026 and IL3050 warning. The model shape and the public API do not change, and the other eleven languages need nothing.
+**Decision.** The SDK generates one `JsonSerializerContext` that lists every model, and the enum converters become `internal`, so the context can name them. The project sets `IsAotCompatible` only when a build with the trimming and AOT analysers reports no IL2026 and IL3050 warning. The model shape and the public API do not change, and the other eleven languages need nothing.
 
-**Status.** Not built. It needs a .NET build to prove the warning-free state.
+**Status.** Built, as D470 to D472 record it. The enum converters stay nested in their model.
 
-## D432: Ruby ships Sorbet RBI files made from the same decided types as the RBS (design, not yet built)
+## D432: Ruby ships Sorbet RBI files made from the same decided types as the RBS (built as D480)
 
 **Context.** Ruby ships RBS only; Sorbet users have no `.rbi` files ([#899](https://github.com/mridang/openapi-generator-plus/issues/899)).
 
 **Decision.** The generator writes an `rbi/` tree beside `sig/`, with one file per model, API class and options class, and one for the shared classes. Both trees are written from the same decided types in Java (`RbsSpelling` gains the RBI spelling), the RBI files use `sig` blocks with `T.nilable`, `T::Array` and `T::Hash`, and the gem takes no `sorbet-runtime` dependency because RBI files are never loaded at run time. The test checks that each RBS signature has an RBI signature of the same shape.
 
-**Status.** Not built. The golden holds 397 RBS files, and the RBI goldens must be written by the generator.
+**Status.** Built, as D480 records it. The one difference is that the RBI files are read from the finished RBS files instead of being spelled by `RbsSpelling`.
 
 ## D440: The OpenTelemetry adapters and recipes set no span status description and no instrument description
 
@@ -1828,6 +1828,53 @@ No language is left out. What differs is what each one already has to tell absen
 
 **Consequences.** `RequestBodyReach.patchSchemaNames` finds the schemas, the model pipeline marks the fields (`DecidedModel.Field.threeState` and `undefaulted`), and each descriptor declares its cell once (`threeStateFieldCell`), so the templates decide nothing. `PatchValue` is generated, and its name is reserved, only with the option on. The petstore goldens are generated with the option, and its one PATCH body with a schema is `PetProfileUpdate`. Tests: `threestate001` to `threestate007` in all twelve languages, `serialization850`, `AbstractBetterCodegenTest`, `SharedModelGeneratorTest`, `RequestBodyReachTest`, `PresenceSyntaxTest` and `ModelDescriptorTest`.
 
+## D470: C# reads and writes JSON through a source-generated context
+
+**Context.** The C# SDK serialised by reflection. Trimming needed a keep-list and suppressed warnings, and Native AOT, which has no reflection for JSON, was not supported ([#905](https://github.com/mridang/openapi-generator-plus/issues/905)).
+
+**Options.** (a) One generated `JsonSerializerContext` that names every type. (b) Metadata written by our own templates through `JsonMetadataServices`. (c) A handwritten reader and writer per model.
+
+**Decision.** Option (a). `ModelJsonContext` is internal and names every model, nested enum, tuple and container that a property, a parameter or a response is printed as, every type inside one, and the free-form values. Java decides that closed set (`CSharpJsonTypes`) and writes each type fully qualified, because a model may be named like a library type. A compound type gets a property name of its own, because the source generator names a type by its simple name and two models may each declare a `StatusEnum`; a scalar keeps the generator's own name, because the generator finds the converter of a scalar by it. The converters a model nests are `internal`, not `private`, so the context can name them. The project sets `IsAotCompatible`, so every build runs the trim and AOT analysers with warnings as errors, and the keep-list `ILLink.Descriptors.xml` is gone. The model shape, the wire bytes and the public API do not change. The other eleven languages need no change, because this is about one serializer.
+
+## D471: A decoded C# model is built by its constructor and its init accessors
+
+**Context.** The source generator passes every `init` property through an object initializer. That overwrites the default of a property the payload leaves out with null or zero, and it refuses an `init` dictionary of undeclared properties outright. The models are immutable, so the properties stay `init`.
+
+**Decision.** `ModelShapes` gives the metadata of each model its parameterless constructor and one setter per property, each an `UnsafeAccessor` that the compiler binds by name without reflection. Only the properties that arrived are set, as the reflection resolver did it. The accessor of an inherited property belongs to the record that declares it. The same file rebuilds the lists and maps of the document in key order and converts typed undeclared properties, both of which used reflection before.
+
+## D472: Reflection is the fallback for a type the document does not name
+
+**Context.** A caller on the JIT can put an object of any class in a free-form value today. The generated context cannot name that class.
+
+**Decision.** Where the application lets System.Text.Json use reflection, the reflection resolver answers for a type the context does not name, so nothing changes for a caller on the JIT. In an application published trimmed or with Native AOT that switch is off, the publish step removes the fallback, and such a type fails with `SerializationException`. The README names the free-form values that always work. `CSharpTrimmedSpec` publishes a consumer both ways, with every trim and AOT warning as an error, and runs it, because a test on the JIT hides a type or a converter that only reflection finds.
+
+## D480: Ruby ships Sorbet RBI files that are written from the finished RBS files
+
+**Context.** Ruby shipped RBS only, so a Sorbet user had no types for the SDK ([#899](https://github.com/mridang/openapi-generator-plus/issues/899)). The Stainless Ruby SDKs ship an `rbi/` tree with no `sorbet-runtime` dependency, and Tapioca imports the `rbi/` folder of a gem.
+
+**Options considered.** (1) A second set of templates for the RBI files, next to the RBS ones. (2) A Java step that reads each finished RBS file and gives the same declarations to one template.
+
+**Decision.** Option 2.
+
+- `RubyRbiTypes` reads an RBS type or method form and spells it for Sorbet, `RubyRbiFile` does the same for the declarations of a file, and one template, `rbi.mustache`, lays them out. `sig/<path>.rbs` gives `rbi/<path>.rbi`. The RBS text already states every decided type, so the two trees cannot differ, and a new signature needs no second edit. A declaration the step cannot read stops the generation with its text.
+- An RBI file states what a caller can use. Private methods, instance variables and RBS interfaces are left out (the RBS now marks as `private` the helpers that the gem keeps private and that it declared as public), and so are the stubs of other gems (`sig/vendor.rbs`, `sig/faraday.rbs`), because a caller has the RBI files of those gems from Tapioca.
+- Sorbet has no structural type, so a value typed by an RBS interface (a call hook, a content decoder) is `T.untyped`. A nominal interface would refuse a correct object, because the gem has no such module at run time.
+- Sorbet cannot tell a keyword form of a method from a positional one, so of two forms that take other parameters the first is kept, which is the keyword form of a `Data` class.
+- A type parameter `T` is the type member `Elem`, and a model named `T` takes the `Model` suffix, because `T` is the module of every Sorbet type.
+- The gem depends on neither `sorbet` nor `sorbet-runtime`.
+
+**Consequences.** Ruby only: the other 11 languages state their types in one form that every checker of the language reads. `RubySorbetSpec` runs Sorbet over the shipped tree, over the shipped example and over a caller with mistakes, and `mocking010` compares the RBI files with the classes. This builds the design of D432.
+
+## D490: A flag handed over as a list is still a flag
+
+**Context.** D325 lets a flag stand only around a block of several lines or a partial, and never inside another flag. A view that returned `OptionalBlock.when(flag)`, a list of one item or none, was outside the rule: `TemplatesStayThinTest` read the name as a loop over prepared data. The Elixir, Rust, Kotlin and Swift templates chose a single line, or a part of one, by such a list in some 200 places, and nested one in a flag in some 80 ([#400](https://github.com/mridang/openapi-generator-plus/issues/400)).
+
+**Options.** (a) List the names as flags by hand. The vocabulary is shared by the twelve languages, so a name that is a flag in one and a list of rows in another could not be listed. (b) Read the names from the generator classes of the language: an accessor that returns `List<Boolean>`, and a key that holds the result of `OptionalBlock.when`.
+
+**Decision.** Option (b). The rule of D325 holds for those names. A single line is a text that Java decides and hands over with `OptionalBlock.of`, and the template prints it. A block with an inner condition is a partial. A section that holds only a line break is layout, so it stays. Within one language a name is either a flag or a list of rows, never both.
+
+**Consequences.** `TemplatesStayThinTest.aFlagHandedOverAsAListAddsABlockAndNothingElse` checks Elixir, Kotlin, Rust and Swift. The other eight languages still choose single lines this way and are not checked yet. The generated SDKs do not change.
+
 ## Decision numbers in use
 
-D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review and D460, which is the three-state decision (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333, D342 to D344 and D348 onward are free on this branch except D405, D370 to D379, which are the decisions of the second review stack, D390 to D396, which are the decisions of the third, and D400 to D404, which are the decisions of the core completion, D430 to D432, which are the designs of the third competitor-gap session, D412 and D413, which are those of the final review, D460, which is the three-state decision, and D470 to D472, which are the Native AOT decisions of C#, D480, which is the Sorbet definitions of Ruby, and D490, which is the flags in lists of the templates (D491 to D499 are held for that work) (the language completions use D500, D600, D700 and D800 onward). D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
