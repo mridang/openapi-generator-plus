@@ -310,17 +310,11 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         await auth.ExchangeCodeAsync("second-code");
 
         auth.InvalidateAccessToken();
-        try
-        {
-            await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
-        }
-        catch (InvalidOperationException) { }
-
-        Assert.DoesNotContain(
-            "refresh_token=ref1",
-            client.LastBody ?? string.Empty,
-            StringComparison.Ordinal
+        await Assert.ThrowsAsync<OAuth2TokenException>(() =>
+            auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken)
         );
+
+        Assert.Equal(2, client.CallCount);
     }
 
     [Fact(DisplayName = "exchanges code with correct grant type")]

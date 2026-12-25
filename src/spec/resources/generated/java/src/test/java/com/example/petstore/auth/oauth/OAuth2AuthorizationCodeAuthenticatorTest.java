@@ -816,7 +816,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
           bodies.add(body != null ? body.toString() : "");
           return new ApiHttpResponse(
               200,
-              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              "{\"access_token\":\"at\",\"refresh_token\":\"rt\",\"expires_in\":3600}",
               ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
@@ -997,11 +997,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     auth.exchangeCode("code-2");
     auth.invalidateAccessToken();
     assertThrowsExactly(
-        com.example.petstore.errors.OAuth2ServerException.class, auth::getAuthHeaders);
+        com.example.petstore.errors.OAuth2TokenException.class, auth::getAuthHeaders);
 
-    String refresh = bodies.get(bodies.size() - 1);
-    assertTrue(refresh.contains("grant_type=refresh_token"), refresh);
-    assertFalse(refresh.contains("refresh_token=r1"), refresh);
+    assertEquals(2, bodies.size(), "no refresh grant is sent");
   }
 
   @Test
