@@ -1750,6 +1750,16 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     : OperationProse.withHttpInfo(op.summary, op.operationId)));
         }
 
+        /**
+         * The suffix of the summary of a method that returns the HTTP result, not a stream.
+         *
+         * @deprecated The summary is worded by {@code OperationProse} (D1065).
+         */
+        @Deprecated
+        public String httpInfoSummarySuffix() {
+            return call().callStreamOnly() ? "" : " (with HTTP info)";
+        }
+
         /** The sentence that describes the return value of a method, as its documentation names it. */
         public String returnsDoc() {
             return call().callStreamOnly()

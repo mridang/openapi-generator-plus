@@ -206,6 +206,8 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
         return copy;
     }
 
+    private static final String OCTET_STREAM = "application/octet-stream";
+
     /** Whether the one body of a response is binary: an octet stream, or a string of format binary. */
     private static boolean isBinary(OpenAPI openAPI, @Nullable ApiResponse response) {
         if (response == null || response.getContent() == null || response.getContent().isEmpty()) {
@@ -214,7 +216,7 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
         for (final Map.Entry<String, MediaType> entry : response.getContent().entrySet()) {
             final Schema<?> schema = entry.getValue() == null
                     ? null : ModelUtils.getReferencedSchema(openAPI, entry.getValue().getSchema());
-            final boolean octets = entry.getKey().toLowerCase(Locale.ROOT).startsWith("application/octet-stream");
+            final boolean octets = entry.getKey().regionMatches(true, 0, OCTET_STREAM, 0, OCTET_STREAM.length());
             if (!octets && (schema == null || !"binary".equals(schema.getFormat()))) {
                 return false;
             }

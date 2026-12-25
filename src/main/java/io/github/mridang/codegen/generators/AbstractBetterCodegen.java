@@ -784,6 +784,26 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return false;
     }
 
+    /** @deprecated Use {@link PackageOptions#REPOSITORY_URL}. */
+    @Deprecated
+    protected static final String OPTION_REPOSITORY_URL = PackageOptions.REPOSITORY_URL;
+
+    /** @deprecated Use {@link PackageOptions#HOMEPAGE_URL}. */
+    @Deprecated
+    protected static final String OPTION_HOMEPAGE_URL = PackageOptions.HOMEPAGE_URL;
+
+    /** @deprecated Use {@link PackageOptions#AUTHORS}. */
+    @Deprecated
+    protected static final String OPTION_AUTHORS = PackageOptions.AUTHORS;
+
+    /** @deprecated Use {@link PackageOptions#DOCUMENTATION_URL}. */
+    @Deprecated
+    protected static final String OPTION_DOCUMENTATION_URL = PackageOptions.DOCUMENTATION_URL;
+
+    /** @deprecated Use {@link PackageOptions#ISSUE_TRACKER_URL}. */
+    @Deprecated
+    protected static final String OPTION_ISSUE_TRACKER_URL = PackageOptions.ISSUE_TRACKER_URL;
+
     /**
      * Reads the package metadata options into the context the manifest and the README print: the
      * authors as {@code authorsList} and {@code hasAuthors}, and {@code hasProjectUrls}.
@@ -5249,6 +5269,27 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         return toEnumVarName(wire, datatype);
+    }
+
+    /**
+     * The declared {@code enumVars} entry (name, wire, description) for a wire value.
+     *
+     * @deprecated No generator reads it since Go declares no enum type for a parameter (D1062).
+     */
+    @Deprecated
+    @Nullable
+    @SuppressWarnings("unchecked")
+    protected static Map<String, Object> declaredEnumVar(
+            @Nullable Map<String, Object> allowableValues, String wire) {
+        if (allowableValues != null && allowableValues.get("enumVars") instanceof List) {
+            for (final Object entry : (List<Object>) allowableValues.get("enumVars")) {
+                if (entry instanceof Map
+                        && wire.equals(((Map<String, Object>) entry).get("wire"))) {
+                    return (Map<String, Object>) entry;
+                }
+            }
+        }
+        return null;
     }
 
     /**

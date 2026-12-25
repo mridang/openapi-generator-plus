@@ -168,6 +168,18 @@ public final class ElixirOperationBlocks {
         return optionsName != null;
     }
 
+    /** @deprecated The options argument is described by {@code OperationProse} (D1065). */
+    @Deprecated
+    public boolean optionalParameterNotes() {
+        return isSet(view.opHasOptionsParam());
+    }
+
+    /** @deprecated The options argument is described by {@code OperationProse} (D1065). */
+    @Deprecated
+    public String optionalParamsDoc() {
+        return isSet(view.opHasOptionsParam()) ? ", the optional parameters (query, header, form, cookie)" : "";
+    }
+
     public boolean serverOverrides() {
         return op.servers != null && !op.servers.isEmpty();
     }
