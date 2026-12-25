@@ -270,7 +270,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   it 'second exchange without refresh token drops the old refresh token' do
     client = FakeAuthCodeClient.new([
                                       { status: 200, body: { 'access_token' => 'tok_one', 'refresh_token' => 'ref_one', 'expires_in' => 3600 } },
-                                      { status: 200, body: { 'access_token' => 'tok_two', 'expires_in' => 3600 } }
+                                      { status: 200, body: { 'access_token' => 'tok_two', 'expires_in' => 0 } }
                                     ])
     auth.api_client = client
     manager = auth.instance_variable_get(:@token_manager)
@@ -279,6 +279,9 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
     _(manager.refresh_token).must_equal 'ref_one'
     auth.exchange_code('b')
     _(manager.refresh_token).must_be_nil
+    err = assert_raises(Petstore::Client::Errors::OAuth2TokenException) { auth.auth_headers }
+    _(err.message).must_equal 'The access token has expired and no refresh token is held'
+    _(client.urls.length).must_equal 2
   end
 
   # bhv: authoauthtwoauthcode013

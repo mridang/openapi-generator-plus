@@ -5509,6 +5509,13 @@ class TestUnauthorizedReplay:
 
         assert len(server.requests) == 1
 
+        busy = scripted((503, _SOON, "{}"), _OK)
+        with pytest.raises(ServiceUnavailableException):
+            await self._call(
+                _retry_api(busy), OAuthStubAuthenticator(fail_second_fetch=True)
+            )
+        assert len(busy.requests) == 1
+
     @pytest.mark.bhv("langpython241")
     async def test_the_replay_after_a_401_goes_on_with_the_retry_count_of_the_call(
         self, scripted: Any

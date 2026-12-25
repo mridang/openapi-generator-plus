@@ -1402,6 +1402,9 @@ class BaseApi:
                 fresh_headers = await rebuild_headers(True)
             except OpenAPIException:
                 return response
+            except BaseException:
+                self._discard(response)
+                raise
             self._discard(response)
             return await self._send_with_retries(
                 method,
@@ -1524,8 +1527,6 @@ class BaseApi:
                     return response
                 assert failure is not None
                 raise failure
-            if response is not None:
-                self._discard(response)
             if isinstance(observer, RetryObserver):
                 try:
                     observer.retry(
@@ -1540,9 +1541,24 @@ class BaseApi:
                     )
                 except Exception:
                     pass
-            await clock.asleep(delay)
-            attempts.used += 1
-            current = await rebuild_headers()
+            # A failed re-authentication leaves the outcome that made the retry
+            # necessary as the answer. An error that is not one of the SDK, such as
+            # one of a token listener, reaches the caller unchanged.
+            try:
+                await clock.asleep(delay)
+                attempts.used += 1
+                current = await rebuild_headers()
+            except OpenAPIException:
+                if response is not None:
+                    return response
+                assert failure is not None
+                raise failure
+            except BaseException:
+                if response is not None:
+                    self._discard(response)
+                raise
+            if response is not None:
+                self._discard(response)
 
     async def _send(
         self,

@@ -61,6 +61,22 @@ class HeldRefreshTokenClient
   end
 end
 
+# Token endpoint that holds every request until the test hands it an answer, so
+# that a test can act while one is in flight.
+class PausedTokenClient
+  attr_reader :entered, :answers
+
+  def initialize
+    @entered = Queue.new
+    @answers = Queue.new
+  end
+
+  def send_request(_method, _url, _headers, body, **_kwargs)
+    @entered << body
+    {{moduleName}}::ApiHttpResponse.new(status_code: 200, body: @answers.pop, headers: {})
+  end
+end
+
 # Client whose transport always fails, as when the token endpoint is
 # unreachable.
 class FailingTokenClient
@@ -1208,6 +1224,53 @@ describe {{moduleName}}::Auth::OAuth::OAuth2TokenManager do
     later.revoke_token('https://auth.example.com/revoke', {})
 
     _(client.bodies.drop(1)).must_equal ['token=tok1&token_type_hint=access_token']
+  end
+
+  # bhv: authoauthtwotokenmgr956
+  it 'a token restored while a token request is in flight is the session that is kept, and the answer of that request does not replace it' do
+    client = PausedTokenClient.new
+    manager = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new
+    manager.api_client = client
+    grant = { 'grant_type' => 'client_credentials' }
+    saved = {{moduleName}}::Auth::OAuth::OAuth2Token.new(access_token: {{moduleName}}::{{secretTypeName}}.new('restored'))
+
+    running = Thread.new { manager.get_access_token('https://auth.example.com/token', grant) }
+    client.entered.pop
+    restoring = Thread.new { manager.restore_token(saved) }
+    _(restoring.join(0.05)).must_be_nil
+    client.answers << '{"access_token":"late","refresh_token":"late-refresh"}'
+    _(running.value).must_equal 'late'
+    restoring.join
+
+    _(manager.get_access_token('https://auth.example.com/token', grant)).must_equal 'restored'
+    _(manager.refresh_token).must_be_nil
+  end
+
+  # bhv: authoauthtwotokenmgr957
+  it 'a call that waited for a revocation does not refresh with the revoked refresh token' do
+    client = PausedTokenClient.new
+    manager = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new
+    manager.api_client = client
+    manager.restore_token(
+      {{moduleName}}::Auth::OAuth::OAuth2Token.new(
+        access_token: {{moduleName}}::{{secretTypeName}}.new(''), refresh_token: {{moduleName}}::{{secretTypeName}}.new('revoked')
+      )
+    )
+    # The params hold the refresh token as it was before the revocation.
+    refresh = { 'grant_type' => 'refresh_token', 'refresh_token' => 'revoked' }
+
+    revoking = Thread.new { manager.revoke_token('https://auth.example.com/revoke', {}) }
+    client.entered.pop
+    waiting = Thread.new do
+      assert_raises({{moduleName}}::Errors::OAuth2TokenException) { manager.get_access_token('https://auth.example.com/token', refresh) }
+    end
+    _(waiting.join(0.05)).must_be_nil
+    client.answers << ''
+    client.answers << '{"access_token":"wrong"}'
+    revoking.join
+
+    _(waiting.value.message).must_equal 'The access token has expired and no refresh token is held'
+    _(client.entered).must_be_empty
   end
 end
 {{#rubyDeviceBlocks}}

@@ -23,6 +23,7 @@ from petstore_client.secret_string import SecretString
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.errors import ApiException, OAuth2ServerException
 from petstore_client.api.base_api import BaseApi
+from petstore_client.configuration import Configuration
 from petstore_client.auth.authenticator import Authenticator
 from urllib.parse import parse_qs
 
@@ -548,3 +549,33 @@ class TestSavedTokens:
             revocation.headers.get("Authorization")
             == "Basic " + base64.b64encode(b"my_client_id:my_client_secret").decode()
         )
+
+    @pytest.mark.bhv("authintegration950")
+    async def test_an_error_of_the_token_listener_on_the_renewal_after_a_401_reaches_the_caller_and_is_not_reported_as_the_401(
+        self,
+    ) -> None:
+        failure = OSError("the disk is full")
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(200, '{"access_token":"tok1"}', ResponseHeaders()),
+            ApiHttpResponse(401, "{}", ResponseHeaders()),
+            ApiHttpResponse(200, '{"access_token":"tok2"}', ResponseHeaders()),
+        )
+        auth = _create_authenticator()
+        auth.set_api_client(api_client)
+
+        def save(token: OAuth2Token) -> None:
+            if token.access_token == SecretString("tok2"):
+                raise failure
+
+        auth.set_token_listener(save)
+        api = BaseApi(
+            cast(Any, api_client),
+            Configuration(base_url="https://api.example.com"),
+            auth,
+        )
+
+        with pytest.raises(OSError) as raised:
+            await api._request("GET", "/v1/things")
+
+        assert raised.value is failure
+        assert len(api_client.requests) == 3

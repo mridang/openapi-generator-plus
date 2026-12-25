@@ -805,7 +805,7 @@
     def notify_retry: (^(RetryInfo) -> untyped, Integer, Float, untyped, Errors::NetworkException?) -> void
     def give_up: (Errors::NetworkException?, untyped) -> untyped
     def retryable_network_error?: (Errors::NetworkException) -> bool
-    def renewed_headers: (^() -> Hash[String, String]) -> Hash[String, String]?
+    def renewed_headers: (^() -> Hash[String, String], untyped) -> Hash[String, String]?
     def replayable_body?: (untyped) -> bool
     def retry_delay: (Integer, untyped) -> Float
     def retry_response?: (untyped) -> bool
@@ -1311,7 +1311,10 @@
         def mark_exchanged: () -> void
         def exchanged?: () -> bool
         def stop: () -> void
+        def inspect: () -> String
+        def to_s: () -> String
         private
+        def held_grant: (Hash[String, String]) -> Hash[String, String]
         def scoped_manager: (Array[String]) -> OAuth2TokenManager
         def use_scopes: (Array[String]) -> void
         def replace_session: (OAuth2Token) -> void

@@ -11,6 +11,7 @@ import asyncio
 import json
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from typing import Any, Dict, List, NamedTuple, Optional, cast
 
@@ -1762,6 +1763,20 @@ _TOKEN_URL = "https://auth.example.com/token"
 _REVOCATION_URL = "https://auth.example.com/revoke"
 
 
+class _PausedReply:
+    """A reply that holds its request until the test lets it go, to act while it is in flight."""
+
+    def __init__(self, body: str) -> None:
+        self.entered = threading.Event()
+        self.release = threading.Event()
+        self._body = body
+
+    def __call__(self, *_: Any, **__: Any) -> ApiHttpResponse:
+        self.entered.set()
+        assert self.release.wait(10)
+        return ApiHttpResponse(200, self._body, ResponseHeaders())
+
+
 class TestSavedTokens:
     @pytest.mark.bhv("authoauthtwotokenmgr950")
     def test_the_token_parameters_a_caller_sets_are_sent_with_every_token_request_refreshes_included_after_the_fields_of_the_grant_and_never_replace_one_of_them(
@@ -1938,6 +1953,57 @@ class TestSavedTokens:
         assert [call.body for call in api_client.requests[1:]] == [
             "token=tok1&token_type_hint=access_token"
         ]
+
+    @pytest.mark.bhv("authoauthtwotokenmgr956")
+    def test_a_token_restored_while_a_token_request_is_in_flight_is_the_session_that_is_kept_and_the_answer_of_that_request_does_not_replace_it(
+        self,
+    ) -> None:
+        late = _PausedReply('{"access_token":"late","refresh_token":"late-refresh"}')
+        manager, _ = _manager_replying(late)
+        grant = {"grant_type": "client_credentials"}
+
+        with ThreadPoolExecutor() as pool:
+            running = pool.submit(manager.get_access_token, _TOKEN_URL, grant)
+            assert late.entered.wait(10)
+            restoring = pool.submit(
+                manager.restore_token, OAuth2Token(SecretString("restored"))
+            )
+            time.sleep(0.05)
+            assert not restoring.done(), "the restore waits for the request"
+            late.release.set()
+            assert running.result(10) == "late"
+            restoring.result(10)
+
+        assert manager.get_access_token(_TOKEN_URL, grant) == "restored"
+        assert manager.refresh_token is None
+
+    @pytest.mark.bhv("authoauthtwotokenmgr957")
+    def test_a_call_that_waited_for_a_revocation_does_not_refresh_with_the_revoked_refresh_token(
+        self,
+    ) -> None:
+        revocation = _PausedReply("")
+        manager, api_client = _manager_replying(
+            revocation, _token_reply(access_token="wrong")
+        )
+        manager.restore_token(OAuth2Token(SecretString(""), SecretString("revoked")))
+        # The params hold the refresh token as it was before the revocation.
+        refresh = {"grant_type": "refresh_token", "refresh_token": "revoked"}
+
+        with ThreadPoolExecutor() as pool:
+            revoking = pool.submit(manager.revoke_token, _REVOCATION_URL, {})
+            assert revocation.entered.wait(10)
+            waiting = pool.submit(manager.get_access_token, _TOKEN_URL, refresh)
+            time.sleep(0.05)
+            revocation.release.set()
+            revoking.result(10)
+            with pytest.raises(OAuth2TokenException) as refused:
+                waiting.result(10)
+
+        assert (
+            str(refused.value)
+            == "The access token has expired and no refresh token is held"
+        )
+        assert [call.url for call in api_client.requests] == [_REVOCATION_URL]
 
 
 _DEVICE_URL = "https://auth.example.com/device"
