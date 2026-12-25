@@ -3553,6 +3553,9 @@ func TestObjectSerializer_ObjectSerializerLooksLikeJsondocument(t *testing.T) {
 	for body, want := range map[string]bool{
 		`{"id":7}`:   true,
 		"  \n[1,2]":  true,
+		"5":          true,
+		"true":       true,
+		"null":       true,
 		`"aGVsbG8="`: false,
 		"plain text": false,
 		"":           false,

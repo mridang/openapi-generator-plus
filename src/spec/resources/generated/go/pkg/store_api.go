@@ -402,7 +402,7 @@ func (a *StoreApi) AuditShelvesWithHTTPInfo(ctx context.Context, callOptions ...
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -559,7 +559,7 @@ func (a *StoreApi) CountShelvesWithHTTPInfo(ctx context.Context, callOptions ...
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -693,7 +693,7 @@ func (a *StoreApi) CreateAccountWithHTTPInfo(ctx context.Context, account Accoun
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -1120,7 +1120,7 @@ func (a *StoreApi) ExportShelvesWithHTTPInfo(ctx context.Context, callOptions ..
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -1254,7 +1254,7 @@ func (a *StoreApi) FollowOrdersWithHTTPInfo(ctx context.Context, callOptions ...
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -1432,7 +1432,7 @@ func (a *StoreApi) GetAuditTrailWithHTTPInfo(ctx context.Context, options *opts.
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -1593,7 +1593,7 @@ func (a *StoreApi) GetBySwatchWithHTTPInfo(ctx context.Context, pathSwatch Swatc
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -1721,7 +1721,7 @@ func (a *StoreApi) GetDefaultsWithHTTPInfo(ctx context.Context, callOptions ...R
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -1849,7 +1849,7 @@ func (a *StoreApi) GetDepartmentWithHTTPInfo(ctx context.Context, callOptions ..
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -1978,7 +1978,7 @@ func (a *StoreApi) GetGroupedCategoriesWithHTTPInfo(ctx context.Context, callOpt
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -2107,7 +2107,7 @@ func (a *StoreApi) GetInventoryWithHTTPInfo(ctx context.Context, callOptions ...
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -2274,7 +2274,7 @@ func (a *StoreApi) GetLedgerEntryWithHTTPInfo(ctx context.Context, accountId str
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -2403,7 +2403,7 @@ func (a *StoreApi) GetMatrixWithHTTPInfo(ctx context.Context, callOptions ...Req
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -2563,7 +2563,7 @@ func (a *StoreApi) GetMemoWithHTTPInfo(ctx context.Context, memoId string, serve
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -2691,7 +2691,7 @@ func (a *StoreApi) GetNativeAmountWithHTTPInfo(ctx context.Context, callOptions 
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -2874,7 +2874,7 @@ func (a *StoreApi) GetNativeValuesWithHTTPInfo(ctx context.Context, options *opt
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -3021,7 +3021,7 @@ func (a *StoreApi) GetOrderByIdWithHTTPInfo(ctx context.Context, orderId int64, 
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -3185,7 +3185,7 @@ func (a *StoreApi) GetOrderByTrackingIdWithHTTPInfo(ctx context.Context, trackin
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -3323,7 +3323,7 @@ func (a *StoreApi) GetStockItemWithHTTPInfo(ctx context.Context, options *opts.G
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -3451,7 +3451,7 @@ func (a *StoreApi) GetSwatchWithHTTPInfo(ctx context.Context, callOptions ...Req
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -3580,7 +3580,7 @@ func (a *StoreApi) GetSwatchGroupsWithHTTPInfo(ctx context.Context, callOptions 
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -3709,7 +3709,7 @@ func (a *StoreApi) GetTimestampGroupsWithHTTPInfo(ctx context.Context, callOptio
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -3837,7 +3837,7 @@ func (a *StoreApi) GetTreeWithHTTPInfo(ctx context.Context, callOptions ...Reque
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -4004,7 +4004,7 @@ func (a *StoreApi) GetWorkspaceWithHTTPInfo(ctx context.Context, quote string, o
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -4215,7 +4215,7 @@ func (a *StoreApi) ListNativeAmountsWithHTTPInfo(ctx context.Context, callOption
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -4365,7 +4365,7 @@ func (a *StoreApi) LookupAccountWithHTTPInfo(ctx context.Context, options *opts.
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -4602,7 +4602,7 @@ func (a *StoreApi) PatchMemoWithHTTPInfo(ctx context.Context, memoId string, mem
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -4733,7 +4733,7 @@ func (a *StoreApi) PlaceOrderWithHTTPInfo(ctx context.Context, order *Order, cal
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -4879,7 +4879,7 @@ func (a *StoreApi) PlanShelvesWithHTTPInfo(ctx context.Context, options *opts.Pl
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -5034,7 +5034,7 @@ func (a *StoreApi) ReserveStockWithHTTPInfo(ctx context.Context, callOptions ...
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -5205,7 +5205,7 @@ func (a *StoreApi) SearchStoreWithHTTPInfo(ctx context.Context, options *opts.Se
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -5422,7 +5422,7 @@ func (a *StoreApi) SubmitTicketWithHTTPInfo(ctx context.Context, submitTicket Su
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
@@ -5629,7 +5629,7 @@ func (a *StoreApi) TicketsSettingsWithHTTPInfo(ctx context.Context, ticketCode s
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)

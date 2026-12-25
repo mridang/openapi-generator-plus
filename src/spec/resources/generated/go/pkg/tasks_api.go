@@ -116,7 +116,7 @@ func (a *TasksApi) GetCurrentTaskWithHTTPInfo(ctx context.Context, callOptions .
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
 		if isJSON {
-			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && !isJSONString(response.Body) {
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
