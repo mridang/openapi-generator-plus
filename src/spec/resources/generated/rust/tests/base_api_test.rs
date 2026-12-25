@@ -9537,13 +9537,11 @@ async fn a_filename_or_a_media_type_with_a_line_break_or_nul_is_refused_before_a
             let sent = api
                 .attach_pet_files(1, Some(&options))
                 .await
-                .err()
-                .expect("the part must be refused");
+                .expect_err("the part must be refused");
             let built = api
                 .attach_pet_files_as_request(1, Some(&options))
                 .await
-                .err()
-                .expect("so must its request");
+                .expect_err("so must its request");
             for err in [sent, built] {
                 assert!(
                     matches!(

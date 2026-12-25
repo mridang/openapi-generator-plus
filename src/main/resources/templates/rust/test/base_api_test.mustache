@@ -6956,8 +6956,8 @@ async fn a_filename_or_a_media_type_with_a_line_break_or_nul_is_refused_before_a
     for bad in ["a\rb", "a\nb", "a\0b"] {
         for file in [source.clone().with_filename(bad), source.clone().with_content_type(bad)] {
             let options = AttachPetFilesOptions::new(file);
-            let sent = api.attach_pet_files(1, Some(&options)).await.err().expect("the part must be refused");
-            let built = api.attach_pet_files_as_request(1, Some(&options)).await.err().expect("so must its request");
+            let sent = api.attach_pet_files(1, Some(&options)).await.expect_err("the part must be refused");
+            let built = api.attach_pet_files_as_request(1, Some(&options)).await.expect_err("so must its request");
             for err in [sent, built] {
                 assert!(matches!(err.downcast_ref(), Some(ConfigurationException::InvalidArgument(_))), "{bad:?}: {err}");
                 assert!(err.to_string().contains("must not contain CR, LF, or NUL characters"), "{bad:?}: {err}");
