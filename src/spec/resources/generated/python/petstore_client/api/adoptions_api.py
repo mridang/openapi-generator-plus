@@ -56,14 +56,14 @@ class AdoptionsApiProtocol(Protocol):
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> List[Pet]:
-        """The ``find_pets_by_status`` operation. This operation is deprecated."""
+        """The ``find_pets_by_status`` operation. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."""
         ...
 
     async def find_pets_by_status_with_http_info(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> "ApiResult[List[Pet]]":
-        """The ``find_pets_by_status`` operation with its status code, headers and body. This operation is deprecated."""
+        """The ``find_pets_by_status`` operation with its status code, headers and body. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."""
         ...
 
     async def get_adoption(
@@ -198,7 +198,7 @@ class AdoptionsApi(BaseApi):
         :raises BadRequestException: on HTTP 400
 
         .. deprecated::
-            This operation is deprecated.
+            This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 
         .. seealso::
             `Find out more about filtering <https://example.com/docs/filtering>`_
@@ -231,7 +231,7 @@ class AdoptionsApi(BaseApi):
         :raises BadRequestException: on HTTP 400
 
         .. deprecated::
-            This operation is deprecated.
+            This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 
         .. seealso::
             `Find out more about filtering <https://example.com/docs/filtering>`_

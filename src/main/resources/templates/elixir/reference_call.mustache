@@ -1,0 +1,21 @@
+defmodule Examples.{{classname}}.{{typeStem}} do
+  def call(client{{{parameters}}}) do
+{{#plainCalls}}
+    {{moduleName}}.Api.{{classname}}.{{method}}(client.{{property}}{{{leadingArguments}}})
+{{/plainCalls}}
+{{#feedCalls}}
+    {:ok, stream} = {{moduleName}}.Api.{{classname}}.{{method}}(client.{{property}}{{{leadingArguments}}})
+
+    try do
+      Enum.each(stream, fn item -> IO.inspect(item) end)
+    after
+      {{moduleName}}.{{streamClass}}.close(stream)
+    end
+{{/feedCalls}}
+{{#downloadCalls}}
+    {:ok, stream} = {{moduleName}}.Api.{{classname}}.{{method}}(client.{{property}}{{{leadingArguments}}})
+    IO.puts(stream.status_code)
+    {{moduleName}}.ByteStream.close(stream)
+{{/downloadCalls}}
+  end
+end

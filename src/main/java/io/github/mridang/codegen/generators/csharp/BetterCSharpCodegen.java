@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.csharp;
 
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
 import io.github.mridang.codegen.generators.model.DocExamples;
 import io.github.mridang.codegen.generators.model.ModelProse;
 import io.github.mridang.codegen.generators.operation.OperationProse;
@@ -264,6 +265,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         
             filePlan.add("readme.mustache", "", "README.md");
             filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("reference.mustache", "", "REFERENCE.md");
             filePlan.add("api_client.mustache", invokerFolder, "ApiClient.cs");
             filePlan.add("default_api_client.mustache", invokerFolder, "DefaultApiClient.cs");
             filePlan.add("root_exception.mustache", errorsFolder, rootErrorName("Exception") + ".cs");
@@ -2344,7 +2346,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The attribute of a deprecated operation, as one line, or none. */
         public List<String> deprecationLines() {
-            return OptionalBlock.of(deprecations() ? "[Obsolete(\"This operation is deprecated.\")]" : null);
+            return OptionalBlock.of(deprecations() ? "[Obsolete(\"" + call().opDeprecationLiteral() + "\")]" : null);
         }
 
         /** The names of the methods an operation adds to its API interface, one for each line the test lists. */
@@ -2941,5 +2943,32 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     @Override
     protected String interfaceName(String className) {
         return "I" + className;
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("options", "%{name}: %{value}")
+                .argument("*?", "")
+                .argument("options?", "")
+                .argument("body?", "%{name}: null")
+                .bodyAfterRequiredOptions()
+                .parameter("*", "%{type} %{name}")
+                .options("new %{type} { %{fields} }", "%{name} = %{value}")
+                .fieldName(parameter -> String.valueOf(parameter.vendorExtensions.get("pascalName")))
+                .literals(this::callerText)
+                .types(this::callerText);
+    }
+
+    /** A name of the SDK or of a namespace every program uses, without the prefix generated code needs. */
+    private String callerText(String text) {
+        return ReferenceSyntax.outsideStrings(text, plain -> plain.replace("global::" + packageName + ".Models.", "").replace(" {  }", "()").replace("global::System.Net.", "System.Net.")
+                .replace("global::System.Globalization.", "System.Globalization.").replace("global::System.", ""));
+    }
+
+    @Override
+    protected String callerMethodName(String methodName) {
+        return methodName + "Async";
     }
 }

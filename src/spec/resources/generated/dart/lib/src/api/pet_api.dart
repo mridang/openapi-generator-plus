@@ -401,11 +401,15 @@ abstract interface class PetApiInterface {
   );
 
   /// The `findPetsByStatus` operation.
-  @Deprecated('This operation is deprecated.')
+  @Deprecated(
+    'This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.',
+  )
   Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options);
 
   /// The `findPetsByStatus` operation with its status code, headers and body.
-  @Deprecated('This operation is deprecated.')
+  @Deprecated(
+    'This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.',
+  )
   Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(
     FindPetsByStatusOptions? options,
   );
@@ -2171,7 +2175,9 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers and raw query.
   /// See <https://example.com/docs/filtering> Find out more about filtering
   /// Throws `BadRequestException` on HTTP 400.
-  @Deprecated('This operation is deprecated.')
+  @Deprecated(
+    'This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.',
+  )
   @override
   Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options) async {
     final result = await findPetsByStatusWithHttpInfo(options);
@@ -2196,7 +2202,9 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Finds Pets by status, with its status code, headers and body.
   /// See <https://example.com/docs/filtering> Find out more about filtering
   /// Throws `BadRequestException` on HTTP 400.
-  @Deprecated('This operation is deprecated.')
+  @Deprecated(
+    'This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.',
+  )
   @override
   Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(
     FindPetsByStatusOptions? options,
@@ -3020,7 +3028,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Get the pet's passport
-  /// Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
+  /// Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
   /// `options` The per-call timeout, retry count, headers and raw query.
   /// Throws `NotFoundException` on HTTP 404.
   @override

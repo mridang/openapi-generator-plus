@@ -1070,3 +1070,25 @@ fn the_sdk_makefile_has_an_examples_target_that_builds_every_file_under_examples
     assert!(makefile.contains("cargo run --example quickstart\n"));
     assert!(makefile.contains("# Builds every program under examples/"));
 }
+
+#[test]
+/* bhv: examples007 */
+fn the_reference_has_every_operation_and_a_call_of_each_one_that_is_not_deprecated() {
+    let readme = read_root_file("README.md");
+    let operations = readme
+        .lines()
+        .filter(|line| line.starts_with("| `") && line.contains("` | `") && line.contains(" /"))
+        .count();
+    let reference = read_root_file("REFERENCE.md");
+    let sections: Vec<&str> = reference.split("\n### ").skip(1).collect();
+
+    assert_eq!(sections.len(), operations);
+    for section in sections {
+        let deprecated = section.contains("\nDeprecated: ");
+        assert_eq!(
+            section.contains("\n```rust file\n"),
+            !deprecated,
+            "{section}"
+        );
+    }
+}

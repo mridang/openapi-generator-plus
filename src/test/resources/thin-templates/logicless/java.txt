@@ -469,3 +469,13 @@ template java/models/untyped_variant_match.mustache
 template java/models/typed_variant_match.mustache
 template java/models/exclusive_untyped_return.mustache
 template java/models/exclusive_typed_return.mustache
+template java/code_samples.mustache
+template java/reference.mustache
+template java/reference_call.mustache
+loop calls
+loop codeSamples
+loop referenceGroups
+loop summaries
+loop plainCalls
+loop feedCalls
+loop downloadCalls

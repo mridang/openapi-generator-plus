@@ -3,6 +3,7 @@ package {{packageName}}_test
 
 import (
 	"os"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -310,6 +311,21 @@ func TestMakefile_TheSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamp
 	for _, want := range []string{"\nexamples:\n", "\nexamples-run:", "./examples/..."} {
 		if !strings.Contains(makefile, want) {
 			t.Errorf("expected the Makefile to contain %q", want)
+		}
+	}
+}
+
+// bhv: examples007
+func TestReference_TheReferenceHasEveryOperationAndACallOfEachOneThatIsNotDeprecated(t *testing.T) {
+	t.Parallel()
+	operations := regexp.MustCompile("(?m)^\\| `\\w+` \\| `[A-Z]+ ").FindAllString(readSourceFile(t, "../README.md"), -1)
+	sections := strings.Split(readSourceFile(t, "../REFERENCE.md"), "\n### ")[1:]
+	if len(sections) != len(operations) {
+		t.Errorf("expected %d operations in REFERENCE.md, got %d", len(operations), len(sections))
+	}
+	for _, section := range sections {
+		if strings.Contains(section, "\n```go file\n") == strings.Contains(section, "\nDeprecated: ") {
+			t.Errorf("expected a call exactly when the operation is not deprecated: %s", section)
 		}
 	}
 }

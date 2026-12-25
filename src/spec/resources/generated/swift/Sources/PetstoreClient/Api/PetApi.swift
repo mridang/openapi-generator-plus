@@ -1010,7 +1010,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
-  @available(*, deprecated, message: "This operation is deprecated.")
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
   public func findPetsByStatus(options: FindPetsByStatusOptions? = nil) async throws -> [Pet] {
     let result = try await findPetsByStatusWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1029,7 +1033,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
-  @available(*, deprecated, message: "This operation is deprecated.")
+  @available(
+    *, deprecated,
+    message:
+      "This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+  )
   public func findPetsByStatusWithHTTPInfo(options: FindPetsByStatusOptions? = nil) async throws
     -> ApiResult<[Pet]>
   {
@@ -1625,7 +1633,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Get the pet's passport
-  /// Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
+  /// Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.

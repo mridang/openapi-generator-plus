@@ -65,9 +65,34 @@ public final class SchemaDefaults {
         /** The member the shared model declares for a value of the inline enum of a property, or null. */
         @Nullable
         String declaredInlineEnumMember(@Nullable String ownerWire, String wire);
+
+        /** The name an example passes a property of a model by, or null when it cannot be passed. */
+        @Nullable
+        default String argumentName(String property) {
+            return toVarName(property);
+        }
+
+        /** Whether a union is an alias of its branches, so that an example passes the branch itself. */
+        default boolean isTypeAlias(String unionType) {
+            return false;
+        }
+
+        /** The type of the enum a property of a model declares inline, as a caller names it, or null. */
+        @Nullable
+        default String ownedEnumType(String modelType, String property) {
+            return null;
+        }
+
+        /** The member of the enum a property of a model declares inline, or null. */
+        @Nullable
+        default String ownedEnumMember(String modelType, String property, String wire) {
+            return null;
+        }
     }
 
     private final Host host;
+    private final boolean examples;
+    private final Map<String, String> shorter;
 
     /**
      * The wire name of the property whose container default is being written, or null outside one. Each thread
@@ -81,7 +106,38 @@ public final class SchemaDefaults {
      * @param host the generator's names and document
      */
     public SchemaDefaults(final Host host) {
+        this(host, false, Map.of());
+    }
+
+    private SchemaDefaults(final Host host, final boolean examples, final Map<String, String> shorter) {
         this.host = host;
+        this.shorter = Map.copyOf(shorter);
+        this.examples = examples;
+    }
+
+    /**
+     * Creates the writer of example values (D970). It writes what a default is written as, and also the
+     * values a default leaves out: a string of a typed format inside a container or a model, and a model
+     * composed with {@code allOf}.
+     *
+     * @param host the generator's names and document
+     * @param shorter the forms of the descriptor an example writes in another way, by their text
+     * @return the writer
+     */
+    public static SchemaDefaults ofExamples(final Host host, final Map<String, String> shorter) {
+        return new SchemaDefaults(host, true, shorter);
+    }
+
+    /**
+     * The literal of an example value.
+     *
+     * @param schema the schema of the value
+     * @param value the value as plain Java values
+     * @return the literal, or null when the language writes none
+     */
+    @Nullable
+    public String exampleLiteral(final Schema<?> schema, final Object value) {
+        return containerLiteral(schema, value, null);
     }
 
     /**
@@ -272,7 +328,8 @@ public final class SchemaDefaults {
     private String defaultForm(final ModelDescriptor.DefaultForm form, final String... values) {
         final ModelDescriptor descriptor = host.descriptor();
         final String pattern = descriptor.defaultForm(form);
-        return pattern == null ? null : ModelDescriptor.fill(host.expandModelLayout(pattern), values);
+        return pattern == null ? null
+                : ModelDescriptor.fill(host.expandModelLayout(shorter.getOrDefault(pattern, pattern)), values);
     }
 
     /** The separator of the elements of a container default. */
@@ -469,6 +526,13 @@ public final class SchemaDefaults {
                         || ModelUtils.isNumberSchema(resolved)
                         || ModelUtils.isBooleanSchema(resolved))
                 && (resolved.getEnum() == null || resolved.getEnum().isEmpty());
+        if (examples && !plainString && value instanceof String && ModelUtils.isStringSchema(resolved)) {
+            final Schema typed = new Schema<>();
+            typed.setType("string");
+            typed.setFormat(resolved.getFormat());
+            typed.setDefault(value);
+            return of(typed);
+        }
         if (!plainString && !scalar) {
             return null;
         }
@@ -503,6 +567,18 @@ public final class SchemaDefaults {
     @Nullable
     String formatScalarDefault(final Schema<?> resolved, final Object value) {
         return null;
+    }
+
+    /** The member of the enum a property of a model declares inline, or null when it declares none. */
+    @Nullable
+    private String ownedEnumLiteral(
+            final String modelType, final String property, final Schema<?> schema, @Nullable final Object value) {
+        if (schema.get$ref() != null || schema.getEnum() == null || !(value instanceof String wire)) {
+            return null;
+        }
+        final String type = host.ownedEnumType(modelType, property);
+        final String member = host.ownedEnumMember(modelType, property, wire);
+        return type == null || member == null ? null : formatEnumDefault(type, member);
     }
 
     /** A model named in a default: its reference when the descriptor declares types, else its name. */
@@ -593,6 +669,9 @@ public final class SchemaDefaults {
         }
         final Schema variant = variants.get(branch);
         final String literal = containerLiteral(variant, value, null);
+        if (examples && host.isTypeAlias(unionType)) {
+            return literal;
+        }
         /* A reference to a scalar alias names no model: the branch is the scalar the alias stands for. */
         final Schema aliased = variant.get$ref() == null ? null
                 : ModelUtils.getSchema(host.openAPI(), ModelUtils.getSimpleRef(variant.get$ref()));
@@ -799,10 +878,11 @@ public final class SchemaDefaults {
     @Nullable
     @SuppressWarnings({"rawtypes", "unchecked"})
     private String referencedLiteral(final String name, final Object value) {
-        final Schema target = host.openAPI() == null ? null : ModelUtils.getSchema(host.openAPI(), name);
-        if (target == null) {
+        final Schema declared = host.openAPI() == null ? null : ModelUtils.getSchema(host.openAPI(), name);
+        if (declared == null) {
             return null;
         }
+        final Schema target = examples ? MergedSchemas.of(host.openAPI(), declared) : declared;
         if (!unionVariants(target).isEmpty()) {
             return unionLiteral(target, value, host.toModelName(name));
         }
@@ -844,11 +924,17 @@ public final class SchemaDefaults {
                 }
                 continue;
             }
-            final String literal = containerLiteral(property.getValue(), object.get(key), null);
+            final String owned = examples
+                    ? ownedEnumLiteral(host.toModelName(name), key, property.getValue(), object.get(key)) : null;
+            final String literal = owned != null ? owned : containerLiteral(property.getValue(), object.get(key), null);
             if (literal == null) {
                 return null;
             }
-            fields.add(new ModelDefaultField(host.toVarName(key), isRequired, literal));
+            final String argument = examples ? host.argumentName(key) : host.toVarName(key);
+            if (argument == null) {
+                return null;
+            }
+            fields.add(new ModelDefaultField(argument, isRequired, literal));
         }
         final ModelDescriptor descriptor = host.descriptor();
         if (!required.isEmpty() && descriptor.defaultForm(ModelDescriptor.DefaultForm.MODEL_ZERO) != null) {

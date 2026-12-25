@@ -1,0 +1,24 @@
+import {{invokerPackage}}.{{clientClassName}};
+{{#imports}}
+{{{.}}}
+{{/imports}}
+
+class {{typeStem}}Example {
+    static void call({{clientClassName}} client{{{parameters}}}) {
+{{#plainCalls}}
+        client.{{property}}.{{method}}({{{arguments}}});
+{{/plainCalls}}
+{{#feedCalls}}
+        try (var feed = client.{{property}}.{{method}}({{{arguments}}})) {
+            while (feed.hasNext()) {
+                System.out.println(feed.next());
+            }
+        }
+{{/feedCalls}}
+{{#downloadCalls}}
+        try (var stream = client.{{property}}.{{method}}({{{arguments}}})) {
+            System.out.println(stream.getStatusCode());
+        }
+{{/downloadCalls}}
+    }
+}

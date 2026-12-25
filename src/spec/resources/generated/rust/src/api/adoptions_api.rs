@@ -188,7 +188,9 @@ impl AdoptionsApi {
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
-    #[deprecated(note = "This operation is deprecated.")]
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     pub async fn find_pets_by_status(
         &self,
         options: Option<&FindPetsByStatusOptions>,
@@ -213,7 +215,9 @@ impl AdoptionsApi {
 
     /// Finds Pets by status, with its status code, headers and body.
     /// See <https://example.com/docs/filtering> Find out more about filtering
-    #[deprecated(note = "This operation is deprecated.")]
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     pub async fn find_pets_by_status_with_http_info(
         &self,
         options: Option<&FindPetsByStatusOptions>,
@@ -705,13 +709,17 @@ pub trait AdoptionsApiTrait {
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<ApiResult<Adoption>, crate::Error>>;
     /// The `find_pets_by_status` operation.
-    #[deprecated(note = "This operation is deprecated.")]
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     fn find_pets_by_status(
         &self,
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<Vec<Pet>, crate::Error>>;
     /// The `find_pets_by_status` operation with its status code, headers and body.
-    #[deprecated(note = "This operation is deprecated.")]
+    #[deprecated(
+        note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
     fn find_pets_by_status_with_http_info(
         &self,
         options: Option<&FindPetsByStatusOptions>,

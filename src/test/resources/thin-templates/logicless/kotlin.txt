@@ -423,6 +423,9 @@ template kotlin/api/api_buffered_call.mustache
 template kotlin/api/api_interface_buffered_call.mustache
 template kotlin/api/content_type_selection.mustache
 template kotlin/models/written_equality.mustache
+template kotlin/code_samples.mustache
+template kotlin/reference.mustache
+template kotlin/reference_call.mustache
 loop vendorExtensions.kotlinOrdered
 loop nestedArguments
 loop argument.decidedSlot.slotLines.optionsImport
@@ -455,3 +458,10 @@ loop vendorExtensions.kt.selectsDocs
 loop vendorExtensions.kt.serverDocs
 loop vendorExtensions.kt.serverOverrides
 loop voidCallLines
+loop codeSamples
+loop entries
+loop referenceGroups
+loop summaries
+loop plainCalls
+loop feedCalls
+loop downloadCalls

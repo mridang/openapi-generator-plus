@@ -62,9 +62,9 @@ final class KotlinApiViews {
         out.put("contentTypeArgument", contentTypeArgument(selects, String.valueOf(view.get("effectiveConsumes"))));
         out.put("optionsDocLine", OptionalBlock.of(call.callHasOptions() ? call.opOptionsDoc() : null));
         out.put("deprecatedDocs",
-                OptionalBlock.of(op.isDeprecated ? "@deprecated This operation is deprecated." : null));
+                OptionalBlock.of(op.isDeprecated ? "@deprecated " + DecidedOperationView.of(op).opDeprecationDoc() : null));
         out.put("deprecatedAnnotations", OptionalBlock.of(
-                op.isDeprecated ? "@Deprecated(\"This operation is deprecated.\")" : null));
+                op.isDeprecated ? "@Deprecated(\"" + DecidedOperationView.of(op).opDeprecationLiteral() + "\")" : null));
         out.put("returns", OptionalBlock.when(call.callReturns()));
         out.put("returnDocs", OptionalBlock.of(call.callReturns() ? "@return " + op.returnType : null));
         out.put("returnPrefix", returnPrefix(call.callReturns()));

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.python;
 
+import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
 import io.github.mridang.codegen.generators.SensitiveValues;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
@@ -616,6 +617,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         
             filePlan.add("readme.mustache", "", "README.md");
             filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("reference.mustache", "", "REFERENCE.md");
             filePlan.add("models/__init__.mustache", modelPath, "__init__.py");
             filePlan.add("api/__init__.mustache", apiPath, "__init__.py");
             filePlan.add("__init__.mustache", packagePath, "__init__.py");
@@ -1473,6 +1475,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
     @Override
+    protected String deprecationDocText(final String text) {
+        return docBlockText(text);
+    }
+
+    @Override
     protected String docBlockText(final String text) {
         return DocText.Escape.RST_STAR.apply(docText().comment(text, "", DocText.Escape.DOCSTRING_TEXT));
     }
@@ -1526,5 +1533,61 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected String interfaceName(String className) {
         return className + "Protocol";
+    }
+
+    @Override
+    protected ReferenceSyntax referenceSyntax() {
+        return new ReferenceSyntax()
+                .argument("*", "%{value}")
+                .argument("options", "%{name}=%{value}")
+                .argument("*?", "")
+                .parameter("*", "%{name}: %{type}")
+                .options("%{type}(%{fields})", "%{name}=%{value}")
+                .types(text -> ReferenceSyntax.rename(text, name -> name.startsWith("Strict"),
+                        name -> name.substring("Strict".length()).toLowerCase(java.util.Locale.ROOT)))
+                .imports(this::referenceImports);
+    }
+
+    /** A model takes its properties by their names on the wire, which a type checker reads from the alias. */
+    @Override
+    @Nullable
+    protected String modelArgumentName(String property) {
+        final boolean identifier = !property.isEmpty() && property.chars().allMatch(Character::isJavaIdentifierPart)
+                && !Character.isDigit(property.charAt(0)) && property.indexOf('$') < 0;
+        return identifier && !KEYWORDS.contains(property) ? property : null;
+    }
+
+    private static final Set<String> KEYWORDS = Set.of("False", "None", "True", "and", "as", "assert", "async", "await",
+            "break", "class", "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global", "if",
+            "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while", "with", "yield");
+
+    /** The import lines of an example: the models, the Options classes and the library types it names. */
+    private List<String> referenceImports(List<String> values, List<String> types) {
+        final List<String> code = new ArrayList<>(values);
+        code.addAll(types);
+        final Set<String> models = generatedModelNames();
+        final List<String> named = ReferenceSyntax.namesIn(code, name -> true);
+        final List<String> lines = new ArrayList<>();
+        for (final String name : named) {
+            final String owner = enumOwner(name);
+            if (models.contains(name)) {
+                lines.add("from " + packageName + ".models import " + name);
+            } else if (List.of("datetime", "uuid", "ipaddress").contains(name)) {
+                lines.add("import " + name);
+            } else if (owner != null) {
+                lines.add("from " + packageName + ".models." + toModelFilename(owner) + " import " + name);
+            } else if (List.of("List", "Set", "Dict", "Any", "Union", "Optional").contains(name)) {
+                lines.add("from typing import " + name);
+            } else if ("SecretString".equals(name)) {
+                lines.add("from " + packageName + ".secret_string import SecretString");
+            } else if ("Decimal".equals(name)) {
+                lines.add("from decimal import Decimal");
+            } else if ("BodySource".equals(name)) {
+                lines.add("from " + packageName + " import BodySource");
+            } else if (name.endsWith("Options") && types.contains(name)) {
+                lines.add("from " + packageName + ".api.options import " + name);
+            }
+        }
+        return lines;
     }
 }

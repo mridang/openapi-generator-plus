@@ -1,0 +1,40 @@
+import (
+	"context"
+{{#printImports}}
+	"{{{.}}}"
+{{/printImports}}
+
+{{#imports}}
+	{{{.}}}
+{{/imports}}
+)
+
+func call(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{{parameters}}}) error {
+{{#plainCalls}}
+	{{#returning}}_, {{/returning}}err := client.{{baseName}}.{{method}}(ctx{{{leadingArguments}}})
+	return err
+{{/plainCalls}}
+{{#feedCalls}}
+	feed, err := client.{{baseName}}.{{method}}(ctx{{{leadingArguments}}})
+	if err != nil {
+		return err
+	}
+	defer func() { _ = feed.Close() }()
+	for item, err := range feed.All() {
+		if err != nil {
+			return err
+		}
+		fmt.Println(item)
+	}
+	return nil
+{{/feedCalls}}
+{{#downloadCalls}}
+	stream, err := client.{{baseName}}.{{method}}(ctx{{{leadingArguments}}})
+	if err != nil {
+		return err
+	}
+	defer func() { _ = stream.Close() }()
+	fmt.Println(stream.StatusCode())
+	return nil
+{{/downloadCalls}}
+}
